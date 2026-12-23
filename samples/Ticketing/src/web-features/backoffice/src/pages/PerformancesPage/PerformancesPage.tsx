@@ -210,7 +210,6 @@ function SchedulePerformance() {
                 {...fieldConstraints(schema.shape.startTime)}
                 label={t('performance.startTime')}
                 description={t('performance.timeHint')}
-                pattern="([01]\d|2[0-3]):[0-5]\d"
                 inputMode="numeric"
                 testId="performance-start"
               />
@@ -223,7 +222,6 @@ function SchedulePerformance() {
                 {...fieldConstraints(schema.shape.endTime)}
                 label={t('performance.endTime')}
                 description={t('performance.timeHint')}
-                pattern="([01]\d|2[0-3]):[0-5]\d"
                 inputMode="numeric"
                 testId="performance-end"
               />

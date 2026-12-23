@@ -1,5 +1,3 @@
-export const currency = 'EUR';
-
 // While the PSP takes the payment, the order changes under us (webhook): look again this often (ms).
 export const orderPollInterval = 2_000;
 

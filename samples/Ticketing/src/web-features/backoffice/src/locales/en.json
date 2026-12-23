@@ -66,6 +66,7 @@
   "codes.column.redemptions": "Used",
   "codes.column.validUntil": "Valid until",
   "codes.column.state": "Status",
+  "codes.validUntil": "{when, date, long} at {when, time, short}",
   "codes.redemptions": "{used} / {max}",
   "codes.percentage": "{percentage}%",
   "codes.active": "Active",

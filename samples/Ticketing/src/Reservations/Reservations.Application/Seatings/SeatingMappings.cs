@@ -13,6 +13,7 @@ public static class SeatingMappings
         StartsAt = seating.StartsAt,
         PriceLevel = seating.PriceLevel,
         OccupancyPercentage = (int)Math.Floor(seating.OccupancyAt(now) * 100),
+        MaxSeatsPerOrder = SeatingConstants.MaxSeatsPerOrder,
         ClosedReason = seating.ClosedReason ?? (now >= seating.StartsAt ? SalesClosedReason.Started : null),
         Seats = [
             .. seating.Seats.Select(

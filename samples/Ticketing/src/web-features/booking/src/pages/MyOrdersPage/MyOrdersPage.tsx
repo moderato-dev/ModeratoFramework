@@ -13,7 +13,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { findMyOrders } from '../../queries.js';
 import type * as Model from '@ticketing/api/model';
-import { currency } from '../../lib/constants.js';
+import { currency } from '@ticketing/shared';
 import { orderStateTone } from '../../lib/orderStateTone.js';
 import { myOrdersRoute as route } from '../../routes.js';
 

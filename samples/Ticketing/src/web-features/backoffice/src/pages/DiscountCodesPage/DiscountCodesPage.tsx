@@ -34,12 +34,11 @@ import {
   deactivateDiscountCode,
   reservationsQueries,
 } from '@ticketing/api/reservations';
+import { discountCodeMaxLength, discountCodePattern } from '@ticketing/shared';
 import { findDiscountCodes } from '../../queries.js';
 import { discountCodesRoute as route } from '../../routes.js';
 
 type Item = Model.DiscountCodeListItem;
-const codeMaxLength = 32;
-const codePattern = /^[A-Za-z0-9-]+$/;
 const percentageMax = 100;
 
 const createCodeSchema = (t: Translation<'backoffice'>['t']) => {
@@ -51,8 +50,8 @@ const createCodeSchema = (t: Translation<'backoffice'>['t']) => {
       .check(
         z.trim(),
         z.minLength(1, t('code.codeRequired')),
-        z.maxLength(codeMaxLength, t('form.tooLong', { max: codeMaxLength })),
-        z.regex(codePattern, t('code.codeInvalid')),
+        z.maxLength(discountCodeMaxLength, t('form.tooLong', { max: discountCodeMaxLength })),
+        z.regex(discountCodePattern, t('code.codeInvalid')),
       ),
     percentage: z
       .number(percentage)
@@ -92,7 +91,7 @@ export function DiscountCodesPage() {
     {
       id: 'validUntil',
       header: t('codes.column.validUntil'),
-      cell: (c) => t('performance.starts', { when: new Date(c.validUntil) }),
+      cell: (c) => t('codes.validUntil', { when: new Date(c.validUntil) }),
     },
     {
       id: 'state',
@@ -190,7 +189,6 @@ function CreateCode() {
                 {...bindField<string>(field)}
                 {...fieldConstraints(schema.shape.code)}
                 label={t('code.code')}
-                pattern="[A-Za-z0-9\-]+"
                 autoComplete="off"
                 testId="code-code"
               />

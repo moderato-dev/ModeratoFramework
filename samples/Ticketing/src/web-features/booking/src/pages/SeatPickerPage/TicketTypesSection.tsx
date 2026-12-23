@@ -1,7 +1,7 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { Card, Select, Stack, Text } from '@moderato-dev/ui-contracts';
 import type * as Model from '@ticketing/api/model';
-import { currency } from '../../lib/constants.js';
+import { currency } from '@ticketing/shared';
 
 type TicketType = Model.ReservationsTicketType;
 type Seat = Model.SeatMapSeat;

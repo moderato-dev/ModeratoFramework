@@ -20,8 +20,6 @@ import { TicketTypesSection } from './TicketTypesSection.js';
 type TicketType = Model.ReservationsTicketType;
 type Seat = Model.SeatMapSeat;
 
-const maxSeats = 8;
-
 export function SeatPickerPage() {
   const { t } = useTranslation('booking');
   const { performanceId } = useRouteParams(route);
@@ -48,6 +46,7 @@ export function SeatPickerPage() {
     seatMap.prices.filter((p) => p.zone === zone).map((p) => p.ticketType);
   // A seat that is no longer free (after a refresh) drops out of the selection.
   const chosen = seatMap.seats.filter((s) => s.state === 'Free' && s.seat in selection);
+  const maxSeats = seatMap.maxSeatsPerOrder;
   const atMax = chosen.length >= maxSeats;
 
   const toggle = (seat: Seat, isSelected: boolean) => {

@@ -23,6 +23,10 @@ public sealed record SeatMapResponse
     /// <example>40</example>
     public required int OccupancyPercentage { get; init; }
 
+    /// <summary>At most this many seats in one order.</summary>
+    /// <example>8</example>
+    public required int MaxSeatsPerOrder { get; init; }
+
     /// <summary>Why holds are no longer taken, or absent while on sale.</summary>
     /// <example>Cancelled</example>
     public SalesClosedReason? ClosedReason { get; init; }

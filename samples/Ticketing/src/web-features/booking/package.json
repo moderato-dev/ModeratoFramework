@@ -21,7 +21,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ticketing/api": "workspace:*"
+    "@ticketing/api": "workspace:*",
+    "@ticketing/shared": "workspace:*"
   },
   "peerDependencies": {
     "@moderato-dev/api": "0.0.0-dev",

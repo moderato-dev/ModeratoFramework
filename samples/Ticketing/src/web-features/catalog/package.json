@@ -21,7 +21,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ticketing/api": "workspace:*"
+    "@ticketing/api": "workspace:*",
+    "@ticketing/shared": "workspace:*"
   },
   "peerDependencies": {
     "@moderato-dev/api": "0.0.0-dev",
@@ -30,7 +31,8 @@
     "@moderato-dev/ui-contracts": "0.0.0-dev",
     "@tanstack/react-query": "^5.108.0",
     "@tanstack/react-router": "^1.171.0",
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "zod": "^4.6.0"
   },
   "devDependencies": {
     "@moderato-dev/api": "0.0.0-dev",
@@ -53,6 +55,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   }
 }

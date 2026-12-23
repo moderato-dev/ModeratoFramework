@@ -4933,6 +4933,7 @@
           "startsAt",
           "priceLevel",
           "occupancyPercentage",
+          "maxSeatsPerOrder",
           "seats",
           "prices",
           "version"
@@ -4968,6 +4969,14 @@
             ],
             "type": "integer",
             "description": "Sold and held seats, in percent of all seats (rounded down).",
+            "format": "int32"
+          },
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": "integer",
+            "description": "At most this many seats in one order.",
             "format": "int32"
           },
           "closedReason": {

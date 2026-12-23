@@ -65,6 +65,7 @@
   "codes.column.redemptions": "Gebruikt",
   "codes.column.validUntil": "Geldig tot",
   "codes.column.state": "Status",
+  "codes.validUntil": "{when, date, long} om {when, time, short}",
   "codes.redemptions": "{used} / {max}",
   "codes.percentage": "{percentage}%",
   "codes.active": "Actief",
