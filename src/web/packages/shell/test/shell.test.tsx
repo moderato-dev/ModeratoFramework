@@ -10,7 +10,7 @@ import {
   useNavigate,
   type RouterHistory,
 } from '@tanstack/react-router';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -404,12 +404,9 @@ describe('startApp without sign-in', () => {
     const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
       history: createMemoryHistory({ initialEntries: ['/accounts'] }),
     });
-    await startApp({
-      router,
-      queryClient,
-      container: document.createElement('div'),
-      signIn: false,
-    });
+    const container = document.createElement('div');
+    await startApp({ router, queryClient, container, signIn: false });
+    await within(container).findByRole('heading', { name: 'Accounts' });
 
     await expect(appFetch('/ping')).rejects.toBeInstanceOf(ApiProblem);
 
