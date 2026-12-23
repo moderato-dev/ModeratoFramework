@@ -4,6 +4,8 @@ Accepted · security · 2026-12-17
 
 Owner decision 2026-12-17 (#50, factory phase); covers #35 and the logout part of #37. Amends ADR-0026 (session lifetimes, tokens, server-side store) and ADR-0036 (claim roles refresh).
 
+Amendment (#235, owner 2026-12-23): an app can set a screen lock after inactivity; the session and open work stay, signing in again unlocks. Sign-in history keeps the IP address 90 days by default
+
 ## Context
 - Users expect an installed web app to behave like a native one: no sign-in every morning, yet a stolen laptop or a fired employee must lose access.
 - ADR-0026 keeps the session in the cookie (30 min idle, 8 h absolute, browser-session cookie) with no refresh token; the shell also signs out after 30 min idle. Nothing can end a session early, and IdP roles refresh only at the next sign-in (ADR-0036).
