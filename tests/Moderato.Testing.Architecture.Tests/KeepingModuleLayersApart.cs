@@ -96,13 +96,14 @@ public sealed class KeepingModuleLayersApart : IDisposable
     [InlineData("public Infrastructure.Store? Property { get; set; }")]
     [InlineData("public void Method(System.Collections.Generic.List<Infrastructure.Store> stores) { }")]
     [InlineData("public object Create() => Infrastructure.Store.Open();")]
-    [InlineData("public async System.Threading.Tasks.Task RunAsync() { await System.Threading.Tasks.Task.Yield(); Infrastructure.Store.Open(); }")]
+    [InlineData("public async Task RunAsync() { await Task.Yield(); Infrastructure.Store.Open(); }")]
     [InlineData("public System.Func<object> Lazy() => () => new Infrastructure.Store();")]
     [InlineData("public bool Is(object value) => value is Infrastructure.Store;")]
     [InlineData("public sealed class Nested : Infrastructure.Store;")]
     public void Every_way_to_use_a_type_counts(string member)
     {
         var module = _sample.Add(Module, $$"""
+            using System.Threading.Tasks;
             namespace {{Module}}.Infrastructure { public class Store { public static object Open() => new(); } }
             namespace {{Module}}.Application { public sealed class Handler { {{member}} } }
             """);
@@ -140,15 +141,18 @@ public sealed class KeepingModuleLayersApart : IDisposable
             namespace {{Module}}.Infrastructure { public sealed class Store; }
             namespace {{Module}}{{layer}}
             {
-                public sealed class Reader { public void Read() => new Microsoft.Data.SqlClient.SqlConnection().Open(); }
+                public sealed class Reader
+                {
+                    public void Read() => new Microsoft.Data.SqlClient.SqlConnection().Open();
+                }
             }
             """);
 
         var message = Violations.Of(() => FrameworkConventions.ModuleLayersPointInwards(module));
 
         Assert.Contains(
-            $"{Module}{layer}.Reader uses Microsoft.Data.SqlClient.SqlConnection: only Infrastructure uses the database "
-            + "provider",
+            $"{Module}{layer}.Reader uses Microsoft.Data.SqlClient.SqlConnection: only Infrastructure uses the "
+            + "database provider",
             message,
             StringComparison.Ordinal);
     }
@@ -163,7 +167,10 @@ public sealed class KeepingModuleLayersApart : IDisposable
 
         var message = Violations.Of(() => FrameworkConventions.ModuleLayersPointInwards(module));
 
-        Assert.Contains("Moderato.Modules.Notes.Storage.Store: Storage is not a layer", message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Moderato.Modules.Notes.Storage.Store: Storage is not a layer",
+            message,
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -172,7 +179,10 @@ public sealed class KeepingModuleLayersApart : IDisposable
         AddProvider();
         var module = _sample.Add(Module, """
             namespace Moderato.Modules.Notes;
-            public sealed class NotesModule { public void Install() => new Microsoft.Data.SqlClient.SqlConnection().Open(); }
+            public sealed class NotesModule
+            {
+                public void Install() => new Microsoft.Data.SqlClient.SqlConnection().Open();
+            }
             """);
 
         FrameworkConventions.ModuleLayersPointInwards(module);
