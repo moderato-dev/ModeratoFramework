@@ -25,7 +25,7 @@ export function MyOrdersPage() {
   const { user } = useAuth();
   const list = useListSearch(route);
   // The list endpoint answers for the whole tenant: the buyer asks for their own customer id.
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...findMyOrders(user.id, list.query),
     placeholderData: keepPreviousData,
   });
@@ -61,7 +61,7 @@ export function MyOrdersPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(o) => o.orderId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={
           <EmptyState
             title={t('orders.empty.title')}
