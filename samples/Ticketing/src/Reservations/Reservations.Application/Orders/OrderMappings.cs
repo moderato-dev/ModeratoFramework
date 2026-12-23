@@ -37,6 +37,13 @@ public static class OrderMappings
         Version = order.Version,
     };
 
+    public static PlaceOrderResponse ToPlaced(this Order order) => new()
+    {
+        OrderId = order.Id,
+        TotalInCents = order.TotalInCents,
+        ExpiresAt = order.ExpiresAt,
+    };
+
     public static OrderLineResponse ToResponse(this OrderLine line) => new()
     {
         Seat = line.Seat,

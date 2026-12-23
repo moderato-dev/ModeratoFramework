@@ -1,6 +1,6 @@
 # Moderato.Analyzers
 
-Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`/`Was`/`Had`, `TimeProvider` (no real clock in tests), no `IQueryable` from repositories, layer and module references, inline endpoint handlers with explicit binding sources, code layout (primary constructors, guard clauses, `Match`). Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
+Roslyn analyzers that turn Moderato conventions into build errors: results never ignored, exhaustive error switches, `Is`/`Has`/`Can`/`Was`/`Had`, `TimeProvider` (no real clock in tests), no `IQueryable` from repositories, layer and module references, inline endpoint handlers with explicit binding sources, null guards only at the edge, optional filters with `WhereIf`, mappings in one place, short comments, code layout (primary constructors, guard clauses, `Match`). Code fixes ship in the same package (assembly `Moderato.Analyzers.CodeFixes`).
 
 ## Install
 1. Nothing: `Moderato.Sdk` adds it to every project. Opt out per project with `<ModeratoAnalyzers>false</ModeratoAnalyzers>` (reason in the project file, human approval).
@@ -23,10 +23,13 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |<a id="MOD0401"></a>MOD0401|`IQueryable` (or `DbSet<T>`, also inside `Task<…>`/`Func<…>`) in a non-private member signature of a `*Repository` type, a `<M>.Domain` interface, or a public `<M>.Application.Contracts` type|Queries stay in the database project (ADR-0003)|Return materialized results; filters as data|
 |<a id="MOD0402"></a>MOD0402|`Queryable.Skip` in a member returning `PagedResult<T>` (also `Task<…>`)|One count, one ordered page, projected in SQL|`ToPagedResultAsync(request, projection, ct)` ([Moderato.EntityFrameworkCore.Querying](Moderato.EntityFrameworkCore.Querying.md))|
 |<a id="MOD0403"></a>MOD0403|`JsonSerializer` call in a module `Infrastructure.<Adapter>` project that uses EF Core (`DbContext` resolves)|EF Core maps the aggregate and its children (ADR-0050): a hand-serialized JSON column has no constraints and skips audit, tenant and schema checks|`OwnsMany` child table; a never-queried value list: `OwnsMany(...).ToJson()` or a primitive collection|
+|<a id="MOD0404"></a>MOD0404|An optional filter on an `IQueryable` without `WhereIf`: `if (…) q = q.Where(…);` (no `else`), `… ? q.Where(…) : q`, or a condition on the request inside the predicate (`x == null \|\| r.X == x`); only where `Moderato.EntityFrameworkCore.Querying` is referenced, not in a subquery|One chain shows every filter of a list; the condition stays out of the SQL|`.WhereIf(query.X is not null, r => r.X == query.X)`|
 |<a id="MOD0501"></a>MOD0501|Module project references an outer layer of its own module|Dependencies point inwards|Move the code|
 |<a id="MOD0502"></a>MOD0502|Module project references another module's project other than `Application.Contracts` (its `Domain.Shared` only via those contracts)|Modules talk through contracts|Reference the contracts|
 |<a id="MOD0503"></a>MOD0503|`Domain`/`Domain.Shared` references a non-BCL-only assembly|Domain never loads EF Core, ASP.NET Core, infrastructure (ADR-0012)|Move the code, or allow an approved package|
 |<a id="MOD0504"></a>MOD0504|`Domain.Shared` sees `Moderato.Domain`|ADR-0012|`Moderato.Results` + `Moderato.StronglyTypedValues` instead of `Moderato.Layer.Domain`|
+|<a id="MOD0505"></a>MOD0505|`ArgumentNullException.ThrowIfNull(…)` or `new ArgumentNullException(…)` in `Domain`, `Domain.Shared`, `Application` or `Application.Contracts`; exempt: the methods of `IIntegrationEventHandler<T>` and `IJob<T>` (message and job input)|Inside the module nullable reference types are trusted; guards belong at the edge|Remove it, or declare the value nullable|
+|<a id="MOD0506"></a>MOD0506|A type of the module's own `Application.Contracts` (integration events excluded) mapped outside a static `*Mappings` class in `Application`: an extension method returning it or a creation with more than two values (`Application`, `Api`); a read store projection that only copies members of an aggregate (`Infrastructure.*`)|One place per aggregate to find and change a mapping|`<Aggregate>Mappings.ToResponse()` / `ToListItem`; an ID response (≤ 1 more value) in the handler and a computed row in the read store are allowed|
 |<a id="MOD0601"></a>MOD0601|The constant `static MessageType` of an integration event (`IIntegrationEvent<TSelf>`; also explicit implementations and constant interpolated strings) is not `<module>.<kebab-name>.v<n>`; a `MessageType` inherited from a base type is not checked at build time (registration checks it)|The wire name is stored with every message and must stay stable (ADR-0019); the module prefix is checked by `Publishes<T>()` on start|Fix the name before the first publish; a published name never changes: a new type with the next version|
 |<a id="MOD0701"></a>MOD0701|A contract (type in `<M>.Application.Contracts`, or an integration event) has a non-nullable value-object property that is neither a constructor parameter nor `required`|System.Text.Json never calls the converter for an absent member: the value would stay an unvalidated `default` (ADR-0042)|Positional record parameter or `required`; optional: `EmailAddress?`|
 |<a id="MOD0801"></a>MOD0801|A `Map*` call (a `Delegate` handler) inside an `IEndpoint` with a method group or delegate variable as handler|The endpoint reads as one expression: route, binding, answer|Inline lambda: `(...) => handler.HandleAsync(...).ToOk()`|
@@ -34,6 +37,8 @@ Roslyn analyzers that turn Moderato conventions into build errors: results never
 |<a id="MOD0901"></a>MOD0901|Class or struct primary constructor (records not checked) without each parameter on its own line, `)` on its own line, `) : First,` and each further base type on its own line|One dependency per line: fast to read, one line per diff|Code fix|
 |<a id="MOD0902"></a>MOD0902|A statement right after a guard clause (`if` without `else` whose statement is `return`/`throw`/`break`/`continue`/`yield break`) without a blank line|Blank lines group a method: load · act · save|Code fix|
 |<a id="MOD0903"></a>MOD0903|A line longer than `max_line_length` (`.editorconfig`; default 120, `off` turns it off); the content lines of a multi-line string are not checked|The whole line visible in a review or a side-by-side diff|No fix: wrap arguments/parameters one per line, a comment at a word|
+|<a id="MOD0904"></a>MOD0904|A `//` or `/* */` comment of more than two lines (region markers `// <snippet:…>` and the wire-up note of a generated feature not counted)|Comments: none by default, short when needed; every line costs each reader|Shorten or delete it; the why of a decision goes in an ADR|
+|<a id="MOD0905"></a>MOD0905|An XML doc outside `<M>.Application.Contracts` and the enums of `<M>.Domain.Shared`, tests and hosts included|XML docs become the OpenAPI document; elsewhere they repeat the name|Delete it|
 
 Suppressions (C# 15 `union` is a compiler-generated struct): MODS0001 suppresses CA1815 on a union; MODS0002 suppresses CA2225 on a conversion operator in a union (the widening operator, ADR-0018). No other rule fires on a union under `AnalysisLevel latest-all`. MODS0003 suppresses CA1034 (nested visible type) on a `DomainError` nested in a static `*Errors` class (`AccountErrors.NotFound`); other nested types keep it.
 
@@ -43,6 +48,7 @@ Code fix MOD0301: `DateTimeOffset.UtcNow` → `time.GetUtcNow()`, `DateTimeOffse
 - Results types by metadata name only (`Moderato.Results.Result`1`, `Result`2`, `DomainError`, the error kinds, `MustUseAttribute`; `IProblemFactory`, `Problems`, `MessageOutcome` for the MOD0103 exemption); `IEndpoint`, the ASP.NET Core binding attributes for MOD0801/MOD0802; error union = `union` whose cases all derive from `DomainError` (or are such unions).
 - Test project = assembly name ends with `Tests` or references xUnit/NUnit/MSTest/TUnit. Exempt from MOD0102, MOD0105, MOD0107, MOD0801 and MOD0802. `Moderato.Results` itself: exempt from MOD0101, MOD0102, MOD0105, MOD0106, MOD0107.
 - Module project = assembly name `<M>.Domain.Shared`, `<M>.Domain`, `<M>.Application.Contracts`, `<M>.Application`, `<M>.Infrastructure.<Adapter>` (one segment), `<M>.Api`, `<M>.Module`; `<M>` is everything before the suffix (`Banking`, `Moderato.Modules.Audit`). `Moderato.*` framework packages, vendor assemblies (`Microsoft.*`, `System.*`, `Azure.*`, `OpenTelemetry.*`, e.g. `Microsoft.Extensions.AmbientMetadata.Application`), tests, hosts: not module projects (so a module cannot start with those prefixes), so name a host `<App>.Host`, never `*.Api`/`*.Module`.
+- MOD0904 and MOD0905 cover every project of an app; projects named `Moderato.*` are exempt (packages document their public API).
 - Layer rules run on all references the compiler sees, transitive ones included; they are reported at build (compilation end), not while typing.
 
 Allowed references inside one module:
@@ -80,6 +86,12 @@ Limits: a check stored in a `bool` local, an `Assert`/`Debug.Assert`, a `switch`
 |-|-|-|
 |`dotnet_diagnostic.MOD0201.severity = none`|`warning`|Turn a rule off (any id); needs a reason and human approval, like the opt-out|
 |`moderato.domain_allowed_references = NodaTime, Acme.*`|empty|Extra assemblies `Domain`/`Domain.Shared` may see; only packages approved as BCL-only (ADR-0006)|
+
+## Left to review
+- Whether a short comment is needed (constraint, invariant, workaround, surprise) and free of history: a judgement about meaning, a rule would guess.
+- An inline projection of a computed row used by a second endpoint (→ a named read-layer type, mapped in `<Aggregate>Mappings`): the read store and its callers are in different projects, an analyzer sees one at a time; compiled code no longer shows that a projection was inline.
+- One `<Aggregate>Mappings` per aggregate, not several: which aggregate a class belongs to is only its name. The folder is checked by `FoldersFollowTheAggregate()`.
+- A null-or-empty guard on a string (`ArgumentException.ThrowIfNullOrEmpty`): it may protect an invariant.
 
 ## Left to `Moderato.Testing.Architecture`
 - Handlers take a `CancellationToken` (reflection; CA2016 forwards it).

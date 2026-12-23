@@ -34,7 +34,7 @@ Application/Orders/EventHandlers/  PublishOrderPlaced.cs  MarkOrderPaid.cs  ...
 Application/Orders/Jobs/        ExpireHoldJob.cs  ExpireHoldArgs.cs
 Api/Orders/                     PlaceOrderEndpoint.cs  FindOrdersEndpoint.cs  ...
 ```
-- Mapping: one `public static class <Aggregate>Mappings` per aggregate in `Application/<Area>/`, hand-written (no mapper library): `ToResponse(this <Aggregate>)` (+ one per child, `ToResponse(this OrderLine)`) and the list projection `public static readonly Expression<Func<<Aggregate>, <Item>>> ToListItem`, which the read store passes to `ToPagedResultAsync` (projected in SQL). Not in the mappings:
+- Mapping: one `public static class <Aggregate>Mappings` per aggregate in `Application/<Area>/`, hand-written (no mapper library): `ToResponse(this <Aggregate>)` (+ one per child, `ToResponse(this OrderLine)`) and the list projection `public static readonly Expression<Func<<Aggregate>, <Item>>> ToListItem`, which the read store passes to `ToPagedResultAsync` (projected in SQL). Enforced: MOD0506. Not in the mappings:
   - Id-only response (the new ID, at most with a value the caller needs next): may be built in the handler: `return new PlaceOrderResponse { OrderId = order.Id };`.
   - Projection over a computed row (a count, a sum, a lookup for another response), used by one endpoint only → inline in the read store (`EligibleCustomersReadStore`). Also used elsewhere (e.g. a command handler) → the read store returns a named type of the read layer (`Application/<Area>/`, beside the port), mapped in `<Aggregate>Mappings`.
 <!-- snippet: account-mappings -->

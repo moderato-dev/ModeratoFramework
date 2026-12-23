@@ -54,5 +54,5 @@ public sealed class BoundingEveryStringColumn(
 |Every project of a module, tests included, lies in `src/<Module>/<Project>/` (ADR-0012)|`FrameworkConventions.ModulesKeepTheirProjectsTogether(root)`|once per app: `KeepingEachModuleTogether`|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
 
-Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
+Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), null guards inside the module (MOD0505), mapping location (MOD0506), optional filters (MOD0404), comments (MOD0904/0905), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
 Not enforced by any rule yet: one `SaveChanges` per use case; handlers idempotent; endpoint → `.Audited` on every write; `RequireIdempotencyKey` on creates.

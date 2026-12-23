@@ -311,4 +311,59 @@ internal static class Descriptors
         "A line fits in max_line_length (.editorconfig, default 120): wrap arguments, parameters or comments. "
         + "The content lines of a multi-line string are data and not checked.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.LineLength));
+
+    public static readonly DiagnosticDescriptor OptionalFilter = new(
+        DiagnosticIds.OptionalFilter,
+        "Optional filter without WhereIf",
+        "Optional filter: use '.WhereIf(<given>, <predicate>)'",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "One chain of .WhereIf(query.X is not null, r => r.X == query.X) shows every filter of a list; a condition on the "
+        + "request inside the predicate also ends up in the SQL.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.OptionalFilter));
+
+    public static readonly DiagnosticDescriptor InnerNullGuard = new(
+        DiagnosticIds.InnerNullGuard,
+        "Null guard inside the module",
+        "'{0}' is not at the edge: remove the null guard, or declare the value nullable",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Domain and application code trust nullable reference types. Null guards belong at the edge: endpoints, message "
+        + "and job input, external clients.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.InnerNullGuard));
+
+    public static readonly DiagnosticDescriptor MappingLocation = new(
+        DiagnosticIds.MappingLocation,
+        "Contract mapped outside the mappings class",
+        "Map '{0}' in the static <Aggregate>Mappings class of the application",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "One <Aggregate>Mappings class per aggregate holds ToResponse() and ToListItem. Allowed elsewhere: an ID response "
+        + "with at most one more value in the handler, and a computed row in the read store.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.MappingLocation));
+
+    public static readonly DiagnosticDescriptor CommentLength = new(
+        DiagnosticIds.CommentLength,
+        "Comment too long",
+        "The comment is {0} lines long; the maximum is {1}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "No comment by default; one only for a hidden constraint, an invariant, a workaround (with its issue) or "
+        + "surprising code, in at most two lines.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.CommentLength));
+
+    public static readonly DiagnosticDescriptor XmlDocLocation = new(
+        DiagnosticIds.XmlDocLocation,
+        "XML doc outside the API contract",
+        "Remove the XML doc: only the API contract has them",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "XML docs become the OpenAPI document, so they belong to <Module>.Application.Contracts and the enums of "
+        + "<Module>.Domain.Shared. Elsewhere the name says it.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.XmlDocLocation));
 }

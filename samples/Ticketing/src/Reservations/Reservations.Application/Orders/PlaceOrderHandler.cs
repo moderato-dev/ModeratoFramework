@@ -54,10 +54,6 @@ public sealed class PlaceOrderHandler(
         var savedOrder = await orders.SaveAsync(order, cancellationToken);
         return savedOrder.IsFailure
             ? throw new InvalidOperationException("A new order cannot conflict: its ID is new.")
-            : new PlaceOrderResponse {
-                OrderId = order.Id,
-                TotalInCents = order.TotalInCents,
-                ExpiresAt = order.ExpiresAt
-            };
+            : order.ToPlaced();
     }
 }
