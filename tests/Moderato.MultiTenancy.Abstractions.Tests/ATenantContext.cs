@@ -20,7 +20,9 @@ public sealed class ATenantContext
 
     [Fact]
     public void Returns_the_required_tenant_in_tenant_scope() =>
-        Assert.Equal(TenantId.Parse(TestTenants.Acme, null), new FixedTenantContext(TenantId.Parse(TestTenants.Acme, null)).RequiredTenantId);
+        Assert.Equal(
+            TenantId.Parse(TestTenants.Acme, null),
+            new FixedTenantContext(TenantId.Parse(TestTenants.Acme, null)).RequiredTenantId);
 
     [Fact]
     public void Refuses_the_required_tenant_in_host_scope()

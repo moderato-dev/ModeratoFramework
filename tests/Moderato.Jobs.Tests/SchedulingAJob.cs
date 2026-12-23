@@ -79,7 +79,10 @@ public sealed class SchedulingAJob : IAsyncDisposable
     [Fact]
     public async Task Captures_the_context_of_the_scheduling_scope()
     {
-        await _host.InScopeAsync(scheduler => scheduler.EnqueueAsync(Receipt, Cancel), tenant: TestTenants.Acme, user: "user-7");
+        await _host.InScopeAsync(
+            scheduler => scheduler.EnqueueAsync(Receipt, Cancel),
+            tenant: TestTenants.Acme,
+            user: "user-7");
 
         var context = Assert.Single(_host.Backend.Enqueued).Envelope.Context;
         Assert.Equal(TestTenants.Acme, context[ContextHeaders.TenantId]);

@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging;
 using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
-using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs;
 

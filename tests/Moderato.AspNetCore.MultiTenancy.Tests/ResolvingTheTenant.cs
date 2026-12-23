@@ -22,7 +22,9 @@ public sealed class ResolvingTheTenant
 
         using var response = await GetAsync(client, "/tenant");
 
-        Assert.Equal(TestTenants.Globex, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            TestTenants.Globex,
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -86,7 +88,9 @@ public sealed class ResolvingTheTenant
 
         using var response = await GetAsync(client, "/tenant");
 
-        Assert.Equal(TestTenants.Globex, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            TestTenants.Globex,
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -100,7 +104,9 @@ public sealed class ResolvingTheTenant
 
         using var response = await GetAsync(client, "/tenant");
 
-        Assert.Equal(TestTenants.Globex, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            TestTenants.Globex,
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]

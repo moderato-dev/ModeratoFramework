@@ -42,9 +42,13 @@ public sealed class PropagatingTheTenant : IDisposable
         using var scope = _provider.CreateScope();
 
         using var restored = PropagatorOf(scope)
-            .Restore(new Dictionary<string, string> { [ContextHeaders.TenantId] = TestTenants.Acme }, scope.ServiceProvider);
+            .Restore(
+                new Dictionary<string, string> { [ContextHeaders.TenantId] = TestTenants.Acme },
+                scope.ServiceProvider);
 
-        Assert.Equal(TenantId.Parse(TestTenants.Acme, null), scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId);
+        Assert.Equal(
+            TenantId.Parse(TestTenants.Acme, null),
+            scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId);
     }
 
     [Fact]

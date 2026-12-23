@@ -123,7 +123,9 @@ public sealed class AuditingATenantDatabase(
             await database.ScalarAsync<string>(
                 "SELECT Customer FROM orders.Orders WHERE Id = @id",
                 ("@id", orderId.Value)));
-        Assert.Single(await RecordsOfAsync(orderId), r => r.Action == "changed" && r.TenantId == Guid.Parse(TestTenants.Acme));
+        Assert.Single(
+            await RecordsOfAsync(orderId),
+            r => r.Action == "changed" && r.TenantId == Guid.Parse(TestTenants.Acme));
         Assert.DoesNotContain(
             await database.ReadAuditTrailAsync(),
             r => r.Changes.Any(c => c.NewValue?.Value == $"Written in host scope {registration}"));

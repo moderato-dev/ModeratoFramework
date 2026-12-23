@@ -251,7 +251,8 @@ public static class BffEndpointRouteBuilderExtensions
     }
 
     private static async Task<string?> TenantSlugOfAsync(HttpContext context, string? tenantId) =>
-        context.RequestServices.GetService<ITenantCatalog>() is { } catalog && TenantId.TryParse(tenantId, null, out var id)
+        context.RequestServices.GetService<ITenantCatalog>() is { } catalog
+            && TenantId.TryParse(tenantId, null, out var id)
             ? (await catalog.FindAsync(id, context.RequestAborted))?.Slug.Value
             : null;
 

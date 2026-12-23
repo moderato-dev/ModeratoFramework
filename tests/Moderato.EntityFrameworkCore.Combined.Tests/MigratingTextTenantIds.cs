@@ -7,7 +7,6 @@ using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.Idempotency.Abstractions;
 using Moderato.Migrations;
 using Moderato.MultiTenancy.Primitives;
-using Moderato.Testing.Integration;
 
 namespace Moderato.EntityFrameworkCore.Combined.Tests;
 

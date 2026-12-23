@@ -92,6 +92,8 @@ Moderato.Testing.Integration.FakeOidcUser.Roles.get -> System.Collections.Generi
 Moderato.Testing.Integration.FakeOidcUser.Roles.init -> void
 Moderato.Testing.Integration.FakeOidcUser.Tenant.get -> string?
 Moderato.Testing.Integration.FakeOidcUser.Tenant.init -> void
+Moderato.Testing.Integration.FakeOidcUser.TenantId.get -> System.Guid?
+Moderato.Testing.Integration.FakeOidcUser.TenantId.init -> void
 Moderato.Testing.Integration.HttpRequestExtensions
 Moderato.Testing.Integration.HttpResponseAssertions
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>

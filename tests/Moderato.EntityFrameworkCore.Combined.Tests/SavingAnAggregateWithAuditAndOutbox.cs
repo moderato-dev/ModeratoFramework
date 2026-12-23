@@ -137,7 +137,8 @@ public sealed class SavingAnAggregateWithAuditAndOutbox(
         var messagesBefore = (await database.ReadOutboxAsync()).Count;
         var order = new Order();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => app.InTenantAsync(TestTenants.Acme, async (db, services) =>
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => app.InTenantAsync(TestTenants.Acme, async (db, services) =>
         {
             var row = new OrderRow { Customer = "Rolled back" };
             db.Orders.Add(row);

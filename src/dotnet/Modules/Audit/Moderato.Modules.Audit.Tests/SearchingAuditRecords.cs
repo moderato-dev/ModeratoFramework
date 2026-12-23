@@ -33,7 +33,9 @@ public sealed class SearchingAuditRecords(
     {
         var scope = NewScope();
         var acme = await StoreAsync(Records.Note(_app.Time, tenantId: TestTenants.Acme, scopeId: scope));
-        await StoreAsync(Records.Note(_app.Time, tenantId: TestTenants.Globex, scopeId: scope), tenantId: TestTenants.Globex);
+        await StoreAsync(
+            Records.Note(_app.Time, tenantId: TestTenants.Globex, scopeId: scope),
+            tenantId: TestTenants.Globex);
 
         var page = await SearchAsync(TestTenants.Acme, new AuditRecordsQuery { ScopeId = scope });
 
@@ -130,7 +132,9 @@ public sealed class SearchingAuditRecords(
         var storedSecond = await StoreAsync(Records.Note(_app.Time, scopeId: scope, occurredAt: at));
 
         var first = await SearchAsync(TestTenants.Acme, new AuditRecordsQuery { ScopeId = scope, PageSize = 2 });
-        var second = await SearchAsync(TestTenants.Acme, new AuditRecordsQuery { ScopeId = scope, PageSize = 2, Page = 2 });
+        var second = await SearchAsync(
+            TestTenants.Acme,
+            new AuditRecordsQuery { ScopeId = scope, PageSize = 2, Page = 2 });
 
         Assert.Equal([storedSecond.RecordId, storedFirst.RecordId], first.Items.Select(r => r.RecordId));
         Assert.Equal([oldest.RecordId], second.Items.Select(r => r.RecordId));

@@ -12,7 +12,8 @@ public interface ITenantResolver
     /// <summary>Reads the tenant ID of the request; runs after authentication.</summary>
     /// <param name="context">The request.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
-    /// <returns>The raw tenant ID (a GUID as text, never the slug), or <see langword="null"/> when the request names none.</returns>
+    /// <returns>The raw tenant ID (a GUID as text, never the slug), or <see langword="null"/> when the request
+    /// names none.</returns>
     ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken);
 }
 

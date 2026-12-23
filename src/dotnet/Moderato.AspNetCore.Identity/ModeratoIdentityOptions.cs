@@ -117,8 +117,8 @@ public sealed class PersonaOptions
     public IList<string> Environments { get; } = [];
 
     /// <summary>
-    /// The personas file, relative to the content root: a JSON array of <c>{ "id", "name", "tenant", "tenantId", "roles": [],
-    /// "email" }</c>. Default <c>personas.json</c>.
+    /// The personas file, relative to the content root: a JSON array of <c>{ "id", "name", "tenant", "tenantId",
+    /// "roles": [], "email" }</c>. Default <c>personas.json</c>.
     /// </summary>
     public string File { get; set; } = "personas.json";
 

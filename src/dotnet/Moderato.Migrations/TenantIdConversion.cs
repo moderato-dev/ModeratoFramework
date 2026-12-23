@@ -56,8 +56,8 @@ internal sealed class TenantIdConversion(
             return;
 
         throw new InvalidOperationException(
-            $"{ConfiguredTenantIds.Section} has no tenant with slug {string.Join(", ", unknown)}, but schema '{schema}' "
-            + "has data of it. Configure each in the Migrator: the old text as Slug, a new GUID as Id.");
+            $"{ConfiguredTenantIds.Section} has no tenant with slug {string.Join(", ", unknown)}, but schema "
+            + $"'{schema}' has data of it. Configure each in the Migrator: the old text as Slug, a new GUID as Id.");
     }
 
     private List<TextColumn> TextColumns() => Query(
@@ -264,7 +264,11 @@ internal sealed class TenantIdConversion(
         public string? Property { get; } = Text(Body, TenantProperty);
 
         public IEnumerable<string> RequiredTexts =>
-            new[] { Header, Type.EndsWith(AuditTypeSuffix, StringComparison.Ordinal) ? Property : null }.OfType<string>();
+            new[]
+            {
+                Header,
+                Type.EndsWith(AuditTypeSuffix, StringComparison.Ordinal) ? Property : null,
+            }.OfType<string>();
 
         private static string? Text(JsonObject? json, string name) =>
             json?[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
