@@ -14,10 +14,11 @@
 |Edit forms guard unsaved changes (`<UnsavedChangesGuard form={form} />`)|Review|
 |Forms validate with one Zod mini schema per form (`schemaValidation`), messages from `t`; `isRequired`/`maxLength` from `fieldConstraints`, no length literals in JSX|Review|
 |A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
+|Every failing action shows its server error; no unhandled `mutateAsync` rejection|ESLint `moderato/shown-mutation-error`|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|
-|Docs updated in their one home, same PR (ADR-0014)|`docs-check.mjs` (links, sizes, index, llms.txt) + review|
+|Docs updated in their one home, same PR (ADR-0014)|`docs-check.mjs` (links, sizes, index) + review|
 |PR title conventional, readable as changelog line|PR title check|
 |Breaking change has an upgrade guide (+ code fix where possible)|Review|
 |General feedback captured|Human + review|

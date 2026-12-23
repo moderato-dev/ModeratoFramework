@@ -1,6 +1,6 @@
 # Docs
 
-Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md). AI index: [/llms.txt](../llms.txt).
+Map of all documentation. Rules: [ADR-0014](adr/0014-framework-documentation.md). AI index: `llms.txt`, made at a release: in its tag and attached to the GitHub release (locally: `node scripts/build-llms-txt.mjs`).
 
 ## Where to document what
 |Fact|Home|

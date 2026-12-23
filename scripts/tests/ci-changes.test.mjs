@@ -12,7 +12,7 @@ const only = (...jobs) => ({ ...none, ...Object.fromEntries(jobs.map((job) => [j
 
 describe('affectedJobs picks the CI jobs a pull request needs from its changed files', () => {
   test('docs only (ADRs, guides, root markdown) runs no build job', () =>
-    assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md', 'llms.txt']), none));
+    assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md']), none));
   test('a skill outside the package references runs no build job', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-react/skills/forms/SKILL.md']), none));
   test('the release scripts run no build job (their node tests run in checks)', () =>

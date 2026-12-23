@@ -24,6 +24,7 @@ Proposed · frontend · 2026-12-21
 |`MutationCache({ onError })` in `createShellQueryClient`|The query client is created before the telemetry sink exists; a subscription in `ShellProvider` sees both|
 
 ## Consequences
+- Actions outside a form follow the same rule; lint `moderato/shown-mutation-error` (`@moderato-dev/eslint-config`) fails on a mutation whose `error` is never read and on an uncaught `mutateAsync` (#388).
 - A form shows at most one server message, above the fields; field messages come from the schema only.
 - A mismatch shows up in telemetry with its field names: align the schema with the backend.
 - Breaking for apps on the preview packages: replace `applyServerErrors`/`problemText`/`isBusinessProblem` with `FormProblem` + `mutate`.

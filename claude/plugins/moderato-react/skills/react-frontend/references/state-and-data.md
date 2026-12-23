@@ -39,7 +39,8 @@ const { data } = useSuspenseQuery(getDemo(id));                                 
 - Mutation (`src/web/packages/api/test/query.test.tsx`): invalidation of related keys, one Idempotency-Key per `mutate`:
 ```ts
 const save = useApiMutation(setPriceListMutation(performance.performanceId, ifMatch(performance)), { invalidates: [catalogQueries.all()] });
-await save.mutateAsync({ prices });   // no body: cancel.mutateAsync({}) (ApiNoBody)
+save.mutate({ prices }, { onSuccess });   // no body: cancel.mutate({}) (ApiNoBody)
+// Show every failure: <FormProblem error={save.error} /> (forms-and-errors)
 ```
   The path parameter differs per row (a list action): pass a function, `useApiMutation((v: { id: string }, init) => deactivateDiscountCode(v.id, init))`.
   `setData: (data, variables) => queryKey` stores the returned data under a key.
