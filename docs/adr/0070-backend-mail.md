@@ -1,6 +1,6 @@
 # ADR-0070: Mail: typed mails, encrypted while waiting, filled in when sending
 
-Proposed · backend · 2026-12-23
+Accepted · backend · 2026-12-23
 
 ## Context
 - Forgot password, email change (#233) and most modules must send mail; the framework has nothing for it (#227, #348).

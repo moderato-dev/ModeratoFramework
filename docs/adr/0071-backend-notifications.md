@@ -1,6 +1,6 @@
 # ADR-0071: Notifications: types in code, channels chosen by the client app, on top of mail
 
-Proposed · backend · 2026-12-23
+Accepted · backend · 2026-12-23
 
 ## Context
 - Users must hear what happens in the app, where they work: in the app, by mail, on their phone (#355).
@@ -22,6 +22,7 @@ Proposed · backend · 2026-12-23
 - The client app sets which types may use which channels, and which are required. A user cannot switch a required one off.
 - Mail channel: a mail template, optionally in the master layout, filled with subject, text and actions, plus a link to the preferences.
 - Push: each type says whether its text may show details on a locked screen, or a neutral text. No default.
+- Encrypting and sending push is our own package `Moderato.WebPush`, on the encryption classes in .NET, without other packages. It must reproduce the worked example of RFC 8291.
 
 **Preferences**
 - Per type and channel. The client app sets per type which mail choices exist (now, daily, weekly, no mail, or own schedules) and whether the user may pick. Tenant defaults come from the settings layers (ADR-0058).
@@ -43,10 +44,12 @@ Proposed · backend · 2026-12-23
 |Unsubscribe button opens the preferences page|RFC 8058: the click must work without a page or sign-in|
 |Actions in a mail always direct|Anyone with the mail could approve; mail scanners open links|
 |Live bell in the first release|Extra services for apps that do not need it; polling works everywhere|
+|`WebPush` or `Lib.Net.Http.WebPush` package|Both bring `Portable.BouncyCastle` from 2021; .NET has what is needed|
 |One list over all tenants now|Mixes data of several customers, against a session per tenant (ADR-0064)|
 
 ## Consequences
-- #356 builds types, builder and preferences, #357 the inbox, #358 and #176 the channels, #359 the editing of texts. Needs the mail release (ADR-0070).
+- #356 builds types, builder and preferences, #357 the inbox, #456 the push package, #358 and #176 the channels, #359 the editing of texts. Needs the mail release (ADR-0070).
+- We maintain the push encryption ourselves; it gets an independent security review.
 - With polling a notification appears after a short delay.
 - A direct action needs its own safe link: for one user, one action, limited in time, and the user's permission is checked at the click.
 - Later: Teams and Slack (#452), live updates (#453), grouping and views over tenants (#360), quiet hours and fallback (#361).
