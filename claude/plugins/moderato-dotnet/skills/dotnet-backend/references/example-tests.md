@@ -1,6 +1,6 @@
 # Example: tests
 
-Source: `tests/Banking/tests`. Domain tests need nothing; integration tests need SQL Server ([integration-tests.md](../../dotnet-testing/references/integration-tests.md)).
+Source: `tests/Banking/src/Banking/Banking.Domain.Tests` and `Banking.IntegrationTests`. Domain tests need nothing; integration tests need SQL Server ([integration-tests.md](../../dotnet-testing/references/integration-tests.md)).
 
 ## Domain tests (`Banking.Domain.Tests`): class + test names read as a specification
 <!-- snippet: stored-customers opening-an-account-domain -->

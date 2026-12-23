@@ -18,7 +18,7 @@ public sealed class ProvisioningTheServiceBusEmulator(
         var expected = topology.ToEmulatorConfig();
         if (Environment.GetEnvironmentVariable("MODERATO_WRITE_EMULATOR_CONFIG") is { Length: > 0 } target)
             await File.WriteAllTextAsync(
-                Path.Combine(AppRoot(), target),
+                Path.Combine(AppRootLocation.AppRoot(), target),
                 expected,
                 TestContext.Current.CancellationToken);
 
@@ -28,14 +28,5 @@ public sealed class ProvisioningTheServiceBusEmulator(
 
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(expected), JsonNode.Parse(committed)),
             "compose/servicebus-emulator.json is out of date: regenerate it (see the class summary).");
-    }
-
-    private static string AppRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Ticketing.slnx")))
-            directory = directory.Parent;
-        return directory?.FullName ?? throw new InvalidOperationException(
-            "Ticketing.slnx not found above the test output.");
     }
 }

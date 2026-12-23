@@ -8,9 +8,10 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
 |`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
+|`src/dotnet/Modules/<Module>/`|A framework module: its packages and their tests together|
 |`src/web/`|`@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
-|`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
+|`tests/`|Package tests (a module's: in its folder); `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
 |`docs/adr/`|Why (skills cite the number)|
 |`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates, release (`release.yml`); CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
@@ -30,7 +31,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
 
 ## Workflow
-- Backlog: GitHub Issues. A milestone is a release (`0.Y.0-preview.N`, or a phase until sliced); issue field Priority; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the oldest open release, highest priority first. Git and releases: `docs/MAINTAINING.md`.
+- Backlog: GitHub Issues. A milestone is a release (`0.1.0-preview.N`, or a phase until sliced); issue field Priority; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the oldest open release, highest priority first. Git and releases: `docs/MAINTAINING.md`.
 - One issue = one closed step, test first, on `fix/<issue>` from the release branch; `#<issue>` in every commit. Delete merged branches.
 - Status: `status/in-progress` while working → comment the commits and how it was verified → `status/implemented`; the owner confirms and closes. `status/blocked` + a comment when the owner must decide.
 - End of a release: summary on its tracking issue, self-review, publish the preview, then the next release.

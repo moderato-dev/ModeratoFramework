@@ -7,6 +7,8 @@
 - Module names: one constant class per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`, `Schema`, `ConnectionStringName`). The name keys the outbox, idempotency store, jobs, audit policy and message types: lowercase, kebab-case if several words.
 
 ## Projects per module (`dotnet new moderato-module` creates them)
+Everything of a module lies in `src/<M>/`, its tests included; `tests/` holds only what spans modules (`<App>.ConventionTests`, `<App>.FlowTests`). Checked by `ModulesKeepTheirProjectsTogether` (ADR-0012).
+
 |Project|Contains|Packages (Layer)|
 |-|-|-|
 |`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors (`<Aggregate>Errors`) + unions (`<Area>/Errors/`), `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
@@ -18,6 +20,7 @@
 |`<M>.Infrastructure.<Integration>`|One adapter per outbound integration|`Moderato.Http`|
 |`<M>.Api`|One `IEndpoint` class per use case, `<Area>/`|`Layer.Api`|
 |`<M>.Module`|`IModule` implementation|`Layer.Module`|
+|`<M>.Domain.Tests` · `<M>.IntegrationTests`|The module's tests (`dotnet-testing`); never packed or published|`Layer.Testing`|
 
 ## Folders
 One folder per aggregate (`<Area>` = the aggregate's plural, `Orders`), never one per use case; namespace = folder. Checked by `FoldersFollowTheAggregate()` ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).

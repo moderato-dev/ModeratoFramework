@@ -1,0 +1,5 @@
+<Project>
+  <!-- A module's folder holds its packages and their tests (ADR-0012): a *.Tests project gets the settings of tests/, a package those of src/dotnet. -->
+  <Import Project="../../../tests/Directory.Build.props" Condition="$(MSBuildProjectName.EndsWith('.Tests'))" />
+  <Import Project="../Directory.Build.props" Condition="!$(MSBuildProjectName.EndsWith('.Tests'))" />
+</Project>

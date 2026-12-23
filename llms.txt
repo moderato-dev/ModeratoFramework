@@ -23,6 +23,10 @@
 - [moderato-engineering/write-adr](claude/plugins/moderato-engineering/skills/write-adr/SKILL.md): Writes an Architecture Decision Record in the Moderato format and updates the index. Use when a significant technical choice is made or changed, or when asked to document a decision.
 - [moderato-react/frontend-testing](claude/plugins/moderato-react/skills/frontend-testing/SKILL.md): Applies Moderato frontend testing conventions - Vitest with Testing Library and testApp for features, Storybook stories with jsdom axe checks, Playwright end-to-end tests per feature in three layers, located by test id and role, never by text. Use when writing or reviewing frontend tests or stories.
 - [moderato-react/react-frontend](claude/plugins/moderato-react/skills/react-frontend/SKILL.md): Applies Moderato conventions to React and TypeScript frontends - the generated app and feature packages, shell, typed API layer, TanStack Query/Router/Form, forms and errors, UI contracts and the Tailwind adapter, i18n, accessibility. Use when writing, changing or reviewing frontend code in a Moderato solution.
+- [moderato-way/decide](claude/plugins/moderato-way/skills/decide/SKILL.md): Settle a type/decision issue with the owner and record it. Use for open choices that block issues of a release.
+- [moderato-way/deliver](claude/plugins/moderato-way/skills/deliver/SKILL.md): Refine a release with the owner, then implement, review, test, merge and publish it with one background workflow. Use when the owner says to start or continue a release or a wave.
+- [moderato-way/review-feedback](claude/plugins/moderato-way/skills/review-feedback/SKILL.md): Turn the owner's review feedback on code or behaviour into prioritised issues that cover the whole code base. Use after any review round or remark about quality.
+- [moderato-way/triage](claude/plugins/moderato-way/skills/triage/SKILL.md): Give loose or stale issues a type, priority and release. Use when issues lack them or before refining a release.
 
 ## References
 - [Delivery and operations](claude/plugins/moderato-azure/skills/azure-bicep/references/delivery.md)

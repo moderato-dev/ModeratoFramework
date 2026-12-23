@@ -12,6 +12,12 @@
     <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
   </PropertyGroup>
 
+  <!-- Tests live beside the code they test, inside the module's folder (ADR-0012): never a package or part of a publish. -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+
   <!-- Opt-in multitenancy (ADR-0042): <ModeratoMultiTenancy>true</ModeratoMultiTenancy> in the app's Directory.Build.props adds
        the family package that matches the layer package a project references (like UseWPF in Microsoft.NET.Sdk). NuGet
        dependencies are static, so the layer packages leave the family out; an MSBuild project SDK is resolved before restore. -->

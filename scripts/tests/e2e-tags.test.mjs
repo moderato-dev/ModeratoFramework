@@ -29,7 +29,7 @@ describe('selectTags', () => {
     assert.deepEqual(selectTags(['pnpm-lock.yaml.bak'], areas), []));
 
   test('changes no area covers (docs, domain tests) select nothing', () =>
-    assert.deepEqual(selectTags(['README.md', 'tests/Catalog.Domain.Tests/HallTests.cs'], areas), []));
+    assert.deepEqual(selectTags(['README.md', 'src/Catalog/Catalog.Domain.Tests/HallTests.cs', 'src/Catalog/Catalog.IntegrationTests/Halls/AddingAHall.cs'], areas), []));
 
   test('Windows separators match as well', () =>
     assert.deepEqual(selectTags(['src\\web-features\\backoffice\\x.ts'], areas), ['@backoffice']));

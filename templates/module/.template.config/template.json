@@ -116,10 +116,10 @@
       "path": "src/ModeratoModule/ModeratoModule.Module/ModeratoModule.Module.csproj"
     },
     {
-      "path": "tests/ModeratoModule.Domain.Tests/ModeratoModule.Domain.Tests.csproj"
+      "path": "src/ModeratoModule/ModeratoModule.Domain.Tests/ModeratoModule.Domain.Tests.csproj"
     },
     {
-      "path": "tests/ModeratoModule.IntegrationTests/ModeratoModule.IntegrationTests.csproj"
+      "path": "src/ModeratoModule/ModeratoModule.IntegrationTests/ModeratoModule.IntegrationTests.csproj"
     },
     {
       "condition": "(hasIntegration)",
