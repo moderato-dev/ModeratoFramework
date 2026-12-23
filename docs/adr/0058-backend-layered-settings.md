@@ -40,7 +40,7 @@ Accepted · backend · 2026-12-23
 
 **Secrets**
 - A secret setting stores a reference only. The value is resolved from the secret store when read; never returned by an API, never logged; the UI can set or replace it, not read it.
-- One secret store port with adapters: Azure Key Vault, HashiCorp Vault/OpenBao, AWS Secrets Manager, and the database encrypted with ASP.NET Core Data Protection.
+- One secret store port with adapters: Azure Key Vault, HashiCorp Vault/OpenBao, AWS Secrets Manager, and the database encrypted with ASP.NET Core Data Protection. Built first: Key Vault and the database (#364).
 - The database adapter is a real option (on-premises without a vault), safe only when the key ring lives outside the database and is protected by a certificate or DPAPI; it refuses an unprotected key ring.
 
 **Editions: modelled only, built later (#366, #367)**
