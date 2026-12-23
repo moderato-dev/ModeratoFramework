@@ -10,5 +10,7 @@
     "gh workflow run nightly.yml --ref <release branch>",
     "gh workflow run e2e-fast.yml --ref <release branch>"
   ],
-  "release": "gh workflow run release.yml --ref main -f channel=preview, wait, read the version from the new GitHub release. Probe it in an empty temp directory outside the repositories: dnx -y Moderato.Cli@<version> new Probe --yes --auth fake with the GitHub Packages feed, then dotnet build, dotnet test, pnpm build."
+  "release": "gh workflow run release.yml --ref main -f channel=preview, wait, read the version from the new GitHub release. Probe it in an empty temp directory outside the repositories: dnx -y Moderato.Cli@<version> new Probe --yes --auth fake with the GitHub Packages feed, then dotnet build, dotnet test, pnpm build.",
+  "runApp": "The real app is samples/Ticketing on local packs: node scripts/pack-local.mjs and node scripts/pack-local-js.mjs (repository root), then in samples/Ticketing dotnet restore --force-evaluate and pnpm install; do not commit the lock file changes. SQL Server: eval \"$(bash samples/Ticketing/scripts/dev/start-sql.sh)\" sets MODERATO_TEST_SQL. samples/Ticketing/scripts/e2e/run.mjs shows how to start database, FakeOidc, FakePsp and host; https://localhost:7180, sign in as a persona of FakeOidc. For templates and the CLI: generate a new app in an empty temp folder and run that.",
+  "releasePage": "7f69923b-d56c-48de-be47-0ca70e7f0504"
 }

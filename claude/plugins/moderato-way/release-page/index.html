@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moderato releases</title>
+<meta name="claude:search" content="Release overview of the Moderato framework. Pick a version to read its short release notes, open a change for details and what was tested, look through screenshots, and see the checks that ran and what is still open. Also a changelog or release notes page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; version picker stays on top, screenshots use the full column width. */
+:root {
+  --bg: #f5f7f8; --surface: #ffffff; --ink: #17232b; --muted: #566670; --line: #d5dde1; --accent: #0b6477;
+  --good: #1f7a45; --bad: #b3261e;
+  --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #10181d; --surface: #18232a; --ink: #e4ecef; --muted: #9aabb4; --line: #2d3b43; --accent: #66bfd2; --good: #6cc592; --bad: #f28b82; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #10181d; --surface: #18232a; --ink: #e4ecef; --muted: #9aabb4; --line: #2d3b43; --accent: #66bfd2; --good: #6cc592; --bad: #f28b82; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+.bar { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 10px; }
+.bar strong { margin-right: auto; }
+select, .step { font: 500 14px var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.step { cursor: pointer; } .step:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main.wrap { padding-block: 28px 64px; display: grid; gap: 32px; }
+main > * { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+p, ul { margin: 0; } ul { padding-left: 20px; }
+.meta { color: var(--muted); font: 500 14px var(--mono); margin-bottom: 14px; }
+.list { border-top: 1px solid var(--line); }
+.change { border-bottom: 1px solid var(--line); }
+.change summary, .change .plain { display: flex; gap: 12px; align-items: baseline; padding: 12px 0; }
+.change summary { cursor: pointer; list-style: none; } .change summary::-webkit-details-marker { display: none; }
+.change summary::after { content: "+"; margin-left: auto; color: var(--accent); font: 500 18px var(--mono); }
+.change[open] summary::after { content: "−"; }
+.tag { flex: 0 0 74px; color: var(--muted); font-size: 14px; } .tag.Breaking { color: var(--bad); font-weight: 600; }
+.more { padding: 0 0 16px; display: grid; gap: 10px; } .more p { max-width: 65ch; }
+.label { color: var(--muted); }
+.shots { display: grid; gap: 16px; }
+figure { margin: 0; } figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+figcaption { color: var(--muted); font-size: 14px; padding-top: 6px; }
+.gates { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 24px; list-style: none; padding: 0; }
+.ok { color: var(--good); font-weight: 600; } .no { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <strong>Moderato releases</strong>
+  <button class="step" id="older" type="button">Older</button>
+  <label><span class="label">Version </span><select id="version"></select></label>
+  <button class="step" id="newer" type="button">Newer</button>
+</div></div>
+<main class="wrap" id="release" aria-live="polite"><p>Loading the releases.</p></main>
+<script type="module">
+const main = document.getElementById('release'), picker = document.getElementById('version');
+const older = document.getElementById('older'), newer = document.getElementById('newer');
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(c => c != null));
+  return node;
+};
+const slugOf = version => 'v' + version.replace(/[^a-zA-Z0-9]+/g, '-');
+const load = async path => {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(path);
+  return response.json();
+};
+const section = (title, body) => el('section', {}, el('h2', { textContent: title }), body);
+const bullets = items => el('ul', {}, ...items.map(text => el('li', { textContent: text })));
+
+function change(item, base) {
+  const head = [el('span', { className: `tag ${item.group}`, textContent: item.group }), el('span', { textContent: item.title })];
+  const shots = item.shots ?? [];
+  if (!item.detail && !item.tested && !shots.length) return el('div', { className: 'change' }, el('div', { className: 'plain' }, ...head));
+
+  const issues = (item.issues ?? []).map(n => '#' + n).join(', ');
+  return el('details', { className: 'change', open: shots.length > 0 },
+    el('summary', {}, ...head),
+    el('div', { className: 'more' },
+      item.detail ? el('p', { textContent: item.detail }) : null,
+      item.tested ? el('p', {}, el('span', { className: 'label', textContent: 'Tested: ' }), item.tested) : null,
+      issues ? el('p', { className: 'label', textContent: 'Issues ' + issues }) : null,
+      shots.length ? el('div', { className: 'shots' }, ...shots.map(shot => el('figure', {},
+        el('img', { src: base + shot.src, alt: shot.alt, loading: 'lazy' }), el('figcaption', { textContent: shot.alt })))) : null));
+}
+
+let versions = [], current = 0;
+async function show(index) {
+  current = index;
+  const version = versions[index], base = `releases/${version}/`;
+  picker.value = version;
+  older.disabled = index >= versions.length - 1;
+  newer.disabled = index <= 0;
+  try {
+    const r = await load(base + 'release.json');
+    if (versions[current] !== version) return;
+    main.replaceChildren(...[
+      el('header', {}, el('h1', { textContent: r.theme }), el('p', { className: 'meta', textContent: [r.version, r.date, r.status].filter(Boolean).join(' · ') }), bullets(r.summary ?? [])),
+      r.changes?.length ? section('Changes', el('div', { className: 'list' }, ...r.changes.map(c => change(c, base)))) : null,
+      r.gates?.length ? section('Checks', el('ul', { className: 'gates' }, ...r.gates.map(g => el('li', {},
+        el('span', { className: g.ok ? 'ok' : 'no', textContent: g.ok ? 'Passed ' : 'Failed ' }), g.name, g.note ? el('span', { className: 'label', textContent: ` (${g.note})` }) : null)))) : null,
+      r.toTry?.length ? section('For you to try', bullets(r.toTry)) : null,
+      r.open?.length ? section('Still open', bullets(r.open)) : null,
+    ].filter(Boolean));
+  } catch {
+    main.replaceChildren(el('p', { textContent: `The notes of ${version} could not be loaded. Reload the page to try again.` }));
+  }
+}
+const go = index => { location.hash = slugOf(versions[index]); };
+const route = () => show(Math.max(0, versions.findIndex(v => slugOf(v) === location.hash.slice(1))));
+picker.addEventListener('change', () => go(versions.indexOf(picker.value)));
+older.addEventListener('click', () => go(current + 1));
+newer.addEventListener('click', () => go(current - 1));
+addEventListener('hashchange', route);
+try {
+  versions = await load('releases/index.json');
+  picker.append(...versions.map(v => el('option', { value: v, textContent: v })));
+  route();
+} catch {
+  main.replaceChildren(el('p', { textContent: 'The list of releases could not be loaded. Reload the page to try again.' }));
+}
+</script>
+</body>
+</html>
