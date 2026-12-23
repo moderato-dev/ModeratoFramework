@@ -1,35 +1,22 @@
-import { useApiMutation } from '@moderato-dev/api';
-import { useFormat, useTranslation, type Translation } from '@moderato-dev/i18n';
-import {
-  bindField,
-  fieldConstraints,
-  FormProblem,
-  schemaValidation,
-  usePermission,
-  useListSearch,
-} from '@moderato-dev/shell';
+import { useFormat, useTranslation } from '@moderato-dev/i18n';
+import { usePermission, useListSearch } from '@moderato-dev/shell';
 import {
   Badge,
   Button,
-  Dialog,
   EmptyState,
-  Form,
   PageHeader,
   Pagination,
   Stack,
   Table,
-  TextField,
   type TableColumn,
 } from '@moderato-dev/ui-contracts';
-import { useForm } from '@tanstack/react-form';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
-import { z } from 'zod/mini';
+import { useState } from 'react';
 import type * as Model from '@ticketing/api/model';
-import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
 import { paymentStateTone } from '../../lib/paymentStateTone.js';
 import { findPayments } from '../../queries.js';
 import { paymentsRoute as route } from '../../routes.js';
+import { RefundDialog } from './RefundDialog.js';
 
 type Item = Model.PaymentListItem;
 
@@ -55,7 +42,11 @@ export function PaymentsPage() {
     {
       id: 'state',
       header: t('payments.column.state'),
-      cell: (p) => <Badge tone={paymentStateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge>,
+      cell: (p) => (
+        <Badge tone={paymentStateTone[p.state]} testId={`payment-status-${p.state}`}>
+          {t(`payments.state.${p.state}`)}
+        </Badge>
+      ),
     },
     {
       id: 'started',
@@ -102,81 +93,5 @@ export function PaymentsPage() {
         />
       ) : null}
     </Stack>
-  );
-}
-
-const refundReasonMaxLength = 200;
-
-const refundSchema = (t: Translation<'backoffice'>['t']) =>
-  z.object({
-    reason: z
-      .string()
-      .check(
-        z.trim(),
-        z.minLength(1, t('refund.reasonRequired')),
-        z.maxLength(refundReasonMaxLength, t('form.tooLong', { max: refundReasonMaxLength })),
-      ),
-  });
-
-function RefundDialog({ payment, onClose }: { payment: Item; onClose: () => void }) {
-  const { t } = useTranslation('backoffice');
-  const refund = useApiMutation(
-    (v: { paymentId: string; body: Model.RefundPaymentRequest }, init) =>
-      refundPayment(v.paymentId, v.body, init),
-    { invalidates: [paymentsQueries.all()] },
-  );
-  const schema = useMemo(() => refundSchema(t), [t]);
-  const form = useForm({
-    defaultValues: { reason: '' },
-    ...schemaValidation(schema),
-    onSubmit: ({ value }) => {
-      refund.mutate(
-        { paymentId: payment.paymentId, body: schema.parse(value) },
-        { onSuccess: onClose },
-      );
-    },
-  });
-  return (
-    <Dialog
-      isOpen
-      onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          onClose();
-        }
-      }}
-      title={t('refund.title')}
-      role="alertdialog"
-      actions={
-        <>
-          <Button variant="secondary" onPress={onClose}>
-            {t('refund.keep')}
-          </Button>
-          <Button
-            variant="danger"
-            isPending={refund.isPending}
-            onPress={() => void form.handleSubmit()}
-            testId="confirm-refund"
-          >
-            {t('refund.submit')}
-          </Button>
-        </>
-      }
-    >
-      <Form aria-label={t('refund.title')} onSubmit={() => void form.handleSubmit()}>
-        <Stack gap="md">
-          <FormProblem error={refund.error} />
-          <form.Field name="reason">
-            {(field) => (
-              <TextField
-                {...bindField<string>(field)}
-                {...fieldConstraints(schema.shape.reason)}
-                label={t('refund.reason')}
-                testId="refund-reason"
-              />
-            )}
-          </form.Field>
-        </Stack>
-      </Form>
-    </Dialog>
   );
 }

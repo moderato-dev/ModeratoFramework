@@ -41,6 +41,7 @@ export function CancelPerformanceDialog({ performanceId }: { performanceId: stri
             <Button
               variant="danger"
               isPending={cancel.isPending}
+              testId="confirm-cancel-performance"
               onPress={() => {
                 cancel.mutate(
                   {},

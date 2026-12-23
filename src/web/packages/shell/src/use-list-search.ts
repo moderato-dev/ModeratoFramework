@@ -24,7 +24,7 @@ export interface ListSearch<S extends ListQuery> {
   filters: S;
   /** Spread on `<Table>`: controlled sort; a new sort goes back to page 1. Empty for a list without sort. */
   table: { sort?: TableSort; onSortChange?: (sort: TableSort) => void };
-  /** `Pagination` props from a `PagedResult`, or `null` while loading or for a single page. */
+  /** `Pagination` props from a `PagedResult` (test id `pagination`; a second list on the page sets its own after the spread), or `null` while loading or for a single page. */
   pagination: (data: PageOf | undefined) => PaginationProps | null;
   /** Changes filters and goes back to page 1: debounced (typing) and replacing the history entry. */
   setFilters: (patch: Partial<Omit<S, 'page' | 'pageSize' | 'sort' | 'direction'>>) => void;
@@ -97,6 +97,7 @@ export function useListSearch<R extends AnyRoute>(
     pagination: (data) =>
       data && (data.totalPages ?? 0) > 1
         ? {
+            testId: 'pagination',
             ...paginationOf({ ...data, totalPages: data.totalPages ?? 0 }, (next) => {
               void write({ page: next }, false);
             }),

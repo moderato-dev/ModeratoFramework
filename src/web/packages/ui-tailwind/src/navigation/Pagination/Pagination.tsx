@@ -34,6 +34,7 @@ export function Pagination({
 }: PaginationProps) {
   const { messages } = useUiEnvironment();
   const sizeId = useId();
+  const idOf = (control: string) => (testId === undefined ? undefined : `${testId}-${control}`);
   const from = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, totalItems);
   return (
@@ -50,6 +51,7 @@ export function Pagination({
             onPageChange(page - 1);
           }}
           aria-label={messages.pagination.previous}
+          testId={idOf('previous')}
         >
           <span aria-hidden="true">‹</span>
         </Button>
@@ -65,6 +67,7 @@ export function Pagination({
               className={`${styles['pagination__page'] ?? ''} ${pageButtonClass}`}
               aria-current={p === page ? 'page' : undefined}
               aria-label={messages.pagination.page(p)}
+              data-testid={idOf(`page-${String(p)}`)}
               onClick={() => {
                 if (p !== page) {
                   onPageChange(p);
@@ -83,6 +86,7 @@ export function Pagination({
             onPageChange(page + 1);
           }}
           aria-label={messages.pagination.next}
+          testId={idOf('next')}
         >
           <span aria-hidden="true">›</span>
         </Button>
@@ -92,6 +96,7 @@ export function Pagination({
           <label htmlFor={sizeId}>{messages.pagination.pageSize}</label>
           <select
             id={sizeId}
+            data-testid={idOf('page-size')}
             className={styles['pagination__select']}
             value={pageSize}
             onChange={(e) => {

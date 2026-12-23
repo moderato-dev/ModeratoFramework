@@ -6,12 +6,15 @@
   "type": "module",
   "scripts": {
     "e2e": "playwright test",
+    "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@playwright/test": "1.60.0",
+    "@moderato-dev/eslint-config": "0.0.0-dev",
     "@moderato-dev/tsconfig": "0.0.0-dev",
     "@types/node": "24.19.5",
+    "eslint": "9.39.5",
     "typescript": "6.0.3"
   }
 }

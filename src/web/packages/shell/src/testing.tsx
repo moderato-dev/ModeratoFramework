@@ -12,7 +12,7 @@ import { configureApi, createShellQueryClient } from './api.js';
 import type { BffAuth, User } from './auth.js';
 import { parseRuntimeConfig } from './config.js';
 import { createAppRouter, rootRoute, type Feature, type LayoutComponent } from './routing.js';
-import { ShellProvider } from './start.js';
+import { ShellProvider } from './shell-provider.js';
 
 export interface TestAppOptions {
   features: readonly Feature[];

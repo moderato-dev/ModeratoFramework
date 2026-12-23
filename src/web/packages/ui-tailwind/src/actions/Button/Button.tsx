@@ -1,6 +1,7 @@
 import { useUiEnvironment, type ButtonProps } from '@moderato-dev/ui-contracts';
 import styles from '../actions.module.css';
-import { cx, VisuallyHidden } from '../../shared/shared.js';
+import { VisuallyHidden } from '../../shared/VisuallyHidden.js';
+import { cx } from '../../shared/shared.js';
 
 /** Native `<button>`. Pending keeps focus (`aria-disabled`) and ignores presses; `aria-busy` announces it. */
 export function Button({

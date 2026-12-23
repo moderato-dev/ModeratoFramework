@@ -21,9 +21,14 @@ export function NewVersionBanner({
   }
   return (
     <Alert
+      testId="new-version"
       tone="info"
       title={text.title}
-      actions={<Button onPress={refreshApp}>{text.refresh}</Button>}
+      actions={
+        <Button testId="new-version-refresh" onPress={refreshApp}>
+          {text.refresh}
+        </Button>
+      }
     >
       {text.body}
     </Alert>

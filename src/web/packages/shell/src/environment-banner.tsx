@@ -50,7 +50,7 @@ export function EnvironmentBanner({
     return null;
   }
   return (
-    <Alert tone={banner.tone} title={banner.label} live="polite">
+    <Alert testId="environment-banner" tone={banner.tone} title={banner.label} live="polite">
       {text.body(banner.name)}
     </Alert>
   );

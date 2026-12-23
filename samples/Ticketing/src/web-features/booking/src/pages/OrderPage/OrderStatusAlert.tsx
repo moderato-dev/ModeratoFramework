@@ -8,26 +8,26 @@ export function OrderStatusAlert({ order }: { order: Model.OrderResponse }) {
     case 'Paid':
     case 'Refunded':
       return (
-        <Alert tone="success" title={t(`status.${order.state}.title`)}>
+        <Alert tone="success" testId="order-alert" title={t(`status.${order.state}.title`)}>
           {t(`status.${order.state}.body`)}
         </Alert>
       );
     case 'Cancelled':
     case 'Expired':
       return (
-        <Alert tone="warning" title={t(`status.${order.state}.title`)}>
+        <Alert tone="warning" testId="order-alert" title={t(`status.${order.state}.title`)}>
           {t(`status.${order.state}.body`)}
         </Alert>
       );
     case 'AwaitingPayment':
       return (
-        <Alert tone="info" title={t('status.AwaitingPayment.title')}>
+        <Alert tone="info" testId="order-alert" title={t('status.AwaitingPayment.title')}>
           {null}
         </Alert>
       );
     case 'Pending':
       return (
-        <Alert tone="info" title={t('order.holdTitle')}>
+        <Alert tone="info" testId="order-alert" title={t('order.holdTitle')}>
           {t('order.holdUntil', { when: new Date(order.expiresAt) })}
         </Alert>
       );

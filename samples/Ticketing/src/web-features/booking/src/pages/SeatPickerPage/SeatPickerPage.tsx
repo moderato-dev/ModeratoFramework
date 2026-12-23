@@ -84,10 +84,14 @@ export function SeatPickerPage() {
         ]}
       />
       <Stack direction="row" align="center">
-        <Badge tone="info">
+        <Badge tone="info" testId="price-level">
           {t('picker.priceLevel', { level: t(`priceLevel.${seatMap.priceLevel}`) })}
         </Badge>
-        {atMax ? <Text tone="warning">{t('picker.max', { max: maxSeats })}</Text> : null}
+        {atMax ? (
+          <Text tone="warning" testId="max-seats">
+            {t('picker.max', { max: maxSeats })}
+          </Text>
+        ) : null}
       </Stack>
       <FormProblem
         error={hold.error}

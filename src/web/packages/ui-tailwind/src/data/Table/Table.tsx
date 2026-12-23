@@ -2,8 +2,6 @@ import { useUiEnvironment, type TableProps } from '@moderato-dev/ui-contracts';
 import type { ReactElement } from 'react';
 import {
   Cell,
-  CheckboxButton,
-  CheckboxField,
   Column,
   Row,
   Table as AriaTable,
@@ -14,19 +12,8 @@ import {
 import styles from '../data.module.css';
 import { Spinner } from '../../feedback/Spinner/Spinner.js';
 import { cx } from '../../shared/shared.js';
+import { SelectionBox } from './SelectionBox.js';
 import { sortDescriptorOf, useTableEngine } from './table-engine.js';
-
-function SelectionBox() {
-  return (
-    <CheckboxField slot="selection">
-      <CheckboxButton className={styles['table__checkbox']}>
-        {({ isSelected, isIndeterminate }) => (
-          <span aria-hidden="true">{isIndeterminate ? '–' : isSelected ? '✓' : ''}</span>
-        )}
-      </CheckboxButton>
-    </CheckboxField>
-  );
-}
 
 /**
  * React Aria Table: grid keyboard navigation, `aria-sort`, row selection with checkboxes, row actions.

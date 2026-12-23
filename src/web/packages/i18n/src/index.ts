@@ -1,7 +1,7 @@
+export { formatMessageKey } from './message-key.js';
 export {
   createI18n,
   defineNamespace,
-  formatMessageKey,
   getTranslator,
   icuFormat,
   pickLanguage,

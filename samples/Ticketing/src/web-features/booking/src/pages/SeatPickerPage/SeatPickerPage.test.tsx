@@ -9,18 +9,18 @@ describe('Choosing seats', () => {
 
   it('shows the seats of each zone, with held and sold seats not selectable', async () => {
     await renderAt(path, newState());
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Spring Gala' }),
-    ).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: 'Stalls' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Spring Gala');
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('Stalls');
     expect(await seatBox('A1')).toBeEnabled();
-    expect(await screen.findByRole('checkbox', { name: 'A3 (held)' })).toBeDisabled();
-    expect(await screen.findByRole('checkbox', { name: 'A4 (sold)' })).toBeDisabled();
+    expect(await seatBox('A3')).toBeDisabled();
+    expect(await seatBox('A3')).toHaveAccessibleName('A3 (held)');
+    expect(await seatBox('A4')).toBeDisabled();
+    expect(await seatBox('A4')).toHaveAccessibleName('A4 (sold)');
   });
 
   it('shows the demand price level', async () => {
     await renderAt(path, newState());
-    expect(await screen.findByText('Demand price level: High')).toBeInTheDocument();
+    expect(await screen.findByTestId('price-level')).toHaveTextContent('Demand price level: High');
   });
 
   it('lists the chosen seats with a ticket type and the total', async () => {
@@ -28,21 +28,23 @@ describe('Choosing seats', () => {
     await userEvent.click(await seatBox('A1'));
     await userEvent.click(await seatBox('A2'));
     expect(await screen.findByTestId('ticket-type-A2')).toBeInTheDocument();
-    expect(await screen.findByText('Total: €120.00')).toBeInTheDocument();
+    expect(await screen.findByTestId('total')).toHaveTextContent('Total: €120.00');
   });
 
   it('allows as many seats as the seat map says', async () => {
     await renderAt(path, newState({ seatMap: { ...seatMapOf(), maxSeatsPerOrder: 2 } }));
     await userEvent.click(await seatBox('A1'));
     await userEvent.click(await seatBox('A2'));
-    expect(await screen.findByText('You can hold at most 2 seats.')).toBeInTheDocument();
+    expect(await screen.findByTestId('max-seats')).toHaveTextContent(
+      'You can hold at most 2 seats.',
+    );
     expect(await seatBox('A3')).toBeDisabled();
   });
 
   it('holds the chosen seats and opens the order, sending an idempotency key', async () => {
     const { backend, router } = await renderAt(path, newState());
     await userEvent.click(await seatBox('A1'));
-    await userEvent.click(screen.getByRole('button', { name: 'Hold seats' }));
+    await userEvent.click(screen.getByTestId('hold-seats'));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/booking/orders/${orderId}`);
     });
@@ -56,7 +58,7 @@ describe('Choosing seats', () => {
   it('keeps Hold seats disabled until a seat is chosen', async () => {
     await renderAt(path, newState());
     await seatBox('A1');
-    expect(screen.getByRole('button', { name: 'Hold seats' })).toBeDisabled();
+    expect(screen.getByTestId('hold-seats')).toBeDisabled();
   });
 
   it('explains inline when a seat was taken meanwhile, refreshes the map and drops the seat from the selection', async () => {
@@ -79,14 +81,14 @@ describe('Choosing seats', () => {
     await renderAt(path, state);
     await userEvent.click(await seatBox('A1'));
     await userEvent.click(await seatBox('A2'));
-    await userEvent.click(screen.getByRole('button', { name: 'Hold seats' }));
+    await userEvent.click(screen.getByTestId('hold-seats'));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveAttribute('data-testid', 'seats-taken');
     expect(alert).toHaveTextContent('Seat A1 is no longer available.');
     await waitFor(() => {
-      expect(screen.getByRole('checkbox', { name: 'A1 (held)' })).toBeDisabled();
+      expect(screen.getByTestId('seat-A1')).toBeDisabled();
     });
-    expect(screen.getByRole('checkbox', { name: 'A2' })).toBeChecked();
+    expect(screen.getByTestId('seat-A2')).toBeChecked();
     expect(screen.queryByTestId('ticket-type-A1')).not.toBeInTheDocument();
   });
 });

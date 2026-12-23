@@ -10,7 +10,7 @@ import {
   generateClient,
   writeClient,
   type GeneratedFiles,
-} from '../src/node/generate.js';
+} from '../src/node/index.js';
 import { main } from '../src/node/cli.js';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));

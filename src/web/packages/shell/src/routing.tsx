@@ -8,11 +8,10 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router';
-import { Button, EmptyState } from '@moderato-dev/ui-contracts';
 import { createContext, createElement, use, type ComponentType, type ReactNode } from 'react';
-import { usePermissions } from './auth-react.js';
-import { useShell } from './context.js';
-import { ProblemView } from './errors.js';
+import { usePermissions } from './use-auth.js';
+import { PageNotFound } from './page-not-found.js';
+import { ProblemView } from './problem-view.js';
 
 export interface ShellRouterContext {
   queryClient: QueryClient;
@@ -23,25 +22,6 @@ export const LayoutContext = createContext<LayoutComponent>(({ children }) => ch
 
 function ShellRoot() {
   return createElement(use(LayoutContext), null, <Outlet />);
-}
-
-function PageNotFound() {
-  const { messages } = useShell();
-  return (
-    <EmptyState
-      title={messages.pageNotFound.title}
-      description={messages.pageNotFound.body}
-      action={
-        <Button
-          onPress={() => {
-            window.location.assign('/');
-          }}
-        >
-          {messages.pageNotFound.home}
-        </Button>
-      }
-    />
-  );
 }
 
 /**

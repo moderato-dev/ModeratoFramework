@@ -1,7 +1,7 @@
 # Forms and errors
 
 ## Forms (TanStack Form + Zod mini + shell helpers)
-Source: `src/web/packages/shell/src/form.ts`, `errors.tsx` (`FormProblem`); working examples: `src/web/packages/shell/test/form.test.tsx`, `form-problem.test.tsx`; ADR-0053, ADR-0055.
+Source: `src/web/packages/shell/src/form.ts`, `form-problem.tsx`; working examples: `src/web/packages/shell/test/form.test.tsx`, `form-problem.test.tsx`; ADR-0053, ADR-0055.
 - Native attributes for accessibility (`required`, `maxLength`, `type`) stay on the fields; the browser's own validation display is off (`Form` renders `<form noValidate>`). Field messages come from the form schema only: inline under the field (`aria-invalid`, `aria-describedby` on the input) and in the `ErrorSummary` (focused on a failed submit; prop `focusOnChange`, default true; each item links to its field).
 - **One Zod 4 mini schema per form** (`import { z } from 'zod/mini'`), written by hand next to the form: the form model is not the API body (no generated schema). The backend stays authoritative; async validation (uniqueness) via backend helpers.
   - Factory `(t) => z.object({...})`, every check with a message from the feature's `t` (no English in a schema); `useMemo(() => xSchema(t), [t])`. Shared "too long" text: the feature key `form.tooLong` (`{max}`).

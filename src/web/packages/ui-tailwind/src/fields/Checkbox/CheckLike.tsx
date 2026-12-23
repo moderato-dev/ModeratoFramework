@@ -1,7 +1,9 @@
 import type { CheckboxProps } from '@moderato-dev/ui-contracts';
 import { useEffect, useRef } from 'react';
 import styles from '../fields.module.css';
-import { FieldHelp, fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { FieldHelp } from '../../shared/FieldHelp.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 export function CheckLike({ role, props }: { role?: 'switch'; props: CheckboxProps }) {
   const {

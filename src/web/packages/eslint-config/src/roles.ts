@@ -1,0 +1,107 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Linter } from 'eslint';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import reactHooks from 'eslint-plugin-react-hooks';
+import { jsxFiles, testAndStoryFiles, tsFiles } from './files.js';
+import { plugin } from './plugin.js';
+
+/** Restricted for UI adapters: business logic and data access belong to features and the shell. */
+const businessImports = [
+  {
+    group: ['@tanstack/react-query', '@tanstack/query-*'],
+    message: 'UI components hold no server state; features fetch data.',
+  },
+  {
+    group: ['@moderato-dev/api', '@moderato-dev/api/*'],
+    message: 'UI components do not call the API.',
+  },
+  {
+    group: ['@moderato-dev/shell', '@moderato-dev/shell/*'],
+    message: 'UI components do not depend on the shell.',
+  },
+  {
+    group: ['**/web-features/**', '@*/features-*'],
+    message: 'UI components never import features.',
+  },
+];
+
+function packageName(dir: string): string {
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { name?: string };
+  if (!pkg.name) {
+    throw new Error(`${join(dir, 'package.json')} has no name`);
+  }
+  return pkg.name;
+}
+
+/** Every role that renders React. */
+export const reactConfigs: Linter.Config[] = [
+  { files: jsxFiles, ...reactHooks.configs.flat['recommended-latest'] },
+  { files: jsxFiles, ...jsxA11y.flatConfigs.strict },
+  {
+    files: tsFiles,
+    ignores: testAndStoryFiles,
+    plugins: { moderato: plugin },
+    rules: { 'moderato/one-component': 'error', 'moderato/shown-mutation-error': 'error' },
+  },
+];
+
+/** Role `feature`: boundaries, and business components without UI plumbing. */
+export const featureConfigs = (packageRoot: string): Linter.Config[] => [
+  {
+    files: tsFiles,
+    plugins: { moderato: plugin },
+    rules: {
+      'moderato/feature-boundaries': [
+        'error',
+        { packageName: packageName(packageRoot), packageRoot },
+      ],
+    },
+  },
+  {
+    files: testAndStoryFiles,
+    rules: {
+      'moderato/feature-boundaries': [
+        'error',
+        {
+          packageName: packageName(packageRoot),
+          packageRoot,
+          allowAdapters: true,
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/*.tsx'],
+    ignores: testAndStoryFiles,
+    plugins: { moderato: plugin },
+    rules: { 'moderato/no-ui-plumbing': 'error' },
+  },
+];
+
+/** Tests of features and apps: `library` and `ui-adapter` tests check labels and names themselves. */
+export const testIdConfig = (files: string[]): Linter.Config => ({
+  files,
+  plugins: { moderato: plugin },
+  rules: { 'moderato/test-id-query': 'error' },
+});
+
+/** Role `e2e`: every file is test code, page objects and actions too. */
+export const e2eConfigs: Linter.Config[] = [
+  testIdConfig(tsFiles),
+  { files: tsFiles, rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
+];
+
+/** Role `ui-adapter`: no business code. */
+export const uiAdapterConfig: Linter.Config = {
+  files: tsFiles,
+  ignores: testAndStoryFiles,
+  rules: {
+    'no-restricted-imports': ['error', { patterns: businessImports }],
+    'no-restricted-globals': [
+      'error',
+      { name: 'fetch', message: 'UI components do not call the network.' },
+      { name: 'XMLHttpRequest', message: 'UI components do not call the network.' },
+    ],
+  },
+};

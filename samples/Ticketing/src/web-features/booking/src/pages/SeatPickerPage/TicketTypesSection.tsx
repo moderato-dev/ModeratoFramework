@@ -37,7 +37,9 @@ export function TicketTypesSection({ chosen, selection, typesOf, price, onChange
             }}
           />
         ))}
-        <Text weight="bold">{t('picker.total', { amount: money(total, currency) })}</Text>
+        <Text weight="bold" testId="total">
+          {t('picker.total', { amount: money(total, currency) })}
+        </Text>
       </Stack>
     </Card>
   );

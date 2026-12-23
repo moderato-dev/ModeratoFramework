@@ -12,11 +12,11 @@ describe('Halls', () => {
 
   it('creates a hall from rows and seats per row, sending an idempotency key', async () => {
     const { host } = await renderAt('/backoffice/halls');
-    await userEvent.type(await screen.findByLabelText(/Hall name/), 'Studio');
-    await userEvent.type(screen.getByLabelText(/Zone name/), 'Floor');
-    await userEvent.type(screen.getByLabelText(/Number of rows/), '2');
-    await userEvent.type(screen.getByLabelText(/Seats per row/), '3');
-    await userEvent.click(screen.getByRole('button', { name: 'Create hall' }));
+    await userEvent.type(await screen.findByTestId('hall-name'), 'Studio');
+    await userEvent.type(screen.getByTestId('hall-zone'), 'Floor');
+    await userEvent.type(screen.getByTestId('hall-rows'), '2');
+    await userEvent.type(screen.getByTestId('hall-seats'), '3');
+    await userEvent.click(screen.getByTestId('create-hall'));
     await waitFor(() => {
       expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(
         true,
@@ -40,8 +40,8 @@ describe('Halls', () => {
 
   it('shows what is missing inline, without browser balloons, and sends nothing', async () => {
     const { host } = await renderAt('/backoffice/halls');
-    await userEvent.click(await screen.findByRole('button', { name: 'Create hall' }));
-    const name = await screen.findByLabelText(/Hall name/);
+    await userEvent.click(await screen.findByTestId('create-hall'));
+    const name = await screen.findByTestId('hall-name');
     await waitFor(() => {
       expect(name).toHaveAttribute('aria-invalid', 'true');
     });

@@ -26,6 +26,7 @@ export function AppliedDiscountSection({ orderId, discount }: Props) {
           size="sm"
           variant="secondary"
           isPending={remove.isPending}
+          testId="remove-code"
           onPress={() => {
             remove.mutate({});
           }}

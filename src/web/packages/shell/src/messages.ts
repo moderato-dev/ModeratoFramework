@@ -1,4 +1,5 @@
 import { isApiProblem } from '@moderato-dev/api';
+import type { DeepPartial } from '@moderato-dev/ui-contracts';
 import { shellLocales, type ShellKey } from './locales/index.js';
 
 /** Texts the shell renders itself: its i18n namespace `shell` (en, nl), else English; `messages.shell` overrides one. */
@@ -116,3 +117,18 @@ export function describeError(
       return messages.error.unexpected;
   }
 }
+
+export const mergeShellMessages = (
+  base: ShellMessages,
+  overrides: DeepPartial<ShellMessages> | undefined,
+): ShellMessages => ({
+  ...base,
+  ...overrides,
+  error: { ...base.error, ...overrides?.error },
+  unsavedChanges: { ...base.unsavedChanges, ...overrides?.unsavedChanges },
+  pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
+  colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
+  newVersion: { ...base.newVersion, ...overrides?.newVersion },
+  environment: { ...base.environment, ...overrides?.environment },
+  sessionExpired: { ...base.sessionExpired, ...overrides?.sessionExpired },
+});

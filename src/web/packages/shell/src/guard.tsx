@@ -28,6 +28,7 @@ export function UnsavedChangesGuard({ form, when }: UnsavedChangesGuardProps) {
   const text = messages.unsavedChanges;
   return (
     <Dialog
+      testId="unsaved-changes"
       isOpen={blocker.status === 'blocked'}
       onOpenChange={(open) => {
         if (!open) {
@@ -38,8 +39,14 @@ export function UnsavedChangesGuard({ form, when }: UnsavedChangesGuardProps) {
       title={text.title}
       actions={
         <>
-          <Button onPress={() => blocker.reset?.()}>{text.stay}</Button>
-          <Button variant="danger" onPress={() => blocker.proceed?.()}>
+          <Button testId="unsaved-changes-stay" onPress={() => blocker.reset?.()}>
+            {text.stay}
+          </Button>
+          <Button
+            testId="unsaved-changes-leave"
+            variant="danger"
+            onPress={() => blocker.proceed?.()}
+          >
             {text.leave}
           </Button>
         </>
