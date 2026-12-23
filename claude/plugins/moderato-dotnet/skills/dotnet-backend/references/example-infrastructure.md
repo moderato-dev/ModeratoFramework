@@ -98,8 +98,7 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
         .UseTenantIsolation());
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
-    services.AddScoped<ITransferRepository, TransferRepository>();
-    // … the read stores: the same shape
+    // … the transfer repository and the read stores: the same shape
     services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
     return services;
 }

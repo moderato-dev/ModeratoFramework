@@ -31,8 +31,8 @@ public static class BankingDatabaseServiceCollectionExtensions
             .UseTenantIsolation());
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
+        // <snippet-hide> the transfer repository and the read stores: the same shape
         services.AddScoped<ITransferRepository, TransferRepository>();
-        // <snippet-hide> the read stores: the same shape
         services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
         services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
         // </snippet-hide>
