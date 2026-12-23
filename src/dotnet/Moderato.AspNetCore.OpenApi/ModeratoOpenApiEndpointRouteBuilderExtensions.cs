@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Scalar.AspNetCore;
@@ -18,7 +19,7 @@ public static class ModeratoOpenApiEndpointRouteBuilderExtensions
         app.MapOpenApi();
         app.MapScalarApiReference(static (options, context) =>
         {
-            var nonce = ScalarNonce.Generate();
+            var nonce = RandomNumberGenerator.GetHexString(32);
             options.WithNonce(nonce);
             context.Response.Headers.ContentSecurityPolicy = ScalarPolicy(nonce);
         });
