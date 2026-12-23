@@ -50,4 +50,4 @@ edit('Moderato.slnx', (t) => addProjectsToSlnx(t, folder, [paths.project, ...(ar
 edit('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => addPackageVersion(t, args.id));
 
 console.log(written.length ? `Written:\n- ${written.join('\n- ')}` : `${args.id}: nothing to do.`);
-console.log('Next: add it to overview.md, run node scripts/build-llms-txt.mjs, dotnet build Moderato.slnx.');
+console.log('Next: add it to overview.md, dotnet build Moderato.slnx.');

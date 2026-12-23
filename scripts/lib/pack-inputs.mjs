@@ -11,7 +11,7 @@ export const PACK_STAMP = '.inputs-sha256';
 // Not packed: docs, skills, samples, tests, scripts, CI, the devcontainer and root docs. Conservative: everything else is an input.
 // Exception: the package references under claude/ are the packed package READMEs (src/dotnet/Directory.Build.props).
 const packedReadmes = /^claude\/plugins\/moderato-dotnet\/skills\/packages\/references\//;
-const notInputs = /^(docs|claude|samples|tests|scripts|\.github|\.devcontainer|\.claude-plugin|src\/devcontainer|src\/dotnet\/Modules\/[^/]+\/[^/]+\.Tests)\/|^[^/]+\.md$|^(llms\.txt|cliff\.toml|LICENSE)$/;
+const notInputs = /^(docs|claude|samples|tests|scripts|\.github|\.devcontainer|\.claude-plugin|src\/devcontainer|src\/dotnet\/Modules\/[^/]+\/[^/]+\.Tests)\/|^[^/]+\.md$|^(cliff\.toml|LICENSE)$/;
 
 /** Root-relative POSIX path of a tracked or untracked (not ignored) file. */
 export const isPackInput = (file) => packedReadmes.test(file) || !notInputs.test(file);

@@ -35,9 +35,6 @@ describe('entry points run on this platform', () => {
       assert.equal(run('release.mjs', 'notes', '1.0.1', join(dir, 'CHANGELOG.md')), '### Fixes\n- A\n');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
-  test('build-llms-txt --check does not crash on a path error', () => {
-    try { run('build-llms-txt.mjs', '--check'); } catch (e) { assert.ok(!/ENOENT|Cannot find/.test(e.stderr), e.stderr); }
-  });
   test('new-package without a name prints the usage and fails', () => {
     assert.throws(() => run('new-package.mjs'), (e) => /Usage/.test(e.stderr) && e.status === 1);
   });
@@ -63,10 +60,6 @@ describe('entry points run on this platform', () => {
         assert.equal(readFileSync(join(repo, 'src/dotnet/Moderato.Results', file), 'utf8'), '#nullable enable\n', file);
       assert.match(create(), /Moderato\.Results: nothing to do/);
     } finally { rmSync(repo, { recursive: true, force: true }); }
-  });
-  test('committed llms.txt contains only POSIX link targets', () => {
-    const txt = readFileSync(join(scripts, '..', 'llms.txt'), 'utf8');
-    assert.ok(!/\]\([^)]*\\/.test(txt));
   });
 });
 

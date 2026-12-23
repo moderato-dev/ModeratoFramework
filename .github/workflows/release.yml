@@ -79,6 +79,7 @@ jobs:
           node scripts/build-llms-txt.mjs
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --force llms.txt # not in git on a branch (ignored), so --all skips it
           git commit --all --message "chore(release): $TAG"
           git tag "$TAG"
           # This push does not start this workflow again: it uses GITHUB_TOKEN (a PAT would trigger a second run).
@@ -117,6 +118,8 @@ jobs:
         run: |
           node scripts/pack-local-js.mjs
           mkdir -p release/npm && cp .npm-local/*.tgz release/npm/
+      - name: AI index (llms.txt from the stamped tag commit), attached to the GitHub release
+        run: mkdir -p release && cp llms.txt release/
       - name: Release notes (git-cliff, cliff.toml; previews fold into the release that follows them)
         env:
           TAG: ${{ needs.plan.outputs.tag }}
@@ -215,5 +218,5 @@ jobs:
           LATEST: ${{ needs.plan.outputs.latest }}
         run: |
           prerelease=(); [ "$PRERELEASE" = true ] && prerelease=(--prerelease)
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+          gh release create "$TAG" release/llms.txt --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
             --notes-file release/notes.md "${prerelease[@]}" --latest="$LATEST"

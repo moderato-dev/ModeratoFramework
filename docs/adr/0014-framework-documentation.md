@@ -2,6 +2,8 @@
 
 Accepted · framework · 2026-12-08
 
+Amendment 2026-12-23 (owner, #411): a generated file that nobody edits is not kept in git. The release workflow makes `llms.txt`, commits it on the tag and attaches it to the GitHub release. Exception: injected code blocks in skills stay in git with their check (`snippets --check`), because plugins are also installed from `main`.
+
 ## Context
 - Docs must stay correct, be fast to read and navigate for people and AI, and cost as few tokens as possible.
 - Duplicated docs drift.
@@ -16,7 +18,7 @@ Accepted · framework · 2026-12-08
 |-|-|
 |Claude Code skills (plugin)|Now|
 |Package README in nupkg/npm, packed from the plugin file|Now|
-|`llms.txt` index, generated|Now|
+|`llms.txt` index, generated at a release (tag + GitHub release)|Now|
 |Versioned docs website (Starlight, ADR-0016)|Next|
 |Remote MCP serving the docs per version (ADR-0016)|Next|
 
@@ -27,4 +29,4 @@ Accepted · framework · 2026-12-08
 |Hand-written API docs|XML doc comments + IntelliSense already do it|
 
 ## Consequences
-- `scripts/docs-check.mjs` checks links, sizes, ADR index, `llms.txt`.
+- `scripts/docs-check.mjs` checks links, sizes, ADR index, and that `llms.txt` can be generated with valid links.
