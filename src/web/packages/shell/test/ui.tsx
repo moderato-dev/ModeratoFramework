@@ -25,9 +25,9 @@ export const testComponents = {
       {children}
     </form>
   ),
-  ErrorSummary: ({ errors, title }: ErrorSummaryProps) =>
+  ErrorSummary: ({ errors, title, testId }: ErrorSummaryProps) =>
     errors.length === 0 ? null : (
-      <div role="alert">
+      <div role="alert" data-testid={testId}>
         <h2>{title}</h2>
         {errors.map((e) => (
           <a key={e.name} href={`#${e.name}`}>
