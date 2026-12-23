@@ -54,7 +54,11 @@ public static class ModeratoSharedSecretExtensions
     {
         var path = PathHelper.GetSecretsPathFromSecretsId(userSecretsId);
         // The processes of an app start together: one generates, the others wait and read.
-        using var mutex = new Mutex(initiallyOwned: false, $"moderato-user-secrets-{userSecretsId}");
+        // They may run in different terminals, each a session of its own; the user secrets are per user.
+        using var mutex = new Mutex(
+            initiallyOwned: false,
+            $"moderato-user-secrets-{userSecretsId}",
+            new NamedWaitHandleOptions { CurrentSessionOnly = false, CurrentUserOnly = true });
         try
         {
             mutex.WaitOne();
