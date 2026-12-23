@@ -38,7 +38,7 @@ public static class TicketingSchema
 
     public const string ReadIndexes =
         """
-        SELECT CONCAT(i.name, ' ', i.type_desc, IIF(i.is_unique = 1, ' unique', ''),
+        SELECT CONCAT(i.name, ' ', i.type_desc COLLATE DATABASE_DEFAULT, IIF(i.is_unique = 1, ' unique', ''),
             IIF(i.is_primary_key = 1, ' pk', ''), IIF(i.is_unique_constraint = 1, ' uq', ''), ' (',
             (SELECT STRING_AGG(CONCAT(COL_NAME(c.object_id, c.column_id), IIF(c.is_descending_key = 1, ' desc', ''),
                 IIF(c.is_included_column = 1, ' included', '')), ', ') WITHIN GROUP (ORDER BY c.index_column_id)
