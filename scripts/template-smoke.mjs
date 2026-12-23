@@ -196,10 +196,10 @@ try {
   run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
   console.log(`   test: ${/succeeded:\s*(\d+)/.exec(noSignInGreen)?.[1] ?? '?'} passed (--auth none conventions, anonymous feature mapped)`);
-  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []]]) {
+  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []], ['size', []]]) {   // size: no feature page chunk yet (#205)
     run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
   }
-  console.log('   pnpm install, api:generate, build, lint, typecheck, test: ok (web app without sign-in)');
+  console.log('   pnpm install, api:generate, build, lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
   addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
   run('dotnet', ['build', '-m:1', '--no-restore', ...lockFree], inNoSignIn);
   const noSignInRed = run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, expectFailure: true });

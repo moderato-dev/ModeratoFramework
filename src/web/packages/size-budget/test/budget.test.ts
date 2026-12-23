@@ -78,6 +78,19 @@ describe('The size budget', () => {
     expect(checkBudget(root).entries[0]).toMatchObject({ matched: 0, ok: false });
   });
 
+  it('passes an optional budget that matches nothing yet, and says so (#205)', () => {
+    const budget = {
+      budgets: [{ files: 'dist/*Page-*.js', maxGzipKb: 1, each: true, optional: true }],
+    };
+    const fresh = checkBudget(project(budget, { 'dist/index-1.js': 'x' }));
+    expect(fresh.ok).toBe(true);
+    expect(formatReport(fresh)).toBe('✓ dist/*Page-*.js: no files yet (optional)');
+
+    const grown = checkBudget(project(budget, { 'dist/OrdersPage-1.js': random(3000) }));
+    expect(grown.ok).toBe(false);
+    expect(formatReport(grown)).toContain('dist/OrdersPage-1.js');
+  });
+
   it('runs as a CLI with an exit code', () => {
     const ok = project({ budgets: [{ files: 'dist/*.js', maxGzipKb: 5 }] }, { 'dist/x.js': 'x' });
     expect(main(['--cwd', ok])).toBe(0);
