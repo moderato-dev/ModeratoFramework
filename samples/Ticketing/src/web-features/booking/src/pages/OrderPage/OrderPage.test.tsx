@@ -18,6 +18,11 @@ describe('An order', () => {
     expect(prices).toHaveTextContent('€81.00');
   });
 
+  it('shows the not-found page for an order that does not exist', async () => {
+    await renderAt('/booking/orders/0197a3a0-0000-7000-8000-0000000000ff', newState());
+    expect(await screen.findByTestId('page-not-found')).toBeInTheDocument();
+  });
+
   it('applies a discount code', async () => {
     const state = newState();
     const { backend } = await renderAt(path, state);
