@@ -127,7 +127,7 @@ public sealed class Account : AggregateRoot
         return Result.Ok();
     }
 
-    // … Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus
+    // … Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus, BookTransferEntry
 }
 
 // Banking.Domain/Accounts/Events/AccountOpened.cs — domain event: stays in the module.

@@ -1,15 +1,21 @@
 using Banking.Api;
 using Banking.Api.Accounts;
 using Banking.Api.Customers;
+using Banking.Api.Transfers;
 using Banking.Application.Accounts;
 using Banking.Application.Accounts.EventHandlers;
 using Banking.Application.Accounts.Jobs;
 using Banking.Application.Contracts;
 using Banking.Application.Contracts.Accounts;
+using Banking.Application.Contracts.Transfers;
 using Banking.Application.Customers;
 using Banking.Application.Customers.EventHandlers;
+using Banking.Application.Transfers;
+using Banking.Application.Transfers.EventHandlers;
+using Banking.Application.Transfers.Jobs;
 using Banking.Domain.Accounts.Events;
 using Banking.Domain.Shared;
+using Banking.Domain.Transfers.Events;
 using Banking.Infrastructure.Database;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Database.Maintenance;
@@ -65,6 +71,23 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
             .Publishes<WelcomeBonusDueIntegrationEvent>()
             .Handles<AccountOpened, PublishAccountOpened>()
             .On<AccountOpenedIntegrationEvent>().HandleWith<RecordAccountOpened>()
+            // <snippet-hide:module-messaging> a process manager: long-running-processes.md
+            // <snippet:transfer-messaging>
+            .Publishes<TransferStartedIntegrationEvent>()
+            .Publishes<TransferEntryRequestedIntegrationEvent>()
+            .Publishes<TransferEntryAnsweredIntegrationEvent>()
+            .Handles<TransferStarted, PublishTransferStarted>()
+            .Handles<TransferEntryRequested, PublishTransferEntryRequested>()
+            .Handles<TransferEntryAnswered, PublishTransferEntryAnswered>()
+            // the account books or refuses, and always answers
+            .On<TransferEntryRequestedIntegrationEvent>().HandleWith<BookTransferEntry>()
+            // the transfer takes its next step
+            .On<TransferEntryAnsweredIntegrationEvent>().HandleWith<RecordTransferEntry>()
+            // the deadline
+            .On<TransferStartedIntegrationEvent>().ScheduleTimeout<ExpireTransferJob, ExpireTransferArgs>(
+                e => new(e.TransferId), e => e.DueAt, e => e.TransferId)
+            // </snippet:transfer-messaging>
+            // </snippet-hide:module-messaging>
             // <snippet:schedule-welcome-bonus>
             // a timeout: no subscriber class; args, due time, correlation; on a dedicated Due event because
             // AccountOpened already has its subscriber
@@ -80,6 +103,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         // <snippet:module-jobs>
         services.AddJobs(Name, jobs => jobs
             .AddJob<PayWelcomeBonusJob>()
+            .AddJob<ExpireTransferJob>()
             .AddJob<PublishDailyBalanceSummaryJob>()
             .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
                 JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
@@ -103,6 +127,8 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<ChangeAccountSettingsEndpoint>()
         .Map<DepositEndpoint>()
         .Map<WithdrawEndpoint>()
+        .Map<StartTransferEndpoint>()
+        .Map<GetTransferEndpoint>()
         // </snippet-hide>
         .Map<CloseAccountEndpoint>();
 
@@ -119,6 +145,8 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<ChangeAccountSettingsHandler>()
         .AddScoped<DepositHandler>()
         .AddScoped<WithdrawHandler>()
+        .AddScoped<StartTransferHandler>()
+        .AddScoped<GetTransferHandler>()
         // </snippet-hide>
         .AddScoped<CloseAccountHandler>();
 }
