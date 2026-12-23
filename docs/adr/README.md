@@ -62,3 +62,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0055](0055-frontend-server-problems-as-one-form-message.md)|A failed save is one message above the form; uncaught server validation is logged|frontend|Proposed|
 |[0056](0056-frontend-list-state-in-the-url.md)|List state in the URL: shell `useListSearch` over the contracts, TanStack Table inside the adapter|frontend|Accepted|
 |[0057](0057-framework-reusable-modules.md)|Reusable modules: lockstep version, in the framework repo, extension by inheritance|framework|Accepted|
+|[0058](0058-backend-layered-settings.md)|Layered settings: features and values in one system, secrets by reference, editions modelled|backend|Accepted|
