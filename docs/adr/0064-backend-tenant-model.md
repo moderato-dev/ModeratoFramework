@@ -5,7 +5,7 @@ Proposed · backend · 2026-12-23
 ## Context
 - Tenants are fixed in configuration; a SaaS creates them while the app runs (#268).
 - The tenant id is a readable text (`acme`, ADR-0024) and sits on every row: a rename would touch every table.
-- Users are per tenant (ADR-0062), but one browser may have two tenants open. Today there is one session per browser.
+- Users may be per tenant or shared (ADR-0062), and one browser may have two tenants open. Today there is one session per browser.
 
 ## Decision
 **Catalog**
@@ -14,7 +14,16 @@ Proposed · backend · 2026-12-23
 
 **Key**
 - `TenantId` = a time-ordered GUID, never changes, on every tenant-owned row and in headers and messages. Amends ADR-0024 (text id).
-- Slug = the readable name for people (`acme`), a DNS label, used in the URL. A rename takes a new slug, the old one redirects; a claimed slug is never given to another tenant.
+- Slug = the readable name for people (`acme`), a DNS label, used in the URL. A rename takes a new slug.
+- What happens to the old slug is a policy the client app chooses, no default:
+
+|Policy|Old slug after a rename|
+|-|-|
+|Reserved|Keeps redirecting, never free by itself|
+|Free after x days|Redirects for x days, then another tenant can take it|
+|Open|Free at once, no redirect|
+
+- With every policy an admin can release a slug by hand, also a reserved one; audited. Once another tenant takes a freed slug, old links open that tenant's sign-in page, never the old data.
 - Tools and logs show the slug next to the id.
 
 **Isolation**
@@ -47,7 +56,7 @@ Proposed · backend · 2026-12-23
 - The catalog caches what every request needs: id, slug, name and status (active, suspended), evicted by a message on every change, so a suspension works at once. Other tenant data belongs in settings (ADR-0058).
 
 **Sessions**
-- One cookie per browser, holding only a key. Behind it the server keeps a browser session: the sign-ins, and one session per tenant with its own app user, roles and expiry. The tenant in the request picks the session.
+- One cookie per browser, holding only a key. Behind it the server keeps a browser session: the sign-ins, and one session per tenant with its app user (its own, or the shared one), roles and expiry. The tenant in the request picks the session.
 - Tabs of different tenants do not affect each other. Blocking a user ends only that tenant's session; signing out everywhere ends all.
 - The key is renewed at every sign-in (ADR-0047).
 - The cookie belongs to one host name: with subdomains or custom domains each tenant has its own cookie, and one sign-on goes through a shared sign-in address (#246).

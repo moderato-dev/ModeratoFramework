@@ -11,8 +11,15 @@ Proposed · security · 2026-12-23
 **One store**
 - ASP.NET Core Identity stores the app users of every scheme (`oidc`, `windows`, `local`) in the identity module's schema. One record per app user; its id is the app user id.
 - A sign-in through a provider is a `UserLoginInfo` (provider = scheme + issuer, key = subject). Email alone never links a login.
-- Users are per tenant: user names and logins are unique within a tenant. One person in two tenants has two app users, linked by the same login. Merging only within a tenant.
-- Works without the tenant module: no tenant column, same behaviour.
+- The client app chooses the user scope in code, no default:
+
+|Scope|One person in two tenants|Fits|Built|
+|-|-|-|-|
+|Per tenant|Two app users, own profile and roles each; user names, logins and merging stay within a tenant|Business SaaS|First|
+|Across tenants|One app user with a membership and roles per tenant|One profile everywhere, such as a parent with children in several schools|Designed, later|
+
+- Tables, events and sessions carry user and tenant apart, so the second scope fits without a new design. A running app that switches needs a data migration.
+- Works without the tenant module: no tenant column and no scope to choose.
 
 **One role source per app (confirms ADR-0036)**
 - Roles come from one place: the identity provider or the app. `IRoleSource` is the seam: claims → roles is an implementation of it (`ClaimsRoleSource`), roles managed in the app another (`DatabaseRoleSource`). An app that needs something else writes its own.
@@ -34,7 +41,7 @@ Proposed · security · 2026-12-23
 |No stored user when Entra manages everything|Membership, audit and blocking need a record|
 
 ## Consequences
-- Replaces in ADR-0036: the rejection of ASP.NET Core Identity as the store for every scheme, and app users shared over tenants. Its schemes, sign-in policies, role source, role map and events stay.
+- Replaces in ADR-0036: the rejection of ASP.NET Core Identity as the store for every scheme, and app users that are always shared over tenants (now the app's choice). Its schemes, sign-in policies, role source, role map and events stay.
 - An app with only Entra also gets Identity's tables, with empty password columns; the password features themselves are separate packages (#239).
 - When roles come from claims, a role is taken away in the provider and works from the next refresh; blocking the user in the app works sooner.
 - The tables of the preview (local accounts, no tenant) need a migration.

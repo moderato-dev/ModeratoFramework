@@ -1,6 +1,6 @@
 # ADR-0065: Unit model: the app names its unit types, each entity declares its level
 
-Proposed · backend · 2026-12-23
+Accepted · backend · 2026-12-23
 
 ## Context
 - A unit is a part of an organisation with its own data, members and roles, below the tenant or in an app without tenants (#295). Apps differ: Studio has workspace → project, a music school only locations, a small app nothing.
@@ -23,7 +23,7 @@ builder.Entity<RoutingRule>().IsOwnedBy<Workspace>();
 **Keys**
 - A row stores the tenant and its own unit. Higher units are optional, chosen by the app per entity (choice table in ADR-0061).
 - A unit has a GUID that never changes and a readable name for the URL, unique within its parent, like a tenant (ADR-0064). Links, messages and references store the id, never the name.
-- The app decides whether a unit can be renamed; an old name then redirects.
+- The app decides whether a unit can be renamed, and what happens to the old name (the policies of ADR-0064).
 - An entity that stores higher units gets a foreign key over own and higher unit together: the database refuses a combination that does not exist.
 
 **Filter**
