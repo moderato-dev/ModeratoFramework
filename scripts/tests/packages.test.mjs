@@ -42,7 +42,7 @@ describe('packageLevel places every package on its ADR-0042 level', () => {
     'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
     'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
     'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Cli': 'tooling', 'Moderato.Layer.Host': 'bundle',
-    '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/generators': 'tooling',
+    '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/module-audit': 3, '@moderato-dev/generators': 'tooling',
   };
   for (const [id, level] of Object.entries(cases)) test(`${id} is on ${level}`, () => assert.equal(packageLevel(id), level));
   test('the suffix fixes the level: .Primitives on 0, .Abstractions on 1', () => {
@@ -68,6 +68,7 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Layer.Api', 'Moderato.AspNetCore.Endpoints', 'a bundle references across levels'],
     ['Moderato.Analyzers.CodeFixes', 'Moderato.Analyzers', 'tooling'],
     ['@moderato-dev/shell', '@moderato-dev/ui-contracts', 'js: lower level'],
+    ['@moderato-dev/module-audit', '@moderato-dev/shell', 'js: a module on lower levels'],
   ];
   for (const [from, to, why] of allowed) test(`${from} may reference ${to} (${why})`, () => assert.equal(levelRuleViolation(from, to), undefined));
   const refused = [
@@ -84,6 +85,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Results', 'Moderato.Unknown', /no level/],
     ['@moderato-dev/ui-tailwind', '@moderato-dev/shell', /level 2.*own family/],
     ['@moderato-dev/api', '@moderato-dev/size-budget', /tooling/],
+    ['@moderato-dev/shell', '@moderato-dev/module-audit', /higher level/],
+    ['@moderato-dev/module-identity', '@moderato-dev/module-audit', /another module only through its contracts/],
   ];
   for (const [from, to, rule] of refused) test(`${from} may not reference ${to}`, () => {
     const message = levelRuleViolation(from, to);

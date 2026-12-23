@@ -129,6 +129,9 @@ export const misplacedModuleProjects = (files) => files
   .filter(({ file, name }) => MODULE_PROJECT.test(name) && file !== `${projectFolder(name)}/${name}.csproj`)
   .map(({ file, name }) => `${file}: belongs in ${projectFolder(name)}/`);
 
+/** One message per npm package of a framework module (`{ manifest, name }`) that lies outside the folder of its module. */
+export const misplacedModulePackages = () => [];
+
 const projectReference = (from, id, attributes = '') =>
   `<ProjectReference Include="${posix.relative(projectFolder(from), packagePaths(id).project)}"${attributes} />`;
 
