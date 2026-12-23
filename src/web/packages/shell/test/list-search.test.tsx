@@ -83,7 +83,13 @@ describe('List search: the state of a list page lives in the URL', () => {
     const pagination = JSON.parse(
       (await screen.findByLabelText('pagination')).textContent,
     ) as unknown[];
-    expect(pagination[0]).toMatchObject({ page: 1, pageSize: 25, totalItems: 60, totalPages: 3 });
+    expect(pagination[0]).toMatchObject({
+      page: 1,
+      pageSize: 25,
+      totalItems: 60,
+      totalPages: 3,
+      testId: 'pagination',
+    });
     expect(pagination.slice(1)).toEqual([null, null]);
   });
 

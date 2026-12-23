@@ -31,6 +31,26 @@ describe('Pagination', () => {
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
 
+  it('names its buttons after its test id', async () => {
+    const onPageChange = vi.fn();
+    renderUi(
+      <Pagination
+        testId="orders"
+        page={2}
+        pageSize={25}
+        totalItems={75}
+        totalPages={3}
+        onPageChange={onPageChange}
+        onPageSizeChange={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByTestId('orders-previous'));
+    await userEvent.click(screen.getByTestId('orders-next'));
+    await userEvent.click(screen.getByTestId('orders-page-1'));
+    expect(onPageChange.mock.calls).toEqual([[1], [3], [1]]);
+    expect(screen.getByTestId('orders-page-size')).toHaveValue('25');
+  });
+
   it('changes the page size when offered', async () => {
     const onPageSizeChange = vi.fn();
     renderUi(
