@@ -68,3 +68,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0061](0061-security-role-assignments-and-list-visibility.md)|Role assignments on fixed levels, and lists filtered by the user's units|security|Accepted|
 |[0062](0062-security-aspnetcore-identity-as-the-user-store.md)|ASP.NET Core Identity is the user store for every sign-in scheme|security|Proposed|
 |[0063](0063-security-features-that-open-a-door-are-opt-in.md)|Features that open a door are opt-in: own package, one visible line|security|Accepted|
+|[0064](0064-backend-tenant-model.md)|Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant|backend|Proposed|

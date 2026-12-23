@@ -1,0 +1,67 @@
+# ADR-0064: Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant
+
+Proposed · backend · 2026-12-23
+
+## Context
+- Tenants are fixed in configuration; a SaaS creates them while the app runs (#268).
+- The tenant id is a readable text (`acme`, ADR-0024) and sits on every row: a rename would touch every table.
+- Users are per tenant (ADR-0062), but one browser may have two tenants open. Today there is one session per browser.
+
+## Decision
+**Catalog**
+- Tenants live in the database and are created at runtime. Fixed tenants in configuration stay possible; they list id and slug.
+- The tenant module is optional: users and the platform admin work without it.
+
+**Key**
+- `TenantId` = a time-ordered GUID, never changes, on every tenant-owned row and in headers and messages. Amends ADR-0024 (text id).
+- Slug = the readable name for people (`acme`), a DNS label, used in the URL. A rename takes a new slug, the old one redirects; a claimed slug is never given to another tenant.
+- Tools and logs show the slug next to the id.
+
+**Isolation**
+|Model|Data|Built|
+|-|-|-|
+|Shared|One database, `TenantId` on every row with a filter that cannot be switched off|Now|
+|Own database|A database per tenant; files in an own container (ADR-0059)|Designed, #274|
+|Hybrid|Shared by default, a tenant can get its own database|Designed, #274|
+
+- Code never assumes the shared model: a module asks for its connection per tenant, and work for all tenants runs tenant by tenant.
+
+**Tenant of a request: tenant resolvers, chosen in code by the client app**
+
+|Tenant resolver|Example|Typical use|
+|-|-|-|
+|Path|`/t/acme/orders`; the format is set by the app, such as `/{tenant}/…` or `/org/{tenant}/…`|Web, API, MCP|
+|Subdomain|`acme.app.com`|Web with an own address per tenant|
+|Custom domain|`orders.acme.com`, listed in the catalog|Tenants with their own brand|
+|Header|`tenant-id: <guid>`|API and service calls|
+|Choice in the session (cookie)|Picked after sign-in|Apps that keep the tenant out of the URL|
+
+- The app lists one or more tenant resolvers, for example path for the web and header for the API. There is no default: a multi-tenant app without a tenant resolver does not start.
+- Every tenant resolver implements one interface (`ITenantResolver`); an app can add its own.
+- Two resolvers that name different tenants in one request: refused, never a silent winner.
+- An unknown tenant gives 404. The user must have a session in that tenant; the URL or header alone grants nothing.
+- With the choice in the session, all tabs share one tenant; the other resolvers let tabs differ.
+
+**The tenant in code**
+- `ITenantResolver` finds the tenant once at the edge; code reads it from `ITenantContext`: `TenantId?`, null = host scope (start-up, platform admin, work across tenants), or `RequiredTenantId`, which throws a clear error. The same in a request, a message and a job. Kept as it is; a plain nullable, no own `Option<T>`.
+- The catalog caches what every request needs: id, slug, name and status (active, suspended), evicted by a message on every change, so a suspension works at once. Other tenant data belongs in settings (ADR-0058).
+
+**Sessions**
+- One cookie per browser, holding only a key. Behind it the server keeps a browser session: the sign-ins, and one session per tenant with its own app user, roles and expiry. The tenant in the request picks the session.
+- Tabs of different tenants do not affect each other. Blocking a user ends only that tenant's session; signing out everywhere ends all.
+- The key is renewed at every sign-in (ADR-0047).
+- The cookie belongs to one host name: with subdomains or custom domains each tenant has its own cookie, and one sign-on goes through a shared sign-in address (#246).
+- Ready for later: one sign-on over tenants (#246) lets the same sign-in open the next tenant; a personal and a work account are two sign-ins in one browser session.
+
+## Rejected
+|Alternative|Why|
+|-|-|
+|Slug or first name as the id|After a rename the data keeps the old name|
+|Short generated text as the id|An own kind of id next to the GUIDs|
+|A cookie per tenant|The server does not know which belong together: one sign-on and sign out everywhere need an extra sign-in later|
+|One session with an active tenant|Opening a tenant in one tab switches the others|
+
+## Consequences
+- Breaking for preview apps: `TenantId` changes type, with a data migration.
+- The session store holds several sessions per browser; the revocation markers of ADR-0047 become per tenant user.
+- Build: #269 catalog, #270 membership, #271 tenant list and switcher; own database and hybrid in #274, tenant resolvers in #275 (path, header, subdomain, session choice). Custom domains come later (#423): they need proof of ownership, DNS records and a certificate per tenant.
