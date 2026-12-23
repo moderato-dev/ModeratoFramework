@@ -1,7 +1,15 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { Authorized, useRouteParams } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
-import { Badge, DescriptionList, Link, PageHeader, Stack, Table, Text } from '@moderato-dev/ui-contracts/components';
+import {
+  Badge,
+  DescriptionList,
+  Link,
+  PageHeader,
+  Stack,
+  Table,
+  Text,
+} from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getPerformanceQuery } from '@ticketing/api/catalog';
 import { currency } from '@ticketing/shared';
