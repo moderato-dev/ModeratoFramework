@@ -4,11 +4,12 @@ An adapter = one package that implements every `@moderato-dev/ui-contracts` cont
 
 ## 1. Implement the contracts
 - One folder per component, in the contract's family folder (no atomic levels: [ui-and-styling.md](ui-and-styling.md), Folder rule): `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; styles per family (`src/<family>/<family>.module.css`) or per component.
-- Export one object typed `UiComponents`: a missing or wrong contract is a type error:
+- Export every component by its contract name; the app binds the package with `moderatoUi({ combine: ['@acme/ui-acme'] })`:
 ```ts
 // src/index.ts
-export const acmeComponents: UiComponents = { Button, Link, TextField /* … every name in contractNames */ };
+export { Button } from './actions/Button/Button.js';   // … every name in contractNames
 ```
+- Build one file per component (`preserveModules`, `ui-tailwind/vite.config.ts`) and set `sideEffects` in `package.json`: an app then ships only what it uses.
 - Props only from the contract; every text arrives translated; forward `testId` to `data-testid`; no business code (lint role `ui-adapter`).
 
 ## 2. Storybook: the contract stories, rendered by this adapter
@@ -16,19 +17,34 @@ The stories live next to the contracts in `ui-contracts`; the adapter only binds
 ```ts
 // .storybook/main.ts
 import { contractStories } from '@moderato-dev/ui-contracts/storybook';
-export default { framework: '@storybook/react-vite', stories: [contractStories(), '../src/**/*.stories.tsx'], addons: ['@storybook/addon-a11y'] };
+import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
+const binding = moderatoUi({ combine: ['./src/index.ts'], typesFile: false });   // also in vitest.config.ts
+export default {
+  framework: '@storybook/react-vite', stories: [contractStories(), '../src/**/*.stories.tsx'], addons: ['@storybook/addon-a11y'],
+  viteFinal: (vite) => ({ ...vite, plugins: [...(vite.plugins ?? []), binding] }),
+};
 ```
 ```tsx
 // .storybook/preview.tsx: decorators
-(Story) => <UiProvider components={acmeComponents} navigate={() => undefined}><ToastProvider><main><Story /></main></ToastProvider></UiProvider>
+(Story) => <UiProvider navigate={() => undefined}><ToastProvider><main><Story /></main></ToastProvider></UiProvider>
 ```
 - `contractStories()` = the package's own folder + a fixed pattern: nothing passed in, no path into another package.
 - Own stories (adapter-only states) in `src/**/*.stories.tsx`.
 
 ## 3. Tests: conformance + a11y
-- Conformance: `Object.keys(acmeComponents)` equals `contractNames` (copy `ui-tailwind/src/conformance.test.tsx`; drop its token checks if you style differently).
+- Conformance: `adapter satisfies UiComponents` and every name of `contractNames` is exported (copy `ui-tailwind/src/conformance.test.tsx`; drop its token checks if you style differently).
 - A11y: copy `ui-tailwind/src/stories.test.tsx`: it loads `contractStories()` plus your own stories, renders each through `.storybook/preview` and runs axe (WCAG 2.2 AA, no violations).
 - Per component: behaviour the contract promises (keyboard, focus, `aria-invalid`, `onChange` values) in `<Name>.test.tsx`.
 
 ## 4. Size budget
-`size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (12 kB script, 8 kB CSS gzipped) is the bar. The app passes the adapter to `startApp({ components })`.
+`size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (12 kB script, 8 kB CSS gzipped) is the bar.
+
+## UI module
+A large special (map, Markdown) = two packages; an app without it installs neither (ADR-0060).
+- Contracts `@acme/ui-map-contracts`: `package.json` has `"moderato": { "uiContracts": true }` and two exports. `.`: the types (`MapProps`). `./components`: one export per contract, nothing else:
+```ts
+// src/components.ts
+export const Map: ComponentType<MapProps> = unboundComponent('Map');   // from '@moderato-dev/ui-contracts'; throws until bound
+```
+- Implementation `@acme/ui-map-leaflet`: exports `Map`; no library type in a contract. A contract name is used once over all contract packages.
+- A module that needs it: peer dependency on the contract package, `import { Map } from '@acme/ui-map-contracts/components'`. The app: `combine: [..., '@acme/ui-map-leaflet']`, or an own set with its own `Map`.

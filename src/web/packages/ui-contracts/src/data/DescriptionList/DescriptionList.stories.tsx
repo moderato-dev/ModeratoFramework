@@ -1,4 +1,4 @@
-import { Badge, DescriptionList } from '../../index.js';
+import { Badge, DescriptionList } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Data/DescriptionList' } satisfies Meta;

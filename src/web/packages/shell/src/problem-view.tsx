@@ -1,6 +1,6 @@
 import { isApiProblem } from '@moderato-dev/api';
 import { useMessageKeyFormatter } from '@moderato-dev/i18n';
-import { Alert, Button, Text } from '@moderato-dev/ui-contracts';
+import { Alert, Button, Text } from '@moderato-dev/ui-contracts/components';
 import { useShell } from './context.js';
 import { describeError } from './messages.js';
 

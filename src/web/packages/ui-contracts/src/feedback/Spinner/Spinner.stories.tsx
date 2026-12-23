@@ -1,4 +1,4 @@
-import { Spinner, Stack } from '../../index.js';
+import { Spinner, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback/Spinner' } satisfies Meta;

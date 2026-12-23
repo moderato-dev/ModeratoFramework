@@ -1,4 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
   Link,
   PageHeader,
@@ -8,8 +9,7 @@ import {
   Text,
   TextField,
   EmptyState,
-  type TableColumn,
-} from '@moderato-dev/ui-contracts';
+} from '@moderato-dev/ui-contracts/components';
 import { useListSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listDemo } from '../../api/index.js';

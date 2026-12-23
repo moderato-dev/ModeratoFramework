@@ -1,4 +1,5 @@
-import { Badge, EmptyState, Table, type TableColumn, type TableSort } from '../../index.js';
+import type { TableColumn, TableSort } from '../../index.js';
+import { Badge, EmptyState, Table } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';

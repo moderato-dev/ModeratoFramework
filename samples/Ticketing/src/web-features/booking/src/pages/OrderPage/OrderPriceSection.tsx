@@ -1,5 +1,5 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
-import { DescriptionList, Text } from '@moderato-dev/ui-contracts';
+import { DescriptionList, Text } from '@moderato-dev/ui-contracts/components';
 import type * as Model from '@ticketing/api/model';
 
 export function OrderPriceSection({ order }: { order: Model.OrderResponse }) {

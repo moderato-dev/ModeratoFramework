@@ -2,7 +2,8 @@ import { kebabOf, type FeatureNames } from '../names.js';
 
 export function listPage(n: FeatureNames) {
   return `import { useTranslation } from '@moderato-dev/i18n';
-import { PageHeader, Pagination, Stack, Table, Text, EmptyState, type TableColumn } from '@moderato-dev/ui-contracts';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
+import { PageHeader, Pagination, Stack, Table, Text, EmptyState } from '@moderato-dev/ui-contracts/components';
 import { useListSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { list${n.pascal} } from '../../queries.js';
@@ -45,7 +46,6 @@ export function pageTest(n: FeatureNames, module: string) {
   return `import { defaultPageSize } from '@moderato-dev/api';
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ${n.camel}Feature, ${n.camel}Messages } from '../../index.js';
@@ -65,7 +65,7 @@ function backend(request: Request): Promise<Response> {
 
 async function renderAt(path: string) {
   const i18n = await createI18n({ language: 'en', namespaces: [${n.camel}Messages] });
-  return testApp({ features: [${n.camel}Feature], components: tailwindComponents, fetch: backend, path, i18n, user: { permissions: ['${n.kebab}.read'] } });
+  return testApp({ features: [${n.camel}Feature], fetch: backend, path, i18n, user: { permissions: ['${n.kebab}.read'] } });
 }
 
 describe('${n.title}', () => {

@@ -1,72 +1,34 @@
-import type { UiComponents } from '@moderato-dev/ui-contracts';
-import { Button } from './actions/Button/Button.js';
-import { Link } from './actions/Link/Link.js';
-import { DescriptionList } from './data/DescriptionList/DescriptionList.js';
-import { Table } from './data/Table/Table.js';
-import { Alert } from './feedback/Alert/Alert.js';
-import { Badge } from './feedback/Badge/Badge.js';
-import { Progress } from './feedback/Progress/Progress.js';
-import { Spinner } from './feedback/Spinner/Spinner.js';
-import { ToastProvider } from './feedback/ToastProvider/ToastProvider.js';
-import { Checkbox } from './fields/Checkbox/Checkbox.js';
-import { Combobox } from './fields/Combobox/Combobox.js';
-import { DateField } from './fields/DateField/DateField.js';
-import { NumberField } from './fields/NumberField/NumberField.js';
-import { RadioGroup } from './fields/RadioGroup/RadioGroup.js';
-import { Select } from './fields/Select/Select.js';
-import { Switch } from './fields/Switch/Switch.js';
-import { TextField } from './fields/TextField/TextField.js';
-import { ErrorSummary } from './form/ErrorSummary/ErrorSummary.js';
-import { Field } from './form/Field/Field.js';
-import { Form } from './form/Form/Form.js';
-import { Card } from './layout/Card/Card.js';
-import { EmptyState } from './layout/EmptyState/EmptyState.js';
-import { Grid } from './layout/Grid/Grid.js';
-import { Heading } from './layout/Heading/Heading.js';
-import { PageHeader } from './layout/PageHeader/PageHeader.js';
-import { Stack } from './layout/Stack/Stack.js';
-import { Text } from './layout/Text/Text.js';
-import { Pagination } from './navigation/Pagination/Pagination.js';
-import { Tabs } from './navigation/Tabs/Tabs.js';
-import { Dialog } from './overlays/Dialog/Dialog.js';
-import { Menu } from './overlays/Menu/Menu.js';
-import { Popover } from './overlays/Popover/Popover.js';
 import './styles/index.css';
 
-/** The reference adapter: pass to `UiProvider components={tailwindComponents}`. */
-export const tailwindComponents: UiComponents = {
-  Button,
-  Link,
-  TextField,
-  NumberField,
-  Select,
-  Checkbox,
-  Switch,
-  RadioGroup,
-  DateField,
-  Combobox,
-  Form,
-  Field,
-  ErrorSummary,
-  Dialog,
-  Popover,
-  Menu,
-  Tabs,
-  Pagination,
-  Table,
-  DescriptionList,
-  Spinner,
-  Progress,
-  Alert,
-  Badge,
-  ToastProvider,
-  Stack,
-  Grid,
-  Card,
-  Heading,
-  Text,
-  EmptyState,
-  PageHeader,
-};
-
-export { visiblePages } from './navigation/Pagination/Pagination.js';
+export { Button } from './actions/Button/Button.js';
+export { Link } from './actions/Link/Link.js';
+export { DescriptionList } from './data/DescriptionList/DescriptionList.js';
+export { Table } from './data/Table/Table.js';
+export { Alert } from './feedback/Alert/Alert.js';
+export { Badge } from './feedback/Badge/Badge.js';
+export { Progress } from './feedback/Progress/Progress.js';
+export { Spinner } from './feedback/Spinner/Spinner.js';
+export { ToastProvider } from './feedback/ToastProvider/ToastProvider.js';
+export { Checkbox } from './fields/Checkbox/Checkbox.js';
+export { Combobox } from './fields/Combobox/Combobox.js';
+export { DateField } from './fields/DateField/DateField.js';
+export { NumberField } from './fields/NumberField/NumberField.js';
+export { RadioGroup } from './fields/RadioGroup/RadioGroup.js';
+export { Select } from './fields/Select/Select.js';
+export { Switch } from './fields/Switch/Switch.js';
+export { TextField } from './fields/TextField/TextField.js';
+export { ErrorSummary } from './form/ErrorSummary/ErrorSummary.js';
+export { Field } from './form/Field/Field.js';
+export { Form } from './form/Form/Form.js';
+export { Card } from './layout/Card/Card.js';
+export { EmptyState } from './layout/EmptyState/EmptyState.js';
+export { Grid } from './layout/Grid/Grid.js';
+export { Heading } from './layout/Heading/Heading.js';
+export { PageHeader } from './layout/PageHeader/PageHeader.js';
+export { Stack } from './layout/Stack/Stack.js';
+export { Text } from './layout/Text/Text.js';
+export { Tabs } from './navigation/Tabs/Tabs.js';
+export { Dialog } from './overlays/Dialog/Dialog.js';
+export { Menu } from './overlays/Menu/Menu.js';
+export { Popover } from './overlays/Popover/Popover.js';
+export { Pagination, visiblePages } from './navigation/Pagination/Pagination.js';

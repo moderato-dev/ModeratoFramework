@@ -1,4 +1,4 @@
-import { Stack, TextField } from '../../index.js';
+import { Stack, TextField } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Controlled } from '../../story-helpers.js';
 

@@ -20,7 +20,13 @@ tester.run('feature-boundaries', featureBoundaries, {
   valid: [
     {
       name: 'ui-contracts',
-      code: "import { Button } from '@moderato-dev/ui-contracts';",
+      code: "import { Button } from '@moderato-dev/ui-contracts/components';",
+      filename: file,
+      options,
+    },
+    {
+      name: 'the contract package of a UI module',
+      code: "import { Map } from '@acme/ui-map-contracts/components';",
       filename: file,
       options,
     },
@@ -32,7 +38,7 @@ tester.run('feature-boundaries', featureBoundaries, {
     },
     {
       name: 'an adapter where allowed (tests render through a real adapter)',
-      code: "import { tailwindComponents } from '@moderato-dev/ui-tailwind';",
+      code: "import { visiblePages } from '@moderato-dev/ui-tailwind';",
       filename: file,
       options: [{ ...options[0], allowAdapters: true }],
     },
@@ -89,6 +95,13 @@ tester.run('feature-boundaries', featureBoundaries, {
       filename: file,
       options,
       errors: [{ messageId: 'adapter', data: { name: '@moderato-dev/ui-tailwind' } }],
+    },
+    {
+      name: 'an implementation of a UI module instead of its contracts',
+      code: "import { Map } from '@acme/ui-map-leaflet';",
+      filename: file,
+      options,
+      errors: [{ messageId: 'adapter', data: { name: '@acme/ui-map-leaflet' } }],
     },
     {
       name: 'a deep import past the public surface',

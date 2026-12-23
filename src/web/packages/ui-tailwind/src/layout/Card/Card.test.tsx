@@ -1,4 +1,4 @@
-import { Card } from '@moderato-dev/ui-contracts';
+import { Card } from '@moderato-dev/ui-contracts/components';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderUi } from '../../testing/render.js';

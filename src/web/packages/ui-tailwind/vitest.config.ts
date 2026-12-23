@@ -1,6 +1,8 @@
+import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  plugins: [moderatoUi({ combine: ['./src/index.ts'], typesFile: false })],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/testing/setup.ts'],

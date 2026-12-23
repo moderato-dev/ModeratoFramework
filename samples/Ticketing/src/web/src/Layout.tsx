@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { useAuth, useNavigation } from '@moderato-dev/shell';
-import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts';
+import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type { ReactNode } from 'react';
 import { features } from './features.js';
 

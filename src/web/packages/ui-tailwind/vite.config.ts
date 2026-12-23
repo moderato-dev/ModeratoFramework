@@ -23,7 +23,6 @@ export default defineConfig({
     lib: {
       entry: here('./src/index.ts'),
       formats: ['es'],
-      fileName: 'index',
       cssFileName: 'styles',
     },
     rolldownOptions: {
@@ -35,6 +34,12 @@ export default defineConfig({
         /^@tanstack\//,
         /^@moderato-dev\//,
       ],
+      // One file per component: an app loads a component with the page that uses it.
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: here('./src'),
+        entryFileNames: '[name].js',
+      },
     },
     sourcemap: true,
     emptyOutDir: true,

@@ -1,4 +1,4 @@
-import { Progress, Stack } from '../../index.js';
+import { Progress, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback/Progress' } satisfies Meta;

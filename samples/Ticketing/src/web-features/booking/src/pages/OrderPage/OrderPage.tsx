@@ -1,7 +1,7 @@
 import { pollWhile } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { useRouteParams } from '@moderato-dev/shell';
-import { Badge, PageHeader, Stack } from '@moderato-dev/ui-contracts';
+import { Badge, PageHeader, Stack } from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/model';
 import { getOrderQuery } from '@ticketing/api/reservations';

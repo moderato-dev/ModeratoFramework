@@ -1,11 +1,5 @@
-import {
-  Button,
-  ErrorSummary,
-  Form,
-  TextField,
-  UiProvider,
-  type UiComponents,
-} from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { Button, ErrorSummary, Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -18,7 +12,6 @@ import {
   fieldConstraints,
   schemaValidation,
 } from '../src/form.js';
-import { testComponents } from './ui.js';
 
 type Save = (values: { name: string; iban: string }) => Promise<void>;
 
@@ -75,7 +68,7 @@ function RenameForm({ save }: { save: Save }) {
 
 const renderForm = (save: Save = vi.fn(() => Promise.resolve())) =>
   render(
-    <UiProvider components={testComponents as UiComponents} navigate={vi.fn()}>
+    <UiProvider navigate={vi.fn()}>
       <RenameForm save={save} />
     </UiProvider>,
   );

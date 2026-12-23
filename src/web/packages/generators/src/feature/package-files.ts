@@ -19,6 +19,7 @@ export const toolVersions = {
   react: '19.3.1',
   'react-dom': '19.3.1',
   typescript: '6.0.3',
+  vite: '8.4.2',
   vitest: '5.1.2',
   zod: '4.6.7',
 } as const;
@@ -84,9 +85,11 @@ export const eslintConfig = `import { moderato } from '@moderato-dev/eslint-conf
 export default moderato({ tsconfigRootDir: import.meta.dirname, role: 'feature' });
 `;
 
-export const vitestConfig = `import { defineConfig } from 'vitest/config';
+export const vitestConfig = `import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  plugins: [moderatoUi({ combine: ['@moderato-dev/ui-tailwind'], typesFile: false })],
   // The first test of each page file loads its lazy route cold: allow more than the default 5 s.
   test: { environment: 'jsdom', setupFiles: ['./test/setup.ts'], css: false, testTimeout: 15_000 },
 });

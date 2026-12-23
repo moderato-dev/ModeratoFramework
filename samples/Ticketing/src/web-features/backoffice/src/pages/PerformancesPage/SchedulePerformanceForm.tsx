@@ -7,16 +7,7 @@ import {
   FormProblem,
   schemaValidation,
 } from '@moderato-dev/shell';
-import {
-  Button,
-  Card,
-  DateField,
-  ErrorSummary,
-  Form,
-  Select,
-  Stack,
-  TextField,
-} from '@moderato-dev/ui-contracts';
+import { Button, Card, DateField, ErrorSummary, Form, Select, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';

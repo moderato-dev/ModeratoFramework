@@ -1,11 +1,11 @@
-import { Form, TextField, UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
 import { bindField, schemaValidation, type SchemaValidationOptions } from '../src/form.js';
-import { testComponents } from './ui.js';
 
 const codeSchema = z.object({ code: z.string().check(z.minLength(1, 'Enter a code.')) });
 
@@ -26,7 +26,7 @@ function CodeForm({ options }: { options?: SchemaValidationOptions }) {
 
 const renderForm = (options?: SchemaValidationOptions) =>
   render(
-    <UiProvider components={testComponents as UiComponents} navigate={vi.fn()}>
+    <UiProvider navigate={vi.fn()}>
       <CodeForm options={options} />
     </UiProvider>,
   );

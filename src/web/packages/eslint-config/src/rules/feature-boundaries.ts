@@ -11,7 +11,8 @@ export interface FeatureBoundariesOptions {
 }
 
 const featurePackage = /^(@[^/]+\/)?features-[^/]+$/;
-const adapterPackage = /^(@[^/]+\/)?ui-(?!contracts$)[^/]+$/;
+// `ui-contracts` and the contract packages of UI modules (`ui-<topic>-contracts`) are no adapters.
+const adapterPackage = /^(@[^/]+\/)?ui-(?!([^/]+-)?contracts$)[^/]+$/;
 
 /** `@scope/name/sub/path` → `{ name: '@scope/name', subpath: 'sub/path' }`. */
 export function splitSpecifier(specifier: string): { name: string; subpath: string } {
@@ -47,7 +48,7 @@ export const featureBoundaries: Rule.RuleModule = {
       otherFeature:
         "Features never import each other ('{{name}}'). Share through ui-contracts, the shell or a shared package, or compose in the app.",
       adapter:
-        "Features import components from '@moderato-dev/ui-contracts', never from an adapter ('{{name}}').",
+        "Features import components from '@moderato-dev/ui-contracts/components', never from an adapter ('{{name}}').",
       deepImport: "Import '{{name}}' through its public surface (package entry), not its files.",
       outsidePackage:
         "Relative import '{{source}}' leaves the package; import the other package by name.",

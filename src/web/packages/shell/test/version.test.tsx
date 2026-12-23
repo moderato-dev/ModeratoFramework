@@ -1,32 +1,8 @@
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createShellQueryClient, parseRuntimeConfig, ShellProvider } from '../src/index.js';
 import { appVersionHeader, createAppVersionWatch, withAppVersion } from '../src/version.js';
-import { testComponents } from './ui.js';
-
-const components = {
-  ...testComponents,
-  Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  Alert: ({
-    title,
-    children,
-    actions,
-  }: {
-    title?: string;
-    children: ReactNode;
-    actions?: ReactNode;
-  }) => (
-    <div role="status">
-      <strong>{title}</strong>
-      {children}
-      {actions}
-    </div>
-  ),
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
 
 const answeredBy = (version?: string) =>
   new Response(null, { status: 204, headers: version ? { [appVersionHeader]: version } : {} });
@@ -92,7 +68,6 @@ describe('The new version banner', () => {
         config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
         auth={false}
         queryClient={createShellQueryClient()}
-        components={components}
         navigate={() => undefined}
         versionWatch={watch}
         refreshApp={refreshApp}

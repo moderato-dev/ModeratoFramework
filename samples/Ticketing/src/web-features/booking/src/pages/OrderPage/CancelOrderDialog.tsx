@@ -1,7 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem } from '@moderato-dev/shell';
-import { Button, Dialog, Stack } from '@moderato-dev/ui-contracts';
+import { Button, Dialog, Stack } from '@moderato-dev/ui-contracts/components';
 import { useState } from 'react';
 import { cancelOrderMutation, getOrderQuery } from '@ticketing/api/reservations';
 

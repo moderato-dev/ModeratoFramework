@@ -1,4 +1,4 @@
-import { Button } from '../../index.js';
+import { Button } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 

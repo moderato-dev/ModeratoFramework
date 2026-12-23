@@ -1,14 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useRouteParams } from '@moderato-dev/shell';
-import {
-  Alert,
-  Badge,
-  Button,
-  DescriptionList,
-  PageHeader,
-  Stack,
-} from '@moderato-dev/ui-contracts';
+import { Alert, Badge, Button, DescriptionList, PageHeader, Stack } from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   getHallQuery,

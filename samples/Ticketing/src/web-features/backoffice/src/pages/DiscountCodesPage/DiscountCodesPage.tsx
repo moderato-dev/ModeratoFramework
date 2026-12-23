@@ -1,16 +1,8 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useListSearch } from '@moderato-dev/shell';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  PageHeader,
-  Pagination,
-  Stack,
-  Table,
-  type TableColumn,
-} from '@moderato-dev/ui-contracts';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
+import { Badge, Button, EmptyState, PageHeader, Pagination, Stack, Table } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/model';
 import { deactivateDiscountCode, reservationsQueries } from '@ticketing/api/reservations';

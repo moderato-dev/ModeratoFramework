@@ -1,7 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useRouteParams } from '@moderato-dev/shell';
-import { Badge, Button, Form, PageHeader, Stack, Text } from '@moderato-dev/ui-contracts';
+import { Badge, Button, Form, PageHeader, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';

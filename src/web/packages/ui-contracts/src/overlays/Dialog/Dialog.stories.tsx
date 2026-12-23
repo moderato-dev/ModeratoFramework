@@ -1,4 +1,4 @@
-import { Button, Dialog, Text } from '../../index.js';
+import { Button, Dialog, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

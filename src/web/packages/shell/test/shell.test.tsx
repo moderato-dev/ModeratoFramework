@@ -1,5 +1,5 @@
 import { ApiProblem } from '@moderato-dev/api';
-import { Button, Form, Text, TextField, type UiComponents } from '@moderato-dev/ui-contracts';
+import { Button, Form, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import {
   createBrowserHistory,
@@ -37,7 +37,6 @@ import {
   type BffAuth,
   type User,
 } from '../src/index.js';
-import { testComponents } from './ui.js';
 
 const ada: User = {
   id: 'u1',
@@ -47,45 +46,6 @@ const ada: User = {
   permissions: new Set(['accounts.read']),
   logoutUrl: '/bff/logout?sid=1',
 };
-
-const components = {
-  ...testComponents,
-  Dialog: ({
-    isOpen,
-    title,
-    children,
-    actions,
-  }: {
-    isOpen: boolean;
-    title: string;
-    children: ReactNode;
-    actions?: ReactNode;
-  }) =>
-    isOpen ? (
-      <div role="alertdialog" aria-label={title}>
-        {children}
-        {actions}
-      </div>
-    ) : null,
-  Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  Alert: ({
-    title,
-    children,
-    actions,
-  }: {
-    title?: string;
-    children: ReactNode;
-    actions?: ReactNode;
-  }) => (
-    <div role="alert">
-      <strong>{title}</strong>
-      {children}
-      {actions}
-    </div>
-  ),
-  EmptyState: ({ title }: { title: string }) => <h2>{title}</h2>,
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
 
 const searchSchema = listSearch();
 
@@ -221,7 +181,6 @@ function renderApp(
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
       auth={auth}
       queryClient={queryClient}
-      components={components}
       navigate={vi.fn()}
       layout={Layout}
       loading={<p>Signing in…</p>}
@@ -371,7 +330,6 @@ describe('An app without sign-in (auth: false)', () => {
         config={parseRuntimeConfig({ apiBaseUrl: '/api', idleTimeoutMinutes: 1 })}
         auth={false}
         queryClient={queryClient}
-        components={components}
         navigate={vi.fn()}
         layout={Layout}
         telemetry={vi.fn()}
@@ -407,7 +365,6 @@ describe('An app without sign-in (auth: false)', () => {
         config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
         auth={false}
         queryClient={createShellQueryClient()}
-        components={components}
         navigate={vi.fn()}
         telemetry={telemetry}
       >
@@ -450,7 +407,6 @@ describe('startApp without sign-in', () => {
     await startApp({
       router,
       queryClient,
-      components,
       container: document.createElement('div'),
       signIn: false,
     });

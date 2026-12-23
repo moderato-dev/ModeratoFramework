@@ -1,4 +1,4 @@
-import { Popover, Text } from '../../index.js';
+import { Popover, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Overlays/Popover' } satisfies Meta;
