@@ -42,7 +42,11 @@ export function PerformancesPage() {
     {
       id: 'state',
       header: t('performances.column.state'),
-      cell: (p) => <Badge tone={performanceStateTone[p.state]}>{t(`state.${p.state}`)}</Badge>,
+      cell: (p) => (
+        <Badge tone={performanceStateTone[p.state]} testId={`performance-status-${p.state}`}>
+          {t(`state.${p.state}`)}
+        </Badge>
+      ),
     },
   ];
   return (

@@ -42,7 +42,11 @@ export function PaymentsPage() {
     {
       id: 'state',
       header: t('payments.column.state'),
-      cell: (p) => <Badge tone={paymentStateTone[p.state]}>{t(`payments.state.${p.state}`)}</Badge>,
+      cell: (p) => (
+        <Badge tone={paymentStateTone[p.state]} testId={`payment-status-${p.state}`}>
+          {t(`payments.state.${p.state}`)}
+        </Badge>
+      ),
     },
     {
       id: 'started',

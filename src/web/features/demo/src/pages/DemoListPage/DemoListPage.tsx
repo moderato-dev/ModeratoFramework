@@ -33,7 +33,11 @@ export function DemoListPage() {
       id: 'name',
       header: t('column.name'),
       isRowHeader: true,
-      cell: (item) => <Link to={`/demo/${item.id}`}>{item.name}</Link>,
+      cell: (item) => (
+        <Link to={`/demo/${item.id}`} testId={`demo-${item.id}`}>
+          {item.name}
+        </Link>
+      ),
     },
   ];
   return (
@@ -42,13 +46,18 @@ export function DemoListPage() {
       <TextField
         name="q"
         type="search"
+        testId="demo-search"
         label={t('search')}
         value={list.filters.q}
         onChange={(q) => {
           list.setFilters({ q });
         }}
       />
-      {data ? <Text tone="muted">{t('count', { count: data.totalItems })}</Text> : null}
+      {data ? (
+        <Text tone="muted" testId="item-count">
+          {t('count', { count: data.totalItems })}
+        </Text>
+      ) : null}
       <Table
         {...list.table}
         caption={t('title')}

@@ -6,14 +6,16 @@ import { draft, onSale, performance, renderAt } from '../../../test/app.js';
 describe('The performances on sale', () => {
   it('lists the performances on sale, not drafts or cancelled ones', async () => {
     await renderAt('/catalog');
-    expect(await screen.findByRole('link', { name: 'Spring Gala' })).toBeInTheDocument();
-    expect(screen.queryByText('Secret Rehearsal')).not.toBeInTheDocument();
-    expect(screen.queryByText('Rained Out')).not.toBeInTheDocument();
+    expect(await screen.findByRole('rowheader', { name: 'Spring Gala' })).toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Secret Rehearsal' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Rained Out' })).not.toBeInTheDocument();
   });
 
   it('says so when nothing is on sale', async () => {
     await renderAt('/catalog', undefined, 'en', [draft]);
-    expect(await screen.findByText('Nothing on sale right now')).toBeInTheDocument();
+    expect(await screen.findByTestId('nothing-on-sale')).toHaveTextContent(
+      'Nothing on sale right now',
+    );
   });
 
   it('reaches every performance on sale, page by page', async () => {
@@ -25,16 +27,14 @@ describe('The performances on sale', () => {
       ),
     );
     await renderAt('/catalog', undefined, 'en', shows);
-    expect(await screen.findByRole('link', { name: 'Show 25' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Show 26' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /next/i }));
-    expect(await screen.findByRole('link', { name: 'Show 30' })).toBeInTheDocument();
+    expect(await screen.findByRole('rowheader', { name: 'Show 25' })).toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Show 26' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('pagination-next'));
+    expect(await screen.findByRole('rowheader', { name: 'Show 30' })).toBeInTheDocument();
   });
 
   it('speaks Dutch', async () => {
     await renderAt('/catalog', ['catalog.read'], 'nl');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Voorstellingen' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Voorstellingen');
   });
 });

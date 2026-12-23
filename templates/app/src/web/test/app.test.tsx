@@ -71,9 +71,9 @@ describe('The app', () => {
   //#if (signIn)
   it('signs the user in through the BFF and shows the start page in the layout', async () => {
     await renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
-    expect(screen.getByText('Test User')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Welcome');
+    expect(screen.getByTestId('navigation')).toHaveAccessibleName('Main');
+    expect(screen.getByTestId('user-name')).toHaveTextContent('Test User');
   });
   //#else
   afterEach(() => {
@@ -83,10 +83,10 @@ describe('The app', () => {
   it('shows the start page in the layout without calling the BFF and without a user menu', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     await renderApp('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Welcome');
+    expect(screen.getByTestId('navigation')).toHaveAccessibleName('Main');
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('sign-out')).not.toBeInTheDocument();
   });
   //#endif
 
@@ -98,37 +98,31 @@ describe('The app', () => {
         default: { 'home.title': string };
       };
       await renderApp('/', extra);
-      expect(
-        await screen.findByRole('heading', { level: 1, name: messages['home.title'] }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+        messages['home.title'],
+      );
     },
   );
 
   it('switches between the system, light and dark colour scheme from the layout', async () => {
     await renderApp('/');
-    await userEvent.selectOptions(
-      await screen.findByRole('combobox', { name: 'Colour scheme' }),
-      'Dark',
-    );
+    await userEvent.selectOptions(await screen.findByTestId('color-scheme'), 'dark');
     expect(document.documentElement.dataset.colorScheme).toBe('dark');
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Colour scheme' }),
-      'System',
-    );
+    await userEvent.selectOptions(screen.getByTestId('color-scheme'), 'system');
     expect(document.documentElement.dataset.colorScheme).toBeUndefined();
   });
 
   //#if (signIn)
   it('signs out through the session-bound logout url', async () => {
     const { assign } = await renderApp('/');
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByTestId('sign-out'));
     expect(assign).toHaveBeenCalledWith('/bff/logout?sid=test&returnUrl=%2F');
   });
 
   //#endif
   it('shows an unknown address as not found, inside the layout', async () => {
     await renderApp('/nowhere');
-    expect(await screen.findByText('Page not found')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(await screen.findByTestId('page-not-found')).toBeInTheDocument();
+    expect(screen.getByTestId('navigation')).toBeInTheDocument();
   });
 });

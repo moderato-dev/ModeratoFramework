@@ -8,7 +8,7 @@ describe('Discount codes', () => {
     const { host } = await renderAt('/backoffice/discount-codes');
     expect(await screen.findByRole('rowheader', { name: 'WELCOME10' })).toBeInTheDocument();
     expect(screen.getByRole('gridcell', { name: '3 / 100' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Deactivate WELCOME10' }));
+    await userEvent.click(screen.getByTestId('deactivate-WELCOME10'));
     await waitFor(() => {
       expect(
         host.calls.some((c) => c.path === '/api/reservations/discount-codes/dc1/deactivate'),
@@ -32,16 +32,16 @@ describe('Discount codes', () => {
     };
     await renderAt('/backoffice/discount-codes', refusing);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Deactivate WELCOME10' }));
+    await userEvent.click(await screen.findByTestId('deactivate-WELCOME10'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The code is already inactive.');
   });
 
   it('refuses a code with unusual characters inline', async () => {
     await renderAt('/backoffice/discount-codes');
-    await userEvent.type(await screen.findByLabelText(/^Code/), 'no spaces!');
-    await userEvent.click(screen.getByRole('button', { name: 'Create code' }));
-    const code = await screen.findByLabelText(/^Code/);
+    await userEvent.type(await screen.findByTestId('code-code'), 'no spaces!');
+    await userEvent.click(screen.getByTestId('create-code'));
+    const code = await screen.findByTestId('code-code');
     await waitFor(() => {
       expect(code).toHaveAttribute('aria-invalid', 'true');
     });

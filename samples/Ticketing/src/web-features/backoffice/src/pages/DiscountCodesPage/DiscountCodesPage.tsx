@@ -67,6 +67,7 @@ export function DiscountCodesPage() {
             size="sm"
             variant="secondary"
             aria-label={t('codes.deactivate', { code: c.code })}
+            testId={`deactivate-${c.code}`}
             onPress={() => {
               deactivate.mutate({ discountCodeId: c.discountCodeId });
             }}

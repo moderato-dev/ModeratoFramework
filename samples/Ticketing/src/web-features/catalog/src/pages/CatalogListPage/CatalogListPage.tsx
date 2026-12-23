@@ -52,7 +52,13 @@ export function CatalogListPage() {
         rows={data?.items ?? []}
         getRowId={(p) => p.performanceId}
         isLoading={isPending}
-        emptyState={<EmptyState title={t('empty.title')} description={t('empty.description')} />}
+        emptyState={
+          <EmptyState
+            title={t('empty.title')}
+            description={t('empty.description')}
+            testId="nothing-on-sale"
+          />
+        }
       />
       {pages ? <Pagination {...pages} /> : null}
     </Stack>

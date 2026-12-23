@@ -24,6 +24,7 @@ export function CancelOrderDialog({ orderId }: { orderId: string }) {
       <Button
         variant="danger"
         isPending={cancel.isPending}
+        testId="confirm-cancel-order"
         onPress={() => {
           cancel.mutate(
             {},

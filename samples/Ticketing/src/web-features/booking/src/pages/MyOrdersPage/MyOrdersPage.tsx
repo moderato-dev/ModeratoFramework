@@ -36,7 +36,7 @@ export function MyOrdersPage() {
       header: t('orders.column.order'),
       isRowHeader: true,
       cell: (o) => (
-        <Link to={`/booking/orders/${o.orderId}`}>
+        <Link to={`/booking/orders/${o.orderId}`} testId={`order-${o.orderId}`}>
           {t('orders.link', { amount: money(o.totalInCents, currency), tickets: o.tickets })}
         </Link>
       ),
@@ -63,7 +63,11 @@ export function MyOrdersPage() {
         getRowId={(o) => o.orderId}
         isLoading={isPending}
         emptyState={
-          <EmptyState title={t('orders.empty.title')} description={t('orders.empty.description')} />
+          <EmptyState
+            title={t('orders.empty.title')}
+            description={t('orders.empty.description')}
+            testId="no-orders"
+          />
         }
       />
       {pages ? <Pagination {...pages} /> : null}

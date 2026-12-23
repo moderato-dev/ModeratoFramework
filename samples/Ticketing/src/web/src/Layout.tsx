@@ -21,13 +21,18 @@ export function Layout({ children }: { children: ReactNode }) {
     <Stack gap="lg">
       <header>
         <Stack direction="row" justify="between" align="center" wrap>
-          <nav aria-label={t('navigation')}>
+          <nav aria-label={t('navigation')} data-testid="navigation">
             <Stack direction="row" wrap>
               <Link to="/" variant="standalone">
                 {t('appName')}
               </Link>
               {navigation.map((item) => (
-                <Link key={item.to} to={item.to} variant="standalone">
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  variant="standalone"
+                  testId={`nav${item.to.replaceAll('/', '-')}`}
+                >
                   {item.to in navigationLabels
                     ? t(navigationLabels[item.to as keyof typeof navigationLabels])
                     : item.label}
@@ -36,9 +41,15 @@ export function Layout({ children }: { children: ReactNode }) {
             </Stack>
           </nav>
           <Stack direction="row" align="center">
-            <Text weight="bold">{user.name}</Text>
-            {user.tenantId ? <Text tone="muted">{user.tenantId}</Text> : null}
-            <Button size="sm" onPress={logout}>
+            <Text weight="bold" testId="user-name">
+              {user.name}
+            </Text>
+            {user.tenantId ? (
+              <Text tone="muted" testId="user-tenant">
+                {user.tenantId}
+              </Text>
+            ) : null}
+            <Button size="sm" onPress={logout} testId="sign-out">
               {t('signOut')}
             </Button>
           </Stack>
