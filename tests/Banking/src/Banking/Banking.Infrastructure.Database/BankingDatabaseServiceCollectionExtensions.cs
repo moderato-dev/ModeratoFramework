@@ -23,6 +23,7 @@ public static class BankingDatabaseServiceCollectionExtensions
         // Read at the first DbContext, not now: build-time OpenAPI generation runs Program without connection strings.
         services.AddDbContext<BankingDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
+                ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
             .UseTenantIsolation());
         services.AddScoped<ICustomerRepository, CustomerRepository>();

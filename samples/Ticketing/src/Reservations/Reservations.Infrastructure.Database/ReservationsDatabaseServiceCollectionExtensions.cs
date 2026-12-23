@@ -27,9 +27,10 @@ public static class ReservationsDatabaseServiceCollectionExtensions
         // connection strings.
         services.AddDbContext<ReservationsDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(ReservationsNames.ConnectionStringName)
-                ?? configuration.GetConnectionString("Default")
+                ?? configuration.GetConnectionString(ReservationsNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException(
-                    $"Connection string '{ReservationsNames.ConnectionStringName}' (or 'Default') is missing."))
+                    $"Connection string '{ReservationsNames.ConnectionStringName}' (or "
+                    + $"'{ReservationsNames.DefaultConnectionStringName}') is missing."))
             .UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<ReservationsDbContext>(ReservationsNames.Module);
         services.AddScoped<ISeatingRepository, SeatingRepository>();

@@ -19,9 +19,10 @@ public static class ModeratoModuleDatabaseServiceCollectionExtensions
         // connection strings.
         services.AddDbContext<ModeratoModuleDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(ModeratoModuleNames.ConnectionStringName)
-                ?? configuration.GetConnectionString("Default")
+                ?? configuration.GetConnectionString(ModeratoModuleNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException(
-                    $"Connection string '{ModeratoModuleNames.ConnectionStringName}' (or 'Default') is missing."))
+                    $"Connection string '{ModeratoModuleNames.ConnectionStringName}' (or "
+                    + $"'{ModeratoModuleNames.DefaultConnectionStringName}') is missing."))
             .UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<ModeratoModuleDbContext>(ModeratoModuleNames.Module);
         return services;

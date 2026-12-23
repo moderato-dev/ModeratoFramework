@@ -1,7 +1,6 @@
 # Example: domain (Banking: customers and accounts)
 
-Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports.
-Framework types: the error kinds (`NotFoundError`, `RuleViolationError`, `InvalidError`, …), `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.StronglyTypedValues`).
+Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports. Framework types: the error kinds (`NotFoundError`, `RuleViolationError`, `InvalidError`, …), `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.StronglyTypedValues`).
 
 <!-- snippet: banking-names customer-id account-id -->
 ```csharp
@@ -11,6 +10,7 @@ public static class BankingNames
     public const string Module = "banking";
     public const string Schema = "banking";
     public const string ConnectionStringName = "Banking";
+    public const string DefaultConnectionStringName = "Default";
 }
 
 // Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.

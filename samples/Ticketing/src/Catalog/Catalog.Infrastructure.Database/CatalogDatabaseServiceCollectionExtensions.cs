@@ -23,9 +23,10 @@ public static class CatalogDatabaseServiceCollectionExtensions
         // connection strings.
         services.AddDbContext<CatalogDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(CatalogNames.ConnectionStringName)
-                ?? configuration.GetConnectionString("Default")
+                ?? configuration.GetConnectionString(CatalogNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException(
-                    $"Connection string '{CatalogNames.ConnectionStringName}' (or 'Default') is missing."))
+                    $"Connection string '{CatalogNames.ConnectionStringName}' (or "
+                    + $"'{CatalogNames.DefaultConnectionStringName}') is missing."))
             .UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<CatalogDbContext>(CatalogNames.Module);
         services.AddScoped<IHallRepository, HallRepository>();
