@@ -56,10 +56,10 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0049](0049-security-resource-based-authorization-in-the-handler.md)|Resource-based authorization in the handler, one rule per resource|security|Proposed|
 |[0050](0050-backend-ef-maps-the-aggregate-directly.md)|EF Core maps the aggregate directly; children are owned child tables, JSON only via EF Core|backend|Accepted|
 |[0051](0051-backend-host-program-one-line-per-capability.md)|Host Program.cs: one line per capability, UseModerato with a documented eject|backend|Proposed|
-|[0052](0052-frontend-browser-support-from-browserslist.md)|Browser support from the app's browserslist, blocked explicitly; noscript, `<html lang>`|frontend|Proposed|
-|[0053](0053-frontend-form-validation-with-zod-mini.md)|Form validation with a hand-written Zod 4 mini schema per form|frontend|Proposed|
-|[0054](0054-frontend-environment-banner-from-host-config.md)|Environment banner from the host's config.json, `Moderato-Environment` header fallback; frontend hosting in Moderato.Hosting|frontend|Proposed|
-|[0055](0055-frontend-server-problems-as-one-form-message.md)|A failed save is one message above the form; uncaught server validation is logged|frontend|Proposed|
+|[0052](0052-frontend-browser-support-from-browserslist.md)|Browser support from the app's browserslist, blocked explicitly; noscript, `<html lang>`|frontend|Accepted|
+|[0053](0053-frontend-form-validation-with-zod-mini.md)|Form validation with a hand-written Zod 4 mini schema per form|frontend|Accepted|
+|[0054](0054-frontend-environment-banner-from-host-config.md)|Environment banner from the host's config.json, `Moderato-Environment` header fallback; frontend hosting in Moderato.Hosting|frontend|Accepted|
+|[0055](0055-frontend-server-problems-as-one-form-message.md)|A failed save is one message above the form; uncaught server validation is logged|frontend|Accepted|
 |[0056](0056-frontend-list-state-in-the-url.md)|List state in the URL: shell `useListSearch` over the contracts, TanStack Table inside the adapter|frontend|Accepted|
 |[0057](0057-framework-reusable-modules.md)|Reusable modules: lockstep version, in the framework repo, extension by inheritance|framework|Accepted|
 |[0058](0058-backend-layered-settings.md)|Layered settings: features and values in one system, secrets by reference, editions modelled|backend|Accepted|
