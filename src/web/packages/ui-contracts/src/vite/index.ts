@@ -48,7 +48,10 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       const installed = [...options.combine, ...contracts.map((c) => c.name)].filter(
         (name) => !name.startsWith('.') && findPackage(name, appRoot)?.includes('node_modules'),
       );
+      // pnpm may install a contract package once per set of peers; React contexts need a single copy.
+      const dedupe = contracts.map((c) => c.name).filter((name) => findPackage(name, appRoot));
       return {
+        resolve: { dedupe },
         optimizeDeps: {
           exclude: contracts.map((c) => `${c.name}/components`),
           include: installed,
