@@ -165,6 +165,37 @@ try {
   const inNoSignIn = { cwd: noSignIn() };
   const noSignInConventions = ['--project', join('tests', 'NoSignIn.ConventionTests')];
   // A new app has no modules yet: its OpenAPI document has no paths and api:generate must still pass (#202).
+  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []]])
+    run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
+  console.log('   pnpm api:generate: ok (no modules yet, no paths)');
+  dotnetNew(['moderato-module', '-n', MODULE, '--app', 'NoSignIn'], noSignIn());
+  const noSignInModule = (...p) => noSignIn('src', MODULE, ...p);
+  for (const id of ['ProductId', 'SupplierId']) writeFileSync(noSignInModule(`${MODULE}.Domain.Shared`, `${id}.cs`), `namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ${id}(Guid Value);\n`);
+  const noSignInModuleFile = noSignInModule(`${MODULE}.Module`, `${MODULE}Module.cs`);
+  writeFileSync(noSignInModuleFile, 'using Moderato.StronglyTypedValues;\n' + readFileSync(noSignInModuleFile, 'utf8').replace(`// services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`));
+  const noSignInPermissionsFile = noSignInModule(`${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`);
+  const addNoSignInFeature = (feature, aggregate, allowAnonymous, kind = 'query') => {
+    dotnetNew(['moderato-feature', '-n', feature, '--module', MODULE, '--aggregate', aggregate, '--kind', kind, '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
+    const wired = wireFeatureIntoModule({ module: MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
+    writeFileSync(noSignInModuleFile, wired.module);
+    writeFileSync(noSignInPermissionsFile, wired.permissions);
+    if (kind === 'command') {   // its domain error needs a text in each of the app's languages (default en,nl)
+      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+        const file = noSignInModule(`${MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
+        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${kebab(feature)}-not-allowed`, text));
+      }
+    }
+  };
+  addNoSignInFeature('ListProducts', 'Product', true);
+  addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
+  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
+  if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
+  const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
+  if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
+  // The module ships messages and en + nl: write the emulator topology (the app's languages are en, nl), then the conventions pass.
+  run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
+  console.log(`   test: ${/succeeded:\s*(\d+)/.exec(noSignInGreen)?.[1] ?? '?'} passed (--auth none conventions, anonymous feature mapped)`);
   // As an app from the published feed: its .npmrc reads the token from the environment. A web build of a fresh app warns about nothing (#205).
   appendFileSync(noSignIn('.npmrc'), '\n//npm.pkg.github.com/:_authToken=${MODERATO_PACKAGES_TOKEN}\n');
   const withToken = { ...consumer, MODERATO_PACKAGES_TOKEN: 'smoke' };
