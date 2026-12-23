@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modularity;
 
-namespace Moderato.Modules.Audit;
+namespace Moderato.Modules.Audit.Infrastructure;
 
 /// <summary>
 /// The host's settings of the audit module: which modules it audits (explicit, no scanning) and its database.
@@ -41,7 +41,7 @@ public sealed class AuditModuleBuilder
                     nameof(modules));
             }
 
-            if (module == AuditModule.ModuleName)
+            if (module == AuditTables.Schema)
             {
                 throw new ArgumentException("The audit module does not audit itself.", nameof(modules));
             }

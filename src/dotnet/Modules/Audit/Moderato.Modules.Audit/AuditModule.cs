@@ -7,7 +7,10 @@ using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Modules.Audit.Api;
+using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Infrastructure;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Modules.Audit;
@@ -22,7 +25,7 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
     /// <summary>
     /// The module name: schema, messaging, route group (<c>/api/moderato/audit</c>, a framework module).
     /// </summary>
-    public const string ModuleName = "audit";
+    public const string ModuleName = AuditTables.Schema;
 
     /// <inheritdoc />
     public string Name => ModuleName;
@@ -40,12 +43,13 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
                 + "audit.AuditedModules(...).UseSqlServer(...)).");
 
         services.AddDbContext<AuditDbContext>(settings.Database!);
+        services.TryAddScoped<IAuditRecordStore, AuditRecordStore>();
         services.TryAddScoped(
             provider => new StoreAuditRecord(
-                provider.GetRequiredService<AuditDbContext>(),
+                provider.GetRequiredService<IAuditRecordStore>(),
                 provider.GetService<ITenantContext>()));
-        services.TryAddScoped(
-            provider => new AuditRecordSearch(
+        services.TryAddScoped<IAuditRecordReadStore>(
+            provider => new AuditRecordReadStore(
                 provider.GetRequiredService<AuditDbContext>(),
                 provider.GetService<ITenantContext>()));
         services.AddMessaging(ModuleName, m =>

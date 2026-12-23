@@ -69,14 +69,16 @@ public sealed class CatalogDbContext(
                 times.Property(t => t.Start).HasColumnName("StartsAt");
                 times.Property(t => t.End).HasColumnName("EndsAt");
             });
-            performance.Property(p => p.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+            performance.Property(p => p.State).HasConversion<string>()
+                .HasMaxLength(StringLengths.Code).IsUnicode(false);
             performance.Ignore(p => p.PriceList);
             performance.OwnsMany(p => p.Prices, price =>
             {
                 price.ToTable("PerformancePrices");
                 price.WithOwner().HasForeignKey("PerformanceId");
                 price.Property(p => p.ZoneName).HasColumnName("Zone").HasMaxLength(HallConstants.ZoneNameMaxLength);
-                price.Property(p => p.TicketType).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+                price.Property(p => p.TicketType).HasConversion<string>()
+                    .HasMaxLength(StringLengths.Code).IsUnicode(false);
                 price.Property(p => p.AmountInCents);   // read-only properties are mapped only when named
                 price.IsTenantOwned();
                 price.HasAuditColumns();

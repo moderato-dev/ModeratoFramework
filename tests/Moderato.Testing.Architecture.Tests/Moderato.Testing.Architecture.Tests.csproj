@@ -9,5 +9,7 @@
     <!-- Sample module assemblies are emitted in memory (Fixtures/Sample.cs): a violating and a conforming sample per rule, no fixture projects. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
+    <!-- Every framework module: KeepingModuleLayersApart checks each one it finds in the output. -->
+    <ProjectReference Include="../../src/dotnet/Modules/*/*/Moderato.Modules.*.csproj" Exclude="../../src/dotnet/Modules/*/*.Tests/*.csproj" />
   </ItemGroup>
 </Project>

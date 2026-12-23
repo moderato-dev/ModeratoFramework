@@ -31,4 +31,4 @@ Hooks (the app's endpoints, no framework UI yet): register = `UserManager.Create
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0036 · ADR-0005 (module migrations)
-- Login keys: provider 128, key 256 characters (`IdentityModuleTables`): fits a SQL Server index key and an OpenID Connect `sub`.
+- Login keys: provider 128, key 256 characters (`IdentityModuleTables`): fits a SQL Server index key and an OpenID Connect `sub`. Other text columns: `StringLengths.Default`; password hash, stamps, phone number, claims, tokens and the provider display name are explicitly `nvarchar(max)`, as ASP.NET Core Identity maps them.

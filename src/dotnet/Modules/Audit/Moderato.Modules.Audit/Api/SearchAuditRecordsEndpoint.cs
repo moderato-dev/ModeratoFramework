@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
 
-namespace Moderato.Modules.Audit;
+namespace Moderato.Modules.Audit.Api;
 
 /// <summary>
 /// <c>QUERY /api/moderato/audit/records</c>: search the caller's tenant's audit records (permission
@@ -17,9 +18,9 @@ internal sealed class SearchAuditRecordsEndpoint : IEndpoint
         app.MapQuery("/records",
             async (
                 [FromBody] AuditRecordsQuery query,
-                [FromServices] AuditRecordSearch search,
+                [FromServices] IAuditRecordReadStore records,
                 CancellationToken cancellationToken) =>
-                TypedResults.Ok(await search.SearchAsync(query, cancellationToken).ConfigureAwait(false)))
+                TypedResults.Ok(await records.SearchAsync(query, cancellationToken).ConfigureAwait(false)))
            .WithName("SearchAuditRecords")
            .RequireAuthorization(AuditPermissions.RecordsRead);
 }

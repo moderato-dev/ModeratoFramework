@@ -121,6 +121,47 @@ public static class SchemaAssert
         }
     }
 
+    /// <summary>
+    /// Fails when a text column of <typeparamref name="TDbContext"/> is unbounded (<c>nvarchar(max)</c>) without saying
+    /// so: every column stored as text needs a length (<c>HasMaxLength</c>, or the default of
+    /// <c>ConfigureConventions</c>) or an explicit <c>HasColumnType("nvarchar(max)")</c>. Counts what the default for
+    /// <c>string</c> properties misses too: enums and value objects converted to text, and primitive collections. Not
+    /// the column of a <c>ToJson()</c> mapping. Reads the model only: no database needed. The failure lists every
+    /// column.
+    /// </summary>
+    /// <typeparam name="TDbContext">The module's DbContext.</typeparam>
+    /// <param name="services">The services that register the DbContext (the host's); the connection string may be a
+    /// placeholder.</param>
+    public static void EveryStringColumnHasALength<TDbContext>(IServiceProvider services)
+        where TDbContext : DbContext
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
+        var model = context.GetService<IDesignTimeModel>().Model;
+        var defaultSchema = model.GetDefaultSchema() ?? "dbo";
+
+        var unbounded = model.GetRelationalModel().Tables
+            .SelectMany(table => table.Columns)
+            .Where(IsUnboundedByAccident)
+            .Select(column =>
+                $"column {column.Table.Schema ?? defaultSchema}.{column.Table.Name}.{column.Name}: {column.StoreType}")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        if (unbounded.Count > 0)
+        {
+            Assert.Fail($"Text columns of {typeof(TDbContext).Name} without a length (HasMaxLength, or "
+                + "HasColumnType(\"nvarchar(max)\") when it is deliberate):"
+                + $"{Environment.NewLine}- {string.Join($"{Environment.NewLine}- ", unbounded)}");
+        }
+    }
+
+    private static bool IsUnboundedByAccident(IColumn column) =>
+        column.StoreType is "nvarchar(max)" or "varchar(max)"
+        && column.PropertyMappings.Count > 0
+        && column.PropertyMappings.All(
+            mapping => mapping.Property.FindAnnotation(RelationalAnnotationNames.ColumnType)?.Value is null);
+
     private static void CompareTable(ITable table, string schemaName, DatabaseSchema schema, List<string> differences)
     {
         var tableName = $"{schemaName}.{table.Name}";

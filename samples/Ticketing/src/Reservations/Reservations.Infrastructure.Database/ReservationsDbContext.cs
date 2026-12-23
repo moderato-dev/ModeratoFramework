@@ -47,8 +47,10 @@ public sealed class ReservationsDbContext(
         modelBuilder.Entity<Seating>(seating =>
         {
             seating.ToTable("Seatings");
-            seating.Property(s => s.PriceLevel).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
-            seating.Property(s => s.ClosedReason).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+            seating.Property(s => s.PriceLevel).HasConversion<string>()
+                .HasMaxLength(StringLengths.Code).IsUnicode(false);
+            seating.Property(s => s.ClosedReason).HasConversion<string>()
+                .HasMaxLength(StringLengths.Code).IsUnicode(false);
             seating.OwnsMany(s => s.Seats, seat =>
             {
                 seat.ToTable("SeatingSeats");
@@ -56,7 +58,7 @@ public sealed class ReservationsDbContext(
                 seat.Property(s => s.Label).HasMaxLength(SeatingConstants.LabelMaxLength);
                 seat.Property(s => s.Row).HasMaxLength(SeatingConstants.LabelMaxLength);
                 seat.Property(s => s.Zone).HasMaxLength(SeatingConstants.ZoneMaxLength);
-                seat.Property(s => s.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+                seat.Property(s => s.State).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
                 seat.IsTenantOwned();
                 seat.HasAuditColumns();
             });
@@ -68,9 +70,10 @@ public sealed class ReservationsDbContext(
         {
             order.ToTable("Orders");
             order.Property(o => o.CustomerId).HasMaxLength(OrderConstants.CustomerIdMaxLength);
-            order.Property(o => o.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
-            order.Property(o => o.PriceLevel).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
-            order.Property(o => o.CancellationReason).HasConversion<string>().HasMaxLength(30).IsUnicode(false);
+            order.Property(o => o.State).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
+            order.Property(o => o.PriceLevel).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
+            order.Property(o => o.CancellationReason).HasConversion<string>()
+                .HasMaxLength(StringLengths.Code).IsUnicode(false);
             order.OwnsMany(o => o.Lines, line =>
             {
                 line.ToTable("OrderLines");
@@ -78,7 +81,8 @@ public sealed class ReservationsDbContext(
                 line.Property(l => l.Seat).HasMaxLength(SeatingConstants.LabelMaxLength);
                 line.Property(l => l.Row).HasMaxLength(SeatingConstants.LabelMaxLength);
                 line.Property(l => l.Zone).HasMaxLength(SeatingConstants.ZoneMaxLength);
-                line.Property(l => l.TicketType).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+                line.Property(l => l.TicketType).HasConversion<string>()
+                    .HasMaxLength(StringLengths.Code).IsUnicode(false);
                 line.IsTenantOwned();
                 line.HasAuditColumns();
             });

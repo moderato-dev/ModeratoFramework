@@ -11,6 +11,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 |`src/dotnet/Modules/<Module>/`|A framework module: its packages (`Moderato.Modules.<Module>*`) and their tests together (ADR-0012); `*.Tests` there get the settings of `tests/` (`Modules/Directory.Build.*`)|
 |`src/dotnet/Modules/<Module>/web/`|The module's frontend, once it has one: npm package `@moderato-dev/module-<module>` (ADR-0012)|
 |`src/web/packages/`|Shared npm packages that belong to no module|
+|`src/dotnet/Modules/<Module>/Moderato.Modules.<Module>/{Domain,Application,Infrastructure,Api}/`|Its layers in one project, only the ones it needs; the root holds the module class and its registration. Direction, provider rule and when to split into projects: ADR-0012; checked by `KeepingModuleLayersApart` (`tests/Moderato.Testing.Architecture.Tests`)|
 |`tests/<Package>.Tests/`|xUnit v3 on Microsoft.Testing.Platform (`global.json`)|
 |`src/devcontainer/`|Devcontainer base image, published to GHCR (ADR-0017); repos build `FROM` it|
 |`tests/PackSmoke/`|Consumer of the packed SDK and packages, outside the repo build settings|
