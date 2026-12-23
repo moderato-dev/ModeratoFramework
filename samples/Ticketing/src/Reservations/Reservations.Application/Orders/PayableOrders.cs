@@ -18,12 +18,6 @@ public sealed class PayableOrders(
         if (order is null)
             return new OrderErrors.NotFound(orderId);
 
-        return new PayableOrder(
-            order.Id,
-            order.TotalInCents,
-            OrderConstants.Currency,
-            order.State,
-            order.ExpiresAt,
-            order.CustomerId);
+        return order.ToPayable();
     }
 }

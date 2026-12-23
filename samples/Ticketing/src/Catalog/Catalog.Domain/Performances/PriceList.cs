@@ -36,6 +36,5 @@ public sealed class PriceList
     }
 
     public static int RequiredFor(HallLayout layout) =>
-        (layout ?? throw new ArgumentNullException(
-            nameof(layout))).ZoneNames.Count * Enum.GetValues<TicketType>().Length;
+        layout.ZoneNames.Count * Enum.GetValues<TicketType>().Length;
 }

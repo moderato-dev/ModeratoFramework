@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Moderato.Analyzers.Architecture;
 
 /// <summary>
-/// MOD0506: a contract of the module (a type of its <c>Application.Contracts</c>, integration events excluded) mapped
+/// MOD0506: a contract of the module (a type of its <c>Application.Contracts</c>, integration events and their parts excluded) mapped
 /// outside a static <c>*Mappings</c> class of the application: an extension method that returns it, a creation that sets
 /// more than two values (an ID and one more are fine), or a read store's projection that only copies members of an
 /// aggregate.
@@ -67,7 +67,8 @@ public sealed class MappingLocationAnalyzer : DiagnosticAnalyzer
 
         for (var parent = creation.Parent; parent is not null; parent = parent.Parent)
         {
-            if (parent is IObjectCreationOperation outer && IsMapping(outer, contracts))
+            if (parent is IObjectCreationOperation outer
+                && (IsMapping(outer, contracts) || contracts.IsIntegrationEvent(outer.Type)))
                 return;
         }
 
@@ -126,7 +127,10 @@ public sealed class MappingLocationAnalyzer : DiagnosticAnalyzer
         public bool Contains(ITypeSymbol? type) =>
             type is INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct }
             && type.ContainingAssembly?.Name == _assembly
-            && !type.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i, integrationEvent));
+            && !IsIntegrationEvent(type);
+
+        public bool IsIntegrationEvent(ITypeSymbol? type) =>
+            type?.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i, integrationEvent)) == true;
 
         public ITypeSymbol? Find(ITypeSymbol type) => type switch
         {

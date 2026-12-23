@@ -33,6 +33,16 @@ public static class PerformanceMappings
         Version = performance.Version,
     };
 
+    public static PerformancePatch ToPatch(this Performance performance) => new()
+    {
+        Title = performance.Title.Value,
+        StartsAt = performance.Times.Start,
+        EndsAt = performance.Times.End,
+    };
+
+    public static PerformancePriceList ToPriceList(this Performance performance) =>
+        new(performance.Id, performance.State, performance.PriceList.ToContract());
+
     public static IReadOnlyList<PerformancePrice> ToContract(this PriceList priceList) =>
         [
             .. priceList.Prices.Select(

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.Orders;
@@ -17,6 +18,13 @@ public static class OrderMappings
         TotalInCents = o.TotalInCents,
         PlacedAt = o.PlacedAt,
         ExpiresAt = o.ExpiresAt,
+    };
+
+    public static readonly Expression<Func<Order, DiscountCodeRedemption>> ToRedemption = o => new DiscountCodeRedemption
+    {
+        OrderId = o.Id,
+        PaidAt = o.PaidAt,
+        TotalInCents = o.TotalInCents,
     };
 
     public static OrderResponse ToResponse(this Order order) => new()
@@ -43,6 +51,14 @@ public static class OrderMappings
         TotalInCents = order.TotalInCents,
         ExpiresAt = order.ExpiresAt,
     };
+
+    public static PayableOrder ToPayable(this Order order) => new(
+        order.Id,
+        order.TotalInCents,
+        OrderConstants.Currency,
+        order.State,
+        order.ExpiresAt,
+        order.CustomerId);
 
     public static OrderLineResponse ToResponse(this OrderLine line) => new()
     {
