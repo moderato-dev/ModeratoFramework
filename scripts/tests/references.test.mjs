@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, definedMembers } from '../lib/references.mjs';
+import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, declaredErrors, definedMembers, flatErrors, oneLineMatches } from '../lib/references.mjs';
 
 describe('citedAdrs', () => {
   test('finds every ADR number cited in a text', () => {
@@ -58,4 +58,23 @@ describe('definedMembers', () => {
     const source = 'public ModuleConventions DomainErrorsAreTranslated<TKeys>(IReadOnlyDictionary<string, TKeys> keys)';
     assert.deepEqual([...definedMembers(source)], ['DomainErrorsAreTranslated']);
   });
+});
+
+describe('flatErrors', () => {
+  const framework = declaredErrors('public sealed record StaleVersionError(long A) : ConcurrencyError("x"); public abstract record NotFoundError;');
+
+  test('finds a created, declared or validated error outside an Errors class', () =>
+    assert.deepEqual(
+      flatErrors('new OrderNotFoundError(id); record SeatTakenError(); private static InvalidEmailError? Validate(string v)', framework),
+      ['OrderNotFoundError', 'SeatTakenError', 'InvalidEmailError']));
+  test('allows errors of an Errors class, framework errors, unions and type parameters', () =>
+    assert.deepEqual(
+      flatErrors('new OrderErrors.NotFound(id); new StaleVersionError(1); public union PlaceOrderError(OrderErrors.NotFound); new TError();', framework), []));
+});
+
+describe('oneLineMatches', () => {
+  test('finds Match with both arguments on one line of fenced code', () =>
+    assert.deepEqual(oneLineMatches('```csharp\nr.Match(success: x => x, failure: e => y);\n```'), [2]));
+  test('allows one argument per line, and prose', () =>
+    assert.deepEqual(oneLineMatches('`r.Match(success: x => x, failure: y)`\n```csharp\nr.Match(\n    success: x => x,\n    failure: y\n);\n```'), []));
 });
