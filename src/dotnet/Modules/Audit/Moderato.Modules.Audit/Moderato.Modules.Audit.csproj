@@ -8,16 +8,16 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
     <!-- IModule, AddModule<T>(). -->
-    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
     <!-- Subscribes to <module>.audit-recorded.v1; its inbox (idempotent delivery) lives in its own DbContext. -->
-    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
-    <ProjectReference Include="../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <!-- WhereIf, ToPagedResultAsync. -->
-    <ProjectReference Include="../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <!-- IModuleWithEndpoints, MapQuery, permissions. -->
-    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- The scope's tenant: records are stored with theirs and searched per tenant. -->
-    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Audit.Tests" />

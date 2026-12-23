@@ -14,11 +14,11 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
     <!-- The module's migrations, as the app's Migrator runs them. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
-    <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -13,7 +13,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Moderato.Testing" />
-    <ProjectReference Include="../../src/Payments/Payments.Domain/Payments.Domain.csproj" />
+    <ProjectReference Include="../Payments.Domain/Payments.Domain.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

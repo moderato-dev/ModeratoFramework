@@ -13,7 +13,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Moderato.Testing" />
-    <ProjectReference Include="../../src/Reservations/Reservations.Domain/Reservations.Domain.csproj" />
+    <ProjectReference Include="../Reservations.Domain/Reservations.Domain.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

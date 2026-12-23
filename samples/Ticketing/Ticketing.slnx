@@ -37,11 +37,11 @@
   <Project Path="src/Reservations/Reservations.Domain/Reservations.Domain.csproj" />
   <Project Path="src/Reservations/Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
   <Project Path="src/Reservations/Reservations.Module/Reservations.Module.csproj" />
-  <Project Path="tests/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj" />
-  <Project Path="tests/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
-  <Project Path="tests/Payments.Domain.Tests/Payments.Domain.Tests.csproj" />
-  <Project Path="tests/Payments.IntegrationTests/Payments.IntegrationTests.csproj" />
-  <Project Path="tests/Reservations.Domain.Tests/Reservations.Domain.Tests.csproj" />
-  <Project Path="tests/Reservations.IntegrationTests/Reservations.IntegrationTests.csproj" />
+  <Project Path="src/Catalog/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj" />
+  <Project Path="src/Catalog/Catalog.IntegrationTests/Catalog.IntegrationTests.csproj" />
+  <Project Path="src/Payments/Payments.Domain.Tests/Payments.Domain.Tests.csproj" />
+  <Project Path="src/Payments/Payments.IntegrationTests/Payments.IntegrationTests.csproj" />
+  <Project Path="src/Reservations/Reservations.Domain.Tests/Reservations.Domain.Tests.csproj" />
+  <Project Path="src/Reservations/Reservations.IntegrationTests/Reservations.IntegrationTests.csproj" />
   <Project Path="tests/Ticketing.FlowTests/Ticketing.FlowTests.csproj" />
 </Solution>

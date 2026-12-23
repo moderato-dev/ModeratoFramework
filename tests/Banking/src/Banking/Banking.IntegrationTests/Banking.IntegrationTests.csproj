@@ -21,9 +21,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
-    <ProjectReference Include="../../src/Banking/Banking.Module/Banking.Module.csproj" />
+    <ProjectReference Include="../Banking.Module/Banking.Module.csproj" />
     <!-- The fixture migrates each test database with the module's own migrations. -->
-    <ProjectReference Include="../../src/Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
+    <ProjectReference Include="../Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing/Moderato.Testing.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />

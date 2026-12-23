@@ -106,14 +106,14 @@
     <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
   </Folder>
   <Folder Name="/Modules/">
-    <Project Path="src/dotnet/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
-    <Project Path="src/dotnet/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
-    <Project Path="src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
-    <Project Path="src/dotnet/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
-    <Project Path="src/dotnet/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
-    <Project Path="tests/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj" />
-    <Project Path="tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
-    <Project Path="tests/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj" />
+    <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
   </Folder>
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
@@ -164,8 +164,8 @@
     <Project Path="tests/Banking/src/Banking/Banking.Infrastructure.Sanctions/Banking.Infrastructure.Sanctions.csproj" />
     <Project Path="tests/Banking/src/Banking/Banking.Module/Banking.Module.csproj" />
     <Project Path="tests/Banking/tests/Banking.ConventionTests/Banking.ConventionTests.csproj" />
-    <Project Path="tests/Banking/tests/Banking.Domain.Tests/Banking.Domain.Tests.csproj" />
-    <Project Path="tests/Banking/tests/Banking.IntegrationTests/Banking.IntegrationTests.csproj" />
+    <Project Path="tests/Banking/src/Banking/Banking.Domain.Tests/Banking.Domain.Tests.csproj" />
+    <Project Path="tests/Banking/src/Banking/Banking.IntegrationTests/Banking.IntegrationTests.csproj" />
     <File Path="tests/Banking/Directory.Build.props" />
     <File Path="tests/Banking/Directory.Build.targets" />
   </Folder>

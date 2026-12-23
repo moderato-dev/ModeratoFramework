@@ -22,10 +22,10 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Layer.Testing" />
-    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Module/ModeratoModule.Module.csproj" />
+    <ProjectReference Include="../ModeratoModule.Module/ModeratoModule.Module.csproj" />
     <!-- The fixture migrates each test database with the module's own migrations. -->
-    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Database.Migrations/ModeratoModule.Database.Migrations.csproj" />
-    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../ModeratoModule.Database.Migrations/ModeratoModule.Database.Migrations.csproj" />
+    <ProjectReference Include="../ModeratoModule.Infrastructure.Database/ModeratoModule.Infrastructure.Database.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

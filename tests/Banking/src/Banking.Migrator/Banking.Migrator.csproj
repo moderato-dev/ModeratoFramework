@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Banking/Banking.Database.Migrations/Banking.Database.Migrations.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <!-- Hangfire's own schema, when Hangfire runs the jobs: migrator.AddHangfire() is generated when this is referenced. -->
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
     <!-- migrator.AddReferencedModules(): one step per referenced module, found at compile time. -->

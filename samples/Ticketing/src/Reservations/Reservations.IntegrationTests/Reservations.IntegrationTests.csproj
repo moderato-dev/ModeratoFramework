@@ -21,11 +21,11 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Layer.Testing" />
-    <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
+    <ProjectReference Include="../../Ticketing.Host/Ticketing.Host.csproj" />
     <!-- The fixture migrates each test database with the Migrator's own code. -->
-    <ProjectReference Include="../../src/Ticketing.Migrator/Ticketing.Migrator.csproj" />
-    <ProjectReference Include="../../src/Reservations/Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
-    <ProjectReference Include="../../src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../../Ticketing.Migrator/Ticketing.Migrator.csproj" />
+    <ProjectReference Include="../Reservations.Infrastructure.Database/Reservations.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../../Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
     <!-- The host has Payments: a checkout opens a PSP session. The PSP is the in-memory one of Payments' tests, never the network. -->
     <Compile Include="../Payments.IntegrationTests/Fixtures/FakePspServer.cs" Link="Fixtures/FakePspServer.cs" />
     <Using Include="Xunit" />

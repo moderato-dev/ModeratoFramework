@@ -21,10 +21,10 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Layer.Testing" />
-    <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
+    <ProjectReference Include="../../Ticketing.Host/Ticketing.Host.csproj" />
     <!-- The fixture migrates each test database with the Migrator's own code. -->
-    <ProjectReference Include="../../src/Ticketing.Migrator/Ticketing.Migrator.csproj" />
-    <ProjectReference Include="../../src/Catalog/Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../../Ticketing.Migrator/Ticketing.Migrator.csproj" />
+    <ProjectReference Include="../Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

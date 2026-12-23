@@ -13,7 +13,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="Moderato.Testing" />
-    <ProjectReference Include="../../src/ModeratoModule/ModeratoModule.Domain/ModeratoModule.Domain.csproj" />
+    <ProjectReference Include="../ModeratoModule.Domain/ModeratoModule.Domain.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
