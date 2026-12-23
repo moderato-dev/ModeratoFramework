@@ -65,3 +65,4 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0058](0058-backend-layered-settings.md)|Layered settings: features and values in one system, secrets by reference, editions modelled|backend|Accepted|
 |[0059](0059-backend-file-storage.md)|File storage: one upload zone, scan before use, access checked by the owning module|backend|Accepted|
 |[0060](0060-frontend-ui-building-blocks.md)|UI building blocks: one big base, dedicated UI modules for specials, the contract is the spec, a done bar with a real browser|frontend|Accepted|
+|[0061](0061-security-role-assignments-and-list-visibility.md)|Role assignments on fixed levels, and lists filtered by the user's units|security|Accepted|
