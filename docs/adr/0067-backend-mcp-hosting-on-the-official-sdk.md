@@ -1,6 +1,6 @@
 # ADR-0067: MCP hosting on the official C# SDK, stateless
 
-Proposed · backend · 2026-12-23
+Accepted · backend · 2026-12-23
 
 ## Context
 - AI products (Claude Code, claude.ai, Codex) use an app through MCP, over the internet (#305).
@@ -26,7 +26,7 @@ Proposed · backend · 2026-12-23
 |-|-|
 |Own protocol implementation|Much work, follows a moving standard|
 |Own attributes or wrapper around the SDK|Extra API; an SDK change would touch the wrapper and every tool|
-|Sessions on the server|Needs sticky sessions or a session store; removed from the protocol|
+|Sessions on the server, for now|Would let the app report changes by itself and remember choices, but needs sticky sessions or a session store, and the newest protocol version dropped them. The SDK still has the setting; looked at again later (#312)|
 |stdio transport|For programs on the user's computer, not for a hosted app|
 
 ## Consequences
