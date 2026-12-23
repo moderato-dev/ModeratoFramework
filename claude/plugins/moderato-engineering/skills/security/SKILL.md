@@ -23,7 +23,7 @@ Security by design, not by obscurity.
 - CORS: explicit origins per env. Rate limiter, stricter on login and uniqueness checks.
 
 ## Secrets and tokens
-- Key Vault, managed identities, user secrets locally.
+- Key Vault, managed identities, user secrets locally. No secret in git, also no development one: first a public client or a managed identity; unavoidable (two processes share it): `AddModeratoSharedSecret` generates it in Development, the start fails without it elsewhere.
 - Never forward our token; never tokens in messages or the outbox. External trace headers not trusted; no baggage to third parties.
 
 ## Supply chain

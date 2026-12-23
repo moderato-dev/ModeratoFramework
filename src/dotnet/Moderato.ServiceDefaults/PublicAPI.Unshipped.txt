@@ -84,3 +84,5 @@ const Moderato.ServiceDefaults.ModeratoAppVersion.HeaderName = "Moderato-App-Ver
 Moderato.ServiceDefaults.ModeratoAppVersion
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceVersion.get -> string?
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceVersion.set -> void
+Moderato.ServiceDefaults.ModeratoSharedSecretExtensions
+static Moderato.ServiceDefaults.ModeratoSharedSecretExtensions.AddModeratoSharedSecret<TBuilder>(this TBuilder builder, string! key) -> TBuilder

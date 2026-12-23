@@ -4,6 +4,8 @@ Accepted · framework · 2026-12-10
 
 Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtime: see [ModeratoFactory ADR-0001](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0001-factory-job-runtime.md); no Keycloak: fake OIDC provider as a process, see ADR-0036 (#100)
 
+Amendment decided 2026-12-15 (#72, #84): no development secrets in git, see Dev secrets
+
 ## Context
 - Every project needs one reproducible dev environment. A future AI harness runs it as an Azure Container Apps (ACA) Job: no privileged mode, so no Docker daemon; `linux/amd64`; Consumption max 4 vCPU / 8 GiB (2 / 4 in a Consumption-only environment); images ≤ 8 GB.
 - The app needs SQL Server (EF Core, FluentMigrator, Hangfire), Keycloak (OIDC for the BFF) and optionally the Service Bus emulator. Messaging (in-process transport) and jobs (in-memory adapter) need nothing.
@@ -75,6 +77,13 @@ Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtim
 - No AppHost, no Aspire hosting or client integration packages, no `aspire run` / `aspire publish`.
 - Local dependencies on a Docker host: `compose.yaml` in the app repo with `sql`, `keycloak` (realm import), profile `servicebus` (emulator), profile `telemetry` (standalone Aspire Dashboard image as OTLP viewer). The app runs with `dotnet run`; settings come from appsettings and user secrets. A devcontainer on that host reaches them via `host.docker.internal`.
 - `Moderato.ServiceDefaults` keeps OpenTelemetry (OTLP via the standard `OTEL_*` variables), health checks, log buffering, `ValidateOnBuild` and HTTP resilience. Service discovery goes.
+
+### Dev secrets
+- No secret in git, also no development one; the secret scanner has no exceptions.
+- Avoid first: the BFF is a public client (PKCE) of the fake OIDC provider; Azure uses managed identities.
+- One user secrets store per app, `dotnet-<solution name>` (`UserSecretsId` in `Directory.Build.props`), shared by all its projects.
+- A secret two processes share: `builder.AddModeratoSharedSecret(key)` generates it into that store, only in Development. Any other environment fails to start without it.
+- SQL Server: `start-sql.sh` generates the `sa` password (devcontainer: per container; Docker host: git-ignored `.env`, which compose reads natively) and writes the connection strings into the store.
 
 ## Rejected
 |Alternative|Why|

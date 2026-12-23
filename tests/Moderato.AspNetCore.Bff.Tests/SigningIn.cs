@@ -51,6 +51,20 @@ public sealed class SigningIn
     }
 
     [Fact]
+    public async Task A_public_client_signs_in_with_the_PKCE_verifier_and_no_secret()
+    {
+        await using var app = await BffApp.StartAsync(isPublicClient: true);
+        using var browser = app.CreateBrowser();
+
+        using var callback = await app.SignInAsync(browser, Jan);
+        using var user = await browser.FetchAsync("/bff/user");
+
+        Assert.Equal(HttpStatusCode.OK, user.StatusCode);
+        Assert.NotEmpty(app.IdentityProvider.LastTokenRequest["code_verifier"]);
+        Assert.DoesNotContain("client_secret", app.IdentityProvider.LastTokenRequest.Keys);
+    }
+
+    [Fact]
     public async Task The_callback_sets_an_HttpOnly_Secure_SameSite_Strict_host_only_cookie_and_returns_to_the_url()
     {
         await using var app = await BffApp.StartAsync();

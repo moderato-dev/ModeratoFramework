@@ -1,7 +1,8 @@
 # Local dependencies on a Docker host (ADR-0017). Not for the devcontainer: it has no Docker, and its image already has
-# SQL Server (eval "$(bash scripts/dev/start-sql.sh)"). The app runs with `dotnet run`; settings come from appsettings.Development.json.
-#   docker compose up -d                          SQL Server on localhost:1433
-#   docker compose --profile servicebus up -d     + Service Bus emulator on localhost:5672 (SQL password: SERVICEBUS_SQL_PASSWORD, dev default)
+# SQL Server (eval "$(bash scripts/dev/start-sql.sh)"). The app runs with `dotnet run`; its connection strings are in its user secrets.
+#   eval "$(bash scripts/dev/start-sql.sh)"       SQL Server on localhost:1433: generates SQL_PASSWORD into the git-ignored .env, once
+#   docker compose up -d                          the same containers again, after that
+#   docker compose --profile servicebus up -d     + Service Bus emulator on localhost:5672
 # Accepting the EULA (ACCEPT_EULA=Y) accepts the licence terms of SQL Server and the emulator: development and test only.
 services:
   sql:
@@ -10,9 +11,14 @@ services:
       - "1433:1433"
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: Moderato_dev_1   # the password of appsettings.Development.json
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?run scripts/dev/start-sql.sh once}
     volumes:
       - sql-data:/var/opt/mssql
+    healthcheck:   # start-sql.sh waits for it
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1'"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
   servicebus:
     profiles: [servicebus]
@@ -25,7 +31,7 @@ services:
       - "5300:5300"
     environment:
       SQL_SERVER: servicebus-sql
-      MSSQL_SA_PASSWORD: ${SERVICEBUS_SQL_PASSWORD:-Moderato_sb_dev_1}   # a default: compose interpolates every profile, a required variable would block the others
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?run scripts/dev/start-sql.sh once}
       ACCEPT_EULA: "Y"
     depends_on: [servicebus-sql]
   # The app connects with ConnectionStrings:servicebus =
@@ -34,7 +40,7 @@ services:
     profiles: [servicebus]
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
-      MSSQL_SA_PASSWORD: ${SERVICEBUS_SQL_PASSWORD:-Moderato_sb_dev_1}   # a default: compose interpolates every profile, a required variable would block the others
+      MSSQL_SA_PASSWORD: ${SQL_PASSWORD:?run scripts/dev/start-sql.sh once}
       ACCEPT_EULA: "Y"
 
 volumes:

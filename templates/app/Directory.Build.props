@@ -27,6 +27,10 @@
          in CI the warning stays (an error there: no tags fetched) and a container build passes -p:MinVerVersionOverride=<version>. -->
     <MSBuildWarningsAsMessages Condition="'$(ContinuousIntegrationBuild)' != 'true' and '$(TF_BUILD)' != 'true' and '$(CI)' != 'true'">$(MSBuildWarningsAsMessages);MINVER1001</MSBuildWarningsAsMessages>
 
+    <!-- One user secrets store for every project (ADR-0017): start-sql.sh writes the local connection strings into it,
+         AddModeratoSharedSecret the secrets two processes share. No secret in a committed file. -->
+    <UserSecretsId>dotnet-ModeratoApp</UserSecretsId>
+
     <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath Condition="'$(MODERATO_ARTIFACTS_PATH)' != ''">$(MODERATO_ARTIFACTS_PATH)</ArtifactsPath>

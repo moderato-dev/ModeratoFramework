@@ -5,6 +5,11 @@
     Run (http://localhost:5280): see the README of the app.
   -->
   <PropertyGroup>
+    <IsPublishable>false</IsPublishable>   <!-- dotnet publish of the solution skips it -->
     <RootNamespace>FakePsp</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- AddModeratoSharedSecret: the webhook secret, shared with the app through its user secrets. -->
+    <PackageReference Include="Moderato.ServiceDefaults" />
+  </ItemGroup>
 </Project>

@@ -108,7 +108,7 @@ jobs:
       - name: Service Bus emulator (compose profile servicebus)
         working-directory: samples/Ticketing
         run: |
-          docker compose --profile servicebus up -d servicebus
+          SQL_PASSWORD="Mo$(openssl rand -hex 12)9!" docker compose --profile servicebus up -d servicebus   # random per run
           echo "MODERATO_TEST_SERVICEBUS=Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;" >> "$GITHUB_ENV"
       - name: Pack the framework into the repo's local feeds
         run: |

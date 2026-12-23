@@ -58,7 +58,7 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |Windows, domain account|`Server=sql01;Database=app;Integrated Security=true`|
 |Azure (pipeline, Container Apps job) with a managed identity|`Server=tcp:<server>.database.windows.net;Database=app;Authentication=Active Directory Managed Identity;User Id=<client id of a user-assigned identity>`|
 
-- The runner supplies them as environment variables (`ConnectionStrings__Catalog`) or from Key Vault; never in a committed appsettings file beyond local development.
+- The runner supplies them as environment variables (`ConnectionStrings__Catalog`) or from Key Vault; never in a committed appsettings file; locally `start-sql.sh` writes them into the user secrets.
 - The Migrator's identity needs DDL and data rights (`db_ddladmin` + `db_datareader` + `db_datawriter`, or `db_owner`): it creates the schemas and tables and writes `<schema>.VersionInfo`. The host's identity needs data rights only. Creating a missing database (Development only) needs `CREATE DATABASE` on the server.
 
 ## Rules

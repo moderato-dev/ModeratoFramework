@@ -33,7 +33,7 @@ public sealed class ReservationsApi(
     }
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
-        [HostSettings.DefaultConnectionStringName, HostSettings.AuditConnectionStringName];
+        [HostSettings.DefaultConnectionStringName];
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         ModeratoMigrator.MigrateAsync(
@@ -49,6 +49,8 @@ public sealed class ReservationsApi(
         .WithSetting(
             ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
             "false")
+        // Payments runs in the same host: it does not start without its secret.
+        .WithSetting(HostSettings.FakePspWebhookSecretKey, "unused-by-these-tests")
         .ConfigureServices(services =>
         {
             services.AddSingleton<ConcurrentHolds>();

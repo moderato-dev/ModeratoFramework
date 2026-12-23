@@ -125,7 +125,6 @@ public sealed class PlacingTheBackgroundWork
             $"--{ServiceBusConnectionStringNameKey}={ServiceBusConnectionStringName}",
             $"--{ConnectionString(ServiceBusConnectionStringName)}={ServiceBus}",
             $"--{ConnectionString(HostSettings.DefaultConnectionStringName)}={Unused}",
-            $"--{ConnectionString(HostSettings.AuditConnectionStringName)}={Unused}",
             $"--{ConnectionString(HostSettings.JobsConnectionStringName)}={Unused}",
         ];
         return ModeratoApp.Worker.Program.CreateBuilder(args).Build();
@@ -156,7 +155,6 @@ public sealed class PlacingTheBackgroundWork
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             [ConnectionString(HostSettings.DefaultConnectionStringName)] = Unused,
-            [ConnectionString(HostSettings.AuditConnectionStringName)] = Unused,
         });
         builder.AddAppModules();
         return builder.Build();

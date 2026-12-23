@@ -19,7 +19,7 @@ app.UseModerato();                   // UseModeratoBff() after authentication, M
 ```
 ```json
 "Moderato": { "Bff": {
-  "Authority": "http://localhost:8080/realms/app", "ClientId": "app-bff",   // ClientSecret: user secrets / Key Vault reference
+  "Authority": "http://localhost:8080/realms/app", "ClientId": "app-bff",   // public client; confidential: ClientSecret from user secrets / Key Vault
   "RoleClaimType": "realm_access.roles",
   "RolePermissions": { "teller": [ "accounts.read", "accounts.open" ], "auditor": [ "accounts.read" ] } } }
 ```

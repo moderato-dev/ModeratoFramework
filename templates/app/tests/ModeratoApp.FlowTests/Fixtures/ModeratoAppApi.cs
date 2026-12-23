@@ -17,9 +17,6 @@ public sealed class ModeratoAppApi(
 
     protected override string ConnectionStringName => HostSettings.DefaultConnectionStringName;
 
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
-        [HostSettings.AuditConnectionStringName];
-
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         ModeratoMigrator.MigrateAsync(
             MigrationConfiguration(connectionString),

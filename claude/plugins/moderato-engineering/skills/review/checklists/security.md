@@ -4,7 +4,7 @@
 - [ ] Input validated at the edge; no raw input in errors.
 - [ ] Unexpected errors: generic 500 + `traceId`.
 - [ ] Message-template logging; no personal data, tokens or secrets in logs, events, outbox, audit values.
-- [ ] No secrets in code/config files.
+- [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
 - [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.

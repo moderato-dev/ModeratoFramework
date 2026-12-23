@@ -7,7 +7,7 @@ public sealed class FakeSanctionsService : HttpMessageHandler
 {
     public const string ListedMarker = "Sanctioned";
 
-    public const string SecretFailure = "sanctions-db-01 refused login for svc_banking";
+    public const string InternalFailure = "sanctions-db-01 refused login for svc_banking";
 
     private int _requests;
 
@@ -24,7 +24,7 @@ public sealed class FakeSanctionsService : HttpMessageHandler
         Interlocked.Increment(ref _requests);
         IsIdempotencyKeySent = request.Headers.Contains("Idempotency-Key");
         if (IsDown)
-            throw new InvalidOperationException(SecretFailure);   // not an HTTP failure: never retried
+            throw new InvalidOperationException(InternalFailure);   // not an HTTP failure: never retried
 
         using var body = await JsonDocument.ParseAsync(
             await request.Content!.ReadAsStreamAsync(cancellationToken),

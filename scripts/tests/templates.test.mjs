@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
 
 describe('wireFeatureIntoModule', () => {
@@ -130,4 +130,28 @@ describe('the Playwright scaffold of the app template (#58)', () => {
 
   test('the Ticketing harness and the template share the affected-tags logic', () =>
     assert.equal(file('scripts/e2e/affected-tags.mjs'), sample('scripts/e2e/affected-tags.mjs')));
+});
+
+describe('moderato-app --tenants (#197)', () => {
+  const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
+  const generated = (symbol, value) => JSON.parse(`[${symbols[symbol].parameters.steps.reduce((text, { regex, replacement }) => text.replace(new RegExp(regex, 'g'), replacement), value)}]`);
+  test('plain dotnet new trims the entries: spaces around a comma are not part of a tenant id', () => {
+    for (const value of ['acme,globex', 'acme, globex', '  acme ,\tglobex ']) {
+      assert.deepEqual(generated('tenantsJson', value).map((tenant) => tenant.Id), ['acme', 'globex'], value);
+      assert.deepEqual(generated('personasJson', value).map((persona) => persona.id), ['acme-admin', 'acme-viewer', 'globex-admin', 'globex-viewer'], value);
+    }
+  });
+  test('a space inside an id is kept, so the start-up validation of the host names it', () =>
+    assert.deepEqual(generated('tenantsJson', 'acme corp').map((tenant) => tenant.Id), ['acme corp']));
+});
+
+describe('local tools in the solution (#197)', () => {
+  test('publishing the solution skips them: they are never deployed', () => {
+    for (const app of ['templates/app', 'samples/Ticketing']) {
+      const tools = new URL(`../../${app}/tools/`, import.meta.url);
+      const projects = readdirSync(tools).filter((tool) => existsSync(new URL(`${tool}/${tool}.csproj`, tools)));
+      assert.ok(projects.includes('FakeOidc'));
+      for (const tool of projects) assert.match(readFileSync(new URL(`${tool}/${tool}.csproj`, tools), 'utf8'), /<IsPublishable>false<\/IsPublishable>/, `${app}/tools/${tool}`);
+    }
+  });
 });

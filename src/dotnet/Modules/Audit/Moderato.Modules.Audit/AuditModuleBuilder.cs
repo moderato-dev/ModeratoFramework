@@ -80,18 +80,28 @@ public sealed class AuditModuleBuilder
     /// </summary>
     /// <param name="name">The connection string name, e.g. <c>Audit</c>.</param>
     /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
+    /// <param name="fallbackName">The connection string name to use when <paramref name="name"/> has no setting, e.g.
+    /// <c>Default</c> (one database for the whole app).</param>
     /// <returns>The same builder.</returns>
     public AuditModuleBuilder UseSqlServerConnectionString(
         string name,
-        Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+        Action<SqlServerDbContextOptionsBuilder>? sqlServer = null,
+        string? fallbackName = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         Database = (provider, options) => options.UseSqlServer(
-            provider.GetRequiredService<IConfiguration>().GetConnectionString(name)
-                ?? throw new InvalidOperationException($"The audit module's connection string '{name}' is missing."),
+            ConnectionString(provider.GetRequiredService<IConfiguration>(), name, fallbackName)
+                ?? throw new InvalidOperationException(fallbackName is null
+                    ? $"The audit module's connection string '{name}' is missing."
+                    : $"The audit module's connection string '{name}' (or '{fallbackName}') is missing."),
             sqlServer);
         return this;
     }
+
+    private static string? ConnectionString(IConfiguration configuration, string name, string? fallbackName) =>
+        configuration.GetConnectionString(name) ?? (fallbackName is null
+            ? null
+            : configuration.GetConnectionString(fallbackName));
 
     internal void Validate()
     {

@@ -16,6 +16,10 @@
     <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
     <!-- Project-specific settings only. Everything else comes from Moderato.Sdk. -->
 
+    <!-- One user secrets store for every project (ADR-0017): start-sql.sh writes the local connection strings into it,
+         AddModeratoSharedSecret the secrets two processes share. No secret in a committed file. -->
+    <UserSecretsId>dotnet-Ticketing</UserSecretsId>
+
     <!-- bin/obj/package output in one place outside the source tree (ADR-0017: the devcontainer and the host share a checkout). -->
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath Condition="'$(MODERATO_ARTIFACTS_PATH)' != ''">$(MODERATO_ARTIFACTS_PATH)</ArtifactsPath>

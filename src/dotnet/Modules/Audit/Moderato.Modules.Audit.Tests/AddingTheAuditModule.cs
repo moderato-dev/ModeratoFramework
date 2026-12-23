@@ -146,6 +146,43 @@ public sealed class AddingTheAuditModule
         Assert.Contains("'Audit'", exception.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Default")]
+    [InlineData("Default", "Audit")]
+    public void The_named_database_falls_back_to_the_fallback_name_when_it_has_no_setting(params string[] configured)
+    {
+        var builder = Builder();
+        foreach (var name in configured)
+            builder.Configuration[$"ConnectionStrings:{name}"] = $"Server=unused;Database={name}";
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServerConnectionString(
+            "Audit",
+            fallbackName: "Default"));
+
+        using var services = builder.Services.BuildServiceProvider();
+        using var scope = services.CreateScope();
+        Assert.Contains(
+            $"Initial Catalog={configured[^1]}",
+            scope.ServiceProvider.GetRequiredService<AuditDbContext>().Database.GetConnectionString(),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_named_database_and_its_fallback_both_missing_fails_naming_both()
+    {
+        var builder = Builder();
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServerConnectionString(
+            "Audit",
+            fallbackName: "Default"));
+
+        using var services = builder.Services.BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => scope.ServiceProvider.GetRequiredService<AuditDbContext>());
+
+        Assert.Contains("'Audit' (or 'Default')", exception.Message, StringComparison.Ordinal);
+    }
+
     private static HostApplicationBuilder Builder() =>
         Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
 }

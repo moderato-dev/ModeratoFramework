@@ -25,6 +25,11 @@ app.MapGet("/accounts/available", Check).RequireRateLimiting(ModeratoPolicies.St
 app.Run();
 ```
 
+A secret two processes of the app share (a webhook signature with a local stand-in): the same line in both.
+```csharp
+builder.AddModeratoSharedSecret("Payments:FakePsp:WebhookSecret");
+```
+
 ## Behaviour
 |Area|Result|
 |-|-|
@@ -40,6 +45,7 @@ app.Run();
 |`/health/ready`|Checks tagged `ModeratoHealth.ReadyTag` (`AddReadinessCheck`); 503 when unhealthy|
 |Health body|`Healthy`, `Degraded` or `Unhealthy` only; never names, descriptions or exceptions; anonymous, no rate limit, no timeout, no span|
 |App version (ADR-0046)|`ServiceVersion` → OpenTelemetry `service.version` and the `Moderato-App-Version` header (`ModeratoAppVersion.HeaderName`) on every response, `/health/*` included; the shell compares it with its build version|
+|Shared secret|`AddModeratoSharedSecret(key)`. Development: a missing one is generated once into the user secrets (`UserSecretsId`, `dotnet-<solution name>` in the app's `Directory.Build.props`), so every process reads the same value. Any other environment: a missing one fails the start, naming the key. A configured value always wins|
 |Headers|`X-Content-Type-Options`, `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy`, HSTS (HTTPS, not Development); an endpoint's own value wins|
 |CSP|API responses: `ContentSecurityPolicy` (nothing loads). HTML pages (`text/html`, e.g. the SPA index the host serves): `HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls; inline styles, no inline scripts or `eval`; never framed). An API-only host never sends the HTML policy|
 |CORS|Only the configured origins (wildcards refused at start); none configured = no CORS|
