@@ -65,7 +65,7 @@ customer-notes/      (src/web-features/)
   test/setup.ts                    shared test setup; a fake backend used by > 1 page test goes in test/ too
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
-One component per file; the file name says what the user sees (≤ 60 lines a part; split a page that grows):
+One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
 
 |Suffix|What the user sees|Contracts used|
 |-|-|-|

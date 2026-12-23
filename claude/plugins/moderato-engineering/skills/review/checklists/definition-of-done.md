@@ -15,6 +15,7 @@
 |Forms validate with one Zod mini schema per form (`schemaValidation`), messages from `t`; `isRequired`/`maxLength` from `fieldConstraints`, no length literals or `pattern=` in JSX|Review|
 |No value copied between features or from the backend; lists filtered by the API, not in the browser|Review|
 |A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
+|Frontend files ≤ 150 lines, one component per file|ESLint `max-lines`, `moderato/one-component`|
 |Every failing action shows its server error; no unhandled `mutateAsync` rejection|ESLint `moderato/shown-mutation-error`|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|
