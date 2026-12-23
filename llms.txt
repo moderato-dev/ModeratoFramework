@@ -196,6 +196,7 @@
 - [ADR-0056: List state in the URL: one shell hook over the Table/Pagination contracts, TanStack Table inside the adapter](docs/adr/0056-frontend-list-state-in-the-url.md)
 - [ADR-0057: Reusable modules: lockstep version, in the framework repo, extension by inheritance](docs/adr/0057-framework-reusable-modules.md)
 - [ADR-0058: Layered settings: features and values in one system, secrets by reference, editions modelled](docs/adr/0058-backend-layered-settings.md)
+- [ADR-0059: File storage: one upload zone, scan before use, access checked by the owning module](docs/adr/0059-backend-file-storage.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)
