@@ -4,16 +4,18 @@ import { gzipSync } from 'node:zlib';
 
 /**
  * `size-budget.json`: `{ "budgets": [{ "files": "dist/assets/*.js", "maxGzipKb": 150 }] }`. The limit is for the sum of the matched
- * files; with `"each": true` it is for every matched file (one chunk per page).
+ * files; with `"each": true` it is for every matched file (one chunk per page). A budget that matches nothing fails (a renamed output is
+ * noticed), unless `"optional": true`: files a new app does not have yet.
  */
 export interface BudgetFile {
-  budgets: { files: string; maxGzipKb: number; each?: boolean }[];
+  budgets: { files: string; maxGzipKb: number; each?: boolean; optional?: boolean }[];
 }
 
 export interface BudgetEntry {
   files: string;
   maxGzipKb: number;
   each: boolean;
+  optional: boolean;
   /** The sum of the matched files, or the largest one when `each`. */
   gzipKb: number;
   /** `each` only: the matched files over the limit. */
@@ -60,27 +62,30 @@ function listFiles(root: string, dir = root): string[] {
 export function checkBudget(cwd: string): BudgetResult {
   const budget = JSON.parse(readFileSync(join(cwd, 'size-budget.json'), 'utf8')) as BudgetFile;
   const files = listFiles(cwd).filter((f) => !f.startsWith('node_modules/'));
-  const entries = budget.budgets.map(({ files: glob, maxGzipKb, each = false }) => {
-    const matcher = toRegExp(glob);
-    const matched = files.filter((f) => matcher.test(f));
-    const sizes = matched.map((f) => ({
-      file: f,
-      kb: gzipSync(readFileSync(join(cwd, f)), { level: 9 }).length / 1024,
-    }));
-    const gzipKb = each
-      ? Math.max(0, ...sizes.map((s) => s.kb))
-      : sizes.reduce((sum, s) => sum + s.kb, 0);
-    const over = each ? sizes.filter((s) => s.kb > maxGzipKb).map((s) => s.file) : [];
-    return {
-      files: glob,
-      maxGzipKb,
-      each,
-      gzipKb,
-      over,
-      matched: matched.length,
-      ok: matched.length > 0 && gzipKb <= maxGzipKb,
-    };
-  });
+  const entries = budget.budgets.map(
+    ({ files: glob, maxGzipKb, each = false, optional = false }) => {
+      const matcher = toRegExp(glob);
+      const matched = files.filter((f) => matcher.test(f));
+      const sizes = matched.map((f) => ({
+        file: f,
+        kb: gzipSync(readFileSync(join(cwd, f)), { level: 9 }).length / 1024,
+      }));
+      const gzipKb = each
+        ? Math.max(0, ...sizes.map((s) => s.kb))
+        : sizes.reduce((sum, s) => sum + s.kb, 0);
+      const over = each ? sizes.filter((s) => s.kb > maxGzipKb).map((s) => s.file) : [];
+      return {
+        files: glob,
+        maxGzipKb,
+        each,
+        optional,
+        gzipKb,
+        over,
+        matched: matched.length,
+        ok: (matched.length > 0 || optional) && gzipKb <= maxGzipKb,
+      };
+    },
+  );
   return { ok: entries.every((e) => e.ok), entries };
 }
 
@@ -88,7 +93,9 @@ export function formatReport({ entries }: BudgetResult): string {
   return entries
     .map((e) =>
       e.matched === 0
-        ? `✗ ${e.files}: no files match (build first, or fix the pattern)`
+        ? e.optional
+          ? `✓ ${e.files}: no files yet (optional)`
+          : `✗ ${e.files}: no files match (build first, or fix the pattern)`
         : `${e.ok ? '✓' : '✗'} ${e.files}: ${e.each ? 'largest ' : ''}${e.gzipKb.toFixed(1)} kB gzip ${e.ok ? '≤' : '>'} ${String(e.maxGzipKb)} kB${e.each ? ' each' : ''} (${String(e.matched)} file${e.matched === 1 ? '' : 's'})${e.over.length > 0 ? `: over: ${e.over.join(', ')}` : ''}`,
     )
     .join('\n');
