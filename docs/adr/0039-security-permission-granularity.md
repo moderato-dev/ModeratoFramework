@@ -2,6 +2,8 @@
 
 Accepted · security · 2026-12-16
 
+Extended by ADR-0068 (#221): permissions do not travel; messages and jobs run as system work
+
 ## In short
 - The framework supports **any granularity**: a permission is a string and an authorization policy (`AddPermissions`, `RequireAuthorization`); nothing assumes one per use case or one per area.
 - **Reusable framework modules** (audit, identity, #21 modules) define **fine-grained** permissions, one per use case or action, so each app maps them onto its own roles.

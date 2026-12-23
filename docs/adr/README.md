@@ -56,9 +56,21 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0049](0049-security-resource-based-authorization-in-the-handler.md)|Resource-based authorization in the handler, one rule per resource|security|Proposed|
 |[0050](0050-backend-ef-maps-the-aggregate-directly.md)|EF Core maps the aggregate directly; children are owned child tables, JSON only via EF Core|backend|Accepted|
 |[0051](0051-backend-host-program-one-line-per-capability.md)|Host Program.cs: one line per capability, UseModerato with a documented eject|backend|Proposed|
-|[0052](0052-frontend-browser-support-from-browserslist.md)|Browser support from the app's browserslist, blocked explicitly; noscript, `<html lang>`|frontend|Proposed|
-|[0053](0053-frontend-form-validation-with-zod-mini.md)|Form validation with a hand-written Zod 4 mini schema per form|frontend|Proposed|
-|[0054](0054-frontend-environment-banner-from-host-config.md)|Environment banner from the host's config.json, `Moderato-Environment` header fallback; frontend hosting in Moderato.Hosting|frontend|Proposed|
-|[0055](0055-frontend-server-problems-as-one-form-message.md)|A failed save is one message above the form; uncaught server validation is logged|frontend|Proposed|
+|[0052](0052-frontend-browser-support-from-browserslist.md)|Browser support from the app's browserslist, blocked explicitly; noscript, `<html lang>`|frontend|Accepted|
+|[0053](0053-frontend-form-validation-with-zod-mini.md)|Form validation with a hand-written Zod 4 mini schema per form|frontend|Accepted|
+|[0054](0054-frontend-environment-banner-from-host-config.md)|Environment banner from the host's config.json, `Moderato-Environment` header fallback; frontend hosting in Moderato.Hosting|frontend|Accepted|
+|[0055](0055-frontend-server-problems-as-one-form-message.md)|A failed save is one message above the form; uncaught server validation is logged|frontend|Accepted|
 |[0056](0056-frontend-list-state-in-the-url.md)|List state in the URL: shell `useListSearch` over the contracts, TanStack Table inside the adapter|frontend|Accepted|
 |[0057](0057-framework-reusable-modules.md)|Reusable modules: lockstep version, in the framework repo, extension by inheritance|framework|Accepted|
+|[0058](0058-backend-layered-settings.md)|Layered settings: features and values in one system, secrets by reference, editions modelled|backend|Accepted|
+|[0059](0059-backend-file-storage.md)|File storage: one upload zone, scan before use, access checked by the owning module|backend|Accepted|
+|[0060](0060-frontend-ui-building-blocks.md)|UI building blocks: one big base, dedicated UI modules for specials, the contract is the spec, a done bar with a real browser|frontend|Accepted|
+|[0061](0061-security-role-assignments-and-list-visibility.md)|Role assignments on fixed levels, and lists filtered by the user's units|security|Accepted|
+|[0062](0062-security-aspnetcore-identity-as-the-user-store.md)|ASP.NET Core Identity is the user store for every sign-in scheme|security|Accepted|
+|[0063](0063-security-features-that-open-a-door-are-opt-in.md)|Features that open a door are opt-in: own package, one visible line|security|Accepted|
+|[0064](0064-backend-tenant-model.md)|Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant|backend|Accepted|
+|[0065](0065-backend-unit-model.md)|Unit model: the app names its unit types, each entity declares its level|backend|Accepted|
+|[0066](0066-security-the-app-is-its-own-authorization-server.md)|The app is its own OAuth 2.1 authorization server, on OpenIddict|security|Accepted|
+|[0067](0067-backend-mcp-hosting-on-the-official-sdk.md)|MCP hosting on the official C# SDK, stateless|backend|Accepted|
+|[0068](0068-security-permissions-do-not-travel-in-messages-and-jobs.md)|Permissions do not travel; messages and jobs run as system work|security|Accepted|
+|[0069](0069-security-sign-in-pages-in-their-own-bundle.md)|Sign-in pages are their own bundle at /account|security|Accepted|

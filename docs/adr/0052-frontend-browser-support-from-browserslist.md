@@ -1,6 +1,6 @@
 # ADR-0052: Browser support from the app's browserslist, blocked explicitly
 
-Proposed · frontend · 2026-12-21
+Accepted · frontend · 2026-12-21
 
 ## Context
 - Frontend review (#285, items 6, 7): no "turn on JavaScript" message; no stated browser support; an old browser got a broken page.

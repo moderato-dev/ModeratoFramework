@@ -4,6 +4,8 @@ Accepted · process · 2026-12-17
 
 Owner decision 2026-12-17 (#81, factory phase); replaces the owner's 2026-12-16 draft (pipeline `-p:Version=`, no MinVer). Framework packages keep ADR-0038.
 
+Amendment (#431, owner 2026-12-23): coming back to the tab checks the version with one request, a fixed interval is opt-in; a missing page or a failed call with another version tells the user to refresh. Still no forced reload
+
 ## Context
 - An app needs one version that the build, telemetry, the health endpoint and the browser agree on, without a version file to keep in sync.
 - A fix must be possible on exactly what is live while `main` moves on.
