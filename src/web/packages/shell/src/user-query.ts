@@ -22,7 +22,7 @@ export function showUser(queryClient: QueryClient, user: User) {
     return;
   }
 
-  // What the ended session refused loads now.
+  // What the ended session refused loads now; a page that shows its problem instead reloads itself (RouteProblem).
   void queryClient.refetchQueries({
     type: 'active',
     predicate: (query) => query.state.status === 'error',
