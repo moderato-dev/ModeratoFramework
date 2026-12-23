@@ -20,12 +20,13 @@ public static class OrderMappings
         ExpiresAt = o.ExpiresAt,
     };
 
-    public static readonly Expression<Func<Order, DiscountCodeRedemption>> ToRedemption = o => new DiscountCodeRedemption
-    {
-        OrderId = o.Id,
-        PaidAt = o.PaidAt,
-        TotalInCents = o.TotalInCents,
-    };
+    public static readonly Expression<Func<Order, DiscountCodeRedemption>> ToRedemption =
+        o => new DiscountCodeRedemption
+        {
+            OrderId = o.Id,
+            PaidAt = o.PaidAt,
+            TotalInCents = o.TotalInCents,
+        };
 
     public static OrderResponse ToResponse(this Order order) => new()
     {
