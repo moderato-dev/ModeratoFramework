@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Moderato.Testing.Architecture;
 
@@ -47,7 +48,7 @@ public static partial class FrameworkConventions
     {
         ArgumentNullException.ThrowIfNull(module);
         var root = module.GetName().Name!;
-        var types = module.GetTypes();
+        var types = module.GetTypes().Where(type => !IsHelperOfTheCompiler(TypeUsage.Outermost(type))).ToList();
         var hasLayers = types.Select(type => LayerOf(type, root)).Any(
             layer => layer != ModuleItself && InnerLayers.ContainsKey(layer));
         if (!hasLayers)
@@ -68,6 +69,9 @@ public static partial class FrameworkConventions
 
         foreach (var used in TypeUsage.Of(type).Select(TypeUsage.Outermost).Distinct())
         {
+            if (IsHelperOfTheCompiler(used))
+                continue;
+
             if (used.Assembly == module)
             {
                 var target = LayerOf(used, root);
@@ -85,6 +89,10 @@ public static partial class FrameworkConventions
         type.Namespace is { } name && name.StartsWith($"{root}.", StringComparison.Ordinal)
             ? name[(root.Length + 1)..].Split('.')[0]
             : ModuleItself;
+
+    // E.g. the list behind a collection expression: one per assembly, outside every namespace.
+    private static bool IsHelperOfTheCompiler(Type type) =>
+        type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) || type.Name[0] == '<';
 
     private static bool IsDatabaseProvider(Assembly assembly) =>
         DatabaseProviders.Any(

@@ -68,6 +68,20 @@ public sealed class KeepingModuleLayersApart : IDisposable
         FrameworkConventions.ModuleLayersPointInwards(module);
     }
 
+    [Fact]
+    public void Types_the_compiler_adds_belong_to_no_layer()
+    {
+        var module = _sample.Add(Module, """
+            using System.Collections.Generic;
+            namespace Moderato.Modules.Notes.Domain
+            {
+                public sealed class Notes { public IReadOnlyList<string> Of(string note) => [note, .. new[] { note }]; }
+            }
+            """);
+
+        FrameworkConventions.ModuleLayersPointInwards(module);
+    }
+
     [Theory]
     [InlineData("Domain", "Application")]
     [InlineData("Domain", "Infrastructure")]
