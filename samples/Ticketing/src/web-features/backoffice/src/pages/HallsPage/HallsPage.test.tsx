@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderAt } from '../../../test/app.js';
@@ -47,5 +47,12 @@ describe('Halls', () => {
     });
     expect(name).toHaveAccessibleDescription(/Enter a name for the hall./);
     expect(host.calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it('lists every wrong field after one submit of an untouched form', async () => {
+    await renderAt('/backoffice/halls');
+    await userEvent.click(await screen.findByTestId('create-hall'));
+    const summary = await screen.findByRole('alert');
+    expect(within(summary).getAllByRole('link')).toHaveLength(4);
   });
 });

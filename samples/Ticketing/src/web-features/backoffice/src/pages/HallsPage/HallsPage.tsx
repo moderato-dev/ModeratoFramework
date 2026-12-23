@@ -19,7 +19,7 @@ type Hall = Model.HallListItem;
 export function HallsPage() {
   const { t } = useTranslation('backoffice');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...listHalls(list.query),
     placeholderData: keepPreviousData,
   });
@@ -42,7 +42,7 @@ export function HallsPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(h) => h.hallId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('halls.empty')} />}
       />
       {pages ? <Pagination {...pages} /> : null}
