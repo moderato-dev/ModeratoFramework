@@ -11,7 +11,7 @@ The OpenAPI 3.2 document the frontend client is generated from, on `Microsoft.As
 |Type|Use|
 |-|-|
 |`ModeratoOpenApiServiceCollectionExtensions`|`AddModeratoOpenApi(string documentName = "v1", Action<OpenApiOptions>? configure = null)`; name must be lowercase|
-|`ModeratoOpenApiEndpointRouteBuilderExtensions`|`MapModeratoOpenApi()`: `MapOpenApi()` + `MapScalarApiReference()`|
+|`ModeratoOpenApiEndpointRouteBuilderExtensions`|`MapModeratoOpenApi()`: `MapOpenApi()` + `MapScalarApiReference()`; the Scalar page sends its own CSP (its scripts run by a nonce per request), every other page keeps the host's|
 |`OpenApiDocuments`|`GetAsync(services, documentName, ct)` → `OpenApiDocument`; `GetJsonAsync(...)` → JSON in the configured version; `SchemaProperties(document)`|
 |`OpenApiSchemaProperty`|`(Schema, Property, HasExample)`|
 |`BuildTimeDocument`|`IsGenerating`: true while `dotnet build` writes the document (entry assembly `GetDocument.Insider`)|

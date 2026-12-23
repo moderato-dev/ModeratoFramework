@@ -16,7 +16,18 @@ public static class ModeratoOpenApiEndpointRouteBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
         app.MapOpenApi();
-        app.MapScalarApiReference();
+        app.MapScalarApiReference(static (options, context) =>
+        {
+            var nonce = ScalarNonce.Generate();
+            options.WithNonce(nonce);
+            context.Response.Headers.ContentSecurityPolicy = ScalarPolicy(nonce);
+        });
         return app;
     }
+
+    // The page starts with an inline script; an endpoint's own policy wins over the host's (ADR-0032).
+    private static string ScalarPolicy(string nonce) =>
+        $"default-src 'none'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' "
+        + "data:; font-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors "
+        + "'none'";
 }
