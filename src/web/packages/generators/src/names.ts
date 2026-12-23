@@ -39,4 +39,9 @@ export function featureNames(input: string): FeatureNames {
  * `kebabCase` form of `dotnet new moderato-module` spells it (a run of digits is a word too).
  */
 export const kebabOf = (pascal: string) =>
-  pascal.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])/g, '-').toLowerCase();
+  pascal
+    .replace(
+      /(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])/g,
+      '-',
+    )
+    .toLowerCase();
