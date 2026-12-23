@@ -6,6 +6,8 @@ Amendment decided 2026-12-16: several schemes, see ADR-0036 (#96)
 
 Amendment decided 2026-12-17: server-side session store, 30-day/90-day lifetimes, refresh tokens server side, revocation, see ADR-0047 (#50)
 
+Amended by ADR-0069 (#222): the sign-in pages are their own bundle at `/account`
+
 ## Context
 - Tokens in JavaScript are stealable (XSS). The default app is one host: API and static frontend on the same origin.
 - Duende BFF is paid (ADR-0006); the ASP.NET Core cookie and OpenID Connect handlers are enough.

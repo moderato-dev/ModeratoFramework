@@ -1,6 +1,6 @@
 # ADR-0069: Sign-in pages are their own bundle at /account
 
-Proposed · security · 2026-12-23
+Accepted · security · 2026-12-23
 
 ## Context
 - Sign-in, consent and later two-factor need pages that work before there is a session, with the look, languages and accessibility of the app (#222).
@@ -12,13 +12,14 @@ Proposed · security · 2026-12-23
 - **Strict headers** on `/account`: a content security policy that allows only scripts whose hash is known at build time, no framing, forms only to the own address, no caching of the flow.
 - **The server owns the flow.** It decides the next step; the browser only shows it. A short-lived cookie holds only a flow id. Leaving halfway = not signed in, nothing to clean up.
 - The framework fixes the order of the steps for now. Consent for AI and API clients is one of the steps, added by the authorization server package (ADR-0066).
-- The small server-rendered form stays as fallback without JavaScript and for the first admin.
+- One set of pages: the small server-rendered form of today goes away when the bundle is there. Signing in needs JavaScript.
 
 ## Rejected
 |Alternative|Why|
 |-|-|
 |Pages inside the shell|App code, router and service worker run before anyone is signed in|
 |Server-rendered pages (Razor)|A second UI stack next to the React components|
+|Keep the server-rendered form as fallback|Owner: two sets of pages to maintain; the app itself needs JavaScript anyway|
 |Own address such as `login.example.com`|A second cookie model; passkeys are tied to the address; more setup per tenant. Can be added when an app needs it|
 |A new code per response (nonce) instead of hashes|Needs a template step on the server; the page is static|
 

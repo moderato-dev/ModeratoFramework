@@ -72,5 +72,5 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0065](0065-backend-unit-model.md)|Unit model: the app names its unit types, each entity declares its level|backend|Accepted|
 |[0066](0066-security-the-app-is-its-own-authorization-server.md)|The app is its own OAuth 2.1 authorization server, on OpenIddict|security|Accepted|
 |[0067](0067-backend-mcp-hosting-on-the-official-sdk.md)|MCP hosting on the official C# SDK, stateless|backend|Proposed|
-|[0068](0068-security-permissions-do-not-travel-in-messages-and-jobs.md)|Permissions do not travel; messages and jobs run as system work|security|Proposed|
-|[0069](0069-security-sign-in-pages-in-their-own-bundle.md)|Sign-in pages are their own bundle at /account|security|Proposed|
+|[0068](0068-security-permissions-do-not-travel-in-messages-and-jobs.md)|Permissions do not travel; messages and jobs run as system work|security|Accepted|
+|[0069](0069-security-sign-in-pages-in-their-own-bundle.md)|Sign-in pages are their own bundle at /account|security|Accepted|

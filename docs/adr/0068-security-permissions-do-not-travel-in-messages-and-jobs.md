@@ -1,6 +1,6 @@
 # ADR-0068: Permissions do not travel; messages and jobs run as system work
 
-Proposed · security · 2026-12-23
+Accepted · security · 2026-12-23
 
 ## Context
 - A message or job carries the user id, not the permissions (ADR-0024). An owner rule ("my order") answers the same everywhere; a permission rule ("staff may read every order") says yes over HTTP and no in a message or job (#221).
@@ -22,4 +22,4 @@ Proposed · security · 2026-12-23
 ## Consequences
 - A use case that sends a message or plans a job must check first; the review checklist asks for it.
 - A bug in a handler can touch everything in its tenant until #324.
-- Until #317 is built nothing changes in code: a resource check refuses system work without a user, and a permission rule refuses in a message or job.
+- Until #317 is built (preview.7) nothing changes in code: a resource check refuses system work without a user, and a permission rule refuses in a message or job.
