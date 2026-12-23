@@ -10,7 +10,7 @@ const base = '@acme/ui-base';
 const leaflet = '@acme/ui-map-leaflet';
 const missingMap = /'@acme\/features-venues' needs 'Map' of '@acme\/ui-map-contracts'/;
 
-/** The types file is written by the first build, as in an app: the second one is the release build. */
+// The types file is written by the first build, as in an app: the second one is the release build.
 async function release(app: BindingApp, options: ModeratoUiOptions) {
   await build(app.config(options)).catch(() => undefined);
   const { output } = (await build(app.config(options))) as Rolldown.RolldownOutput;

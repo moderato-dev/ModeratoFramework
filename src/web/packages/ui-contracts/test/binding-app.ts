@@ -33,7 +33,7 @@ const packageFiles = (name: string, manifest: object, files: Files): Files => {
 
 const entry = { '.': { types: './index.d.ts', default: './index.js' } };
 
-/** An implementation of base contracts: every component renders its own name. */
+// An implementation of base contracts: every component renders its own name.
 export const baseSet = (name: string, components: readonly string[] = contractNames): Files =>
   packageFiles(
     name,
@@ -53,7 +53,7 @@ export const baseSet = (name: string, components: readonly string[] = contractNa
     },
   );
 
-/** The test-only UI module: its contract package, an implementation, and a feature that knows the contract only. */
+// The test-only UI module: its contract package, an implementation, and a feature that knows the contract only.
 const mapContracts = packageFiles(
   '@acme/ui-map-contracts',
   {
@@ -104,7 +104,7 @@ export declare const Venue: () => ReactNode;`,
   },
 );
 
-/** This package as an installed one, on its sources: its exports point at `src` instead of `dist`. */
+// This package as an installed one, on its sources: its exports point at `src` instead of `dist`.
 function linkContracts(root: string) {
   const manifest = readFileSync(join(packageRoot, 'package.json'), 'utf8')
     .replace(/\.\/dist\/([\w/-]+)\.d\.ts/g, './src/$1.ts')
@@ -119,11 +119,11 @@ export interface BindingApp {
   root: string;
   config: (options: ModeratoUiOptions) => InlineConfig;
   read: (file: string) => string;
-  /** The type errors of `src`, one text per error. */
+  // The type errors of `src`, one text per error.
   typeErrors: () => string[];
 }
 
-/** A small app on disk with the feature `@acme/features-venues`, which needs `Map` of a second contract package. */
+// A small app on disk with the feature `@acme/features-venues`, which needs `Map` of a second contract package.
 export function bindingApp(files: Files = {}): BindingApp {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'moderato-ui-')));
   onTestFinished(() => {

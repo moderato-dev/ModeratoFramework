@@ -15,7 +15,7 @@ const componentsPrefix = '\0moderato-ui:';
 // Vitest reads `test` from the Vite config; this package does not depend on it.
 type Config = UserConfig & { test: { server: { deps: { inline: string[] } } } };
 
-/** The components of installed sets in chunks of their own, per group of pages that use them: a page chunk is page code only. */
+// The components of installed sets in chunks of their own, per group of pages that use them: a page chunk is page code only.
 function componentChunks(sources: string[], appRoot: string, user: UserConfig): UserConfig {
   const output = user.build?.rolldownOptions?.output;
   if (Array.isArray(output) || output?.codeSplitting === false) {
