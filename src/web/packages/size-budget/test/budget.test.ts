@@ -91,6 +91,28 @@ describe('The size budget', () => {
     expect(formatReport(grown)).toContain('dist/OrdersPage-1.js');
   });
 
+  it('measures the first load of a page: its module scripts and preloads, whatever the chunks are called (#205)', () => {
+    const budget = { budgets: [{ files: 'dist/index.html', maxGzipKb: 3, initial: true }] };
+    const html = `<script src="/check.js"></script>
+      <script type="module" crossorigin src="/assets/index-1.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/routes-1.js">
+      <link rel="stylesheet" href="/assets/index-1.css">`;
+    const files = {
+      'dist/index.html': html,
+      'dist/assets/index-1.js': random(1500),
+      'dist/assets/LazyPage-1.js': random(9000),
+    };
+    const small = checkBudget(project(budget, { ...files, 'dist/assets/routes-1.js': 'x' }));
+    expect(small.ok).toBe(true);
+    expect(formatReport(small)).toMatch(
+      /✓ dist\/index\.html: first load \d\.\d kB gzip ≤ 3 kB \(2 files\)/,
+    );
+
+    const grown = project(budget, { ...files, 'dist/assets/routes-1.js': random(3000) });
+    expect(checkBudget(grown).ok).toBe(false);
+    expect(checkBudget(project(budget, {})).ok).toBe(false);
+  });
+
   it('runs as a CLI with an exit code', () => {
     const ok = project({ budgets: [{ files: 'dist/*.js', maxGzipKb: 5 }] }, { 'dist/x.js': 'x' });
     expect(main(['--cwd', ok])).toBe(0);
