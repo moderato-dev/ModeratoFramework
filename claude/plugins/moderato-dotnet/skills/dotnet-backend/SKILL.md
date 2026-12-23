@@ -1,6 +1,6 @@
 ---
 name: dotnet-backend
-description: Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, messaging, jobs, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
+description: Applies Moderato conventions to .NET backend code - modules, aggregates, results and errors, handlers, minimal API endpoints, repositories, messaging, jobs, long-running processes, integrations, multitenancy, audit, caching, paging, concurrency. Use when writing, changing or reviewing C# in a Moderato solution.
 paths:
   - "**/*.cs"
   - "**/*.csproj"
@@ -37,6 +37,7 @@ paths:
 |Repositories, DbContext, migrations, DB conventions, caching, seeding|[data-access.md](references/data-access.md)|
 |Integration events, outbox, subscribers|[messaging.md](references/messaging.md)|
 |Background jobs, recurring, adapters|[jobs.md](references/jobs.md)|
+|Long-running processes: deadlines, process manager, which tool|[long-running-processes.md](references/long-running-processes.md)|
 |Transactions, idempotency, retry, concurrency|[reliability.md](references/reliability.md)|
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
