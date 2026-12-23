@@ -204,6 +204,7 @@
 - [ADR-0064: Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant](docs/adr/0064-backend-tenant-model.md)
 - [ADR-0065: Unit model: the app names its unit types, each entity declares its level](docs/adr/0065-backend-unit-model.md)
 - [ADR-0066: The app is its own OAuth 2.1 authorization server, on OpenIddict](docs/adr/0066-security-the-app-is-its-own-authorization-server.md)
+- [ADR-0067: MCP hosting on the official C# SDK, stateless](docs/adr/0067-backend-mcp-hosting-on-the-official-sdk.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)

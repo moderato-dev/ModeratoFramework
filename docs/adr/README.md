@@ -66,8 +66,9 @@ File: `<nr>-<category>-<title>.md`. Categories: backend, frontend, infra, securi
 |[0059](0059-backend-file-storage.md)|File storage: one upload zone, scan before use, access checked by the owning module|backend|Accepted|
 |[0060](0060-frontend-ui-building-blocks.md)|UI building blocks: one big base, dedicated UI modules for specials, the contract is the spec, a done bar with a real browser|frontend|Accepted|
 |[0061](0061-security-role-assignments-and-list-visibility.md)|Role assignments on fixed levels, and lists filtered by the user's units|security|Accepted|
-|[0062](0062-security-aspnetcore-identity-as-the-user-store.md)|ASP.NET Core Identity is the user store for every sign-in scheme|security|Proposed|
+|[0062](0062-security-aspnetcore-identity-as-the-user-store.md)|ASP.NET Core Identity is the user store for every sign-in scheme|security|Accepted|
 |[0063](0063-security-features-that-open-a-door-are-opt-in.md)|Features that open a door are opt-in: own package, one visible line|security|Accepted|
 |[0064](0064-backend-tenant-model.md)|Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant|backend|Accepted|
 |[0065](0065-backend-unit-model.md)|Unit model: the app names its unit types, each entity declares its level|backend|Accepted|
-|[0066](0066-security-the-app-is-its-own-authorization-server.md)|The app is its own OAuth 2.1 authorization server, on OpenIddict|security|Proposed|
+|[0066](0066-security-the-app-is-its-own-authorization-server.md)|The app is its own OAuth 2.1 authorization server, on OpenIddict|security|Accepted|
+|[0067](0067-backend-mcp-hosting-on-the-official-sdk.md)|MCP hosting on the official C# SDK, stateless|backend|Proposed|

@@ -27,4 +27,4 @@ Accepted · security · 2026-12-23
 ## Consequences
 - Each new feature issue answers: does this open a door?
 - The review checklist asks the same, for the framework and for apps. The warning can be missed in a log, so the checklist also looks for a package without its line.
-- First users: personal keys and MCP access (preview.8), then the sign-in features of Phase 3.
+- First users: API and MCP access (preview.8), then the sign-in features of Phase 3.

@@ -1,6 +1,6 @@
 # ADR-0066: The app is its own OAuth 2.1 authorization server, on OpenIddict
 
-Proposed · security · 2026-12-23
+Accepted · security · 2026-12-23
 
 ## Context
 - MCP clients (Claude, Codex) and API clients have no browser session with the app; they need an access token, and MCP asks for an OAuth 2.1 authorization server (#254).

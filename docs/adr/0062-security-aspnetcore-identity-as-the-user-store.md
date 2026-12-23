@@ -1,6 +1,6 @@
 # ADR-0062: ASP.NET Core Identity is the user store for every sign-in scheme
 
-Proposed · security · 2026-12-23
+Accepted · security · 2026-12-23
 
 ## Context
 - ADR-0036 kept ASP.NET Core Identity for local accounts only and planned an own app user store. Today that store is in memory: users are gone after a restart (#229, #123).

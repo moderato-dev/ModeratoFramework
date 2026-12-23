@@ -2,6 +2,8 @@
 
 Accepted · security · 2026-12-16
 
+Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants)
+
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
 - Every scheme ends in the one BFF cookie: ADR-0026 stays the session mechanism.
