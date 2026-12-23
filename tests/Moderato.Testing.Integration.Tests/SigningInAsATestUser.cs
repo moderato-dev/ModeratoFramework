@@ -44,9 +44,9 @@ public sealed class SigningInAsATestUser(
     [Fact]
     public async Task The_tenant_arrives_as_a_tenant_claim()
     {
-        using var client = app.CreateClientAs(user => user.WithId("u1").InTenant("acme"));
+        using var client = app.CreateClientAs(user => user.WithId("u1").InTenant(TestTenants.Acme));
 
-        Assert.Equal("acme", (await MeAsync(client)).TenantId);
+        Assert.Equal(TestTenants.Acme, (await MeAsync(client)).TenantId);
     }
 
     [Fact]

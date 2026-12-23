@@ -72,7 +72,7 @@ Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAud
 ```json
 { "recordId": "guid", "scopeId": "guid", "parentScopeId": "guid|null", "scopeKey": "audit.customers.registered",
   "scopeParameters": { "customerName": { "kind": "text", "value": "Ada" } },
-  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "acme|null", "occurredAt": "2026-12-10T09:00:00+00:00",
+  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "0193f000-…|null", "occurredAt": "2026-12-10T09:00:00+00:00",
   "module": "banking", "entityType": "customer", "entityId": "17", "action": "created|changed|deleted|read", "eventKey": null,
   "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false },
                { "field": "iban", "oldValue": null, "newValue": null, "isValueExcluded": true } ] }

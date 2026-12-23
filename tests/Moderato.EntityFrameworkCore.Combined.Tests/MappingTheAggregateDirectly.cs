@@ -37,7 +37,7 @@ public sealed class MappingTheAggregateDirectly(
 
         var (basketId, _) = await OpenAsync(app, "Grace", lines: 2);
 
-        Assert.Equal("acme", await RootAsync<string>("TenantId", basketId));
+        Assert.Equal(Guid.Parse(TestTenants.Acme), await RootAsync<Guid>("TenantId", basketId));
         Assert.Equal(2, await LinesAsync("TenantId = 'acme'", basketId));
     }
 
@@ -80,7 +80,7 @@ public sealed class MappingTheAggregateDirectly(
         await using var app = await OrdersApp.StartAsync(database.ConnectionString);
         var (basketId, _) = await OpenAsync(app, "Frances", lines: 1);
 
-        var stale = await app.InTenantAsync("acme", async (db, _) =>
+        var stale = await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
         {
             var basket = await db.Baskets.SingleAsync(b => b.Id == basketId, Token);
             (await ChangeAsync(app, basketId, other => other.Rename("Frances Allen"))).Result.AssertSuccess();
@@ -116,14 +116,14 @@ public sealed class MappingTheAggregateDirectly(
         var (basketId, _) = await OpenAsync(app, "Radia", lines: 1);
 
         var found = await app.InTenantAsync(
-            "globex",
+            TestTenants.Globex,
             (db, _) => db.Baskets.SingleOrDefaultAsync(b => b.Id == basketId, Token));
 
         Assert.Null(found);
     }
 
     private static Task<(BasketId BasketId, long Version)> OpenAsync(OrdersApp app, string customer, int lines) =>
-        app.InTenantAsync("acme", async (db, _) =>
+        app.InTenantAsync(TestTenants.Acme, async (db, _) =>
         {
             var basket = Basket.Open(customer);
             for (var i = 1; i <= lines; i++)
@@ -134,7 +134,7 @@ public sealed class MappingTheAggregateDirectly(
 
     private static Task<(Result<ConcurrencyConflictError> Result, long Version)> ChangeAsync(
         OrdersApp app, BasketId basketId, Action<Basket> change, string userId = "user-42") =>
-        app.InTenantAsync("acme", async (db, _) =>
+        app.InTenantAsync(TestTenants.Acme, async (db, _) =>
         {
             var basket = await db.Baskets.SingleAsync(b => b.Id == basketId, Token);
             change(basket);

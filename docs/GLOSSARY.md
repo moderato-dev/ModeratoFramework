@@ -32,7 +32,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Shared secret|A secret two processes of one app share, declared in both with `AddModeratoSharedSecret(key)`: generated in Development, required elsewhere|User secrets (`UserSecretsId`)|ADR-0017|
 |Fake OIDC provider|Local OIDC provider for tests (`FakeOidcProvider`), real code flow, reads `personas.json`; replaces Keycloak|-|ADR-0036, #95|
 |`IAppUserResolver`|Extension point that resolves (finds or creates) the app user for an unknown login|-|ADR-0036|
-|Tenant / tenant id|Customer partition of data / its DNS-label id; null = host scope|-|ADR-0024 (`ITenantContext`)|
+|Tenant / tenant id|Customer partition of data / its key (`TenantId`): a time-ordered GUID that never changes, on every tenant-owned row, in headers, messages and jobs; null = host scope|-|ADR-0064, ADR-0024 (`ITenantContext`)|
+|Tenant slug|The readable name of a tenant (`TenantSlug`, a DNS label such as `acme`): for people, URLs and logs; never a key|-|ADR-0064|
 
 ## Architecture
 |Term|Meaning|Native .NET term / API|Where|

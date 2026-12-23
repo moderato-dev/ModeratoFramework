@@ -16,7 +16,7 @@ public sealed class ModeratoModuleApi(
     TestSqlServer sqlServer
 ) : ModuleFixture<ModeratoModuleModule>(sqlServer)
 {
-    public const string Tenant = "test-tenant";
+    public const string Tenant = "0193f000-0000-7000-8000-000000000001";
 
     protected override string ConnectionStringName => ModeratoModuleNames.ConnectionStringName;
 

@@ -18,11 +18,11 @@ public sealed class ResolvingTheTenant
     public async Task Puts_the_request_in_the_tenant_of_its_tenant_id_claim()
     {
         await using var app = await TestApp.StartAsync(MapTenantEcho);
-        using var client = app.CreateClient(tenantId: "globex");
+        using var client = app.CreateClient(tenantId: TestTenants.Globex);
 
         using var response = await GetAsync(client, "/tenant");
 
-        Assert.Equal("globex", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(TestTenants.Globex, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -50,8 +50,8 @@ public sealed class ResolvingTheTenant
     }
 
     [Theory]
-    [InlineData("initech")]
-    [InlineData("Not-A-Tenant-Id")]
+    [InlineData(TestTenants.Initech)]
+    [InlineData("acme")]
     public async Task Answers_403_for_a_tenant_the_catalog_does_not_know(string tenantId)
     {
         await using var app = await TestApp.StartAsync(MapTenantEcho);
@@ -69,7 +69,7 @@ public sealed class ResolvingTheTenant
             MapTenantEcho,
             services => services.Configure<TenantResolutionOptions>(
                 options => options.UnknownTenantStatusCode = StatusCodes.Status404NotFound));
-        using var client = app.CreateClient(tenantId: "initech");
+        using var client = app.CreateClient(tenantId: TestTenants.Initech);
 
         using var response = await GetAsync(client, "/tenant");
 
@@ -82,11 +82,11 @@ public sealed class ResolvingTheTenant
         await using var app = await TestApp.StartAsync(MapTenantEcho,
             services => services.Configure<TenantResolutionOptions>(options => options.ClaimType = "tid"),
             authentication => authentication.TenantIdClaimType = "tid");
-        using var client = app.CreateClient(tenantId: "globex");
+        using var client = app.CreateClient(tenantId: TestTenants.Globex);
 
         using var response = await GetAsync(client, "/tenant");
 
-        Assert.Equal("globex", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(TestTenants.Globex, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -96,11 +96,11 @@ public sealed class ResolvingTheTenant
             MapTenantEcho,
             services => services.AddModeratoTenantResolution<HeaderTenantResolver>());
         using var client = app.CreateClient(tenantId: null);
-        client.DefaultRequestHeaders.Add("X-Tenant", "globex");
+        client.DefaultRequestHeaders.Add("X-Tenant", TestTenants.Globex);
 
         using var response = await GetAsync(client, "/tenant");
 
-        Assert.Equal("globex", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(TestTenants.Globex, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class ResolvingTheTenant
     {
         await using var app = await TestApp.StartAsync(
             app => app.MapGet("/webhooks/ping", TenantOf).SkipTenantResolution());
-        using var client = app.CreateClient(tenantId: "initech");
+        using var client = app.CreateClient(tenantId: TestTenants.Initech);
 
         using var response = await GetAsync(client, "/webhooks/ping");
 
@@ -116,9 +116,9 @@ public sealed class ResolvingTheTenant
     }
 
     [Theory]
-    [InlineData("globex", "globex")]
-    [InlineData("initech", "404")]
-    [InlineData("Not A Tenant", "404")]
+    [InlineData(TestTenants.Globex, TestTenants.Globex)]
+    [InlineData(TestTenants.Initech, "404")]
+    [InlineData("globex", "404")]
     [InlineData(null, "404")]
     public async Task Lets_an_opted_out_endpoint_select_the_tenant_of_its_payload(
         string? payloadTenant,
@@ -148,7 +148,7 @@ public sealed class ResolvingTheTenant
         if (!await tenant.TrySelectAsync(notification.TenantId, cancellationToken))
             return TypedResults.NotFound();
 
-        return TypedResults.Text(context.RequiredTenantId.Value);
+        return TypedResults.Text(context.RequiredTenantId.ToString());
     }
 
     private static void MapTenantEcho(WebApplication app)
@@ -157,7 +157,7 @@ public sealed class ResolvingTheTenant
         app.MapGet("/protected", TenantOf).RequireAuthorization();
     }
 
-    private static string TenantOf(ITenantContext tenant) => tenant.TenantId?.Value ?? "host";
+    private static string TenantOf(ITenantContext tenant) => tenant.TenantId?.ToString() ?? "host";
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string uri) =>
         await client.GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);

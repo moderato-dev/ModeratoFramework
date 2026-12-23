@@ -41,7 +41,7 @@ Content-Type: application/json
 |-|-|-|-|
 |`Sequence`|`bigint IDENTITY`|no|Clustered PK; tie-breaker of the sort|
 |`RecordId`|`uniqueidentifier`|no|Unique (`UX_AuditRecords_RecordId`): stored once|
-|`TenantId`|`varchar(63)`|yes|Tenant of the record; `NULL` = host work|
+|`TenantId`|`uniqueidentifier`|yes|Tenant of the record; `NULL` = host work|
 |`ScopeId` · `ParentScopeId`|`uniqueidentifier`|no · yes|Audit scope|
 |`ScopeKey`|`nvarchar(200)`|no|Scope key (translated by the client)|
 |`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes|

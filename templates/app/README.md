@@ -50,7 +50,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 - Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
   only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
-  Personas: `personas.json` (`<tenant>-admin` (`admin`) and `<tenant>-viewer` (`viewer`) per tenant; the tenants come from `--tenants`, default `acme,globex`); a convention test keeps their tenants
+  Personas: `personas.json` (`<tenant>-admin` (`admin`) and `<tenant>-viewer` (`viewer`) per tenant; the tenants come from `--tenants` (slugs, default `acme,globex`); their ids are generated GUIDs, replace them with `Guid.CreateVersion7()` values before the first real tenant); a convention test keeps their tenants
   and roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
   `appsettings.Testing.json` points the Testing environment (integration, flow and E2E tests) at the same fake provider.
   `tools/FakeOidc` is a dev tool (it references `Moderato.Testing.Integration`), never deployed.

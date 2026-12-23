@@ -73,7 +73,7 @@ public sealed class OpeningAnAccount(
     [Fact]
     public async Task The_maximum_of_open_accounts_is_a_business_rule_translated_for_the_caller()
     {
-        using var teller = api.Teller(); // tenant "acme", every permission except read-own
+        using var teller = api.Teller(); // tenant Acme, every permission except read-own
         var customerId = await teller.RegisterCustomerAsync("Margaret Hamilton");
         for (var i = 1; i <= 5; i++)
             await teller.OpenAccountAsync(customerId, $"Account {i}");

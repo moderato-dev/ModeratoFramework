@@ -17,10 +17,11 @@ public sealed partial class RunningTheFakeOidcProviderAsAProcess : IDisposable
 
     private readonly string _personas = Path.Combine(Path.GetTempPath(), $"personas-{Guid.NewGuid():N}.json");
 
-    public RunningTheFakeOidcProviderAsAProcess() => File.WriteAllText(_personas, """
+    public RunningTheFakeOidcProviderAsAProcess() => File.WriteAllText(_personas, $$"""
         [
-          { "id": "alice", "name": "Alice Admin", "tenant": "acme", "roles": ["admin"] },
-          { "id": "bob", "name": "Bob Buyer", "tenant": "globex", "roles": ["viewer"], "email": "bob@globex.test" }
+          { "id": "alice", "name": "Alice Admin", "tenant": "acme", "tenantId": "{{TestTenants.Acme}}", "roles": ["admin"] },
+          { "id": "bob", "name": "Bob Buyer", "tenant": "globex", "tenantId": "{{TestTenants.Globex}}",
+            "roles": ["viewer"], "email": "bob@globex.test" }
         ]
         """);
 
@@ -160,6 +161,29 @@ public sealed partial class RunningTheFakeOidcProviderAsAProcess : IDisposable
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(environment));
 
         Assert.Contains(environment, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_persona_with_a_tenant_but_no_tenant_id_stops_the_start_with_the_persona_named()
+    {
+        var textOnly = Path.Combine(Path.GetTempPath(), $"personas-{Guid.NewGuid():N}.json");
+        await File.WriteAllTextAsync(
+            textOnly,
+            """[{ "id": "alice", "name": "Alice", "tenant": "acme" }]""",
+            Cancellation);
+        try
+        {
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(personas: textOnly));
+
+            Assert.StartsWith(
+                $"Persona 'alice' in {textOnly} has tenant 'acme' without its tenantId",
+                error.Message,
+                StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(textOnly);
+        }
     }
 
     [Fact]

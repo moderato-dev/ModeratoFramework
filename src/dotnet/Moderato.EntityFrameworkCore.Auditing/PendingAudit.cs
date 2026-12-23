@@ -15,7 +15,7 @@ internal sealed record AuditRecordHeader(
     IReadOnlyDictionary<string, AuditValue> ScopeParameters,
     string? TraceId,
     string? UserId,
-    string? TenantId,
+    Guid? TenantId,
     DateTimeOffset OccurredAt
 );
 
@@ -177,10 +177,10 @@ internal sealed class PendingAudit
 
     // Wins over the scope's tenant: host maintenance has none and the row names it. Null before the tenant write guard
     // has run.
-    private string? RowTenant() =>
+    private Guid? RowTenant() =>
         _entry.Properties.FirstOrDefault(
             p => IsOwningTenant(
-                p.Metadata))?.CurrentValue is TenantId { Value: { Length: > 0 } tenant } ? tenant : null;
+                p.Metadata))?.CurrentValue is TenantId tenant && tenant != default ? tenant.Value : null;
 
     private AuditFieldChange? Change(AuditedField field)
     {

@@ -49,12 +49,13 @@ internal static partial class JobsLog
     [LoggerMessage(
         EventId = 7,
         Level = LogLevel.Error,
-        Message = "Recurring job {RecurringId} could not enqueue its occurrence for tenant {TenantId}")]
+        Message = "Recurring job {RecurringId} could not enqueue its occurrence for tenant {TenantSlug} ({TenantId})")]
     public static partial void OccurrenceFailed(
         ILogger logger,
         Exception exception,
         string recurringId,
-        string tenantId);
+        string tenantSlug,
+        Guid tenantId);
 
     [LoggerMessage(
         EventId = 8,

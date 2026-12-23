@@ -6,7 +6,7 @@ internal static class Records
 {
     public static AuditRecordedIntegrationEvent Note(
         TimeProvider time,
-        string? tenantId = "acme",
+        string? tenantId = TestTenants.Acme,
         string entityId = "1",
         string? userId = "user-42",
         string action = "created",
@@ -21,7 +21,7 @@ internal static class Records
             ScopeParameters = new Dictionary<string, AuditWireValue> { ["noteCount"] = new("wholeNumber", "3") },
             TraceId = traceId,
             UserId = userId,
-            TenantId = tenantId,
+            TenantId = tenantId is null ? null : Guid.Parse(tenantId),
             OccurredAt = occurredAt ?? time.GetUtcNow(),
             Module = module,
             EntityType = "note",

@@ -144,23 +144,73 @@
     "tenants": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Tenant ids, comma separated (lowercase letters, digits, hyphens; the first is the one tests act in): Moderato:MultiTenancy:Tenants of the host and the worker, and an admin and a viewer persona per tenant in personas.json (not with --auth none). Spaces around a name are ignored. The CLI validates the names; plain dotnet new does not.",
+      "description": "Tenant slugs, comma separated, at most 10 (lowercase letters, digits, hyphens; the first is the one tests act in): Moderato:MultiTenancy:Tenants of the host and the worker, each with a generated GUID as id, and an admin and a viewer persona per tenant in personas.json (not with --auth none). Spaces around a name are ignored. The CLI validates the names; plain dotnet new does not.",
       "defaultValue": "acme,globex"
+    },
+    "tenantsWithIds": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "tenants",
+        "steps": [
+          {
+            "regex": "\\s*(^|,|$)\\s*",
+            "replacement": "$1"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000001"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000002"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000003"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000004"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000005"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000006"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000007"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000008"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-000000000009"
+          },
+          {
+            "regex": "^((?:[^,=]+=[^,]+,)*)([^,=]+)(?=,|$)",
+            "replacement": "$1$2=0193f000-0000-7000-8000-00000000000a"
+          }
+        ]
+      }
     },
     "tenantsJson": {
       "type": "generated",
       "generator": "regex",
       "dataType": "string",
       "parameters": {
-        "source": "tenants",
+        "source": "tenantsWithIds",
         "steps": [
           {
-            "regex": "\\s*(^|,|$)\\s*",
-            "replacement": "$1"
-          },
-          {
-            "regex": "([^,]+)",
-            "replacement": "{ \"Id\": \"$1\", \"Name\": \"$1\" }"
+            "regex": "([^,=]+)=?([^,]*)",
+            "replacement": "{ \"Id\": \"$2\", \"Slug\": \"$1\", \"Name\": \"$1\" }"
           },
           {
             "regex": "\\},\\{",
@@ -168,22 +218,18 @@
           }
         ]
       },
-      "replaces": "{ \"Id\": \"acme\", \"Name\": \"acme\" }, { \"Id\": \"globex\", \"Name\": \"globex\" }"
+      "replaces": "{ \"Id\": \"0193f000-0000-7000-8000-000000000001\", \"Slug\": \"acme\", \"Name\": \"acme\" }, { \"Id\": \"0193f000-0000-7000-8000-000000000002\", \"Slug\": \"globex\", \"Name\": \"globex\" }"
     },
     "personasJson": {
       "type": "generated",
       "generator": "regex",
       "dataType": "string",
       "parameters": {
-        "source": "tenants",
+        "source": "tenantsWithIds",
         "steps": [
           {
-            "regex": "\\s*(^|,|$)\\s*",
-            "replacement": "$1"
-          },
-          {
-            "regex": "([^,]+)",
-            "replacement": "{ \"id\": \"$1-admin\", \"name\": \"$1 admin\", \"tenant\": \"$1\", \"roles\": [\"admin\"], \"email\": \"admin@$1.example\" }, { \"id\": \"$1-viewer\", \"name\": \"$1 viewer\", \"tenant\": \"$1\", \"roles\": [\"viewer\"], \"email\": \"viewer@$1.example\" }"
+            "regex": "([^,=]+)=?([^,]*)",
+            "replacement": "{ \"id\": \"$1-admin\", \"name\": \"$1 admin\", \"tenant\": \"$1\", \"tenantId\": \"$2\", \"roles\": [\"admin\"], \"email\": \"admin@$1.example\" }, { \"id\": \"$1-viewer\", \"name\": \"$1 viewer\", \"tenant\": \"$1\", \"tenantId\": \"$2\", \"roles\": [\"viewer\"], \"email\": \"viewer@$1.example\" }"
           },
           {
             "regex": "\\},\\{",
@@ -191,7 +237,7 @@
           }
         ]
       },
-      "replaces": "{ \"id\": \"acme-admin\", \"name\": \"acme admin\", \"tenant\": \"acme\", \"roles\": [\"admin\"], \"email\": \"admin@acme.example\" }, { \"id\": \"acme-viewer\", \"name\": \"acme viewer\", \"tenant\": \"acme\", \"roles\": [\"viewer\"], \"email\": \"viewer@acme.example\" }, { \"id\": \"globex-admin\", \"name\": \"globex admin\", \"tenant\": \"globex\", \"roles\": [\"admin\"], \"email\": \"admin@globex.example\" }, { \"id\": \"globex-viewer\", \"name\": \"globex viewer\", \"tenant\": \"globex\", \"roles\": [\"viewer\"], \"email\": \"viewer@globex.example\" }"
+      "replaces": "{ \"id\": \"acme-admin\", \"name\": \"acme admin\", \"tenant\": \"acme\", \"tenantId\": \"0193f000-0000-7000-8000-000000000001\", \"roles\": [\"admin\"], \"email\": \"admin@acme.example\" }, { \"id\": \"acme-viewer\", \"name\": \"acme viewer\", \"tenant\": \"acme\", \"tenantId\": \"0193f000-0000-7000-8000-000000000001\", \"roles\": [\"viewer\"], \"email\": \"viewer@acme.example\" }, { \"id\": \"globex-admin\", \"name\": \"globex admin\", \"tenant\": \"globex\", \"tenantId\": \"0193f000-0000-7000-8000-000000000002\", \"roles\": [\"admin\"], \"email\": \"admin@globex.example\" }, { \"id\": \"globex-viewer\", \"name\": \"globex viewer\", \"tenant\": \"globex\", \"tenantId\": \"0193f000-0000-7000-8000-000000000002\", \"roles\": [\"viewer\"], \"email\": \"viewer@globex.example\" }"
     },
     "languages": {
       "type": "parameter",

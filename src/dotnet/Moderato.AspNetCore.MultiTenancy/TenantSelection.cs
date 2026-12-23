@@ -14,17 +14,20 @@ public sealed class TenantSelection(
     ITenantCatalog catalog
 )
 {
-    /// <summary>Puts the request in <paramref name="tenantId"/> when it is a valid ID of a known tenant.</summary>
+    /// <summary>Puts the request in <paramref name="tenantId"/> when it is the ID (GUID) of a known tenant.</summary>
     /// <param name="tenantId">The tenant ID from the payload.</param>
     /// <param name="cancellationToken">Cancels the catalog lookup.</param>
     /// <returns>Whether the tenant was selected; <see langword="false"/> = answer 404, do not process.</returns>
     /// <exception cref="InvalidOperationException">The request already runs in another tenant.</exception>
     public async Task<bool> TrySelectAsync(string? tenantId, CancellationToken cancellationToken)
     {
-        if (!TenantId.TryParse(tenantId, null, out var id) || await catalog.FindAsync(id, cancellationToken) is null)
+        if (!TenantId.TryParse(tenantId, null, out var id)
+            || await catalog.FindAsync(id, cancellationToken) is not { } tenant)
+        {
             return false;
+        }
 
-        accessor.Set(id);
+        accessor.Set(tenant);
         return true;
     }
 }

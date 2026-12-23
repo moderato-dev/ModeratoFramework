@@ -54,7 +54,7 @@ public sealed class OrdersApp : IAsyncDisposable
         string userId = "user-42")
     {
         await using var scope = _host.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenantId, null));
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         return await work(scope.ServiceProvider.GetRequiredService<OrdersDbContext>(), scope.ServiceProvider);
     }

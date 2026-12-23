@@ -61,7 +61,7 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(
 
         var received = Assert.Single(services.GetRequiredService<AuditModuleProbe>().Received);
         Assert.Equal(
-            ("banking", "note", AuditAction.Created, "user-42", "acme", scopeId),
+            ("banking", "note", AuditAction.Created, "user-42", (Guid?)Guid.Parse(TestTenants.Acme), scopeId),
             (
                 received.Record.ModuleName,
                 received.Record.EntityType,
@@ -77,7 +77,7 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
         builder.Services.AddSingleton<TimeProvider>(_time);
         builder.Services.AddSingleton(new AuditModuleProbe());
-        builder.Services.AddScoped<ITenantContext>(_ => new FakeTenantContext("acme"));
+        builder.Services.AddScoped<ITenantContext>(_ => new FakeTenantContext(TestTenants.Acme));
         builder.Services.AddDbContext<BankingDbContext>(options => options.UseSqlServer(database.ConnectionString));
         builder.Services.AddModeratoAuditing();
         builder.Services.AddMessaging("banking", m => m

@@ -89,7 +89,7 @@ public sealed class JobsTestHost : IAsyncDisposable
         await using var scope = Provider.CreateAsyncScope();
         if (tenant is not null)
         {
-            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         }
 
         if (user is not null)

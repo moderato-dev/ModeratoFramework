@@ -6,7 +6,10 @@ export interface BffUserResponse {
   sub: string;
   name: string;
   email?: string;
+  /** The tenant's id, a GUID: a key, never shown. */
   tenantId?: string;
+  /** The tenant's readable name (`acme`), to show. */
+  tenantSlug?: string;
   /** Permission names the backend grants this user (partial authorization in the UI; the API enforces). */
   permissions: string[];
   logoutUrl: string;
@@ -16,7 +19,10 @@ export interface User {
   id: string;
   name: string;
   email: string | undefined;
+  /** A GUID: a key, never shown. */
   tenantId: string | undefined;
+  /** The tenant's readable name (`acme`), to show. */
+  tenantSlug: string | undefined;
   permissions: ReadonlySet<string>;
   logoutUrl: string;
 }
@@ -64,6 +70,7 @@ function toUser(body: unknown): User {
     name: b.name,
     email: b.email,
     tenantId: b.tenantId,
+    tenantSlug: b.tenantSlug,
     permissions: new Set(b.permissions),
     logoutUrl: b.logoutUrl,
   };

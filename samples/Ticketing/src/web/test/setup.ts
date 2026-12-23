@@ -8,7 +8,8 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 const user: BffUserResponse = {
   sub: 'user-1',
   name: 'Test User',
-  tenantId: 'globex-live',
+  tenantId: '0193f000-0000-7000-8000-000000000002',
+  tenantSlug: 'globex-live',
   permissions: ['catalog.read', 'reservations.orders.place'],
   logoutUrl: '/bff/logout?sid=test',
 };

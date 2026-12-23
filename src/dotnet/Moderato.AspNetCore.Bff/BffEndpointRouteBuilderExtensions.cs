@@ -12,6 +12,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Bff;
 
@@ -223,7 +225,7 @@ public static class BffEndpointRouteBuilderExtensions
             canSignOut ? [BffDefaults.CookieScheme, signInScheme] : [BffDefaults.CookieScheme]);
     }
 
-    private static IResult User(
+    private static async Task<IResult> User(
         HttpContext context,
         IOptions<TenantResolutionOptions> tenancy,
         IOptions<PermissionOptions> permissions)
@@ -235,16 +237,23 @@ public static class BffEndpointRouteBuilderExtensions
 
         var sub = user.FindFirst(BffClaims.Subject)?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         var sessionId = user.FindFirst(BffDefaults.SessionIdClaimType)?.Value ?? "";
+        var tenantId = user.FindFirst(tenancy.Value.ClaimType)?.Value;
         return TypedResults.Ok(new BffUserResponse(
             sub,
             user.Identity?.Name ?? sub,
             user.FindFirst(BffClaims.Email)?.Value,
-            user.FindFirst(tenancy.Value.ClaimType)?.Value,
+            tenantId,
+            await TenantSlugOfAsync(context, tenantId),
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
             new Uri(
                 $"{context.Request.PathBase}{BffDefaults.LogoutPath}?sid={Uri.EscapeDataString(sessionId)}",
                 UriKind.Relative)));
     }
+
+    private static async Task<string?> TenantSlugOfAsync(HttpContext context, string? tenantId) =>
+        context.RequestServices.GetService<ITenantCatalog>() is { } catalog && TenantId.TryParse(tenantId, null, out var id)
+            ? (await catalog.FindAsync(id, context.RequestAborted))?.Slug.Value
+            : null;
 
     private static bool IsSignedIn(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true;
 

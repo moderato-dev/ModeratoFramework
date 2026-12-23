@@ -12,5 +12,5 @@ internal static class DeduplicationKeys
         $"{(context.TryGetValue(ContextHeaders.TenantId, out var tenant) ? tenant : HostScope)}/{jobName}/{key}";
 
     public static string ForRecurring(TenantId? tenant, string recurringId) =>
-        $"{tenant?.Value ?? HostScope}/recurring/{recurringId}";
+        $"{tenant?.ToString() ?? HostScope}/recurring/{recurringId}";
 }

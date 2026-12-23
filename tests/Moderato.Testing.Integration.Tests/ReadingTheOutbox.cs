@@ -31,7 +31,7 @@ public sealed class ReadingTheOutbox(
         Assert.All(
             messages,
             message => Assert.Equal(
-                ("orders.order-paid.v1", "orders", "acme"),
+                ("orders.order-paid.v1", "orders", TestTenants.Acme),
                 (message.Type, message.Source, message.Headers["tenant-id"])));
     }
 
@@ -55,7 +55,7 @@ public sealed class OutboxDatabase(
 {
     public Task InsertAsync(long sequence, string type, string body) => Sql.ExecuteAsync(Database.ConnectionString, $"""
         INSERT orders.{OutboxTables.OutboxTableName} ([Sequence], MessageId, [Type], [Source], OccurredAt, Body, Headers, FailedAttempts, RetryAt)
-        VALUES ({sequence}, NEWID(), N'{type}', N'orders', SYSDATETIMEOFFSET(), CAST('{body}' AS varbinary(max)), N'{JsonSerializer.Serialize(new Dictionary<string, string> { ["tenant-id"] = "acme" })}', 0, SYSDATETIMEOFFSET())
+        VALUES ({sequence}, NEWID(), N'{type}', N'orders', SYSDATETIMEOFFSET(), CAST('{body}' AS varbinary(max)), N'{JsonSerializer.Serialize(new Dictionary<string, string> { ["tenant-id"] = TestTenants.Acme })}', 0, SYSDATETIMEOFFSET())
         """);
 
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)

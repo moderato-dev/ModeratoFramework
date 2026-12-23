@@ -26,13 +26,13 @@ public sealed class AuditingATenantDatabase(
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
 
-        var orderId = await PlaceAsync(app, "acme", $"Ada {registration}");
+        var orderId = await PlaceAsync(app, TestTenants.Acme, $"Ada {registration}");
 
         var created = Assert.Single(await RecordsOfAsync(orderId));
-        Assert.Equal(("created", "acme"), (created.Action, created.TenantId));
+        Assert.Equal(("created", (Guid?)Guid.Parse(TestTenants.Acme)), (created.Action, created.TenantId));
         Assert.Equal(
-            "acme",
-            await database.ScalarAsync<string>(
+            Guid.Parse(TestTenants.Acme),
+            await database.ScalarAsync<Guid>(
                 "SELECT TenantId FROM orders.Orders WHERE Id = @id",
                 ("@id", orderId.Value)));
     }
@@ -44,9 +44,9 @@ public sealed class AuditingATenantDatabase(
     public async Task The_tenant_column_is_never_a_field_change(Registration registration)
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
-        var orderId = await PlaceAsync(app, "acme", $"Grace {registration}");
+        var orderId = await PlaceAsync(app, TestTenants.Acme, $"Grace {registration}");
 
-        var lineId = await app.InTenantAsync("acme", async (db, _) =>
+        var lineId = await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
         {
             var row = await db.Orders.SingleAsync(o => o.Id == orderId, Token);
             var line = new OrderLineRow { Product = "Compiler", Quantity = 1 };
@@ -65,7 +65,7 @@ public sealed class AuditingATenantDatabase(
         Assert.Equal(
             ["orderId", "product", "quantity"],
             line.Changes.Select(c => c.Field).Order(StringComparer.Ordinal));
-        Assert.Equal("acme", line.TenantId);
+        Assert.Equal(Guid.Parse(TestTenants.Acme), line.TenantId);
     }
 
     [Fact]
@@ -79,14 +79,16 @@ public sealed class AuditingATenantDatabase(
             {
                 var row = new OrderRow { Customer = "Default order" };
                 db.Orders.Add(row);
-                db.Entry(row).Property(TenantOwnership.TenantIdProperty).CurrentValue = TenantId.From("acme");
+                db.Entry(row).Property(TenantOwnership.TenantIdProperty).CurrentValue = TenantId.Parse(
+                    TestTenants.Acme,
+                    null);
                 await db.SaveChangesAsync(Token);
                 return row.Id;
             }
         });
 
         var created = Assert.Single(await RecordsOfAsync(orderId));
-        Assert.Equal("acme", created.TenantId);
+        Assert.Equal(Guid.Parse(TestTenants.Acme), created.TenantId);
     }
 
     [Theory]
@@ -95,7 +97,7 @@ public sealed class AuditingATenantDatabase(
     public async Task A_write_the_tenant_guard_refuses_does_not_swallow_the_next_save(Registration registration)
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
-        var orderId = await PlaceAsync(app, "acme", $"Before a refused write {registration}");
+        var orderId = await PlaceAsync(app, TestTenants.Acme, $"Before a refused write {registration}");
         var repaired = $"Repaired after a refused write {registration}";
 
         await app.InHostScopeAsync(async (db, _) =>
@@ -121,7 +123,7 @@ public sealed class AuditingATenantDatabase(
             await database.ScalarAsync<string>(
                 "SELECT Customer FROM orders.Orders WHERE Id = @id",
                 ("@id", orderId.Value)));
-        Assert.Single(await RecordsOfAsync(orderId), r => r.Action == "changed" && r.TenantId == "acme");
+        Assert.Single(await RecordsOfAsync(orderId), r => r.Action == "changed" && r.TenantId == Guid.Parse(TestTenants.Acme));
         Assert.DoesNotContain(
             await database.ReadAuditTrailAsync(),
             r => r.Changes.Any(c => c.NewValue?.Value == $"Written in host scope {registration}"));
@@ -134,7 +136,7 @@ public sealed class AuditingATenantDatabase(
         Registration registration)
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString, registration);
-        var orderId = await PlaceAsync(app, "acme", $"Untouched {registration}");
+        var orderId = await PlaceAsync(app, TestTenants.Acme, $"Untouched {registration}");
 
         var isInTransaction = await app.InHostScopeAsync(async (db, _) =>
         {

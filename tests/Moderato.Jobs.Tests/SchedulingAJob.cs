@@ -79,10 +79,10 @@ public sealed class SchedulingAJob : IAsyncDisposable
     [Fact]
     public async Task Captures_the_context_of_the_scheduling_scope()
     {
-        await _host.InScopeAsync(scheduler => scheduler.EnqueueAsync(Receipt, Cancel), tenant: "acme", user: "user-7");
+        await _host.InScopeAsync(scheduler => scheduler.EnqueueAsync(Receipt, Cancel), tenant: TestTenants.Acme, user: "user-7");
 
         var context = Assert.Single(_host.Backend.Enqueued).Envelope.Context;
-        Assert.Equal("acme", context[ContextHeaders.TenantId]);
+        Assert.Equal(TestTenants.Acme, context[ContextHeaders.TenantId]);
         Assert.Equal("user-7", context[ContextHeaders.UserId]);
     }
 
@@ -91,7 +91,7 @@ public sealed class SchedulingAJob : IAsyncDisposable
     {
         await _host.InScopeAsync(
             scheduler => scheduler.EnqueueAsync(Receipt, JobOptions.Deduplicate("order-42"), Cancel),
-            tenant: "acme");
+            tenant: TestTenants.Acme);
         await _host.InScopeAsync(
             scheduler => scheduler.ScheduleAsync(
                 Receipt,
@@ -100,7 +100,7 @@ public sealed class SchedulingAJob : IAsyncDisposable
                 Cancel));
 
         Assert.Equal(
-            ["acme/shop.send-receipt/order-42", "-/shop.send-receipt/order-42"],
+            [$"{TestTenants.Acme}/shop.send-receipt/order-42", "-/shop.send-receipt/order-42"],
             _host.Backend.Enqueued.Select(j => j.DeduplicationKey));
     }
 

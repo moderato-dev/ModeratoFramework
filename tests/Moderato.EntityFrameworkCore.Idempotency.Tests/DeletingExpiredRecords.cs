@@ -40,7 +40,7 @@ public sealed class DeletingExpiredRecords(
     private static async Task CompleteAsync(OrdersIdempotency stores, string key, DateTimeOffset expiresAt)
     {
         var store = stores.OpenStore();
-        var scoped = new IdempotencyKey("acme", "user-1", "POST /orders", key + Guid.CreateVersion7().ToString("N"));
+        var scoped = new IdempotencyKey(Guid.Parse(TestTenants.Acme), "user-1", "POST /orders", key + Guid.CreateVersion7().ToString("N"));
         Assert.Equal(
             IdempotencyClaimStatus.Claimed,
             (await store.BeginAsync(new IdempotencyRequest(scoped, "hash", expiresAt), Token)).Status);

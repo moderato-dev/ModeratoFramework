@@ -9,7 +9,7 @@ Host-neutral multi-tenancy: the scoped, settable tenant context, the `tenant-id`
 ## Use
 ```csharp
 // Edge (HTTP adapter, job runner): once per scope
-scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From("acme"));
+scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant);   // TenantInfo of the catalog, or a TenantId
 
 // Infrastructure reads it
 var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().TenantId;   // null = host scope
@@ -21,7 +21,10 @@ var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().Tenant
 {
   "Moderato": {
     "MultiTenancy": {
-      "Tenants": [ { "Id": "acme", "Name": "Acme" }, { "Id": "globex", "Name": "Globex" } ]
+      "Tenants": [
+        { "Id": "0193f000-0000-7000-8000-00000000000a", "Slug": "acme", "Name": "Acme" },
+        { "Id": "0193f000-0000-7000-8000-00000000000b", "Slug": "globex", "Name": "Globex" }
+      ]
     }
   }
 }
@@ -37,7 +40,8 @@ var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().Tenant
 |Setting|Default|Meaning|
 |-|-|-|
 |`Moderato:MultiTenancy:Tenants`|—|At least one tenant; validated on start|
-|`…:Tenants:n:Id`|—|Required, `TenantId.Pattern`, unique|
+|`…:Tenants:n:Id`|—|Required GUID, unique, never changes; make it time-ordered (`Guid.CreateVersion7()`)|
+|`…:Tenants:n:Slug`|—|Required, `TenantSlug.Pattern`, unique|
 |`…:Tenants:n:Name`|—|Required display name|
 
 ## Behaviour
@@ -47,8 +51,9 @@ var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().Tenant
 |`Set` with the same tenant again|Allowed|
 |`Set` with another tenant, or `default`|`InvalidOperationException` / `ArgumentException`: one tenant per scope; create a scope per tenant|
 |Captured in host scope|No `tenant-id` header; restored scope stays in host scope|
-|Invalid `tenant-id` header|`FormatException` on restore|
-|Invalid, missing or duplicate configured tenant|`OptionsValidationException` on start (`ValidateOnStart`), message names the setting|
+|Invalid `tenant-id` header (not a GUID)|`FormatException` on restore|
+|Log lines of a request, message or job in a tenant|Scope values `TenantId` and `TenantSlug` (slug from the catalog; unknown tenant: id only)|
+|Invalid, missing or duplicate id or slug|`OptionsValidationException` on start (`ValidateOnStart`), message names the setting|
 
 Scoped, not `AsyncLocal`: every path that needs a tenant (request, message, job) runs in its own DI scope.
 

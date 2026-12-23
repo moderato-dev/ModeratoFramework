@@ -75,8 +75,8 @@
     },
     "tenants": {
       "type": "string",
-      "description": "Tenant ids of the app, comma separated, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",
-      "pattern": "^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*)*$",
+      "description": "Tenant slugs of the app, comma separated, at most 10, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, each with a generated GUID as id; one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",
+      "pattern": "^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*){0,9}$",
       "default": "acme,globex",
       "x-template-parameter": "tenants",
       "x-unique-list": true,

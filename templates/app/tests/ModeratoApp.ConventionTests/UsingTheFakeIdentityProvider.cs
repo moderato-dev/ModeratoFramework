@@ -24,10 +24,12 @@ public sealed class UsingTheFakeIdentityProvider(
     {
         var tenants = Configuration.GetSection(
             MultiTenancyOptions.SectionName).Get<MultiTenancyOptions>()!.Tenants.Select(
-                tenant => tenant.Id).Order().ToArray();
+                tenant => $"{tenant.Id} {tenant.Slug}").Order().ToArray();
         var roles = DevelopmentBff["RolePermissions"]!.AsObject().Select(role => role.Key).ToArray();
 
-        Assert.Equal(tenants, Personas.Select(persona => persona.Tenant!).Distinct().Order());
+        Assert.Equal(
+            tenants,
+            Personas.Select(persona => $"{persona.TenantId} {persona.Tenant}").Distinct().Order());
         Assert.Contains(Personas.GroupBy(persona => persona.Tenant), tenant => tenant.Count() >= 2);
         Assert.All(Personas.SelectMany(persona => persona.Roles), role => Assert.Contains(role, roles));
     }

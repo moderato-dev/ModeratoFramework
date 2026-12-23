@@ -51,7 +51,7 @@ public sealed class NotesModule : IModule
 
     public const string CreateScript = """
         CREATE TABLE notes.Notes (
-            Id bigint IDENTITY NOT NULL PRIMARY KEY, Text nvarchar(200) NOT NULL, TenantId varchar(63) NOT NULL,
+            Id bigint IDENTITY NOT NULL PRIMARY KEY, Text nvarchar(200) NOT NULL, TenantId uniqueidentifier NOT NULL,
             CreatedAt datetimeoffset NOT NULL, CreatedBy nvarchar(128) NULL, ChangedAt datetimeoffset NOT NULL, ChangedBy nvarchar(128) NULL);
         """;
 

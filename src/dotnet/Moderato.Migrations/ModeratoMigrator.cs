@@ -78,6 +78,7 @@ public static partial class ModeratoMigrator
         var migrator = new MigratorBuilder();
         configure(migrator);
 
+        using var tenants = ConfiguredTenantIds.Use(configuration);
         if (isCreatingMissingDatabases)
             await CreateMissingDatabasesAsync(configuration, cancellationToken);
 

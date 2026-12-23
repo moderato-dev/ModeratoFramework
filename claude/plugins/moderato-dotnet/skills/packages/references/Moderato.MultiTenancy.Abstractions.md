@@ -14,22 +14,21 @@ var current = tenantContext.RequiredTenantId;          // InvalidOperationExcept
 
 // Per-tenant recurring job
 var tenants = await catalog.GetAllAsync(cancellationToken);
-var tenant = await catalog.FindAsync(TenantId.From("acme"), cancellationToken);   // null = unknown
+var tenant = await catalog.FindAsync(tenantId, cancellationToken);   // null = unknown; tenant.Slug, tenant.Name
 ```
 
 |Type|Meaning|
 |-|-|
 |`ITenantContext`|`TenantId? TenantId`: the scope's tenant; `null` = host scope|
 |`IsHostScope` · `RequiredTenantId`|Extension members on `ITenantContext`|
-|`ITenantCatalog`|`GetAllAsync` (ordered by ID), `FindAsync`|
-|`TenantInfo(TenantId Id, string Name)`|A catalog entry|
+|`ITenantCatalog`|`GetAllAsync` (ordered by ID), `FindAsync`; asked per request, message and job: answer from memory|
+|`TenantInfo(TenantId Id, TenantSlug Slug, string Name)`|A catalog entry|
 
 ## Behaviour
 |Case|Result|
 |-|-|
-|`TenantId.From("Acme")`, `"-acme"`, `"acme_eu"`, 64 characters, trailing newline|`ArgumentException`|
-|`TenantId.Parse` of an invalid value|`FormatException`|
-|GUID as tenant ID|Valid in lowercase `D` format|
+|`TenantId.Parse` of a text such as `acme`|`FormatException`: a slug is not an id|
+|`TenantSlug.From("Acme")`, `"-acme"`, `"acme_eu"`, 64 characters, trailing newline|`ArgumentException`|
 
 ## Rules
 - [Multitenancy](../../dotnet-backend/references/multitenancy.md)

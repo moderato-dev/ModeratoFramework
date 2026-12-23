@@ -228,8 +228,8 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
     [Fact]
     public async Task Keeps_the_keys_of_tenants_apart()
     {
-        using var acme = _app.CreateClient(tenantId: "acme");
-        using var globex = _app.CreateClient(tenantId: "globex");
+        using var acme = _app.CreateClient(tenantId: TestTenants.Acme);
+        using var globex = _app.CreateClient(tenantId: TestTenants.Globex);
         using var first = await PostAsync(acme, Uri, "key-1");
 
         using var second = await PostAsync(globex, Uri, "key-1");

@@ -159,15 +159,15 @@ public sealed record ContractRun(
 public sealed class ContractTenants : ITenantCatalog
 {
     private readonly Collection<TenantInfo> _tenants = [
-        new(TenantId.From("acme"), "Acme"),
-        new(TenantId.From("globex"), "Globex")
+        new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From("acme"), "Acme"),
+        new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex")
     ];
 
     public void Add(string tenantId)
     {
         lock (_tenants)
         {
-            _tenants.Add(new TenantInfo(TenantId.From(tenantId), tenantId));
+            _tenants.Add(new TenantInfo(TenantId.Parse(tenantId, null), TenantSlug.From("added"), "Added"));
         }
     }
 
@@ -176,7 +176,7 @@ public sealed class ContractTenants : ITenantCatalog
         lock (_tenants)
         {
             return Task.FromResult<IReadOnlyList<TenantInfo>>(
-                [.. _tenants.OrderBy(t => t.Id.Value, StringComparer.Ordinal)]);
+                [.. _tenants.OrderBy(t => t.Id.Value)]);
         }
     }
 

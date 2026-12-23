@@ -6,7 +6,7 @@ The durable `IIdempotencyStore` of a module, over its own DbContext on SQL Serve
 1. `<PackageReference Include="Moderato.EntityFrameworkCore.Idempotency" />` in `<M>.Infrastructure.Database` (or via `Moderato.Layer.Infrastructure.EfCore`).
 2. DbContext: `modelBuilder.ApplyModeratoIdempotency()` in `OnModelCreating`, after `HasDefaultSchema("<module>")`. No `EnableRetryOnFailure` on this DbContext.
 3. Module: `services.AddEntityFrameworkIdempotency<TDbContext>(Name)`; host: `services.AddModeratoIdempotency()` and `app.UseModeratoIdempotency()` ([Moderato.AspNetCore.Idempotency](Moderato.AspNetCore.Idempotency.md)).
-4. Migration: the table below, from the module's migration: `Execute.Sql(IdempotencyTableScripts.CreateV1("banking"))` ([Moderato.Migrations](Moderato.Migrations.md)).
+4. Migration: the table below, from the module's migration: `Execute.Sql(IdempotencyTableScripts.CreateV2("banking"))` ([Moderato.Migrations](Moderato.Migrations.md)).
 
 ## Use
 ```csharp
@@ -46,7 +46,7 @@ await db.DeleteExpiredIdempotencyRecordsAsync(time.GetUtcNow(), batchSize: 1000,
 |Column|Type|Null|Meaning|
 |-|-|-|-|
 |`Id`|`char(64)`|no|PK clustered: `IdempotencyKey.Id` (SHA-256 of tenant, user, endpoint, key)|
-|`TenantId` · `UserId`|`nvarchar(64)` · `nvarchar(256)`|yes|Scope of the key (host scope, anonymous: `NULL`)|
+|`TenantId` · `UserId`|`uniqueidentifier` · `nvarchar(256)`|yes|Scope of the key (host scope, anonymous: `NULL`)|
 |`Endpoint`|`nvarchar(450)`|no|Method + route pattern|
 |`IdempotencyKey`|`nvarchar(255)`|no|The header value|
 |`RequestHash`|`varchar(64)`|no|SHA-256 of method, path, query, body|

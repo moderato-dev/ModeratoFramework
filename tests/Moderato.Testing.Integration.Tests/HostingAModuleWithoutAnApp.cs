@@ -8,7 +8,7 @@ namespace Moderato.Testing.Integration.Tests;
 
 public sealed class HostingAModuleWithoutAnApp
 {
-    private const string Acme = "acme";
+    private const string Acme = TestTenants.Acme;
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -55,7 +55,7 @@ public sealed class HostingAModuleWithoutAnApp
         var tenant = await host.InTenantAsync(Acme, services =>
             Task.FromResult(services.GetRequiredService<ITenantContext>().TenantId));
 
-        Assert.Equal(TenantId.From(Acme), tenant);
+        Assert.Equal(TenantId.Parse(Acme, null), tenant);
     }
 
     [Fact]

@@ -20,13 +20,13 @@ public sealed class RelayingFromATenantDatabase(
     public async Task The_relay_sends_in_host_scope_and_the_consumer_writes_in_the_tenant_of_the_message()
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString);
-        await PlaceAsync(app, "acme", "Ada (relayed)");
+        await PlaceAsync(app, TestTenants.Acme, "Ada (relayed)");
 
         await app.RelayAsync();
 
         Assert.Equal(
-            "acme",
-            await database.ScalarAsync<string>(
+            Guid.Parse(TestTenants.Acme),
+            await database.ScalarAsync<Guid>(
                 "SELECT TenantId FROM invoicing.Invoices WHERE Customer = @customer",
                 ("@customer", "Ada (relayed)")));
         Assert.Equal(0, await database.ScalarAsync<int>("SELECT COUNT(*) FROM orders.OutboxMessages"));
@@ -41,7 +41,7 @@ public sealed class RelayingFromATenantDatabase(
     public async Task Audit_records_reach_their_subscriber_in_the_tenant_of_the_change()
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString);
-        await PlaceAsync(app, "globex", "Grace (relayed)");
+        await PlaceAsync(app, TestTenants.Globex, "Grace (relayed)");
 
         await app.RelayAsync();
 
@@ -49,7 +49,8 @@ public sealed class RelayingFromATenantDatabase(
         var (record, scopeTenant) = Assert.Single(
             received,
             r => r.Record.EntityType == "order" && r.Record.Changes.Any(c => c.NewValue?.Value == "Grace (relayed)"));
-        Assert.Equal(("globex", "globex", "user-42"), (record.TenantId, scopeTenant, record.UserId));
+        var globex = (Guid?)Guid.Parse(TestTenants.Globex);
+        Assert.Equal((globex, globex, "user-42"), (record.TenantId, scopeTenant, record.UserId));
     }
 
     private static Task<OrderId> PlaceAsync(OrdersApp app, string tenantId, string customer) =>

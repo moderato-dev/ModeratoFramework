@@ -12,5 +12,5 @@ public sealed class TestModuleHost(
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
         TestMigrations.RunAsync(connectionString, cancellationToken);
 
-    protected override void ConfigureHost(ModuleHostBuilder builder) => builder.WithTenants("acme");
+    protected override void ConfigureHost(ModuleHostBuilder builder) => builder.WithTenants(TestTenants.Acme);
 }

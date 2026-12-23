@@ -76,7 +76,7 @@ internal static class TestMigrations
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA orders;", cancellationToken);
         await Sql.ExecuteAsync(
             connectionString,
-            IdempotencyTableScripts.CreateV1(OrdersDbContext.Schema),
+            IdempotencyTableScripts.CreateV2(OrdersDbContext.Schema),
             cancellationToken);
         await Sql.ExecuteAsync(
             connectionString,

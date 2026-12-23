@@ -17,10 +17,10 @@ public abstract class JobContextContract : JobsContract
     {
         await StartAsync();
 
-        await EnqueueAsync("order-42", tenant: "acme");
+        await EnqueueAsync("order-42", tenant: TestTenants.Acme);
         await Host.RunDueJobsAsync();
 
-        Assert.Equal(TenantId.From("acme"), Assert.Single(Probe.Runs).TenantId);
+        Assert.Equal(TenantId.Parse(TestTenants.Acme, null), Assert.Single(Probe.Runs).TenantId);
     }
 
     [Fact]

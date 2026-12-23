@@ -76,7 +76,7 @@ internal sealed class TestApp : IAsyncDisposable
         return new TestApp(app, time);
     }
 
-    public HttpClient CreateClient(string userId = "user-1", string? tenantId = "acme")
+    public HttpClient CreateClient(string userId = "user-1", string? tenantId = TestTenants.Acme)
     {
         var client = _app.GetTestClient();
         client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
@@ -93,7 +93,7 @@ internal sealed class TestApp : IAsyncDisposable
         if (context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value is { } userId)
             context.RequestServices.GetRequiredService<CurrentUserAccessor>().Set(userId);
         if (context.User.FindFirst("tenant_id")?.Value is { } tenantId)
-            context.RequestServices.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
+            context.RequestServices.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenantId, null));
         return next(context);
     }
 }

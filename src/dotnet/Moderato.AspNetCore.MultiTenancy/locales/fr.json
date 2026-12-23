@@ -1,5 +1,5 @@
 {
-  "tenancy.tenant-id-invalid": "Ceci n'est pas un identifiant de tenant valide.",
+  "tenancy.tenant-slug-invalid": "Ceci n'est pas un nom de tenant valide.",
   "tenancy.tenant-required": "Cette requête nécessite un tenant et n'en indique aucun.",
   "tenancy.tenant-unknown": "Le tenant de cette requête est inconnu."
 }

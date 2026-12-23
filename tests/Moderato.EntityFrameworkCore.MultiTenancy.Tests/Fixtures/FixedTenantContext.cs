@@ -13,6 +13,6 @@ public sealed class FixedTenantContext(
 
 public static class Tenants
 {
-    public static readonly TenantId Acme = TenantId.From("acme");
-    public static readonly TenantId Globex = TenantId.From("globex");
+    public static readonly TenantId Acme = TenantId.Parse(TestTenants.Acme, null);
+    public static readonly TenantId Globex = TenantId.Parse(TestTenants.Globex, null);
 }

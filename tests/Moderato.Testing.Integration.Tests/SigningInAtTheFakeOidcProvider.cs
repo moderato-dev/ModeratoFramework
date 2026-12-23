@@ -14,7 +14,7 @@ public sealed class SigningInAtTheFakeOidcProvider : IDisposable
 
     private static readonly FakeOidcUser Bob = new("bob", "Bob Buyer")
     {
-        Tenant = "globex",
+        Tenant = "globex", TenantId = Guid.Parse(TestTenants.Globex),
         Roles = ["viewer"],
         Email = "bob@globex.test"
     };
@@ -118,7 +118,7 @@ public sealed class SigningInAtTheFakeOidcProvider : IDisposable
         Assert.Equal("bob", payload["sub"]!.GetValue<string>());
         Assert.Equal("Bob Buyer", payload["name"]!.GetValue<string>());
         Assert.Equal("bob@globex.test", payload["email"]!.GetValue<string>());
-        Assert.Equal("globex", payload["tenant_id"]!.GetValue<string>());
+        Assert.Equal(TestTenants.Globex, payload["tenant_id"]!.GetValue<string>());
         Assert.Equal("viewer", payload["roles"]![0]!.GetValue<string>());
         Assert.Equal("n-1", payload["nonce"]!.GetValue<string>());
         Assert.Equal(_time.GetUtcNow().ToUnixTimeSeconds(), payload["iat"]!.GetValue<long>());

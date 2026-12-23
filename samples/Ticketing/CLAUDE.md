@@ -10,7 +10,7 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 |Hosting|<App Service / Container Apps / Functions>|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
-|Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
+|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|base en; nl (`locales/*.json` per module)|
 |Default time zone|Europe/Brussels|

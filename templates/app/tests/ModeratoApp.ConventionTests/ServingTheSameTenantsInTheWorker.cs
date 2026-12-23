@@ -20,7 +20,7 @@ public sealed class ServingTheSameTenantsInTheWorker
         return [
             .. settings.RootElement.GetProperty("Moderato").GetProperty(
                 "MultiTenancy").GetProperty("Tenants").EnumerateArray().Select(
-                tenant => tenant.GetProperty("Id").GetString()!)
+                tenant => $"{tenant.GetProperty("Id")} {tenant.GetProperty("Slug")}")
         ];
     }
 }

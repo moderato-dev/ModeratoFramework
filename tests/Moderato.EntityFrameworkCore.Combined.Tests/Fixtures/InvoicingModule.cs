@@ -64,11 +64,11 @@ public sealed class CreateInvoice(
 /// <summary>What a subscriber of the orders module's audit records received, and in which tenant scope.</summary>
 public sealed class AuditProbe
 {
-    private readonly ConcurrentQueue<(AuditRecordedIntegrationEvent Record, string? ScopeTenant)> _received = new();
+    private readonly ConcurrentQueue<(AuditRecordedIntegrationEvent Record, Guid? ScopeTenant)> _received = new();
 
-    public IReadOnlyList<(AuditRecordedIntegrationEvent Record, string? ScopeTenant)> Received => [.. _received];
+    public IReadOnlyList<(AuditRecordedIntegrationEvent Record, Guid? ScopeTenant)> Received => [.. _received];
 
-    public void Add(AuditRecordedIntegrationEvent record, string? scopeTenant) =>
+    public void Add(AuditRecordedIntegrationEvent record, Guid? scopeTenant) =>
         _received.Enqueue((record, scopeTenant));
 }
 

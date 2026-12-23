@@ -117,7 +117,7 @@ public sealed class FakeTenantContext(
 {
     public TenantId? TenantId { get; } = tenantId is null
         ? null
-        : Moderato.MultiTenancy.Primitives.TenantId.From(tenantId);
+        : Moderato.MultiTenancy.Primitives.TenantId.Parse(tenantId, null);
 }
 
 /// <summary>The banking module's database, migrated as its FluentMigrator migration would.</summary>
@@ -154,7 +154,7 @@ public sealed class BankingDatabase(
     public ServiceProvider CreateServices(
         FakeTimeProvider time,
         AuditLevel customerLevel = AuditLevel.Full,
-        string? tenantId = "acme",
+        string? tenantId = TestTenants.Acme,
         Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();

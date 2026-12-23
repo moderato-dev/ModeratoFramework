@@ -39,7 +39,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`TraceParent` · `TraceState`|`traceparent` · `tracestate`|Built in: W3C, from `Activity.Current`; never baggage|
 |`Culture` · `UICulture`|`culture` · `ui-culture`|Built in: `CultureInfo.CurrentCulture` / `CurrentUICulture`|
 |`UserId`|`user-id`|Built in: `ICurrentUser.UserId`, never a token|
-|`TenantId`|`tenant-id`|`Moderato.MultiTenancy`|
+|`TenantId`|`tenant-id`|`Moderato.MultiTenancy`: the GUID, never the slug|
 |`AuditScopeId` · `AuditScopeKey`|`audit-scope-id` · `audit-scope-key`|`Moderato.Auditing`|
 
 ## Behaviour

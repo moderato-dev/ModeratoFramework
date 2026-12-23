@@ -21,7 +21,7 @@ A package depends only on lower levels. The suffix shows the project layer: `.Pr
 |`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per value object: `Create`, `TryCreate`, `From`, parsing, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
-|`Moderato.MultiTenancy.Primitives`|`TenantId` (generated value object), `InvalidTenantIdError`; opt-in|
+|`Moderato.MultiTenancy.Primitives`|`TenantId` (GUID, the key), `TenantSlug` (readable name), `InvalidTenantSlugError`; opt-in|
 |`Moderato.Auditing.Primitives`|Audit record model (`AuditLevel`, `AuditValue`, `AuditRecord`, …) and wire contract `AuditRecordedIntegrationEvent`|
 
 ## Level 1: building blocks without third-party technology

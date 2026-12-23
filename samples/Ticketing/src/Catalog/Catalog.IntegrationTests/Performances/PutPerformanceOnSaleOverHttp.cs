@@ -78,7 +78,7 @@ public sealed class PutPerformanceOnSaleOverHttp(
             .Where(row => row.Type == "catalog.audit-recorded.v1").Select(row => row.BodyJson)
             .Single(body => body.GetProperty("scopeKey").GetString() == "audit.performances.put-on-sale");
         Assert.Equal(
-            ("changed", "manager@acme-events"),
+            ("changed", $"manager@{CatalogApi.Acme}"),
             (record.GetProperty("action").GetString(), record.GetProperty("userId").GetString()));
         var state = record.GetProperty("changes").EnumerateArray().Single(
             change => change.GetProperty("field").GetString() == "state");

@@ -18,9 +18,9 @@ public sealed class BankingApi(
     TestSqlServer sqlServer
 ) : ModuleFixture<BankingModule>(sqlServer)
 {
-    public const string Acme = "acme";
+    public const string Acme = "0193f000-0000-7000-8000-000000000001";
 
-    public const string Globex = "globex";
+    public const string Globex = "0193f000-0000-7000-8000-000000000002";
 
     public FakeSanctionsService Sanctions { get; } = new();
 

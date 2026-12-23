@@ -34,11 +34,11 @@ public static partial class DemoData
         foreach (var tenant in await services.GetRequiredService<ITenantCatalog>().GetAllAsync(cancellationToken))
         {
             await using var scope = services.CreateAsyncScope();
-            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant.Id);
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(tenant);
             if (await SeedTenantAsync(scope.ServiceProvider, time.GetUtcNow(), cancellationToken))
-                LogSeeded(logger, tenant.Id.Value);
+                LogSeeded(logger, tenant.Slug.Value, tenant.Id.Value);
             else
-                LogAlreadySeeded(logger, tenant.Id.Value);
+                LogAlreadySeeded(logger, tenant.Slug.Value, tenant.Id.Value);
         }
 
         var relay = services.GetRequiredService<OutboxRelay>();
@@ -167,11 +167,11 @@ public static partial class DemoData
     private static InvalidOperationException Failed(string step, object error) =>
         new($"Seeding failed at {step}: {error}");
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded tenant {TenantId}")]
-    private static partial void LogSeeded(ILogger logger, string tenantId);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded tenant {TenantSlug} ({TenantId})")]
+    private static partial void LogSeeded(ILogger logger, string tenantSlug, Guid tenantId);
 
     [LoggerMessage(
         Level = LogLevel.Information,
-        Message = "Tenant {TenantId} already has the demo data: left as it is")]
-    private static partial void LogAlreadySeeded(ILogger logger, string tenantId);
+        Message = "Tenant {TenantSlug} ({TenantId}) already has the demo data: left as it is")]
+    private static partial void LogAlreadySeeded(ILogger logger, string tenantSlug, Guid tenantId);
 }

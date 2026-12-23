@@ -144,8 +144,8 @@ public sealed class AuditApp : IAsyncDisposable
     private sealed class TestTenants : ITenantCatalog
     {
         private static readonly TenantInfo[] Tenants = [
-            new(TenantId.From("acme"), "Acme"),
-            new(TenantId.From("globex"), "Globex")
+            new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From(TestTenants.Acme), "Acme"),
+            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From(TestTenants.Globex), "Globex")
         ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>

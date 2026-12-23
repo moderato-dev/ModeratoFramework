@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Moderato.EntityFrameworkCore.Combined.Tests.Fixtures;
+using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.Idempotency.Abstractions;
 using Moderato.Migrations;
 using Moderato.MultiTenancy.Primitives;

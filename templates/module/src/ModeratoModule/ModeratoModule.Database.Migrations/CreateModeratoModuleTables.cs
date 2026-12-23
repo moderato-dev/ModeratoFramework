@@ -13,7 +13,7 @@ public sealed class CreateModeratoModuleTables : Migration
     {
         // The schema itself is created with the module's history table (ModuleVersionTable owns it).
         Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
-        Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
+        Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
     }
 
     public override void Down() =>

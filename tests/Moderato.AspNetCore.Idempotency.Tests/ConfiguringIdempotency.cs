@@ -56,7 +56,7 @@ public sealed class ConfiguringIdempotency
 
         var claim = await banking.BeginAsync(
             new IdempotencyRequest(
-                new IdempotencyKey("acme", "user-1", "POST /banking/accounts", "key-1"),
+                new IdempotencyKey(Guid.Parse(TestTenants.Acme), "user-1", "POST /banking/accounts", "key-1"),
                 "x",
                 DateTimeOffset.MaxValue),
             TestContext.Current.CancellationToken);

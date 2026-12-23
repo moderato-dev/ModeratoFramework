@@ -44,6 +44,7 @@ const ada: User = {
   name: 'Ada',
   email: undefined,
   tenantId: undefined,
+  tenantSlug: undefined,
   permissions: new Set(['accounts.read']),
   logoutUrl: '/bff/logout?sid=1',
 };

@@ -20,7 +20,7 @@ public sealed class MarkingRowsAsTenantOwned
         Assert.True(tenant.IsShadowProperty());
         Assert.Equal(typeof(TenantId), tenant.ClrType);
         Assert.False(tenant.IsNullable);
-        Assert.Equal("varchar(63)", tenant.GetColumnType());
+        Assert.Equal("uniqueidentifier", tenant.GetColumnType());
     }
 
     [Fact]

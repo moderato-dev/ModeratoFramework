@@ -44,9 +44,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <Text weight="bold" testId="user-name">
               {user.name}
             </Text>
-            {user.tenantId ? (
+            {user.tenantSlug ? (
               <Text tone="muted" testId="user-tenant">
-                {user.tenantId}
+                {user.tenantSlug}
               </Text>
             ) : null}
             <Button size="sm" onPress={logout} testId="sign-out">
