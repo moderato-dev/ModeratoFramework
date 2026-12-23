@@ -102,14 +102,15 @@ internal sealed class TenantIdConversion(
                 ELSE CONCAT('DROP INDEX ', QUOTENAME(i.name), ' ON ', n.name) END,
             CONCAT(
                 CASE WHEN i.is_primary_key = 1
-                    THEN CONCAT('ALTER TABLE ', n.name, ' ADD CONSTRAINT ', QUOTENAME(i.name), ' PRIMARY KEY ', i.type_desc)
+                    THEN CONCAT('ALTER TABLE ', n.name, ' ADD CONSTRAINT ', QUOTENAME(i.name), ' PRIMARY KEY ', d.kind)
                 WHEN i.is_unique_constraint = 1
-                    THEN CONCAT('ALTER TABLE ', n.name, ' ADD CONSTRAINT ', QUOTENAME(i.name), ' UNIQUE ', i.type_desc)
-                ELSE CONCAT('CREATE ', IIF(i.is_unique = 1, 'UNIQUE ', ''), i.type_desc, ' INDEX ', QUOTENAME(i.name),
+                    THEN CONCAT('ALTER TABLE ', n.name, ' ADD CONSTRAINT ', QUOTENAME(i.name), ' UNIQUE ', d.kind)
+                ELSE CONCAT('CREATE ', IIF(i.is_unique = 1, 'UNIQUE ', ''), d.kind, ' INDEX ', QUOTENAME(i.name),
                     ' ON ', n.name) END,
                 ' (', k.names, ')', ' INCLUDE (' + x.names + ')', ' WHERE ' + i.filter_definition)
         FROM sys.indexes i
         CROSS APPLY (SELECT CONCAT(QUOTENAME(@schema), '.', QUOTENAME(@table)) AS name) n
+        CROSS APPLY (SELECT i.type_desc COLLATE DATABASE_DEFAULT AS kind) d
         CROSS APPLY (
             SELECT STRING_AGG(CAST(QUOTENAME(COL_NAME(c.object_id, c.column_id)) + IIF(c.is_descending_key = 1, ' DESC', '')
                 AS nvarchar(max)), ', ') WITHIN GROUP (ORDER BY c.key_ordinal) AS names

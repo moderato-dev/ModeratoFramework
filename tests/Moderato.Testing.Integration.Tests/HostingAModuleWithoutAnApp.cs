@@ -33,7 +33,7 @@ public sealed class HostingAModuleWithoutAnApp
 
         var who = await client.GetStringAsync(new Uri("/api/test-module/who", UriKind.Relative), Cancellation);
 
-        Assert.Equal("u1@acme", who);
+        Assert.Equal($"u1@{TestTenants.Acme}", who);
     }
 
     [Fact]

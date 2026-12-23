@@ -14,7 +14,8 @@ public sealed class SigningInAtTheFakeOidcProvider : IDisposable
 
     private static readonly FakeOidcUser Bob = new("bob", "Bob Buyer")
     {
-        Tenant = "globex", TenantId = Guid.Parse(TestTenants.Globex),
+        Tenant = "globex",
+        TenantId = Guid.Parse(TestTenants.Globex),
         Roles = ["viewer"],
         Email = "bob@globex.test"
     };

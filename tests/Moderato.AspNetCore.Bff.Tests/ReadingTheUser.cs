@@ -25,7 +25,8 @@ public sealed class ReadingTheUser
             new FakeOidcUser("u-1", "Jan Janssens")
             {
                 Email = "jan@example.test",
-                Tenant = "acme", TenantId = Guid.Parse(TestTenants.Acme),
+                Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
                 Roles = ["teller"]
             });
 

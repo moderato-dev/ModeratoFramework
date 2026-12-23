@@ -93,7 +93,7 @@ public sealed class IsolatingTenantData(
         await using var connection = new SqlConnection(database.Database.ConnectionString);
         await connection.OpenAsync(Cancellation);
         await using var command = new SqlCommand(
-            "INSERT notes.Comments (NoteId, Text, TenantId) VALUES (@noteId, 'Planted', 'globex')",
+            $"INSERT notes.Comments (NoteId, Text, TenantId) VALUES (@noteId, 'Planted', '{TestTenants.Globex}')",
             connection);
         command.Parameters.AddWithValue("@noteId", noteId);
         await command.ExecuteNonQueryAsync(Cancellation);

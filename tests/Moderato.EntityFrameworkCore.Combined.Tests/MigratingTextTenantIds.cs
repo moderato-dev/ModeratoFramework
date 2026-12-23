@@ -41,7 +41,7 @@ public sealed class MigratingTextTenantIds(
             await database.ReadAsync(
                 """
                 SELECT CONCAT(OBJECT_NAME(object_id), ' ', TYPE_NAME(user_type_id), IIF(is_nullable = 1, ' null', ''))
-                FROM sys.columns WHERE name = 'TenantId' ORDER BY 1
+                FROM sys.columns WHERE name = 'TenantId' AND OBJECT_SCHEMA_NAME(object_id) = 'ticketing' ORDER BY 1
                 """));
         Assert.Equal(TicketingSchema.Indexes, await database.ReadAsync(TicketingSchema.ReadIndexes));
     }

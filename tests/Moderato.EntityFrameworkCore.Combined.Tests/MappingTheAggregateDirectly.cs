@@ -38,7 +38,7 @@ public sealed class MappingTheAggregateDirectly(
         var (basketId, _) = await OpenAsync(app, "Grace", lines: 2);
 
         Assert.Equal(Guid.Parse(TestTenants.Acme), await RootAsync<Guid>("TenantId", basketId));
-        Assert.Equal(2, await LinesAsync("TenantId = 'acme'", basketId));
+        Assert.Equal(2, await LinesAsync($"TenantId = '{TestTenants.Acme}'", basketId));
     }
 
     [Fact]

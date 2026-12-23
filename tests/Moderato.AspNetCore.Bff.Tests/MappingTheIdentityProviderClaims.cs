@@ -48,7 +48,8 @@ public sealed class MappingTheIdentityProviderClaims
         using var browser = await app.SignedInBrowserAsync(
             new FakeOidcUser("u-1", "Jan")
             {
-                Tenant = "acme", TenantId = Guid.Parse(TestTenants.Acme),
+                Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
                 Roles = ["teller"],
                 Claims = new JsonObject { ["roles"] = new JsonArray("auditor") }
             });
@@ -63,7 +64,8 @@ public sealed class MappingTheIdentityProviderClaims
         using var browser = await app.SignedInBrowserAsync(
             new FakeOidcUser("u-8", "Jan")
             {
-                Tenant = "acme", TenantId = Guid.Parse(TestTenants.Acme),
+                Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
                 Claims = new JsonObject { [BffDefaults.SignInSchemeClaimType] = "persona" }
             });
 

@@ -10,7 +10,8 @@ public sealed class SigningIn
     private static readonly FakeOidcUser Jan = new("u-1", "Jan Janssens")
     {
         Email = "jan@example.test",
-        Tenant = "acme", TenantId = Guid.Parse(TestTenants.Acme),
+        Tenant = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
         Roles = ["teller"]
     };
 
