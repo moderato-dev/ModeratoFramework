@@ -166,6 +166,15 @@ describe('every package', () => {
   });
 });
 
+describe('a package of end-to-end flows', () => {
+  it('allows a non-null assertion outside its specs too: every file is test code', async () => {
+    const code = 'export const first = (ids: string[]) => ids[0]!;\n';
+    const rule = '@typescript-eslint/no-non-null-assertion';
+    expect(await lint('e2e', 'typed', 'tests/shared/personas.ts', code)).not.toContain(rule);
+    expect(await lint('library', 'typed', 'src/personas.ts', code)).toContain(rule);
+  });
+});
+
 // Type-checked rules build a TypeScript program first: seconds on a loaded CI runner, beyond Vitest's 5 s default.
 const typeChecked = { timeout: 30_000 };
 

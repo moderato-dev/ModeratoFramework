@@ -4,7 +4,13 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { testAndStoryFiles, tsFiles } from './files.js';
-import { featureConfigs, reactConfigs, testIdConfig, uiAdapterConfig } from './roles.js';
+import {
+  e2eConfigs,
+  featureConfigs,
+  reactConfigs,
+  testIdConfig,
+  uiAdapterConfig,
+} from './roles.js';
 
 export { plugin } from './plugin.js';
 export { featureBoundaries } from './rules/feature-boundaries.js';
@@ -93,7 +99,7 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
     configs.push(testIdConfig(testAndStoryFiles));
   }
   if (role === 'e2e') {
-    configs.push(testIdConfig(tsFiles));
+    configs.push(...e2eConfigs);
   }
   if (role === 'ui-adapter') {
     configs.push(uiAdapterConfig);

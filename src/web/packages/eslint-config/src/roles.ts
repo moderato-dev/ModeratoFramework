@@ -86,6 +86,12 @@ export const testIdConfig = (files: string[]): Linter.Config => ({
   rules: { 'moderato/test-id-query': 'error' },
 });
 
+/** Role `e2e`: every file is test code, page objects and actions too. */
+export const e2eConfigs: Linter.Config[] = [
+  testIdConfig(tsFiles),
+  { files: tsFiles, rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
+];
+
 /** Role `ui-adapter`: no business code. */
 export const uiAdapterConfig: Linter.Config = {
   files: tsFiles,
