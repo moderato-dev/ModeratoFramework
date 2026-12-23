@@ -16,8 +16,8 @@ public sealed record PaymentSucceededIntegrationEvent(
     PaymentId PaymentId,
     int AmountInCents,
     string Currency,
-    DateTimeOffset SucceededAt)
-    : IIntegrationEvent<PaymentSucceededIntegrationEvent>
+    DateTimeOffset SucceededAt
+) : IIntegrationEvent<PaymentSucceededIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
     public static string MessageType => "payments.payment-succeeded.v1";

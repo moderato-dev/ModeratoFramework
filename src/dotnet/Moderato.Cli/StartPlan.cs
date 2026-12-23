@@ -125,7 +125,8 @@ internal sealed record RunStep(
     string Command,
     IReadOnlyList<string> Arguments,
     string WorkingDirectory,
-    IReadOnlyDictionary<string, string>? Environment = null) : PlanStep
+    IReadOnlyDictionary<string, string>? Environment = null
+) : PlanStep
 {
     public override string Describe(string root) =>
         string.Join(

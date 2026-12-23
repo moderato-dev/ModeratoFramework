@@ -7,4 +7,9 @@ namespace Moderato.Jobs.Abstractions;
 /// <param name="Attempt">The attempt, starting at 1.</param>
 /// <param name="ScheduledFor">When the job was due: enqueue time, the requested run time or the recurring
 /// occurrence.</param>
-public sealed record JobContext(string JobId, string Name, int Attempt, DateTimeOffset ScheduledFor);
+public sealed record JobContext(
+    string JobId,
+    string Name,
+    int Attempt,
+    DateTimeOffset ScheduledFor
+);

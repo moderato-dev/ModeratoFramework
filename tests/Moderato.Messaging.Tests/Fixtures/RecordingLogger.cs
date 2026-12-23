@@ -8,7 +8,8 @@ public sealed record LogEntry(
     string Category,
     LogLevel Level,
     string Message,
-    IReadOnlyDictionary<string, object?> Values);
+    IReadOnlyDictionary<string, object?> Values
+);
 
 /// <summary>Records every log entry with its template values (proves structured logging).</summary>
 public sealed class RecordingLoggerProvider : ILoggerProvider

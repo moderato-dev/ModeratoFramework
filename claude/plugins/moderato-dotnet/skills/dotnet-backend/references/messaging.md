@@ -13,8 +13,8 @@ public sealed record AccountOpenedIntegrationEvent(
     AccountId AccountId,
     CustomerId CustomerId,
     DateTimeOffset OpenedAt,
-    bool IsFirstAccount)
-    : IIntegrationEvent<AccountOpenedIntegrationEvent>
+    bool IsFirstAccount
+) : IIntegrationEvent<AccountOpenedIntegrationEvent>
 {
     public static string MessageType => "banking.account-opened.v1";
 }

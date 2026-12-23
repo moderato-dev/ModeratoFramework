@@ -13,4 +13,5 @@ public sealed record EndpointDescriptor(
     string HttpMethod,
     string Route,
     Type? ResponseType,
-    bool IsList = false);
+    bool IsList = false
+);

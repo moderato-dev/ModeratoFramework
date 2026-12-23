@@ -17,7 +17,8 @@ public sealed record PerformanceCancelledIntegrationEvent(
     PerformanceId PerformanceId,
     HallId HallId,
     DateTimeOffset CancelledAt,
-    bool IsCancelledWhileOnSale) : IIntegrationEvent<PerformanceCancelledIntegrationEvent>
+    bool IsCancelledWhileOnSale
+) : IIntegrationEvent<PerformanceCancelledIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
     public static string MessageType => "catalog.performance-cancelled.v1";

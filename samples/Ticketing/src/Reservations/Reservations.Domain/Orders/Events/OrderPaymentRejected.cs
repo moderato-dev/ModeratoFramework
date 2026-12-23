@@ -8,5 +8,5 @@ public sealed record OrderPaymentRejected(
     Guid PaymentId,
     int AmountInCents,
     PaymentRejectionReason Reason,
-    DateTimeOffset RejectedAt)
-    : IDomainEvent;
+    DateTimeOffset RejectedAt
+) : IDomainEvent;

@@ -11,4 +11,5 @@ public sealed record PerformancePutOnSale(
     PerformanceTitle Title,
     PerformanceTimes Times,
     IReadOnlyList<SeatInZone> Seats,
-    PriceList PriceList) : IDomainEvent;
+    PriceList PriceList
+) : IDomainEvent;

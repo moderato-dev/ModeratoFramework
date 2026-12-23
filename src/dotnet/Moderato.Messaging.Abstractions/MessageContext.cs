@@ -11,4 +11,5 @@ public sealed record MessageContext(
     string Type,
     string Source,
     DateTimeOffset OccurredAt,
-    int DeliveryCount);
+    int DeliveryCount
+);

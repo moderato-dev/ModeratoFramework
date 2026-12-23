@@ -83,7 +83,8 @@ internal sealed record SchemaProperty(
     string? Pattern,
     string? Ask,
     string? TemplateParameter,
-    bool IsUniqueList)
+    bool IsUniqueList
+)
 {
     /// <summary>
     /// The command-line flag (--kebab-case of the name); none for the app name (an argument) and $schema.

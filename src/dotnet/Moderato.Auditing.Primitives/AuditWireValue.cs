@@ -80,7 +80,8 @@ public sealed record AuditWireFieldChange(
     string Field,
     AuditWireValue? OldValue,
     AuditWireValue? NewValue,
-    bool IsValueExcluded)
+    bool IsValueExcluded
+)
 {
     /// <summary>The field key, translated on read.</summary>
     /// <example>name</example>

@@ -36,4 +36,5 @@ public sealed record Transfer(
     CustomerId Customer,
     BranchId Branch,
     TenantId Tenant,
-    CustomerId? Approver);
+    CustomerId? Approver
+);

@@ -13,7 +13,8 @@ public sealed record OutboxRow(
     DateTimeOffset OccurredAt,
     string Body,
     string Headers,
-    string? PartitionKey)
+    string? PartitionKey
+)
 {
     public MessageEnvelope ToEnvelope() => new()
     {

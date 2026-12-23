@@ -105,10 +105,20 @@ public sealed class FakePspServer : HttpMessageHandler
         new(status) { Content = JsonContent.Create(body) };
 }
 
-public sealed record PspSession(string Id, string Reference, string MerchantAccount, int AmountInCents)
+public sealed record PspSession(
+    string Id,
+    string Reference,
+    string MerchantAccount,
+    int AmountInCents
+)
 {
     public string Status { get; set; } = "open";
 }
 
-public sealed record PspCall(string Method, string Path, string? IdempotencyKey, string? Body);
+public sealed record PspCall(
+    string Method,
+    string Path,
+    string? IdempotencyKey,
+    string? Body
+);
 public sealed record SignedNotification(string Body, string Signature);

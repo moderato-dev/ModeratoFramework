@@ -13,4 +13,5 @@ public sealed record JobEnvelope(
     string Name,
     string ArgsJson,
     IReadOnlyDictionary<string, string> Context,
-    DateTimeOffset ScheduledFor);
+    DateTimeOffset ScheduledFor
+);

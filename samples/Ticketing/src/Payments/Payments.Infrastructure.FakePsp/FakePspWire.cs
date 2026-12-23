@@ -5,7 +5,8 @@ public sealed record FakePspSessionRequest(
     string MerchantAccount,
     int AmountInCents,
     string Currency,
-    string Description);
+    string Description
+);
 
 public sealed record FakePspSessionResponse(string Id, Uri Url);
 public sealed record FakePspRefundRequest(int AmountInCents);
@@ -17,4 +18,5 @@ public sealed record FakePspNotification(
     string? MerchantAccount,
     string? SessionId,
     string? Reference,
-    string? Reason);
+    string? Reason
+);

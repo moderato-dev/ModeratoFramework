@@ -14,7 +14,8 @@ internal sealed record CliEnvironment(
     Func<string, string?> Variable,
     string CurrentDirectory,
     IProcessRunner Processes,
-    string Version)
+    string Version
+)
 {
     public static CliEnvironment FromConsole() => new(
         Console.In, Console.Out, Console.Error, Console.IsInputRedirected, Environment.GetEnvironmentVariable,
@@ -188,7 +189,8 @@ internal static class CliApp
         bool IsDryRun,
         bool IsBuildIncluded,
         bool IsForced,
-        string? Output);
+        string? Output
+    );
 
     private static int New(AppSchema schema, NewRequest request, CliEnvironment env)
     {

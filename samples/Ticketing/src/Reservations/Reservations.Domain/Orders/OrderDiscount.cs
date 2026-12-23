@@ -7,4 +7,5 @@ public sealed record OrderDiscount(
     DiscountKind Kind,
     int Percentage,
     int AmountInCents,
-    DiscountCodeId? DiscountCodeId);
+    DiscountCodeId? DiscountCodeId
+);

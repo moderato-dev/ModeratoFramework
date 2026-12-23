@@ -17,8 +17,8 @@ public sealed record AccountOpenedIntegrationEvent(
     AccountId AccountId,
     CustomerId CustomerId,
     DateTimeOffset OpenedAt,
-    bool IsFirstAccount)
-    : IIntegrationEvent<AccountOpenedIntegrationEvent>
+    bool IsFirstAccount
+) : IIntegrationEvent<AccountOpenedIntegrationEvent>
 {
     /// <summary>
     /// The wire name: <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>; a breaking body change is a new type with

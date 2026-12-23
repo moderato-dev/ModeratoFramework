@@ -10,4 +10,5 @@ public sealed record OrderCancelled(
     CancellationReason Reason,
     Guid? PaymentId,
     int RefundInCents,
-    DateTimeOffset CancelledAt) : IDomainEvent;
+    DateTimeOffset CancelledAt
+) : IDomainEvent;
