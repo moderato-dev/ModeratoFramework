@@ -1,0 +1,188 @@
+// @vitest-environment node
+import { createElement, type ComponentType } from 'react';
+import { renderToString } from 'react-dom/server';
+import { build, createServer, type Rolldown } from 'vite';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ModeratoUiOptions } from '../src/vite/index.js';
+import { baseSet, bindingApp, type BindingApp } from './binding-app.js';
+
+const base = '@acme/ui-base';
+const leaflet = '@acme/ui-map-leaflet';
+const missingMap = /'@acme\/features-venues' needs 'Map' of '@acme\/ui-map-contracts'/;
+
+/** The types file is written by the first build, as in an app: the second one is the release build. */
+async function release(app: BindingApp, options: ModeratoUiOptions) {
+  await build(app.config(options)).catch(() => undefined);
+  const { output } = (await build(app.config(options))) as Rolldown.RolldownOutput;
+  const chunks = output.filter((o) => o.type === 'chunk');
+  return { entry: chunks.find((c) => c.isEntry)!.code, chunks: chunks.map((c) => c.code) };
+}
+
+async function developmentPage(app: BindingApp, options: ModeratoUiOptions) {
+  const server = await createServer({
+    ...app.config(options),
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const { page } = (await server.ssrLoadModule('/src/main.ts')) as { page: ComponentType };
+    return renderToString(createElement(page));
+  } finally {
+    await server.close();
+  }
+}
+
+beforeEach(() => {
+  vi.stubEnv('VITEST', undefined);
+});
+
+describe('A module that needs a contract of a second contract package', () => {
+  it('builds when the app combines an implementation, with only the components it uses', async () => {
+    const { entry } = await release(bindingApp(), { combine: [base, leaflet] });
+    expect(entry).toContain('leaflet map at');
+    expect(entry).toContain('@acme/ui-base:Button');
+    expect(entry).not.toContain('@acme/ui-base:DateField');
+  });
+
+  it('stops the release build when no combined set has it, naming the module and the contract', async () => {
+    await expect(release(bindingApp(), { combine: [base] })).rejects.toThrow(missingMap);
+  });
+
+  it('shows the error in its place in development; the rest of the page works', async () => {
+    const html = await developmentPage(bindingApp(), { combine: [base] });
+    expect(html).toContain('@acme/ui-base:Button');
+    expect(html).toContain('role="alert"');
+    expect(html.replaceAll('&#x27;', "'")).toMatch(missingMap);
+  });
+
+  it('runs in development with the implementation', async () => {
+    const html = await developmentPage(bindingApp(), { combine: [base, leaflet] });
+    expect(html).toContain('leaflet map at 51');
+    expect(html).not.toContain('role="alert"');
+  });
+});
+
+describe('The type check of the binding', () => {
+  const ownMap = (props: string) => ({
+    'src/ui/index.ts': "export { Map } from './Map.js';",
+    'src/ui/Map.tsx': `export const Map = ({ latitude }: ${props}) => <p>own map {latitude}</p>;`,
+  });
+  const own = { combine: [base, './src/ui/index.ts'] };
+
+  it('passes for an own component with the props of the contract', async () => {
+    const app = bindingApp(ownMap('{ latitude: number }'));
+    expect((await release(app, own)).entry).toContain('own map');
+    expect(app.typeErrors()).toEqual([]);
+  });
+
+  it('fails for an own component with other props', async () => {
+    const app = bindingApp(ownMap('{ latitude: string }'));
+    await developmentPage(app, own);
+    expect(app.typeErrors().join('\n')).toMatch(/Types of property 'Map' are incompatible/);
+  });
+
+  it('fails for a replacement with other props', async () => {
+    const app = bindingApp({
+      'src/Button.tsx': 'export const Button = (p: { onPress: number }) => <b>{p.onPress}</b>;',
+    });
+    await developmentPage(app, {
+      combine: [base, leaflet],
+      replace: { Button: './src/Button.tsx' },
+    });
+    expect(app.typeErrors().join('\n')).toMatch(/Types of property 'Button' are incompatible/);
+  });
+
+  it('fails for a missing implementation, naming the module and the contract', async () => {
+    const app = bindingApp();
+    await developmentPage(app, { combine: [base] });
+    expect(app.typeErrors()).toEqual([expect.stringMatching(missingMap)]);
+  });
+
+  it('is never skipped: a release build with an outdated types file stops once and rewrites it', async () => {
+    const app = bindingApp();
+    const options = { combine: [base, leaflet] };
+    await expect(build(app.config(options))).rejects.toThrow(/src\/ui\.gen\.ts was out of date/);
+    expect(app.read('src/ui.gen.ts')).toContain(leaflet);
+    await expect(build(app.config(options))).resolves.toBeDefined();
+  });
+});
+
+describe('Combined sets', () => {
+  const other = '@acme/ui-other';
+  const withOther = () => bindingApp(baseSet(other, ['Button']));
+
+  it('may not have the same component name twice', async () => {
+    await expect(release(withOther(), { combine: [base, leaflet, other] })).rejects.toThrow(
+      /'Button' is in two combined sets: '@acme\/ui-base' and '@acme\/ui-other'/,
+    );
+    await expect(developmentPage(withOther(), { combine: [base, leaflet, other] })).rejects.toThrow(
+      /'Button' is in two combined sets/,
+    );
+  });
+
+  it('give way to a component under replace, and only that one', async () => {
+    const app = bindingApp({
+      'src/Button.tsx': "export const Button = () => 'own button';",
+      'src/main.ts': `import { Badge, Button } from '@moderato-dev/ui-contracts/components';
+export const page = [Badge, Button];`,
+    });
+    const { entry } = await release(app, {
+      combine: [base, leaflet],
+      replace: { Button: './src/Button.tsx' },
+    });
+    expect(entry).toContain('own button');
+    expect(entry).toContain('@acme/ui-base:Badge');
+    expect(entry).not.toContain('@acme/ui-base:Button');
+  });
+
+  it.each<[string, ModeratoUiOptions, RegExp]>([
+    ['a set that is not installed', { combine: ['@acme/ui-gone'] }, /'@acme\/ui-gone' is not/],
+    ['a file that does not exist', { combine: ['./src/gone.ts'] }, /'\.\/src\/gone\.ts' is not/],
+    [
+      'a replacement of an unknown contract',
+      { combine: [base, leaflet], replace: { Buton: leaflet } },
+      /'Buton' is no contract/,
+    ],
+    [
+      'a replacement without that export',
+      { combine: [base, leaflet], replace: { Button: leaflet } },
+      /'@acme\/ui-map-leaflet' has no export 'Button'/,
+    ],
+    [
+      'an unknown lazy component',
+      { combine: [base, leaflet], lazy: ['Buton'] },
+      /'Buton' is no contract/,
+    ],
+  ])('refuse %s', async (_, options, message) => {
+    await expect(build(bindingApp().config(options))).rejects.toThrow(message);
+  });
+});
+
+describe('A lazy component', () => {
+  it('sits in its own chunk, outside the page that uses it', async () => {
+    const { entry, chunks } = await release(bindingApp(), {
+      combine: [base, leaflet],
+      lazy: ['Map'],
+    });
+    expect(entry).not.toContain('leaflet map at');
+    expect(chunks.some((code) => code.includes('leaflet map at'))).toBe(true);
+  });
+});
+
+describe('Without the plugin', () => {
+  it('a component says how to bind it', async () => {
+    const { Button } = await import('../src/components.js');
+    expect(() => renderToString(createElement(Button, null, 'Save'))).toThrow(
+      /'Button' is not bound: add moderatoUi\(\)/,
+    );
+  });
+});
+
+describe('Under Vitest', () => {
+  it('leaves the types file alone', async () => {
+    vi.stubEnv('VITEST', 'true');
+    const app = bindingApp({ 'src/ui.gen.ts': '// as committed' });
+    await developmentPage(app, { combine: [base, leaflet] });
+    expect(app.read('src/ui.gen.ts')).toBe('// as committed');
+  });
+});
