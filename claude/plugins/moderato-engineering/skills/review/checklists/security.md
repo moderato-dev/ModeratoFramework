@@ -7,6 +7,6 @@
 - [ ] No secrets in code/config files.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
-- [ ] Limits and rate limiting fit the endpoint.
+- [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.
 - [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.
 - [ ] New package: license and maintenance checked.

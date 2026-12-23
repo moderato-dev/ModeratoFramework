@@ -3,7 +3,10 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -19,6 +22,7 @@ public sealed partial class SigningInWithLocalAccounts
 {
     private const string UserName = "alice@contoso.test";
     private const string Password = "Correct-horse-1";
+    private const string Stranger = "nobody@contoso.test";
     private const string WrongPassword = "Not-the-password-9";
 
     [Fact]
@@ -234,21 +238,98 @@ public sealed partial class SigningInWithLocalAccounts
                 StringComparer.Ordinal));
     }
 
+    // BffApp never calls UseRateLimiter: every limit below is the endpoint's own.
     [Fact]
-    public async Task The_eleventh_sign_in_post_within_a_minute_is_rate_limited()
+    public async Task The_eleventh_sign_in_post_for_one_user_name_within_a_minute_is_refused_without_UseRateLimiter()
     {
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
         for (var attempt = 0; attempt < 10; attempt++)
         {
-            using var allowed = await SignInAsync(browser, "nobody@contoso.test", WrongPassword);
+            using var allowed = await SignInAsync(browser, Stranger, WrongPassword);
+            Assert.Equal(HttpStatusCode.Redirect, allowed.StatusCode);
+        }
+
+        using var limited = await SignInAsync(browser, Stranger, Password);
+
+        await limited.AssertProblemAsync(HttpStatusCode.TooManyRequests, BffProblemCodes.SignInRateLimited);
+        Assert.InRange(limited.Headers.RetryAfter!.Delta!.Value, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
+    public async Task Another_user_behind_the_same_IP_still_signs_in_however_often_the_first_one_tries()
+    {
+        await using var app = await StartAsync(Limits(perUserName: 2, perIp: 4));
+        using var browser = app.CreateBrowser();
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            using var wrong = await SignInAsync(browser, Stranger, WrongPassword);
+        }
+
+        using var signIn = await SignInAsync(browser, UserName, Password);
+
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+        Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task Many_user_names_from_one_IP_hit_the_wide_limit()
+    {
+        await using var app = await StartAsync(Limits(perUserName: 2, perIp: 3));
+        using var browser = app.CreateBrowser();
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            using var allowed = await SignInAsync(browser, $"user{attempt}@contoso.test", WrongPassword);
             Assert.Equal(HttpStatusCode.Redirect, allowed.StatusCode);
         }
 
         using var limited = await SignInAsync(browser, UserName, Password);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        await limited.AssertProblemAsync(HttpStatusCode.TooManyRequests, BffProblemCodes.SignInRateLimited);
+        Assert.InRange(limited.Headers.RetryAfter!.Delta!.Value, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task Spelling_the_user_name_in_another_case_does_not_give_new_attempts()
+    {
+        await using var app = await StartAsync(Limits(perUserName: 1, perIp: 10));
+        using var browser = app.CreateBrowser();
+        using var first = await SignInAsync(browser, UserName, WrongPassword);
+
+        using var limited = await SignInAsync(browser, UserName.ToUpperInvariant(), WrongPassword);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+    }
+
+    [Fact]
+    public async Task Attempts_from_one_IP_do_not_block_the_user_on_another_IP()
+    {
+        await using var app = await StartAsync(builder =>
+        {
+            Limits(perUserName: 1, perIp: 1)(builder);
+            builder.Services.AddSingleton<IStartupFilter>(new NewIpPerSignInPost());
+        });
+        using var browser = app.CreateBrowser();
+        using var attacker = await SignInAsync(browser, UserName, WrongPassword);
+
+        using var signIn = await SignInAsync(browser, UserName, Password);
+
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+        Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task A_post_without_the_antiforgery_token_uses_no_attempt()
+    {
+        await using var app = await StartAsync(Limits(perUserName: 1, perIp: 1));
+        using var browser = app.CreateBrowser();
+        using var forged = await browser.PostFormAsync(new Uri(Browser.Origin, BffDefaults.LocalSignInPath),
+            new Dictionary<string, string> { ["userName"] = UserName, ["password"] = Password });
+
+        using var signIn = await SignInAsync(browser, UserName, Password);
+
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
     }
 
     [Fact]
@@ -293,6 +374,13 @@ public sealed partial class SigningInWithLocalAccounts
         return app;
     }
 
+    private static Action<WebApplicationBuilder> Limits(int perUserName, int perIp) => builder =>
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Moderato:Bff:LocalSignInRateLimit:UserNamePermitLimit"] = $"{perUserName}",
+            ["Moderato:Bff:LocalSignInRateLimit:IpPermitLimit"] = $"{perIp}",
+        });
+
     private static async Task<string> AliceIdAsync(BffApp app) =>
         (await app.Services.GetRequiredService<UserManager<TestAccount>>().FindByNameAsync(UserName))!.Id;
 
@@ -323,6 +411,25 @@ public sealed partial class SigningInWithLocalAccounts
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
     private static partial Regex TokenPattern();
+
+    /// <summary>Every sign-in post comes from its own client IP.</summary>
+    private sealed class NewIpPerSignInPost : IStartupFilter
+    {
+        private int _posts;
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, following) =>
+            {
+                if (HttpMethods.IsPost(context.Request.Method))
+                    context.Connection.RemoteIpAddress = new IPAddress(
+                        [10, 0, 0, (byte)Interlocked.Increment(ref _posts)]);
+
+                return following(context);
+            });
+            next(app);
+        };
+    }
 
     private sealed class CountingPasswordHasher : IPasswordHasher<TestAccount>
     {

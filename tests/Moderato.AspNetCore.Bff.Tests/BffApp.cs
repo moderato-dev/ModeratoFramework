@@ -100,8 +100,6 @@ internal sealed class BffApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
-        // the host's UseRateLimiter needs the services; the local sign-in adds its policy
-        builder.Services.AddRateLimiter(_ => { });
         builder.Services.AddModeratoTenantResolution();
         if (hasSessionStore)
             // the real stores run on the real clock

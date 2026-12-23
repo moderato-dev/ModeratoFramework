@@ -102,7 +102,18 @@ static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBf
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFailed = "bff.sign-in-failed" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.LocalScheme = "local" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInPath = "/bff/login/local" -> string!
-const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInRateLimiterPolicy = "moderato-bff-local-sign-in" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFormInvalid = "bff.sign-in-form-invalid" -> string!
 static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn<TUser>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 const Moderato.AspNetCore.Bff.BffDefaults.SessionStoreKey = "Moderato.Bff.Session" -> string!
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.BffLocalSignInRateLimitOptions() -> void
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.IpPermitLimit.get -> int
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.IpPermitLimit.set -> void
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.IpWindow.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.IpWindow.set -> void
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNamePermitLimit.get -> int
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNamePermitLimit.set -> void
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNameWindow.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNameWindow.set -> void
+Moderato.AspNetCore.Bff.BffOptions.LocalSignInRateLimit.get -> Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInRateLimited = "bff.sign-in-rate-limited" -> string!
