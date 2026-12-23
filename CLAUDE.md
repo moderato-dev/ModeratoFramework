@@ -36,7 +36,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 - Status: `status/in-progress` while working → comment the commits and how it was verified → `status/implemented`; the owner confirms and closes. `status/blocked` + a comment when the owner must decide.
 - End of a release: summary on its tracking issue, self-review, publish the preview, then the next release.
 - Issue title = PR title = changelog line (Conventional Commits). Open choice → `type/decision` issue; the ADR settles it.
-- Found along the way (gap, bug, idea) → new issue from a template. Never hide a framework gap with a workaround in a sample.
+- Found while working on an issue (gap, bug) → fix it in that issue and add it to its "Done when". New issue from a template only when it is unrelated, an owner decision or too big for one step. Never hide a framework gap with a workaround in a sample.
 - Report what did not run as "not run"; never reuse results from before a change.
 
 ## Commands

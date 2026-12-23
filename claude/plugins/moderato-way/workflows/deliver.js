@@ -100,7 +100,7 @@ Work in this worktree, detached on origin/${base} (git fetch origin first). ${ru
 - Behaviour a user can see: use the running app in a browser (Playwright), as a user would, including one wrong input or edge case. Screenshot the result at deviceScaleFactor 2 (JPEG, quality 80) into ${evidence}/shots/<n>-<what>.jpg. Look at every screenshot before you keep it: it must show what the alt text says.
 - Everything else (package, analyzer, script, docs): run it the way a consumer would and note the command and what it printed. No screenshot needed, never a made-up one.
 - Unit tests that pass are not a test of the behaviour. Could not check it: not-tested, with the reason in how.
-- fail: file one bug issue per defect (steps, expected, actual, screenshot name; type/bug, status/ready, milestone "${milestone}", priority ${backlog ? 'High' : 'Urgent'}) and return its number as bug. Fix nothing.
+- fail: no new issue. Comment on the issue itself: steps, expected, actual, screenshot name; replace status/implemented by status/ready so the next run fixes it there; return its own number as bug. ${backlog ? 'An earlier issue: also put it in milestone "' + milestone + '".' : ''} A new issue only for a defect that belongs to none of these issues (type/bug, status/ready, same milestone). Fix nothing.
 - pass: comment on the issue what you did and saw, one or two lines, and add label status/tested. Do not close it.
 title = the outcome for a user in plain words, no issue number. shots.file = the file name only.
 Stop every process you started, drop databases you made, delete build output of this worktree. Long commands to a log, then grep.`,
@@ -131,7 +131,7 @@ const gates = await agent(
   `Release gates for ${base}. Work in a fresh worktree of origin/${base}; long commands in the background to a log, then grep it.
 Run each, in order, and wait for dispatched workflows to finish (gh run watch):
 ${releaseGates.map(g => '- ' + g).join('\n')}
-green only when every gate ran and passed; a skipped gate is a failure. For each failure file one issue (priority Urgent, milestone "${milestone}", status/ready) with the log excerpt. Fix nothing.`,
+green only when every gate ran and passed; a skipped gate is a failure. For each failure comment the log excerpt on the issue whose change caused it (git log) and replace its status/implemented by status/ready; a new issue (priority Urgent, milestone "${milestone}", status/ready) only when no issue of this release caused it. Fix nothing.`,
   { label: 'release gates', phase: 'Gates', isolation: 'worktree', schema: GATES })
 if (!gates || !gates.green || gates.failures.length) return { ok: false, why: 'gates not green; nothing released', gates, tested, backlog, built }
 

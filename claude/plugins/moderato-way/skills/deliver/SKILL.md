@@ -22,7 +22,7 @@ Same call with `dryRun: false`, in the background.
 - Watch `<evidence>/progress.log` with Monitor; send each line as one push notification. Format: "<release> (<theme>) - Doing: <what it does for a user>". No issue numbers, no detail.
 - Released: "Released <version> (<theme>). Next: <theme>". Stuck or red gates: say what and what is needed.
 - Stopped or out of usage: resume with `resumeFromRunId`; unfinished work stays on `fix/<issue>`.
-- The tester's failures become Urgent issues in the same release: run again until everything passes. The run tests again whatever is merged but still open.
+- The tester reports a failure on the issue itself and sets it back to `status/ready`: run again until everything passes. The run tests again whatever is merged but still open.
 - An issue reported not-tested has no bug: solve the reason first (missing SQL Server, port in use).
 - Stable releases and decisions stay the owner's.
 
