@@ -15,7 +15,7 @@ moderatoUi({
   lazy: ['DateField'],                           // heavy and shown on demand: loaded on first render
 })
 ```
-- Only the components a page uses are shipped, with that page. Theming stays at run time: design tokens.
+- Only the components a page uses are shipped, in `ui-*.js` chunks beside the page chunk (page chunk = page code: ≤ 5 kB). Theming stays at run time: design tokens.
 - Required: every contract of `ui-contracts` and of each contract package that the app or a module depends on. Missing: an error in its place in development; the type check and the release build stop, naming the module and the contract. In Vitest: the error in its place.
 - The same name in two combined sets is an error: choose one under `replace`.
 - `src/ui.gen.ts` (written in development, committed) lets `tsc` check that every contract is filled in with the right props. Outdated: the release build rewrites it and stops once; run the type check again and commit it.
@@ -40,7 +40,7 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 12 kB script, 8 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 14 kB script (its files `together`), 8 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
 No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.

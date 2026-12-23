@@ -37,7 +37,7 @@ export default {
 - Per component: behaviour the contract promises (keyboard, focus, `aria-invalid`, `onChange` values) in `<Name>.test.tsx`.
 
 ## 4. Size budget
-`size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (12 kB script, 8 kB CSS gzipped) is the bar.
+`size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (14 kB script with `"together": true`, 8 kB CSS gzipped) is the bar.
 
 ## UI module
 A large special (map, Markdown) = two packages; an app without it installs neither (ADR-0060).
