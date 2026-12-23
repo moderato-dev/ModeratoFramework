@@ -6,8 +6,6 @@ Owner decision 2026-12-17 (#81, factory phase); replaces the owner's 2026-12-16 
 
 Amendment (#431, owner 2026-12-23): coming back to the tab checks the version with one request, a fixed interval is opt-in; a missing page or a failed call with another version tells the user to refresh. Still no forced reload
 
-Amendment (#79, 2026-12-23): a patch never breaks; Renovate covers the app's `hotfix/*` branches
-
 ## Context
 - An app needs one version that the build, telemetry, the health endpoint and the browser agree on, without a version file to keep in sync.
 - A fix must be possible on exactly what is live while `main` moves on.
@@ -19,7 +17,6 @@ Amendment (#79, 2026-12-23): a patch never breaks; Renovate covers the app's `ho
 - **CI fetches tags.** Every checkout that builds uses full history (`fetchDepth: 0`, `fetchTags: true`; GitHub Actions `fetch-depth: 0`), or MinVer sees no tag.
 - **Release = tag a commit of the integration branch** (`develop`, git-workflow skill: `git tag v2026.3.0 && git push origin v2026.3.0`); the pipeline builds and deploys that tag.
 - **Hotfix from the live tag.** The hotfix branch `hotfix/YYYY.N` is branched from the live tag (`v2026.3.0`) when a fix is needed; the fix arrives by PR (`bugfix/<ticket>-…`), the next tag on it (`v2026.3.1`) deploys; the fix is cascaded to `develop` (git-workflow skill).
-- **A patch never breaks** (owner, #79): `vYYYY.N.P` with P > 0 carries only fixes and patch updates. No change to an API, integration event, permission or setting that a client or another service must follow, and no migration the running version cannot work with (ADR-0005). Anything else waits for the next release `vYYYY.N+1.0`.
 - **Runtime exposure** (`Moderato.ServiceDefaults`, `ServiceVersion`): the entry assembly's informational version without `+metadata` becomes OpenTelemetry `service.version` and the header **`Moderato-App-Version`** on every response, `/health/*` included (the health body stays `Healthy`/`Degraded`/`Unhealthy`). CORS exposes the header.
 - **Frontend build version:** `VITE_APP_VERSION`, set by the pipeline to the same MinVer version when it builds the SPA; a local build has none and never compares.
 - **New version banner** (`@moderato-dev/shell`): `startApp({ appVersion })` reads the header of every API response; when it differs from the build version the shell shows "A new version is available" with a refresh action. It does not interrupt: the user can save first; a refresh with unsaved changes still meets `UnsavedChangesGuard` (the browser's leave prompt).

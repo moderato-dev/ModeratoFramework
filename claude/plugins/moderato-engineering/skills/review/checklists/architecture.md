@@ -20,7 +20,6 @@
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
 - [ ] One `SaveChanges` per use case; subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
-- [ ] Long-running process: the option fits the decision guide (`long-running-processes.md`, ADR-0041); every wait on something outside the app has a deadline; a refusal is answered with an event, not dead-lettered; a repeated or late answer changes nothing or is compensated.
 - [ ] Web host `Program.cs`: `AddModeratoDefaults` + one line per capability + `app.UseModerato()`; no hand-written pipeline, no runtime BFF/bearer switch (ejected only with a reason, from the list in `Moderato.Hosting.md`; ADR-0051)
 - [ ] Messaging transport and job adapter chosen in code in the host (`AppModules.cs`): in-process/in-memory in Development and Testing, the production adapter elsewhere; no `Host:*` adapter key; the host references only the adapter packages it uses.
 - [ ] Settings: an options class per section with `const string Section`, `BindConfiguration(X.Section).ValidateOnStart()`; a choice is an enum; keys as `ConfigurationPath.Combine(X.Section, nameof(X.Property))`, never a literal key, `GetSection("...")` or a string compare (`scripts/tests/configuration-keys.test.mjs`).

@@ -8,16 +8,14 @@ import { join, dirname } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const load = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
 const configs = { framework: load('renovate.json'), 'app template': load('templates/app/renovate.json') };
-// ADR-0038: the framework patches release/*; ADR-0046: an app patches hotfix/YYYY.N.
-const patchBranches = { framework: '/^release\\/.*/', 'app template': '/^hotfix\\/.*/' };
 
 for (const [name, config] of Object.entries(configs)) {
   describe(`renovate.json (${name})`, () => {
     const rules = config.packageRules ?? [];
-    const onPatchBranch = (rule) => (rule.matchBaseBranches ?? []).some((b) => b === patchBranches[name]);
+    const onRelease = (rule) => (rule.matchBaseBranches ?? []).some((b) => b.startsWith('/^release'));
 
-    test('covers the default branch and every branch that patches a live version', () => {
-      assert.deepEqual(config.baseBranchPatterns, ['$default', patchBranches[name]]);
+    test('covers the default branch and every release branch', () => {
+      assert.deepEqual(config.baseBranchPatterns, ['$default', '/^release\\/.*/']);
     });
     test('updates in one weekly window', () => {
       assert.ok(config.schedule.some((s) => /week|monday/i.test(s)), 'weekly schedule expected');
@@ -31,12 +29,12 @@ for (const [name, config] of Object.entries(configs)) {
       assert.ok(alerts.schedule === undefined || alerts.schedule.includes('at any time'));
       assert.ok([undefined, '0 days'].includes(alerts.minimumReleaseAge));
     });
-    test('reads OSV for dependencies only a patch branch has', () => {
+    test('reads OSV for dependencies only a release branch has', () => {
       assert.equal(config.osvVulnerabilityAlerts, true);
     });
-    test('allows only patches on patch branches', () => {
-      const patchOnly = rules.find((r) => onPatchBranch(r) && r.enabled === false);
-      assert.ok(patchOnly, 'rule disabling minor and major on patch branches missing');
+    test('allows only patches on release branches', () => {
+      const patchOnly = rules.find((r) => onRelease(r) && r.enabled === false);
+      assert.ok(patchOnly, 'rule disabling minor and major on release branches missing');
       assert.ok(patchOnly.matchUpdateTypes.includes('minor') && patchOnly.matchUpdateTypes.includes('major'));
       assert.ok(!patchOnly.matchUpdateTypes.includes('patch'));
     });
@@ -98,7 +96,7 @@ for (const [name, config] of Object.entries(configs)) {
       assert.equal(config.automerge, undefined);
       assert.equal(config.vulnerabilityAlerts.automerge, undefined);
     });
-    test('puts the patch-only rule of patch branches last', () => {
+    test('puts the release-branch patch-only rule last', () => {
       assert.equal(rules.at(-1).enabled, false);
     });
   });

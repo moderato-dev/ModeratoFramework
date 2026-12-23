@@ -9,9 +9,6 @@ Accepted · framework · 2026-12-21
 ## Decision
 - **Versioning**: a reusable module is versioned lockstep with the framework (ADR-0007). Own version only once a team splits off.
 - **Location**: in the framework repo for now. A separate modules monorepo is possible later. Splitting a module out (own version or repo) is parked (owner): stay a monorepo as long as possible; revisit at go-public.
-- **Licensing** (owner, 2026-12-16): decided per module, apart from the framework's own licence (ADR-0013); a new reusable module states its licence when it is added.
-- **As a microservice**: not specific to reusable modules; the module's edges move to their own host and keep the public paths (ADR-0044, ADR-0028).
-- **Micro frontends**: later, on the shareable binding module; no federation dependency until an app needs it (ADR-0040).
 - **Extension model, settled** (owner, 2026-12-21):
   - One entry point: `AddXModule(options => ...)`. Options plus replaceable services (`Replace<I, T>`), events as extension points (ADR-0019).
   - **Entities by inheritance**: the app derives (`AppTenant : Tenant`) and registers it once with `options.UseEntity<AppTenant>()`. No generics. The module maps the derived type instead of the base (no TPH, no discriminator). Module constructors are `protected`; the module creates aggregates through a replaceable factory (`ITenantFactory`), which `UseEntity` sets. A convention test checks one derived type per extensible aggregate.

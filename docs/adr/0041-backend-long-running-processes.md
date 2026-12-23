@@ -4,8 +4,6 @@ Accepted · backend · 2026-12-17
 
 Amended 2026-12-17 (#137): B is `.On<TEvent>().ScheduleTimeout<TJob, TArgs>(e => args, e => dueAt, e => correlation)` in `Moderato.Messaging`, which references only `Moderato.Jobs.Abstractions` (allowed by ADR-0042: another family's `.Abstractions`; no new package, no Messaging → Jobs runtime dependency). `TArgs` is explicit (C# infers no type argument once one is given; `TJob : IJob<TArgs>` checks it) and the correlation is explicit (args are not a key). The shared subscriber is no generated code; `MessageSubscription.TimeoutJob` shows the job in `IMessagingRegistry`. `CancelsTimeout` is not built (no app needs it; jobs stay idempotent); when one does, Jobs gets cancel-by-deduplication-key: both adapters already keep a key → job ID index. Ticketing had one timeout subscriber (`ScheduleHoldExpiry`), not three: `CancelOrderJob` is a fan-out, `RecalculatePriceLevelsJob` recurring.
 
-Built 2026-12-23 (#62): the skill reference `long-running-processes.md` (`dotnet-backend`) with the decision guide and the durable-workflow and Logic Apps guidance; the process-manager snippet is Banking's `Transfer` (withdraw, deposit, refund on refusal, deadline). The scheduler emulator spike on .NET 11 waits for the first app that needs a durable workflow.
-
 ## In short
 - **No single answer:** an app picks per process with the decision guide below; the framework supports several options at different depths: helpers it builds, pattern docs, or only docs for an existing tool.
 - **Decided (2026-12-17):** (A) **choreography** as Ticketing's order flow does it (aggregate state machine + integration events + jobs as timeouts), documented as the default (the generated flow overview: #52, Later); (B) a **timeout helper** `.On<TEvent>().ScheduleTimeout<TJob>(…)` next to `.On<TEvent>().HandleWith<THandler>()` that replaces the subscriber class per timeout; (C) the **process-manager aggregate** pattern for flows that no single aggregate owns.
@@ -102,7 +100,7 @@ Owner, 2026-12-17: accepted, trimmed. What we provide lets apps build with less 
 |F for domain processes|Rules outside the code, reviews and tests; fine at the integration edge only|
 
 ## Consequences
-- Skill reference in `moderato-dotnet` (`long-running-processes.md`) and a Banking snippet for C (`Transfer`).
+- New skill reference in `moderato-dotnet` (long-running processes, decision guide) and a Banking snippet for C, when accepted; `llms.txt` and the glossary follow.
 - Follow-up issues: timeout helper (B) with its package placement (the messaging builder lives in Messaging, scheduling in Jobs); flow overview generator (#52, Later); process-manager snippet; durable-workflow guide (Durable Task SDK + scheduler emulator spike on .NET 11).
 - Apps choose per process; the Ticketing sample stays on A + B (its order flow has a natural owner).
 - Facts marked ? are re-checked when the related issue starts.

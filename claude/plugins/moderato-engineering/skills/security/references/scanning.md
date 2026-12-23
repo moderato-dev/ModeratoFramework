@@ -26,7 +26,7 @@ Remove `security.yml` and its suppression files when you opt in.
 
 **Aikido** (Basic: PR gate, EU region; Pro: multibranch, malware, release gating). AutoFix PRs stay off (Renovate owns update PRs).
 - Aikido watches hand-picked branches only, no patterns (Free and Basic: default branch only).
-- Hotfix-branch checklist: cutting `hotfix/YYYY.N` → add the branch in Aikido; dropping it → remove it. Automate through Aikido's API if it allows (unverified).
+- Release-branch checklist: cutting `release/x.y` → add the branch in Aikido; dropping it → remove it. Automate through Aikido's API if it allows (unverified).
 - Optional Zen: in-app runtime firewall (injection, SSRF, bot protection) added as a package in the host; it protects a running service and does not replace the PR gate. Verify the .NET support and the overhead in a test environment before production.
 
 **GitHub Code Security + Secret Protection** (needs GitHub Team): CodeQL, Copilot Autofix, secret scanning with push protection and validity checks, all in the Security tab. Make CodeQL, secret scanning and dependency review required checks.

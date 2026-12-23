@@ -21,7 +21,6 @@ No code without a ticket; every PR links one.
 - The pipeline deploys the tag per environment.
 
 ## Hotfix
-A patch never breaks: only fixes and patch updates; no API, event, permission or setting others must follow, no migration the live version cannot run with. Else → next release.
 1. `hotfix/2026.3` from the live tag `v2026.3.0`.
 2. Fix on `bugfix/<ticket>-…` → PR into `hotfix/2026.3`; tag `v2026.3.1` deploys it.
 3. Cascade: every newer hotfix branch still deployed somewhere (oldest first), then `develop`. Mandatory; a pipeline may open the next PR.
