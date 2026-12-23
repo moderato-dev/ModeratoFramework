@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { PlopTypes } from '@turbo/gen';
@@ -26,8 +26,15 @@ function generator(
   return config;
 }
 
-const register = (fixed?: Parameters<typeof registerModeratoGenerators>[1]) =>
-  (generator(fixed).prompts as PlopTypes.PromptQuestion[]).map((p) => p.name);
+const register = (fixed?: Parameters<typeof registerModeratoGenerators>[1], destination?: string) =>
+  (generator(fixed, destination).prompts as PlopTypes.PromptQuestion[]).map((p) => p.name);
+
+const runAction = (config: PlopTypes.PlopGeneratorConfig, answers: Record<string, string>) =>
+  ((config.actions as PlopTypes.ActionType[])[0] as PlopTypes.CustomActionFunction)(
+    answers,
+    {} as PlopTypes.CustomActionConfig<string>,
+    {} as PlopTypes.NodePlopAPI,
+  );
 
 describe('The moderato-feature generator', () => {
   it('asks for the name, directory, app, scope and version by default', () => {
@@ -46,11 +53,42 @@ describe('The moderato-feature generator', () => {
     ).toEqual(['name']);
   });
 
+  it('takes the version the app pins its generators at, without asking for it (#195)', async () => {
+    const app = mkdtempSync(join(tmpdir(), 'moderato-generators-'));
+    try {
+      writeFileSync(
+        join(app, 'package.json'),
+        JSON.stringify({ devDependencies: { '@moderato-dev/generators': '0.3.0-preview.4' } }),
+      );
+      const fixed = { directory: 'src/web-features', scope: '@acme', app: 'Acme', module: 'Notes' };
+      expect(register(fixed, app)).toEqual(['name']);
+
+      await runAction(generator({ ...fixed, directory: 'features' }, app), {
+        name: 'notes',
+      });
+      const feature = JSON.parse(
+        readFileSync(join(app, 'features/notes/package.json'), 'utf8'),
+      ) as { peerDependencies: Record<string, string> };
+      expect(feature.peerDependencies['@moderato-dev/shell']).toBe('0.3.0-preview.4');
+    } finally {
+      rmSync(app, { recursive: true, force: true });
+    }
+  });
+
+  it('suggests no version when the app pins none: a made-up one may not exist (#195)', () => {
+    const question = (generator().prompts as PlopTypes.PromptQuestion[]).find(
+      (p) => p.name === 'moderatoVersion',
+    );
+    expect(question?.default).toBeUndefined();
+    expect(question?.validate?.('')).toMatch(/version/);
+    expect(question?.validate?.('0.1.0')).toBe(true);
+  });
+
   it("writes the locale files of the app's languages.json when the app fixes no languages", async () => {
     const app = mkdtempSync(join(tmpdir(), 'moderato-generators-'));
     try {
       writeFileSync(join(app, 'languages.json'), JSON.stringify({ base: 'fr', extra: ['en'] }));
-      const { actions } = generator(
+      const config = generator(
         {
           directory: 'src/web-features',
           scope: '@acme',
@@ -60,12 +98,7 @@ describe('The moderato-feature generator', () => {
         },
         app,
       );
-      const action = (actions as PlopTypes.ActionType[])[0] as PlopTypes.CustomActionFunction;
-      await action(
-        { name: 'notes' },
-        {} as PlopTypes.CustomActionConfig<string>,
-        {} as PlopTypes.NodePlopAPI,
-      );
+      await runAction(config, { name: 'notes' });
       const locales = join(app, 'src/web-features/notes/src/locales');
       expect(
         ['fr.json', 'en.json', 'messages.gen.ts'].map((file) => existsSync(join(locales, file))),

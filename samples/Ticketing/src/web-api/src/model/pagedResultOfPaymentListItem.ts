@@ -19,5 +19,5 @@ export interface PagedResultOfPaymentListItem {
   /** The number of items over all pages. */
   totalItems: number;
   /** The number of pages, 0 when there are no items. */
-  totalPages?: number;
+  totalPages: number;
 }

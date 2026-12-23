@@ -41,8 +41,8 @@ export function addTranslation(localeJson, key, text) {
   return JSON.stringify(locale, null, 2) + '\n';
 }
 
-/** Kebab-case, as the templates' kebabCase form: OrderItems -> order-items. */
-export const kebab = (pascal) => pascal.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+/** Kebab-case, as the templates' kebabCase form: OrderItems -> order-items, HRModule -> hr-module; a run of digits is a word. */
+export const kebab = (pascal) => pascal.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])/g, '-').toLowerCase();
 
 /** camelCase of a kebab-case name, as the frontend generator spells it: customer-notes -> customerNotes. */
 export const camel = (kebabName) => kebabName.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -65,4 +65,26 @@ export function wireFeatureIntoWebApp({ scope, feature }, files) {
   source = before(source, '// features:list', `${name}Feature,\n  `);
   source = before(source, '// features:messages', `${name}Messages,\n  `);
   return { packageJson: JSON.stringify(manifest, null, 2) + '\n', features: source };
+}
+
+/** One operation of an OpenAPI document with the schemas it uses (sorted by name): the backend side of a contract test. */
+export function operationOf(document, operationId) {
+  for (const [path, item] of Object.entries(document.paths)) {
+    const found = Object.entries(item).find(([, operation]) => operation?.operationId === operationId);
+    if (!found) continue;
+    const schemas = {};
+    const visit = (node) => {
+      for (const [, name] of JSON.stringify(node).matchAll(/"#\/components\/schemas\/([^"/]+)"/g)) {
+        if (name in schemas) continue;
+        schemas[name] = document.components.schemas[name];
+        visit(schemas[name]);
+      }
+    };
+    visit(found[1]);
+    return {
+      paths: { [path]: Object.fromEntries([found]) },
+      components: { schemas: Object.fromEntries(Object.entries(schemas).sort(([a], [b]) => (a < b ? -1 : 1))) },
+    };
+  }
+  throw new Error(`The OpenAPI document has no operation ${operationId}.`);
 }

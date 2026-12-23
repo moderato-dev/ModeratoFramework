@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+
 namespace Moderato.Contracts;
 
 /// <summary>
@@ -41,7 +44,9 @@ public sealed record PagedResult<T>
 
     /// <summary>The number of pages, 0 when there are no items.</summary>
     /// <example>2</example>
-    public int TotalPages { get; }
+    // [Required] documents it as always present; the document generator accepts that only on a property JSON can set.
+    [Required, JsonInclude]
+    public int TotalPages { get; private init; }
 }
 
 /// <summary>Factory for <see cref="PagedResult{T}"/>; lets the compiler infer the item type.</summary>

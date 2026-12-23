@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from '../lib/templates.mjs';
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab, operationOf } from '../lib/templates.mjs';
 
 describe('wireFeatureIntoModule', () => {
   const files = {
@@ -38,7 +38,10 @@ test('addTranslation keeps existing keys', () =>
 test('addHttpClientSetting adds the client under Moderato:Http:Clients', () =>
   assert.equal(JSON.parse(addHttpClientSetting('{"Moderato":{}}', 'sanctions', 'https://x/')).Moderato.Http.Clients.sanctions.BaseAddress, 'https://x/'));
 
-test('kebab matches the templates kebabCase form', () => assert.equal(kebab('OrderItems'), 'order-items'));
+test('kebab matches the templates kebabCase form', () => {
+  for (const [pascal, expected] of [['OrderItems', 'order-items'], ['HRModule', 'hr-module'], ['CRM', 'crm'], ['OAuth2Clients', 'o-auth-2-clients']])
+    assert.equal(kebab(pascal), expected);
+});
 
 test('a second use case of the same area does not repeat the usings', () => {
   const files = { module: '// Handlers: one AddScoped per use case.\n// Endpoints: one Map per use case.\n', permissions: 'All { get; } = [];' };
@@ -154,4 +157,20 @@ describe('local tools in the solution (#197)', () => {
       for (const tool of projects) assert.match(readFileSync(new URL(`${tool}/${tool}.csproj`, tools), 'utf8'), /<IsPublishable>false<\/IsPublishable>/, `${app}/tools/${tool}`);
     }
   });
+});
+
+test('operationOf cuts one operation with the schemas it uses out of an OpenAPI document', () => {
+  const document = {
+    openapi: '3.2.0', info: { title: 'Host' },
+    paths: {
+      '/api/catalog/products': { get: { operationId: 'ListProducts', responses: { 200: { schema: { $ref: '#/components/schemas/Page' } } } }, post: { operationId: 'AddProduct' } },
+      '/api/other': { get: { operationId: 'Other' } },
+    },
+    components: { schemas: { Page: { items: { $ref: '#/components/schemas/Item' } }, Item: { type: 'object' }, Unused: {} } },
+  };
+  assert.deepEqual(operationOf(document, 'ListProducts'), {
+    paths: { '/api/catalog/products': { get: document.paths['/api/catalog/products'].get } },
+    components: { schemas: { Item: { type: 'object' }, Page: { items: { $ref: '#/components/schemas/Item' } } } },
+  });
+  assert.throws(() => operationOf(document, 'Missing'), /Missing/);
 });

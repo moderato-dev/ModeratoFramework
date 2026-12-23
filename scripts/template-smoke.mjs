@@ -6,6 +6,7 @@
 //   (default)  pack .nuget-local/ and .npm-local/ unless their stamp matches the pack inputs (scripts/lib/pack-inputs.mjs, #128)
 //   --pack     always pack
 //   --no-pack  reuse the current .nuget-local/, repack the templates only
+//   --write-fixture  write the generators' fixture of the ListProducts operation instead of comparing it (after a change of the query template)
 //   --keep     keep the generated folder (its path is printed)
 // Frontend: the generated app's pnpm workspace resolves @moderato-dev/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
 // installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
@@ -14,14 +15,14 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
 import { walk } from './lib/walk.mjs';
 import { LOCAL_PACKAGES } from './lib/nuget.mjs';
 import { startTestSqlServer } from './lib/test-sql.mjs';
 import { phaseTimer, formatDuration } from './lib/phases.mjs';
 import { currentPackInputsHash, readPackStamp, packIsCurrent } from './lib/pack-inputs.mjs';
-import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab } from './lib/templates.mjs';
+import { wireFeatureIntoModule, wireFeatureIntoWebApp, addTranslation, addHttpClientSetting, kebab, operationOf } from './lib/templates.mjs';
 
 const root = repoRoot(import.meta.url);
 const feed = join(root, '.nuget-local');
@@ -195,10 +196,10 @@ try {
   run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
   console.log(`   test: ${/succeeded:\s*(\d+)/.exec(noSignInGreen)?.[1] ?? '?'} passed (--auth none conventions, anonymous feature mapped)`);
-  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []]]) {
+  for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []], ['size', []]]) {   // size: no feature page chunk yet (#205)
     run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
   }
-  console.log('   pnpm install, api:generate, build, lint, typecheck, test: ok (web app without sign-in)');
+  console.log('   pnpm install, api:generate, build, lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
   addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
   run('dotnet', ['build', '-m:1', '--no-restore', ...lockFree], inNoSignIn);
   const noSignInRed = run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, expectFailure: true });
@@ -280,6 +281,15 @@ try {
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
   const apiDocument = read('src', `${APP}.Host`, 'openapi', `${APP}.Host.json`);
   if (!apiDocument.includes('"paths"')) throw new Error('The host did not write its OpenAPI document at build.');
+  // The generators' tests check the generated list page against this operation: a changed query template must reach them (#188).
+  const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', 'moderato-feature-query.openapi.json');
+  const queryOperation = JSON.stringify(operationOf(JSON.parse(apiDocument), 'ListProducts'), null, 2) + '\n';
+  if (process.argv.includes('--write-fixture')) {
+    mkdirSync(dirname(fixtureFile), { recursive: true });
+    writeFileSync(fixtureFile, queryOperation);
+    console.log(`   fixture written: ${fixtureFile}`);
+  }
+  else if (readFileSync(fixtureFile, 'utf8').replace(/\r\n/g, '\n') !== queryOperation) throw new Error('The query template documents another ListProducts operation than the fixture of @moderato-dev/generators: run node scripts/template-smoke.mjs --write-fixture, then the generators\' tests.');
   pnpm(['api:generate']);
   pnpm(['api:check']);
   console.log('   api: client generated, no drift');
