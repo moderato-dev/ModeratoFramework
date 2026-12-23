@@ -240,6 +240,13 @@ try {
     if (/\b(contoso|fabrikam|acme|globex)\b/i.test(readFileSync(join(app, file), 'utf8'))) throw new Error(`A tenant name is spelled in ${file}; tests take it from the settings (Tenant, OtherTenant).`);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
+  // Publishing the whole solution works and leaves the local tools and the tests out (#197).
+  run('dotnet', ['publish', `${APP}.slnx`, '-c', 'Debug', built, ...lockFree], { cwd: app });
+  const published = readdirSync(join(app, 'artifacts', 'publish'));
+  const missing = ['Host', 'Migrator', 'Worker'].map((name) => `${APP}.${name}`).filter((name) => !published.includes(name));
+  const unwanted = published.filter((name) => name.endsWith('Tests') || existsSync(join(app, 'tools', name)));
+  if (missing.length > 0 || unwanted.length > 0) throw new Error(`dotnet publish of the solution: missing [${missing}], should be left out [${unwanted}]`);
+  console.log(`   publish: ${published.join(', ')}`);
   // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
   const webLocales = ['src', 'web', 'src', 'locales'];
   isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);

@@ -2,20 +2,12 @@ import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import {
   bindField,
-  errorSummaryOf,
   fieldConstraints,
+  FormErrorSummary,
   FormProblem,
   schemaValidation,
 } from '@moderato-dev/shell';
-import {
-  Button,
-  Card,
-  ErrorSummary,
-  Form,
-  NumberField,
-  Stack,
-  TextField,
-} from '@moderato-dev/ui-contracts';
+import { Button, Card, Form, NumberField, Stack, TextField } from '@moderato-dev/ui-contracts';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
@@ -51,11 +43,7 @@ export function CreateHallForm() {
       <Form
         aria-label={t('hall.form')}
         onSubmit={() => void form.handleSubmit()}
-        summary={
-          <form.Subscribe selector={(s) => s.submissionAttempts}>
-            {() => <ErrorSummary title={t('hall.form')} errors={errorSummaryOf(form)} />}
-          </form.Subscribe>
-        }
+        summary={<FormErrorSummary form={form} title={t('hall.form')} />}
       >
         <Stack gap="md">
           <FormProblem error={create.error} />

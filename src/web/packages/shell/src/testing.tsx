@@ -48,7 +48,8 @@ export function testApp({
 }: TestAppOptions): TestApp {
   configureApi({ baseUrl: 'http://localhost', fetch });
   const queryClient = createShellQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false } });
+  const defaults = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({ ...defaults, queries: { ...defaults.queries, retry: false } });
   const router = createAppRouter(
     rootRoute.addChildren(features.flatMap<AnyRoute>((f) => [...f.routes])),
     queryClient,

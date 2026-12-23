@@ -31,7 +31,16 @@ export function Button({
       aria-busy={isPending ? true : undefined}
       aria-label={aria['aria-label']}
       data-testid={testId}
+      // Focus on the click, not on the press: leaving a field can show or clear its error,
+      // which moves this button from under the pointer and loses the click.
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
       onClick={(event) => {
+        // Not a pointer (0): Enter in a field clicks the submit button too, and keeps its focus.
+        if (event.detail > 0) {
+          event.currentTarget.focus();
+        }
         if (isPending) {
           event.preventDefault();
           return;
