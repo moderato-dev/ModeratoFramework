@@ -9,6 +9,7 @@ namespace FakePsp;
 public sealed partial class Webhooks(
     HttpClient http,
     IOptions<FakePspSettings> settings,
+    IOptions<WebhookSettings> webhook,
     TimeProvider time,
     ILogger<Webhooks> logger
 )
@@ -75,7 +76,7 @@ public sealed partial class Webhooks(
     {
         var t = time.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
         var mac = HMACSHA256.HashData(
-            Encoding.UTF8.GetBytes(settings.Value.WebhookSecret),
+            Encoding.UTF8.GetBytes(webhook.Value.WebhookSecret),
             Encoding.UTF8.GetBytes($"{t}.{body}"));
         return $"t={t},v1={Convert.ToHexStringLower(mac)}";
     }

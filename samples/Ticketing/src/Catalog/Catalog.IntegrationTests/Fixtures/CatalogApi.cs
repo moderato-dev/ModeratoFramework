@@ -52,6 +52,8 @@ public sealed class CatalogApi(
         .WithSetting(
             ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
             "false")
+        // Payments runs in the same host: it does not start without its secret.
+        .WithSetting(HostSettings.FakePspWebhookSecretKey, "unused-by-these-tests")
         .ConfigureServices(services =>
         {
             services.AddSingleton<CatalogEventsProbe>();
