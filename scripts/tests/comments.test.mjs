@@ -11,7 +11,7 @@ import {
 } from '../lib/comments.mjs';
 
 const root = join(repoRoot(import.meta.url), '..');
-const skip = ['bin', 'obj', 'artifacts', 'node_modules', '.nuget-local-packages'];
+const skip = ['bin', 'obj', 'artifacts', 'dist', 'node_modules', '.nuget-local-packages', 'storybook-static'];
 const sources = (dir, extension = /\.cs$/) => walk(join(root, dir), { skip }).filter((file) => extension.test(file))
   .map((file) => [`${dir}/${file}`, readFileSync(join(root, dir, file), 'utf8')]);
 
