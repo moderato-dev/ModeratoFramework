@@ -19,6 +19,7 @@ Findings reviewers raised more than once. Self-check before every push. Reviewer
 - Report anything that did not run as not run.
 
 ## Process
+- Failing test first must be visible: commit the red test before the implementation, or record the red run in the issue when it happens. Found: #409.
 - Never force-push: rebased work goes to a new `<branch>-rebased`. Found: #211.
 - Owner decision needed → `status/blocked` + one comment with options, before building. Found: #208, #210.
 - Disk is ~60 GB: delete worktree build output before returning.
