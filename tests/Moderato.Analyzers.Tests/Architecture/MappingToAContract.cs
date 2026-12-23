@@ -17,6 +17,7 @@ public sealed class MappingToAContract
             public sealed record AccountResponse { public long Id { get; init; } public string? Name { get; init; } public int Lines { get; init; } }
             public sealed record AccountItem(long Id, string? Name, int Lines);
             public sealed record AccountOpened(long Id, string? Name, int Lines) : Moderato.Contracts.IIntegrationEvent;
+            public sealed record AccountsListed(System.Collections.Generic.IReadOnlyList<AccountItem> Accounts) : Moderato.Contracts.IIntegrationEvent;
         }
         """;
 
@@ -57,6 +58,15 @@ public sealed class MappingToAContract
                 public AccountOpened Announce(Account account) => new(account.Id, account.Name, 1);
             }
             """);
+
+    [Fact]
+    public Task The_parts_of_an_integration_event_are_built_with_it() => VerifyAsync("Banking.Application", """
+        public sealed class PublishAccounts
+        {
+            public AccountsListed Announce(List<Account> accounts) =>
+                new([.. accounts.Select(account => new AccountItem(account.Id, account.Name, 1))]);
+        }
+        """);
 
     [Theory]
     [InlineData("Banking.Application")]
