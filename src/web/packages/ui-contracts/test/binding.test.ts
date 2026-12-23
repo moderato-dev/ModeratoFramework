@@ -32,6 +32,9 @@ async function developmentPage(app: BindingApp, options: ModeratoUiOptions) {
   }
 }
 
+// Real builds and type checks: more than the default 5 s on a busy machine.
+vi.setConfig({ testTimeout: 60_000 });
+
 beforeEach(() => {
   vi.stubEnv('VITEST', undefined);
 });
@@ -66,7 +69,10 @@ describe('Two installed copies of a contract package', () => {
   it('become one, so the app and its features share the React contexts', async () => {
     const copy = 'node_modules/@acme/features-venues/node_modules/@moderato-dev/ui-contracts';
     const app = bindingApp({
-      [`${copy}/package.json`]: JSON.stringify({ name: '@moderato-dev/ui-contracts', main: 'index.js' }),
+      [`${copy}/package.json`]: JSON.stringify({
+        name: '@moderato-dev/ui-contracts',
+        main: 'index.js',
+      }),
       [`${copy}/index.js`]: "export const useToast = () => 'second copy';",
       'node_modules/@acme/features-venues/index.js': `import { useToast } from '@moderato-dev/ui-contracts';
 export const Venue = () => useToast();`,
@@ -170,6 +176,23 @@ export const page = [Badge, Button];`,
     ],
   ])('refuse %s', async (_, options, message) => {
     await expect(build(bindingApp().config(options))).rejects.toThrow(message);
+  });
+});
+
+describe('A component that only one page uses', () => {
+  it('sits in a chunk beside the page: not in the entry, not in the size budget of the page', async () => {
+    const { entry, chunks } = await release(
+      bindingApp({
+        'src/main.ts': "export const page = () => import('./VenuePage.js');",
+        'src/VenuePage.ts': `import { Map } from '@acme/ui-map-contracts/components';
+export const VenuePage = ['venue page', Map];`,
+      }),
+      { combine: [base, leaflet] },
+    );
+    expect(entry).not.toContain('leaflet map at');
+    const page = chunks.find((code) => code.includes('venue page'));
+    expect(page).not.toContain('leaflet map at');
+    expect(chunks.some((code) => code.includes('leaflet map at'))).toBe(true);
   });
 });
 
