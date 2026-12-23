@@ -1,5 +1,6 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
+import { FormProblem } from '@moderato-dev/shell';
 import { Button, Dialog, Stack } from '@moderato-dev/ui-contracts';
 import { useState } from 'react';
 import { cancelOrderMutation, getOrderQuery } from '@ticketing/api/reservations';
@@ -23,11 +24,16 @@ export function CancelOrderDialog({ orderId }: { orderId: string }) {
       <Button
         variant="danger"
         isPending={cancel.isPending}
-        onPress={() =>
-          void cancel.mutateAsync({}).then(() => {
-            setOpen(false);
-          })
-        }
+        onPress={() => {
+          cancel.mutate(
+            {},
+            {
+              onSuccess: () => {
+                setOpen(false);
+              },
+            },
+          );
+        }}
       >
         {t('order.cancel.confirm')}
       </Button>
@@ -39,6 +45,7 @@ export function CancelOrderDialog({ orderId }: { orderId: string }) {
       <Button
         variant="ghost"
         onPress={() => {
+          cancel.reset();
           setOpen(true);
         }}
         testId="cancel-order"
@@ -52,6 +59,7 @@ export function CancelOrderDialog({ orderId }: { orderId: string }) {
         role="alertdialog"
         actions={actions}
       >
+        <FormProblem error={cancel.error} />
         {t('order.cancel.body')}
       </Dialog>
     </Stack>

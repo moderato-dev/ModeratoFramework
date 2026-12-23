@@ -9,8 +9,9 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { featureBoundaries } from './rules/feature-boundaries.js';
 import { noUiPlumbing } from './rules/no-ui-plumbing.js';
+import { shownMutationError } from './rules/shown-mutation-error.js';
 
-export { featureBoundaries, noUiPlumbing };
+export { featureBoundaries, noUiPlumbing, shownMutationError };
 
 /**
  * - `library`: framework/shared package (React allowed).
@@ -33,7 +34,11 @@ export interface ModeratoConfigOptions {
 
 export const plugin: ESLint.Plugin = {
   meta: { name: '@moderato-dev/eslint-config', version: '0.1.0' },
-  rules: { 'feature-boundaries': featureBoundaries, 'no-ui-plumbing': noUiPlumbing },
+  rules: {
+    'feature-boundaries': featureBoundaries,
+    'no-ui-plumbing': noUiPlumbing,
+    'shown-mutation-error': shownMutationError,
+  },
 };
 
 const tsFiles = ['**/*.{ts,tsx,mts,cts}'];
@@ -128,6 +133,15 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
       { files: jsxFiles, ...reactHooks.configs.flat['recommended-latest'] },
       { files: jsxFiles, ...jsxA11y.flatConfigs.strict },
     );
+  }
+
+  if (react) {
+    configs.push({
+      files: tsFiles,
+      ignores: testAndStoryFiles,
+      plugins: { moderato: plugin },
+      rules: { 'moderato/shown-mutation-error': 'error' },
+    });
   }
 
   if (role === 'feature') {
