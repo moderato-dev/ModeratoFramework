@@ -3909,7 +3909,8 @@
           "items",
           "page",
           "pageSize",
-          "totalItems"
+          "totalItems",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -3963,7 +3964,8 @@
           "items",
           "page",
           "pageSize",
-          "totalItems"
+          "totalItems",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4017,7 +4019,8 @@
           "items",
           "page",
           "pageSize",
-          "totalItems"
+          "totalItems",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4071,7 +4074,8 @@
           "items",
           "page",
           "pageSize",
-          "totalItems"
+          "totalItems",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4125,7 +4129,8 @@
           "items",
           "page",
           "pageSize",
-          "totalItems"
+          "totalItems",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4179,7 +4184,8 @@
           "items",
           "page",
           "pageSize",
-          "totalItems"
+          "totalItems",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
