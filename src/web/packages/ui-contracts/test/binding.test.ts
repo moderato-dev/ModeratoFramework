@@ -62,6 +62,21 @@ describe('A module that needs a contract of a second contract package', () => {
   });
 });
 
+describe('Two installed copies of a contract package', () => {
+  it('become one, so the app and its features share the React contexts', async () => {
+    const copy = 'node_modules/@acme/features-venues/node_modules/@moderato-dev/ui-contracts';
+    const app = bindingApp({
+      [`${copy}/package.json`]: JSON.stringify({ name: '@moderato-dev/ui-contracts', main: 'index.js' }),
+      [`${copy}/index.js`]: "export const useToast = () => 'second copy';",
+      'node_modules/@acme/features-venues/index.js': `import { useToast } from '@moderato-dev/ui-contracts';
+export const Venue = () => useToast();`,
+    });
+    const { entry } = await release(app, { combine: [base, leaflet] });
+    expect(entry).not.toContain('second copy');
+    expect(entry).toContain('useToast needs');
+  });
+});
+
 describe('The type check of the binding', () => {
   const ownMap = (props: string) => ({
     'src/ui/index.ts': "export { Map } from './Map.js';",
