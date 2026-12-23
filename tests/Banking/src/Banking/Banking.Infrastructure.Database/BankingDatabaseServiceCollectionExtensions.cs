@@ -24,12 +24,15 @@ public static class BankingDatabaseServiceCollectionExtensions
         services.AddDbContext<BankingDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
                 ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
-                ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
+                ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
+                    + $"or {BankingNames.DefaultConnectionStringName}."))
             .UseTenantIsolation());
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
+        // <snippet-hide> the read stores: the same shape
         services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
         services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
+        // </snippet-hide>
         services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
         return services;
     }

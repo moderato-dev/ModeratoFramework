@@ -94,12 +94,12 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
     services.AddDbContext<BankingDbContext>(options => options
         .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
             ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
-            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
+            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
+                + $"or {BankingNames.DefaultConnectionStringName}."))
         .UseTenantIsolation());
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
-    services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
-    services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
+    // … the read stores: the same shape
     services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
     return services;
 }
