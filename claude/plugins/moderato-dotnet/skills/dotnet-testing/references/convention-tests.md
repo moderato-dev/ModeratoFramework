@@ -19,6 +19,19 @@ public sealed class KeepingEachModuleTogether
         FrameworkConventions.ModulesKeepTheirProjectsTogether(AppRootLocation.AppRoot());
 }
 ```
+- No text column is `nvarchar(max)` by accident (enums, value objects and collections stored as text too): one test per DbContext on the host with placeholder connection strings (generated as `BoundingEvery<Module>StringColumn`):
+<!-- snippet: string-column-lengths -->
+```csharp
+// Banking.ConventionTests/BoundingEveryStringColumn.cs
+public sealed class BoundingEveryStringColumn(
+    BankingHost host
+) : IClassFixture<BankingHost>
+{
+    [Fact]
+    public void Every_string_column_has_a_length_or_an_explicit_column_type() =>
+        SchemaAssert.EveryStringColumnHasALength<BankingDbContext>(host.Services);
+}
+```
 
 |Rule|Check|Also|
 |-|-|-|

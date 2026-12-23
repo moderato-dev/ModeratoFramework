@@ -2,3 +2,4 @@
 Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert
 static Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert.MatchesModelAsync(Microsoft.EntityFrameworkCore.DbContext! context) -> System.Threading.Tasks.Task!
 static Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert.MatchesModelAsync<TDbContext>(System.IServiceProvider! services) -> System.Threading.Tasks.Task!
+static Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert.EveryStringColumnHasALength<TDbContext>(System.IServiceProvider! services) -> void

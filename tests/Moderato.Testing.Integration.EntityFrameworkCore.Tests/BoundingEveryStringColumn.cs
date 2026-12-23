@@ -69,11 +69,11 @@ public sealed class Parcel
 
     public ParcelSize Size { get; set; } = new("");
 
-    public List<string> Labels { get; set; } = [];
+    public IList<string> Labels { get; } = [];
 
     public ParcelAddress Address { get; set; } = new();
 
-    public List<ParcelStop> Stops { get; set; } = [];
+    public IList<ParcelStop> Stops { get; } = [];
 }
 
 /// <summary>The default length of the module template; every other string column states its length or type.</summary>
@@ -107,6 +107,7 @@ public sealed class UnboundedContext(
             parcel.ToTable("Parcels");
             parcel.Property(p => p.State).HasConversion<string>().IsUnicode(false);
             parcel.Property(p => p.Size).HasConversion(size => size.Value, value => new ParcelSize(value));
+            parcel.PrimitiveCollection(p => p.Labels);
             parcel.OwnsOne(p => p.Address, address => address.Property(a => a.Street).HasColumnName("Street"));
             parcel.OwnsMany(p => p.Stops, stop => stop.ToJson());
         });

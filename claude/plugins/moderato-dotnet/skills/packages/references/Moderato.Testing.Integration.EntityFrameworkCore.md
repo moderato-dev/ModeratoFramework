@@ -29,6 +29,8 @@ public sealed class MatchingTheSchemaToTheModel(
 |Sequences: type and increment|`sequence banking.OutboxMessageSequence: model bigint increment 100, database bigint increment 1`|
 |NOT NULL columns the model does not map have a default (identity, computed, rowversion, default constraint)|`column banking.Accounts.Iban is NOT NULL without a default and not in the model: inserts through the model fail`|
 
+`SchemaAssert.EveryStringColumnHasALength<TDbContext>(services)` reads the model only (a placeholder connection string is enough): fails on every text column that is `nvarchar(max)`/`varchar(max)` without `HasColumnType`, also enums, value objects and primitive collections stored as text; not the column of a `ToJson()` mapping. Belongs in the convention tests ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
+
 Names compare case-insensitively. Unmapped tables (`VersionInfo`) and unmapped nullable columns (an expand step ahead of the code) pass. The failure lists every difference.
 
 ## Rules
