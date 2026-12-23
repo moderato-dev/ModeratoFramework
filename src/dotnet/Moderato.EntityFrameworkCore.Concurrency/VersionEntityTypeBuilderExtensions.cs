@@ -28,8 +28,7 @@ public static class VersionEntityTypeBuilderExtensions
 
     /// <summary>Maps an aggregate directly (ADR-0050): <see cref="AggregateRoot.Version"/> is the
     /// optimistic-concurrency version, <see cref="AggregateRoot.Events"/> is not mapped. Save it with
-    /// <see cref="VersionedSaveExtensions.SaveAggregateAsync"/>.
-    /// </summary>
+    /// <c>SaveAggregateAsync</c>.</summary>
     /// <typeparam name="TAggregate">The aggregate type.</typeparam>
     /// <param name="builder">The aggregate's builder.</param>
     public static EntityTypeBuilder<TAggregate> HasVersion<TAggregate>(this EntityTypeBuilder<TAggregate> builder)
