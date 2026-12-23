@@ -28,7 +28,7 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
             "type",
             JsonSchemaType.String,
             "A link to the documentation of the error.",
-            "https://docs.example.com/errors/accounts.max-reached");
+            "https://docs.example.com/errors/<code>");
         Member(properties, "title", JsonSchemaType.String, "The status phrase.", isValidation
             ? "One or more validation errors occurred."
             : "Unprocessable Entity");

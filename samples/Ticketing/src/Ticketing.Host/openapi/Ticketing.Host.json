@@ -3411,7 +3411,7 @@
         "properties": {
           "type": {
             "examples": [
-              "https://docs.example.com/errors/accounts.max-reached"
+              "https://docs.example.com/errors/<code>"
             ],
             "type": [
               "null",
@@ -4656,7 +4656,7 @@
         "properties": {
           "type": {
             "examples": [
-              "https://docs.example.com/errors/accounts.max-reached"
+              "https://docs.example.com/errors/<code>"
             ],
             "type": [
               "null",

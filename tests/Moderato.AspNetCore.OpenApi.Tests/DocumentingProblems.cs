@@ -51,6 +51,14 @@ public sealed class DocumentingProblems : IAsyncLifetime
             _document.Component("HttpValidationProblemDetails").Properties!,
             property => Assert.NotNull(Assert.IsType<OpenApiSchema>(property.Value).FirstExample()));
 
+    [Theory]
+    [InlineData("ProblemDetails")]
+    [InlineData("HttpValidationProblemDetails")]
+    public void The_type_example_shows_the_shape_of_the_link_not_an_error_of_some_app(string schema) =>
+        Assert.Equal(
+            "https://docs.example.com/errors/<code>",
+            _document.Component(schema).Property("type").FirstExample()?.GetValue<string>());
+
     [Fact]
     public void The_instance_example_is_a_path_under_the_api() =>
         Assert.Equal(

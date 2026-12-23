@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Http.Tests;
 
@@ -19,6 +20,26 @@ public sealed class TimingOutAndBreaking
             options.CircuitBreakerSamplingDuration = AttemptTimeout * 2;
             options.TotalTimeout = TimeSpan.FromHours(1);
         });
+        outbound.Network.ThenHang().Then(HttpStatusCode.OK);
+
+        var response = await outbound.RunAsync(
+            outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, outbound.Network.Attempts);
+    }
+
+    [Fact]
+    public async Task The_retry_after_an_attempt_timeout_succeeds_however_slowly_the_machine_runs_the_pipeline()
+    {
+        await using var outbound = await Outbound.StartAsync(
+            options =>
+            {
+                options.AttemptTimeout = AttemptTimeout;
+                options.CircuitBreakerSamplingDuration = AttemptTimeout * 2;
+                options.TotalTimeout = TimeSpan.FromHours(1);
+            },
+            client => client.AddHttpMessageHandler(() => new SlowToFailHandler()));
         outbound.Network.ThenHang().Then(HttpStatusCode.OK);
 
         var response = await outbound.RunAsync(
@@ -66,8 +87,7 @@ public sealed class TimingOutAndBreaking
                     new Uri("orders", UriKind.Relative),
                     TestContext.Current.CancellationToken)));
 
-        // Without the total timeout all 11 attempts run. Not an exact count: the clock moves while the pipeline starts
-        // the next attempt.
+        // Without the total timeout all 11 attempts run. Not an exact count: the backoff is jittered.
         Assert.InRange(outbound.Network.Attempts, 1, 10);
     }
 
@@ -122,5 +142,24 @@ public sealed class TimingOutAndBreaking
             outbound.Client.Http.GetAsync(new Uri("orders", UriKind.Relative), TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    /// <summary>Takes real time to pass a failed attempt on, as a first (cold) run of the pipeline does.</summary>
+    private sealed class SlowToFailHandler : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                return await base.SendAsync(request, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(1), CancellationToken.None);
+                throw;
+            }
+        }
     }
 }
