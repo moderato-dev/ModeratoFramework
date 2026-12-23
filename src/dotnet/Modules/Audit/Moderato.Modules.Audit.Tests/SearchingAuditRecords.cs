@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Messaging;
+using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Tests.Fixtures;
 using Moderato.Testing.Integration;
@@ -192,7 +193,7 @@ public sealed class SearchingAuditRecords(
         await StoreAsync(Records.Note(_app.Time, tenantId: "acme", scopeId: scope));
         await using var hostScope = _app.Services.CreateAsyncScope();
 
-        var page = await hostScope.ServiceProvider.GetRequiredService<AuditRecordSearch>().SearchAsync(
+        var page = await hostScope.ServiceProvider.GetRequiredService<IAuditRecordReadStore>().SearchAsync(
             new AuditRecordsQuery { ScopeId = scope },
             Token);
 

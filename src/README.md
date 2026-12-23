@@ -9,6 +9,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 |`Moderato.slnx`|All packages and tests; solution folders follow the package levels (ADR-0042)|
 |`src/dotnet/<Package>/`|One project per package; the csproj holds only its own references|
 |`src/dotnet/Modules/<Module>/`|A framework module: its packages (`Moderato.Modules.<Module>*`) and their tests together (ADR-0012); `*.Tests` there get the settings of `tests/` (`Modules/Directory.Build.*`)|
+|`src/dotnet/Modules/<Module>/Moderato.Modules.<Module>/{Domain,Application,Infrastructure,Api}/`|Its layers in one project, only the ones it needs; the root holds the module class and its registration. Direction, provider rule and when to split into projects: ADR-0012; checked by `KeepingModuleLayersApart` (`tests/Moderato.Testing.Architecture.Tests`)|
 |`tests/<Package>.Tests/`|xUnit v3 on Microsoft.Testing.Platform (`global.json`)|
 |`src/devcontainer/`|Devcontainer base image, published to GHCR (ADR-0017); repos build `FROM` it|
 |`tests/PackSmoke/`|Consumer of the packed SDK and packages, outside the repo build settings|

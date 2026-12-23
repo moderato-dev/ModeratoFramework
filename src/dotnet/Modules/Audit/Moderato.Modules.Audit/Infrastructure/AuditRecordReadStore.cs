@@ -3,20 +3,16 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
+using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 
-namespace Moderato.Modules.Audit;
+namespace Moderato.Modules.Audit.Infrastructure;
 
-/// <summary>
-/// Searches the stored records of the scope's tenant (host scope: the records without a tenant), newest first:
-/// <c>OccurredAt</c>
-/// descending, then store order descending, so equal times keep one order across pages.
-/// </summary>
-internal sealed class AuditRecordSearch(
+internal sealed class AuditRecordReadStore(
     AuditDbContext db,
     ITenantContext? tenantContext
-)
+) : IAuditRecordReadStore
 {
     public async Task<PagedResult<AuditRecordItem>> SearchAsync(
         AuditRecordsQuery query,

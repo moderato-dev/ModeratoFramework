@@ -7,6 +7,7 @@ using Moderato.Auditing.Primitives;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Infrastructure;
 
 namespace Moderato.Modules.Audit.Tests;
 
