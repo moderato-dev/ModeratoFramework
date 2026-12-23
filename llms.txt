@@ -202,6 +202,7 @@
 - [ADR-0062: ASP.NET Core Identity is the user store for every sign-in scheme](docs/adr/0062-security-aspnetcore-identity-as-the-user-store.md)
 - [ADR-0063: Features that open a door are opt-in: own package, one visible line](docs/adr/0063-security-features-that-open-a-door-are-opt-in.md)
 - [ADR-0064: Tenant model: catalog in the database, GUID id plus slug, tenant resolvers, a session per tenant](docs/adr/0064-backend-tenant-model.md)
+- [ADR-0065: Unit model: the app names its unit types, each entity declares its level](docs/adr/0065-backend-unit-model.md)
 
 ## Optional
 - [Changelog](CHANGELOG.md)
