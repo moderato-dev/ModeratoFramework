@@ -10,7 +10,7 @@
 
 ## Guards
 - At the edge (raw → typed value object): `Create` returns `Result<T, <Aggregate>Errors.Invalid<X>>`; `From` (generated value objects) or `FromStorage` (hand-written records, aggregates) skips the check.
-- Null guards only at the edge: endpoints, message and job input, external clients (their responses). Application and domain trust nullable reference types (CA1062 off): no `ThrowIfNull`. Unsure whether a value can be null → declare it nullable (`T?`) → the compiler makes the caller check.
+- Null guards only at the edge: endpoints, message and job input, external clients (their responses). Application and domain trust nullable reference types (CA1062 off): no `ThrowIfNull` (MOD0505). Unsure whether a value can be null → declare it nullable (`T?`) → the compiler makes the caller check.
 - Inside the domain: values are valid; a broken invariant is a bug → throw.
 
 ## Errors

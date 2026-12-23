@@ -19,10 +19,13 @@ MOD0302 | Moderato | Warning | TestSystemClockAnalyzer
 MOD0401 | Moderato | Warning | QueryableExposureAnalyzer
 MOD0402 | Moderato | Warning | ManualPagingAnalyzer
 MOD0403 | Moderato | Warning | HandSerializedJsonAnalyzer
+MOD0404 | Moderato | Warning | OptionalFilterAnalyzer
 MOD0501 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0502 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0503 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0504 | Moderato | Warning | LayerReferenceAnalyzer
+MOD0505 | Moderato | Warning | InnerNullGuardAnalyzer
+MOD0506 | Moderato | Warning | MappingLocationAnalyzer
 MOD0601 | Moderato | Warning | MessageTypeNameAnalyzer
 MOD0701 | Moderato | Warning | RequiredValueObjectMemberAnalyzer
 MOD0801 | Moderato | Warning | EndpointHandlerAnalyzer
@@ -30,3 +33,5 @@ MOD0802 | Moderato | Warning | EndpointHandlerAnalyzer
 MOD0901 | Moderato | Warning | PrimaryConstructorLayoutAnalyzer
 MOD0902 | Moderato | Warning | GuardClauseLayoutAnalyzer
 MOD0903 | Moderato | Warning | LineLengthAnalyzer
+MOD0904 | Moderato | Warning | CommentAnalyzer
+MOD0905 | Moderato | Warning | CommentAnalyzer
