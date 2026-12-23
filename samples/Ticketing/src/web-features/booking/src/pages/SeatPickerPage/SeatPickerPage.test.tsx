@@ -31,13 +31,12 @@ describe('Choosing seats', () => {
     expect(await screen.findByText('Total: €120.00')).toBeInTheDocument();
   });
 
-  it('allows at most 8 seats', async () => {
-    await renderAt(path, newState({ seatMap: seatMapOf({}, 10) }));
-    for (let i = 1; i <= 8; i++) {
-      await userEvent.click(await seatBox(`A${String(i)}`));
-    }
-    expect(await screen.findByText('You can hold at most 8 seats.')).toBeInTheDocument();
-    expect(await seatBox('A9')).toBeDisabled();
+  it('allows as many seats as the seat map says', async () => {
+    await renderAt(path, newState({ seatMap: { ...seatMapOf(), maxSeatsPerOrder: 2 } }));
+    await userEvent.click(await seatBox('A1'));
+    await userEvent.click(await seatBox('A2'));
+    expect(await screen.findByText('You can hold at most 2 seats.')).toBeInTheDocument();
+    expect(await seatBox('A3')).toBeDisabled();
   });
 
   it('holds the chosen seats and opens the order, sending an idempotency key', async () => {
