@@ -17,7 +17,7 @@ const lines = packageIds(root).map(packagePaths).flatMap(({ publicApiShipped, pu
   .map((file) => join(root, file))
   .filter((path) => existsSync(path))
   .flatMap((path) => readFileSync(path, 'utf8').split(/\r?\n/)));
-const sources = walk(dir, { skip: ['bin', 'obj'] }).filter((file) => file.endsWith('.cs') && !file.includes('.Tests/'))
+const sources = walk(dir, { skip: ['bin', 'obj', 'node_modules'] }).filter((file) => file.endsWith('.cs') && !file.includes('.Tests/'))
   .map((file) => [`src/dotnet/${file}`, readFileSync(join(dir, file), 'utf8')]);
 
 test('the public API of the packages is read', () => assert.ok(lines.some((line) => line.includes('.AddModeratoJobs(this ')), 'PublicAPI.*.txt read'));

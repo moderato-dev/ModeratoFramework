@@ -7,11 +7,14 @@ export const ALL_JOBS = ['dotnet', 'frontend', 'pack', 'template', 'e2e', 'cli']
 // The PR gate and its change detection prove themselves: they run every job.
 const EVERYTHING = ['.github/workflows/ci.yml', '.github/workflows/e2e-fast.yml', 'scripts/ci/**', 'scripts/lib/ci-changes.mjs'];
 
+// The frontend of a framework module lies in its module folder (ADR-0012): the jobs of src/web, none of .NET.
+const MODULE_WEB = 'src/dotnet/Modules/*/web/**';
+
 // Files no .NET build or test reads (checked: the tests read only the package references under claude/).
 const NOT_DOTNET = [
   'docs/**', '*.md', 'LICENSE', 'cliff.toml',
   'claude/**', '!claude/plugins/moderato-dotnet/skills/packages/references/**',
-  'src/web/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc',
+  'src/web/**', MODULE_WEB, 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc', '.prettierignore',
   'samples/**', 'src/devcontainer/**', '.devcontainer/**',
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
@@ -19,13 +22,13 @@ const NOT_DOTNET = [
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
-const FRONTEND = ['src/web/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];
+const FRONTEND = ['src/web/**', MODULE_WEB, 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc', '.prettierignore'];
 
 // The tests of a framework module lie beside its packages (ADR-0012): not packed.
 const MODULE_TESTS = '!src/dotnet/Modules/*/*.Tests/**';
 
 const PACK = [
-  'src/dotnet/**', MODULE_TESTS, 'claude/plugins/moderato-dotnet/skills/packages/references/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
+  'src/dotnet/**', MODULE_TESTS, `!${MODULE_WEB}`, 'claude/plugins/moderato-dotnet/skills/packages/references/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
   'scripts/pack-local.mjs', 'scripts/pack-smoke.mjs', 'scripts/lib/nuget.mjs',
 ];
 
@@ -33,7 +36,7 @@ const TEMPLATE = [
   'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/web/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
   'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
-  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Modules/**', MODULE_TESTS, 'src/dotnet/Moderato.Testing/**',
+  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Modules/**', MODULE_TESTS, `!${MODULE_WEB}`, 'src/dotnet/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
   'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];
@@ -47,7 +50,7 @@ const CLI = [
 
 // E2E-fast: the frontend, a module's API, the sign-in or the templates.
 const E2E = [
-  'src/web/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
+  'src/web/**', MODULE_WEB, 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Testing.Integration/FakeOidc/**', 'templates/**',
   'samples/Ticketing/src/web/**', 'samples/Ticketing/src/web-*/**', 'samples/Ticketing/src/e2e/**',
   'samples/Ticketing/src/*/*.Api/**', 'samples/Ticketing/src/Ticketing.Host/**', 'samples/Ticketing/tools/**',
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',

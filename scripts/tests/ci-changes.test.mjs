@@ -30,6 +30,8 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['src/web/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
   test('the frontend of a framework module runs the same jobs as a shared JS package, not the .NET, pack or template job', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/web/src/index.ts', 'src/dotnet/Modules/Audit/web/package.json']), only('frontend', 'e2e')));
+  test('the format check ignore file, at the root, runs the frontend job only', () =>
+    assert.deepEqual(affectedJobs(['.prettierignore']), only('frontend')));
   test('the feature generator also runs template-smoke', () =>
     assert.deepEqual(affectedJobs(['src/web/packages/generators/src/index.ts']), only('frontend', 'template', 'e2e')));
   test('the shared localization contract runs both the .NET and the frontend job', () =>

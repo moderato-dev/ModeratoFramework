@@ -1,6 +1,7 @@
 # Workspace root = repo root: the devcontainer mounts its node_modules volume here (ADR-0017).
-# All JavaScript lives under src/web (ADR-0007).
+# JavaScript lives under src/web (ADR-0007); the frontend of a framework module in its module folder (ADR-0012).
 packages:
   - src/web/packages/*
   - src/web/features/*
   - src/web/playground
+  - src/dotnet/Modules/*/web

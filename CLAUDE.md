@@ -8,8 +8,8 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
 |`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
-|`src/dotnet/Modules/<Module>/`|A framework module: its packages and their tests together|
-|`src/web/`|`@moderato-dev/*` packages, playground|
+|`src/dotnet/Modules/<Module>/`|A framework module: packages, tests and its frontend `web/` (`@moderato-dev/module-*`, ADR-0012)|
+|`src/web/`|Shared `@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
 |`tests/`|Package tests (a module's: in its folder); `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
@@ -53,7 +53,7 @@ node scripts/cli-smoke.mjs                # gate for Moderato.Cli: dnx the packe
 (cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
-pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/web
+pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/web, module web/
 node scripts/docs-check.mjs               # also sync-version, snippets and build-llms-txt --check
 node scripts/snippets.mjs                 # inject Banking regions into skill code blocks (docs/MAINTAINING.md, Snippets)
 node --test "scripts/tests/*.test.mjs"    # script tests
