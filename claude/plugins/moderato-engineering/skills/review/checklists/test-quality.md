@@ -7,5 +7,5 @@
 - [ ] No domain mocks; fakes for ports.
 - [ ] xUnit `Assert` (+ extensions); no FluentAssertions.
 - [ ] Integration: SQL Server (`MODERATO_TEST_SQL` or Testcontainers), database per test class, Bogus fixed seed, no order dependency, scenario table covered; concurrency rows deterministic (interleaving repository), no sleeps.
-- [ ] Frontend: stories for new UI components; Playwright per feature (`src/e2e/tests/<feature>/`: spec, `actions.ts`, `pages/` one class per file) via POM → actions → flows; `getByTestId` for actions + state, `getByRole` for structure, no `getByText` or translated names (e2e and unit tests).
+- [ ] Frontend: stories for new UI components; Playwright per feature (`src/e2e/tests/<feature>/`: spec, `actions.ts`, `pages/` one class per file) via POM → actions → flows; `getByTestId` for fields, actions + state, `getByRole` for structure and data (`rowheader`, `gridcell`), never select by translated text (lint `moderato/test-id-query`; e2e and unit tests); texts are asserted (`toHaveTextContent`).
 - [ ] No tests deleted or weakened to pass.

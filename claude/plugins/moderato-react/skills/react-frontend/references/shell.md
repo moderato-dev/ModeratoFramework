@@ -50,6 +50,18 @@ The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:F
 |Browser support (ADR-0052)|`package.json` `browserslist` = the one list (template: `baseline widely available`). `vite.config.ts`: `moderatoBrowserSupport()` + `build.target: browserslistToEsbuild()` (`@moderato-dev/shell/vite`). Another browser → `/unsupported.html` (the supported browsers, every app language); `<script nomodule>` catches browsers without modern JavaScript. Generated files, not inline scripts (CSP)|
 |No JavaScript|`moderatoI18n` writes `<noscript>`: "turn on JavaScript", one line per `languages.json` language|
 
+## Test ids
+Fixed, so a test of an app needs no translated text (lint `moderato/test-id-query`):
+
+|Shown by|Test ids|
+|-|-|
+|`Pagination` props of `useListSearch`|`pagination`, `pagination-previous`, `-next`, `-page-<n>`, `-page-size` (own `testId` after the spread: the same suffixes)|
+|Page not found · `ProblemView`|`page-not-found`, `page-not-found-home` · `problem`, `problem-retry`|
+|`UnsavedChangesGuard`|`unsaved-changes`, `unsaved-changes-stay`, `unsaved-changes-leave`|
+|Session expired · new version|`session-expired`, `session-expired-sign-in` · `new-version`, `new-version-refresh`|
+|Colour scheme · environment|`color-scheme` · `environment-banner`|
+|The app's layout (template)|`navigation`, `nav-<path>` (`nav-booking-orders`), `user-name`, `sign-out`|
+
 ## Testing a feature: `testApp()`
 ```ts
 // src/web/packages/generators/src/feature.ts (generated test)

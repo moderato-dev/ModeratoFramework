@@ -88,7 +88,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 ## JavaScript (`src/web/packages`)
 |Package|Contents|
 |-|-|
-|`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier compat, `curly`, `max-lines` 150, one component per file, feature boundaries; roles `library`, `feature`, `ui-adapter`, `app`, `node`, `e2e`|
+|`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier compat, `curly`, `max-lines` 150, one component per file, tests select by test id, feature boundaries; roles `library`, `feature`, `ui-adapter`, `app`, `node`, `e2e`|
 |`@moderato-dev/api`|Fetch mutator of the generated client (ProblemDetails, idempotency key, `ifMatch`), query scope, `useApiMutation`, `moderato-api` generator (orval)|
 |`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts; reference adapter (Tailwind tokens, BEM CSS modules)|
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|

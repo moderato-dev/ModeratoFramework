@@ -5,6 +5,7 @@ Findings reviewers raised more than once. Self-check before every push. Reviewer
 ## Code (house rules)
 - Every mutation renders its `error` (`FormProblem`), buttons and dialogs too; no `void x.mutateAsync()` (lint `moderato/shown-mutation-error`). Found: #289, #388.
 - Frontend file ≤ 150 lines, one component per file named by its UI kind (`…Form`, `…Dialog`); split, never `eslint-disable` (lint `max-lines`, `moderato/one-component`). Found: #294, #391.
+- Tests of features and apps select by `testId`, never by translated text (`*ByText`, `*ByLabelText`, a button's name); assert the text (lint `moderato/test-id-query`). Found: #286, #392.
 - Comments: none by default; only a constraint, invariant or workaround, ≤ 2 lines; XML docs only on `*.Application.Contracts` (MOD0904, MOD0905). Found: #288, #397.
 - `ThrowIfNull` only at the edge (endpoints, message/job input, external clients), never in application or domain code (MOD0505). Found: #218, #397.
 - Mapping in one `<Aggregate>Mappings.cs`, not in handlers or endpoints (MOD0506). Found: #397.
