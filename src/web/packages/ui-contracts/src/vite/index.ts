@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { Plugin, UserConfig } from 'vite';
+import { normalizePath, type Plugin, type UserConfig } from 'vite';
 import { bind, type Binding, type BindingOptions } from './binding.js';
 import { componentsModule, lazyModule, lazyPrefix, typesFile } from './generated-code.js';
 import { findContractPackages, findPackage } from './packages.js';
@@ -14,6 +14,29 @@ const componentsPrefix = '\0moderato-ui:';
 
 // Vitest reads `test` from the Vite config; this package does not depend on it.
 type Config = UserConfig & { test: { server: { deps: { inline: string[] } } } };
+
+/** The components of installed sets in chunks of their own, per group of pages that use them: a page chunk is page code only. */
+function componentChunks(sources: string[], appRoot: string, user: UserConfig): UserConfig {
+  const output = user.build?.rolldownOptions?.output;
+  if (Array.isArray(output) || output?.codeSplitting === false) {
+    return {};
+  }
+  const folders = sources.flatMap((source) => {
+    const dir = source.startsWith('.') ? undefined : findPackage(source, appRoot);
+    return dir ? [`${normalizePath(dir)}/`] : [];
+  });
+  const test = (id: string) => folders.some((folder) => normalizePath(id).startsWith(folder));
+  const groups = [{ name: 'ui', test, entriesAware: true }];
+  // Rolldown names such a chunk after every page that uses it: too long for a file name in a large app.
+  const assets = user.build?.assetsDir ?? 'assets';
+  const chunkFileNames =
+    output?.chunkFileNames ??
+    (({ name }: { name: string }) =>
+      `${assets}/${name.startsWith('ui~') ? 'ui' : '[name]'}-[hash].js`);
+  return {
+    build: { rolldownOptions: { output: { codeSplitting: { groups }, chunkFileNames } } },
+  };
+}
 
 /**
  * Binds the UI contracts at build time: `<contract package>/components` becomes the components of the combined sets.
@@ -50,7 +73,9 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       );
       // pnpm may install a contract package once per set of peers; React contexts need a single copy.
       const dedupe = contracts.map((c) => c.name).filter((name) => findPackage(name, appRoot));
+      const sources = [...options.combine, ...Object.values(options.replace ?? {})];
       return {
+        ...componentChunks(sources, appRoot, user),
         resolve: { dedupe },
         optimizeDeps: {
           exclude: contracts.map((c) => `${c.name}/components`),

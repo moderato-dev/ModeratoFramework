@@ -15,7 +15,12 @@ async function release(app: BindingApp, options: ModeratoUiOptions) {
   await build(app.config(options)).catch(() => undefined);
   const { output } = (await build(app.config(options))) as Rolldown.RolldownOutput;
   const chunks = output.filter((o) => o.type === 'chunk');
-  return { entry: chunks.find((c) => c.isEntry)!.code, chunks: chunks.map((c) => c.code) };
+  const loadedWith = (chunk: Rolldown.OutputChunk): Rolldown.OutputChunk[] => [
+    chunk,
+    ...chunks.filter((c) => chunk.imports.includes(c.fileName)).flatMap(loadedWith),
+  ];
+  const loaded = loadedWith(chunks.find((c) => c.isEntry)!);
+  return { firstLoad: loaded.map((c) => c.code).join('\n'), chunks: chunks.map((c) => c.code) };
 }
 
 async function developmentPage(app: BindingApp, options: ModeratoUiOptions) {
@@ -41,10 +46,10 @@ beforeEach(() => {
 
 describe('A module that needs a contract of a second contract package', () => {
   it('builds when the app combines an implementation, with only the components it uses', async () => {
-    const { entry } = await release(bindingApp(), { combine: [base, leaflet] });
-    expect(entry).toContain('leaflet map at');
-    expect(entry).toContain('@acme/ui-base:Button');
-    expect(entry).not.toContain('@acme/ui-base:DateField');
+    const { firstLoad } = await release(bindingApp(), { combine: [base, leaflet] });
+    expect(firstLoad).toContain('leaflet map at');
+    expect(firstLoad).toContain('@acme/ui-base:Button');
+    expect(firstLoad).not.toContain('@acme/ui-base:DateField');
   });
 
   it('stops the release build when no combined set has it, naming the module and the contract', async () => {
@@ -77,9 +82,9 @@ describe('Two installed copies of a contract package', () => {
       'node_modules/@acme/features-venues/index.js': `import { useToast } from '@moderato-dev/ui-contracts';
 export const Venue = () => useToast();`,
     });
-    const { entry } = await release(app, { combine: [base, leaflet] });
-    expect(entry).not.toContain('second copy');
-    expect(entry).toContain('useToast needs');
+    const { firstLoad } = await release(app, { combine: [base, leaflet] });
+    expect(firstLoad).not.toContain('second copy');
+    expect(firstLoad).toContain('useToast needs');
   });
 });
 
@@ -92,7 +97,7 @@ describe('The type check of the binding', () => {
 
   it('passes for an own component with the props of the contract', async () => {
     const app = bindingApp(ownMap('{ latitude: number }'));
-    expect((await release(app, own)).entry).toContain('own map');
+    expect((await release(app, own)).firstLoad).toContain('own map');
     expect(app.typeErrors()).toEqual([]);
   });
 
@@ -147,13 +152,13 @@ describe('Combined sets', () => {
       'src/main.ts': `import { Badge, Button } from '@moderato-dev/ui-contracts/components';
 export const page = [Badge, Button];`,
     });
-    const { entry } = await release(app, {
+    const { firstLoad } = await release(app, {
       combine: [base, leaflet],
       replace: { Button: './src/Button.tsx' },
     });
-    expect(entry).toContain('own button');
-    expect(entry).toContain('@acme/ui-base:Badge');
-    expect(entry).not.toContain('@acme/ui-base:Button');
+    expect(firstLoad).toContain('own button');
+    expect(firstLoad).toContain('@acme/ui-base:Badge');
+    expect(firstLoad).not.toContain('@acme/ui-base:Button');
   });
 
   it.each<[string, ModeratoUiOptions, RegExp]>([
@@ -180,8 +185,8 @@ export const page = [Badge, Button];`,
 });
 
 describe('A component that only one page uses', () => {
-  it('sits in a chunk beside the page: not in the entry, not in the size budget of the page', async () => {
-    const { entry, chunks } = await release(
+  it('sits in a chunk beside the page: not in the first load, not in the page chunk', async () => {
+    const { firstLoad, chunks } = await release(
       bindingApp({
         'src/main.ts': "export const page = () => import('./VenuePage.js');",
         'src/VenuePage.ts': `import { Map } from '@acme/ui-map-contracts/components';
@@ -189,7 +194,7 @@ export const VenuePage = ['venue page', Map];`,
       }),
       { combine: [base, leaflet] },
     );
-    expect(entry).not.toContain('leaflet map at');
+    expect(firstLoad).not.toContain('leaflet map at');
     const page = chunks.find((code) => code.includes('venue page'));
     expect(page).not.toContain('leaflet map at');
     expect(chunks.some((code) => code.includes('leaflet map at'))).toBe(true);
@@ -198,11 +203,11 @@ export const VenuePage = ['venue page', Map];`,
 
 describe('A lazy component', () => {
   it('sits in its own chunk, outside the page that uses it', async () => {
-    const { entry, chunks } = await release(bindingApp(), {
+    const { firstLoad, chunks } = await release(bindingApp(), {
       combine: [base, leaflet],
       lazy: ['Map'],
     });
-    expect(entry).not.toContain('leaflet map at');
+    expect(firstLoad).not.toContain('leaflet map at');
     expect(chunks.some((code) => code.includes('leaflet map at'))).toBe(true);
   });
 });
