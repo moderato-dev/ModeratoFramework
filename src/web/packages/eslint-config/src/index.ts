@@ -4,13 +4,14 @@ import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { testAndStoryFiles, tsFiles } from './files.js';
-import { featureConfigs, reactConfigs, uiAdapterConfig } from './roles.js';
+import { featureConfigs, reactConfigs, testIdConfig, uiAdapterConfig } from './roles.js';
 
 export { plugin } from './plugin.js';
 export { featureBoundaries } from './rules/feature-boundaries.js';
 export { noUiPlumbing } from './rules/no-ui-plumbing.js';
 export { oneComponent } from './rules/one-component.js';
 export { shownMutationError } from './rules/shown-mutation-error.js';
+export { testIdQuery } from './rules/test-id-query.js';
 
 /**
  * - `library`: framework/shared package (React allowed).
@@ -87,6 +88,12 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
   }
   if (role === 'feature') {
     configs.push(...featureConfigs(tsconfigRootDir));
+  }
+  if (role === 'feature' || role === 'app') {
+    configs.push(testIdConfig(testAndStoryFiles));
+  }
+  if (role === 'e2e') {
+    configs.push(testIdConfig(tsFiles));
   }
   if (role === 'ui-adapter') {
     configs.push(uiAdapterConfig);

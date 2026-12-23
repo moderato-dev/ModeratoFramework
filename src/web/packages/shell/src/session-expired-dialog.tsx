@@ -15,12 +15,17 @@ export function SessionExpiredDialog() {
   }
   return (
     <Dialog
+      testId="session-expired"
       isOpen
       onOpenChange={() => undefined}
       isDismissable={false}
       role="alertdialog"
       title={text.title}
-      actions={<Button onPress={session.signIn}>{text.signIn}</Button>}
+      actions={
+        <Button testId="session-expired-sign-in" onPress={session.signIn}>
+          {text.signIn}
+        </Button>
+      }
     >
       <Text>{text.body}</Text>
     </Dialog>

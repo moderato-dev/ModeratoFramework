@@ -13,9 +13,16 @@ export function ProblemView({ error, onRetry }: { error: unknown; onRetry?: () =
     onRetry && (!isApiProblem(error) || error.kind === 'network' || error.kind === 'server');
   return (
     <Alert
+      testId="problem"
       tone="danger"
       title={messages.error.title}
-      actions={canRetry ? <Button onPress={onRetry}>{messages.error.retry}</Button> : undefined}
+      actions={
+        canRetry ? (
+          <Button testId="problem-retry" onPress={onRetry}>
+            {messages.error.retry}
+          </Button>
+        ) : undefined
+      }
     >
       <Text>{describeError(error, messages, formatKey)}</Text>
       {traceId ? (

@@ -72,7 +72,7 @@ async function renderAt(path: string) {
 describe('${n.title}', () => {
   it('lists the items with their count', async () => {
     render((await renderAt('/${n.kebab}')).element);
-    expect(await screen.findByRole('heading', { level: 1, name: '${n.title}' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('${n.title}');
     expect(await screen.findByTestId('item-count')).toHaveTextContent('2');
     expect(screen.getByRole('rowheader', { name: 'Grace' })).toBeInTheDocument();
   });

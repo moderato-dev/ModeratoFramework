@@ -86,6 +86,7 @@ export function ColorSchemeSelect() {
   return (
     <Select
       name="colorScheme"
+      testId="color-scheme"
       label={text.label}
       options={[
         { value: 'system', label: text.system },

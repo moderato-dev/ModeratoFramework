@@ -79,6 +79,13 @@ export const featureConfigs = (packageRoot: string): Linter.Config[] => [
   },
 ];
 
+/** Tests of features and apps: `library` and `ui-adapter` tests check labels and names themselves. */
+export const testIdConfig = (files: string[]): Linter.Config => ({
+  files,
+  plugins: { moderato: plugin },
+  rules: { 'moderato/test-id-query': 'error' },
+});
+
 /** Role `ui-adapter`: no business code. */
 export const uiAdapterConfig: Linter.Config = {
   files: tsFiles,

@@ -5,10 +5,12 @@ export function PageNotFound() {
   const { messages } = useShell();
   return (
     <EmptyState
+      testId="page-not-found"
       title={messages.pageNotFound.title}
       description={messages.pageNotFound.body}
       action={
         <Button
+          testId="page-not-found-home"
           onPress={() => {
             window.location.assign('/');
           }}
