@@ -20,7 +20,6 @@ export default defineConfig({
   build: {
     sourcemap: true,
     target: browserslistToEsbuild(), // the same browserslist
-    chunkSizeWarningLimit: 1050, // kB minified, about the 320 kB gzip of size-budget.json: `pnpm size` is the gate
   },
   server: {
     proxy: { '/api': proxy, '/bff': proxy },

@@ -99,7 +99,7 @@ export const testSetup = `import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
-configure({ asyncUtilTimeout: 4000 });   // the first lazy route of a run can take longer than the default second on a loaded machine
+configure({ asyncUtilTimeout: 8000 });   // the first lazy route of a run can take longer than the default second on a loaded machine
 afterEach(cleanup);
 
 // jsdom has no <dialog> methods: the Dialog contract calls them.
