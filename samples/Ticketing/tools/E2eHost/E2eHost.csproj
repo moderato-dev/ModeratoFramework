@@ -5,6 +5,7 @@
     and serves the host on Kestrel (https://localhost:7180, http://localhost:5180). NOT deployed.
   -->
   <PropertyGroup>
+    <IsPublishable>false</IsPublishable>   <!-- dotnet publish of the solution skips it -->
     <OutputType>Exe</OutputType>
     <RootNamespace>E2eHost</RootNamespace>
   </PropertyGroup>

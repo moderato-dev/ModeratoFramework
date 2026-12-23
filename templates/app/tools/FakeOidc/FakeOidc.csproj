@@ -5,6 +5,7 @@
     see the README of the app.
   -->
   <PropertyGroup>
+    <IsPublishable>false</IsPublishable>   <!-- dotnet publish of the solution skips it -->
     <RootNamespace>FakeOidc</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

@@ -44,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 10 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1; module folders: 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 10 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1; module folders: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -206,7 +206,7 @@ try {
   console.log('   test: red for a feature without --allow-anonymous, as designed (ServingWithoutSignIn)');
   rmSync(noSignIn(), { recursive: true, force: true });
 
-  step(`moderato-app -n ${APP} --auth fake --worker --tenants contoso,fabrikam --languages en,fr`);
+  step(`moderato-app -n ${APP} --auth fake --worker --tenants "contoso, fabrikam" --languages en,fr`);
   dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   step('security workflow and triage files (#102)');
   for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
@@ -221,7 +221,7 @@ try {
   // --tenants fills the host and worker settings and the personas; the identity-provider convention test (in the app tests) proves personas == host tenants.
   for (const file of [['src', `${APP}.Host`, 'appsettings.json'], ['src', `${APP}.Worker`, 'appsettings.json'], ['personas.json']]) {
     const text = readFileSync(join(app, ...file), 'utf8');
-    if (/acme|globex/i.test(text) || !text.includes('contoso') || !text.includes('fabrikam')) throw new Error(`--tenants contoso,fabrikam not applied in ${file.join('/')}`);
+    if (/acme|globex/i.test(text) || !text.includes('"contoso') || !text.includes('"fabrikam')) throw new Error(`--tenants "contoso, fabrikam" not applied in ${file.join('/')}`);
   }
   // Tenant names live in the settings only: no generated source file (flows, fixtures, tests) spells one.
   for (const file of walk(app, { skip: ['bin', 'obj', 'node_modules'] }).filter((f) => f.endsWith('.cs')))
