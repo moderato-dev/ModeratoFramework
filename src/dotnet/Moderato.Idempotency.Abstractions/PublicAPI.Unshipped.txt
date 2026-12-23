@@ -14,9 +14,9 @@ Moderato.Idempotency.Abstractions.IdempotencyKey.<Clone>$() -> Moderato.Idempote
 Moderato.Idempotency.Abstractions.IdempotencyKey.Endpoint.get -> string!
 Moderato.Idempotency.Abstractions.IdempotencyKey.Equals(Moderato.Idempotency.Abstractions.IdempotencyKey? other) -> bool
 Moderato.Idempotency.Abstractions.IdempotencyKey.Id.get -> string!
-Moderato.Idempotency.Abstractions.IdempotencyKey.IdempotencyKey(string? tenantId, string? userId, string! endpoint, string! key) -> void
+Moderato.Idempotency.Abstractions.IdempotencyKey.IdempotencyKey(System.Guid? tenantId, string? userId, string! endpoint, string! key) -> void
 Moderato.Idempotency.Abstractions.IdempotencyKey.Key.get -> string!
-Moderato.Idempotency.Abstractions.IdempotencyKey.TenantId.get -> string?
+Moderato.Idempotency.Abstractions.IdempotencyKey.TenantId.get -> System.Guid?
 Moderato.Idempotency.Abstractions.IdempotencyKey.UserId.get -> string?
 Moderato.Idempotency.Abstractions.IdempotencyRequest
 Moderato.Idempotency.Abstractions.IdempotencyRequest.<Clone>$() -> Moderato.Idempotency.Abstractions.IdempotencyRequest!

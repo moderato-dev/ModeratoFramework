@@ -60,7 +60,7 @@ public sealed class ModuleHost : IAsyncDisposable
 
     /// <summary>Creates a client signed in as the user built from <see cref="TestUser.Default"/>.</summary>
     /// <param name="user">Describes the user: <c>user =>
-    /// user.WithId("u1").InTenant("acme").WithPermissions("accounts.open")</c>.</param>
+    /// user.WithId("u1").InTenant(acmeId).WithPermissions("accounts.open")</c>.</param>
     /// <returns>The client; dispose it.</returns>
     public HttpClient CreateClientAs(Func<TestUser, TestUser> user)
     {
