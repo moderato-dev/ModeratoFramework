@@ -11,3 +11,11 @@ for (const file of ['templates/app/turbo.json', 'samples/Ticketing/turbo.json'])
     assert.ok(tasks.build.inputs.includes('$TURBO_ROOT$/src/*.Host/openapi/*.json'), 'adds the host document');
   });
 }
+
+// Turbo hides an undeclared variable from the scripts it starts; the nested pnpm reads .npmrc again and warns about the token (#205).
+test('templates/app: turbo passes every variable of .npmrc on to the package scripts', () => {
+  const read = (file) => readFileSync(new URL(`../../templates/app/${file}`, import.meta.url), 'utf8');
+  const variables = [...read('.npmrc').matchAll(/\$\{(\w+)\}/g)].map(([, name]) => name);
+  assert.ok(variables.length > 0, '.npmrc reads the feed token from a variable');
+  assert.deepEqual(variables.filter((name) => !JSON.parse(read('turbo.json')).globalPassThroughEnv?.includes(name)), []);
+});
