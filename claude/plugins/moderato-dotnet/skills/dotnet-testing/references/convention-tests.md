@@ -8,6 +8,17 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 - `ServingTheBuiltOpenApiDocument`: the committed `openapi/<Host>.json` equals what the running host serves.
 - Locale input: the module's `locales/<lang>.json` keys per language, copied next to the test (`<None Include="…locales/*.json" Link="locales/…">`).
 - The test csproj needs `<OutputType>Exe</OutputType>` and `<IsTestProject>true</IsTestProject>`.
+- The app's root: `AppRootLocation` reads an `AssemblyMetadata` item of the test csproj (the output may lie outside the checkout):
+<!-- snippet: module-folders -->
+```csharp
+// Banking.ConventionTests/KeepingEachModuleTogether.cs
+public sealed class KeepingEachModuleTogether
+{
+    [Fact]
+    public void Every_project_and_test_of_a_module_lies_in_its_folder() =>
+        FrameworkConventions.ModulesKeepTheirProjectsTogether(AppRootLocation.AppRoot());
+}
+```
 
 |Rule|Check|Also|
 |-|-|-|
@@ -27,6 +38,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 |A response with an `ETag` has an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented`|waits for the AsyncAPI generator|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration`|not in Banking yet|
+|Every project of a module, tests included, lies in `src/<Module>/<Project>/` (ADR-0012)|`FrameworkConventions.ModulesKeepTheirProjectsTogether(root)`|once per app: `KeepingEachModuleTogether`|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
 
 Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).

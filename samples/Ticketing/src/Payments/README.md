@@ -62,6 +62,6 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 |`../Ticketing.Migrator/DatabaseMigrations.cs`|nothing: `AddReferencedModules()` migrates the module's migrations (found by `[assembly: ModuleMigrationsAssembly]` in `PaymentsMigrations.cs`)|
 
 ## Tests
-- `tests/Payments.Domain.Tests`: the aggregate.
-- `tests/Payments.IntegrationTests`: subscribers, webhook, endpoints, audit; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
+- `src/Payments/Payments.Domain.Tests`: the aggregate.
+- `src/Payments/Payments.IntegrationTests`: subscribers, webhook, endpoints, audit; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
 - `tests/Ticketing.FlowTests`: the flows through all three modules.

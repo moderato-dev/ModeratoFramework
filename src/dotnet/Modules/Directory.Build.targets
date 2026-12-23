@@ -1,0 +1,5 @@
+<Project>
+  <!-- See Directory.Build.props. -->
+  <Import Project="../../../tests/Directory.Build.targets" Condition="$(MSBuildProjectName.EndsWith('.Tests'))" />
+  <Import Project="../Directory.Build.targets" Condition="!$(MSBuildProjectName.EndsWith('.Tests'))" />
+</Project>

@@ -21,8 +21,11 @@ const NOT_DOTNET = [
 
 const FRONTEND = ['src/web/**', 'tests/Shared/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'turbo.json', '.npmrc'];
 
+// The tests of a framework module lie beside its packages (ADR-0012): not packed.
+const MODULE_TESTS = '!src/dotnet/Modules/*/*.Tests/**';
+
 const PACK = [
-  'src/dotnet/**', 'claude/plugins/moderato-dotnet/skills/packages/references/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
+  'src/dotnet/**', MODULE_TESTS, 'claude/plugins/moderato-dotnet/skills/packages/references/**', 'tests/PackSmoke/**', 'Directory.Packages.props', 'global.json', 'nuget.config', 'version.json',
   'scripts/pack-local.mjs', 'scripts/pack-smoke.mjs', 'scripts/lib/nuget.mjs',
 ];
 
@@ -30,7 +33,7 @@ const TEMPLATE = [
   'templates/**', 'src/dotnet/Moderato.Sdk/**', 'src/dotnet/Moderato.Templates/**', 'src/web/packages/generators/**',
   // Packages the templates reference directly; a change deeper in their dependencies is caught by the nightly template-smoke.
   'src/dotnet/Moderato.Layer.*/**', 'src/dotnet/Moderato.AspNetCore.Bff/**', 'src/dotnet/Moderato.Http/**', 'src/dotnet/Moderato.Jobs.Hangfire/**',
-  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Moderato.Modules.*/**', 'src/dotnet/Moderato.Testing/**',
+  'src/dotnet/Moderato.Messaging.AzureServiceBus/**', 'src/dotnet/Moderato.Migrations/**', 'src/dotnet/Modules/**', MODULE_TESTS, 'src/dotnet/Moderato.Testing/**',
   'src/dotnet/Directory.Build.*', 'Directory.Packages.props', 'global.json', 'version.json',
   'scripts/template-smoke.mjs', 'scripts/pack-local.mjs', 'scripts/pack-local-js.mjs', 'scripts/lib/templates.mjs', 'scripts/lib/nuget.mjs', 'scripts/lib/test-sql.mjs',
 ];

@@ -11,6 +11,7 @@ Findings reviewers raised more than once. Self-check before every push. Reviewer
 - A new convention test or rule → add it to EVERY module (Banking, each Ticketing module, module template). Found: #211.
 - Every "Done when" item met, or blocked with a comment. Never a stub that ships a framework gap to consumers. Found: #210 (E2E `--full` stub in the app template).
 - Changing a shared type (e.g. the request principal) → run the tests of every package that uses it. Found: #211 (BFF session claims).
+- A new project of a module, tests included → inside the module's folder (`src/dotnet/Modules/<Module>/`; apps `src/<Module>/`); a glob over `src/` leaves out `*Tests`. Found: #409.
 
 ## Gates
 - Run `node --test "scripts/tests/*.test.mjs"` when names, scripts or registrations change. Found: #210 (registration-names).

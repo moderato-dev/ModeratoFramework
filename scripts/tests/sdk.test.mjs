@@ -103,6 +103,12 @@ describe('Moderato.Sdk', () => {
     });
   });
 
+  // ADR-0012: an app's module folder holds its tests; publishing or packing the solution leaves them out.
+  test('never packs or publishes a test project', () => {
+    const { IsPackable, IsPublishable } = JSON.parse(evaluate(['-p:IsTestProject=true', '-getProperty:IsPackable,IsPublishable'])).Properties;
+    assert.deepEqual({ IsPackable, IsPublishable }, { IsPackable: 'false', IsPublishable: 'false' });
+  });
+
   // ADR-0042: one switch per app adds the multitenancy package that matches each layer package (like UseWPF).
   describe('ModeratoMultiTenancy', () => {
     const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));

@@ -44,7 +44,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 10 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 2 + 10 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 2; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1; module folders: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -274,7 +274,7 @@ try {
   }
   buildHasNoWarnings('app + module + features', ['--no-restore']);   // features add sources only: the module's restore still holds
   passes('conventions with the features mapped', [built, '--project', join('tests', `${APP}.ConventionTests`)]);
-  isRed('domain tests', [built, '--project', join('tests', `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
+  isRed('domain tests', [built, '--project', join('src', MODULE, `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
 
   step('frontend: install, generate the API client from the host OpenAPI document');
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
@@ -329,10 +329,10 @@ try {
   }
   if ((consumer.MODERATO_TEST_SQL ?? '').trim()) {
     step('slow tests of the generated module (SQL Server available)');
-    passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
-    passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
+    passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
+    passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
     passes('the placeholder flow of the app (a missing database: Moderato.Migrations.Tests)', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 4);   // + the settings check, the tenant names 2
-    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('tests', `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
+    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 
   console.log('\nTemplate smoke test passed: moderato-app, moderato-module and moderato-feature generate a tree that builds and tests against the packed packages.');

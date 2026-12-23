@@ -8,9 +8,10 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
 |`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
+|`src/dotnet/Modules/<Module>/`|A framework module: its packages and their tests together|
 |`src/web/`|`@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
-|`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
+|`tests/`|Package tests (a module's: in its folder); `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
 |`docs/adr/`|Why (skills cite the number)|
 |`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates, release (`release.yml`); CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|

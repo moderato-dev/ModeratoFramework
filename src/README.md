@@ -8,6 +8,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 |-|-|
 |`Moderato.slnx`|All packages and tests; solution folders follow the package levels (ADR-0042)|
 |`src/dotnet/<Package>/`|One project per package; the csproj holds only its own references|
+|`src/dotnet/Modules/<Module>/`|A framework module: its packages (`Moderato.Modules.<Module>*`) and their tests together (ADR-0012); `*.Tests` there get the settings of `tests/` (`Modules/Directory.Build.*`)|
 |`tests/<Package>.Tests/`|xUnit v3 on Microsoft.Testing.Platform (`global.json`)|
 |`src/devcontainer/`|Devcontainer base image, published to GHCR (ADR-0017); repos build `FROM` it|
 |`tests/PackSmoke/`|Consumer of the packed SDK and packages, outside the repo build settings|
@@ -26,4 +27,4 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 ```bash
 node scripts/new-package.mjs Jobs.InMemory --ref Jobs.Abstractions   # --analyzer | --meta, --no-tests
 ```
-Creates the project, public API files, test project and doc, adds it to `Moderato.slnx` and `Sdk.props`. A package needs a level first (ADR-0042): the level table lives only in `scripts/lib/packages.mjs`; `scripts/tests/package-levels.test.mjs` fails on a reference to a higher level or a same-level reference the rule forbids, over every csproj and `package.json`. Then: row in `overview.md`, `node scripts/build-llms-txt.mjs`.
+Creates the project, public API files, test project and doc (a `Modules.*` package in its module's folder; `scripts/tests/module-folders.test.mjs` checks the place), adds it to `Moderato.slnx` and `Sdk.props`. A package needs a level first (ADR-0042): the level table lives only in `scripts/lib/packages.mjs`; `scripts/tests/package-levels.test.mjs` fails on a reference to a higher level or a same-level reference the rule forbids, over every csproj and `package.json`. Then: row in `overview.md`, `node scripts/build-llms-txt.mjs`.

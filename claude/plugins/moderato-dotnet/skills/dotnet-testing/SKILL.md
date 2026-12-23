@@ -8,12 +8,14 @@ paths:
 
 # Moderato .NET testing
 
-Reference: `tests/Banking/tests`; examples in [example-tests.md](../dotnet-backend/references/example-tests.md).
+Reference: `tests/Banking` (`src/Banking/*Tests`, `tests/Banking.ConventionTests`); examples in [example-tests.md](../dotnet-backend/references/example-tests.md).
 
 ## TDD loop
 1. One test for the next behaviour → run → **must fail**.
 2. Minimal code → run → passes.
 3. Refactor → run → next test.
+
+Place: a module's tests lie in its folder (`src/<M>/<M>.Domain.Tests`, `src/<M>/<M>.IntegrationTests`); `tests/` holds only tests that span modules (`<App>.ConventionTests`, `<App>.FlowTests`).
 
 ## Unit tests (`<M>.Domain.Tests`)
 - xUnit v3 (`OutputType` Exe + `IsTestProject`), domain first. `FakeTimeProvider`; data passed in. No SQL, no host.
