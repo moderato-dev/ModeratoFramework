@@ -15,12 +15,10 @@ public sealed partial class ModuleConventions
         "Moderato.Context.ICurrentUser",
     };
 
-    /// <summary>
-    /// Rule: no member of the Api assembly (endpoint methods, lambdas, constructors, fields, properties) takes
+    /// <summary>Rule: no member of the Api assembly (endpoint methods, lambdas, constructors, fields, properties) takes
     /// <c>IAuthorizationService</c> or <c>ICurrentUser</c>. The endpoint checks the permission
     /// (<c>RequireAuthorization</c>); the handler checks the resource, so a message or job gets the same answer
-    /// (ADR-0049).
-    /// </summary>
+    /// (ADR-0049).</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions EndpointsLeaveResourceChecksToHandlers()
     {

@@ -20,7 +20,7 @@ interface Answers {
   app: string;
   moderatoVersion: string;
   languages?: string[];
-  /** Added by turbo gen. */
+  // Added by turbo gen.
   turbo?: { paths: { root: string } };
 }
 
@@ -69,10 +69,8 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
   ).filter((question) => !(question.name in fixed));
 
 /**
- * Registers `moderato-feature`. An app's `turbo/generators/config.ts`:
- * `registerModeratoGenerators(plop, { directory: 'src/web-features', scope: '@acme', app: 'Acme' })`; the fixed answers are not asked.
- * Version of the `@moderato-dev` packages: the app's own `@moderato-dev/generators` in its root `package.json`, unless fixed here; neither: asked.
- * Languages: the app's `languages.json` (base + extra) in the root, unless fixed here; neither: en and nl.
+ * Registers `moderato-feature` in an app's `turbo/generators/config.ts`; fixed answers are not asked. The version comes
+ * from the app's `@moderato-dev/generators`, the languages from its `languages.json` (neither: en and nl).
  */
 export function registerModeratoGenerators(
   plop: PlopTypes.NodePlopAPI,
@@ -116,7 +114,6 @@ export function registerModeratoGenerators(
   });
 }
 
-/** The languages of the app's `languages.json` (`{ "base": "en", "extra": ["nl"] }`), base first; none without the file. */
 function appLanguages(appRoot: string): string[] | undefined {
   const file = join(appRoot, 'languages.json');
   if (!existsSync(file)) {
@@ -129,7 +126,7 @@ function appLanguages(appRoot: string): string[] | undefined {
   return [base, ...extra];
 }
 
-/** The version the app pins `@moderato-dev/generators` at: every `@moderato-dev` package has the same one (ADR-0038). */
+// Every `@moderato-dev` package has the same version (ADR-0038).
 function pinnedVersion(appRoot: string): string | undefined {
   const file = join(appRoot, 'package.json');
   if (!existsSync(file)) {

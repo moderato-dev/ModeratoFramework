@@ -6,11 +6,8 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>
-/// Counts the local sign-in attempts of this host instance (<see cref="BffLocalSignInRateLimitOptions"/>). Not a policy
-/// of ASP.NET Core's rate limiter middleware: it must work without <c>UseRateLimiter()</c>, and the user name is known
-/// only after the form is read.
-/// </summary>
+// Not a rate limiter middleware policy: it must work without UseRateLimiter(), and the user name is known only after
+// the form is read.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -27,10 +24,6 @@ internal sealed class LocalSignInRateLimiter(
         bff.Value.LocalSignInRateLimit.IpPermitLimit,
         bff.Value.LocalSignInRateLimit.IpWindow);
 
-    /// <summary>Takes one attempt; false: refused, try again after <paramref name="retryAfter"/>.</summary>
-    /// <param name="client">The client IP.</param>
-    /// <param name="normalizedUserName">The user name as Identity looks it up: one count for every spelling.</param>
-    /// <param name="retryAfter">Until the window of the limit that refused ends.</param>
     public bool TryAcquire(IPAddress? client, string normalizedUserName, out TimeSpan retryAfter)
     {
         var ip = client?.ToString() ?? "";

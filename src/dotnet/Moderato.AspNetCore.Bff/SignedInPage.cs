@@ -3,10 +3,7 @@ using System.Text;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>
-/// The page behind <see cref="BffDefaults.SignedInPath"/>; its one inline script is allowed by hash, nothing else runs
-/// (ADR-0047).
-/// </summary>
+// ADR-0047: the one inline script is allowed by hash, nothing else runs.
 internal static class SignedInPage
 {
     private const string Script =

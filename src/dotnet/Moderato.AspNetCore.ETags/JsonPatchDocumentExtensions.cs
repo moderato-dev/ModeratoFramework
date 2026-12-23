@@ -13,20 +13,9 @@ namespace Moderato.AspNetCore.ETags;
 /// </summary>
 public static class JsonPatchDocumentExtensions
 {
-    /// <summary>
-    /// Checks the document, evaluates every <c>test</c> against <paramref name="current"/>, and only when all hold
-    /// applies the <c>replace</c> operations to a copy. Works on the JSON form with the document's serializer options
-    /// (the app's JSON options when bound from a request), so typed IDs, records with <c>init</c>/<c>required</c>
-    /// properties and converters behave as in a request body. <paramref name="current"/> is never changed.
-    /// </summary>
-    /// <typeparam name="TModel">The patch model: the patchable fields of the resource.</typeparam>
-    /// <param name="patch">The request's patch document.</param>
-    /// <param name="current">The resource's current values.</param>
-    /// <returns>
-    /// The patched copy; <see cref="PatchConflictError"/> naming every failing <c>test</c> (409); or
-    /// <see cref="InvalidPatchError"/> (400) for a missing <c>test</c>, another operation, an unknown path or a wrong
-    /// value.
-    /// </returns>
+    /// <summary>Applies the <c>replace</c> operations to a copy, only when every <c>test</c> holds against
+    /// <paramref name="current"/>. Works on the JSON form with the document's serializer options;
+    /// <paramref name="current"/> is never changed.</summary>
     public static Result<TModel, PatchError> ApplyWithTests<TModel>(
         this JsonPatchDocument<TModel> patch,
         TModel current)
@@ -133,7 +122,6 @@ public static class JsonPatchDocumentExtensions
             ?? string.Empty;
     }
 
-    /// <summary>A JSON Pointer (RFC 6901) target inside the document: its value and how to replace it.</summary>
     private sealed class Location(
         JsonNode parent,
         string? name,

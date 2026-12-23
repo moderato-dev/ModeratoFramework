@@ -18,7 +18,6 @@ public sealed class BffOptions
     /// </summary>
     public string Authority { get; set; } = "";
 
-    /// <summary>Whether OpenID Connect is a sign-in scheme: <see cref="Authority"/> is set.</summary>
     internal bool HasOpenIdConnect => !string.IsNullOrEmpty(Authority);
 
     /// <summary>The client id registered at the identity provider.</summary>
@@ -79,7 +78,6 @@ public sealed class BffOptions
     public BffLocalSignInRateLimitOptions LocalSignInRateLimit { get; } = new();
 }
 
-/// <summary>Start-time validation of <see cref="BffOptions"/>.</summary>
 internal sealed class BffOptionsValidator(
     IHostEnvironment environment,
     IAuthenticationSchemeProvider schemes
@@ -107,9 +105,6 @@ internal sealed class BffOptionsValidator(
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 
-    /// <summary>
-    /// Every additional sign-in scheme names a registered authentication scheme (a typo would offer a dead login).
-    /// </summary>
     private static IEnumerable<string> RateLimitFailures(BffLocalSignInRateLimitOptions limits)
     {
         const string section = $"{BffDefaults.SectionName}:{nameof(BffOptions.LocalSignInRateLimit)}";

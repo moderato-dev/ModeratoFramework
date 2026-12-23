@@ -9,17 +9,9 @@ public sealed partial class ModuleConventions
         + "kebab-case segments, prefixed with the module name; the module's are those of <Module>Permissions "
             + "(constants and All) (ADR-0039).";
 
-    /// <summary>
-    /// Rule: every permission of the module is <c>&lt;module&gt;.&lt;area&gt;.&lt;action&gt;</c> or the module-wide
-    /// <c>&lt;module&gt;.&lt;action&gt;</c>: lowercase kebab-case segments, the first equal to
-    /// <paramref name="module"/>. The module's permissions are what its <c>&lt;Module&gt;Permissions</c> class in
-    /// <c>Application.Contracts</c> declares (exactly that name, e.g. <c>BankingPermissions</c>, <c>ticket-desk</c> →
-    /// <c>TicketDeskPermissions</c>): its <c>public const string</c>s and the values of its static <c>All</c>, which
-    /// lists the feature template's <c>&lt;UseCase&gt;Permissions.Required</c>. No such class is a configuration error,
-    /// not a pass; an empty one (a new module) passes.
-    /// </summary>
-    /// <param name="module">The module name, <c>&lt;Module&gt;Names.Module</c> (e.g.
-    /// <c>BankingNames.Module</c>).</param>
+    /// <summary>Rule: every permission in the module's <c>&lt;Module&gt;Permissions</c> class is
+    /// <c>&lt;module&gt;.&lt;area&gt;.&lt;action&gt;</c> or <c>&lt;module&gt;.&lt;action&gt;</c>, in kebab-case. A
+    /// missing class is a configuration error; an empty one passes.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions PermissionNamesFollowTheFormat(string module)
     {

@@ -3,7 +3,6 @@ using System.Diagnostics.Metrics;
 
 namespace Moderato.Messaging;
 
-/// <summary>The relay and pump instruments; the gauges read the backlog the relay last fetched per module.</summary>
 internal sealed class MessagingMetrics : IDisposable
 {
     private readonly Meter _meter;

@@ -6,11 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>
-/// The host's one <see cref="ServiceBusClient"/> (one AMQP connection, shared by senders and processors), created on
-/// first use from the options: a named connection string or the namespace with a token credential. Never logs or stores
-/// the secret.
-/// </summary>
+// One client per host: senders and processors share one AMQP connection.
 internal sealed class ServiceBusConnection(
     IOptions<AzureServiceBusOptions> options,
     IConfiguration? configuration,

@@ -2,9 +2,6 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>
-/// Completes the given answers (file + flags) in schema order: asked for when a prompter is given, else the default.
-/// </summary>
 internal static class Answers
 {
     public static JsonObject Resolve(AppSchema schema, JsonObject given, Prompter? prompter)
@@ -24,9 +21,6 @@ internal static class Answers
     }
 }
 
-/// <summary>
-/// Asks a person for one value at a time; an empty line takes the default, an invalid answer is asked again.
-/// </summary>
 internal sealed class Prompter(
     TextReader input,
     TextWriter output

@@ -26,7 +26,7 @@ const shared = JSON.parse(
   ),
 ) as SharedCases;
 
-/** JSON number, string, boolean, null; `{ "date": ISO-8601 }` is a date. */
+// JSON number, string, boolean, null; `{ "date": ISO-8601 }` is a date.
 function toValues(values: Record<string, unknown>): MessageValues {
   return Object.fromEntries(
     Object.entries(values).map(([name, value]) => [

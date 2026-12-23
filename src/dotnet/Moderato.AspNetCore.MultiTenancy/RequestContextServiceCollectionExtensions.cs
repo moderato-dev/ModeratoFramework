@@ -10,9 +10,8 @@ namespace Moderato.AspNetCore.MultiTenancy;
 /// <summary>Registers the request's user and tenant.</summary>
 public static class RequestContextServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds the context propagation (<see cref="ICurrentUser"/>) and <see cref="CurrentUserOptions"/>.
-    /// </summary>
+    /// <summary>Adds the context propagation (<see cref="ICurrentUser"/>) and
+    /// <see cref="CurrentUserOptions"/>.</summary>
     /// <param name="services">The services.</param>
     /// <param name="configure">Changes the claim types.</param>
     /// <returns>The same services, for chaining.</returns>
@@ -29,16 +28,11 @@ public static class RequestContextServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Adds multi-tenancy
-    /// (<see cref="MultiTenancyServiceCollectionExtensions.AddModeratoMultiTenancy(IServiceCollection)"/>), the claim
-    /// strategy as <see cref="ITenantResolver"/> (unless one is registered), <see cref="TenantSelection"/>, the options
-    /// (validated on start) and the translations of <see cref="TenancyProblemCodes"/> (en, nl, fr, de; used by Moderato
-    /// Problem Details). An <c>ITenantCatalog</c> must be registered too.
-    /// </summary>
+    /// <summary>Adds multi-tenancy with the claim strategy as <see cref="ITenantResolver"/> (unless one is registered),
+    /// <see cref="TenantSelection"/>, the options and the translations of <see cref="TenancyProblemCodes"/>. Register
+    /// an <c>ITenantCatalog</c> too.</summary>
     /// <param name="services">The services.</param>
     /// <param name="configure">Changes the defaults.</param>
-    /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddModeratoTenantResolution(
         this IServiceCollection services,
         Action<TenantResolutionOptions>? configure = null)
@@ -60,14 +54,11 @@ public static class RequestContextServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Adds tenant resolution with the project's strategy <typeparamref name="TResolver"/> (scoped) instead of the
-    /// claim.
-    /// </summary>
+    /// <summary>Adds tenant resolution with the project's strategy <typeparamref name="TResolver"/> (scoped) instead of
+    /// the claim.</summary>
     /// <typeparam name="TResolver">The strategy.</typeparam>
     /// <param name="services">The services.</param>
     /// <param name="configure">Changes the defaults.</param>
-    /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddModeratoTenantResolution<TResolver>(
         this IServiceCollection services,
         Action<TenantResolutionOptions>? configure = null)

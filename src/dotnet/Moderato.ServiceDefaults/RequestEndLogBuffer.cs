@@ -3,11 +3,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// The per-request buffer, for logs written while the request's services are disposed too (a <c>DbContext</c> logs
-/// there): the per-request buffer is gone by then, so those follow the global buffer's rules, as work outside a
-/// request does. Without it such a log throws, and the server ends the connection.
-/// </summary>
+// A DbContext logs while the request's services are disposed: the per-request buffer is gone then, and the log would
+// throw and end the connection.
 internal sealed class RequestEndLogBuffer(
     PerRequestLogBuffer request,
     GlobalLogBuffer global

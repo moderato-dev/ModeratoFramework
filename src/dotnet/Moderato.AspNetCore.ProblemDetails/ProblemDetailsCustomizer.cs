@@ -7,12 +7,7 @@ using Moderato.StronglyTypedValues.Json;
 
 namespace Moderato.AspNetCore.ProblemDetails;
 
-/// <summary>
-/// Runs for every problem ASP.NET Core writes: never echoes raw input (JSON reader messages), adds the exception only
-/// where enabled, and gives a problem that carries only a <c>code</c> (framework packages: ETags, Idempotency,
-/// MultiTenancy) the shape of a business error, and names the field of an invalid value object in a JSON body.
-/// <c>traceId</c> is added by ASP.NET Core itself.
-/// </summary>
+// Never echoes raw input: JSON reader messages quote it.
 internal sealed class ProblemDetailsCustomizer(
     IOptions<ModeratoProblemDetailsOptions> options,
     IHostEnvironment? environment,
@@ -57,11 +52,6 @@ internal sealed class ProblemDetailsCustomizer(
     private bool IsExceptionDetailIncluded =>
         options.Value.IsExceptionDetailIncluded ?? environment?.IsDevelopment() == true;
 
-    /// <summary>
-    /// A problem with a <c>code</c> but no <c>messageKey</c> (written without <see cref="IProblemFactory"/>): the code
-    /// is the translation key, the <c>parameters</c> extension (if any) its arguments. A missing translation keeps the
-    /// written detail.
-    /// </summary>
     private void TranslateCode(Microsoft.AspNetCore.Mvc.ProblemDetails problem)
     {
         var extensions = problem.Extensions;
@@ -89,11 +79,6 @@ internal sealed class ProblemDetailsCustomizer(
             problem.Type = ProblemTypes.Of(baseUri, code);
     }
 
-    /// <summary>
-    /// A value object's converter rejected a body value: the error's translation under the field's JSON path without
-    /// <c>$.</c> (<c>$.holder.name</c> → <c>holder.name</c>), plus <c>code</c>, <c>messageKey</c> and
-    /// <c>parameters</c>.
-    /// </summary>
     private void DescribeInvalidValue(HttpValidationProblemDetails problem, ValueObjectJsonException invalid)
     {
         var path = invalid.Path ?? "$";
@@ -118,7 +103,6 @@ internal sealed class ProblemDetailsCustomizer(
     private sealed record ExceptionDetail(string Type, string Message, string? StackTrace);
 }
 
-/// <summary>The problem <c>type</c> of a code: the documentation base URI plus the code.</summary>
 internal static class ProblemTypes
 {
     public static string Of(Uri baseUri, string code) =>

@@ -21,10 +21,9 @@ namespace Moderato.AspNetCore.Bff;
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
-    /// <summary>
-    /// Maps the BFF endpoints under <c>/bff</c>: anonymous, without tenant resolution (a user of an unknown tenant can
-    /// still see who they are and sign out), excluded from the OpenAPI document (navigations, not API).
-    /// </summary>
+    /// <summary>Maps the BFF endpoints under <c>/bff</c>: anonymous, without tenant resolution (a user of an unknown
+    /// tenant can still see who they are and sign out), excluded from the OpenAPI document (navigations, not
+    /// API).</summary>
     /// <param name="app">The app.</param>
     /// <returns>The <c>/bff</c> group, e.g. for a rate limiter on login.</returns>
     public static RouteGroupBuilder MapModeratoBff(this IEndpointRouteBuilder app)
@@ -72,10 +71,8 @@ public static class BffEndpointRouteBuilderExtensions
         if (IsSignedIn(context.User))
             return TypedResults.LocalRedirect(target);
 
-        // Windows authenticates the request itself (the browser's answer to the Negotiate challenge): only the mapped
-        // user (never the raw Windows principal, whatever the host or its events did) is signed into the session
-        // cookie, once. Other schemes sign in through their challenge (OpenID Connect: the callback; persona: the
-        // handler).
+        // Windows authenticates the request itself: sign only the mapped user into the session cookie, once, never the
+        // raw Windows principal.
         if (signInScheme == BffDefaults.WindowsScheme && await context.AuthenticateAsync(
             signInScheme) is { Succeeded: true } result)
         {
@@ -125,11 +122,8 @@ public static class BffEndpointRouteBuilderExtensions
             "text/html; charset=utf-8");
     }
 
-    /// <summary>
-    /// The form's post: antiforgery first (login CSRF; another site's post uses no attempt), then the attempt limits,
-    /// then Identity's password check with lockout; a failure goes back to the form with one message for every reason
-    /// (no account enumeration) and logs the reason, never the user name or password.
-    /// </summary>
+    // Antiforgery first: another site's post uses up no attempt (login CSRF). One message for every failure (no account
+    // enumeration); the log never holds the user name or password.
     private static async Task<IResult> LocalSignInPost(
         HttpContext context,
         IAntiforgery antiforgery,
@@ -254,10 +248,7 @@ public static class BffEndpointRouteBuilderExtensions
 
     private static bool IsSignedIn(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true;
 
-    /// <summary>
-    /// A local path (<c>/x</c>, not <c>//host</c> or <c>/\host</c>, no control characters), else <c>/</c>: no open
-    /// redirect.
-    /// </summary>
+    // No open redirect: //host, /\host and control characters are refused.
     private static string LocalPath(string? url) =>
         url is { Length: > 0 } && url[0] == '/' && (url.Length == 1 || (url[1] != '/' && url[1] != '\\')) && !url.Any(
             char.IsControl)

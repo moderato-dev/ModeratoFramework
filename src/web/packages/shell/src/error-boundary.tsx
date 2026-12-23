@@ -3,7 +3,7 @@ import { ProblemView } from './problem-view.js';
 
 interface BoundaryProps {
   children: ReactNode;
-  /** Defaults to `ProblemView` with a retry that resets the boundary. */
+  // Default: `ProblemView` with a retry that resets the boundary.
   fallback?: (error: unknown, reset: () => void) => ReactNode;
   onError?: (error: unknown, info: ErrorInfo) => void;
 }

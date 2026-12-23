@@ -2,7 +2,6 @@ using Moderato.Auditing.Primitives;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 
-/// <summary>Audit records as the notes module publishes them; every call a new record ID.</summary>
 internal static class Records
 {
     public static AuditRecordedIntegrationEvent Note(

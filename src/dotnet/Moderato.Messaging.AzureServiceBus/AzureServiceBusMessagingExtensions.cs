@@ -14,15 +14,11 @@ namespace Moderato.Messaging.AzureServiceBus;
 /// <summary>Registers the Azure Service Bus transport.</summary>
 public static class AzureServiceBusMessagingExtensions
 {
-    /// <summary>
-    /// Sends through Azure Service Bus (a topic per publishing module) and receives with a session processor per
-    /// subscription of the host's modules. Options bind from <see cref="AzureServiceBusOptions.SectionName"/>;
-    /// <paramref name="configure"/> changes them after. Also registers the host's <see cref="ServiceBusTopology"/> (for
-    /// tools and convention tests).
-    /// </summary>
+    /// <summary>Sends through Azure Service Bus (a topic per publishing module) and receives per subscription of the
+    /// host's modules. Options bind from <see cref="AzureServiceBusOptions.SectionName"/>; <paramref name="configure"/>
+    /// changes them after.</summary>
     /// <param name="builder">The host's messaging builder.</param>
     /// <param name="configure">Changes the options after binding.</param>
-    /// <returns>The same builder.</returns>
     public static ModeratoMessagingBuilder UseAzureServiceBus(
         this ModeratoMessagingBuilder builder,
         Action<AzureServiceBusOptions>? configure = null)

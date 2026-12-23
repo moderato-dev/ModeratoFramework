@@ -8,13 +8,9 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// A fake OpenID Connect provider for tests and local runs (ADR-0036, instead of Keycloak): discovery, JWKS, the
-/// authorization code flow with PKCE (S256 only) and sign-out, RS256 ID tokens with a key made at start. The token
-/// endpoint checks the client, the redirect URI and the PKCE verifier, so an app that skips PKCE fails as it would at a
-/// real provider. In-process (<see cref="Authorize(Uri, FakeOidcUser)"/> + <see cref="CreateBackchannelHandler"/>) or
-/// as a process (<see cref="FakeOidcHostingExtensions"/>). Never in production: no passwords, anyone may pick any user.
-/// </summary>
+/// <summary>A fake OpenID Connect provider for tests and local runs (ADR-0036): discovery, JWKS, the code flow with
+/// PKCE and sign-out, in-process or as a process (<see cref="FakeOidcHostingExtensions"/>). Never in production: anyone
+/// may pick any user.</summary>
 public sealed class FakeOidcProvider : IDisposable
 {
     private static readonly HashSet<string> IssuedClaims = new(StringComparer.Ordinal)
@@ -75,10 +71,8 @@ public sealed class FakeOidcProvider : IDisposable
     public IReadOnlyDictionary<string, string> LastTokenRequest { get; private set; } =
         new Dictionary<string, string>();
 
-    /// <summary>
-    /// Reads a <c>personas.json</c>: a JSON array of <c>{ "id", "name", "tenant", "roles": [], "email" }</c>.
-    /// </summary>
-    /// <param name="path">The file.</param>
+    /// <summary>Reads a <c>personas.json</c>: a JSON array of <c>{ "id", "name", "tenant", "roles": [], "email"
+    /// }</c>.</summary>
     /// <returns>The users.</returns>
     /// <exception cref="InvalidOperationException">The file is missing, not such an array, or a persona has no id or
     /// name.</exception>
@@ -177,7 +171,6 @@ public sealed class FakeOidcProvider : IDisposable
         return Authorize(Parameters(authorizationRequest), user);
     }
 
-    /// <summary>Checks the request parameters, then issues a code for <paramref name="user"/>.</summary>
     internal FakeOidcAuthorization Authorize(IReadOnlyDictionary<string, string> request, FakeOidcUser user)
     {
         var redirectUri = ValidateAuthorizationRequest(request);
@@ -196,9 +189,6 @@ public sealed class FakeOidcProvider : IDisposable
             request.GetValueOrDefault("response_mode") == "query" ? "query" : "form_post");
     }
 
-    /// <summary>
-    /// Checks client, response type, redirect URI and PKCE of an authorize request; returns the redirect URI.
-    /// </summary>
     internal string ValidateAuthorizationRequest(IReadOnlyDictionary<string, string> request)
     {
         if (request.GetValueOrDefault("client_id") != _options.ClientId)
@@ -220,10 +210,8 @@ public sealed class FakeOidcProvider : IDisposable
         return redirectUri;
     }
 
-    /// <summary>
-    /// The token endpoint: redeems a code once, for the client and redirect URI it was issued to, with the PKCE
-    /// verifier.
-    /// </summary>
+    /// <summary>The token endpoint: redeems a code once, for the client and redirect URI it was issued to, with the
+    /// PKCE verifier.</summary>
     /// <param name="form">The form fields of the token request.</param>
     /// <returns>The tokens, or an OAuth error.</returns>
     public FakeOidcTokenResponse Token(IReadOnlyDictionary<string, string> form)

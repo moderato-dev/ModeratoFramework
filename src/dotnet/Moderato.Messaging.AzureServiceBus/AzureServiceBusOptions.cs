@@ -120,8 +120,5 @@ public sealed class AzureServiceBusOptions : IValidatableObject
     }
 }
 
-/// <summary>
-/// Data annotations of <see cref="AzureServiceBusOptions"/>, checked by generated code (no reflection).
-/// </summary>
 [OptionsValidator]
 internal sealed partial class AzureServiceBusOptionsValidator : IValidateOptions<AzureServiceBusOptions>;

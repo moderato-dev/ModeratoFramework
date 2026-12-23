@@ -8,13 +8,12 @@ import {
   type LocaleProjectOptions,
 } from './node/project.js';
 
-/** "Turn on JavaScript" per language; a language without a text gets the English one. */
 const noscriptTexts: Readonly<Record<string, string>> = {
   nl: 'Zet JavaScript aan om deze app te gebruiken.',
 };
 const noscriptEnglish = 'Turn on JavaScript to use this app.';
 
-/** The `<noscript>` content: one line per app language, as the page has no language before the app runs. */
+// One line per app language: the page has no language before the app runs.
 const noscriptLines = (languages: readonly string[]): string =>
   languages
     .map(

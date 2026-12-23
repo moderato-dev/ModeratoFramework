@@ -9,11 +9,10 @@ using Moderato.Messaging;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// Hosts the app in memory for integration tests: settings (connection strings) override the app's configuration before
-/// <c>Program</c> reads it, <see cref="TimeProvider"/> is the <see cref="Time"/> the test controls, the test
-/// authentication scheme is the default, and services can be replaced by fakes. Configure before the first client.
-/// </summary>
+/// <summary>Hosts the app in memory for integration tests: settings (connection strings) override the app's
+/// configuration before <c>Program</c> reads it, <see cref="TimeProvider"/> is the <see cref="Time"/> the test
+/// controls, the test authentication scheme is the default, and services can be replaced by fakes. Configure before the
+/// first client.</summary>
 /// <typeparam name="TEntryPoint">A type in the app's entry assembly, usually <c>Program</c>.</typeparam>
 public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
     where TEntryPoint : class
@@ -39,18 +38,16 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
         return this;
     }
 
-    /// <summary>
-    /// Overrides <c>ConnectionStrings:{name}</c>, e.g. with a <see cref="TestDatabase.ConnectionString"/>.
-    /// </summary>
+    /// <summary>Overrides <c>ConnectionStrings:{name}</c>, e.g. with a
+    /// <see cref="TestDatabase.ConnectionString"/>.</summary>
     /// <param name="name">The connection string name the app reads.</param>
     /// <param name="connectionString">The connection string.</param>
     /// <returns>This factory.</returns>
     public ModeratoWebApplicationFactory<TEntryPoint> WithConnectionString(string name, string connectionString) =>
         WithSetting($"ConnectionStrings:{name}", connectionString);
 
-    /// <summary>
-    /// Replaces every registration of <typeparamref name="TService"/> with one instance, e.g. a fake for a port.
-    /// </summary>
+    /// <summary>Replaces every registration of <typeparamref name="TService"/> with one instance, e.g. a fake for a
+    /// port.</summary>
     /// <typeparam name="TService">The service type.</typeparam>
     /// <param name="implementation">The instance; a singleton from now on.</param>
     /// <returns>This factory.</returns>
@@ -76,11 +73,9 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
         return this;
     }
 
-    /// <summary>
-    /// The in-memory job adapter of the app (<c>jobs.UseInMemory()</c>): <c>Jobs.AdvanceAsync(duration, Time.Advance,
-    /// ct)</c> moves the clock and runs what falls due; <c>Scheduled</c>, <c>Recurring</c>, <c>Dead</c> show the state.
-    /// Starts the app if needed.
-    /// </summary>
+    /// <summary>The in-memory job adapter of the app (<c>jobs.UseInMemory()</c>): <c>Jobs.AdvanceAsync(duration,
+    /// Time.Advance, ct)</c> moves the clock and runs what falls due; <c>Scheduled</c>, <c>Recurring</c>, <c>Dead</c>
+    /// show the state. Starts the app if needed.</summary>
     /// <exception cref="InvalidOperationException">The app runs its jobs on another adapter (Hangfire).</exception>
     public InMemoryJobs Jobs => Services.GetService<InMemoryJobs>() ?? throw new InvalidOperationException(
         "The app has no in-memory job adapter. Tests run jobs by hand on it: register it with "
@@ -88,13 +83,9 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
         + "(the host chooses it in code, in-memory in Testing; a fixture that replaced it with "
             + "ReplaceModeratoJobsAdapter has none).");
 
-    /// <summary>
-    /// One relay pass (<see cref="OutboxRelay.RelayOnceAsync"/>): every module's committed outbox messages to their
-    /// subscribers, as the background relay would. Run it with the relay switched off
-    /// (<c>Moderato:Messaging:Relay:IsEnabled</c> = <c>false</c>), so the test decides when messages move. The relay
-    /// deletes what it sent: read the outbox (<c>ReadOutboxAsync</c>) before.
-    /// </summary>
-    /// <param name="cancellationToken">Cancels the pass.</param>
+    /// <summary>One pass of the outbox relay over every module. Switch the background relay off
+    /// (<c>Moderato:Messaging:Relay:IsEnabled</c>), so the test decides when messages move. Sent messages are deleted:
+    /// read the outbox before.</summary>
     /// <returns>The number of messages relayed.</returns>
     /// <exception cref="InvalidOperationException">The app registers no messaging.</exception>
     public Task<int> RelayAsync(CancellationToken cancellationToken)

@@ -8,16 +8,8 @@ using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Idempotency;
 
-/// <summary>
-/// <see cref="IIdempotencyStore"/> over a module's DbContext on SQL Server, in one transaction per request (package
-/// doc, "store contract"): <see cref="BeginAsync"/> begins it and inserts the pending row; the handler's
-/// <c>SaveChanges</c> joins it; <see cref="CompleteAsync"/> writes the response and commits; <see cref="AbandonAsync"/>
-/// rolls back. A crash or a disposed scope rolls back in the database: no pending row outlives its request.
-/// </summary>
-/// <param name="db">The scope's DbContext of the module (maps the table with
-/// <see cref="IdempotencyModelBuilderExtensions.ApplyModeratoIdempotency"/>).</param>
-/// <param name="time">The clock of expiry.</param>
-/// <param name="lockTimeout">How long the claim waits for another request's uncommitted claim.</param>
+// One transaction per request: the claim, the handler's changes and the response commit together, so no pending row
+// outlives its request.
 internal sealed class EntityFrameworkIdempotencyStore(
     DbContext db,
     TimeProvider time,
@@ -31,7 +23,6 @@ internal sealed class EntityFrameworkIdempotencyStore(
     private IDbContextTransaction? _transaction;
     private string? _claimedId;
 
-    /// <inheritdoc/>
     public async Task<IdempotencyClaim> BeginAsync(IdempotencyRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -75,7 +66,6 @@ internal sealed class EntityFrameworkIdempotencyStore(
         }
     }
 
-    /// <inheritdoc/>
     public async Task CompleteAsync(
         IdempotencyKey key,
         IdempotentResponse response,
@@ -110,7 +100,6 @@ internal sealed class EntityFrameworkIdempotencyStore(
         }
     }
 
-    /// <inheritdoc/>
     public async Task AbandonAsync(IdempotencyKey key, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
@@ -229,9 +218,6 @@ internal sealed class EntityFrameworkIdempotencyStore(
 
     private static SqlParameter Parameter(string name, object? value) => new(name, value ?? DBNull.Value);
 
-    /// <summary>
-    /// The statements for the table as the module's model maps it (schema = the module's default schema).
-    /// </summary>
     private sealed record Statements(string DeleteExpired, string InsertPending)
     {
         public const string ResetLockTimeout = "SET LOCK_TIMEOUT -1";

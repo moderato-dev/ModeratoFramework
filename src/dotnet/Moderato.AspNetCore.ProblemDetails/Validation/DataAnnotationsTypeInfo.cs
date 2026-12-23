@@ -5,10 +5,6 @@ using Microsoft.Extensions.Validation;
 
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
-/// <summary>
-/// One contract type: property attributes (a failing <see cref="RequiredAttribute"/> skips the others), nested objects
-/// and list items, then type-level attributes and <see cref="IValidatableObject"/> when the properties are valid.
-/// </summary>
 internal sealed class DataAnnotationsTypeInfo : IValidatableTypeInfo
 {
     private readonly Type _type;

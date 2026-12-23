@@ -4,11 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// Runs <see cref="OutboxRelay"/> in the background: a pass right after a nudge or the polling interval, again at once
-/// while passes find messages. Validates the topology on start. On stop, the batch in flight finishes (until the host's
-/// shutdown timeout cancels it); unsent leases simply expire.
-/// </summary>
+// Unsent leases of a stopped relay simply expire.
 internal sealed class OutboxRelayService(
     OutboxRelay relay,
     OutboxSignal signal,

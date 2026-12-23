@@ -9,18 +9,11 @@ namespace Moderato.EntityFrameworkCore.StronglyTypedValues;
 /// </summary>
 public static class StronglyTypedValueModelConfigurationBuilderExtensions
 {
-    /// <summary>
-    /// Registers a <see cref="StronglyTypedValueConverter{TSelf, TValue}"/> for every strongly typed value of
-    /// <paramref name="catalogs"/>: properties (keys, foreign keys, nullable IDs), the elements of a primitive
-    /// collection (<c>List&lt;OrderId&gt;</c>, a JSON array) and query parameters. A single-property primary key of an
-    /// <c>int</c>/<c>long</c> ID becomes an identity column, unless the ID names an <c>Owner</c> (assigned elsewhere,
-    /// ADR-0043); <c>Guid</c> and <c>string</c> IDs are assigned by the domain. Call it in
-    /// <c>DbContext.ConfigureConventions</c> with the <c>IEnumerable&lt;IStronglyTypedValueCatalog&gt;</c> the
-    /// DbContext gets from DI (<c>services.AddStronglyTypedValues(catalog)</c> per module).
-    /// </summary>
+    /// <summary>Registers a converter for every strongly typed value of <paramref name="catalogs"/>: properties,
+    /// elements of primitive collections and query parameters. A primary key of an <c>int</c> or <c>long</c> ID without
+    /// <c>Owner</c> becomes an identity column. Call it in <c>ConfigureConventions</c>.</summary>
     /// <param name="configurationBuilder">The pre-convention model configuration.</param>
     /// <param name="catalogs">The registered catalogs.</param>
-    /// <returns>The same builder, for chaining.</returns>
     public static ModelConfigurationBuilder UseStronglyTypedValues(
         this ModelConfigurationBuilder configurationBuilder,
         IEnumerable<IStronglyTypedValueCatalog> catalogs)

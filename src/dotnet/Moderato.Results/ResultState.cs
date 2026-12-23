@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Moderato.Results;
 
-/// <summary><see cref="Default"/> is what <c>default(Result…)</c> holds: neither success nor failure.</summary>
+// Default is what default(Result) holds: neither success nor failure.
 internal enum ResultState : byte
 {
     Default,
@@ -34,7 +34,6 @@ internal static class ResultGuard
     public static InvalidOperationException NoError(string description) =>
         new($"The result has no error: it is {description}. Check IsFailure first.");
 
-    /// <summary>Describes the error, unwrapping a union to the case it holds.</summary>
     public static string DescribeFailure<TError>(TError error) =>
         string.Create(CultureInfo.InvariantCulture, $"Fail({(error is IUnion union ? union.Value : error)})");
 }

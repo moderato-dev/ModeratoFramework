@@ -12,7 +12,6 @@ export interface Operation {
   inUrl: string[];
 }
 
-/** Splits `a: A, b?: Map<K, V>,` at the top-level commas. */
 function parametersOf(list: string): Parameter[] {
   const parts: string[] = [];
   let depth = 0;

@@ -1,15 +1,7 @@
 namespace Moderato.Analyzers.Architecture;
 
-/// <summary>
-/// A module project recognised by its assembly name: <c>&lt;Module&gt;.Domain.Shared</c>, <c>.Domain</c>,
-/// <c>.Application.Contracts</c>, <c>.Application</c>, <c>.Infrastructure.&lt;Adapter&gt;</c> (one segment),
-/// <c>.Api</c>, <c>.Module</c>. The module name is everything before the suffix (<c>Banking</c>,
-/// <c>Moderato.Modules.Audit</c>). Framework packages (<c>Moderato</c>, <c>Moderato.*</c> except
-/// <c>Moderato.Modules.*</c>), vendor packages whose names happen to end in a layer suffix (<c>Microsoft.*</c>,
-/// <c>System.*</c>, <c>Azure.*</c>, <c>OpenTelemetry.*</c>, e.g.
-/// <c>Microsoft.Extensions.AmbientMetadata.Application</c>, <c>OpenTelemetry.Api</c>) and every other name (tests,
-/// hosts, tools) are not module projects.
-/// </summary>
+// Framework packages and vendor packages that happen to end in a layer suffix (OpenTelemetry.Api) are not module
+// projects.
 internal sealed class ModuleAssembly
 {
     private const string InfrastructureSegment = ".Infrastructure.";

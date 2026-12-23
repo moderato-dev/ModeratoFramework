@@ -18,15 +18,9 @@ public sealed partial class ModuleConventions
     private const string EventHandlers = "EventHandlers";
     private const string Jobs = "Jobs";
 
-    /// <summary>
-    /// Rule: the namespace (= folder) of a type follows its aggregate (architecture.md, "Folders"). Domain events in
-    /// <c>&lt;Domain&gt;.&lt;Aggregate&gt;.Events</c>; errors (a static <c>&lt;Aggregate&gt;Errors</c> class or an
-    /// <c>*Error</c> union) in <c>&lt;Domain.Shared&gt;.&lt;Aggregate&gt;.Errors</c>, every <see cref="DomainError"/>
-    /// nested in such a class (<c>AccountErrors.NotFound</c>); domain and integration event handlers in
-    /// <c>&lt;Application&gt;.&lt;Aggregate&gt;.EventHandlers</c>; jobs and their arguments in
-    /// <c>&lt;Application&gt;.&lt;Aggregate&gt;.Jobs</c>; every other Application and Api type in
-    /// <c>&lt;Aggregate&gt;</c> itself, so no folder per use case. Checks the configured layers.
-    /// </summary>
+    /// <summary>Rule: a type's namespace (= folder) follows its aggregate (architecture.md, "Folders"): <c>Events</c>,
+    /// <c>Errors</c>, <c>EventHandlers</c> and <c>Jobs</c> under it, every other Application and Api type in
+    /// <c>&lt;Aggregate&gt;</c> itself.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions FoldersFollowTheAggregate()
     {

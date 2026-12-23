@@ -4,10 +4,7 @@ using Moderato.Auditing.Primitives;
 
 namespace Moderato.Auditing;
 
-/// <summary>
-/// The ambient audit scope (singleton): an <see cref="AsyncLocal{T}"/>, so it flows into awaited calls and tasks
-/// started inside it, and not into flows that started before it.
-/// </summary>
+// AsyncLocal: flows into awaited calls and tasks started inside the scope, not into flows that started before it.
 internal sealed class AmbientAuditScopes(
     TimeProvider time
 ) : IAuditContext,
@@ -22,7 +19,6 @@ internal sealed class AmbientAuditScopes(
     public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null) =>
         Begin(key, parameters, _current.Value?.Id);
 
-    /// <summary>Begins a scope whose parent is another flow's scope (a message or job), not the current one.</summary>
     public IAuditScope BeginChildOf(AuditScopeId parentId, string key) => Begin(key, parameters: null, parentId);
 
     public static bool IsKey(string? key) =>

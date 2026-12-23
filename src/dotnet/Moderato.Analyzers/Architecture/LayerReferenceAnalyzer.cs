@@ -4,13 +4,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Moderato.Analyzers.Architecture;
 
-/// <summary>
-/// Compilation-level reference rules for module projects (<see cref="ModuleAssembly"/>), on everything the compiler
-/// sees, including transitive references:
-/// MOD0501 own-module layer direction; MOD0502 other modules only via Application.Contracts (their Domain.Shared only
-/// as a reference of that Application.Contracts); MOD0503 Domain(.Shared) only BCL-only assemblies; MOD0504
-/// Domain.Shared without Moderato.Domain.
-/// </summary>
+/// <summary>Compilation-level reference rules for module projects (<see cref="ModuleAssembly"/>), on everything the
+/// compiler sees, including transitive references: MOD0501 own-module layer direction; MOD0502 other modules only via
+/// Application.Contracts (their Domain.Shared only as a reference of that Application.Contracts); MOD0503
+/// Domain(.Shared) only BCL-only assemblies; MOD0504 Domain.Shared without Moderato.Domain.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class LayerReferenceAnalyzer : DiagnosticAnalyzer
 {
@@ -124,9 +121,6 @@ public sealed class LayerReferenceAnalyzer : DiagnosticAnalyzer
             Diagnostic.Create(Descriptors.ModuleReference, Location.None, self.Name, target.Name, target.Module));
     }
 
-    /// <summary>
-    /// The module's Application.Contracts is referenced too and itself references this Domain.Shared.
-    /// </summary>
     private static bool IsReferencedByContracts(ModuleAssembly shared, ImmutableArray<IAssemblySymbol> references)
     {
         foreach (var reference in references)

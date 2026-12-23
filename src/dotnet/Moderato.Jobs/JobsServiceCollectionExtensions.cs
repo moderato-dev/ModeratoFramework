@@ -11,18 +11,9 @@ namespace Moderato.Jobs;
 /// <summary>Registers jobs per module and the job runtime per host. Explicit, no scanning.</summary>
 public static class JobsServiceCollectionExtensions
 {
-    /// <summary>
-    /// Registers the jobs and recurring jobs of a module, in its <c>IModule.Install</c>. A module adds its jobs once;
-    /// job names and recurring IDs start with the module name; one job per arguments type in the whole host.
-    /// </summary>
-    /// <param name="services">The host's services.</param>
-    /// <param name="moduleName">The module name (<c>IModule.Name</c>, camelCase).</param>
-    /// <param name="configure">Adds the jobs with <see cref="ModuleJobsBuilder.AddJob{TJob}"/> and
-    /// <see cref="ModuleJobsBuilder.AddRecurring{TArgs}"/>.</param>
-    /// <returns>The same services, for chaining.</returns>
-    /// <exception cref="ArgumentException">The module name is not camelCase, or a name or ID is invalid.</exception>
-    /// <exception cref="InvalidOperationException">The module's jobs are added twice, or an arguments type already has
-    /// a job.</exception>
+    /// <summary>Registers the jobs and recurring jobs of a module, in its <c>IModule.Install</c>. A module adds its
+    /// jobs once; job names and recurring IDs start with the module name; one job per arguments type in the whole
+    /// host.</summary>
     public static IServiceCollection AddJobs(
         this IServiceCollection services,
         string moduleName,
@@ -63,17 +54,9 @@ public static class JobsServiceCollectionExtensions
         return services.AddSingleton(module);
     }
 
-    /// <summary>
-    /// Adds the job runtime once per host: <see cref="IJobScheduler"/> (scoped), <see cref="IRecurringJobs"/>,
-    /// <see cref="IJobExecutor"/>, the context propagation and a hosted service that applies the recurring declarations
-    /// at start. Choose exactly one adapter in <paramref name="configure"/> (<c>UseInMemory()</c>,
-    /// <c>UseHangfire(…)</c>). Uses the registered <see cref="TimeProvider"/> (<see cref="TimeProvider.System"/> if
-    /// none).
-    /// </summary>
-    /// <param name="services">The host's services.</param>
-    /// <param name="configure">Chooses the adapter; optionally the default retry policy, jitter source and JSON
-    /// options.</param>
-    /// <returns>The same services, for chaining.</returns>
+    /// <summary>Adds the job runtime, once per host: <see cref="IJobScheduler"/>, <see cref="IRecurringJobs"/>,
+    /// <see cref="IJobExecutor"/> and the recurring declarations, applied at start. Choose exactly one adapter in
+    /// <paramref name="configure"/> (<c>UseInMemory()</c>, <c>UseHangfire(…)</c>).</summary>
     /// <exception cref="InvalidOperationException">No adapter, more than one, or the runtime is added
     /// twice.</exception>
     public static IServiceCollection AddModeratoJobs(
@@ -129,14 +112,9 @@ public static class JobsServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Replaces the job adapter the host chose with another, after the host registered its services: for a test fixture
-    /// that runs the production adapter (<c>ConfigureTestServices</c>) while the host uses the in-memory one in
-    /// <c>Testing</c>. The jobs, the retry policy and the JSON options of the host stay.
-    /// </summary>
-    /// <param name="services">The host's services, with <see cref="AddModeratoJobs"/> already called.</param>
-    /// <param name="configure">Chooses the new adapter (<c>UseHangfire(…)</c>, <c>UseInMemory()</c>).</param>
-    /// <returns>The same services, for chaining.</returns>
+    /// <summary>Replaces the job adapter the host chose with another, after the host registered its services: for a
+    /// test fixture that runs the production adapter (<c>ConfigureTestServices</c>) while the host uses the in-memory
+    /// one in <c>Testing</c>. The jobs, the retry policy and the JSON options of the host stay.</summary>
     /// <exception cref="InvalidOperationException">The host has no job runtime yet, or no new adapter is
     /// chosen.</exception>
     public static IServiceCollection ReplaceModeratoJobsAdapter(

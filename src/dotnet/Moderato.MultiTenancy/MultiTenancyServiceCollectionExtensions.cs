@@ -12,14 +12,10 @@ namespace Moderato.MultiTenancy;
 /// <summary>Registers multi-tenancy, host-neutral.</summary>
 public static class MultiTenancyServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds the scoped <see cref="ITenantContext"/> (<see cref="TenantContextAccessor"/>) and the tenant carrier, after
-    /// the context propagation (<see cref="ContextServiceCollectionExtensions.AddModeratoContext"/>), and the strongly
-    /// typed value catalog with <see cref="TenantId"/> (OpenAPI schema, EF Core converter). No tenant catalog: use the
-    /// overload with configuration, or register the <see cref="ITenantCatalog"/> of a tenant management module.
-    /// </summary>
+    /// <summary>Adds the scoped <see cref="ITenantContext"/>, the tenant carrier and the value catalog with
+    /// <see cref="TenantId"/>. Adds no tenant catalog: use the overload with configuration, or register the
+    /// <see cref="ITenantCatalog"/> of a tenant management module.</summary>
     /// <param name="services">The services.</param>
-    /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddModeratoMultiTenancy(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -32,10 +28,8 @@ public static class MultiTenancyServiceCollectionExtensions
             provider => new TenantContextCarrier(provider.GetRequiredService<ITenantContext>()));
     }
 
-    /// <summary>
-    /// Adds multi-tenancy with the tenants from configuration section <see cref="MultiTenancyOptions.SectionName"/> as
-    /// the <see cref="ITenantCatalog"/>, validated on start.
-    /// </summary>
+    /// <summary>Adds multi-tenancy with the tenants from configuration section
+    /// <see cref="MultiTenancyOptions.SectionName"/> as the <see cref="ITenantCatalog"/>, validated on start.</summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The root configuration.</param>
     /// <returns>The same services, for chaining.</returns>

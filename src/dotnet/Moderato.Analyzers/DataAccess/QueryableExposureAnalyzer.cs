@@ -5,13 +5,11 @@ using Moderato.Analyzers.Architecture;
 
 namespace Moderato.Analyzers.DataAccess;
 
-/// <summary>
-/// MOD0401: <c>IQueryable</c>/<c>IQueryable&lt;T&gt;</c> (or a type implementing it, such as <c>DbSet&lt;T&gt;</c>;
-/// also nested in <c>Task&lt;…&gt;</c>, <c>Func&lt;…&gt;</c>, arrays) as return, parameter, property or field type of a
-/// non-private member of: a type named <c>*Repository</c>; an interface in <c>&lt;Module&gt;.Domain</c> (ports); a
-/// public type in <c>&lt;Module&gt;.Application.Contracts</c>. Overrides and interface implementations are reported at
-/// their declaration.
-/// </summary>
+/// <summary>MOD0401: <c>IQueryable</c>/<c>IQueryable&lt;T&gt;</c> (or a type implementing it, such as
+/// <c>DbSet&lt;T&gt;</c>; also nested in <c>Task&lt;…&gt;</c>, <c>Func&lt;…&gt;</c>, arrays) as return, parameter,
+/// property or field type of a non-private member of: a type named <c>*Repository</c>; an interface in
+/// <c>&lt;Module&gt;.Domain</c> (ports); a public type in <c>&lt;Module&gt;.Application.Contracts</c>. Overrides and
+/// interface implementations are reported at their declaration.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class QueryableExposureAnalyzer : DiagnosticAnalyzer
 {

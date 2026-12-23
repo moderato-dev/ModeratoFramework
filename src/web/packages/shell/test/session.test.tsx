@@ -50,7 +50,6 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 type Listener = (event: MessageEvent<unknown>) => void;
 
-/** Two tabs of one browser: what one posts the other hears. */
 function channelPair(): [SessionChannel, SessionChannel] {
   const listeners: [Set<Listener>, Set<Listener>] = [new Set(), new Set()];
   const make = (own: 0 | 1): SessionChannel => ({
@@ -86,7 +85,6 @@ function Editor() {
   );
 }
 
-/** A feature page: shows its cached orders and keeps a draft. */
 function OrdersPage({ loadOrders }: { loadOrders: () => Promise<string> }) {
   const { data } = useQuery({ queryKey: ['orders'], queryFn: loadOrders, staleTime: Infinity });
   return (
@@ -97,7 +95,7 @@ function OrdersPage({ loadOrders }: { loadOrders: () => Promise<string> }) {
   );
 }
 
-/** `responses`: what `/bff/user` answers per call; the last one repeats. */
+// `responses`: what `/bff/user` answers per call; the last one repeats.
 function setup(
   responses: (() => Response | Promise<Response>)[],
   channel?: SessionChannel,
@@ -329,7 +327,7 @@ describe('The session-expired dialog', () => {
 });
 
 describe('Signing in again in another tab', () => {
-  /** The first load answers at once; the next one waits, so the test sees what is on screen meanwhile. */
+  // The first load answers at once, the next one waits: the test sees what is on screen meanwhile.
   function ordersOf(first: string) {
     let answer: (orders: string) => void = () => undefined;
     const loadOrders = vi

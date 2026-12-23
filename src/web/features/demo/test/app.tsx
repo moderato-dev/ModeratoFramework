@@ -1,4 +1,3 @@
-/** The feature in a test app, with a fake backend: shared by the page tests. */
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
 import { tailwindComponents } from '@moderato-dev/ui-tailwind';
@@ -9,7 +8,6 @@ export const items = [
   { id: '9b2e1c55-0d6f-4a8e-b0a4-2f3c1d9e8a10', name: 'Grace', version: 3 },
 ];
 
-/** A fake backend: list with search, detail with ETag. */
 export function backend(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/demo') {

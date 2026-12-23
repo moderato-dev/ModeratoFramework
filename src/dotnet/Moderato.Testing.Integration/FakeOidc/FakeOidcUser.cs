@@ -2,10 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// A user the fake OpenID Connect provider signs in: a persona of <c>personas.json</c> (ADR-0036,
-/// <c>{ "id", "name", "tenant", "roles": [] }</c>). <see cref="Id"/> becomes <c>sub</c>.
-/// </summary>
+/// <summary>A user the fake OpenID Connect provider signs in: a persona of <c>personas.json</c> (ADR-0036, <c>{ "id",
+/// "name", "tenant", "roles": [] }</c>). <see cref="Id"/> becomes <c>sub</c>.</summary>
 /// <param name="Id">The subject (<c>sub</c>, also <c>preferred_username</c>).</param>
 /// <param name="Name">The display name (<c>name</c>).</param>
 public sealed record FakeOidcUser(string Id, string Name)

@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Context;
 
-/// <summary>Carries the user ID of <see cref="ICurrentUser"/>; never a token.</summary>
 internal sealed class UserContextCarrier(
     ICurrentUser currentUser
 ) : IContextCarrier

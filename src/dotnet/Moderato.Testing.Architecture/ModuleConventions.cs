@@ -3,18 +3,9 @@ using System.Runtime.CompilerServices;
 
 namespace Moderato.Testing.Architecture;
 
-/// <summary>
-/// The convention tests of one module (<c>dotnet-testing</c> skill, <c>convention-tests.md</c>). Call it from the
-/// module's test project with the module's assemblies; every rule is one method that fails with one xUnit failure
-/// listing <em>all</em> offenders, and returns this object to chain: <c>ModuleConventions.For(module =&gt;
-/// module.Domain(typeof(Account).Assembly).Application(typeof(OpenAccountHandler).Assembly))
-/// .DomainIsPure().HandlersTakeCancellationToken();</c>
-/// </summary>
-/// <remarks>
-/// Reflection only; no architecture-test library (ADR-0012). Rules the analyzers own (<c>DateTime.Now</c>,
-/// sealed-record errors, <c>CA2016</c>, own layer direction) are not repeated here; booleans, <c>IQueryable</c> and
-/// reference rules are, as a safety net for projects that opt out of the analyzers.
-/// </remarks>
+/// <summary>The convention tests of one module, called from its test project (<c>dotnet-testing</c> skill,
+/// <c>convention-tests.md</c>). Every rule is one method: it fails once with all offenders, and returns this object to
+/// chain.</summary>
 public sealed partial class ModuleConventions
 {
     private readonly ModuleAssemblies _assemblies;

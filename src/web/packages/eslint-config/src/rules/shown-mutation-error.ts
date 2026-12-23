@@ -18,7 +18,6 @@ interface Node {
 const hooks = new Set(['useApiMutation', 'useMutation']);
 const errorMembers = new Set(['error', 'isError', 'failureReason']);
 
-/** `await`ed in the `try` block of a `try`/`catch` of the same function. */
 function isCaughtByTry(node: Node): boolean {
   for (let child = node; child.parent.type !== 'Program'; child = child.parent) {
     const parent = child.parent;
@@ -32,7 +31,6 @@ function isCaughtByTry(node: Node): boolean {
   return false;
 }
 
-/** The promise of `mutateAsync(...)` gets a rejection handler: `.catch`, `.then(a, b)` or `await` in `try`. */
 function isHandled(mutateAsync: Node): boolean {
   let call = mutateAsync.parent;
   if (call.type !== 'CallExpression' || call.callee !== mutateAsync) {
@@ -49,7 +47,7 @@ function isHandled(mutateAsync: Node): boolean {
   return call.parent.type === 'AwaitExpression' && isCaughtByTry(call.parent);
 }
 
-/** The mutation's error is read, or the mutation (or its error) is handed to someone who can read it. */
+// The mutation's error is read, or the mutation (or its error) is handed to someone who can read it.
 function showsError(id: Node, variables: Scope.Variable[]): boolean {
   if (id.type === 'ObjectPattern') {
     return (id.properties ?? []).some(

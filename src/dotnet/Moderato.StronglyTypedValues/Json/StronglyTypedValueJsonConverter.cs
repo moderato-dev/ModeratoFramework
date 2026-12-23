@@ -4,13 +4,8 @@ using System.Text.Json.Serialization;
 
 namespace Moderato.StronglyTypedValues.Json;
 
-/// <summary>
-/// Serializes a strongly typed value as its raw value: <see cref="int"/>, <see cref="long"/> and <see cref="decimal"/>
-/// as JSON numbers, <see cref="Guid"/>, <see cref="string"/> and <see cref="DateOnly"/> (<c>yyyy-MM-dd</c>) as JSON
-/// strings; other value types as their invariant text. Also works
-/// for dictionary keys. No reflection: safe for trimming and Native AOT. The generator derives a closed converter per
-/// type and puts it on the type as <c>[JsonConverter]</c>, so every serializer uses it without registration.
-/// </summary>
+/// <summary>Serializes a strongly typed value as its raw value (number or string), also as a dictionary key. No
+/// reflection: safe for trimming and Native AOT. The generator puts a closed converter on each type.</summary>
 /// <typeparam name="TSelf">The strongly typed value.</typeparam>
 /// <typeparam name="TValue">Its underlying value type.</typeparam>
 public abstract class StronglyTypedValueJsonConverter<TSelf, TValue> : JsonConverter<TSelf>
@@ -102,10 +97,8 @@ public abstract class StronglyTypedValueJsonConverter<TSelf, TValue> : JsonConve
         writer.WritePropertyName(value.ToString() ?? string.Empty);
     }
 
-    /// <summary>
-    /// Turns a read raw value into the type: <c>From</c> for an ID; a value object validates and throws a
-    /// <see cref="JsonException"/> when the value is invalid.
-    /// </summary>
+    /// <summary>Turns a read raw value into the type: <c>From</c> for an ID; a value object validates and throws a
+    /// <see cref="JsonException"/> when the value is invalid.</summary>
     /// <param name="value">The raw value from JSON.</param>
     /// <returns>The strongly typed value.</returns>
     protected virtual TSelf Wrap(TValue value) => TSelf.From(value);

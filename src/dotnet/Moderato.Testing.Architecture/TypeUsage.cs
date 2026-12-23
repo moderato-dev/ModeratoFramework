@@ -3,10 +3,7 @@ using System.Reflection.Emit;
 
 namespace Moderato.Testing.Architecture;
 
-/// <summary>
-/// Every type a type uses: its base types, members, signatures and method bodies (IL). A constant is copied into the
-/// code that uses it, so its declaring type does not show.
-/// </summary>
+// A constant is copied into the code that uses it: its declaring type does not show.
 internal static class TypeUsage
 {
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
@@ -21,7 +18,7 @@ internal static class TypeUsage
 
     public static IEnumerable<Type> Of(Type type) => Direct(type).SelectMany(Parts).Distinct();
 
-    /// <summary>The type written in the source: a lambda or an async method compiles to a nested type.</summary>
+    // A lambda or an async method compiles to a nested type.
     public static Type Outermost(Type type)
     {
         var outer = type;

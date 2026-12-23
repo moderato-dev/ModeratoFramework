@@ -5,7 +5,6 @@ import type { PlopTypes } from '@turbo/gen';
 import { describe, expect, it } from 'vitest';
 import { registerModeratoGenerators } from '../src/index.js';
 
-/** The generator an app registers, as plop would receive it. */
 function generator(
   fixed?: Parameters<typeof registerModeratoGenerators>[1],
   destination = '/dest',

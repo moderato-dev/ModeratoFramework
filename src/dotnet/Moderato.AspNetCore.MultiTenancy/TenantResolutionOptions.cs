@@ -16,7 +16,6 @@ public sealed class TenantResolutionOptions
     public int UnknownTenantStatusCode { get; set; } = StatusCodes.Status403Forbidden;
 }
 
-/// <summary>Validates <see cref="TenantResolutionOptions"/>.</summary>
 internal sealed class TenantResolutionOptionsValidator : IValidateOptions<TenantResolutionOptions>
 {
     public ValidateOptionsResult Validate(string? name, TenantResolutionOptions options)

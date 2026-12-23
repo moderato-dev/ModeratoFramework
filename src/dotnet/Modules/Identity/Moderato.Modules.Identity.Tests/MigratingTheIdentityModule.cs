@@ -8,11 +8,6 @@ using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>
-/// The app's Migrator migrates the identity module from its package (<c>IdentityMigrations.MigrateUp</c>), with its own
-/// history <c>identity.VersionInfo</c>; the schema it creates is exactly what Identity's EF Core store maps, and an
-/// account round-trips.
-/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class MigratingTheIdentityModule(
@@ -74,16 +69,13 @@ public sealed class MigratingTheIdentityModule(
     }
 }
 
-/// <summary>
-/// The tests that need SQL Server share one <see cref="TestSqlServer"/>; the fast tests run without it.
-/// </summary>
+// A collection fixture, not an assembly fixture: the fast tests run without SQL Server.
 [CollectionDefinition(Name)]
 public sealed class SqlServerTests : ICollectionFixture<TestSqlServer>
 {
     public const string Name = "SqlServer";
 }
 
-/// <summary>One database with the identity module's migrations, as the app's Migrator runs them.</summary>
 public sealed class IdentityDatabase(
     TestSqlServer sqlServer
 ) : DatabaseFixture(sqlServer)

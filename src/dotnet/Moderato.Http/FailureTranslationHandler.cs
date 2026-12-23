@@ -3,9 +3,7 @@ using Polly.Timeout;
 
 namespace Moderato.Http;
 
-/// <summary>
-/// Outermost handler: the resilience library's exceptions never reach an adapter (no Polly types in the public API).
-/// </summary>
+// Outermost: the resilience library's exceptions never reach an adapter (no Polly types in the public API).
 internal sealed class FailureTranslationHandler(
     string clientName
 ) : DelegatingHandler

@@ -10,17 +10,9 @@ namespace Moderato.Http;
 /// <summary>Registration of outbound HTTP clients for integration adapters (ADR-0021).</summary>
 public static class ModeratoHttpServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds the typed client of an adapter that implements a domain port, with the standard outbound behaviour:
-    /// total and attempt timeouts, retry with exponential backoff and jitter only for idempotent methods or calls with
-    /// an <c>Idempotency-Key</c>, a circuit breaker, validated settings (<see cref="ModeratoHttpClientOptions"/> from
-    /// <c>Moderato:Http:Clients:{name}</c>), no context or baggage to third parties, and only W3C trace headers sent.
-    /// Add authentication on the result (<see cref="ModeratoHttpClientBuilderExtensions"/>).
-    /// </summary>
-    /// <typeparam name="TClient">The adapter class; takes an <see cref="HttpClient"/> in its constructor.</typeparam>
-    /// <param name="services">The service collection.</param>
-    /// <param name="name">The client name: the configuration key and the name in logs and metrics.</param>
-    /// <param name="configure">Code defaults; configuration overrides them.</param>
+    /// <summary>Adds the typed client of an adapter with timeouts, a circuit breaker and retries (only idempotent
+    /// methods or calls with an <c>Idempotency-Key</c>). Context and baggage never go to third parties. Settings:
+    /// <c>Moderato:Http:Clients:{name}</c>, which override <paramref name="configure"/>.</summary>
     public static IHttpClientBuilder AddModeratoHttpClient<TClient>(
         this IServiceCollection services, string name, Action<ModeratoHttpClientOptions>? configure = null)
         where TClient : class

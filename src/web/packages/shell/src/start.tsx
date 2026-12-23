@@ -34,15 +34,15 @@ export interface StartAppOptions extends Pick<
    */
   signIn?: boolean;
   /**
-   * The version this frontend was built with (`import.meta.env.VITE_APP_VERSION`, set by the pipeline from the git tag, ADR-0046).
-   * When an API response carries another `Moderato-App-Version`, the shell shows the new version banner. Absent (a local build): no check.
+   * The version of this build (`VITE_APP_VERSION`, ADR-0046). An API response with another `Moderato-App-Version` shows
+   * the new version banner. Absent (a local build): no check.
    */
   appVersion?: string | undefined;
 }
 
 /**
- * Boots an app: applies and watches the remembered colour scheme, keeps `<html lang>` on the i18n language, loads `/config.json`, wires the API client (CSRF header, `traceparent`,
- * 401 → session-expired dialog, problem logging, app version check, environment header), shows the environment banner, reports Core Web Vitals and renders the providers and router. `signIn: false`: without the BFF.
+ * Boots an app: loads `/config.json`, wires the API client, colour scheme, language, telemetry and banners, and renders
+ * the providers and router. `signIn: false`: without the BFF.
  */
 export async function startApp({
   router,

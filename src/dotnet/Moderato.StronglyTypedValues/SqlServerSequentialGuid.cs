@@ -1,17 +1,13 @@
 namespace Moderato.StronglyTypedValues;
 
-/// <summary>
-/// Creates Guids that SQL Server sorts in creation order. SQL Server compares a <c>uniqueidentifier</c> on its last 6
-/// bytes first, then bytes 8-9, 6-7, 4-5 and 0-3, so an RFC 9562 version 7 Guid (timestamp in front) lands at a random
-/// place in a clustered index. This puts the bytes of a version 7 Guid in that order: the millisecond timestamp in the
-/// last 6 bytes, the random part in front. The result is not a version 7 Guid; it is ordered per millisecond and random
-/// within one.
-/// </summary>
+/// <summary>Creates Guids that SQL Server sorts in creation order. SQL Server compares a <c>uniqueidentifier</c> on its
+/// last 6 bytes first, then bytes 8-9, 6-7, 4-5 and 0-3, so an RFC 9562 version 7 Guid (timestamp in front) lands at a
+/// random place in a clustered index. This puts the bytes of a version 7 Guid in that order: the millisecond timestamp
+/// in the last 6 bytes, the random part in front. The result is not a version 7 Guid; it is ordered per millisecond and
+/// random within one.</summary>
 public static class SqlServerSequentialGuid
 {
-    /// <summary>
-    /// Byte positions (<see cref="Guid.ToByteArray()"/> layout) in the order SQL Server compares them.
-    /// </summary>
+    // Byte positions (Guid.ToByteArray() layout) in the order SQL Server compares them.
     private static ReadOnlySpan<byte> SqlServerOrder => [10, 11, 12, 13, 14, 15, 8, 9, 6, 7, 4, 5, 0, 1, 2, 3];
 
     /// <summary>

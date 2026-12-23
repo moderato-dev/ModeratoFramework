@@ -22,14 +22,8 @@ public sealed record OutboxMessageRow(
 /// </summary>
 public static partial class OutboxReader
 {
-    /// <summary>
-    /// The messages in <paramref name="schema"/>'s outbox, in the order they were published; only
-    /// <paramref name="type"/> when given. The relay deletes what it sent: read before <c>RelayAsync</c>.
-    /// </summary>
-    /// <param name="database">The test database.</param>
-    /// <param name="schema">The module's schema, e.g. <c>banking</c>.</param>
-    /// <param name="type">Only this message type; <see langword="null"/> = all.</param>
-    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <summary>The messages in <paramref name="schema"/>'s outbox, in the order they were published; only
+    /// <paramref name="type"/> when given. The relay deletes what it sent: read before <c>RelayAsync</c>.</summary>
     /// <returns>The messages.</returns>
     /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier.</exception>
     [SuppressMessage(

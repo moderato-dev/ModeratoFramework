@@ -1,4 +1,3 @@
-/** A recording fetch: answers by `METHOD /path` with JSON (or a Response factory). */
 export interface Recorded {
   method: string;
   url: URL;

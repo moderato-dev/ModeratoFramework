@@ -21,7 +21,6 @@ public sealed class IdempotencyOptions
         new HashSet<string>(["Content-Type", "Content-Language", "Location", "ETag"], StringComparer.OrdinalIgnoreCase);
 }
 
-/// <summary>Validates <see cref="IdempotencyOptions"/>.</summary>
 internal sealed class IdempotencyOptionsValidator : IValidateOptions<IdempotencyOptions>
 {
     public ValidateOptionsResult Validate(string? name, IdempotencyOptions options)

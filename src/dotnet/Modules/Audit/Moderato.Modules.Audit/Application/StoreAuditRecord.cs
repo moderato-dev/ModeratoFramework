@@ -6,12 +6,8 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.Audit.Application;
 
-/// <summary>
-/// Stores one delivered record, once: delivery is at least once, so a record already stored (same <c>recordId</c>,
-/// another message) is skipped; the inbox skips a redelivered message. Runs in the scope the pump restored from the
-/// message: in a tenant scope only that tenant's records are accepted; in host scope (host work, host maintenance) the
-/// record's tenant is kept.
-/// </summary>
+// Delivery is at least once: a record already stored under another message ID is skipped here, a redelivered message by
+// the inbox.
 internal sealed class StoreAuditRecord(
     IAuditRecordStore records,
     ITenantContext? tenantContext

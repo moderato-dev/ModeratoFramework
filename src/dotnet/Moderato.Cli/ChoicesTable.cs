@@ -2,10 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>
-/// Fills the choices of the generated CLAUDE.md from the answers. The template marks open values with &lt;...&gt;; an
-/// undecided answer keeps that placeholder, so the AI working in the app sees what is still to decide.
-/// </summary>
+// An undecided answer keeps its <...> placeholder, so the AI working in the app sees what is still to decide.
 internal static class ChoicesTable
 {
     private const string DescriptionPlaceholder = "<What the app does, for whom.>";

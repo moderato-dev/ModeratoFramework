@@ -3,11 +3,6 @@ using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// The primitive schema of every strongly typed value, from the catalogs: <c>long</c> int64, <c>int</c> int32,
-/// <c>decimal</c>
-/// number, <c>Guid</c> uuid, <c>DateOnly</c> date, <c>string</c>.
-/// </summary>
 internal sealed class IdSchemas : IStronglyTypedValueVisitor
 {
     private readonly Dictionary<Type, IdSchema> _schemas = [];
@@ -42,7 +37,4 @@ internal sealed class IdSchemas : IStronglyTypedValueVisitor
         };
 }
 
-/// <summary>A primitive JSON schema type and format.</summary>
-/// <param name="Type">The JSON type.</param>
-/// <param name="Format">The format, if any.</param>
 internal sealed record IdSchema(JsonSchemaType Type, string? Format);

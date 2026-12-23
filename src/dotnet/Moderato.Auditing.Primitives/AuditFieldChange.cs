@@ -1,8 +1,7 @@
 namespace Moderato.Auditing.Primitives;
 
-/// <summary>
-/// A changed field of an audited entity: the field name is a key (translated on read), values are typed.
-/// </summary>
+/// <summary>A changed field of an audited entity: the field name is a key (translated on read), values are
+/// typed.</summary>
 /// <param name="Field">The field key (<c>name</c>).</param>
 /// <param name="OldValue">The value before; <see langword="null"/> when it was empty or the entity is new.</param>
 /// <param name="NewValue">The value after; <see langword="null"/> when it is empty or the entity is deleted.</param>

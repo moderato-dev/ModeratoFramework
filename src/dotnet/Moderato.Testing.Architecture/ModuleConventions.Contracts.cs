@@ -12,13 +12,9 @@ public sealed partial class ModuleConventions
     private const string ErrorsTranslatedRule = "Every DomainError is translated in every locale.";
     private const string AuditRule = "Every aggregate has an audit configuration.";
 
-    /// <summary>
-    /// Rule: every integration event of the Application.Contracts assembly (a non-abstract type implementing
+    /// <summary>Rule: every integration event of the Application.Contracts assembly (a non-abstract type implementing
     /// <see cref="IIntegrationEvent"/>, or named <c>*IntegrationEvent</c>) is in the AsyncAPI document. Feed it the
-    /// message names of the generated document.
-    /// </summary>
-    /// <param name="documentedEventNames">The event names in the document: simple
-    /// (<c>AccountOpenedIntegrationEvent</c>) or full type names.</param>
+    /// message names of the generated document.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions EveryIntegrationEventIsDocumented(IEnumerable<string> documentedEventNames)
     {
@@ -53,9 +49,8 @@ public sealed partial class ModuleConventions
         return this;
     }
 
-    /// <summary>
-    /// Rule: every <see cref="DomainError"/> code is a translation key in every locale. Fails when no locale is given.
-    /// </summary>
+    /// <summary>Rule: every <see cref="DomainError"/> code is a translation key in every locale. Fails when no locale
+    /// is given.</summary>
     /// <typeparam name="TKeys">A collection of keys, e.g. an array or a set.</typeparam>
     /// <param name="translationKeysByLocale">The keys of each locale file, by locale (<c>en</c>, <c>nl</c>).</param>
     /// <returns>This object, to chain.</returns>
@@ -83,10 +78,8 @@ public sealed partial class ModuleConventions
         return this;
     }
 
-    /// <summary>
-    /// Rule: every aggregate (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly) has an audit
-    /// configuration.
-    /// </summary>
+    /// <summary>Rule: every aggregate (a non-abstract <see cref="AggregateRoot"/> of the Domain assembly) has an audit
+    /// configuration.</summary>
     /// <param name="auditedAggregates">The aggregate types that have an audit configuration.</param>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions EveryAggregateHasAuditConfiguration(IEnumerable<Type> auditedAggregates)
@@ -110,10 +103,7 @@ public sealed partial class ModuleConventions
             .Select(ReadCode)];
     }
 
-    /// <summary>
-    /// The code is a constructor argument of <see cref="DomainError"/>, so the error is built once with default
-    /// arguments.
-    /// </summary>
+    // The code is a constructor argument: the error is built once with default arguments to read it.
     private static (Type Type, string? Code, string Problem) ReadCode(Type type)
     {
         var constructor =

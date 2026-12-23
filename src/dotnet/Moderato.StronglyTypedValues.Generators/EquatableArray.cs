@@ -2,10 +2,7 @@ using System.Collections;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>
-/// Immutable array with value equality, so pipeline models compare by content and the generator stays cached.
-/// </summary>
-/// <typeparam name="T">The element type.</typeparam>
+// Value equality: pipeline models compare by content, so the generator stays cached.
 internal readonly struct EquatableArray<T> : IEquatable<EquatableArray<T>>, IReadOnlyList<T>
     where T : IEquatable<T>
 {

@@ -55,7 +55,6 @@ const items = [
   { id: '9b2e1c55-0d6f-4a8e-b0a4-2f3c1d9e8a10', name: 'Grace' },
 ];
 
-/** A fake backend: the list as the host serves it. */
 function backend(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/${kebabOf(module)}/${n.kebab}') {

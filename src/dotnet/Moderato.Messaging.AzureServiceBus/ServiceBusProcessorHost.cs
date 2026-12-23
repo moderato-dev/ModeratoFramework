@@ -5,10 +5,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>
-/// Runs one session processor per subscription of the host's registry (opt-in: provisions the topology first). Stopping
-/// lets the handlers in flight finish; the host's shutdown timeout cancels them (their messages are then redelivered).
-/// </summary>
 internal sealed partial class ServiceBusProcessorHost(
     ServiceBusConnection connection,
     ServiceBusTopology topology,
@@ -27,9 +23,6 @@ internal sealed partial class ServiceBusProcessorHost(
     private bool _isAbortReleased;
     private readonly ILogger _logger = loggers.CreateLogger<ServiceBusProcessorHost>();
 
-    /// <summary>
-    /// The processors started; zero when <see cref="AzureServiceBusOptions.IsReceivingEnabled"/> is off.
-    /// </summary>
     internal int ProcessorCount
     {
         get

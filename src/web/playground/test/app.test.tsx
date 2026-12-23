@@ -17,7 +17,6 @@ import { createAppI18n } from '../src/i18n.js';
 import { Layout } from '../src/Layout.js';
 import { features } from '../src/router.js';
 
-/** The real composition (shell, adapter, feature, BFF client) against the MSW mock. */
 async function renderApp(path: string, language = 'en') {
   const config = parseRuntimeConfig({
     apiBaseUrl: 'http://localhost',

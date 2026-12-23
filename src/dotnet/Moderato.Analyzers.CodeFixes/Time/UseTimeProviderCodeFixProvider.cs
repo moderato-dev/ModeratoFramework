@@ -7,12 +7,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Moderato.Analyzers.CodeFixes.Time;
 
-/// <summary>
-/// MOD0301 fix: replaces the system clock with a <c>TimeProvider</c> in scope (local, parameter, primary constructor
-/// parameter, field or property). Only exact equivalents: <c>DateTimeOffset.UtcNow</c> → <c>GetUtcNow()</c>,
-/// <c>DateTimeOffset.Now</c> → <c>GetLocalNow()</c>, <c>DateTime.UtcNow</c> → <c>GetUtcNow().UtcDateTime</c>.
-/// <c>DateTime.Now</c>/<c>Today</c> have no fix (their <c>Kind</c> would change).
-/// </summary>
+/// <summary>MOD0301 fix: replaces the system clock with a <c>TimeProvider</c> in scope (local, parameter, primary
+/// constructor parameter, field or property). Only exact equivalents: <c>DateTimeOffset.UtcNow</c> →
+/// <c>GetUtcNow()</c>, <c>DateTimeOffset.Now</c> → <c>GetLocalNow()</c>, <c>DateTime.UtcNow</c> →
+/// <c>GetUtcNow().UtcDateTime</c>. <c>DateTime.Now</c>/<c>Today</c> have no fix (their <c>Kind</c> would
+/// change).</summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UseTimeProviderCodeFixProvider))]
 public sealed class UseTimeProviderCodeFixProvider : CodeFixProvider
 {

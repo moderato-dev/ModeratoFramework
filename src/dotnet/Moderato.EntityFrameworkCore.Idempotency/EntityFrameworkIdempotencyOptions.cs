@@ -12,7 +12,6 @@ public sealed class EntityFrameworkIdempotencyOptions
     public TimeSpan LockTimeout { get; set; } = TimeSpan.FromSeconds(1);
 }
 
-/// <summary>Validates <see cref="EntityFrameworkIdempotencyOptions"/>.</summary>
 internal sealed class EntityFrameworkIdempotencyOptionsValidator : IValidateOptions<EntityFrameworkIdempotencyOptions>
 {
     private static readonly TimeSpan MaxLockTimeout = TimeSpan.FromMinutes(1);

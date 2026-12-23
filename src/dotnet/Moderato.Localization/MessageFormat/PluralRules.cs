@@ -1,16 +1,8 @@
 namespace Moderato.Localization.MessageFormat;
 
-/// <summary>
-/// CLDR plural rules for the supported languages. Cardinal: en, nl, de (and any other language) <c>one</c> = integer 1
-/// without visible decimals; fr <c>one</c> = 0 ≤ n &lt; 2, <c>many</c> = a non-zero multiple of 1 000 000.
-/// Ordinal: en one/two/few (1st, 2nd, 3rd, 11th…); fr one = 1; others <c>other</c> only.
-/// </summary>
+// CLDR plural rules; fr "many" = a non-zero multiple of 1 000 000.
 internal static class PluralRules
 {
-    /// <param name="language">Two-letter ISO language.</param>
-    /// <param name="number">The absolute value as displayed (rounded to the displayed decimals).</param>
-    /// <param name="visibleDecimals">Visible fraction digits (CLDR operand <c>v</c>).</param>
-    /// <param name="isOrdinal"><see langword="true"/> for <c>selectordinal</c>.</param>
     public static PluralCategory Select(string language, decimal number, int visibleDecimals, bool isOrdinal)
     {
         var integer = decimal.Truncate(number);

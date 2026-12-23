@@ -5,12 +5,8 @@ using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// Hangfire's logging is process-wide (a static provider, loggers bound when created). This provider forwards every
-/// Hangfire log to the logger factory of the most recently started host that is still running, so stopped or disposed
-/// hosts (tests, <c>WebApplicationFactory</c>) never receive logs and several hosts in one process do not break each
-/// other.
-/// </summary>
+// Hangfire's logging is process-wide: forwarding to the last started host that still runs keeps a disposed host (tests)
+// from getting logs.
 internal sealed class HangfireLogForwarder : ILogProvider
 {
     public static readonly HangfireLogForwarder Instance = new();
@@ -22,7 +18,6 @@ internal sealed class HangfireLogForwarder : ILogProvider
     {
     }
 
-    /// <summary>Forwards Hangfire's logs to <paramref name="factory"/> until the returned handle is disposed.</summary>
     public IDisposable Attach(ILoggerFactory factory)
     {
         lock (_gate)

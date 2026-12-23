@@ -16,18 +16,9 @@ namespace Moderato.Messaging;
 /// </summary>
 public static class MessagingServiceCollectionExtensions
 {
-    /// <summary>
-    /// Registers what <paramref name="module"/> publishes, consumes and translates, and its keyed scoped
+    /// <summary>Registers what <paramref name="module"/> publishes, consumes and translates, and its keyed scoped
     /// <see cref="IOutbox"/>. Call once per module, in <c>IModule.Install</c>. Rules that span modules are checked when
-    /// the registry is first used (on start).
-    /// </summary>
-    /// <param name="services">The host's services.</param>
-    /// <param name="module">The module name (<c>IModule.Name</c>, camelCase).</param>
-    /// <param name="configure">Registers publications, subscriptions, domain event handlers and stores.</param>
-    /// <returns>The same services.</returns>
-    /// <exception cref="ArgumentException">The module name is not camelCase.</exception>
-    /// <exception cref="InvalidOperationException">The module is registered twice, or <c>On&lt;T&gt;()</c> has no
-    /// <c>HandleWith</c>.</exception>
+    /// the registry is first used (on start).</summary>
     public static IServiceCollection AddMessaging(
         this IServiceCollection services,
         string module,
@@ -62,14 +53,11 @@ public static class MessagingServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Adds the messaging runtime of the host: <see cref="IMessagePump"/>, <see cref="OutboxRelay"/> and its background
-    /// service, options validated on start, metrics and tracing. Configure exactly one transport in
-    /// <paramref name="configure"/>.
-    /// </summary>
+    /// <summary>Adds the messaging runtime of the host: <see cref="IMessagePump"/>, <see cref="OutboxRelay"/> and its
+    /// background service, options validated on start, metrics and tracing. Configure exactly one transport in
+    /// <paramref name="configure"/>.</summary>
     /// <param name="services">The host's services.</param>
     /// <param name="configure">Sets the transport and options.</param>
-    /// <returns>The same services.</returns>
     public static IServiceCollection AddModeratoMessaging(
         this IServiceCollection services,
         Action<ModeratoMessagingBuilder> configure)
@@ -119,14 +107,9 @@ public static class MessagingServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Replaces the transport the host chose with another, after the host registered its services: for a test fixture
-    /// that runs the production transport (<c>ConfigureTestServices</c>) while the host uses the in-process one in
-    /// <c>Testing</c>. The subscriptions and the relay and pump settings of the host stay.
-    /// </summary>
-    /// <param name="services">The host's services, with <see cref="AddModeratoMessaging"/> already called.</param>
-    /// <param name="configure">Sets the new transport (<c>UseAzureServiceBus(…)</c>, <c>UseInProcess()</c>).</param>
-    /// <returns>The same services.</returns>
+    /// <summary>Replaces the transport the host chose with another, after the host registered its services: for a test
+    /// fixture that runs the production transport (<c>ConfigureTestServices</c>) while the host uses the in-process one
+    /// in <c>Testing</c>. The subscriptions and the relay and pump settings of the host stay.</summary>
     /// <exception cref="InvalidOperationException">The host has no messaging runtime yet.</exception>
     public static IServiceCollection ReplaceModeratoMessagingTransport(
         this IServiceCollection services,

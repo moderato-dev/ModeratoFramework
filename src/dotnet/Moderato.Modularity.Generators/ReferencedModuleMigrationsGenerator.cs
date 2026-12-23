@@ -6,15 +6,9 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Moderato.Modularity.Generators;
 
-/// <summary>
-/// <c>migrator.AddReferencedModules()</c> for the app's Migrator: emits <see cref="HintName"/> with one
-/// <c>migrator.Add("&lt;name&gt;", &lt;M&gt;Migrations.MigrateUp)</c> per referenced assembly marked
-/// <c>[assembly: ModuleMigrationsAssembly(typeof(&lt;M&gt;Migrations), &lt;M&gt;Names.ConnectionStringName)]</c>, in
-/// name order (ADR-0005; found at compile time like <see cref="ReferencedModulesGenerator"/>, ADR-0044). With
-/// Moderato.Jobs.Hangfire referenced it also emits <see cref="HangfireHintName"/>: <c>migrator.AddHangfire()</c>, which
-/// a package cannot offer without pulling FluentMigrator into the host. Emits nothing in a project without
-/// <c>Moderato.Migrations</c>.
-/// </summary>
+/// <summary>Generates <c>migrator.AddReferencedModules()</c> for the app's Migrator, one <c>migrator.Add(…)</c> per
+/// referenced migrations assembly (ADR-0005, ADR-0044), and <c>migrator.AddHangfire()</c> when Moderato.Jobs.Hangfire
+/// is referenced.</summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
 {
@@ -24,7 +18,6 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
     /// <summary>The generated <c>AddHangfire()</c>.</summary>
     public const string HangfireHintName = "HangfireMigrations.g.cs";
 
-    /// <summary>Tracking name of the step that scans the referenced assemblies.</summary>
     internal const string ScanStep = "ScanReferencedMigrationsAssemblies";
 
     private const string MethodName = "AddReferencedModules";
@@ -184,10 +177,7 @@ public sealed class ReferencedModuleMigrationsGenerator : IIncrementalGenerator
 
         """.Replace("\r\n", "\n").Replace("{Version}", GeneratorVersion);
 
-    /// <summary>
-    /// One marked migrations assembly: its <c>&lt;M&gt;Migrations</c> class and the module's connection string name.
-    /// </summary>
-    /// <remarks>No record struct: netstandard2.0 has no <c>IsExternalInit</c>.</remarks>
+    // No record struct: netstandard2.0 has no IsExternalInit.
     private readonly struct ModuleMigrations(
         string type,
         string connectionStringName

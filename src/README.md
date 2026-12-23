@@ -26,6 +26,11 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 - Registration names (#28): the rule lives in `claude/plugins/moderato-dotnet/skills/dotnet-backend/references/architecture.md` (Wiring); `scripts/tests/registration-names.test.mjs` checks every package's `PublicAPI.*.txt` (also C# 14 extension blocks) and the source for generic `this TBuilder` registrations (the files drop `where`). App code is not checked by it.
 - A test project without source files passes with zero tests; once it has a `.cs` file, zero tests fails.
 
+## Comments
+- XML docs (`src/dotnet`) and TSDoc (`src/web`) only on the public API: public or protected types and members, exports and their members. At most 5 lines, tags included; the `<param>` of a record is the doc of that member and does not count. More to say → `<Package>.md`.
+- Everything else, tests included: no comment, except a required why (constraint, invariant, workaround) of at most 2 lines.
+- Gate: `scripts/tests/comments.test.mjs`; whether a why is required is for review. Apps have a stricter rule: `dotnet-backend` platform.md, Comments.
+
 ## New package
 ```bash
 node scripts/new-package.mjs Jobs.InMemory --ref Jobs.Abstractions   # --analyzer | --meta, --no-tests

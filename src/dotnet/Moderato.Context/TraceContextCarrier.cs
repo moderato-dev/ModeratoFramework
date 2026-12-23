@@ -2,7 +2,6 @@ using System.Diagnostics;
 
 namespace Moderato.Context;
 
-/// <summary>Carries the W3C trace context of <see cref="Activity.Current"/>; never baggage.</summary>
 internal sealed class TraceContextCarrier : IContextCarrier
 {
     private static readonly ActivitySource Source = new(ContextTelemetry.ActivitySourceName);

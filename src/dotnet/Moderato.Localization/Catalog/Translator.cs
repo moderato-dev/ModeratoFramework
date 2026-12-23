@@ -6,7 +6,6 @@ using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Catalog;
 
-/// <summary>Looks up and formats translations; reports each missing key and each invalid translation once.</summary>
 internal sealed class Translator(
     Lazy<MessageCatalog> catalog,
     ILogger logger
@@ -58,10 +57,6 @@ internal sealed class Translator(
             entry.Origin);
     }
 
-    /// <summary>
-    /// <see cref="IStringLocalizer"/> arguments: one <see cref="IReadOnlyDictionary{TKey, TValue}"/> fills named
-    /// placeholders; otherwise the arguments fill numbered placeholders <c>{0}</c>, <c>{1}</c>, ….
-    /// </summary>
     public static IReadOnlyDictionary<string, object?> ToArguments(object[] arguments)
     {
         if (arguments is [IReadOnlyDictionary<string, object?> named])

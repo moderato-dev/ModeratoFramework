@@ -12,7 +12,6 @@ using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Audit.Tests;
 
-/// <summary>The host adds the audit module once and lists the modules it audits: explicit, no scanning.</summary>
 public sealed class AddingTheAuditModule
 {
     private const string ConnectionString = "Server=unused;Database=unused;Integrated Security=true";

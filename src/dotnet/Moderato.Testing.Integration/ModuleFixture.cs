@@ -4,13 +4,9 @@ using Xunit;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// A class fixture that hosts one module without an app (<see cref="ModuleHostBuilder"/>) on its own test database:
-/// creates and migrates the database (<see cref="DatabaseFixture"/>; override <c>MigrateAsync</c> with the module's own
-/// migrations, e.g. <c>BankingMigrations.MigrateUp(connectionString)</c>), points the module's connection string at it,
-/// applies <see cref="ConfigureHost"/> (fakes for ports, settings, tenants) and starts the host, so startup errors fail
-/// the fixture.
-/// </summary>
+/// <summary>A class fixture that hosts one module without an app (<see cref="ModuleHostBuilder"/>) on its own test
+/// database: override <c>MigrateAsync</c> with the module's migrations; <see cref="ConfigureHost"/> adds fakes,
+/// settings and tenants.</summary>
 /// <typeparam name="TModule">The module under test.</typeparam>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
 public abstract class ModuleFixture<TModule>(

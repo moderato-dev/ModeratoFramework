@@ -2,9 +2,6 @@ using System.Net.Http.Headers;
 
 namespace Moderato.Http;
 
-/// <summary>
-/// Sets <c>Authorization</c> from an <see cref="IOutboundTokenProvider"/>, replacing whatever the request carried.
-/// </summary>
 internal sealed class TokenAuthenticationHandler(
     string clientName,
     IOutboundTokenProvider provider
@@ -20,7 +17,6 @@ internal sealed class TokenAuthenticationHandler(
     }
 }
 
-/// <summary>Sets an API key header, replacing any value the request carried.</summary>
 internal sealed class ApiKeyAuthenticationHandler(
     string headerName,
     Func<string> apiKey

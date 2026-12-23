@@ -5,20 +5,17 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Moderato.Modularity.Generators;
 
-/// <summary>
-/// <c>builder.AddReferencedModules()</c> for a host project: emits <see cref="HintName"/> with one explicit
+/// <summary><c>builder.AddReferencedModules()</c> for a host project: emits <see cref="HintName"/> with one explicit
 /// <c>builder.AddModule&lt;T&gt;()</c> per module the project references, found at compile time (ADR-0019: no runtime
 /// scanning; ADR-0044). A module = a public, non-abstract, non-generic class implementing <c>IModule</c> with a public
 /// parameterless constructor, in a referenced assembly; framework modules (<c>IFrameworkModule</c>) are left out: they
-/// take options (<c>AddAuditModule</c>). Emits nothing in a project that does not call it.
-/// </summary>
+/// take options (<c>AddAuditModule</c>). Emits nothing in a project that does not call it.</summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class ReferencedModulesGenerator : IIncrementalGenerator
 {
     /// <summary>The generated file.</summary>
     public const string HintName = "AppModules.g.cs";
 
-    /// <summary>Tracking name of the step that scans the referenced assemblies.</summary>
     internal const string ScanStep = "ScanReferencedAssemblies";
 
     private const string MethodName = "AddReferencedModules";

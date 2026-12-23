@@ -1,6 +1,5 @@
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>The C# of a value object (ADR-0042): every member except the ones the author wrote.</summary>
 internal static partial class SourceWriter
 {
     private const string Invariant = "global::System.Globalization.CultureInfo.InvariantCulture";
@@ -155,9 +154,6 @@ internal static partial class SourceWriter
         }
         """;
 
-    /// <summary>
-    /// The null guard for <c>string</c> and the call to the author's <c>Normalize</c>, each on its own line.
-    /// </summary>
     private static string Prepare(ValueObjectModel model) =>
         (model.Kind == IdValueKind.String
             ? "    global::System.ArgumentNullException.ThrowIfNull(value);\n"
@@ -186,9 +182,6 @@ internal static partial class SourceWriter
             TryParse(s, provider, out var result) ? result : throw new global::System.FormatException("The value is not a valid {{model.Name}}.");
         """;
 
-    /// <summary>
-    /// <c>TryParse</c>: the raw value in the invariant culture, then <c>TryCreate</c> (normalizes and validates).
-    /// </summary>
     private static string ValueObjectTryParse(IdValueKind kind, string self, string input, string attribute)
     {
         var (condition, raw) = kind switch

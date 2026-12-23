@@ -10,13 +10,9 @@ public static partial class FrameworkConventions
 
     private static readonly string[] AppProjects = ["Host", "Worker", "Migrator", "ConventionTests", "FlowTests"];
 
-    /// <summary>
-    /// Rule: every project of a module lies in the module's folder, its tests included:
-    /// <c>src/Catalog/Catalog.Domain.Tests/Catalog.Domain.Tests.csproj</c>. A module is a <c>&lt;Module&gt;.Module</c>
-    /// project; its projects are those named <c>&lt;Module&gt;.*</c>. In an app named like its module
-    /// (<c>&lt;Module&gt;.Host</c> exists) the host, worker, migrator, convention and flow tests belong to the app.
-    /// Build output, <c>node_modules</c> and folders that start with a dot are skipped.
-    /// </summary>
+    /// <summary>Rule: every project <c>&lt;Module&gt;.*</c> of a module, its tests included, lies in the module's
+    /// folder. In an app named like its module the host, worker, migrator, convention and flow tests belong to the
+    /// app.</summary>
     /// <param name="repositoryRoot">The folder that holds <c>src</c> and <c>tests</c>.</param>
     public static void ModulesKeepTheirProjectsTogether(string repositoryRoot)
     {

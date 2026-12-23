@@ -5,15 +5,10 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 /// <summary>Maps the outbox and inbox tables into a module's DbContext.</summary>
 public static class OutboxModelBuilderExtensions
 {
-    /// <summary>
-    /// Maps <see cref="OutboxTables.OutboxTableName"/>, <see cref="OutboxTables.InboxTableName"/> and
-    /// <see cref="OutboxTables.SequenceName"/> into the model's default schema (the module's:
-    /// <c>modelBuilder.HasDefaultSchema("banking")</c>). Every column states its length, so a module's default string
-    /// length (<c>StringLengths.Default</c>) never changes it. Call it in <c>OnModelCreating</c>; the tables come from
-    /// the module's migration (<c>OutboxTableScripts.CreateV1</c> of <c>Moderato.Migrations</c>).
-    /// </summary>
+    /// <summary>Maps the outbox and inbox tables and <see cref="OutboxTables.SequenceName"/> into the model's default
+    /// schema. Call it in <c>OnModelCreating</c>; the tables come from the module's migration
+    /// (<c>OutboxTableScripts.CreateV1</c>).</summary>
     /// <param name="modelBuilder">The module's model builder.</param>
-    /// <returns>The same builder.</returns>
     public static ModelBuilder ApplyModeratoOutbox(this ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);

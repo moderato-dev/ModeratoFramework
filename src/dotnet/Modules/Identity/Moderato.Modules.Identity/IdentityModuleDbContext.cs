@@ -5,11 +5,7 @@ using Moderato.Contracts;
 
 namespace Moderato.Modules.Identity;
 
-/// <summary>
-/// The identity module's own DbContext: ASP.NET Core Identity's user tables (accounts, claims, logins, tokens; schema
-/// version 1) in schema <c>identity</c>. No Identity roles: roles come from the app's one role source (ADR-0036). Login
-/// keys are sized to fit a SQL Server index key and an OpenID Connect subject (logins of other schemes: #165).
-/// </summary>
+// ADR-0036: no Identity roles, roles come from the app's one role source. Login keys fit a SQL Server index key.
 internal sealed class IdentityModuleDbContext(
     DbContextOptions<IdentityModuleDbContext> options
 ) : IdentityUserContext<IdentityUser>(options)
@@ -74,6 +70,6 @@ public static class IdentityModuleTables
     /// <summary>Provider key length: an OpenID Connect <c>sub</c> is at most 255 ASCII characters.</summary>
     public const int ProviderKeyMaxLength = 256;
 
-    /// <summary>User ID length: the longest <c>nvarchar</c> key of a SQL Server index.</summary>
+    // The longest nvarchar key of a SQL Server index.
     internal const int UserIdMaxLength = 450;
 }

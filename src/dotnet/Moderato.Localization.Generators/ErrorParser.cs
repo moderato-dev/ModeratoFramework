@@ -5,14 +5,10 @@ using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>
-/// Turns a non-abstract record deriving from <c>Moderato.Results.DomainError</c> into an <see cref="ErrorModel"/>.
-/// </summary>
 internal static class ErrorParser
 {
     private const int MaxDepth = 32;
 
-    /// <summary>Cheap syntax filter: a record class with a base list (only records can derive from a record).</summary>
     public static bool IsCandidate(SyntaxNode node, CancellationToken cancellationToken) =>
         node is RecordDeclarationSyntax { BaseList.Types.Count: > 0 } record &&
         !record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword);
@@ -69,11 +65,7 @@ internal static class ErrorParser
         return null;
     }
 
-    /// <summary>
-    /// Follows the primary-constructor base calls up to the argument bound to a parameter named <c>Code</c>; that
-    /// argument must be a constant string. A code fixed in a base type of another assembly is not this project's to
-    /// check.
-    /// </summary>
+    // A code fixed in a base type of another assembly is not this project's to check.
     private static (string? Code, bool IsConstant, Location Location) ResolveCode(
         INamedTypeSymbol type, Compilation compilation, Location fallback, CancellationToken cancellationToken)
     {
@@ -154,9 +146,6 @@ internal static class ErrorParser
         return null;
     }
 
-    /// <summary>
-    /// Public instance properties (most derived first) up to <c>DomainError</c>, without <c>Code</c>.
-    /// </summary>
     private static List<ParameterModel> Parameters(INamedTypeSymbol type)
     {
         var names = new HashSet<string>(StringComparer.Ordinal) { "Code", "EqualityContract" };
@@ -208,7 +197,6 @@ internal static class ErrorParser
             isNullable);
     }
 
-    /// <summary>The generated reader names the type: accessible in the assembly, non-generic, not file-local.</summary>
     private static bool IsReadable(INamedTypeSymbol type)
     {
         for (var current = type; current is not null; current = current.ContainingType)

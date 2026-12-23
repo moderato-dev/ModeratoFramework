@@ -2,15 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Moderato.Results;
 
-/// <summary>
-/// The outcome of an operation without a value (e.g. a save): success, or its error.
-/// <typeparamref name="TError"/> is one <see cref="DomainError"/> or a <c>union</c> of them.
-/// </summary>
-/// <remarks>
-/// <para>Create it with <see cref="Result.Ok()"/>, or implicitly from an error or
-/// <see cref="Result.Fail{TError}(TError)"/>.</para>
-/// <para><c>default</c> is invalid: every member except equality and <see cref="ToString"/> throws on it.</para>
-/// </remarks>
+/// <summary>The outcome of an operation without a value: success, or its error (one <see cref="DomainError"/> or a
+/// <c>union</c> of them). Create it with <see cref="Result.Ok()"/> or implicitly from an error. <c>default</c> is
+/// invalid: its members throw.</summary>
 /// <typeparam name="TError">The error on failure.</typeparam>
 [MustUse]
 [SuppressMessage(

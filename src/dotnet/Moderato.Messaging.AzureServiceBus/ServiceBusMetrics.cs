@@ -2,12 +2,8 @@ using System.Diagnostics.Metrics;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>
-/// The adapter's instrument, on the <see cref="MessagingTelemetry.MeterName"/> meter with the same tags as the pump's.
-/// </summary>
 internal sealed class ServiceBusMetrics : IDisposable
 {
-    /// <summary>Counter: received messages settled on the broker, by outcome.</summary>
     public const string SettlementsInstrument = "moderato.messaging.servicebus.settlements";
 
     public const string Completed = "completed";

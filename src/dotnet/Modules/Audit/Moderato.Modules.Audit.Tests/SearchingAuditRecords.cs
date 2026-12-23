@@ -11,10 +11,6 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests;
 
-/// <summary>
-/// <c>QUERY /api/moderato/audit/records</c>: the caller's tenant's records, by object, user, scope, trace, time range
-/// or action; newest first in a stable order; keys and typed values, never translated text.
-/// </summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class SearchingAuditRecords(

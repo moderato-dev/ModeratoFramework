@@ -8,10 +8,9 @@ namespace Moderato.AspNetCore.Endpoints;
 /// <summary>Reads the mapped endpoints from their metadata, for convention tests (paged lists) and tooling.</summary>
 public static class EndpointCatalog
 {
-    /// <summary>
-    /// Describes every route endpoint with an HTTP method, except those excluded from the API description (OpenAPI
-    /// document, Scalar UI). Call it on a built app: <c>EndpointCatalog.Describe(factory.Services)</c>.
-    /// </summary>
+    /// <summary>Describes every route endpoint with an HTTP method, except those excluded from the API description
+    /// (OpenAPI document, Scalar UI). Call it on a built app:
+    /// <c>EndpointCatalog.Describe(factory.Services)</c>.</summary>
     /// <param name="services">The app's services (the <see cref="EndpointDataSource"/>).</param>
     /// <returns>The endpoints, one entry per HTTP method.</returns>
     public static IReadOnlyList<EndpointInfo> Describe(IServiceProvider services)

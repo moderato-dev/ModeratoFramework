@@ -13,7 +13,7 @@ import { fakeFetch } from './fake-fetch.js';
 
 const account = { accountId: 'a1', name: 'Checking', balance: 10, version: 7 };
 
-/** What orval generates for these operations, by hand. */
+// What orval generates for these operations, by hand.
 function setup(routes: Parameters<typeof fakeFetch>[0]) {
   const { fetch, calls } = fakeFetch(routes);
   const apiFetch = createApiFetch({ baseUrl: 'https://app.test/api', fetch });

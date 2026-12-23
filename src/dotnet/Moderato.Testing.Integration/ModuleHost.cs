@@ -51,10 +51,8 @@ public sealed class ModuleHost : IAsyncDisposable
     /// </summary>
     public InMemoryJobs Jobs => Services.GetRequiredService<InMemoryJobs>();
 
-    /// <summary>
-    /// One relay pass (<see cref="OutboxRelay.RelayOnceAsync"/>): the module's committed outbox messages to their
-    /// subscribers. The relay deletes what it sent: read the outbox before.
-    /// </summary>
+    /// <summary>One relay pass (<see cref="OutboxRelay.RelayOnceAsync"/>): the module's committed outbox messages to
+    /// their subscribers. The relay deletes what it sent: read the outbox before.</summary>
     /// <param name="cancellationToken">Cancels the pass.</param>
     /// <returns>The number of messages relayed.</returns>
     public Task<int> RelayAsync(CancellationToken cancellationToken) =>
@@ -85,12 +83,8 @@ public sealed class ModuleHost : IAsyncDisposable
     /// <returns>The client; dispose it.</returns>
     public HttpClient CreateAnonymousClient() => _app.GetTestClient();
 
-    /// <summary>
-    /// Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant would.
-    /// </summary>
-    /// <typeparam name="T">The result.</typeparam>
-    /// <param name="tenant">The tenant id.</param>
-    /// <param name="work">The work, with the scope's services.</param>
+    /// <summary>Runs <paramref name="work"/> in a scope of <paramref name="tenant"/>, as a request of that tenant
+    /// would.</summary>
     /// <returns>What <paramref name="work"/> returns.</returns>
     public async Task<T> InTenantAsync<T>(string tenant, Func<IServiceProvider, Task<T>> work)
     {
@@ -101,14 +95,8 @@ public sealed class ModuleHost : IAsyncDisposable
         return await work(scope.ServiceProvider).ConfigureAwait(false);
     }
 
-    /// <summary>
-    /// Delivers an integration event another module publishes to this host's subscriptions, through the message pump
-    /// (inbox, restored tenant context): the publisher module is not installed.
-    /// </summary>
-    /// <typeparam name="TEvent">The integration event.</typeparam>
-    /// <param name="integrationEvent">The event.</param>
-    /// <param name="tenant">The tenant the event was published in.</param>
-    /// <param name="cancellationToken">Cancels the delivery.</param>
+    /// <summary>Delivers an integration event another module publishes to this host's subscriptions, through the
+    /// message pump (inbox, restored tenant context): the publisher module is not installed.</summary>
     /// <returns>One result per subscription of the event.</returns>
     /// <exception cref="InvalidOperationException">No subscription of the host wants the event.</exception>
     public Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(
@@ -118,14 +106,8 @@ public sealed class ModuleHost : IAsyncDisposable
         where TEvent : class, IIntegrationEvent<TEvent> =>
         DeliverAsync(integrationEvent, tenant, Guid.CreateVersion7(Time.GetUtcNow()), cancellationToken);
 
-    /// <summary>
-    /// As the overload without a message id; the same id twice is a redelivery the inbox answers as a duplicate.
-    /// </summary>
-    /// <typeparam name="TEvent">The integration event.</typeparam>
-    /// <param name="integrationEvent">The event.</param>
-    /// <param name="tenant">The tenant the event was published in.</param>
-    /// <param name="messageId">The id of the message.</param>
-    /// <param name="cancellationToken">Cancels the delivery.</param>
+    /// <summary>As the overload without a message id; the same id twice is a redelivery the inbox answers as a
+    /// duplicate.</summary>
     /// <returns>One result per subscription of the event.</returns>
     /// <exception cref="InvalidOperationException">No subscription of the host wants the event.</exception>
     public async Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(

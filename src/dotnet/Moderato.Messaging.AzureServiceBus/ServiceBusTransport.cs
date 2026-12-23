@@ -4,19 +4,14 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>
-/// Sends each message to the topic of its module (one sender per topic, reused), in
-/// <see cref="ServiceBusMessageBatch"/>es that respect the broker's size limit. Topics run concurrently; within a
-/// topic, batches go in order and a failed batch holds back the rest of that topic (no later message of a key
-/// overtakes). Too large ⇒ permanent failure; everything else ⇒ transient (the relay backs off).
-/// </summary>
+// A failed batch holds back the rest of its topic: no later message of a key overtakes it.
 internal sealed partial class ServiceBusTransport(
     ServiceBusClient client,
     ILogger logger
 ) : IMessageTransport,
     IAsyncDisposable
 {
-    /// <summary>A cap on messages per batch besides the size limit (the service rejects very large counts).</summary>
+    // The service rejects very large counts, also below the size limit.
     internal const int MaxMessagesPerBatch = 100;
 
     private readonly ConcurrentDictionary<string, Lazy<ServiceBusSender>> _senders = new(StringComparer.Ordinal);

@@ -6,11 +6,7 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Jobs;
 
-/// <summary>
-/// Applies the recurring declarations at host start: adds or updates each one, and removes the stored recurring jobs of
-/// this host's job modules that are no longer declared. Recurring IDs of other modules are left alone, so hosts that
-/// share adapter storage but run other modules do not remove each other's jobs.
-/// </summary>
+// Recurring IDs of other modules are left alone: hosts that share storage do not remove each other's jobs.
 internal sealed class RecurringJobsSynchronizer(
     JobRegistry registry,
     IRecurringJobs recurring,

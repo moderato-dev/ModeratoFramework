@@ -2,7 +2,7 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Http;
 
-/// <summary>Outside the resilience pipeline: adds one key per call, so every retry repeats the same key.</summary>
+// Outside the resilience pipeline: every retry repeats the same key.
 internal sealed class IdempotencyKeyHandler(
     string clientName,
     IOptionsMonitor<ModeratoHttpClientOptions> options

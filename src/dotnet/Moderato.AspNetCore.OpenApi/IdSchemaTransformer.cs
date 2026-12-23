@@ -3,9 +3,6 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// A typed ID (property, route or query value) is its primitive, as its JSON converter and <c>IParsable</c> make it.
-/// </summary>
 internal sealed class IdSchemaTransformer(
     IReadOnlyDictionary<Type, IdSchema> ids
 ) : IOpenApiSchemaTransformer

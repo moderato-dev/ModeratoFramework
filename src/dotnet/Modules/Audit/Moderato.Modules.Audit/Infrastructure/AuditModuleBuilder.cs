@@ -21,13 +21,9 @@ public sealed class AuditModuleBuilder
 
     internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
 
-    /// <summary>
-    /// Subscribes to the audit records of <paramref name="modules"/> (<c>&lt;module&gt;.audit-recorded.v1</c>),
-    /// published by their <c>UseEntityFrameworkAuditing</c>. List every audited module of the host, once.
-    /// </summary>
-    /// <param name="modules">Module names (<see cref="IModule.Name"/>, camelCase), e.g. <c>"banking",
-    /// "payments"</c>.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Subscribes to the audit records of <paramref name="modules"/>
+    /// (<c>&lt;module&gt;.audit-recorded.v1</c>), published by their <c>UseEntityFrameworkAuditing</c>. List every
+    /// audited module of the host, once.</summary>
     /// <exception cref="ArgumentException">Not a module name, <c>audit</c> itself, or listed before.</exception>
     public AuditModuleBuilder AuditedModules(params IEnumerable<string> modules)
     {
@@ -57,13 +53,11 @@ public sealed class AuditModuleBuilder
         return this;
     }
 
-    /// <summary>
-    /// The audit module's database: SQL Server (schema <c>audit</c>; tables in <see cref="AuditTables"/>).
-    /// </summary>
+    /// <summary>The audit module's database: SQL Server (schema <c>audit</c>; tables in
+    /// <see cref="AuditTables"/>).</summary>
     /// <param name="connectionString">The connection string; often the application's database (one schema per
     /// module).</param>
-    /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
-    /// <returns>The same builder.</returns>
+    /// <param name="sqlServer">SQL Server options, e.g. <c>sql =>sql.EnableRetryOnFailure()</c>.</param>
     public AuditModuleBuilder UseSqlServer(
         string connectionString,
         Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
@@ -73,16 +67,9 @@ public sealed class AuditModuleBuilder
         return this;
     }
 
-    /// <summary>
-    /// The audit module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read when the
-    /// first <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI generation,
-    /// tools).
-    /// </summary>
-    /// <param name="name">The connection string name, e.g. <c>Audit</c>.</param>
-    /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
-    /// <param name="fallbackName">The connection string name to use when <paramref name="name"/> has no setting, e.g.
-    /// <c>Default</c> (one database for the whole app).</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>The audit module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read
+    /// when the first <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI
+    /// generation, tools).</summary>
     public AuditModuleBuilder UseSqlServerConnectionString(
         string name,
         Action<SqlServerDbContextOptionsBuilder>? sqlServer = null,

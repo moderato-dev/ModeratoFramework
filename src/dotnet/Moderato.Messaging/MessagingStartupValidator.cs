@@ -3,10 +3,6 @@ using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// Checks on start what DI cannot: one transport, an outbox store per publishing module, an inbox store per subscribing
-/// module, a job scheduler and the registered job for every timeout.
-/// </summary>
 internal sealed class MessagingStartupValidator(
     IServiceProvider services,
     MessagingRegistry registry

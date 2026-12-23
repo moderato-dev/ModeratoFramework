@@ -21,13 +21,11 @@ using Moderato.ServiceDefaults;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// Builds a host for one module without an app (ADR-0044): the module, the platform the app's <c>Program</c> gives
-/// every module (service defaults with container validation, tenants, auditing, in-process messaging, in-memory jobs,
-/// problem details, ETags, idempotency, current user, tenant resolution), the test authentication scheme, a fake clock,
-/// and an in-memory test server. Another module's events come in as messages, so the other module is not installed.
-/// Configure before <see cref="StartAsync"/>.
-/// </summary>
+/// <summary>Builds a host for one module without an app (ADR-0044): the module, the platform the app's <c>Program</c>
+/// gives every module (service defaults with container validation, tenants, auditing, in-process messaging, in-memory
+/// jobs, problem details, ETags, idempotency, current user, tenant resolution), the test authentication scheme, a fake
+/// clock, and an in-memory test server. Another module's events come in as messages, so the other module is not
+/// installed. Configure before <see cref="StartAsync"/>.</summary>
 public sealed class ModuleHostBuilder
 {
     private readonly Dictionary<string, string?> _settings = new(StringComparer.OrdinalIgnoreCase)
@@ -53,9 +51,8 @@ public sealed class ModuleHostBuilder
     public static ModuleHostBuilder For<TModule>()
         where TModule : class, IModule, new() => new ModuleHostBuilder().AddModule<TModule>();
 
-    /// <summary>
-    /// Adds another module the module under test needs (a subset host); installed after the earlier ones.
-    /// </summary>
+    /// <summary>Adds another module the module under test needs (a subset host); installed after the earlier
+    /// ones.</summary>
     /// <typeparam name="TModule">The module.</typeparam>
     /// <returns>This builder.</returns>
     /// <exception cref="InvalidOperationException">The module was added already, or the host started.</exception>
@@ -83,9 +80,8 @@ public sealed class ModuleHostBuilder
         return this;
     }
 
-    /// <summary>
-    /// Overrides <c>ConnectionStrings:{name}</c>, e.g. with a <see cref="TestDatabase.ConnectionString"/>.
-    /// </summary>
+    /// <summary>Overrides <c>ConnectionStrings:{name}</c>, e.g. with a
+    /// <see cref="TestDatabase.ConnectionString"/>.</summary>
     /// <param name="name">The connection string name the module reads.</param>
     /// <param name="connectionString">The connection string.</param>
     /// <returns>This builder.</returns>
@@ -119,9 +115,8 @@ public sealed class ModuleHostBuilder
         return this;
     }
 
-    /// <summary>
-    /// Replaces every registration of <typeparamref name="TService"/> with one instance, e.g. a fake for a port.
-    /// </summary>
+    /// <summary>Replaces every registration of <typeparamref name="TService"/> with one instance, e.g. a fake for a
+    /// port.</summary>
     /// <typeparam name="TService">The service type.</typeparam>
     /// <param name="implementation">The instance; a singleton from now on.</param>
     /// <returns>This builder.</returns>
@@ -147,10 +142,8 @@ public sealed class ModuleHostBuilder
         return this;
     }
 
-    /// <summary>
-    /// The escape hatch: changes the host builder after the modules were added, e.g. installs the audit module
-    /// (<c>builder.AddAuditModule(...)</c>) when a test needs the audit store.
-    /// </summary>
+    /// <summary>The escape hatch: changes the host builder after the modules were added, e.g. installs the audit module
+    /// (<c>builder.AddAuditModule(...)</c>) when a test needs the audit store.</summary>
     /// <param name="configure">Changes the host builder.</param>
     /// <returns>This builder.</returns>
     public ModuleHostBuilder ConfigureHost(Action<IHostApplicationBuilder> configure)

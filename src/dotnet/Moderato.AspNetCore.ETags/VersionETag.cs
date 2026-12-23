@@ -20,9 +20,8 @@ public static class VersionETag
         return new EntityTagHeaderValue(string.Create(CultureInfo.InvariantCulture, $"\"{version}\""));
     }
 
-    /// <summary>
-    /// Reads a version from one strong tag in this format; anything else (weak, <c>*</c>, a list) is no version.
-    /// </summary>
+    /// <summary>Reads a version from one strong tag in this format; anything else (weak, <c>*</c>, a list) is no
+    /// version.</summary>
     /// <param name="value">A header value, e.g. of <c>If-Match</c>.</param>
     /// <param name="version">The version, when this returns <see langword="true"/>.</param>
     /// <returns>Whether <paramref name="value"/> is exactly one version tag.</returns>
@@ -34,13 +33,7 @@ public static class VersionETag
             && long.TryParse(tag[1..^1], NumberStyles.None, CultureInfo.InvariantCulture, out version);
     }
 
-    /// <summary>
-    /// Whether <c>If-None-Match</c> matches <paramref name="etag"/>: <c>*</c>, or any listed tag by weak comparison
-    /// (RFC 9110).
-    /// </summary>
-    /// <param name="ifNoneMatch">The header values.</param>
-    /// <param name="etag">The current tag.</param>
-    /// <returns>Whether the client has the current representation.</returns>
+    // RFC 9110: If-None-Match uses weak comparison.
     internal static bool IsMatchedBy(StringValues ifNoneMatch, EntityTagHeaderValue etag) =>
         ifNoneMatch.Count > 0
         && EntityTagHeaderValue.TryParseList(ifNoneMatch, out var tags)

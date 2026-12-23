@@ -1,10 +1,8 @@
 namespace Moderato.Results;
 
-/// <summary>
-/// Factories for results. Type inference cannot see the target type, so these return markers
-/// (<see cref="Success"/>, <see cref="Success{T}"/>, <see cref="Failure{TError}"/>) that convert implicitly
-/// to a matching <see cref="Result{TError}"/> or <see cref="Result{T, TError}"/>.
-/// </summary>
+/// <summary>Factories for results. Type inference cannot see the target type, so these return markers
+/// (<see cref="Success"/>, <see cref="Success{T}"/>, <see cref="Failure{TError}"/>) that convert implicitly to a
+/// matching <see cref="Result{TError}"/> or <see cref="Result{T, TError}"/>.</summary>
 /// <remarks>Returning the value or the error itself is shorter and converts implicitly too.</remarks>
 public static class Result
 {
@@ -12,23 +10,16 @@ public static class Result
     /// <returns>The success marker.</returns>
     public static Success Ok() => default;
 
-    /// <summary>
-    /// Success with <paramref name="value"/>; converts to any <see cref="Result{T, TError}"/> with this
+    /// <summary>Success with <paramref name="value"/>; converts to any <see cref="Result{T, TError}"/> with this
     /// <typeparamref name="T"/>. Needed when <typeparamref name="T"/> is an interface: C# ignores user-defined
-    /// conversions from interfaces.
-    /// </summary>
-    /// <typeparam name="T">The value type of the target result.</typeparam>
-    /// <param name="value">The value.</param>
+    /// conversions from interfaces.</summary>
     /// <returns>The success marker carrying the value.</returns>
     public static Success<T> Ok<T>(T value)
         where T : notnull => new(value);
 
-    /// <summary>
-    /// Failure with <paramref name="error"/>; converts to a result with exactly this <typeparamref name="TError"/>.
-    /// A union case is not inferred as its union: cast it first (<c>Result.Fail((MyUnion)new MyError())</c>).
-    /// </summary>
-    /// <typeparam name="TError">The error type of the target result.</typeparam>
-    /// <param name="error">The error.</param>
+    /// <summary>Failure with <paramref name="error"/>; converts to a result with exactly this
+    /// <typeparamref name="TError"/>. A union case is not inferred as its union: cast it first
+    /// (<c>Result.Fail((MyUnion)new MyError())</c>).</summary>
     /// <returns>The failure marker carrying the error.</returns>
     public static Failure<TError> Fail<TError>(TError error)
         where TError : notnull => new(error);

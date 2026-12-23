@@ -3,10 +3,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// Validates <see cref="ModeratoServiceDefaultsOptions"/>: data annotations of every nested section, explicit CORS
-/// origins.
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

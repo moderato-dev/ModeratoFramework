@@ -30,16 +30,9 @@ public sealed class IdentityModuleBuilder
         return this;
     }
 
-    /// <summary>
-    /// The identity module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read when the
-    /// first <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI generation,
-    /// tools).
-    /// </summary>
-    /// <param name="name">The connection string name, e.g. <c>Identity</c>.</param>
-    /// <param name="sqlServer">SQL Server options.</param>
-    /// <param name="fallbackName">The connection string name to use when <paramref name="name"/> has no setting, e.g.
-    /// <c>Default</c> (one database for the whole app).</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>The identity module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read
+    /// when the first <c>DbContext</c> is built: the host's registration needs no secrets (build-time OpenAPI
+    /// generation, tools).</summary>
     public IdentityModuleBuilder UseSqlServerConnectionString(
         string name,
         Action<SqlServerDbContextOptionsBuilder>? sqlServer = null,
@@ -64,18 +57,10 @@ public sealed class IdentityModuleBuilder
 /// <summary>Adds the identity module to a host.</summary>
 public static class IdentityModuleHostApplicationBuilderExtensions
 {
-    /// <summary>
-    /// Adds ASP.NET Core Identity for <see cref="IdentityUser"/> accounts (<c>AddIdentityCore</c> +
-    /// <c>AddSignInManager</c> + <c>AddDefaultTokenProviders</c> for password reset and confirmation tokens) on the
-    /// module's EF Core store in schema <c>identity</c>. Identity's options stay ASP.NET Core's
-    /// (<c>services.Configure&lt;IdentityOptions&gt;</c>: password rules, lockout); the store schema is version 1 (no
-    /// passkeys yet). The BFF signs in with it through <c>AddModeratoBffLocalSignIn&lt;IdentityUser&gt;()</c>; the
-    /// Migrator runs <c>IdentityMigrations.MigrateUp</c>.
-    /// </summary>
-    /// <param name="builder">The host builder.</param>
-    /// <param name="configure">The settings, e.g. <c>identity =>
-    /// identity.UseSqlServerConnectionString("Identity")</c>.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Adds ASP.NET Core Identity for <see cref="IdentityUser"/> accounts on the module's EF Core store in
+    /// schema <c>identity</c>. Identity's options stay ASP.NET Core's
+    /// (<c>services.Configure&lt;IdentityOptions&gt;</c>). Sign in with
+    /// <c>AddModeratoBffLocalSignIn&lt;IdentityUser&gt;()</c>.</summary>
     /// <exception cref="InvalidOperationException">No database.</exception>
     public static IHostApplicationBuilder AddIdentityModule(
         this IHostApplicationBuilder builder,

@@ -16,10 +16,8 @@ interface Node {
 const wrappers = new Set(['memo', 'forwardRef']);
 const baseClasses = new Set(['Component', 'PureComponent']);
 
-/** `memo` of `memo(...)` and of `React.memo(...)`. */
 const lastName = (node: Node | null | undefined) => node?.property?.name ?? node?.name ?? '';
 
-/** A function, a React class, or one of them in `memo`/`forwardRef`; the name decides the rest. */
 function isComponent(node: Node): boolean {
   switch (node.type) {
     case 'FunctionDeclaration':
@@ -37,7 +35,6 @@ function isComponent(node: Node): boolean {
   }
 }
 
-/** The components of one module-level statement, by name. */
 function componentsOf(statement: Node): { name: string; node: Node }[] {
   if (statement.type === 'ExportNamedDeclaration' && statement.declaration) {
     return componentsOf(statement.declaration);

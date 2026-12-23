@@ -5,10 +5,7 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
-/// <summary>
-/// Before every save: stamps the scope's tenant on added tenant-owned rows and refuses (throws: a bug, not a business
-/// error) writes in host scope, for another or an unknown tenant, or that move a row to another tenant.
-/// </summary>
+// Throws: a write in host scope or for another tenant is a bug, not a business error.
 internal sealed class TenantWriteGuard : SaveChangesInterceptor
 {
     public static readonly TenantWriteGuard Instance = new();

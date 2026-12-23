@@ -9,10 +9,8 @@ namespace Moderato.Testing;
 /// </summary>
 public static class DomainEventAssertions
 {
-    /// <summary>
-    /// Asserts that exactly one event of type <typeparamref name="TEvent"/> was raised and returns it. Events of other
-    /// types are ignored.
-    /// </summary>
+    /// <summary>Asserts that exactly one event of type <typeparamref name="TEvent"/> was raised and returns it. Events
+    /// of other types are ignored.</summary>
     /// <typeparam name="TEvent">The expected event type.</typeparam>
     /// <param name="aggregate">The aggregate under test.</param>
     /// <returns>The raised event, for further assertions on its data.</returns>

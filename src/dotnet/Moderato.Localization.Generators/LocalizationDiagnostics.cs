@@ -2,11 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>
-/// Build-time checks of domain errors and locale files (ADR-0009: the build fails on a missing key, a wrong placeholder
-/// or invalid ICU). Severities can be changed per project in <c>.editorconfig</c>
-/// (<c>dotnet_diagnostic.MODL004.severity</c>).
-/// </summary>
+// ADR-0009: the build fails on a missing key, a wrong placeholder or invalid ICU.
 internal static class LocalizationDiagnostics
 {
     private const string Category = "Moderato.Localization";

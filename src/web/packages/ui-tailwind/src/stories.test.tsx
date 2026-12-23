@@ -12,7 +12,6 @@ setProjectAnnotations(preview);
 
 type StoryModule = Parameters<typeof composeStories>[0];
 
-/** The contract stories (from `@moderato-dev/ui-contracts`) plus this adapter's own, rendered by this adapter. */
 async function loadStories(): Promise<(readonly [string, ComponentType])[]> {
   const { directory, files } = contractStories();
   const sources = [
@@ -33,7 +32,7 @@ async function loadStories(): Promise<(readonly [string, ComponentType])[]> {
 
 const stories = await loadStories();
 
-/** jsdom has no layout or colours: contrast is checked by the Storybook a11y addon in a real browser. */
+// jsdom has no layout or colours: contrast is checked by the Storybook a11y addon in a real browser.
 const jsdomAxe: axe.RunOptions = {
   runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
   rules: { 'color-contrast': { enabled: false } },

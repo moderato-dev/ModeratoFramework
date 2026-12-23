@@ -3,12 +3,10 @@ using Xunit;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// The SQL Server of a test run, shared by every test class of the assembly (ADR-0017). Register it once:
+/// <summary>The SQL Server of a test run, shared by every test class of the assembly (ADR-0017). Register it once:
 /// <c>[assembly: AssemblyFixture(typeof(TestSqlServer))]</c>. Resolution order: <c>MODERATO_TEST_SQL</c>, else a
 /// Testcontainers SQL Server when a Docker daemon answers (one per run, memory-capped, started again when it exits at
-/// start, removed at the end), else a failure that says how to get one. Never skips.
-/// </summary>
+/// start, removed at the end), else a failure that says how to get one. Never skips.</summary>
 public sealed class TestSqlServer : IAsyncLifetime
 {
     /// <summary>The environment variable with a server-level connection string; wins over Docker.</summary>
@@ -23,10 +21,7 @@ public sealed class TestSqlServer : IAsyncLifetime
         + " to a server-level connection string (sidecar, host, compose 'sql' service), or start Docker so "
             + "Testcontainers can run one.";
 
-    /// <summary>
-    /// How often a container that exits at start (memory pressure on a busy host) is started before the run fails; 5 s
-    /// × attempt between starts.
-    /// </summary>
+    // SQL Server exits at start under memory pressure on a busy host.
     internal const int ContainerStartAttempts = 3;
 
     private readonly Func<string, string?> _environment;
@@ -90,14 +85,9 @@ public sealed class TestSqlServer : IAsyncLifetime
         Source = SqlServerSource.Testcontainers;
     }
 
-    /// <summary>
-    /// Creates a uniquely named database for one test class, runs the migrations against it and returns it; dispose it
-    /// to drop it. The first call also drops stale test databases left by crashed runs (prefix + age, best effort).
-    /// </summary>
-    /// <param name="testClassName">The test class (full or simple name); part of the database name.</param>
-    /// <param name="migrate">Runs the module's migrations (any tool) against the connection string;
-    /// <see langword="null"/> = none.</param>
-    /// <param name="cancellationToken">Cancels creation and migration.</param>
+    /// <summary>Creates a uniquely named database for one test class, runs the migrations against it and returns it;
+    /// dispose it to drop it. The first call also drops stale test databases left by crashed runs (prefix + age, best
+    /// effort).</summary>
     /// <returns>The database, migrated.</returns>
     public async Task<TestDatabase> CreateDatabaseAsync(
         string testClassName,

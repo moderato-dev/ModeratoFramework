@@ -6,9 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff;
 
-/// <summary>
-/// The in-memory distributed cache that stores sessions in Development and Testing when no keyed cache is registered.
-/// </summary>
 internal sealed class InMemorySessionCache
 {
     private readonly MemoryDistributedCache _cache = new(Options.Create(new MemoryDistributedCacheOptions()));
@@ -16,9 +13,7 @@ internal sealed class InMemorySessionCache
     public IDistributedCache Cache => _cache;
 }
 
-/// <summary>
-/// Sessions live in a shared store: without a keyed cache only Development and Testing fall back to memory (ADR-0047).
-/// </summary>
+// ADR-0047: sessions live in a shared store; only Development and Testing fall back to memory.
 internal sealed class BffSessionStoreValidator(
     IServiceProvider services,
     IHostEnvironment environment

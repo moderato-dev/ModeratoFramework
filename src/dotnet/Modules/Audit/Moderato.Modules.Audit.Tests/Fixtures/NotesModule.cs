@@ -12,7 +12,6 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Modules.Audit.Tests.Fixtures;
 
-/// <summary>Storage row of a note: identity key, tenant-owned, audit columns.</summary>
 public sealed class NoteRow
 {
     public long Id { get; set; }
@@ -20,7 +19,6 @@ public sealed class NoteRow
     public string Text { get; set; } = string.Empty;
 }
 
-/// <summary>The audited sample module's DbContext: schema <c>notes</c>, its own outbox, tenant isolation.</summary>
 public sealed class NotesDbContext(
     DbContextOptions<NotesDbContext> options,
     ITenantContext tenantContext
@@ -45,7 +43,6 @@ public sealed class NotesDbContext(
     }
 }
 
-/// <summary>A business module as an application writes it: EF Core, tenant isolation, outbox, auditing.</summary>
 public sealed class NotesModule : IModule
 {
     public const string ModuleName = "notes";

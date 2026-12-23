@@ -2,7 +2,6 @@ using System.Globalization;
 
 namespace Moderato.Context;
 
-/// <summary>Carries <see cref="CultureInfo.CurrentCulture"/> and <see cref="CultureInfo.CurrentUICulture"/>.</summary>
 internal sealed class CultureContextCarrier : IContextCarrier
 {
     public void Capture(IDictionary<string, string> headers)

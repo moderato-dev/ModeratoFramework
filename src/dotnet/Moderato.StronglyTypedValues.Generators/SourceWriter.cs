@@ -1,9 +1,7 @@
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>
-/// Writes the generated C#. Everything fully qualified (<c>global::</c>), <c>#nullable enable</c> and XML docs, so the
-/// output compiles without warnings under the consumer's strict settings.
-/// </summary>
+// Fully qualified, #nullable enable and XML docs: the output compiles without warnings under the consumer's strict
+// settings.
 internal static partial class SourceWriter
 {
     private const string Header = """
@@ -69,17 +67,11 @@ internal static partial class SourceWriter
         return Wrap(catalog.Namespace, body);
     }
 
-    /// <summary>
-    /// <c>[JsonConverter]</c> naming the generated converter; empty when the author put one on the type.
-    /// </summary>
     private static string JsonConverterAttribute(string name, bool generates) =>
         generates
             ? $"[global::System.Text.Json.Serialization.JsonConverter(typeof({name}JsonConverter))]\n"
             : string.Empty;
 
-    /// <summary>
-    /// The closed JSON converter the attribute names: raw value on the wire, also as a dictionary key.
-    /// </summary>
     private static string JsonConverter(IdModel id, string value) => !id.GeneratesJsonConverter ? string.Empty : $$"""
 
         /// <summary>Reads and writes <see cref="{{id.FullyQualifiedName}}"/> as its raw value. Named by the <c>[JsonConverter]</c> on the type.</summary>
@@ -89,9 +81,6 @@ internal static partial class SourceWriter
         }
         """;
 
-    /// <summary>
-    /// <c>New</c> for a Guid ID of the stated kind; empty when the author wrote one or the ID is not a Guid.
-    /// </summary>
     private static string New(IdModel id)
     {
         if (!id.GeneratesNew)
@@ -242,7 +231,6 @@ internal static partial class SourceWriter
             public override string ToString() => Value ?? string.Empty;
         """;
 
-    /// <summary>A C# string literal, or <c>null</c>.</summary>
     private static string Literal(string? text) =>
         text is null ? "null" : Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(text, quote: true);
 
@@ -256,9 +244,7 @@ internal static partial class SourceWriter
         _ => "string",
     };
 
-    /// <summary>
-    /// Adds the header and namespace; <c>\n</c> line endings whatever the checkout uses (deterministic output).
-    /// </summary>
+    // \n line endings whatever the checkout uses: deterministic output.
     private static string Wrap(string? @namespace, string body)
     {
         var source = @namespace is null

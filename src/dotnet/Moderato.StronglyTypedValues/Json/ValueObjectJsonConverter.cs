@@ -3,12 +3,8 @@ using Moderato.Results;
 
 namespace Moderato.StronglyTypedValues.Json;
 
-/// <summary>
-/// The JSON converter base of a value object: reads the raw value and validates it with <c>TryCreate</c>; an invalid
-/// value throws a <see cref="ValueObjectJsonException"/> carrying the error (API: a 400 naming the field; message or
-/// job: poison). Writing a <c>default</c> the reader would reject (never created: <c>""</c>, <c>0</c>, …) throws a
-/// <see cref="JsonException"/> instead of producing JSON that cannot be read back.
-/// </summary>
+/// <summary>The JSON converter base of a value object: an invalid value throws a <see cref="ValueObjectJsonException"/>
+/// carrying the error. Writing a <c>default</c> the reader would reject throws a <see cref="JsonException"/>.</summary>
 /// <typeparam name="TSelf">The value object.</typeparam>
 /// <typeparam name="TValue">Its underlying value type.</typeparam>
 public abstract class ValueObjectJsonConverter<TSelf, TValue> : StronglyTypedValueJsonConverter<TSelf, TValue>

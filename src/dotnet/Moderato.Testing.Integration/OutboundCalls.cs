@@ -3,16 +3,10 @@ using Microsoft.Extensions.Http;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// The outbound HTTP rule of every test host (ADR-0029): no call leaves the machine unless the test stubbed it.
-/// </summary>
+// ADR-0029: no call leaves the machine unless the test stubbed it.
 internal static class OutboundCalls
 {
-    /// <summary>
-    /// After the host's registrations, before the test's: a client whose handler is still the real network one only
-    /// reaches loopback addresses; a handler a test configured (registered later) replaces this one.
-    /// </summary>
-    /// <param name="services">The host's services.</param>
+    // After the host's registrations, before the test's: a handler a test configures later replaces this one.
     internal static void RefuseRealCalls(IServiceCollection services) =>
         services.ConfigureAll<HttpClientFactoryOptions>(options => options.HttpMessageHandlerBuilderActions
             .Add(builder =>

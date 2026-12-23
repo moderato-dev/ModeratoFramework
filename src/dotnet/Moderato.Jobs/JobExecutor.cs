@@ -10,7 +10,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs;
 
-/// <summary>Runs attempts and recurring occurrences for the adapter; owns the retry policy.</summary>
 internal sealed class JobExecutor(
     JobRegistry registry,
     JobSerializer serializer,
@@ -202,9 +201,6 @@ internal sealed class JobExecutor(
         return (Carry(outcome, context, registration), null);
     }
 
-    /// <summary>
-    /// A returned outcome: no exception, but <c>Retry</c> and <c>Rejected</c> fail the attempt like one.
-    /// </summary>
     private JobAttemptOutcome Carry(JobOutcome outcome, JobContext context, JobRegistration registration)
     {
         if (outcome.Kind == JobOutcomeKind.Succeeded)

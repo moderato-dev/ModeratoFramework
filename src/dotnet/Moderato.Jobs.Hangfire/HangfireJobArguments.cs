@@ -4,10 +4,7 @@ using Hangfire.Common;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// Turns a <see cref="JobEnvelope"/> into the arguments of <see cref="HangfireJobRunner.RunAsync"/> and back: four
-/// strings, so Hangfire's serializer never sees an application type.
-/// </summary>
+// Four strings: Hangfire's serializer never sees an application type.
 internal static class HangfireJobArguments
 {
     public static Job ToJob(JobEnvelope envelope, string queue) =>

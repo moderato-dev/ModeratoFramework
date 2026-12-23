@@ -3,12 +3,9 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Identity;
 
-/// <summary>
-/// Roles from the sign-in's claims (<c>RoleSource:Kind = Claims</c>): the <c>RoleSource:ClaimType</c> values of a
-/// sign-in through a scheme in <c>RoleSource:Schemes</c>, mapped through <c>RoleMap</c> (unmapped values grant
-/// nothing). Otherwise (a sign-in through another scheme, a role refresh: no identity provider claims) the roles copied
-/// onto the app user at the last sign-in.
-/// </summary>
+/// <summary>Roles from the sign-in's claims (<c>RoleSource:Kind = Claims</c>), mapped through <c>RoleMap</c>: an
+/// unmapped value grants nothing. Without identity provider claims (another scheme, a role refresh): the roles of the
+/// last sign-in.</summary>
 /// <param name="options">The identity options.</param>
 /// <param name="store">The app users.</param>
 public sealed class ClaimsRoleSource(

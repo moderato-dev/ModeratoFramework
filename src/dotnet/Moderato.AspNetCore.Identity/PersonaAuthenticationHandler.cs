@@ -15,11 +15,7 @@ using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Identity;
 
-/// <summary>
-/// The <c>persona</c> sign-in scheme (ADR-0036): <c>/bff/login?scheme=persona&amp;persona=&lt;id&gt;</c> signs straight
-/// into the BFF cookie as the app user of login (<c>persona</c>, id), with the persona's roles from
-/// <c>personas.json</c> (bypassing the role source). For integration tests without a browser; test environments only.
-/// </summary>
+// ADR-0036: signs in without a password, for tests without a browser; test environments only.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -81,7 +77,6 @@ internal sealed class PersonaAuthenticationHandler(
     }
 }
 
-/// <summary>The personas of <see cref="PersonaOptions.File"/>, read once.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -119,7 +114,6 @@ internal sealed class PersonaCatalog(
     }
 }
 
-/// <summary>A persona of <c>personas.json</c> (the fake OIDC provider reads the same file).</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -132,14 +126,12 @@ internal sealed record Persona(
     string? Email
 );
 
-/// <summary>The session's name and e-mail claim types (as the BFF's OpenID Connect sign-in writes them).</summary>
 internal static class BffClaimNames
 {
     public const string Name = "name";
     public const string Email = "email";
 }
 
-/// <summary>The identity building blocks' problems, written during a sign-in (no endpoint result to return).</summary>
 internal static class IdentityProblems
 {
     public static Task RefuseAsync(HttpContext context) =>

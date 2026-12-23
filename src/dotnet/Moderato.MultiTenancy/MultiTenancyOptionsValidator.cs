@@ -3,10 +3,7 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.MultiTenancy;
 
-/// <summary>
-/// Data annotations of the options and of each tenant, plus unique IDs. Written here because
-/// Microsoft.Extensions.Options.DataAnnotations is not part of the base framework.
-/// </summary>
+// Written by hand: Microsoft.Extensions.Options.DataAnnotations is not part of the base framework.
 internal sealed class MultiTenancyOptionsValidator : IValidateOptions<MultiTenancyOptions>
 {
     public ValidateOptionsResult Validate(string? name, MultiTenancyOptions options)

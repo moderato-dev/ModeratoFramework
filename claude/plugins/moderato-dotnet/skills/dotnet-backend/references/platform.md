@@ -19,7 +19,7 @@
 
 ## Style
 - One class per file; booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter checks.
-- Comments: none by default. A `//` comment only for a hidden constraint, an invariant, a workaround (+ issue) or surprising-but-correct code; at most 2 sentences (2 lines), no history. XML docs (`<summary>`, `<example>`) only on the API contract: `*.Application.Contracts` and the `Domain.Shared` enums it exposes (they become the OpenAPI document); none on handlers, domain, endpoints, tests. Enforced: MOD0904 (length), MOD0905 (XML docs).
+- Comments: none by default. A `//` comment only for a hidden constraint, an invariant, a workaround (+ issue) or surprising-but-correct code; at most 2 sentences (2 lines), no history. XML docs (`<summary>`, `<example>`) only on the API contract: `*.Application.Contracts` and the `Domain.Shared` enums it exposes (they become the OpenAPI document); none on handlers, domain, endpoints, tests. Enforced: MOD0904 (length), MOD0905 (XML docs). A package others build on (`Moderato.*`) instead documents its public API, at most 5 lines per member, and nothing else.
 
 ## Code layout
 Enforced by the build: IDE2001, MOD0108, MOD0901, MOD0902, MOD0903 (code fixes: `dotnet format analyzers --diagnostics MOD0108 MOD0901 MOD0902`, `dotnet format style --diagnostics IDE2001`).

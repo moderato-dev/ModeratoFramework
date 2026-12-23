@@ -49,7 +49,7 @@ export const hasTaggedOperations = (document: Json, tags: readonly string[]): bo
   return isObject(paths) && Object.keys(paths).length > 0;
 };
 
-/** `#/components/<kind>/<name>` → `<kind>/<name>` with the JSON pointer escapes resolved (percent-decoding first, then `~1`, `~0`: RFC 6901). */
+// RFC 6901: percent-decoding first, then `~1` and `~0`.
 function componentKey(ref: string): string | undefined {
   if (!ref.startsWith('#/components/')) {
     return undefined;
@@ -65,7 +65,7 @@ function componentKey(ref: string): string | undefined {
   }
 }
 
-/** Drops the component schemas, parameters and responses no operation references (transitively): a module's model holds only its own types. */
+// A module's model holds only its own types.
 function pruneComponents(document: Json): Json {
   if (!isObject(document.components)) {
     return document;

@@ -7,7 +7,6 @@ using Moderato.Testing.Integration;
 
 namespace Moderato.Modules.Audit.Tests;
 
-/// <summary>Audit records are personal data: only callers with the read permission may search them.</summary>
 public sealed class GuardingTheAuditRecords : IAsyncLifetime
 {
     private static readonly Uri AuditRecords = new("/api/moderato/audit/records", UriKind.Relative);

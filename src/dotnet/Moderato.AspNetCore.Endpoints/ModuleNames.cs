@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Moderato.AspNetCore.Endpoints;
 
-/// <summary>Route and tag of a module, from its camelCase name.</summary>
 internal static class ModuleNames
 {
     public static string ToKebabCase(string name)

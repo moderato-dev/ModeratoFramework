@@ -3,11 +3,7 @@ using Moderato.Context;
 
 namespace Moderato.Http;
 
-/// <summary>
-/// Enforces what leaves the process: unless the client is marked internal
-/// (<see cref="ModeratoHttpClientOptions.IsContextPropagated"/>), context headers (user, tenant, audit scope, culture)
-/// and baggage are removed, whoever added them.
-/// </summary>
+// Context headers and baggage leave the process only for a client marked internal, whoever added them.
 internal sealed class ContextPolicyHandler(
     string clientName,
     IOptionsMonitor<ModeratoHttpClientOptions> options

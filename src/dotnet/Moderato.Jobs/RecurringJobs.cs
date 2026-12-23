@@ -2,7 +2,6 @@ using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs;
 
-/// <summary>Turns a typed recurring job into a <see cref="RecurringJobDefinition"/> for the adapter.</summary>
 internal sealed class RecurringJobs(
     JobRegistry registry,
     JobSerializer serializer,

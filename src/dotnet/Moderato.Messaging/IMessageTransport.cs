@@ -6,13 +6,9 @@ namespace Moderato.Messaging;
 /// </summary>
 public interface IMessageTransport
 {
-    /// <summary>
-    /// Sends a batch. Messages with the same <see cref="MessageEnvelope.PartitionKey"/> are sent in batch order.
-    /// Returns the messages that were not sent; every other message is confirmed (the relay marks it sent).
-    /// Throws when the whole batch failed (e.g. broker unreachable): the relay retries every message with backoff.
-    /// </summary>
-    /// <param name="batch">The messages, oldest first.</param>
-    /// <param name="cancellationToken">Cancels the send; nothing is marked, leases expire.</param>
+    /// <summary>Sends a batch; messages with the same <see cref="MessageEnvelope.PartitionKey"/> go in batch order.
+    /// Every message not returned counts as sent. Throws when the whole batch failed: the relay retries every message
+    /// with backoff.</summary>
     /// <returns>The failures; empty when all were sent.</returns>
     Task<IReadOnlyList<SendFailure>> SendAsync(
         IReadOnlyList<MessageEnvelope> batch,

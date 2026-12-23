@@ -18,7 +18,7 @@ const fetchFile = (fetch: string | undefined) =>
     ? "export { appFetch as apiFetch } from '@moderato-dev/shell';\n"
     : `export { apiFetch } from '${fetch}';\n`;
 
-/** What orval checks the mutator file for while it runs; replaced by {@link fetchFile} afterwards. */
+// What orval checks the mutator file for while it runs; replaced by {@link fetchFile} afterwards.
 const mutatorStub = `export const apiFetch = async <T>(url: string, init?: RequestInit): Promise<T> => {
   void url;
   void init;
@@ -26,16 +26,15 @@ const mutatorStub = `export const apiFetch = async <T>(url: string, init?: Reque
 };
 `;
 
-/** orval leaves the `model` folder import and a `.././` segment as they are; NodeNext needs `index.js`. */
+// orval leaves the `model` folder import and a `.././` segment as they are; NodeNext needs `index.js`.
 const withExplicitImports = (content: string): string =>
   content
     .replace(/from '(\.\.?)\/model'/g, "from '$1/model/index.js'")
     .replace(/from '\.\.\/\.\/fetch\.js'/g, "from '../fetch.js'");
 
 /**
- * Runs orval (fetch client, one function per operationId, `apiFetch` as the mutator) on the OpenAPI document
- * and returns the files: per module (tag) `<module>/<module>.ts` (the functions), `<module>/queries.ts` (query and mutation options)
- * and `<module>/index.ts`; the shared `model/`, `index.ts` and the two-line `fetch.ts`. Writes nothing outside a temp folder.
+ * Runs orval on the OpenAPI document and returns the files: per module (tag) its functions and query and mutation
+ * options, the shared `model/` and `index.ts`, and `fetch.ts`. Writes nothing outside a temp folder.
  */
 export async function generateClient(
   document: Json,

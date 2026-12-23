@@ -8,11 +8,6 @@ using Moderato.Messaging;
 
 namespace Moderato.EntityFrameworkCore.Outbox;
 
-/// <summary>
-/// The durable outbox of one module, over the scope's DbContext (SQL Server). <see cref="Append"/> only adds a row to
-/// the caller's unit of work; every other operation is one statement of its own. All times come from
-/// <see cref="TimeProvider"/>.
-/// </summary>
 internal sealed class EntityFrameworkOutboxStore(
     DbContext db,
     TimeProvider time
@@ -20,9 +15,8 @@ internal sealed class EntityFrameworkOutboxStore(
 {
     public const int LastErrorMaxLength = 2000;
 
-    // One statement: rows another relay is leasing right now are skipped (READPAST), the chosen rows stay locked until
-    // the lease is written (UPDLOCK, ROWLOCK), so two relays never get the same message. OUTPUT order is not
-    // guaranteed: sorted below.
+    // READPAST skips rows another relay is leasing; UPDLOCK, ROWLOCK hold the chosen ones, so two relays never get the
+    // same message. OUTPUT order is not guaranteed: sorted below.
     private static string LeaseSql(string table) => $"""
         WITH batch AS (
             SELECT TOP (@maxCount) *
@@ -120,7 +114,6 @@ internal sealed class EntityFrameworkOutboxStore(
         return new OutboxBacklog(pending, deadLettered, oldest);
     }
 
-    /// <summary>The delimited <c>[schema].[table]</c> of a row type as the module's model maps it.</summary>
     internal static string TableName<TRow>(DbContext db)
     {
         var entityType = db.Model.FindEntityType(typeof(TRow)) ?? throw new InvalidOperationException(

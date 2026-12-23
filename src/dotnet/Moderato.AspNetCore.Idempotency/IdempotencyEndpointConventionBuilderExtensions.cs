@@ -17,17 +17,10 @@ public static class IdempotencyEndpointConventionBuilderExtensions
         "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
         StatusCodes.Status409Conflict);
 
-    /// <summary>
-    /// Requires <c>Idempotency-Key</c> (ADR-0021): the middleware
-    /// (<see cref="IdempotencyApplicationBuilderExtensions.UseModeratoIdempotency"/>) replays the stored response for a
-    /// repeated request and answers 400/409/422 (<see cref="IdempotencyProblemCodes"/>). Adds
-    /// <see cref="IdempotencyKeyMetadata"/>, the response headers <c>Idempotent-Replayed</c> and <c>Retry-After</c>
-    /// (409) and the 409/422 problem responses for the OpenAPI document.
-    /// </summary>
+    /// <summary>Requires <c>Idempotency-Key</c> (ADR-0021): a repeated request gets the stored response, a wrong one
+    /// 400, 409 or 422 (<see cref="IdempotencyProblemCodes"/>). Throws without
+    /// <see cref="IdempotencyApplicationBuilderExtensions.UseModeratoIdempotency"/> in the pipeline.</summary>
     /// <param name="builder">The endpoint builder.</param>
-    /// <returns>The same builder.</returns>
-    /// <remarks>The endpoint throws <see cref="InvalidOperationException"/> when the middleware is not in the
-    /// pipeline.</remarks>
     public static RouteHandlerBuilder RequireIdempotencyKey(this RouteHandlerBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -44,16 +37,11 @@ public static class IdempotencyEndpointConventionBuilderExtensions
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 
-    /// <summary>
-    /// Uses the keyed <see cref="IIdempotencyStore"/> <paramref name="serviceKey"/> (the module's database store, so
-    /// the record commits with the module's DbContext) for these endpoints. Rarely needed: without it an endpoint
-    /// mapped by <c>MapModules</c> uses the store keyed by its module name when the module registered one; any other
-    /// endpoint the unkeyed store.
-    /// </summary>
+    /// <summary>Uses the keyed <see cref="IIdempotencyStore"/> <paramref name="serviceKey"/> for these endpoints.
+    /// Rarely needed: an endpoint mapped by <c>MapModules</c> already uses the store of its module.</summary>
     /// <typeparam name="TBuilder">An endpoint or group builder.</typeparam>
     /// <param name="builder">The builder.</param>
     /// <param name="serviceKey">The DI key the module registered its store with, e.g. its module name.</param>
-    /// <returns>The same builder.</returns>
     public static TBuilder WithIdempotencyStore<TBuilder>(this TBuilder builder, object serviceKey)
         where TBuilder : IEndpointConventionBuilder
     {

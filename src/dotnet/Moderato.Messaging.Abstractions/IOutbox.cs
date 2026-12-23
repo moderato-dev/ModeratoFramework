@@ -9,14 +9,9 @@ namespace Moderato.Messaging.Abstractions;
 /// </summary>
 public interface IOutbox
 {
-    /// <summary>
-    /// Stages <paramref name="integrationEvent"/>. Its type must be registered with <c>m.Publishes&lt;TEvent&gt;()</c>
-    /// by this module; otherwise <see cref="InvalidOperationException"/>. Nothing is sent before the caller commits.
-    /// </summary>
-    /// <typeparam name="TEvent">The integration event type.</typeparam>
-    /// <param name="integrationEvent">The event.</param>
-    /// <param name="partitionKey">Messages with the same key are delivered in publish order (normally the aggregate
-    /// ID); <see langword="null"/> = no order.</param>
+    /// <summary>Stages <paramref name="integrationEvent"/>. Its type must be registered with
+    /// <c>m.Publishes&lt;TEvent&gt;()</c> by this module; otherwise <see cref="InvalidOperationException"/>. Nothing is
+    /// sent before the caller commits.</summary>
     void Publish<TEvent>(TEvent integrationEvent, string? partitionKey)
         where TEvent : class, IIntegrationEvent;
 }

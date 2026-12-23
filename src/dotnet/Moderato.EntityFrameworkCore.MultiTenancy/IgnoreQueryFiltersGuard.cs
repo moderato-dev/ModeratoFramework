@@ -4,11 +4,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
-/// <summary>
-/// Refuses <c>IgnoreQueryFilters()</c> without names, and with a list that names the tenant filter, when a query is
-/// compiled: the only way past the tenant filter is <see cref="TenantIsolation.BypassForHostMaintenance"/>. Naming
-/// other filters (<c>IgnoreQueryFilters(["SoftDelete"])</c>) keeps the tenant filter and is allowed.
-/// </summary>
+// TenantIsolation.BypassForHostMaintenance is the only way past the tenant filter; ignoring other filters by name is
+// allowed.
 internal sealed class IgnoreQueryFiltersGuard : IQueryExpressionInterceptor
 {
     public static readonly IgnoreQueryFiltersGuard Instance = new();

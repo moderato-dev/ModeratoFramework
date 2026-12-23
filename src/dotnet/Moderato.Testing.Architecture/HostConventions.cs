@@ -15,12 +15,8 @@ public static class HostConventions
         "The host loads no migrations: FluentMigrator and the *.Migrations assemblies run in the app's Migrator "
         + "(ADR-0005).";
 
-    /// <summary>
-    /// Rule: no assembly the host loads, directly or through a module, is FluentMigrator (<c>FluentMigrator*</c>) or a
-    /// migrations assembly (<c>*.Migrations</c>: <c>&lt;M&gt;.Database.Migrations</c>, <c>Moderato.Migrations</c>).
-    /// Each offender shows the reference path from the host. The host's <c>&lt;Host&gt;.deps.json</c> next to it, when
-    /// present, may not list such a library either (a package the host deploys without referencing it in code).
-    /// </summary>
+    /// <summary>Rule: the host loads neither FluentMigrator nor a migrations assembly, directly, through a module or in
+    /// its <c>.deps.json</c>. Each offender shows the reference path from the host.</summary>
     /// <param name="hostAssembly">The host (<c>typeof(Program).Assembly</c>).</param>
     public static void HostLoadsNoMigrations(Assembly hostAssembly)
     {
@@ -57,14 +53,9 @@ public static class HostConventions
         Convention.Require(MigrationsRule, offenders);
     }
 
-    /// <summary>
-    /// Rule (ADR-0044): every subscription and job a host declares runs in at least one of the app's hosts: a host
-    /// whose transport receives (<see cref="MessageReceiving"/>) has the subscription, a host whose job adapter
-    /// processes (<see cref="JobProcessing"/>) has the job. Catches a module left out of the host that runs the
-    /// background work (a worker with a subset of the modules) and a web host that only sends while no worker exists.
-    /// Build each host as deployed (its own settings), e.g. the web host's <c>Services</c> and the worker's
-    /// <c>Program.CreateBuilder(args).Build().Services</c>; nothing connects.
-    /// </summary>
+    /// <summary>Rule (ADR-0044): every subscription and job a host declares runs in at least one of the app's hosts.
+    /// Build each host as deployed, with its own settings, e.g. <c>Program.CreateBuilder(args).Build().Services</c>;
+    /// nothing connects.</summary>
     /// <param name="hosts">The built service providers of every host of the app.</param>
     public static void EverySubscriptionAndJobHasAHost(params IEnumerable<IServiceProvider> hosts)
     {
@@ -101,9 +92,8 @@ public static class HostConventions
 
     private static IEnumerable<string> Jobs(IServiceProvider host) => host.GetService<IJobRegistry>()?.JobNames ?? [];
 
-    // A host's declaration runs when the host runs it itself, or when both the declaring host and another host that
-    // declares it and runs it cross processes (in-process delivery and in-memory jobs never leave the host that
-    // declares them).
+    // Another host runs it only when both declare it and cross processes: in-process delivery and in-memory jobs never
+    // leave the host that declares them.
     private static IEnumerable<string> NotRun(
         IEnumerable<(List<string> Declared, (bool IsEnabled, bool IsCrossProcess) Runs)> hosts)
     {

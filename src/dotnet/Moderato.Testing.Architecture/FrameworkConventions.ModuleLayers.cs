@@ -34,15 +34,9 @@ public static partial class FrameworkConventions
         "Oracle",
     ];
 
-    /// <summary>
-    /// Rule: a module that keeps its layers in one project keeps them apart by namespace:
-    /// <c>&lt;Assembly&gt;.Domain</c>, <c>.Application</c>, <c>.Infrastructure</c> and <c>.Api</c>, only the ones it
-    /// needs. Domain sees no other layer,
-    /// Application sees Domain, Infrastructure and Api see Application and Domain, never each other. The types in the
-    /// assembly's own namespace (the module class, its registration) see every layer; no layer sees them. Only
-    /// Infrastructure uses the database provider (e.g. <c>Microsoft.EntityFrameworkCore.SqlServer</c>). Method bodies
-    /// count too. A module without a layer namespace has nothing to keep apart and passes.
-    /// </summary>
+    /// <summary>Rule: a module in one project keeps its layers apart by namespace: Domain sees no other layer,
+    /// Application sees Domain, Infrastructure and Api see both but not each other. Only Infrastructure uses the
+    /// database provider. Method bodies count too.</summary>
     /// <param name="module">The module's assembly, e.g. <c>Moderato.Modules.Audit</c>.</param>
     public static void ModuleLayersPointInwards(Assembly module)
     {

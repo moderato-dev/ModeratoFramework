@@ -8,14 +8,11 @@ namespace Moderato.Messaging;
 /// <summary>Adds messaging to a host, with options from configuration.</summary>
 public static class MessagingHostApplicationBuilderExtensions
 {
-    /// <summary>
-    /// <see cref="MessagingServiceCollectionExtensions.AddModeratoMessaging"/> with <see cref="OutboxRelayOptions"/>
-    /// and <see cref="MessagePumpOptions"/> bound from their sections first; <paramref name="configure"/> may change
-    /// them after.
-    /// </summary>
+    /// <summary><see cref="MessagingServiceCollectionExtensions.AddModeratoMessaging"/> with
+    /// <see cref="OutboxRelayOptions"/> and <see cref="MessagePumpOptions"/> bound from their sections first;
+    /// <paramref name="configure"/> may change them after.</summary>
     /// <param name="builder">The host builder.</param>
     /// <param name="configure">Sets the transport (<c>m.UseInProcess()</c>) and options.</param>
-    /// <returns>The same builder.</returns>
     public static IHostApplicationBuilder AddModeratoMessaging(
         this IHostApplicationBuilder builder,
         Action<ModeratoMessagingBuilder> configure)

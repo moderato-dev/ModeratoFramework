@@ -9,9 +9,6 @@ using Microsoft.Extensions.Validation;
 
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
-/// <summary>
-/// Validatable info from data annotations, by reflection, cached per type. Services are never walked.
-/// </summary>
 internal sealed class DataAnnotationsResolver(
     IServiceProviderIsService? services
 ) : IValidatableInfoResolver

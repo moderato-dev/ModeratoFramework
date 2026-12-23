@@ -12,10 +12,6 @@ public static class ModeratoAppVersion
     /// </summary>
     public const string HeaderName = "Moderato-App-Version";
 
-    /// <summary>
-    /// The informational version of the entry assembly without build metadata (<c>2026.3.1+abc123</c> →
-    /// <c>2026.3.1</c>).
-    /// </summary>
     internal static string? OfEntryAssembly()
     {
         var informational = Assembly.GetEntryAssembly()

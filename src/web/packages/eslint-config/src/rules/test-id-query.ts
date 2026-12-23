@@ -15,7 +15,7 @@ const textQueries =
   /^((get|query|find)(All)?By(Text|LabelText|PlaceholderText|AltText|Title|DisplayValue)|getBy(Label|Placeholder))$/;
 const roleQueries = /^(get|query|find)(All)?ByRole$/;
 
-/** Their accessible name is their content: the data of a row, not a translated text. */
+// Their accessible name is their content: the data of a row, not a translated text.
 const dataRoles = new Set(['rowheader', 'gridcell', 'cell']);
 
 const hasName = (options: Node | undefined) =>

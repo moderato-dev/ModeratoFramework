@@ -3,7 +3,6 @@ using Moderato.Contracts;
 
 namespace Moderato.Modules.Audit.Contracts.Tests;
 
-/// <summary>The query contract of <c>QUERY /audit/records</c>: filters as data, paged like every list.</summary>
 public sealed class TheAuditRecordsQuery
 {
     [Fact]

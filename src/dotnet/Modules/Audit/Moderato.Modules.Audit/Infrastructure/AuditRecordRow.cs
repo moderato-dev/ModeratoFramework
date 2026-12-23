@@ -1,8 +1,5 @@
 namespace Moderato.Modules.Audit.Infrastructure;
 
-/// <summary>
-/// One stored audit record: the wire record, with the scope parameters and field changes as JSON (wire form).
-/// </summary>
 internal sealed class AuditRecordRow
 {
     public long Sequence { get; set; }

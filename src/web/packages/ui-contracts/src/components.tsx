@@ -3,10 +3,7 @@ import type { TableProps } from './data/Table/Table.contract.js';
 import type { ContractName, UiComponents } from './names.js';
 import { useContract, useContractComponent } from './provider.js';
 
-/*
- * What features import: each component renders the adapter's implementation of its contract.
- * The implementation comes from context and is stable for the app's lifetime.
- */
+// The implementation comes from context and is stable for the app's lifetime.
 type NonGeneric = Exclude<ContractName, 'Table'>;
 type AnyProps = Record<string, unknown>;
 

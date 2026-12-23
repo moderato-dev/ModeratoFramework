@@ -3,7 +3,6 @@ using Moderato.Analyzers.Results;
 
 namespace Moderato.Analyzers;
 
-/// <summary>What kind of project a compilation is, from its assembly name and references.</summary>
 internal static class CompilationKinds
 {
     private static readonly string[] TestFrameworks =
@@ -15,7 +14,6 @@ internal static class CompilationKinds
         "TUnit.Core",
     ];
 
-    /// <summary>Assembly name ends with <c>Tests</c>, or it references a test framework.</summary>
     public static bool IsTestProject(Compilation compilation)
     {
         if (compilation.AssemblyName?.EndsWith("Tests", StringComparison.Ordinal) == true)
@@ -30,7 +28,7 @@ internal static class CompilationKinds
         return false;
     }
 
-    /// <summary>Moderato.Results itself: it implements the primitives the result rules protect.</summary>
+    // Moderato.Results implements the primitives the result rules protect.
     public static bool IsResultsPackage(Compilation compilation) =>
         string.Equals(compilation.AssemblyName, ResultTypeNames.Assembly, StringComparison.Ordinal);
 }
