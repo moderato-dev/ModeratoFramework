@@ -1,4 +1,5 @@
 // Pure helpers for scripts/new-package.mjs: names, file contents, solution and Sdk.props edits.
+import { posix } from 'node:path';
 import { normalizeEol } from './frontmatter.mjs';
 
 const NAME = /^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)*$/;
@@ -100,14 +101,36 @@ export function solutionFolder(id) {
   return family(id) === 'Testing' ? '/Testing/' : `/Level${level}/`;
 }
 
-export const packagePaths = (id) => ({
-  project: `src/dotnet/${id}/${id}.csproj`,
-  marker: `src/dotnet/${id}/AssemblyMarker.cs`,
-  publicApiShipped: `src/dotnet/${id}/PublicAPI.Shipped.txt`,
-  publicApiUnshipped: `src/dotnet/${id}/PublicAPI.Unshipped.txt`,
-  testProject: `tests/${id}.Tests/${id}.Tests.csproj`,
-  doc: `claude/plugins/moderato-dotnet/skills/packages/references/${id}.md`,
-});
+const MODULES = 'src/dotnet/Modules';
+const MODULE_PROJECT = /^Moderato\.Modules\.([^.]+)/;
+
+/** The folder of a project: a framework module keeps its packages and their tests together (ADR-0012); other tests lie under tests/. */
+const projectFolder = (name) => {
+  const module = MODULE_PROJECT.exec(name)?.[1];
+  if (module) return `${MODULES}/${module}/${name}`;
+  return name.endsWith('.Tests') ? `tests/${name}` : `src/dotnet/${name}`;
+};
+
+export const packagePaths = (id) => {
+  const folder = projectFolder(id);
+  return {
+    project: `${folder}/${id}.csproj`,
+    marker: `${folder}/AssemblyMarker.cs`,
+    publicApiShipped: `${folder}/PublicAPI.Shipped.txt`,
+    publicApiUnshipped: `${folder}/PublicAPI.Unshipped.txt`,
+    testProject: `${projectFolder(`${id}.Tests`)}/${id}.Tests.csproj`,
+    doc: `claude/plugins/moderato-dotnet/skills/packages/references/${id}.md`,
+  };
+};
+
+/** One message per `Moderato.Modules.*` project (root-relative POSIX paths) outside `src/dotnet/Modules/<Module>/<Project>/`. */
+export const misplacedModuleProjects = (files) => files
+  .map((file) => ({ file, name: posix.basename(file, '.csproj') }))
+  .filter(({ file, name }) => MODULE_PROJECT.test(name) && file !== `${projectFolder(name)}/${name}.csproj`)
+  .map(({ file, name }) => `${file}: belongs in ${projectFolder(name)}/`);
+
+const projectReference = (from, id, attributes = '') =>
+  `<ProjectReference Include="${posix.relative(projectFolder(from), packagePaths(id).project)}"${attributes} />`;
 
 const itemGroup = (lines) => (lines.length ? ['  <ItemGroup>', ...lines.map((l) => `    ${l}`), '  </ItemGroup>'] : []);
 const propertyGroup = (lines) => (lines.length ? ['  <PropertyGroup>', ...lines.map((l) => `    ${l}`), '  </PropertyGroup>'] : []);
@@ -124,13 +147,13 @@ export function packageCsproj({ id, analyzer = false, meta = false, refs = [] })
   );
   // Meta-packages pass analyzers and generators of their parts through (default would exclude them).
   const privateAssets = meta ? ' PrivateAssets="none"' : '';
-  const references = refs.map((r) => `<ProjectReference Include="../${r}/${r}.csproj"${privateAssets} />`);
+  const references = refs.map((r) => projectReference(id, r, privateAssets));
   return project(propertyGroup(props), itemGroup(references));
 }
 
 export const testCsproj = ({ id }) => project(
   propertyGroup(['<IsTestProject>true</IsTestProject>']),
-  itemGroup(['<PackageReference Include="xunit.v3" />', `<ProjectReference Include="../../src/dotnet/${id}/${id}.csproj" />`]),
+  itemGroup(['<PackageReference Include="xunit.v3" />', projectReference(`${id}.Tests`, id)]),
 );
 
 export const assemblyMarker = (id) => [

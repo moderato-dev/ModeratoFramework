@@ -16,7 +16,9 @@ Accepted · framework · 2026-12-08
 - Architecture rules: analyzers first (fastest feedback), then reflection-based tests in `Moderato.Testing.Architecture`. No external architecture library until IL-level rules (e.g. cycles) are needed.
 - Hosting: Container Apps (scale to zero). Serverless (Azure Functions) stays possible later as a module edge; no package until an app needs it.
 - Names: layer packages `Moderato.Layer.*`; reusable business modules `Moderato.Modules.<Name>.*`; the `IModule` package is `Moderato.Modularity`.
+- A module lies in one folder, its tests included (#409): a framework module in `src/dotnet/Modules/<Module>/`, an app's module in `src/<Module>/`. `tests/` holds only tests that span modules or test other packages. Test projects are never packed or published. Checked by `scripts/tests/module-folders.test.mjs` (framework) and `FrameworkConventions.ModulesKeepTheirProjectsTogether` (apps).
 - Strongly typed IDs: the generator writes a catalog per Domain.Shared assembly, named `<Module>StronglyTypedIds.Catalog`; the module registers it explicitly (`services.AddStronglyTypedIds(BankingStronglyTypedIds.Catalog)`); each layer walks the catalog with a generic visitor (`Visit<TId, TValue>()`, no reflection): JSON + OpenAPI in the API, EF converters in the database, own visitor for new hosts. Route binding uses the generated `IParsable`.
 
 ## Consequences
+- A module is found, changed and moved as one folder; build settings and globs over `src/` must tell tests apart by name (`*Tests`).
 - Many packages, manageable because all share one version.

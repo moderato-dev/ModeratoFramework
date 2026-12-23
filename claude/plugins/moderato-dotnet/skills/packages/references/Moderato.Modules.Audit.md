@@ -10,7 +10,7 @@ The central audit module (ADR-0004), reusable as a package: subscribes to `<modu
 
 ## Use
 ```csharp
-// Host (tests/Moderato.Modules.Audit.Tests/Fixtures/AuditApp.cs)
+// Host (src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Fixtures/AuditApp.cs)
 builder.AddModule<NotesModule>();   // NotesModule: UseEntityFrameworkOutbox + UseEntityFrameworkAuditing
 builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
 app.MapModules();

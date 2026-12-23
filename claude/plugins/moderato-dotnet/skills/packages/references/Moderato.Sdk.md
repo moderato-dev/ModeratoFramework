@@ -16,6 +16,7 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
 |Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
+|Tests|A project with `<IsTestProject>true</IsTestProject>` is never packed or published (`IsPackable`, `IsPublishable` false): tests lie beside the code in the module's folder|
 |Multitenancy|`ModeratoMultiTenancy` (default `false`; the app template sets `true`) adds the multitenancy package next to each layer package (below)|
 |Gate rules|`ModeratoStrictAnalysis` (default `ContinuousIntegrationBuild`) adds `Moderato.Strict.globalconfig`: expensive rules a skill already prevents run in CI and in a local verify (`dotnet build -p:ModeratoStrictAnalysis=true`), not every build. None yet|
 

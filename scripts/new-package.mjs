@@ -3,7 +3,7 @@
 // Usage: node scripts/new-package.mjs <Name> [--analyzer | --meta] [--no-tests] [--ref <Name>[,<Name>]]...
 //   --analyzer  netstandard2.0 Roslyn component (analyzer or source generator), packed under analyzers/
 //   --meta      meta-package (Moderato.Layer.*): no code, no tests, only dependencies
-//   --no-tests  no tests/<Name>.Tests project
+//   --no-tests  no <Name>.Tests project
 //   --ref       ProjectReference to another Moderato package (repeatable)
 // Existing files are never overwritten.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';

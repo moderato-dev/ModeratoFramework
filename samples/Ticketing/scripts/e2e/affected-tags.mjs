@@ -8,12 +8,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// A module's tests lie in its folder (src/<Module>/<Module>.Domain.Tests/): no flow runs them.
+const moduleTest = /^src\/[^/]+\/[^/]+Tests\//;
+
 /** The tags of the areas the changed paths touch, in the order of areas.json. */
 export function selectTags(changedPaths, { all = [], areas = {} }) {
   const tags = Object.keys(areas);
   const wrong = tags.filter((tag) => !/^@[\w-]+$/.test(tag));
   if (wrong.length > 0) throw new Error(`Area tags start with @ (Playwright tags): ${wrong.join(', ')}`);
-  const paths = changedPaths.map((path) => path.replaceAll('\\', '/'));
+  const paths = changedPaths.map((path) => path.replaceAll('\\', '/')).filter((path) => !moduleTest.test(path));
   const covers = (entries) => paths.some((path) => entries.some((entry) => (entry.endsWith('/') ? path.startsWith(entry) : path === entry)));
   if (covers(all)) return tags;
   return tags.filter((tag) => covers(areas[tag]));

@@ -21,6 +21,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The app root, for the tests that read or write it (AppRootLocation): the output may sit outside the checkout. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppRoot</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The translations and the committed OpenAPI document, as the tests read them. -->
     <None Include="../../src/Banking/Banking.Domain.Shared/locales/*.json" Link="locales/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/Banking.Host/openapi/Banking.Host.json" Link="openapi/Banking.Host.json" CopyToOutputDirectory="PreserveNewest" />

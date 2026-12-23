@@ -23,7 +23,7 @@
     <!-- Multi-tenant: an app gets these two through <ModeratoMultiTenancy>true</ModeratoMultiTenancy> (Moderato.Sdk). -->
     <ProjectReference Include="$(ModeratoSource)Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
-    <ProjectReference Include="$(ModeratoSource)Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
   </ItemGroup>
