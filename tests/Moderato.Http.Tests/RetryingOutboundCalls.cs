@@ -148,10 +148,8 @@ public sealed class RetryingOutboundCalls
         var call = outbound.Client.Http.GetAsync(
             new Uri("orders", UriKind.Relative),
             TestContext.Current.CancellationToken);
-        for (var turn = 0; turn < 50; turn++)
-            await Task.Yield();
+        Assert.True(await outbound.WaitsOnTimeAsync(call));
         Assert.Equal(1, outbound.Network.Attempts);
-        Assert.False(call.IsCompleted);
 
         await outbound.RunAsync(call);
         Assert.Equal(2, outbound.Network.Attempts);
@@ -173,15 +171,18 @@ public sealed class RetryingOutboundCalls
             new Uri("orders", UriKind.Relative),
             TestContext.Current.CancellationToken);
         var seen = 0;
-        for (var step = 0; step < 100_000 && !call.IsCompleted; step++)
+        var isWaiting = true;
+        while (isWaiting)
         {
-            outbound.Time.Advance(TimeSpan.FromMilliseconds(50));
-            await Task.Yield();
+            isWaiting = await outbound.WaitsOnTimeAsync(call);
             if (outbound.Network.Attempts > seen)
             {
                 seen = outbound.Network.Attempts;
                 moments.Add(watch.GetUtcNow());
             }
+
+            if (isWaiting)
+                outbound.Time.Advance(Outbound.ClockStep);
         }
 
         var gaps = moments.Zip(moments.Skip(1), (first, second) => second - first).ToArray();

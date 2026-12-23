@@ -9,11 +9,16 @@ internal sealed class ScriptedHandler : HttpMessageHandler
     private Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> _fallback =
         (_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
 
+    private int _hanging;
+
     public List<HttpRequestMessage> Requests { get; } = [];
 
     public List<Dictionary<string, string>> Headers { get; } = [];
 
     public int Attempts => Requests.Count;
+
+    /// <summary>An attempt hangs and is not cancelled yet.</summary>
+    public bool HasHangingAttempt => Volatile.Read(ref _hanging) > 0;
 
     public ScriptedHandler Then(HttpStatusCode status)
     {
@@ -30,22 +35,14 @@ internal sealed class ScriptedHandler : HttpMessageHandler
     /// <summary>The attempt never answers; only its cancellation ends it.</summary>
     public ScriptedHandler ThenHang()
     {
-        _script.Enqueue(async (_, token) =>
-        {
-            await Task.Delay(Timeout.InfiniteTimeSpan, token);
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
+        _script.Enqueue(HangAsync);
         return this;
     }
 
     /// <summary>Every attempt after the script never answers; only its cancellation ends it.</summary>
     public ScriptedHandler OtherwiseHang()
     {
-        _fallback = async (_, token) =>
-        {
-            await Task.Delay(Timeout.InfiniteTimeSpan, token);
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        };
+        _fallback = HangAsync;
         return this;
     }
 
@@ -67,5 +64,15 @@ internal sealed class ScriptedHandler : HttpMessageHandler
                 StringComparer.OrdinalIgnoreCase));
         var next = _script.Count > 0 ? _script.Dequeue() : _fallback;
         return next(request, cancellationToken);
+    }
+
+    private async Task<HttpResponseMessage> HangAsync(HttpRequestMessage request, CancellationToken token)
+    {
+        Interlocked.Increment(ref _hanging);
+        // Runs inside the clock step that cancels the attempt. Never disposed: the delay's continuation can run inside
+        // that same cancellation and would remove the registration before its turn.
+        _ = token.Register(() => Interlocked.Decrement(ref _hanging));
+        await Task.Delay(Timeout.InfiniteTimeSpan, token);
+        return new HttpResponseMessage(HttpStatusCode.OK);
     }
 }

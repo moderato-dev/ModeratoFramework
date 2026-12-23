@@ -87,8 +87,7 @@ public sealed class TimingOutAndBreaking
                     new Uri("orders", UriKind.Relative),
                     TestContext.Current.CancellationToken)));
 
-        // Without the total timeout all 11 attempts run. Not an exact count: the clock moves while the pipeline starts
-        // the next attempt.
+        // Without the total timeout all 11 attempts run. Not an exact count: the backoff is jittered.
         Assert.InRange(outbound.Network.Attempts, 1, 10);
     }
 
