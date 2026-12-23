@@ -15,7 +15,8 @@ public sealed record RecurringJobDefinition(
     string ArgsJson,
     string Cron,
     string TimeZoneId,
-    RecurringScope Scope)
+    RecurringScope Scope
+)
 {
     /// <summary>
     /// The first occurrence strictly after <paramref name="after"/>, daylight saving time included (see

@@ -21,4 +21,5 @@ public sealed record EndpointInfo(
     string Route,
     Type? ResponseType,
     bool IsList,
-    string? Module);
+    string? Module
+);

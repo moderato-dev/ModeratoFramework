@@ -16,7 +16,8 @@ public sealed record ScheduledJob(
     int Attempt,
     string? DeduplicationKey,
     bool IsRunning,
-    string? LastError)
+    string? LastError
+)
 {
     /// <summary>The job name.</summary>
     public string Name => Envelope.Name;

@@ -23,8 +23,8 @@ public sealed record OrderCheckoutRequestedIntegrationEvent(
     string Currency,
     string BuyerEmail,
     string BuyerName,
-    DateTimeOffset ExpiresAt)
-    : IIntegrationEvent<OrderCheckoutRequestedIntegrationEvent>
+    DateTimeOffset ExpiresAt
+) : IIntegrationEvent<OrderCheckoutRequestedIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
     public static string MessageType => "reservations.order-checkout-requested.v1";

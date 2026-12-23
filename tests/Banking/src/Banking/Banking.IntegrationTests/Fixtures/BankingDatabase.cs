@@ -15,7 +15,8 @@ internal static class BankingDatabase
         JsonElement ScopeParameters,
         JsonElement Changes,
         string? UserId,
-        string? TenantId);
+        string? TenantId
+    );
 
     public static async Task<IReadOnlyList<AuditRow>> ReadAuditTrailAsync(TestDatabase database, string entityId)
     {

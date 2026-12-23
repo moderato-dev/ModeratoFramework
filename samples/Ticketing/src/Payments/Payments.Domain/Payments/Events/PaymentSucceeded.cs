@@ -8,4 +8,5 @@ public sealed record PaymentSucceeded(
     OrderId OrderId,
     int AmountInCents,
     string Currency,
-    DateTimeOffset SucceededAt) : IDomainEvent;
+    DateTimeOffset SucceededAt
+) : IDomainEvent;

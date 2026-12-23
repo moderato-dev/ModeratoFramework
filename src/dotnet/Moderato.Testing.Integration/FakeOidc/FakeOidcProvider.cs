@@ -354,7 +354,12 @@ public sealed class FakeOidcProvider : IDisposable
         parent[names[^1]] = value;
     }
 
-    private sealed record PendingCode(FakeOidcUser User, string RedirectUri, string CodeChallenge, string? Nonce);
+    private sealed record PendingCode(
+        FakeOidcUser User,
+        string RedirectUri,
+        string CodeChallenge,
+        string? Nonce
+    );
 
     private sealed record Persona(
         string? Id,
@@ -362,7 +367,8 @@ public sealed class FakeOidcProvider : IDisposable
         string? Tenant,
         IReadOnlyList<string>? Roles,
         string? Email,
-        JsonObject? Claims);
+        JsonObject? Claims
+    );
 
     private sealed class Backchannel(
         FakeOidcProvider provider

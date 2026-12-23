@@ -17,7 +17,8 @@ internal sealed record AuditRecordHeader(
     string? TraceId,
     string? UserId,
     string? TenantId,
-    DateTimeOffset OccurredAt);
+    DateTimeOffset OccurredAt
+);
 
 /// <summary>
 /// One audited entity change, captured before the save (state, original values, changed fields). The record is built
@@ -278,5 +279,6 @@ internal sealed class PendingAudit
         string Field,
         bool IsValueExcluded,
         object? Original,
-        bool IsRemoved);
+        bool IsRemoved
+    );
 }

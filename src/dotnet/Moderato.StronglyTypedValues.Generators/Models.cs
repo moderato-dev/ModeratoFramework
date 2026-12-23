@@ -45,7 +45,8 @@ internal sealed record IdModel(
     IdGuidKind GuidKind,
     string? Owner,
     bool GeneratesNew,
-    bool GeneratesJsonConverter)
+    bool GeneratesJsonConverter
+)
 {
     public string HintName => Namespace is null ? $"{Name}.g.cs" : $"{Namespace}.{Name}.g.cs";
 }
@@ -68,7 +69,8 @@ internal sealed record ValueObjectModel(
     string ErrorType,
     bool HasNormalize,
     EquatableArray<string> AuthorMembers,
-    bool GeneratesJsonConverter)
+    bool GeneratesJsonConverter
+)
 {
     public string HintName => Namespace is null ? $"{Name}.g.cs" : $"{Namespace}.{Name}.g.cs";
 
@@ -81,7 +83,12 @@ internal sealed record ValueObjectModel(
 internal sealed record ValueObjectCandidate(ValueObjectModel? ValueObject, EquatableArray<DiagnosticInfo> Diagnostics);
 
 /// <summary>One catalog line: an ID (with its owner) or a value object.</summary>
-internal sealed record CatalogEntry(string FullyQualifiedName, IdValueKind Kind, string? Owner, bool IsValueObject);
+internal sealed record CatalogEntry(
+    string FullyQualifiedName,
+    IdValueKind Kind,
+    string? Owner,
+    bool IsValueObject
+);
 
 /// <summary>The assembly's catalog.</summary>
 internal sealed record CatalogModel(string Namespace, string ClassName, EquatableArray<CatalogEntry> Entries)

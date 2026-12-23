@@ -7,4 +7,5 @@ internal sealed record RecurringDeclaration(
     string Id,
     Type ArgsType,
     RecurringScope Scope,
-    Func<IRecurringJobs, CancellationToken, Task> ApplyAsync);
+    Func<IRecurringJobs, CancellationToken, Task> ApplyAsync
+);

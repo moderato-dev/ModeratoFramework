@@ -10,4 +10,5 @@ public sealed record OrderCheckoutRequested(
     int AmountInCents,
     string Currency,
     Buyer Buyer,
-    DateTimeOffset ExpiresAt) : IDomainEvent;
+    DateTimeOffset ExpiresAt
+) : IDomainEvent;

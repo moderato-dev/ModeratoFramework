@@ -343,7 +343,8 @@ public static class SchemaAssert
         string StoreType,
         bool IsNullable,
         bool IsGenerated,
-        bool IsIdentity)
+        bool IsIdentity
+    )
     {
         public static DatabaseColumn Read(DbDataReader reader)
         {

@@ -6,7 +6,7 @@ Findings reviewers raised more than once. Self-check before every push. Reviewer
 - Every mutation renders its `error` (`FormProblem`), buttons and dialogs too; no `void x.mutateAsync()` (lint `moderato/shown-mutation-error`). Found: #289, #388.
 - `if` → statement on its own line. Found: #216, #207.
 - Blank line after a guard block. Found: #207.
-- Primary constructor: one parameter per line, `)` on its own line. Found: #208, #211.
+- Primary constructor (record: from 4 parameters): one parameter per line, `)` on its own line. Found: #208, #211.
 
 ## Completeness
 - A new convention test or rule → add it to EVERY module (Banking, each Ticketing module, module template). Found: #211.

@@ -14,7 +14,8 @@ public sealed record OutboxMessageRow(
     string Type,
     string Source,
     IReadOnlyDictionary<string, string> Headers,
-    JsonElement Body);
+    JsonElement Body
+);
 
 /// <summary>
 /// Reads a module's outbox with plain SQL (no EF Core): the framework's table <c>&lt;schema&gt;.OutboxMessages</c>.

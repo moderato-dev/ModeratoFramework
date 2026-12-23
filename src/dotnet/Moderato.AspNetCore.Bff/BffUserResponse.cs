@@ -15,4 +15,5 @@ public sealed record BffUserResponse(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Email,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TenantId,
     IReadOnlyList<string> Permissions,
-    Uri LogoutUrl);
+    Uri LogoutUrl
+);

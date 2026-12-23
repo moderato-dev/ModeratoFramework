@@ -7,4 +7,5 @@ public sealed record SignedInUser(
     string? TenantId,
     IReadOnlyList<string> Permissions,
     IReadOnlyList<string> Roles,
-    bool IsTeller);
+    bool IsTeller
+);

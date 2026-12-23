@@ -8,7 +8,12 @@ using Microsoft.Extensions.Options;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>A local account whose password was right: what the session takes from it.</summary>
-internal sealed record LocalAccount(string Id, string Name, string? Email, IReadOnlyList<string> Roles);
+internal sealed record LocalAccount(
+    string Id,
+    string Name,
+    string? Email,
+    IReadOnlyList<string> Roles
+);
 
 /// <summary>
 /// The outcome of a local sign-in: the account, or why not (a log reason without user name or password).

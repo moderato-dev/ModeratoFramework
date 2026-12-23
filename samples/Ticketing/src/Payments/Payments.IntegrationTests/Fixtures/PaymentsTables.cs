@@ -4,7 +4,13 @@ using Microsoft.Data.SqlClient;
 
 namespace Payments.IntegrationTests.Fixtures;
 
-public sealed record OutboxRow(Guid MessageId, string Type, string Body, string Headers, string? PartitionKey)
+public sealed record OutboxRow(
+    Guid MessageId,
+    string Type,
+    string Body,
+    string Headers,
+    string? PartitionKey
+)
 {
     public JsonElement BodyJson => JsonElement.Parse(Body);
 

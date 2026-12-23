@@ -287,7 +287,8 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        "One dependency per line reads fast and adds one line to a diff. Records are not checked.",
+        "One dependency per line reads fast and adds one line to a diff. "
+        + "A record with up to 3 parameters is not checked.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.PrimaryConstructorLayout));
 
     public static readonly DiagnosticDescriptor GuardClauseLayout = new(

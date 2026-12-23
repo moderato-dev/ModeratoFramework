@@ -74,4 +74,5 @@ public sealed record LocalizedDomainError(
     string MessageKey,
     IReadOnlyDictionary<string, object?> Parameters,
     string Detail,
-    bool IsResourceNotFound);
+    bool IsResourceNotFound
+);

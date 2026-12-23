@@ -118,9 +118,9 @@ public sealed class OptionalFilterAnalyzer : DiagnosticAnalyzer
     {
         ExpressionSyntax source = call;
         while (source is InvocationExpressionSyntax
-        {
-            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Where" } access,
-        })
+            {
+                Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Where" } access,
+            })
             source = Unwrap(access.Expression);
 
         return source;

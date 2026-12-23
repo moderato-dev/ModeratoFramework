@@ -13,7 +13,8 @@ public sealed record HandlerCall(
     MessageContext? Context,
     string? UserId,
     Activity? Activity,
-    IServiceProvider? Scope);
+    IServiceProvider? Scope
+);
 
 /// <summary>
 /// Scripts the test handlers (singleton): queued outcomes or exceptions per handler, and a record of every call.

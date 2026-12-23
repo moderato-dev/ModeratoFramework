@@ -133,4 +133,9 @@ internal sealed class Browser : IDisposable
 }
 
 /// <summary>A cookie the browser holds.</summary>
-internal sealed record BrowserCookie(string Name, string Value, string Path, DateTimeOffset? Expires);
+internal sealed record BrowserCookie(
+    string Name,
+    string Value,
+    string Path,
+    DateTimeOffset? Expires
+);

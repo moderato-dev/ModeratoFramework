@@ -25,7 +25,8 @@ public sealed record ServiceBusSubscriptionDefinition(
     string Name,
     string Subscription,
     string Module,
-    string MessageType);
+    string MessageType
+);
 
 /// <summary>
 /// The Service Bus entities a registry needs, computed without I/O: the single source for Bicep input

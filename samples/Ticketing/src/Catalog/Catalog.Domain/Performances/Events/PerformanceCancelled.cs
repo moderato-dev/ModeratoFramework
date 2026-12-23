@@ -8,4 +8,5 @@ public sealed record PerformanceCancelled(
     PerformanceId PerformanceId,
     HallId HallId,
     DateTimeOffset CancelledAt,
-    bool IsCancelledWhileOnSale) : IDomainEvent;
+    bool IsCancelledWhileOnSale
+) : IDomainEvent;

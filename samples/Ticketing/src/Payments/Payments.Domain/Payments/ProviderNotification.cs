@@ -7,4 +7,5 @@ public sealed record ProviderNotification(
     string MerchantAccount,
     PaymentId PaymentId,
     ProviderNotificationKind Kind,
-    string? Reason);
+    string? Reason
+);

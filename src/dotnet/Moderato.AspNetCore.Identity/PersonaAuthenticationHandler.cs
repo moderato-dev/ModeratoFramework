@@ -124,7 +124,13 @@ internal sealed class PersonaCatalog(
     "Performance",
     "CA1812",
     Justification = "Created by dependency injection, authentication or System.Text.Json.")]
-internal sealed record Persona(string Id, string Name, string? Tenant, IReadOnlyList<string>? Roles, string? Email);
+internal sealed record Persona(
+    string Id,
+    string Name,
+    string? Tenant,
+    IReadOnlyList<string>? Roles,
+    string? Email
+);
 
 /// <summary>The session's name and e-mail claim types (as the BFF's OpenID Connect sign-in writes them).</summary>
 internal static class BffClaimNames

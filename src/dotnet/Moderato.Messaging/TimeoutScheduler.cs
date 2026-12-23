@@ -12,7 +12,11 @@ namespace Moderato.Messaging;
 /// typed ID or a primitive.
 /// </summary>
 internal sealed record TimeoutDefinition<TEvent, TArgs>(
-    string JobName, Func<TEvent, TArgs> Args, Func<TEvent, DateTimeOffset> DueAt, Func<TEvent, object> Correlation)
+    string JobName,
+    Func<TEvent, TArgs> Args,
+    Func<TEvent, DateTimeOffset> DueAt,
+    Func<TEvent, object> Correlation
+)
     where TArgs : notnull
 {
     public string DeduplicationKey(TEvent integrationEvent, string subscription)

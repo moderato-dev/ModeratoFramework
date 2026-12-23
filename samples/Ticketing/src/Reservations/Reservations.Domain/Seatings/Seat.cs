@@ -9,7 +9,8 @@ public sealed record Seat(
     string Zone,
     SeatState State,
     OrderId? OrderId,
-    DateTimeOffset? HeldUntil)
+    DateTimeOffset? HeldUntil
+)
 {
     public SeatState State { get; private set; } = State;
     public OrderId? OrderId { get; private set; } = OrderId;

@@ -19,7 +19,12 @@ internal enum LocaleSourceKind
 }
 
 /// <summary>One locale file: its origin (for messages), language tag and content.</summary>
-internal sealed record LocaleSource(string Origin, string Language, Func<Stream> Open, LocaleSourceKind Kind);
+internal sealed record LocaleSource(
+    string Origin,
+    string Language,
+    Func<Stream> Open,
+    LocaleSourceKind Kind
+);
 
 /// <summary>
 /// Finds locale files: embedded resources of an explicitly registered assembly, or files in the overlay directory.

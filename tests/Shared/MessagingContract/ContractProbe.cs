@@ -25,7 +25,8 @@ public sealed record ProbeCall(
     object Message,
     MessageContext Context,
     string? UserId,
-    ActivityTraceId? TraceId);
+    ActivityTraceId? TraceId
+);
 
 /// <summary>
 /// Shared by the contract handlers (singleton): scripts their outcomes per module and records every call. Waits are

@@ -23,7 +23,8 @@ internal sealed record ErrorModel(
     LocationInfo CodeLocation,
     EquatableArray<ParameterModel> Parameters,
     bool IsReadable,
-    int Depth);
+    int Depth
+);
 
 /// <summary>A domain error property and its placeholder; enums carry their members for camelCase select keys.</summary>
 internal sealed record ParameterModel(
@@ -31,14 +32,16 @@ internal sealed record ParameterModel(
     string Placeholder,
     string? EnumType,
     EquatableArray<string> EnumMembers,
-    bool IsNullableEnum);
+    bool IsNullableEnum
+);
 
 /// <summary>A locale file: <c>…/locales/&lt;language&gt;.json</c>.</summary>
 internal sealed record LocaleFileModel(
     string Path,
     string Language,
     EquatableArray<LocaleEntry> Entries,
-    EquatableArray<DiagnosticInfo> Diagnostics);
+    EquatableArray<DiagnosticInfo> Diagnostics
+);
 
 /// <summary>One translation, already ICU-parsed: placeholders, or the syntax error.</summary>
 internal sealed record LocaleEntry(
@@ -46,7 +49,8 @@ internal sealed record LocaleEntry(
     string Pattern,
     LocationInfo KeyLocation,
     EquatableArray<PlaceholderInfo> Placeholders,
-    bool IsValid);
+    bool IsValid
+);
 
 /// <summary>A placeholder name and where it first appears.</summary>
 internal sealed record PlaceholderInfo(string Name, LocationInfo Location);
@@ -57,7 +61,8 @@ internal sealed record MessagesModel(
     string ClassName,
     bool HasDomainError,
     EquatableArray<KeyModel> Keys,
-    EquatableArray<ErrorModel> Errors)
+    EquatableArray<ErrorModel> Errors
+)
 {
     public string HintName => $"{Namespace}.{ClassName}.g.cs";
 }

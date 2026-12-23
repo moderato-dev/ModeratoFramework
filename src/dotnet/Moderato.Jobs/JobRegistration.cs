@@ -17,4 +17,5 @@ internal sealed record JobRegistration(
     string Name,
     Type ArgsType,
     JobRetryPolicy? RetryPolicy,
-    Func<JobSerializer, string, JobInvocation> Prepare);
+    Func<JobSerializer, string, JobInvocation> Prepare
+);
