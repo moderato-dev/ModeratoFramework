@@ -13,7 +13,7 @@
 // Slow (integration) tests of the generated module run when MODERATO_TEST_SQL is set or a Docker daemon answers; then one SQL Server
 // container (scripts/lib/test-sql.mjs) serves every slow stage through MODERATO_TEST_SQL instead of a Testcontainers start per stage (#114).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { repoRoot, toPosix } from './lib/paths.mjs';
@@ -196,10 +196,14 @@ try {
   run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
   console.log(`   test: ${/succeeded:\s*(\d+)/.exec(noSignInGreen)?.[1] ?? '?'} passed (--auth none conventions, anonymous feature mapped)`);
+  // As an app from the published feed: its .npmrc reads the token from the environment. A web build of a fresh app warns about nothing (#205).
+  appendFileSync(noSignIn('.npmrc'), '\n//npm.pkg.github.com/:_authToken=${MODERATO_PACKAGES_TOKEN}\n');
+  const withToken = { ...consumer, MODERATO_PACKAGES_TOKEN: 'smoke' };
   for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []], ['build', []], ['lint', []], ['typecheck', []], ['test', []], ['size', []]]) {   // size: no feature page chunk yet (#205)
-    run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
+    const output = run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows, env: withToken });
+    if (cmd === 'build' && /\bWARN|\bwarning\b|chunks are larger/i.test(output)) { console.error(output); throw new Error('the web build of a fresh app warns'); }
   }
-  console.log('   pnpm install, api:generate, build, lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
+  console.log('   pnpm install, api:generate, build (no warnings), lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
   addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
   run('dotnet', ['build', '-m:1', '--no-restore', ...lockFree], inNoSignIn);
   const noSignInRed = run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, expectFailure: true });

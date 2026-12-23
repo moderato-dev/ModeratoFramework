@@ -59,9 +59,32 @@ public sealed class DocumentingProblems : IAsyncLifetime
             "https://docs.example.com/errors/<code>",
             _document.Component(schema).Property("type").FirstExample()?.GetValue<string>());
 
-    [Fact]
-    public void The_instance_example_is_a_path_under_the_api() =>
+    [Theory]
+    [InlineData("ProblemDetails")]
+    [InlineData("HttpValidationProblemDetails")]
+    public void The_code_and_message_key_examples_show_the_shape_of_a_code(string schema)
+    {
+        var problem = _document.Component(schema);
+
+        Assert.Equal("<area>.<kebab-code>", problem.Property("code").FirstExample()?.GetValue<string>());
+        Assert.Equal("<area>.<kebab-code>", problem.Property("messageKey").FirstExample()?.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("ProblemDetails")]
+    [InlineData("HttpValidationProblemDetails")]
+    public void The_instance_example_shows_the_shape_of_a_path_under_the_api(string schema) =>
         Assert.Equal(
-            "/api/banking/customers/42/accounts",
-            _document.Component("ProblemDetails").Property("instance").FirstExample()?.GetValue<string>());
+            "/api/<module>/<resource>",
+            _document.Component(schema).Property("instance").FirstExample()?.GetValue<string>());
+
+    [Theory]
+    [InlineData("ProblemDetails")]
+    [InlineData("HttpValidationProblemDetails")]
+    public void No_example_names_something_of_the_banking_sample(string schema) =>
+        Assert.All(
+            _document.Component(schema).Properties!,
+            property => Assert.DoesNotMatch(
+                "(?i)banking|account|customer",
+                Assert.IsType<OpenApiSchema>(property.Value).FirstExample()!.ToJsonString()));
 }
