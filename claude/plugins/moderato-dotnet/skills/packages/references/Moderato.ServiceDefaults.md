@@ -34,7 +34,7 @@ app.Run();
 |Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, ASP.NET Core, HttpClient, runtime|
 |Logs|OpenTelemetry logger (formatted message, scopes)|
 |Exporters|OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (standard `OTEL_*` variables); Azure Monitor when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set; both optional|
-|Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request Trace/Debug are dropped (global buffer)|
+|Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request, and while its services are disposed after the response, Trace/Debug are dropped (global buffer)|
 |Log levels|When `Logging:LogLevel:Default` is not configured: Trace for the app, Information for `Microsoft`/`System`. An app that configures levels must allow Debug/Trace for its own categories, or nothing reaches the buffer|
 |`/health/live`|Process is up, runs no check|
 |`/health/ready`|Checks tagged `ModeratoHealth.ReadyTag` (`AddReadinessCheck`); 503 when unhealthy|

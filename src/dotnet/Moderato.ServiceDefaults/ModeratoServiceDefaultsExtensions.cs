@@ -193,6 +193,10 @@ public static class ModeratoServiceDefaultsExtensions
         // Work outside a request (jobs, relays): Trace/Debug are dropped instead of written; warnings and errors are
         // never buffered.
         builder.Logging.AddGlobalBuffer(options => options.Rules.Add(rule));
+        builder.Services.Replace(ServiceDescriptor.Singleton<LogBuffer>(
+            services => new RequestEndLogBuffer(
+                services.GetRequiredService<PerRequestLogBuffer>(),
+                services.GetRequiredService<GlobalLogBuffer>())));
     }
 
     private static void AddHealthChecks(IServiceCollection services) => services.AddHealthChecks();
