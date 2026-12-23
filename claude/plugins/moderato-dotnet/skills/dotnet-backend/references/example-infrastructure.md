@@ -93,12 +93,13 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
     // Read at the first DbContext, not now: build-time OpenAPI generation runs Program without connection strings.
     services.AddDbContext<BankingDbContext>(options => options
         .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
-            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
+            ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
+            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
+                + $"or {BankingNames.DefaultConnectionStringName}."))
         .UseTenantIsolation());
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
-    services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
-    services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
+    // … the read stores: the same shape
     services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
     return services;
 }

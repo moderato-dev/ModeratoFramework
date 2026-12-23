@@ -9,6 +9,8 @@ const skip = ['bin', 'obj', 'node_modules', 'artifacts', '.nuget-local-packages'
 const magic = [
   { rule: 'a configuration section by name: an options Section constant', pattern: /GetSection\(\s*\$?"/ },
   { rule: 'a configuration key as a literal: ConfigurationPath.Combine(XOptions.Section, nameof(...))', pattern: /"(?:--)?[A-Z][A-Za-z0-9]*:[A-Z{]|\}:[A-Z]/, unless: /const string Section(?:Name)? = |SuppressMessage\(/ },
+  { rule: 'options without validation at start: AddOptions<X>().BindConfiguration(X.Section).ValidateOnStart()', pattern: /\.Configure<\w+>\(.*GetSection\(/ },
+  { rule: 'a connection string by name: a ConnectionStringName constant', pattern: /(?:ConnectionString|SessionStore|UseHangfire)\(\s*\$?"|fallbackName:\s*"|'Default'/ },
 ];
 
 test('templates, the Ticketing sample and the Banking snippets read their settings through options and constants, not magic strings (#209)', () => {

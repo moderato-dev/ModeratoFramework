@@ -1,3 +1,4 @@
+using Banking.Domain.Shared;
 using Banking.Host;
 using Microsoft.Extensions.Configuration;
 using Moderato.Messaging;
@@ -10,8 +11,8 @@ public sealed class BankingHost : ModeratoWebApplicationFactory<Program>
     private const string Unused = "Server=unused;Database=unused;Integrated Security=true;TrustServerCertificate=true";
 
     public BankingHost() =>
-        this.WithConnectionString("Banking", Unused)
-            .WithConnectionString("Audit", Unused)
+        this.WithConnectionString(BankingNames.ConnectionStringName, Unused)
+            .WithConnectionString(HostSettings.AuditConnectionStringName, Unused)
             .WithSetting(
                 ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
                 "false")
