@@ -41,7 +41,7 @@ public sealed class PaymentsDbContext(
             payment.ToTable("Payments");
             payment.Property(p => p.CustomerId).HasMaxLength(PaymentConstants.CustomerIdMaxLength);
             payment.Property(p => p.Currency).HasMaxLength(PaymentConstants.CurrencyLength).IsUnicode(false);
-            payment.Property(p => p.State).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
+            payment.Property(p => p.State).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
             payment.Property(p => p.ProviderReference).HasMaxLength(
                 PaymentConstants.ProviderReferenceMaxLength).IsUnicode(false);
             payment.Property(p => p.RedirectUrl).HasMaxLength(StringLengths.Url).IsUnicode(false);
