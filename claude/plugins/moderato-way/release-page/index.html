@@ -108,6 +108,7 @@ async function show(index) {
       r.open?.length ? section('Still open', bullets(r.open)) : null,
     ].filter(Boolean));
   } catch {
+    if (versions[current] !== version) return;
     main.replaceChildren(el('p', { textContent: `The notes of ${version} could not be loaded. Reload the page to try again.` }));
   }
 }

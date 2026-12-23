@@ -56,10 +56,10 @@ const MERGE = {
 const lean = `Token rules: read only what the task needs; long builds/tests run in the background to a log file, then grep it; inner loop = affected projects only (docs/MAINTAINING.md); final answer = the schema, short strings, no prose. Before pushing, self-check against ${lessons}. Disk is small: if you worked in a worktree under .claude/worktrees, delete its build output before returning (rm -rf artifacts samples/Ticketing/artifacts and every node_modules inside that worktree); never delete in the main checkout.`
 
 const implement = n => agent(
-  `Implement GitHub issue #${n} (gh issue view ${n}). Branch fix/${n} from origin/${base}: git fetch origin ${base} && git switch -c fix/${n} origin/${base}. If origin/fix/${n} already exists it holds unfinished, unreviewed work: start from that branch instead, merge origin/${base} into it and check everything on it.
+  `Implement GitHub issue #${n} (gh issue view ${n}). Branch fix/${n}, worked on detached: git fetch origin && git checkout --detach origin/${base}. If origin/fix/${n} already exists it holds unfinished, unreviewed work: check that out detached instead, merge origin/${base} into it and check everything on it.
 Follow the issue's "Done when" list fully: failing test first; update the framework everywhere it applies (skills + checklist, templates, Banking snippets via node scripts/snippets.mjs, docs, llms.txt, sample) per the CLAUDE.md change-impact table.
 Run the gates that table names for what you changed (affected ones only). Report anything not run as notRun.
-Commit with "#${n}" in every message, then git push -u origin fix/${n}. Set label status/in-progress on the issue at start; never set status/implemented or comment a final status (the merge step does).
+Commit with "#${n}" in every message, then git push origin HEAD:refs/heads/fix/${n}. Set label status/in-progress on the issue at start; never set status/implemented or comment a final status (the merge step does).
 If the issue needs an owner decision you cannot make: commit what is safe, add label status/blocked with a one-line comment, and say so in summary.${tell('Before you start, format "Doing: <what>"')}
 ${lean}`,
   { label: `impl #${n}`, phase: 'Implement', isolation: 'worktree', schema: IMPL })
@@ -87,7 +87,7 @@ After the merge run (background, log, grep): ${mergeGates.join('; ')}. A mechani
 Passing → git push origin HEAD:${base}. Push rejected (someone merged first) → git fetch, git merge origin/${base}, re-run those gates, push again (max 3 tries).
 After a successful push, free disk: remove every other worktree under .claude/worktrees that is clean and whose HEAD is already in origin/${base} (git merge-base --is-ancestor HEAD origin/${base}), never your own or a locked one.
 Then delete the merged branch: git push origin --delete ${br(n)} (also a superseded fix/${n} when you merged a -rebased one).
-Then on the issue: comment (commits, what ran, what did not run; summary: ${JSON.stringify(summary)}), remove status/in-progress, add status/implemented.${tell('Merged and pushed, format "Done: <what>"; not merged, format "Stuck: <what, why>"')}
+Then on the issue: comment (commits, what ran, what did not run; summary: ${JSON.stringify(summary)}), remove status/in-progress, add status/implemented.${tell('Only when merged and pushed, format "Done: <what>"')}
 ${lean}`,
   { label: `merge #${n}`, phase: 'Merge', isolation: 'worktree', schema: MERGE })
 
@@ -189,6 +189,9 @@ for (const [w, wave] of waves.entries()) {
 
   const blocked = results.filter(r => wave.includes(r.n) && !r.merged)
   if (blocked.length) {
+    if (progress) await agent(
+      `${tell('One line per item, format "Stuck: <what, why>"')} Items: ${blocked.map(r => `#${r.n}: ${r.why || r.mergeNote}`).join(' | ')}. gh issue view <n> gives the title. Do nothing else.`,
+      { label: 'report stuck', phase: 'Merge' })
     log(`Stopping after wave ${w + 1}: ${blocked.map(r => '#' + r.n).join(' ')} not merged; later waves depend on it`)
     break
   }
