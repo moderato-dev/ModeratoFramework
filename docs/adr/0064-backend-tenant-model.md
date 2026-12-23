@@ -58,6 +58,7 @@ Proposed · backend · 2026-12-23
 **Sessions**
 - One cookie per browser, holding only a key. Behind it the server keeps a browser session: the sign-ins, and one session per tenant with its app user (its own, or the shared one), roles and expiry. The tenant in the request picks the session.
 - Tabs of different tenants do not affect each other. Blocking a user ends only that tenant's session; signing out everywhere ends all.
+- The platform has its own session next to those of the tenants (ADR-0062).
 - The key is renewed at every sign-in (ADR-0047).
 - The cookie belongs to one host name: with subdomains or custom domains each tenant has its own cookie, and one sign-on goes through a shared sign-in address (#246).
 - Ready for later: one sign-on over tenants (#246) lets the same sign-in open the next tenant; a personal and a work account are two sign-ins in one browser session.

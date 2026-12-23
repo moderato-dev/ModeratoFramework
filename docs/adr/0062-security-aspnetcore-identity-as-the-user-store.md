@@ -21,6 +21,13 @@ Proposed · security · 2026-12-23
 - Tables, events and sessions carry user and tenant apart, so the second scope fits without a new design. A running app that switches needs a data migration.
 - Works without the tenant module: no tenant column and no scope to choose.
 
+**Joining a tenant, and the platform**
+- Roles always belong to a user *in a tenant* (or in a unit, ADR-0061), in both scopes. Joining a tenant = a membership there; every role marked as default is assigned automatically.
+- With one user across tenants only the profile is shared; all other data stays inside its tenant.
+- Multi-tenant app: the platform is not a tenant and there is no "admin tenant". Platform users are their own users with platform roles; a person active in both has two users. The client app chooses whether both use the same sign-in or an own one.
+- App without tenants: one pool of users; the platform admin is a user with an app-wide role.
+- A platform role manages tenants, their users and settings. Looking at a tenant's data is closed; the client app decides whether to open it by adding support access (#245), an opt-in feature (ADR-0063).
+
 **One role source per app (confirms ADR-0036)**
 - Roles come from one place: the identity provider or the app. `IRoleSource` is the seam: claims → roles is an implementation of it (`ClaimsRoleSource`), roles managed in the app another (`DatabaseRoleSource`). An app that needs something else writes its own.
 - Roles become permissions through the role providers (ADR-0039), whatever the source.
@@ -30,6 +37,8 @@ Proposed · security · 2026-12-23
 |-|-|-|
 |Managed by the identity provider|In Entra or another OpenID provider; claims map to static roles in code|A minimal stored user (id, logins, name), created at first sign-in; no management screens|
 |Managed by the app|In the identity module|Management module with API and screens|
+
+**How someone signed in** is kept with the session: scheme, method (such as MFA) and time, so that a role, permission, part of the app or action can ask for a stronger or more recent sign-in. The rules for that are a separate decision.
 
 **Events** through the outbox (ADR-0019), names and payloads as in ADR-0036: `AppUserCreated`, `LoginAdded`, `LoginRemoved`, `AppUsersMerged`, `AppUserRolesChanged`.
 
