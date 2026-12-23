@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -43,6 +44,14 @@ public sealed class AddingTheIdentityModule
         Assert.All(model.GetEntityTypes(), entity => Assert.Equal(IdentityModuleTables.Schema, entity.GetSchema()));
         Assert.Equal(["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers"],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Every_string_column_has_a_length_or_an_explicit_column_type()
+    {
+        using var services = Build(identity => identity.UseSqlServer(ConnectionString));
+
+        SchemaAssert.EveryStringColumnHasALength<IdentityModuleDbContext>(services);
     }
 
     [Fact]

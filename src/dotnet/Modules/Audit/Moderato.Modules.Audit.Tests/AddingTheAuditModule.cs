@@ -8,6 +8,7 @@ using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Infrastructure;
+using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Audit.Tests;
 
@@ -57,6 +58,17 @@ public sealed class AddingTheAuditModule
             services.GetRequiredService<IServiceProviderIsKeyedService>().IsKeyedService(
                 typeof(IInboxStore),
                 AuditModule.ModuleName));
+    }
+
+    [Fact]
+    public void Every_string_column_has_a_length_or_an_explicit_column_type()
+    {
+        var builder = Builder();
+
+        builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
+
+        using var services = builder.Services.BuildServiceProvider();
+        SchemaAssert.EveryStringColumnHasALength<AuditDbContext>(services);
     }
 
     [Fact]
