@@ -12,7 +12,7 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
 |Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
-|Languages|base en; nl (`locales/*.json` per module)|
+|Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature|
 |Default time zone|Europe/Brussels|
 |Tickets|<Azure Boards>, key <1234>|
 

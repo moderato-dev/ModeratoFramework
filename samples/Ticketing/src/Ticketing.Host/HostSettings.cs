@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Payments.Infrastructure.FakePsp;
 
 namespace Ticketing.Host;
@@ -21,5 +22,15 @@ public static class HostSettings
                 $"Connection string '{name}' (or '{DefaultConnectionStringName}') is missing.");
     }
 
-    public static readonly string[] Cultures = ["en", "nl"];
+    public static readonly string[] Cultures = ReadCultures(Path.Combine(AppContext.BaseDirectory, "languages.json"));
+
+    private static string[] ReadCultures(string path)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        return [
+            root.GetProperty("base").GetString()!,
+            .. root.GetProperty("extra").EnumerateArray().Select(language => language.GetString()!)
+        ];
+    }
 }

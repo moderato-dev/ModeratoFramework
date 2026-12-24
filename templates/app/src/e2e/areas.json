@@ -8,6 +8,7 @@
     "src/e2e/playwright.config.ts",
     "src/e2e/package.json",
     "scripts/e2e/",
+    "languages.json",
     "personas.json",
     "tools/",
     "Directory.Build.props",

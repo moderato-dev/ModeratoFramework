@@ -49,12 +49,19 @@ public sealed class FollowingTheReservationsConventions
         Conventions.PermissionNamesFollowTheFormat(Reservations.Domain.Shared.ReservationsNames.Module);
 
     [Fact]
-    public void Every_domain_error_is_translated_in_English_and_Dutch() =>
-        Conventions.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
-        {
-            ["en"] = KeysOf("en"),
-            ["nl"] = KeysOf("nl"),
-        });
+    public void Every_domain_error_is_translated_in_every_app_language() =>
+        Conventions.DomainErrorsAreTranslated(AppLanguages().ToDictionary(language => language, KeysOf));
+
+    private static IEnumerable<string> AppLanguages()
+    {
+        using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "languages.json"));
+        using var document = JsonDocument.Parse(stream);
+        var languages = document.RootElement;
+        return [
+            languages.GetProperty("base").GetString()!,
+            .. languages.GetProperty("extra").EnumerateArray().Select(language => language.GetString()!)
+        ];
+    }
 
     private static IEnumerable<string> KeysOf(string locale)
     {
