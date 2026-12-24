@@ -45,7 +45,9 @@ public static partial class ModuleMigrations
         loggerFactory ??= NullLoggerFactory.Instance;
         var logger = loggerFactory.CreateLogger(typeof(ModuleMigrations));
 
-        using var lockConnection = new SqlConnection(connectionString);
+        // Not pooled: a connection returned to the pool keeps its session lock until it is used again.
+        using var lockConnection = new SqlConnection(
+            new SqlConnectionStringBuilder(connectionString) { Pooling = false }.ConnectionString);
         lockConnection.Open();
         Acquire(lockConnection, schema);
         LogMigrating(logger, schema);
