@@ -15,8 +15,7 @@ internal sealed class EntityFrameworkOutboxStore(
 {
     public const int LastErrorMaxLength = 2000;
 
-    // READPAST skips rows another relay is leasing; UPDLOCK, ROWLOCK hold the chosen ones, so two relays never get the
-    // same message. OUTPUT order is not guaranteed: sorted below.
+    // Two relays never lease the same message: READPAST skips rows that another one holds with UPDLOCK, ROWLOCK.
     // SET: READPAST fails above REPEATABLE READ, and a pooled connection keeps the level of a TransactionScope.
     private static string LeaseSql(string table) => $"""
         SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -69,6 +68,7 @@ internal sealed class EntityFrameworkOutboxStore(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        // OUTPUT order is not guaranteed.
         return [.. rows.OrderBy(r => r.OccurredAt).ThenBy(r => r.Sequence).Select(ToMessage)];
     }
 
