@@ -1,4 +1,7 @@
 #nullable enable
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.UsersDisable = "tenants.users.disable" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.UsersEnable = "tenants.users.enable" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.UsersRead = "tenants.users.read" -> string!
 Moderato.Modules.Tenants.Contracts.CreateTenantError
 Moderato.Modules.Tenants.Contracts.CreateTenantError.CreateTenantError() -> void
 Moderato.Modules.Tenants.Contracts.CreateTenantError.CreateTenantError(Moderato.Modules.Tenants.Contracts.InvalidTenantNameError! value) -> void
@@ -51,6 +54,18 @@ Moderato.Modules.Tenants.Contracts.TenantExistsError.Equals(Moderato.Modules.Ten
 Moderato.Modules.Tenants.Contracts.TenantExistsError.TenantExistsError(Moderato.MultiTenancy.Primitives.TenantId TenantId) -> void
 Moderato.Modules.Tenants.Contracts.TenantExistsError.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId
 Moderato.Modules.Tenants.Contracts.TenantExistsError.TenantId.init -> void
+Moderato.Modules.Tenants.Contracts.TenantListItem
+Moderato.Modules.Tenants.Contracts.TenantListItem.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantListItem!
+Moderato.Modules.Tenants.Contracts.TenantListItem.Equals(Moderato.Modules.Tenants.Contracts.TenantListItem? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantListItem.IsSuspended.get -> bool
+Moderato.Modules.Tenants.Contracts.TenantListItem.IsSuspended.init -> void
+Moderato.Modules.Tenants.Contracts.TenantListItem.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.TenantListItem.Name.init -> void
+Moderato.Modules.Tenants.Contracts.TenantListItem.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.TenantListItem.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.TenantListItem.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId
+Moderato.Modules.Tenants.Contracts.TenantListItem.TenantId.init -> void
+Moderato.Modules.Tenants.Contracts.TenantListItem.TenantListItem() -> void
 Moderato.Modules.Tenants.Contracts.TenantNotFoundError
 Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantId TenantId) -> void
 Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Equals(Moderato.Modules.Tenants.Contracts.TenantNotFoundError? other) -> bool
@@ -98,6 +113,16 @@ const Moderato.Modules.Tenants.Contracts.TenantsPermissions.ReleaseSlug = "tenan
 const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Rename = "tenants.rename" -> string!
 const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Resume = "tenants.resume" -> string!
 const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Suspend = "tenants.suspend" -> string!
+Moderato.Modules.Tenants.Contracts.TenantsQuery
+Moderato.Modules.Tenants.Contracts.TenantsQuery.Equals(Moderato.Modules.Tenants.Contracts.TenantsQuery? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantsQuery.IsSuspended.get -> bool?
+Moderato.Modules.Tenants.Contracts.TenantsQuery.IsSuspended.init -> void
+Moderato.Modules.Tenants.Contracts.TenantsQuery.Search.get -> string?
+Moderato.Modules.Tenants.Contracts.TenantsQuery.Search.init -> void
+Moderato.Modules.Tenants.Contracts.TenantsQuery.TenantsQuery() -> void
+Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError
+Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.Equals(Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.TenantUsersNotSupportedError() -> void
 override Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Tenants.Contracts.CreateTenantRequest.GetHashCode() -> int
 override Moderato.Modules.Tenants.Contracts.CreateTenantRequest.ToString() -> string!
@@ -118,6 +143,9 @@ override Moderato.Modules.Tenants.Contracts.TenantExistsError.<Clone>$() -> Mode
 override Moderato.Modules.Tenants.Contracts.TenantExistsError.Equals(object? obj) -> bool
 override Moderato.Modules.Tenants.Contracts.TenantExistsError.GetHashCode() -> int
 override Moderato.Modules.Tenants.Contracts.TenantExistsError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantListItem.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantListItem.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantListItem.ToString() -> string!
 override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantNotFoundError!
 override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Equals(object? obj) -> bool
 override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.GetHashCode() -> int
@@ -137,12 +165,22 @@ override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.<Clone>$() -> M
 override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Equals(object? obj) -> bool
 override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.GetHashCode() -> int
 override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantsQuery.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantsQuery!
+override Moderato.Modules.Tenants.Contracts.TenantsQuery.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantsQuery.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantsQuery.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError!
+override Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.ToString() -> string!
 override sealed Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Modules.Tenants.Contracts.TenantExistsError.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
 override sealed Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
 override sealed Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Equals(Moderato.Results.StateConflictError? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantsQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 static Moderato.Modules.Tenants.Contracts.CreateTenantRequest.operator !=(Moderato.Modules.Tenants.Contracts.CreateTenantRequest? left, Moderato.Modules.Tenants.Contracts.CreateTenantRequest? right) -> bool
 static Moderato.Modules.Tenants.Contracts.CreateTenantRequest.operator ==(Moderato.Modules.Tenants.Contracts.CreateTenantRequest? left, Moderato.Modules.Tenants.Contracts.CreateTenantRequest? right) -> bool
 static Moderato.Modules.Tenants.Contracts.FormerSlugItem.operator !=(Moderato.Modules.Tenants.Contracts.FormerSlugItem? left, Moderato.Modules.Tenants.Contracts.FormerSlugItem? right) -> bool
@@ -155,6 +193,8 @@ static Moderato.Modules.Tenants.Contracts.RenameTenantRequest.operator !=(Modera
 static Moderato.Modules.Tenants.Contracts.RenameTenantRequest.operator ==(Moderato.Modules.Tenants.Contracts.RenameTenantRequest? left, Moderato.Modules.Tenants.Contracts.RenameTenantRequest? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantExistsError.operator !=(Moderato.Modules.Tenants.Contracts.TenantExistsError? left, Moderato.Modules.Tenants.Contracts.TenantExistsError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantExistsError.operator ==(Moderato.Modules.Tenants.Contracts.TenantExistsError? left, Moderato.Modules.Tenants.Contracts.TenantExistsError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantListItem.operator !=(Moderato.Modules.Tenants.Contracts.TenantListItem? left, Moderato.Modules.Tenants.Contracts.TenantListItem? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantListItem.operator ==(Moderato.Modules.Tenants.Contracts.TenantListItem? left, Moderato.Modules.Tenants.Contracts.TenantListItem? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantNotFoundError.operator !=(Moderato.Modules.Tenants.Contracts.TenantNotFoundError? left, Moderato.Modules.Tenants.Contracts.TenantNotFoundError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantNotFoundError.operator ==(Moderato.Modules.Tenants.Contracts.TenantNotFoundError? left, Moderato.Modules.Tenants.Contracts.TenantNotFoundError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantResponse.operator !=(Moderato.Modules.Tenants.Contracts.TenantResponse? left, Moderato.Modules.Tenants.Contracts.TenantResponse? right) -> bool
@@ -179,3 +219,7 @@ Moderato.Modules.Tenants.Contracts.CreateTenantRequest.FirstAdminEmail.get -> st
 Moderato.Modules.Tenants.Contracts.CreateTenantRequest.FirstAdminEmail.init -> void
 Moderato.Modules.Tenants.Contracts.ITenants.CreateAsync<TError>(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Func<Moderato.Modules.Tenants.Contracts.CreateTenantError, TError>! toError, System.Func<System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Moderato.Results.Result<TError>>!>! setUp, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, TError>>!
 Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.FirstAdminNotSupportedError() -> void
+static Moderato.Modules.Tenants.Contracts.TenantsQuery.operator !=(Moderato.Modules.Tenants.Contracts.TenantsQuery? left, Moderato.Modules.Tenants.Contracts.TenantsQuery? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantsQuery.operator ==(Moderato.Modules.Tenants.Contracts.TenantsQuery? left, Moderato.Modules.Tenants.Contracts.TenantsQuery? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.operator !=(Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? left, Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.operator ==(Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? left, Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? right) -> bool

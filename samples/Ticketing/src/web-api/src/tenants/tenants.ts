@@ -6,8 +6,12 @@
  */
 import type {
   CreateTenantRequest,
+  PagedResultOfTenantListItem,
+  PagedResultOfUserListItem,
   RenameTenantRequest,
-  TenantResponse
+  TenantResponse,
+  TenantsQuery,
+  UsersQuery
 } from '../model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -37,6 +41,48 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export const getSearchTenantsUrl = () => {
+
+
+
+
+  return `/api/moderato/tenants`
+}
+
+/**
+ * @summary Lists the tenants.
+ */
+export const searchTenants = async (tenantsQuery: TenantsQuery, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfTenantListItem> => {
+
+  return apiFetch<PagedResultOfTenantListItem>(getSearchTenantsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('QUERY', tenantsQuery, options?.headers)
+  }
+);}
+
+
+export const getCreateTenantUrl = () => {
+
+
+
+
+  return `/api/moderato/tenants`
+}
+
+/**
+ * @summary Creates a tenant.
+ */
+export const createTenant = async (createTenantRequest: CreateTenantRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getCreateTenantUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', createTenantRequest, options?.headers)
+  }
+);}
+
 
 export const getGetTenantUrl = (tenantId: string,) => {
 
@@ -106,27 +152,6 @@ export const renameTenant = async (tenantId: string,
 );}
 
 
-export const getCreateTenantUrl = () => {
-
-
-
-
-  return `/api/moderato/tenants`
-}
-
-/**
- * @summary Creates a tenant.
- */
-export const createTenant = async (createTenantRequest: CreateTenantRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getCreateTenantUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', createTenantRequest, options?.headers)
-  }
-);}
-
-
 export const getSuspendTenantUrl = (tenantId: string,) => {
 
 
@@ -190,6 +215,78 @@ export const releaseTenantSlug = async (slug: string, options?: Parameters<typeo
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getSearchTenantUsersUrl = (tenantId: string,) => {
+
+
+
+
+  return `/api/moderato/tenants/${encodeURIComponent(String(tenantId))}/users`
+}
+
+/**
+ * @summary Lists the users of a tenant.
+ */
+export const searchTenantUsers = async (tenantId: string,
+    usersQuery: UsersQuery, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserListItem> => {
+
+  return apiFetch<PagedResultOfUserListItem>(getSearchTenantUsersUrl(tenantId),
+  {
+    ...options,
+    ...jsonRequestOptions('QUERY', usersQuery, options?.headers)
+  }
+);}
+
+
+export const getDisableTenantUserUrl = (tenantId: string,
+    userId: string,) => {
+
+
+
+
+  return `/api/moderato/tenants/${encodeURIComponent(String(tenantId))}/users/${encodeURIComponent(String(userId))}/disable`
+}
+
+/**
+ * @summary Disables a user of a tenant: no sign-in, and the session ends.
+ */
+export const disableTenantUser = async (tenantId: string,
+    userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getDisableTenantUserUrl(tenantId,userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getEnableTenantUserUrl = (tenantId: string,
+    userId: string,) => {
+
+
+
+
+  return `/api/moderato/tenants/${encodeURIComponent(String(tenantId))}/users/${encodeURIComponent(String(userId))}/enable`
+}
+
+/**
+ * @summary Lets a disabled user of a tenant in again.
+ */
+export const enableTenantUser = async (tenantId: string,
+    userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEnableTenantUserUrl(tenantId,userId),
+  {
+    ...options,
+    method: 'POST'
 
 
   }

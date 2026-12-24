@@ -373,8 +373,8 @@ public static class BffEndpointRouteBuilderExtensions
                 $"{context.Request.PathBase}{BffDefaults.LogoutPath}?sid={Uri.EscapeDataString(sessionId)}",
                 UriKind.Relative))
         {
-            // Another strategy (path, header) may still find a tenant on the API calls.
-            IsTenantMissing = tenantId is null && SessionTenants.IsTenantInSession(context),
+            // With the header alone, the app may still name a tenant on its API calls.
+            IsTenantMissing = tenantId is null && SessionTenants.IsTenantOfPage(context),
         });
     }
 

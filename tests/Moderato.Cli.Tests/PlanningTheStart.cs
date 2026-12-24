@@ -10,7 +10,12 @@ public sealed class PlanningTheStart
     {
         var given = JsonNode.Parse(answers)!.AsObject();
         if (!given.ContainsKey("singleTenant"))
+        {
             given.TryAdd("tenantResolvers", "path");
+            given.TryAdd("tenantCatalog", "configuration");
+            given.TryAdd("userScope", "provider");
+        }
+
         var resolved = Answers.Resolve(AppSchema.Load(), given, prompter: null);
         return [
             .. StartPlan.Create(resolved, new StartSettings(Output, version, isBuildIncluded)).Select(
@@ -25,7 +30,7 @@ public sealed class PlanningTheStart
         [
             "dotnet new install Moderato.Templates::1.4.0 --force",
             "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake "
-            + "--tenant-resolvers path",
+            + "--tenant-resolvers path --tenant-catalog configuration --user-scope provider",
             "move the generated files from .moderato-new into . (an existing README or LICENSE is kept)",
             "write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework at v1.4.0, plugin moderato",
             "fill the choices in CLAUDE.md",
@@ -47,7 +52,8 @@ public sealed class PlanningTheStart
         Assert.Equal("dotnet new install Moderato.Templates::1.4.0 --force --add-source /packs/nuget", plan[0]);
         Assert.Equal(
             "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --auth none "
-            + "--tenant-resolvers path --local-feed /packs/nuget --local-js /packs/npm",
+            + "--tenant-resolvers path --tenant-catalog configuration --user-scope provider "
+            + "--local-feed /packs/nuget --local-js /packs/npm",
             plan[1]);
     }
 

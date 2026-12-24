@@ -16,10 +16,10 @@ public sealed class AskingForMissingValues
     public void Only_the_missing_asked_values_are_prompted_in_schema_order()
     {
         // Given: name and worker. Asked: description, jobs, messaging, hosting, auth, apiAuth, singleTenant,
-        // tenants, tenantResolvers, languages, timeZone, tickets, ticketKey, modules.
+        // tenants, tenantResolvers, tenantCatalog, userScope, languages, timeZone, tickets, ticketKey, modules.
         var (answers, shown) = Ask(
             """{ "name": "Ticketing", "worker": true }""",
-            "Help desk.\nhangfire\n\ncontainer-apps\nfake\n\n\n\npath\n\n\n\n");
+            "Help desk.\nhangfire\n\ncontainer-apps\nfake\n\n\n\npath\ndatabase\nper-tenant\n\n\n\n");
 
         Assert.DoesNotContain(
             "name",
@@ -28,6 +28,7 @@ public sealed class AskingForMissingValues
         Assert.Equal("container-apps", (string?)answers["hosting"]);
         Assert.Equal("fake", (string?)answers["auth"]);
         Assert.Equal("path", (string?)answers["tenantResolvers"]);
+        Assert.Equal(("database", "per-tenant"), ((string?)answers["tenantCatalog"], (string?)answers["userScope"]));
         Assert.True((bool)answers["worker"]!);
         Assert.Equal(("hangfire", "inprocess"), ((string?)answers["jobs"], (string?)answers["messaging"]));
         Assert.Equal("", (string?)answers["localFeed"]);
@@ -54,7 +55,8 @@ public sealed class AskingForMissingValues
         var (answers, shown) = Ask(
             """
             { "description": "x", "worker": false, "jobs": "inmemory", "messaging": "inprocess", "hosting": "undecided",
-              "auth": "fake", "singleTenant": false, "tenantResolvers": "path", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
+              "auth": "fake", "singleTenant": false, "tenantResolvers": "path",
+              "tenantCatalog": "database", "userScope": "provider", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
             """,
             "ticketing app\nTicketing\n");
 
@@ -68,7 +70,8 @@ public sealed class AskingForMissingValues
         var (answers, _) = Ask(
             """
             { "name": "Ticketing", "description": "x", "jobs": "inmemory", "messaging": "inprocess", "hosting": "undecided",
-              "auth": "fake", "singleTenant": false, "tenantResolvers": "path", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
+              "auth": "fake", "singleTenant": false, "tenantResolvers": "path",
+              "tenantCatalog": "database", "userScope": "provider", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
             """,
             "y\n");
 

@@ -16,6 +16,7 @@
     <ProjectReference Include="../../Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
     <ProjectReference Include="../../Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <Using Include="Xunit" />

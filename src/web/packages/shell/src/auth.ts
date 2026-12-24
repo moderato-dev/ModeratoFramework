@@ -13,7 +13,7 @@ export interface BffUserResponse {
   /** Permission names the backend grants this user (partial authorization in the UI; the API enforces). */
   permissions: string[];
   logoutUrl: string;
-  /** The API needs a tenant and this user has none: the shell shows `messages.shell.noTenant` above the page. */
+  /** The app needs a tenant and this user has none: a user of the platform, or without permissions one who belongs to no organisation yet. */
   isTenantMissing?: boolean;
 }
 

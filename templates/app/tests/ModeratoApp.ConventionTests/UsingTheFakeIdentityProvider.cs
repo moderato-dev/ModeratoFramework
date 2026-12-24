@@ -1,14 +1,24 @@
 using System.Text.Json.Nodes;
-//#if (!singleTenant)
+//#if (!singleTenant && !tenantDb)
 using Microsoft.Extensions.Configuration;
+//#endif
+//#if (appUsers || (!singleTenant && !tenantDb))
 using Microsoft.Extensions.DependencyInjection;
+//#endif
+//#if (appUsers)
+using Moderato.AspNetCore.Identity;
+//#endif
+//#if (!singleTenant && !tenantDb)
 using Moderato.MultiTenancy;
 //#endif
 using Moderato.Testing.Integration;
+//#if (tenantDb)
+using ModeratoApp.Host.Seeding;
+//#endif
 
 namespace ModeratoApp.ConventionTests;
 
-//#if (singleTenant)
+//#if (singleTenant || (tenantDb && !appUsers))
 public sealed class UsingTheFakeIdentityProvider
 //#else
 public sealed class UsingTheFakeIdentityProvider(
@@ -23,7 +33,7 @@ public sealed class UsingTheFakeIdentityProvider(
 
     private static JsonNode DevelopmentBff => Json("appsettings.Development.json")["Moderato"]!["Bff"]!;
 
-//#if (!singleTenant)
+//#if (!singleTenant && !tenantDb)
     private IConfiguration Configuration => host.Services.GetRequiredService<IConfiguration>();
 
 //#endif
@@ -41,15 +51,24 @@ public sealed class UsingTheFakeIdentityProvider(
     [Fact]
     public void The_personas_match_the_tenants_and_roles_of_the_host()
     {
+//#if (tenantDb)
+        var tenants = DemoData.Tenants.Select(tenant => $"{tenant.Id} {tenant.Slug}").Order().ToArray();
+//#else
         var tenants = Configuration.GetSection(
             MultiTenancyOptions.SectionName).Get<MultiTenancyOptions>()!.Tenants.Select(
                 tenant => $"{tenant.Id} {tenant.Slug}").Order().ToArray();
+//#endif
+//#if (appUsers)
+        var roles = host.Services.GetRequiredService<IStaticRoles>().All.Select(role => role.Name).ToArray();
+//#else
         var roles = DevelopmentBff["RolePermissions"]!.AsObject().Select(role => role.Key).ToArray();
+//#endif
+        var members = Personas.Where(persona => persona.TenantId is not null).ToArray();
 
         Assert.Equal(
             tenants,
-            Personas.Select(persona => $"{persona.TenantId} {persona.Tenant}").Distinct().Order());
-        Assert.Contains(Personas.GroupBy(persona => persona.Tenant), tenant => tenant.Count() >= 2);
+            members.Select(persona => $"{persona.TenantId} {persona.Tenant}").Distinct().Order());
+        Assert.Contains(members.GroupBy(persona => persona.Tenant), tenant => tenant.Count() >= 2);
         Assert.All(Personas.SelectMany(persona => persona.Roles), role => Assert.Contains(role, roles));
     }
 //#endif

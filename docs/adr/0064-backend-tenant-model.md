@@ -11,6 +11,7 @@ Accepted · backend · 2026-12-23
 **Catalog**
 - Tenants live in the database and are created at runtime. Fixed tenants in configuration stay possible; they list id and slug.
 - The tenant module is optional: users and the platform admin work without it.
+- Amendment (#273): a new app chooses without a default: `--tenant-catalog` (configuration, or the tenant module) and `--user-scope` (users per tenant, or those of the identity provider; ADR-0062).
 
 **Key**
 - `TenantId` = a time-ordered GUID, never changes, on every tenant-owned row and in headers and messages. Amends ADR-0024 (text id).
@@ -51,6 +52,11 @@ Accepted · backend · 2026-12-23
 - An unknown tenant gives 404. The user must have a session in that tenant; the URL or header alone grants nothing.
 - Amendment (#275): a user who does not belong to the tenant gets the same 404; two resolvers that disagree get 400. A tenant path becomes the path base before routing, so every endpoint, link and sign-in page works under it unchanged, with one redirect URI for all tenants. A single tenant in the identity provider's token stays a resolver too (claim), chosen like the others.
 - With the choice in the session, all tabs share one tenant; the other resolvers let tabs differ.
+
+**The platform admin's screens** (amendment, #271)
+- A tenant list, a chooser at the app root and a switcher in the layout, for the platform admin only. The switch opens the tenant's management page: its data stays closed without support access (#245).
+- Its users are managed per tenant, in a scope of that tenant; no list of all users. A switcher for others comes with one sign-on (#246).
+- Someone without a tenant can sign in and gets a page that says so; the app can put its own there.
 
 **Creating a tenant**
 - Amendment (#270): the sign-up is the client app's process; the framework gives the blocks. A tenant, its first admin and the app's first data are created in one transaction over the modules (`ITenants.CreateAsync(…, setUp)`): half a tenant would need clean-up by hand. The only exception to "never a transaction across modules" (ADR-0021); it needs one connection string for those modules, so a tenant with its own database (#274) needs another way.

@@ -64,6 +64,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         {
             services.AddScoped<INamedAdminStore, NamedAdminStore>();
             services.AddScoped<TenantAdmins>();
+            services.AddScoped<ITenantUsers, TenantUsers>();
             services.AddScoped<ITenantAdmins>(provider => provider.GetRequiredService<TenantAdmins>());
             services.AddScoped<IFirstTenantAdmin>(provider => provider.GetRequiredService<TenantAdmins>());
         }

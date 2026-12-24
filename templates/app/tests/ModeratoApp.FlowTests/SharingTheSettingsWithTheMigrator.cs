@@ -20,8 +20,11 @@ public sealed class SharingTheSettingsWithTheMigrator
 #if (signIn)
         Assert.Contains(HostSettings.DefaultConnectionStringName, names);
 #endif
-#if (authLocal)
+#if (authLocal || appUsers)
         Assert.Contains(HostSettings.IdentityConnectionStringName, names);
+#endif
+#if (tenantDb)
+        Assert.Contains(HostSettings.TenantsConnectionStringName, names);
 #endif
 #if (hangfire)
         Assert.Contains(HostSettings.JobsConnectionStringName, names);

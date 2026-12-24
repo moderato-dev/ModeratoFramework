@@ -7,9 +7,17 @@ using Moderato.AspNetCore.Bff.SqlServer;
 #if (authNone)
 using Moderato.AspNetCore.Endpoints;
 #endif
-#if (authLocal)
+#if (appUsers)
+using Moderato.AspNetCore.Identity;
+#endif
+#if (authLocal || appUsers)
 using Moderato.Modules.Identity;
+#endif
+#if (authLocal)
 using Moderato.Modules.Identity.Infrastructure;
+#endif
+#if (tenantDb)
+using Moderato.Modules.Tenants;
 #endif
 #if (!singleTenant)
 using Moderato.AspNetCore.MultiTenancy;
@@ -40,6 +48,14 @@ builder.AddModeratoMultiTenancy(tenants =>
     tenants.UseClaim();
 #endif
 });
+#if (tenantDb)
+builder.AddTenantsModule(tenants => tenants
+    .UseSqlServerConnectionString(
+        HostSettings.TenantsConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .CreatedByPlatformAdmins()
+    .ReserveOldSlugs());
+#endif
 #endif
 #if (bff)
 builder.AddModeratoBff();
@@ -61,6 +77,15 @@ builder.AddIdentityModule(identity => identity
     .UseUsersPerTenant());
 #endif
 builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
+#endif
+#if (appUsers)
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString(
+        HostSettings.IdentityConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant()
+    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
+builder.AddModeratoIdentity(identity => identity.AddAppRoles());
 #endif
 #endif
 #if (bearer)

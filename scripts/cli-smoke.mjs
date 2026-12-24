@@ -58,7 +58,7 @@ try {
   writeFileSync(join(app, 'README.md'), '# Ticketing (mine)\n');
   writeFileSync(join(app, '.gitignore'), '.idea/\n');
   writeFileSync(join(work, 'answers.json'), JSON.stringify({
-    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', tenantResolvers: 'path,header', modules: 'Catalog', languages: 'en,de',
+    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', tenantResolvers: 'path,header', tenantCatalog: 'database', userScope: 'per-tenant', modules: 'Catalog', languages: 'en,de',
     localFeed: toPosix(feed), localJs: toPosix(jsFeed),
   }, null, 2));
 
@@ -88,6 +88,7 @@ try {
   const claude = read('CLAUDE.md');
   check(claude.includes('|Hosting|Container Apps; background work in the web host') && claude.includes('|Identity provider · sign-in|Fake OIDC (choose a provider before production) · BFF|')
     && claude.includes('\nSupport tickets for the help desk.\n'), 'CLAUDE.md: choices filled');
+  check(claude.includes('|Tenants|tenant module, in the database') && read('src', 'Ticketing.Host', 'Program.cs').includes('AddTenantsModule('), 'the tenant module, by the answer tenantCatalog');
   check(claude.includes('|Tickets|<Azure Boards>, key <1234>|'), 'CLAUDE.md: an undecided choice keeps its placeholder');
   check(existsSync(join(app, 'src', 'Catalog', 'Catalog.Module')) && read('Ticketing.slnx').includes('Catalog.Module'), 'the Catalog module is generated and in the solution');
   const moduleLocales = join(app, 'src', 'Catalog', 'Catalog.Domain.Shared', 'locales');
