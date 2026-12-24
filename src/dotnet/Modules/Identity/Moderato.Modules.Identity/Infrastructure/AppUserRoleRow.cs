@@ -1,4 +1,4 @@
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 internal sealed class AppUserRoleRow
 {

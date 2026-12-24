@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Identity.Tests;

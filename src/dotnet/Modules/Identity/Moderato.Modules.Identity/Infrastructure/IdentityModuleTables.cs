@@ -1,4 +1,4 @@
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 /// <summary>
 /// The identity module's schema and key sizes, shared by the DbContext and (as literals) its frozen migrations.

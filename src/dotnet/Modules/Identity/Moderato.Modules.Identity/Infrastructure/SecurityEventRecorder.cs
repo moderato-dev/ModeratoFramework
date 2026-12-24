@@ -5,7 +5,7 @@ using Moderato.Context;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 // In a scope of its own: the user, tenant and session of the event are not those of the request (a sign-in has none
 // yet), and the event stays when the request fails.

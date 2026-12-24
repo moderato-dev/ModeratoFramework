@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 /// <summary>An app user as ASP.NET Core Identity stores it, for every sign-in scheme (ADR-0062). Its <c>Id</c> is the
 /// app user id (<see cref="AppUserId"/>, the session's <c>sub</c>). Manage local accounts with

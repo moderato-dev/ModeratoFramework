@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Modules.Identity.Application;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Modules.Identity.Infrastructure;

@@ -46,7 +46,7 @@ public static class AppModules
         string[] audited =
         [
             .. builder.GetModuleRegistry().Modules.Select(module => module.Name),
-            IdentityModuleTables.Schema,
+            IdentityModule.ModuleName,
         ];
         if (audited.Length > 0)
             builder.AddAuditModule(audit => audit

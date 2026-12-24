@@ -92,7 +92,7 @@ public static class AppModules
         [
             .. builder.GetModuleRegistry().Modules
                 .Select(module => module.Name)
-                .Union([IdentityModuleTables.Schema]),
+                .Union([IdentityModule.ModuleName]),
         ];
 #else
         string[] audited = [.. builder.GetModuleRegistry().Modules.Select(module => module.Name)];

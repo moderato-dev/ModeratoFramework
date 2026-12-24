@@ -1,8 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 /// <summary>The app's choices for roles managed in the app (<see cref="IdentityModuleBuilder.ManageRoles"/>).</summary>
 public sealed class ManagedRolesBuilder
@@ -48,13 +49,4 @@ public sealed class ManagedRolesBuilder
         Settings = Settings with { MaxRolesPerUser = maximum };
         return this;
     }
-}
-
-internal sealed record ManagedRoles
-{
-    public RoleLevels OwnRoleLevels { get; init; }
-
-    public int MaxRolesPerUser { get; init; } = 500;
-
-    public bool HasOwnRoles => OwnRoleLevels != RoleLevels.None;
 }
