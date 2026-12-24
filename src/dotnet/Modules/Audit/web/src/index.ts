@@ -3,7 +3,7 @@ import { getAuditAccess } from './api/generated/audit/index.js';
 import { canReadAudit } from './lib/auditRights.js';
 import { auditLogRoute } from './routes.js';
 
-export { auditMessages } from './i18n.js';
+export { auditMessages, auditTexts } from './i18n.js';
 export type { AuditCategory, AuditChannel, AuditFilters } from './lib/auditFilters.js';
 export { auditLogLink } from './lib/auditLogLink.js';
 

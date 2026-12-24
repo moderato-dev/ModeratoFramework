@@ -1,4 +1,3 @@
-using Moderato.Auditing.Primitives;
 using Moderato.Modularity;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Domain;

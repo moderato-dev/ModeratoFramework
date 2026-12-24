@@ -1,4 +1,6 @@
 using Moderato.AspNetCore.Identity;
+using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Identity;
 using Moderato.Modules.Identity.Contracts;
 #if (tenantDb)
 using Moderato.Modules.Tenants.Contracts;
@@ -20,7 +22,15 @@ public static class AppRoles
     {
         ArgumentNullException.ThrowIfNull(identity);
         return identity
-            .AddRole(Admin, RoleLevels.Tenant, [.. IdentityPermissions.All])
+            .AddRole(
+                Admin,
+                RoleLevels.Tenant,
+                [
+                    .. IdentityPermissions.All,
+                    // The audit log: per module of the app also "<module>.audit.read-changes" and ".read-views".
+                    $"{IdentityModule.ModuleName}.audit.read-changes",
+                    AuditPermissions.SecurityRead,
+                ])
 #if (tenantDb)
             .AddRole(Platform, RoleLevels.App, [.. TenantsPermissions.All])
 #endif

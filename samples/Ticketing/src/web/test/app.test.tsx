@@ -116,6 +116,41 @@ describe('A user without a tenant', () => {
   });
 });
 
+describe('The audit log', () => {
+  it('tells what happened with the texts of the modules', async () => {
+    const placed = {
+      recordId: 'r-1',
+      scopeId: 's-1',
+      scopeKey: 'audit.orders.placed',
+      scopeParameters: { seats: { kind: 'wholeNumber', value: '2' } },
+      category: 'change',
+      userId: 'user-1',
+      userName: 'Test User',
+      occurredAt: '2026-12-10T09:00:00Z',
+      module: 'reservations',
+      entityType: 'order',
+      entityId: '12',
+      action: 'created',
+      changes: [],
+      extensions: {},
+    };
+    server.use(
+      http.get('*/api/moderato/audit/access', () =>
+        HttpResponse.json({ modules: ['reservations'], hasUnits: false, hasUserNames: false }),
+      ),
+      http.all('*/api/moderato/audit/records', () =>
+        HttpResponse.json({ items: [placed], page: 1, pageSize: 25, totalItems: 1, totalPages: 1 }),
+      ),
+    );
+    await renderApp('/audit', 'nl');
+
+    const records = await screen.findByTestId('audit-records');
+    expect(records).toHaveTextContent('Bestelling geplaatst voor 2 stoelen');
+    expect(records).toHaveTextContent('Bestelling 12');
+    expect(await screen.findByTestId('nav-audit')).toHaveTextContent('Auditlog');
+  });
+});
+
 describe('The layout', () => {
   it('shows who is signed in and for which tenant', async () => {
     await renderApp('/');

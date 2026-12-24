@@ -12,5 +12,6 @@
   "nav./backoffice/halls": "Halls",
   "nav./backoffice/performances": "Manage performances",
   "nav./backoffice/discount-codes": "Discount codes",
-  "nav./backoffice/payments": "Payments"
+  "nav./backoffice/payments": "Payments",
+  "nav./audit": "Audit log"
 }

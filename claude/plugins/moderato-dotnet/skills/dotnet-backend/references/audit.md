@@ -31,6 +31,8 @@ A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Au
 |Security events of all tenants, only with `AddAuditModule(a => a.WithPlatformSecurityEvents())`|`identity.audit.read-platform-security`, and no tenant|
 |A user's own security events, only with `a.WithOwnSecurityEvents()`|signed in|
 
+A role on a unit shows only the records of that unit and those below it; records without a unit need the right for the whole tenant.
+
 ## Wiring (per module)
 `modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; with the identity module also list `IdentityModule.ModuleName`, else security events are never stored; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
 

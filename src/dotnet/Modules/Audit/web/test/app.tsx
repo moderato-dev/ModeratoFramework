@@ -1,10 +1,10 @@
-import { createI18n, defineNamespace } from '@moderato-dev/i18n';
+import { createI18n } from '@moderato-dev/i18n';
 import { rootRoute, type Feature } from '@moderato-dev/shell';
 import { testApp } from '@moderato-dev/shell/testing';
 import { Link } from '@moderato-dev/ui-contracts/components';
 import { createRoute } from '@tanstack/react-router';
 import type { AuditAccess, AuditRecordItem } from '../src/api/generated/audit/index.js';
-import { auditFeature, auditLogLink, auditMessages } from '../src/index.js';
+import { auditFeature, auditLogLink, auditMessages, auditTexts } from '../src/index.js';
 
 const orderScope = '0193f000-0000-7000-8000-000000000001';
 const mailScope = '0193f000-0000-7000-8000-000000000002';
@@ -154,13 +154,15 @@ const orderPage: Feature = {
   ],
 };
 
-const appTexts = defineNamespace('orders', {
-  en: () =>
+const appTexts = auditTexts({
+  '../../Orders/Orders.Domain.Shared/locales/en.json': () =>
     Promise.resolve({
       'audit.orders.placed': 'Placed an order for {seats, plural, one {# seat} other {# seats}}',
       'audit.entity.order': 'Order',
-      'audit.field.order.state': 'State',
+      'orders.closed': 'The order is closed.',
     }),
+  '../../Shipping/Shipping.Domain.Shared/locales/en.json': () =>
+    Promise.resolve({ 'audit.field.order.state': 'State' }),
 });
 
 const auditor = ['orders.audit.read-changes', 'identity.audit.read-security'];

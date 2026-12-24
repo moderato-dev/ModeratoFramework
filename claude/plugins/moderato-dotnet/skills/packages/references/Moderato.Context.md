@@ -32,6 +32,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`ContextTelemetry`|`ActivitySourceName` = `Moderato.Context`, `RestoreActivityName` = `context.restore`|
 |`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work, then `SystemActor` says what does it and `TriggeredByUserId` which user started it. `ClaimsPrincipal Principal`: what a handler authorizes ([Moderato.Authorization](Moderato.Authorization.md))|
 |`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`, or `Set(userId, principal)` (the ASP.NET Core adapter, from the request's principal); `RunAsSystem(actor)` for work without a user|
+|`IUserNames`|The names of users by ID, for a screen such as the audit log: `FindAsync(userIds, ct)`, `SearchAsync(search, maxCount, ct)`. The identity module registers it; users elsewhere: register your own. Checks no permission|
 |`SystemActors`|Names (max 128): `Job(name)` → `system:job:…`, `Handler(subscription)` → `system:handler:…`, `Integration("github")` → `integration:github`, `Migrator` = `system:migrator`; `Find(principal)`|
 |`IContextGate`|`IsOpenAsync(headers, ct)`: may this work run now? `false` = the outbox relay and the job runtime keep it and ask again after a minute, without counting an attempt; `services.AddContextGate(factory)`|
 |`ContextGates`|For such runtimes: `scope.AreContextGatesOpenAsync(headers, ct)`, `RecheckDelay` (1 minute)|

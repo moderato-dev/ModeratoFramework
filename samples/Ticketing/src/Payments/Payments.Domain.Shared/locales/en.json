@@ -5,5 +5,12 @@
   "@payments.not-refundable": { "description": "PaymentErrors.NotRefundable." },
   "payments.order-not-payable": "The order cannot be paid: it no longer awaits payment or does not match its checkout.",
   "@payments.order-not-payable": { "description": "PaymentErrors.OrderNotPayable: dead-letter reason of a rejected checkout." },
-  "audit.payments.refund-requested": "Requested a refund of a payment: {reason}"
+  "audit.payments.refund-requested": "Requested a refund of a payment: {reason}",
+  "audit.entity.payment": "Payment",
+  "audit.field.payment.state": "State",
+  "audit.field.payment.amountInCents": "Amount in cents",
+  "audit.field.payment.isRefundRequested": "Refund requested",
+  "audit.field.payment.refundReason": "Reason of the refund",
+  "audit.field.payment.refundedAt": "Refunded at",
+  "audit.field.payment.completedAt": "Completed at"
 }

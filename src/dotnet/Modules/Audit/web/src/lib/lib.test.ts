@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { auditTexts } from '../i18n.js';
 import { canReadAudit } from './auditRights.js';
 import { traceUrlOf } from './traceUrlOf.js';
 
@@ -41,5 +42,21 @@ describe('The texts of the security events', () => {
     );
     const keys = Object.keys(identity).filter((key) => key.startsWith('audit.'));
     expect(keys.map((key) => own[key])).toEqual(keys.map((key) => identity[key]));
+  });
+});
+
+describe('The texts of the audit keys of the app', () => {
+  it('come from every module, one set per language, without its other texts', async () => {
+    const { languages } = auditTexts({
+      './Orders/en.json': () => Promise.resolve({ 'audit.orders.placed': 'Placed', closed: 'x' }),
+      './Orders/nl.json': () => Promise.resolve({ 'audit.orders.placed': 'Geplaatst' }),
+      './Halls/en.json': () => Promise.resolve({ 'audit.halls.created': 'Created' }),
+    });
+
+    expect(await languages['en']?.()).toEqual({
+      'audit.orders.placed': 'Placed',
+      'audit.halls.created': 'Created',
+    });
+    expect(await languages['nl']?.()).toEqual({ 'audit.orders.placed': 'Geplaatst' });
   });
 });

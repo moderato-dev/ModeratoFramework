@@ -89,3 +89,20 @@ static Moderato.Context.SystemActors.Job(string! jobName) -> string!
 static Moderato.Context.WorkOrigin.None.get -> Moderato.Context.WorkOrigin!
 static Moderato.Context.WorkOrigin.operator !=(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool
 static Moderato.Context.WorkOrigin.operator ==(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool
+Moderato.Context.IUserNames
+Moderato.Context.IUserNames.FindAsync(System.Collections.Generic.IReadOnlyCollection<string!>! userIds, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>
+Moderato.Context.IUserNames.SearchAsync(string! search, int maxCount, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Moderato.Context.UserName!>!>
+Moderato.Context.UserName
+Moderato.Context.UserName.<Clone>$() -> Moderato.Context.UserName!
+Moderato.Context.UserName.Deconstruct(out string! UserId, out string! Name) -> void
+Moderato.Context.UserName.Equals(Moderato.Context.UserName? other) -> bool
+Moderato.Context.UserName.Name.get -> string!
+Moderato.Context.UserName.Name.init -> void
+Moderato.Context.UserName.UserId.get -> string!
+Moderato.Context.UserName.UserId.init -> void
+Moderato.Context.UserName.UserName(string! UserId, string! Name) -> void
+override Moderato.Context.UserName.Equals(object? obj) -> bool
+override Moderato.Context.UserName.GetHashCode() -> int
+override Moderato.Context.UserName.ToString() -> string!
+static Moderato.Context.UserName.operator !=(Moderato.Context.UserName? left, Moderato.Context.UserName? right) -> bool
+static Moderato.Context.UserName.operator ==(Moderato.Context.UserName? left, Moderato.Context.UserName? right) -> bool

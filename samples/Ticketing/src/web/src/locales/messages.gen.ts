@@ -26,6 +26,8 @@ export interface AppMessages {
   'nav./backoffice/discount-codes': NoParameters;
   /** Payments */
   'nav./backoffice/payments': NoParameters;
+  /** Audit log */
+  'nav./audit': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

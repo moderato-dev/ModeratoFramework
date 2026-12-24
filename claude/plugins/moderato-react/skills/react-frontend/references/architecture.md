@@ -105,7 +105,7 @@ export const demoFeature = defineFeature({
   navigation: [{ label: 'Demo', to: '/demo', permission: 'demo.read' }],
 });
 ```
-One of several permissions is enough: `permission: (granted) => …`.
+One of several permissions is enough: `permission: (granted) => …`. A right a user can also have on one unit: `isAllowed: () => Promise<boolean>` asks the API when `permission` says no.
 ```ts
 // src/web/playground/src/router.ts
 export const routeTree = rootRoute.addChildren(routesOf(features));

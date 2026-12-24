@@ -1,4 +1,7 @@
 import type { NamespaceDefinition } from '@moderato-dev/i18n';
+//#if (bff)
+import { auditFeature, auditMessages, auditTexts } from '@moderato-dev/module-audit';
+//#endif
 //#if (tenantDb && bff)
 import { tenantsFeature, tenantsMessages } from '@moderato-dev/module-tenants';
 //#endif
@@ -11,12 +14,21 @@ export const features = [
   //#if (tenantDb && bff)
   tenantsFeature,
   //#endif
+  //#if (bff)
+  auditFeature,
+  //#endif
   // features:list
 ] as const;
 
 export const featureMessages: NamespaceDefinition[] = [
   //#if (tenantDb && bff)
   tenantsMessages,
+  //#endif
+  //#if (bff)
+  auditMessages,
+  auditTexts(
+    import.meta.glob('../../*/*.Domain.Shared/locales/*.json', { import: 'default' }),
+  ),
   //#endif
   // features:messages
 ];

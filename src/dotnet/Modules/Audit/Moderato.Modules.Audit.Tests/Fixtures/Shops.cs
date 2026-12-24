@@ -67,13 +67,18 @@ internal static class Shops
             IReadOnlyCollection<string> userIds,
             CancellationToken cancellationToken) =>
             ValueTask.FromResult<IReadOnlyDictionary<string, string>>(
-                Names.Where(user => userIds.Contains(user.UserId)).ToDictionary(user => user.UserId, user => user.Name));
+                Names.Where(user => userIds.Contains(user.UserId))
+                    .ToDictionary(user => user.UserId, user => user.Name));
 
         public ValueTask<IReadOnlyList<UserName>> SearchAsync(
             string search,
             int maxCount,
             CancellationToken cancellationToken) =>
             ValueTask.FromResult<IReadOnlyList<UserName>>(
-                [.. Names.Where(user => user.Name.Contains(search, StringComparison.OrdinalIgnoreCase)).Take(maxCount)]);
+                
+                [
+                    .. Names.Where(user => user.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
+                        .Take(maxCount),
+                ]);
     }
 }

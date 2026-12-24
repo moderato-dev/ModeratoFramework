@@ -19,8 +19,9 @@ For hosts and clients of the audit module (BCL-only): the query, item and permis
 |Type|Meaning|
 |-|-|
 |`AuditRecordsQuery : PageRequest`|Filters, all optional, combined: `module`, `entityType`, `entityId`, `userId`, `systemActor`, `triggeredByUserId`, `application`, `channel`, `unitId`, `actingForUserId`, `sessionId`, `scopeId`, `traceId`, `occurredFrom` (inclusive), `occurredBefore` (exclusive), `category`, `action`|
-|`AuditRecordItem`|One record: IDs, scope key + typed parameters, trace, user, system actor and who triggered it, origin (application, channel, unit, acting-for user, session), `occurredAt`, module, entity type/ID, action, event key, changes, extensions, category, tenant|
+|`AuditRecordItem`|One record: IDs, scope key + typed parameters, trace, user, system actor and who triggered it, origin (application, channel, unit, acting-for user, session), names of users and unit if known, `occurredAt`, module, entity type/ID, action, event key, changes, extensions, category, tenant|
 |`AuditScopeTree`|`GET /api/moderato/audit/scopes/{scopeId}/tree`: `rootScopeId`, `records` (nest them on `parentScopeId`), `isTruncated`|
+|`AuditAccess` · `AuditFilterOptions`|What the caller may see: `modules`, `hasUnits`, `hasUserNames` · the units or users to filter on: `items` (`id`, `name`), `hasMore`|
 |`AuditPermissions.SecurityRead` · `PlatformSecurityRead`|`identity.audit.read-security` · `identity.audit.read-platform-security` (users without a tenant only); the two rights per audited module are in [Moderato.Modules.Audit](Moderato.Modules.Audit.md)|
 
 ## Configure

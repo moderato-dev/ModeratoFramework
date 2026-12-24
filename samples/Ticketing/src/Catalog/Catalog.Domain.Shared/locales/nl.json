@@ -23,5 +23,12 @@
   "audit.performances.price-list-set": "Prijslijst van een voorstelling ingesteld ({prices, plural, one {# prijs} other {# prijzen}})",
   "audit.performances.changed": "Voorstelling gewijzigd",
   "audit.performances.put-on-sale": "Voorstelling in verkoop gezet",
-  "audit.performances.cancelled": "Voorstelling geannuleerd"
+  "audit.performances.cancelled": "Voorstelling geannuleerd",
+  "audit.entity.hall": "Zaal",
+  "audit.entity.performance": "Voorstelling",
+  "audit.field.hall.name": "Naam",
+  "audit.field.hall.capacity": "Plaatsen",
+  "audit.field.performance.title": "Titel",
+  "audit.field.performance.state": "Status",
+  "audit.field.performance.hallId": "Zaal"
 }

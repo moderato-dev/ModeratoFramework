@@ -18,6 +18,9 @@
     "@moderatoapp/api": "workspace:*",
     "@moderato-dev/api": "MODERATO_VERSION",
     "@moderato-dev/i18n": "MODERATO_VERSION",
+//#if (bff)
+    "@moderato-dev/module-audit": "MODERATO_VERSION",
+//#endif
 //#if (tenantDb && bff)
     "@moderato-dev/module-tenants": "MODERATO_VERSION",
 //#endif

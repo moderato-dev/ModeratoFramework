@@ -45,10 +45,11 @@ Content-Type: application/json
 |Export|Use|
 |-|-|
 |`auditFeature`, `auditMessages`|`features` and `featureMessages` of the app. Filters in the URL; a row opens the action: changed fields, origin and all that followed from it|
+|`auditTexts(import.meta.glob('../../*/*.Domain.Shared/locales/*.json', { import: 'default' }))`|`featureMessages`: the texts of the app's audit keys, from the locale files of its modules|
 |`auditLogLink({ module, entityType, entityId })`|`<Link to={…}>` on a detail page: the log of that record. Takes every filter of the screen|
 |`auditTraceUrl` in `config.json`|Optional link to the trace in your monitoring tool: `"https://<tool>/traces/{traceId}"`; without it no link|
 
-Texts come from the app's i18n namespaces; without one the key is shown: the scope key (`audit.orders.placed`), `audit.entity.<entityType>`, `audit.field.<entityType>.<field>` (`audit.field.order.lines.quantity`). The texts of security events are in the package.
+Without a text the key is shown. Keys: the scope key (`audit.orders.placed`), `audit.entity.<entityType>`, `audit.field.<entityType>.<field>` (`audit.field.order.lines.quantity`). The texts of security events are in the package.
 
 ## Table `audit.AuditRecords`
 |Column|Type|Null|Meaning|
@@ -87,6 +88,10 @@ Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredA
 |`GET /api/moderato/audit/scopes/{scopeId}/tree`|All that followed from the action `scopeId` belongs to: from its highest scope down, oldest first, at most 200 scopes and 500 records (`isTruncated`). Same rights and tenant as the search; what followed from a hidden record stays. A scope without any record cuts the tree there|
 |Sort|`OccurredAt` desc, then `Sequence` desc: stable across pages|
 |Caller|Anonymous 401; without any audit right 403|
+|Right on units only (`IUnitAccess`, an app with `AddUnitTree`)|The records of those units and the units below them. Records without a unit need the right for the whole tenant. Per permission: another module can have other units|
+|Names|`userName`, `unitName` … are looked up when read: units from the unit tree, users from `IUserNames` ([Moderato.Context](Moderato.Context.md)). Unknown: only the ID|
+|`GET …/audit/access`|Any signed-in user: the modules the caller may see (none: empty), whether there are units and user names to filter on|
+|`GET …/audit/units` · `…/audit/users` (`?search=`)|At most 20 choices for a filter, by name or ID: only units of the caller; users only with a right for the whole tenant|
 |Rights, declared per audited module (kebab-case)|`<module>.audit.read-changes`: categories `change` and `custom` · `<module>.audit.read-views`: `read` · `identity.audit.read-security`: `security`, of the caller's tenant. Records without the right are left out, not refused|
 |Security event views (`platform`, `own`)|404 until the host adds them. `own` ignores what the query asks for about someone else: empty|
 

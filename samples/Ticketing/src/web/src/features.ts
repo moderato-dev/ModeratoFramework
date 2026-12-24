@@ -1,4 +1,5 @@
 import type { NamespaceDefinition } from '@moderato-dev/i18n';
+import { auditFeature, auditMessages, auditTexts } from '@moderato-dev/module-audit';
 import { tenantsFeature, tenantsMessages } from '@moderato-dev/module-tenants';
 import { backofficeFeature, backofficeMessages } from '@ticketing/features-backoffice';
 import { bookingFeature, bookingMessages } from '@ticketing/features-booking';
@@ -11,6 +12,7 @@ export const features = [
   bookingFeature,
   backofficeFeature,
   tenantsFeature,
+  auditFeature,
 ] as const;
 
 export const featureMessages: NamespaceDefinition[] = [
@@ -18,4 +20,6 @@ export const featureMessages: NamespaceDefinition[] = [
   bookingMessages,
   backofficeMessages,
   tenantsMessages,
+  auditMessages,
+  auditTexts(import.meta.glob('../../*/*.Domain.Shared/locales/*.json', { import: 'default' })),
 ];

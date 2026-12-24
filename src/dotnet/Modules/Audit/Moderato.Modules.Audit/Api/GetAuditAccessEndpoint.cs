@@ -23,7 +23,10 @@ internal sealed class GetAuditAccessEndpoint : IEndpoint
                 var granted = await rights.GetAsync(user, cancellationToken).ConfigureAwait(false);
                 return TypedResults.Ok(new AuditAccess
                 {
-                    Modules = [.. granted.Granted.Select(right => right.Module).Distinct().Order(StringComparer.Ordinal)],
+                    Modules =
+                    [
+                        .. granted.Granted.Select(right => right.Module).Distinct().Order(StringComparer.Ordinal),
+                    ],
                     HasUnits = !granted.IsNone && await names.HasUnitsAsync(cancellationToken).ConfigureAwait(false),
                     HasUserNames = names.HasUsers && granted.IsForWholeTenant,
                 });

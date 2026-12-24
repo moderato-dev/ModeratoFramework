@@ -23,5 +23,20 @@
   "audit.orders.cancelled": "Bestelling geannuleerd",
   "audit.discount-codes.created": "Kortingscode {code} aangemaakt",
   "audit.discount-codes.deactivated": "Kortingscode gedeactiveerd",
-  "audit.order-settings.changed": "Bestelinstellingen gewijzigd"
+  "audit.order-settings.changed": "Bestelinstellingen gewijzigd",
+  "audit.entity.order": "Bestelling",
+  "audit.entity.seating": "Zaalplan",
+  "audit.entity.discount-code": "Kortingscode",
+  "audit.field.order.state": "Status",
+  "audit.field.order.ticketCount": "Tickets",
+  "audit.field.order.totalInCents": "Totaal in centen",
+  "audit.field.order.cancellationReason": "Reden van de annulering",
+  "audit.field.order.paidAt": "Betaald op",
+  "audit.field.discount-code.code": "Code",
+  "audit.field.discount-code.percentage": "Percentage",
+  "audit.field.discount-code.validFrom": "Geldig vanaf",
+  "audit.field.discount-code.validUntil": "Geldig tot",
+  "audit.field.discount-code.isActive": "Actief",
+  "audit.field.seating.startsAt": "Begint om",
+  "audit.field.seating.endsAt": "Eindigt om"
 }

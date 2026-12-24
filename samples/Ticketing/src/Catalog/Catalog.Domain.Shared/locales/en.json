@@ -35,5 +35,12 @@
   "audit.performances.price-list-set": "Set the price list of a performance ({prices, plural, one {# price} other {# prices}})",
   "audit.performances.changed": "Changed a performance",
   "audit.performances.put-on-sale": "Put a performance on sale",
-  "audit.performances.cancelled": "Cancelled a performance"
+  "audit.performances.cancelled": "Cancelled a performance",
+  "audit.entity.hall": "Hall",
+  "audit.entity.performance": "Performance",
+  "audit.field.hall.name": "Name",
+  "audit.field.hall.capacity": "Seats",
+  "audit.field.performance.title": "Title",
+  "audit.field.performance.state": "State",
+  "audit.field.performance.hallId": "Hall"
 }
