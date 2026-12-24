@@ -26,25 +26,6 @@ public sealed class RecordingSecurityEvents
     }
 
     [Fact]
-    public async Task Changed_roles_are_recorded_as_what_was_added_and_removed()
-    {
-        await using var app = await StartAsync();
-
-        using (var first = await app.PersonaBrowserAsync("teller"))
-        {
-        }
-
-        var gained = Assert.Single(_events.All, e => e.Key == SecurityEventKeys.RolesChanged);
-        Assert.Equal(("teller", ""), (gained.Parameters["added"].Value, gained.Parameters["removed"].Value));
-
-        using (var again = await app.PersonaBrowserAsync("teller"))
-        {
-        }
-
-        Assert.Single(_events.All, e => e.Key == SecurityEventKeys.RolesChanged);
-    }
-
-    [Fact]
     public async Task The_sign_in_of_a_disabled_user_is_recorded_as_failed()
     {
         await using var app = await StartAsync();

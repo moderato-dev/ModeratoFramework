@@ -47,13 +47,12 @@ internal sealed class AppUserSignIn(
             login.LoginProvider,
             login.ProviderKey,
             ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
-        var tenantId = TenantOf(signIn);
         if (user is not { IsEnabled: true })
         {
             await RecordAsync(new SecurityEvent(SecurityEventKeys.SignInFailed)
             {
                 AccountUserId = user?.Id.ToString(),
-                TenantId = tenantId,
+                TenantId = TenantOf(signIn),
                 Channel = WorkChannels.Web,
                 Parameters = new Dictionary<string, AuditValue>
                 {
@@ -66,7 +65,6 @@ internal sealed class AppUserSignIn(
 
         user = await CopyRolesAsync(
             user,
-            tenantId,
             fixedRoles ?? await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct),
             ct);
         return new SignedIn(user, await PermissionsAsync(user.Roles, ct));
@@ -85,7 +83,6 @@ internal sealed class AppUserSignIn(
         if (scheme != IdentityDefaults.PersonaScheme)
             user = await CopyRolesAsync(
                 user,
-                TenantOf(session),
                 await roleSource.GetRolesAsync(user.Id, scheme, null, ct),
                 ct);
         return SessionClaims.ForAppUser(
@@ -120,12 +117,7 @@ internal sealed class AppUserSignIn(
 
         // A concurrent first sign-in of the same login may have created its app user first: then that one signs in.
         var user = new AppUser(AppUserId.New(time), displayName) { Roles = Normalize(decision.Roles) };
-        if (!await store.CreateAsync(user, login, ct))
-            return await FindByLoginAsync(login, ct);
-
-        if (user.Roles.Count > 0)
-            await RolesChangedAsync(user.Id, TenantOf(signIn), [], user.Roles, ct);
-        return user;
+        return await store.CreateAsync(user, login, ct) ? user : await FindByLoginAsync(login, ct);
     }
 
     private ValueTask<AppUser?> FindByLoginAsync(UserLoginInfo login, CancellationToken ct) =>
@@ -133,7 +125,6 @@ internal sealed class AppUserSignIn(
 
     private async Task<AppUser> CopyRolesAsync(
         AppUser user,
-        Guid? tenantId,
         IReadOnlyList<string> roles,
         CancellationToken ct)
     {
@@ -142,27 +133,8 @@ internal sealed class AppUserSignIn(
             return user;
 
         await store.SetRolesAsync(user.Id, normalized, ct);
-        await RolesChangedAsync(user.Id, tenantId, user.Roles, normalized, ct);
         return user with { Roles = normalized };
     }
-
-    private Task RolesChangedAsync(
-        AppUserId user,
-        Guid? tenantId,
-        IReadOnlyList<string> before,
-        IReadOnlyList<string> after,
-        CancellationToken ct) =>
-        RecordAsync(new SecurityEvent(SecurityEventKeys.RolesChanged)
-        {
-            AccountUserId = user.ToString(),
-            TenantId = tenantId,
-            Channel = WorkChannels.Web,
-            Parameters = new Dictionary<string, AuditValue>
-            {
-                ["added"] = string.Join(", ", after.Except(before, StringComparer.Ordinal)),
-                ["removed"] = string.Join(", ", before.Except(after, StringComparer.Ordinal)),
-            },
-        }, ct);
 
     // Without an ISecurityEventRecorder (the identity module's) nothing is recorded.
     private Task RecordAsync(SecurityEvent securityEvent, CancellationToken ct) =>

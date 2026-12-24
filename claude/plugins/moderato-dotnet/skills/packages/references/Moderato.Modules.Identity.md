@@ -37,7 +37,7 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 |-|-|
 |Sign-in (every BFF scheme)|User, tenant and session (the session keeps IP and device), scheme|
 |Refused sign-in (local form, app users)|A known user by ID; else nobody: never the typed name. Scheme, reason, time. No session: there is none yet|
-|Role change of an app user ([`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md))|Roles added and removed|
+|Role change of an app user: `IAppUserStore` (`SetRolesAsync`, `UpdateAsync`), sign-in or refresh|Roles added and removed, tenant, the user who did it (none at a sign-in or refresh); stored in the transaction of the change. Not role claims of local accounts (`AddClaimAsync`): record those yourself|
 
 An e-mail never links a login: an unknown login with a known e-mail is a new app user. Linking = `IAppUserResolver` with verified claims.
 

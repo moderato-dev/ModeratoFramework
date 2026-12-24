@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modules.Identity.Contracts;
@@ -47,9 +49,26 @@ internal sealed class AppUserEventsInterceptor(
         var outbox = services.GetRequiredKeyedService<IOutbox>(IdentityModuleTables.Schema);
         foreach (var publish in changes)
             publish(outbox);
+        RecordRoleChanges(entries);
 
         var known = entries.Select(entry => entry.Entity).ToHashSet(ReferenceEqualityComparer.Instance);
         _staged = [.. tracker.Entries().Where(entry => !known.Contains(entry.Entity))];
+    }
+
+    private void RecordRoleChanges(List<EntityEntry> entries)
+    {
+        foreach (var user in UsersWithChangedRoles(entries))
+        {
+            services.GetRequiredKeyedService<IAuditRecorder>(IdentityModuleTables.Schema).Record(
+                SecurityEventKeys.RolesChanged,
+                new Dictionary<string, AuditValue>
+                {
+                    ["added"] = string.Join(", ", RolesOf(user, entries, EntityState.Added)),
+                    ["removed"] = string.Join(", ", RolesOf(user, entries, EntityState.Deleted)),
+                },
+                AuditCategory.Security,
+                new AuditSubject(SecurityEventRecorder.UserEntityType, user.ToString()));
+        }
     }
 
     private static IEnumerable<Action<IOutbox>> Changes(List<EntityEntry> entries)
@@ -64,21 +83,26 @@ internal sealed class AppUserEventsInterceptor(
             yield return Event(login.UserId, new LoginRemovedIntegrationEvent(login.UserId, login.LoginProvider));
 
         // Who changes roles loads all roles of that user (IdentityAppUserStore), so the tracked ones are all of them.
-        var changed = Of<AppUserRoleRow>(entries, EntityState.Added).Concat(
-            Of<AppUserRoleRow>(entries, EntityState.Deleted)).Select(role => role.UserId).Distinct();
-        foreach (var user in changed)
+        foreach (var user in UsersWithChangedRoles(entries))
         {
-            string[] roles =
-            [
-                .. Of<AppUserRoleRow>(entries, EntityState.Added)
-                    .Concat(Of<AppUserRoleRow>(entries, EntityState.Unchanged))
-                    .Where(role => role.UserId == user)
-                    .Select(role => role.Role)
-                    .Order(StringComparer.Ordinal),
-            ];
+            var roles = RolesOf(user, entries, EntityState.Added, EntityState.Unchanged);
             yield return Event(user, new AppUserRolesChangedIntegrationEvent(user, roles));
         }
     }
+
+    private static IEnumerable<Guid> UsersWithChangedRoles(List<EntityEntry> entries) =>
+        Of<AppUserRoleRow>(entries, EntityState.Added)
+            .Concat(Of<AppUserRoleRow>(entries, EntityState.Deleted))
+            .Select(role => role.UserId)
+            .Distinct();
+
+    private static string[] RolesOf(Guid user, List<EntityEntry> entries, params EntityState[] states) =>
+        [
+            .. states.SelectMany(state => Of<AppUserRoleRow>(entries, state))
+                .Where(role => role.UserId == user)
+                .Select(role => role.Role)
+                .Order(StringComparer.Ordinal),
+        ];
 
     private static IEnumerable<TRow> Of<TRow>(List<EntityEntry> entries, EntityState state)
         where TRow : class =>

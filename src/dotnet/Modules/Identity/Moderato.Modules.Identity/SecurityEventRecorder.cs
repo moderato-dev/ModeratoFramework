@@ -14,7 +14,7 @@ internal sealed class SecurityEventRecorder(
     ICurrentOrigin caller
 ) : ISecurityEventRecorder
 {
-    private const string UserEntityType = "user";
+    public const string UserEntityType = "user";
 
     public async Task RecordAsync(SecurityEvent securityEvent, CancellationToken cancellationToken)
     {
