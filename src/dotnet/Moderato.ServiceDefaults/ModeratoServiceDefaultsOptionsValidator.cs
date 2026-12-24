@@ -17,7 +17,6 @@ internal sealed class ModeratoServiceDefaultsOptionsValidator : IValidateOptions
         foreach (var section in new object[] {
             options.Limits,
             options.SecurityHeaders,
-            options.RateLimiting,
             options.LogBuffering
         })
         {

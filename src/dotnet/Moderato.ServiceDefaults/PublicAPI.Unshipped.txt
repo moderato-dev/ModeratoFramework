@@ -14,7 +14,6 @@ Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.Cors.get -> Moderato.Ser
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.Limits.get -> Moderato.ServiceDefaults.ServiceDefaultsLimitsOptions!
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.LogBuffering.get -> Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions!
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ModeratoServiceDefaultsOptions() -> void
-Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.RateLimiting.get -> Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions!
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.SecurityHeaders.get -> Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions!
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceName.get -> string?
 Moderato.ServiceDefaults.ModeratoServiceDefaultsOptions.ServiceName.set -> void
@@ -49,18 +48,6 @@ Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.IsEnabled.set -> voi
 Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.MaxBufferSizeInBytes.get -> int
 Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.MaxBufferSizeInBytes.set -> void
 Moderato.ServiceDefaults.ServiceDefaultsLogBufferingOptions.ServiceDefaultsLogBufferingOptions() -> void
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.IsEnabled.get -> bool
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.IsEnabled.set -> void
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.PermitLimit.get -> int
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.PermitLimit.set -> void
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.ServiceDefaultsRateLimitingOptions() -> void
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictPermitLimit.get -> int
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictPermitLimit.set -> void
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictWindow.get -> System.TimeSpan
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.StrictWindow.set -> void
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.Window.get -> System.TimeSpan
-Moderato.ServiceDefaults.ServiceDefaultsRateLimitingOptions.Window.set -> void
 Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions
 Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ContentSecurityPolicy.get -> string!
 Moderato.ServiceDefaults.ServiceDefaultsSecurityHeadersOptions.ContentSecurityPolicy.set -> void

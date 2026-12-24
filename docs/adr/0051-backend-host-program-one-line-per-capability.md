@@ -14,6 +14,7 @@ Proposed · backend · 2026-12-20
 |Capability|Line|
 |-|-|
 |Defaults|`AddModeratoDefaults(cultures)`: service defaults, auditing, localization, problems, endpoints, ETags, idempotency, OpenAPI conventions, current user|
+|Rate limits (#260)|`AddModeratoRateLimits(...)`: how calls are counted, required, no default. Per user and per application, so after sign-in and tenant resolution. Ready-made shared counter: #439|
 |Multi-tenancy|`builder.AddModeratoMultiTenancy(...)` with its tenant resolvers (`Moderato.AspNetCore.MultiTenancy`)|
 |Sign-in|`builder.AddModeratoBff()` (+ package) or `builder.AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`|
 

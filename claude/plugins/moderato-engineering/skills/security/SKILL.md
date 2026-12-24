@@ -26,7 +26,7 @@ A feature opens a door when it adds a way in, gives extra rights or shows data t
 
 ## Transport
 - HTTPS + HSTS; strict CSP with `frame-ancestors`, chosen by response content type: API responses `SecurityHeaders:ContentSecurityPolicy` (nothing loads), HTML (the SPA the host serves) `SecurityHeaders:HtmlContentSecurityPolicy` (same-origin scripts and styles; no override needed for a standard Vite build); `Permissions-Policy`; `nosniff`; `Referrer-Policy`.
-- CORS: explicit origins per env. Rate limiter, stricter on login and uniqueness checks.
+- CORS: explicit origins per env. Rate limits per user and per application (`AddModeratoRateLimits`), stricter on sign-up and uniqueness checks.
 
 ## Secrets and tokens
 - Key Vault, managed identities, user secrets locally. No secret in git, also no development one: first a public client or a managed identity; unavoidable (two processes share it): `AddModeratoSharedSecret` generates it in Development, the start fails without it elsewhere.

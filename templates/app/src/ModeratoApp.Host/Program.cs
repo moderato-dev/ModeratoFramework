@@ -27,6 +27,8 @@ using Moderato.Hosting;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
+// Each server counts the calls for itself. One count over all servers: limits.CountWith(...) with your own counter.
+builder.AddModeratoRateLimits(limits => limits.CountPerServer());
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 #if (!singleTenant)
 // How a request names its tenant (ADR-0064): one or more. Two that disagree are refused.

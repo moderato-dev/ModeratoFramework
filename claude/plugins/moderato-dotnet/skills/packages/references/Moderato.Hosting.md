@@ -10,6 +10,7 @@ The web host's `Program.cs` in one line per capability: `AddModeratoDefaults`, t
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 builder.AddModeratoDefaults(HostSettings.Cultures);   // languages.json: the first is the base language
+builder.AddModeratoRateLimits(limits => limits.CountPerServer());   // how calls are counted: no default
 builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/t/{tenant}"));   // tenants from Moderato:MultiTenancy:Tenants; how a request names its tenant: no default
 builder.AddModeratoBff();                              // or builder.AddModeratoBearer(); without sign-in: builder.Services.AddModeratoNoSignIn()
 builder.AddModeratoFrontend();                         // the built web app, its /config.json and the environment (Moderato:Frontend)
@@ -25,6 +26,7 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 |Capability|Line|Package|
 |-|-|-|
 |Defaults|`builder.AddModeratoDefaults(cultures)`: service defaults, auditing, localization + request cultures, Problem Details, endpoints (incl. `AddAuthorization`), ETags, idempotency, OpenAPI conventions, current user|`Moderato.Hosting`|
+|Rate limits|`builder.AddModeratoRateLimits(limits => ...)` (below); required|`Moderato.Hosting`|
 |Multi-tenancy|`builder.AddModeratoMultiTenancy(tenants => ...)` with one or more [tenant resolvers](Moderato.AspNetCore.MultiTenancy.md#choose-the-resolvers)|`Moderato.AspNetCore.MultiTenancy`|
 |Cookie BFF|`builder.AddModeratoBff()` (+ `AddModeratoBffWindowsSignIn()`, `AddModeratoBffLocalSignIn<TUser>()`, a session store)|`Moderato.AspNetCore.Bff`|
 |Bearer tokens|`builder.AddModeratoBearer()` (`Authentication:Schemes:Bearer`)|`Moderato.Hosting`|
@@ -44,6 +46,26 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 |`EnvironmentTone`|shell's tone (`Info`/`Success`/`Warning`/`Danger`)|`tone`|
 |`IsEnvironmentBannerShown`|shell's rule: all but `Production`|`isBannerShown`|
 
+## Rate limits
+Over a limit: 429 with `Retry-After`. The host chooses how calls are counted, else it does not start:
+|Choice|Meaning|
+|-|-|
+|`limits.CountPerServer()`|Each server counts for itself: three servers allow up to three times the limit|
+|`limits.CountWith((services, count) => …)`|Your own native `RateLimiter` per `RateLimitCount` (`Key`, `PermitLimit`, `Window`), e.g. one count for all servers. Its lease gives `MetadataName.RetryAfter`|
+|`limits.LeaveToGateway()`|No limits here, also not the strict ones: a gateway limits already|
+
+|Setting (`Moderato:RateLimits`)|Default|Counts|
+|-|-|-|
+|`RequestsPerUser`|300|One user in one tenant, apart for the browser session and each application; without sign-in one IP address|
+|`RequestsPerApplication`|3000|One application (client ID of an access token), all its users in one tenant together|
+|`Window`|1 min|Both|
+|`StrictRequests` · `StrictWindow`|10 · 1 min|Endpoints with `.RequireRateLimiting(ModeratoPolicies.StrictRateLimit)`: sign-up, uniqueness checks|
+
+- So an application at its limit stops neither another application nor the user's own browser.
+- `RequestsPerUser` and `RequestsPerApplication` are layered settings (ADR-0058): the platform admin changes them, a tenant can only lower them. `ISettingsWriter.ChangeAsync<RateLimitSettings>(layer, …)`; permissions: `RateLimitPermissions`.
+- Not counted: requests that match no endpoint (the web app's files), health probes, and what is answered before the limits (sign-in, `/connect/*`, an unknown tenant). Local sign-in and client registration have limits of their own.
+- `AddModeratoBearer()` with your own web app as client: set `WorkOriginOptions.Application` to its client ID, else all its users together count as one application.
+
 ## What UseModerato does
 The eject: put these calls in place of the `UseModerato` line, in this order, and change what you need. A test keeps this list equal to the code.
 1. `app.UseModeratoServiceDefaults()`
@@ -56,12 +78,13 @@ The eject: put these calls in place of the `UseModerato` line, in this order, an
 8. With `AddModeratoBff()`: `app.UseModeratoBff()`
 9. `app.UseModeratoCurrentUser()`
 10. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
-11. `app.UseAuthorization()`
-12. `app.UseModeratoIdempotency()`
-13. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
-14. `.MapModules()` on the app, or on that group
-15. `app.MapModeratoOpenApi()`
-16. `app.MapModeratoHealthEndpoints()`
+11. `app.UseModeratoRateLimits()`: the user, the application and the tenant are known; before authorization, so refused calls count too
+12. `app.UseAuthorization()`
+13. `app.UseModeratoIdempotency()`
+14. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
+15. `.MapModules()` on the app, or on that group
+16. `app.MapModeratoOpenApi()`
+17. `app.MapModeratoHealthEndpoints()`
 
 ## Rules
 - A sign-in package plugs into `UseModerato` through `ISignInPipeline` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md)): middleware after authentication, its endpoints, the module group. One per host.

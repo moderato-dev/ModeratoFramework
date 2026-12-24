@@ -19,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // <snippet:host-one-line-per-capability>
 builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, current user (Moderato.Hosting)
+builder.AddModeratoRateLimits(limits => limits.CountPerServer());   // or .CountWith(...): one count over all servers
 builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configuration
     .UseClaim()                                        // the tenant of the token
     .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts

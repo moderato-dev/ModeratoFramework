@@ -13,6 +13,7 @@ public sealed class SettingsBuilder<TSettings>
 {
     private readonly Dictionary<string, IReadOnlyList<SettingLayer>> _layers = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SettingLimit> _limits = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _onlyLowered = new(StringComparer.Ordinal);
     private readonly Dictionary<SettingLayer, string> _permissions = [];
 
     internal SettingsBuilder()
@@ -66,6 +67,15 @@ public sealed class SettingsBuilder<TSettings>
             : throw new ArgumentException($"'{property}' is limited twice.", nameof(setting));
     }
 
+    /// <summary>Tenants can only lower the platform's value: it is their highest one, also when the platform lowers it
+    /// later. For a number or <see cref="TimeSpan"/>.</summary>
+    /// <param name="setting">The property: <c>s =&gt; s.CallsPerMinute</c>.</param>
+    public SettingsBuilder<TSettings> OnlyLoweredByTenants<TValue>(Expression<Func<TSettings, TValue>> setting)
+    {
+        _onlyLowered.Add(SettingProperty.NameOf(setting));
+        return this;
+    }
+
     /// <summary>The module's permission to change these settings in <paramref name="layer"/>, declared with
     /// <c>AddPermissions</c> too. Every layer a setting lists needs one.</summary>
     /// <param name="layer">The layer.</param>
@@ -113,7 +123,8 @@ public sealed class SettingsBuilder<TSettings>
             KeyOf(section, property.Name),
             property,
             _layers[property.Name],
-            _limits.GetValueOrDefault(property.Name)));
+            _limits.GetValueOrDefault(property.Name),
+            _onlyLowered.Contains(property.Name)));
         foreach (var setting in settings)
             EnsureLimit(setting);
 
@@ -122,6 +133,9 @@ public sealed class SettingsBuilder<TSettings>
 
     private static void EnsureLimit(SettingDefinition setting)
     {
+        if (setting is { IsOnlyLoweredByTenants: true, IsAmount: false })
+            throw new InvalidOperationException($"'{setting.Key}' is not a number or TimeSpan: it cannot be lowered.");
+
         if (setting.Limit is not { } limit)
             return;
 

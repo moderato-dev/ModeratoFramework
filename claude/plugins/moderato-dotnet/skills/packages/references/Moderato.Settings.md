@@ -24,6 +24,7 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 |`AddSettings<T>(section, define)`|Binds the section, registers the definitions, validates on start; returns the native `OptionsBuilder<T>` (`.Validate`, `.ValidateDataAnnotations`)|
 |`SettingsBuilder<T>.Setting(s => s.X, layers)`|A setting: type and default come from the property; `layers` = who may change it|
 |`SettingsBuilder<T>.Limit(s => s.X, limit)`|What every layer must stay within; the default must fit|
+|`SettingsBuilder<T>.OnlyLoweredByTenants(s => s.X)`|The value of the platform is the highest a tenant may use, also when the platform lowers it later; number or `TimeSpan`|
 |`SettingsBuilder<T>.ChangedWith(layer, permission)`|The permission of a layer; required for every layer in use|
 |`SettingsDefinition(<T>)` · `SettingDefinition`|The definitions in the container: key, type, layers, limit, permissions; for the store and admin screens|
 |`SettingsDefinition<T>.Check(services, layer, scope, changes)`|Checks a change against limits, locks and validation; returns the `SettingsUpdate` to store|

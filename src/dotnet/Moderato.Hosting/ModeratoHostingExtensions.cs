@@ -15,7 +15,8 @@ using Moderato.ServiceDefaults;
 namespace Moderato.Hosting;
 
 /// <summary>The web host in three parts (ADR-0051): <see cref="AddModeratoDefaults"/>, one line per capability
-/// (<c>AddModeratoMultiTenancy(...)</c>, <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>,
+/// (<c>AddModeratoRateLimits(...)</c>, <c>AddModeratoMultiTenancy(...)</c>, <c>AddModeratoBff()</c> or
+/// <see cref="AddModeratoBearer"/>,
 /// <see cref="ModeratoFrontendExtensions.AddModeratoFrontend"/>), then <see cref="UseModerato"/>. The eject (the calls
 /// <see cref="UseModerato"/> makes, in order) is on the package page, section "What UseModerato does".</summary>
 public static class ModeratoHostingExtensions
@@ -91,6 +92,7 @@ public static class ModeratoHostingExtensions
         app.UseModeratoCurrentUser();
         if (isMultiTenant)
             app.UseModeratoTenantResolution();
+        app.UseModeratoRateLimits();
         app.UseAuthorization();
         app.UseModeratoIdempotency();
 

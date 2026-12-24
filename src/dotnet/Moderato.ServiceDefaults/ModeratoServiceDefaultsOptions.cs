@@ -32,9 +32,6 @@ public sealed class ModeratoServiceDefaultsOptions
     /// <summary>Cross-origin access. No origins = no CORS.</summary>
     public ServiceDefaultsCorsOptions Cors { get; } = new();
 
-    /// <summary>In-app rate limiting.</summary>
-    public ServiceDefaultsRateLimitingOptions RateLimiting { get; } = new();
-
     /// <summary>Per-request log buffering.</summary>
     public ServiceDefaultsLogBufferingOptions LogBuffering { get; } = new();
 

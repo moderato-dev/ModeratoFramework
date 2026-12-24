@@ -13,6 +13,8 @@
     <ProjectReference Include="../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
     <ProjectReference Include="../Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <ProjectReference Include="../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <!-- The rate limits are settings per platform and tenant. -->
+    <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
     <!-- The current user (every host) and the tenant resolution UseModerato adds after AddModeratoMultiTenancy. -->
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
   </ItemGroup>
