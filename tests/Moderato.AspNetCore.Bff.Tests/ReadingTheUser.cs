@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -60,9 +62,35 @@ public sealed class ReadingTheUser
         using var json = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(
-            ["sub", "name", "permissions", "logoutUrl"],
+            ["sub", "name", "permissions", "logoutUrl", "isTenantMissing"],
             json.RootElement.EnumerateObject().Select(property => property.Name));
         Assert.Empty(json.RootElement.GetProperty("permissions").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task A_user_without_the_tenant_claim_misses_a_tenant()
+    {
+        await using var app = await BffApp.StartAsync();
+
+        Assert.True(await IsTenantMissingAsync(app));
+    }
+
+    [Fact]
+    public async Task With_a_tenant_strategy_of_the_app_the_user_says_nothing_about_a_missing_tenant()
+    {
+        await using var app = await BffApp.StartAsync(arrange: builder =>
+            builder.Services.AddModeratoTenantResolution<HeaderTenantResolver>());
+
+        Assert.False(await IsTenantMissingAsync(app));
+    }
+
+    private static async Task<bool> IsTenantMissingAsync(BffApp app)
+    {
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-2", "No Tenant"));
+        using var response = await browser.FetchAsync("/bff/user");
+        using var json = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        return json.RootElement.TryGetProperty("isTenantMissing", out var isMissing) && isMissing.GetBoolean();
     }
 
     [Fact]
@@ -74,5 +102,13 @@ public sealed class ReadingTheUser
         using var response = await browser.FetchAsync("/bff/user", hasCsrfHeader: false);
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.CsrfHeaderRequired);
+    }
+
+#pragma warning disable CA1812 // Created by dependency injection.
+    private sealed class HeaderTenantResolver : ITenantResolver
+#pragma warning restore CA1812
+    {
+        public ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
+            ValueTask.FromResult<string?>(context.Request.Headers["Tenant"]);
     }
 }

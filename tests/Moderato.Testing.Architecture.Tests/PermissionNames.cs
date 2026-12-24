@@ -88,6 +88,21 @@ public sealed class PermissionNames : IDisposable
             }
             """))).PermissionNamesFollowTheFormat("ticket-desk");
 
+    [Theory]
+    [InlineData("customerCare", "CustomerCare", "customer-care")]
+    [InlineData("hrModule", "HRModule", "hr-module")]
+    [InlineData("oAuth2Clients", "OAuth2Clients", "o-auth-2-clients")]
+    public void A_module_name_of_more_words_is_kebab_case_in_its_permissions(
+        string module,
+        string project,
+        string prefix) =>
+        ModuleConventions.For(m => m.ApplicationContracts(_sample.Add($"{project}.Application.Contracts", $$"""
+            namespace {{project}}.Application.Contracts
+            {
+                public static class {{project}}Permissions { public const string Open = "{{prefix}}.tickets.open"; }
+            }
+            """))).PermissionNamesFollowTheFormat(module);
+
     [Fact]
     public void A_new_module_whose_permission_class_is_still_empty_conforms() =>
         ModuleConventions.For(module => module.ApplicationContracts(Contracts(""))).PermissionNamesFollowTheFormat(
