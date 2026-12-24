@@ -79,7 +79,6 @@ public sealed class CatalogDbContext(
                 price.Property(p => p.ZoneName).HasColumnName("Zone").HasMaxLength(HallConstants.ZoneNameMaxLength);
                 price.Property(p => p.TicketType).HasConversion<string>()
                     .HasMaxLength(StringLengths.Code).IsUnicode(false);
-                price.Property(p => p.AmountInCents);   // read-only properties are mapped only when named
                 price.IsTenantOwned();
                 price.HasAuditColumns();
             });

@@ -12,6 +12,8 @@ using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 using Moderato.StronglyTypedValues;
 using Payments.Application.Contracts.Payments;
 using Reservations.Api.DiscountCodes;
@@ -54,6 +56,12 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             .Entity("order", AuditLevel.Full, order => order.ExcludeValue("buyerEmail").ExcludeValue("buyerName"))
             .Entity("discount-code", AuditLevel.Full));
 
+        services.AddSettings<OrderSettings>(OrderSettings.Section, settings => settings
+            .Setting(s => s.MaxSeatsPerOrder, SettingLayer.Platform, SettingLayer.Tenant)
+            .Limit(s => s.MaxSeatsPerOrder, SettingLimit.Range(1, OrderSettings.HighestMaxSeatsPerOrder))
+            .ChangedWith(SettingLayer.Platform, ReservationsPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, ReservationsPermissions.SettingsManageTenant));
+
         services.AddReservationsDatabase(configuration);
 
         services.AddScoped<CatalogPriceLists>();
@@ -64,6 +72,10 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<RemoveDiscountCodeHandler>();
         services.AddScoped<RequestCheckoutHandler>();
         services.AddScoped<CancelOrderHandler>();
+        services.AddScoped<GetOrderSettingsHandler>();
+        services.AddScoped<ChangeOrderSettingsHandler>();
+        services.AddScoped<ChangePlatformOrderSettingsHandler>();
+        services.AddScoped<CountTenantsToCorrectHandler>();
         services.AddScoped<FindOrdersHandler>();
         services.AddScoped<CreateDiscountCodeHandler>();
         services.AddScoped<DeactivateDiscountCodeHandler>();
@@ -125,6 +137,10 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         .Map<RequestCheckoutEndpoint>()
         .Map<CancelOrderEndpoint>()
         .Map<FindOrdersEndpoint>()
+        .Map<GetOrderSettingsEndpoint>()
+        .Map<ChangeOrderSettingsEndpoint>()
+        .Map<ChangePlatformOrderSettingsEndpoint>()
+        .Map<CountTenantsToCorrectEndpoint>()
         .Map<CreateDiscountCodeEndpoint>()
         .Map<DeactivateDiscountCodeEndpoint>()
         .Map<FindDiscountCodesEndpoint>()

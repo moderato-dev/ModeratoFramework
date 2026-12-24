@@ -794,6 +794,138 @@
         }
       }
     },
+    "/api/banking/settings/account-limits": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Changes the account limits of this tenant.",
+        "operationId": "ChangeAccountLimits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAccountLimitsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/platform/settings/account-limits": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Changes the default account limits of every tenant.",
+        "operationId": "ChangePlatformAccountLimits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAccountLimitsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/settings/sanctions/api-key": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Sets or replaces this tenant's key for the sanctions screening.",
+        "operationId": "SetSanctionsApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSanctionsApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/banking/accounts/{accountId}/deposits": {
       "post": {
         "tags": [
@@ -1997,6 +2129,23 @@
         },
         "description": "An account's balance after money moved."
       },
+      "ChangeAccountLimitsRequest": {
+        "type": "object",
+        "properties": {
+          "maxAccountsPerCustomer": {
+            "examples": [
+              5
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most open accounts of one customer, 1 to 100; none = follow the default again.",
+            "format": "int32"
+          }
+        },
+        "description": "New account limits."
+      },
       "CustomerLookupItem": {
         "required": [
           "customerId",
@@ -2634,6 +2783,23 @@
           }
         },
         "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "SetSanctionsApiKeyRequest": {
+        "required": [
+          "apiKey"
+        ],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "examples": [
+              "the key from the screening provider"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The new key."
+          }
+        },
+        "description": "The bank's own key for the sanctions screening. No response ever returns it."
       },
       "StartTransferRequest": {
         "required": [

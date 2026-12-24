@@ -12,6 +12,7 @@
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

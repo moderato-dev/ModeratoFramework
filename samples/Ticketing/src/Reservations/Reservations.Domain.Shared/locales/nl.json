@@ -22,5 +22,6 @@
   "audit.orders.checkout-requested": "Afrekenen van een bestelling gevraagd",
   "audit.orders.cancelled": "Bestelling geannuleerd",
   "audit.discount-codes.created": "Kortingscode {code} aangemaakt",
-  "audit.discount-codes.deactivated": "Kortingscode gedeactiveerd"
+  "audit.discount-codes.deactivated": "Kortingscode gedeactiveerd",
+  "audit.order-settings.changed": "Bestelinstellingen gewijzigd"
 }

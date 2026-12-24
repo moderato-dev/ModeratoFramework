@@ -11,6 +11,8 @@ namespace Reservations.Domain.Tests;
 
 internal static class Stored
 {
+    public const int MaxSeats = SeatingConstants.MaxSeatsPerOrder;
+
     public static readonly DateTimeOffset Now = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
 
     public static readonly PerformanceId PerformanceId = new(Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"));

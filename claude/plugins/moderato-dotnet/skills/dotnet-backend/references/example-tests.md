@@ -23,6 +23,7 @@ internal static class StoredCustomers
 // Banking.Domain.Tests/Accounts/OpeningAnAccount.cs
 public sealed class OpeningAnAccount
 {
+    private const int Maximum = 3;
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.Zero));
     private static readonly AccountName Savings = AccountName.Create("Holiday savings").AssertSuccess();
 
@@ -31,8 +32,8 @@ public sealed class OpeningAnAccount
     [Fact]
     public void Opening_raises_AccountOpened_marking_the_first_account()
     {
-        var first = Account.Open(StoredCustomers.Active(), openAccounts: 0, Savings, Time).AssertSuccess();
-        var second = Account.Open(StoredCustomers.Active(), openAccounts: 1, Savings, Time).AssertSuccess();
+        var first = Account.Open(StoredCustomers.Active(), openAccounts: 0, Maximum, Savings, Time).AssertSuccess();
+        var second = Account.Open(StoredCustomers.Active(), openAccounts: 1, Maximum, Savings, Time).AssertSuccess();
 
         var opened = first.AssertRaised<AccountOpened>();
         Assert.Equal(
@@ -47,7 +48,8 @@ public sealed class OpeningAnAccount
         var customer = StoredCustomers.Active();
         customer.Block();
 
-        var error = Account.Open(customer, openAccounts: 0, Savings, Time).AssertFailure().Is<CustomerErrors.Blocked>();
+        var error = Account.Open(customer, openAccounts: 0, Maximum, Savings, Time)
+            .AssertFailure().Is<CustomerErrors.Blocked>();
 
         Assert.Equal(StoredCustomers.Id, error.CustomerId);
     }

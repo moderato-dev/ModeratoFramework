@@ -6,18 +6,24 @@
  */
 import type {
   ApplyDiscountCodeRequest,
+  ChangeOrderSettingsRequest,
+  ChangePlatformOrderSettingsRequest,
+  CountTenantsToCorrectParams,
   CreateDiscountCodeRequest,
   CreateDiscountCodeResponse,
   DiscountCodeResponse,
   FindDiscountCodesQuery,
   FindOrdersQuery,
+  HeadCountTenantsToCorrectParams,
   OrderResponse,
+  OrderSettingsResponse,
   PagedResultOfDiscountCodeListItem,
   PagedResultOfOrderListItem,
   PlaceOrderRequest,
   PlaceOrderResponse,
   RequestCheckoutRequest,
-  SeatMapResponse
+  SeatMapResponse,
+  TenantsToCorrectResponse
 } from '../model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -266,6 +272,154 @@ export const cancelOrder = async (orderId: string, options?: Parameters<typeof a
   {
     ...options,
     method: 'POST'
+
+
+  }
+);}
+
+
+export const getGetOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/settings/orders`
+}
+
+/**
+ * @summary Reads the order settings that apply to this tenant.
+ */
+export const getOrderSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OrderSettingsResponse> => {
+
+  return apiFetch<OrderSettingsResponse>(getGetOrderSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/settings/orders`
+}
+
+/**
+ * @summary Reads the order settings that apply to this tenant.
+ */
+export const headOrderSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OrderSettingsResponse> => {
+
+  return apiFetch<OrderSettingsResponse>(getHeadOrderSettingsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getChangeOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/settings/orders`
+}
+
+/**
+ * @summary Changes the order settings of this tenant.
+ */
+export const changeOrderSettings = async (changeOrderSettingsRequest: ChangeOrderSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangeOrderSettingsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeOrderSettingsRequest, options?.headers)
+  }
+);}
+
+
+export const getChangePlatformOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/platform/settings/orders`
+}
+
+/**
+ * @summary Changes the default order settings of every tenant, and what a tenant may set.
+ */
+export const changePlatformOrderSettings = async (changePlatformOrderSettingsRequest: ChangePlatformOrderSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangePlatformOrderSettingsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changePlatformOrderSettingsRequest, options?.headers)
+  }
+);}
+
+
+export const getCountTenantsToCorrectUrl = (params: CountTenantsToCorrectParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reservations/platform/settings/orders/tenants-to-correct?${stringifiedParams}` : `/api/reservations/platform/settings/orders/tenants-to-correct`
+}
+
+/**
+ * @summary Counts the tenants whose value no longer fits; takes the values of the change.
+ */
+export const countTenantsToCorrect = async (params: CountTenantsToCorrectParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantsToCorrectResponse> => {
+
+  return apiFetch<TenantsToCorrectResponse>(getCountTenantsToCorrectUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadCountTenantsToCorrectUrl = (params: HeadCountTenantsToCorrectParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reservations/platform/settings/orders/tenants-to-correct?${stringifiedParams}` : `/api/reservations/platform/settings/orders/tenants-to-correct`
+}
+
+/**
+ * @summary Counts the tenants whose value no longer fits; takes the values of the change.
+ */
+export const headCountTenantsToCorrect = async (params: HeadCountTenantsToCorrectParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantsToCorrectResponse> => {
+
+  return apiFetch<TenantsToCorrectResponse>(getHeadCountTenantsToCorrectUrl(params),
+  {
+    ...options,
+    method: 'HEAD'
 
 
   }

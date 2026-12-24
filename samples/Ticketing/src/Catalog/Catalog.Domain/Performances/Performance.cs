@@ -45,7 +45,7 @@ public sealed class Performance : AggregateRoot
 
     public PerformanceTimes Times { get; private set; }
 
-    public PriceList PriceList => _priceList ??= PriceList.FromStorage([.. _prices]);
+    public PriceList PriceList => _priceList ??= PriceList.FromStorage([.. _prices.Select(price => price with { })]);
     public IReadOnlyList<Price> Prices => _prices;
 
     public PerformanceState State { get; private set; }
@@ -192,8 +192,16 @@ public sealed class Performance : AggregateRoot
 
     private void Use(PriceList priceList)
     {
-        _priceList = priceList;
-        _prices.Clear();
-        _prices.AddRange(priceList.Prices);
+        _prices.RemoveAll(current => !priceList.Prices.Any(current.IsForSameTicketAs));
+        foreach (var price in priceList.Prices)
+        {
+            // The same instance is the same row: its ID, audit columns and history stay.
+            if (_prices.Find(price.IsForSameTicketAs) is { } current)
+                current.ChangeAmount(price.AmountInCents);
+            else
+                _prices.Add(price with { });
+        }
+
+        _priceList = null;
     }
 }

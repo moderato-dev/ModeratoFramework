@@ -23,6 +23,8 @@
     <!-- The in-process transport for the relay pass; the outbox DDL for reading the outbox. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <!-- The tests every secret store passes. -->
+    <Compile Include="../Moderato.Settings.Tests/SecretStoreTests.cs" Link="SecretStoreTests.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

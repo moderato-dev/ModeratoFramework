@@ -18,6 +18,7 @@ For `<M>.Module`: the packages the module's `IModule` registers with, in one ref
 |[Moderato.Messaging](Moderato.Messaging.md)|`AddMessaging` (publications, subscriptions)|
 |[Moderato.Jobs](Moderato.Jobs.md)|Jobs and recurring declarations|
 |[Moderato.Auditing](Moderato.Auditing.md)|`AddAuditPolicy`|
+|[Moderato.Settings](Moderato.Settings.md)|`AddSettings<T>`|
 |[Moderato.Localization](Moderato.Localization.md)|The module's translations|
 
 ## Rules

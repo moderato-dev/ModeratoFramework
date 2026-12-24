@@ -86,6 +86,7 @@ public sealed class Seating : AggregateRoot
         OrderId orderId,
         IReadOnlyCollection<SeatRequest> requests,
         BasePrices prices,
+        int maxSeats,
         TimeProvider time)
     {
         if (requests.Count == 0)
@@ -98,10 +99,10 @@ public sealed class Seating : AggregateRoot
         if (now >= StartsAt)
             return (HoldSeatsRuleError)new SeatingErrors.SalesClosed(SalesClosedReason.Started);
 
-        if (requests.Count > SeatingConstants.MaxSeatsPerOrder)
+        if (requests.Count > maxSeats)
             return (HoldSeatsRuleError)new SeatingErrors.TooManySeats(
                 requests.Count,
-                SeatingConstants.MaxSeatsPerOrder);
+                maxSeats);
 
         var duplicates = requests.GroupBy(request => request.Seat, StringComparer.Ordinal).Where(
             group => group.Count() > 1).Select(group => group.Key).ToList();

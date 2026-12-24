@@ -1,0 +1,12 @@
+#nullable enable
+const Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.SectionName = "Moderato:Settings:AzureKeyVault" -> string!
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.AzureKeyVaultSecretStoreOptions() -> void
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.Credential.get -> Azure.Core.TokenCredential?
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.Credential.set -> void
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.NamePrefix.get -> string!
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.NamePrefix.set -> void
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.VaultUri.get -> System.Uri?
+Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions.VaultUri.set -> void
+Moderato.Settings.AzureKeyVault.AzureKeyVaultServiceCollectionExtensions
+static Moderato.Settings.AzureKeyVault.AzureKeyVaultServiceCollectionExtensions.AddAzureKeyVaultSecretStore(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Settings.AzureKeyVault.AzureKeyVaultSecretStoreOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -6,7 +6,7 @@ The Reservations module (`reservations`): seatings (one per performance on sale)
 |Route|Use case|Permission|
 |-|-|-|
 |`GET\|HEAD /performances/{performanceId}/seat-map`|Seat states and current prices; ETag|place, manage or read|
-|`POST /orders` (`Idempotency-Key`)|Hold ≤ 8 seats for 15 min, all or nothing; 201; 409 when taken|`reservations.orders.place`|
+|`POST /orders` (`Idempotency-Key`)|Hold ≤ 8 seats (setting `MaxSeatsPerOrder`) for 15 min, all or nothing; 201; 409 when taken|`reservations.orders.place`|
 |`GET\|HEAD /orders/{orderId}`|Order; ETag; others' orders 404|place (own), manage, read|
 |`POST\|DELETE /orders/{orderId}/discount-code`|Apply / remove a code|place (own), manage|
 |`POST /orders/{orderId}/checkout`|→ AwaitingPayment; event to Payments|place (own), manage|
@@ -14,6 +14,9 @@ The Reservations module (`reservations`): seatings (one per performance on sale)
 |`QUERY /orders`|Back office and readers: the tenant's orders; customers: their own only|place, manage, read|
 |`POST /discount-codes` (`Idempotency-Key`), `POST /discount-codes/{id}/deactivate`, `QUERY /discount-codes`|Discount codes|`reservations.discounts.manage` (list: also read)|
 |`GET\|HEAD /discount-codes/{discountCodeId}`|One code: usage, remaining, validity, status now (`DiscountCodeStatus`), the paid orders that redeemed it; no ETag (the status follows the clock; `WithETag` takes only the version); the create's `Location`|`reservations.discounts.manage`|
+|`GET\|HEAD /settings/orders`, `PUT /settings/orders`|The order settings of this tenant (`OrderSettings`); no value = follow the platform. Locked by the platform: 409|`reservations.settings.manage-tenant`|
+|`PUT /platform/settings/orders`|The default of every tenant, the most a tenant may set, or a lock; no tenant. Tenants above a lower limit: `correction` says what happens to them|`reservations.settings.manage-platform`|
+|`GET\|HEAD /platform/settings/orders/tenants-to-correct`|How many tenants are above a new limit, before saving it|`reservations.settings.manage-platform`|
 
 Endpoints that accept several permissions use `RequireAnyPermission`.
 
