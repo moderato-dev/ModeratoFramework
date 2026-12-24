@@ -1,7 +1,9 @@
 using System.Net;
+using System.Runtime.CompilerServices;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.S3.Transfer;
+using Moderato.Files.Abstractions;
 
 namespace Moderato.Files.S3;
 
@@ -9,7 +11,7 @@ internal sealed class S3BlobStore(
     S3Accounts accounts
 ) : IBlobStore
 {
-    public bool CanCreateDownloadLinks => true;
+    public bool CanCreateLinks => true;
 
     public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
     {
@@ -53,9 +55,7 @@ internal sealed class S3BlobStore(
             Key = blob.Key,
             Verb = HttpVerb.GET,
             Expires = link.ExpiresAt.UtcDateTime,
-            Protocol = client.Config.ServiceURL?.StartsWith("http://", StringComparison.OrdinalIgnoreCase) == true
-                ? Protocol.HTTP
-                : Protocol.HTTPS,
+            Protocol = ProtocolOf(client),
             ResponseHeaderOverrides = new ResponseHeaderOverrides
             {
                 ContentDisposition = link.ContentDisposition,
@@ -63,6 +63,53 @@ internal sealed class S3BlobStore(
             },
         }).ConfigureAwait(false);
         return new Uri(url);
+    }
+
+    public async Task<SignedUpload> CreateUploadLinkAsync(
+        BlobLocation blob,
+        UploadLink link,
+        CancellationToken cancellationToken)
+    {
+        var client = ClientOf(blob);
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = blob.Container.Name,
+            Key = blob.Key,
+            Verb = HttpVerb.PUT,
+            Expires = link.ExpiresAt.UtcDateTime,
+            Protocol = ProtocolOf(client),
+            ContentType = link.ContentType,
+        };
+        request.Headers.ContentLength = link.Length;
+        var url = await client.GetPreSignedURLAsync(request).ConfigureAwait(false);
+        return new SignedUpload(
+            new Uri(url),
+            new Dictionary<string, string> { ["Content-Type"] = link.ContentType });
+    }
+
+    public async IAsyncEnumerable<StoredBlob> ListAsync(
+        BlobContainer container,
+        string prefix,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var request = new ListObjectsV2Request { BucketName = container.Name, Prefix = prefix };
+        ListObjectsV2Response page;
+        do
+        {
+            page = await accounts.ClientOf(container.Account)
+                .ListObjectsV2Async(request, cancellationToken).ConfigureAwait(false);
+            foreach (var item in page.S3Objects ?? [])
+            {
+                yield return new StoredBlob(
+                    item.Key,
+                    item.LastModified is { } modified
+                        ? new DateTimeOffset(modified.ToUniversalTime())
+                        : DateTimeOffset.MaxValue);
+            }
+
+            request.ContinuationToken = page.NextContinuationToken;
+        }
+        while (page.IsTruncated == true);
     }
 
     public Task DeleteAsync(BlobLocation blob, CancellationToken cancellationToken) =>
@@ -99,6 +146,11 @@ internal sealed class S3BlobStore(
             // Another instance of the app created it meanwhile.
         }
     }
+
+    private static Protocol ProtocolOf(AmazonS3Client client) =>
+        client.Config.ServiceURL?.StartsWith("http://", StringComparison.OrdinalIgnoreCase) == true
+            ? Protocol.HTTP
+            : Protocol.HTTPS;
 
     private AmazonS3Client ClientOf(BlobLocation blob) => accounts.ClientOf(blob.Container.Account);
 }

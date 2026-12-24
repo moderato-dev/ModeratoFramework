@@ -50,6 +50,20 @@ public sealed class KeepingTenantsApart
         Assert.Single(host.Store.Blobs);
     }
 
+    [Fact]
+    public async Task A_list_holds_only_the_files_of_the_tenant_in_that_folder()
+    {
+        using var host = new ShopHost();
+        var path = await WriteAsync(host, ShopHost.Acme);
+        await WriteAsync(host, ShopHost.Globex);
+
+        var files = host.InScopeOf<IFileStorage>(ShopHost.Acme);
+        var listed = await files.ListAsync("documents", "floorplans", Cancellation).ToListAsync(Cancellation);
+
+        Assert.Equal(path, Assert.Single(listed).Path);
+        Assert.Empty(await files.ListAsync("documents", "contracts", Cancellation).ToListAsync(Cancellation));
+    }
+
     internal static BlobContainer GlobexDocuments { get; } =
         new("globex", "documents-" + TestTenants.Globex.Replace("-", "", StringComparison.Ordinal));
 

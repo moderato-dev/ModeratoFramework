@@ -1,0 +1,11 @@
+#nullable enable
+const Moderato.Modules.Files.FilesModule.ModuleName = "files" -> string!
+Moderato.Modules.Files.FilesModule
+Moderato.Modules.Files.FilesModule.FilesModule() -> void
+Moderato.Modules.Files.FilesModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modules.Files.FilesModule.Name.get -> string!
+Moderato.Modules.Files.FilesModuleHostApplicationBuilderExtensions
+Moderato.Modules.Files.Infrastructure.FilesModuleBuilder
+Moderato.Modules.Files.Infrastructure.FilesModuleBuilder.UsedBy(params System.Collections.Generic.IEnumerable<string!>! modules) -> Moderato.Modules.Files.Infrastructure.FilesModuleBuilder!
+Moderato.Modules.Files.Infrastructure.FilesModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Files.Infrastructure.FilesModuleBuilder!
+static Moderato.Modules.Files.FilesModuleHostApplicationBuilderExtensions.AddFilesModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Files.Infrastructure.FilesModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

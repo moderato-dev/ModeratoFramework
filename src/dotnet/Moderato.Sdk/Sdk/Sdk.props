@@ -76,6 +76,7 @@
     <PackageVersion Include="Moderato.AspNetCore.Bff" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Bff.SqlServer" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Files" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
@@ -83,6 +84,7 @@
     <PackageVersion Include="Moderato.EntityFrameworkCore.StronglyTypedValues" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Idempotency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Querying" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Files" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />
@@ -91,6 +93,8 @@
     <PackageVersion Include="Moderato.Modules.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity.Contracts" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Files" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Files.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
@@ -112,5 +116,6 @@
     <PackageVersion Include="Moderato.Files.FileSystem" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Files.AzureBlob" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Files.S3" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.Abstractions" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

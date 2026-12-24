@@ -41,24 +41,9 @@ Moderato.Files.FileContainerOptions.Delivery.set -> void
 Moderato.Files.FileContainerOptions.FileContainerOptions() -> void
 Moderato.Files.FileContainerOptions.StorageName.get -> string?
 Moderato.Files.FileContainerOptions.StorageName.set -> void
-Moderato.Files.FileContent
-Moderato.Files.FileContent.<Clone>$() -> Moderato.Files.FileContent!
-Moderato.Files.FileContent.Deconstruct(out System.IO.Stream! Stream, out long Length) -> void
-Moderato.Files.FileContent.Equals(Moderato.Files.FileContent? other) -> bool
-Moderato.Files.FileContent.FileContent(System.IO.Stream! Stream, long Length) -> void
-Moderato.Files.FileContent.Length.get -> long
-Moderato.Files.FileContent.Length.init -> void
-Moderato.Files.FileContent.Stream.get -> System.IO.Stream!
-Moderato.Files.FileContent.Stream.init -> void
 Moderato.Files.FileDelivery
 Moderato.Files.FileDelivery.Redirect = 1 -> Moderato.Files.FileDelivery
 Moderato.Files.FileDelivery.Stream = 0 -> Moderato.Files.FileDelivery
-Moderato.Files.FileDownload
-Moderato.Files.FileDownload.FileDownload() -> void
-Moderato.Files.FileDownload.FileDownload(Moderato.Files.FileContent! value) -> void
-Moderato.Files.FileDownload.FileDownload(Moderato.Files.FileMissing! value) -> void
-Moderato.Files.FileDownload.FileDownload(Moderato.Files.FileRedirect! value) -> void
-Moderato.Files.FileDownload.Value.get -> object?
 Moderato.Files.FileDownloadHeaders
 Moderato.Files.FileDownloadHeaders.<Clone>$() -> Moderato.Files.FileDownloadHeaders!
 Moderato.Files.FileDownloadHeaders.ContentType.get -> string!
@@ -68,25 +53,12 @@ Moderato.Files.FileDownloadHeaders.Equals(Moderato.Files.FileDownloadHeaders? ot
 Moderato.Files.FileDownloadHeaders.FileDownloadHeaders(string! FileName, string! ContentType) -> void
 Moderato.Files.FileDownloadHeaders.FileName.get -> string!
 Moderato.Files.FileDownloadHeaders.FileName.init -> void
-Moderato.Files.FileMissing
-Moderato.Files.FileMissing.<Clone>$() -> Moderato.Files.FileMissing!
-Moderato.Files.FileMissing.Equals(Moderato.Files.FileMissing? other) -> bool
-Moderato.Files.FileMissing.FileMissing() -> void
 Moderato.Files.FilePath
 Moderato.Files.FilePath.<Clone>$() -> Moderato.Files.FilePath!
 Moderato.Files.FilePath.Equals(Moderato.Files.FilePath? other) -> bool
 Moderato.Files.FilePath.FileId.get -> System.Guid
 Moderato.Files.FilePath.Folder.get -> string!
 Moderato.Files.FilePath.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId?
-Moderato.Files.FileRedirect
-Moderato.Files.FileRedirect.<Clone>$() -> Moderato.Files.FileRedirect!
-Moderato.Files.FileRedirect.Deconstruct(out System.Uri! Location, out System.DateTimeOffset ExpiresAt) -> void
-Moderato.Files.FileRedirect.Equals(Moderato.Files.FileRedirect? other) -> bool
-Moderato.Files.FileRedirect.ExpiresAt.get -> System.DateTimeOffset
-Moderato.Files.FileRedirect.ExpiresAt.init -> void
-Moderato.Files.FileRedirect.FileRedirect(System.Uri! Location, System.DateTimeOffset ExpiresAt) -> void
-Moderato.Files.FileRedirect.Location.get -> System.Uri!
-Moderato.Files.FileRedirect.Location.init -> void
 Moderato.Files.FilesHostApplicationBuilderExtensions
 Moderato.Files.FileStorageOptions
 Moderato.Files.FileStorageOptions.ContainerCreation.get -> Moderato.Files.ContainerCreation?
@@ -96,23 +68,36 @@ Moderato.Files.FileStorageOptions.DownloadLinkLifetime.get -> System.TimeSpan
 Moderato.Files.FileStorageOptions.DownloadLinkLifetime.set -> void
 Moderato.Files.FileStorageOptions.FileStorageOptions() -> void
 Moderato.Files.IBlobStore
-Moderato.Files.IBlobStore.CanCreateDownloadLinks.get -> bool
+Moderato.Files.IBlobStore.CanCreateLinks.get -> bool
 Moderato.Files.IBlobStore.ContainerExistsAsync(Moderato.Files.BlobContainer! container, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Files.IBlobStore.CreateContainerAsync(Moderato.Files.BlobContainer! container, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.IBlobStore.CreateDownloadLinkAsync(Moderato.Files.BlobLocation! blob, Moderato.Files.DownloadLink! link, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Uri!>!
+Moderato.Files.IBlobStore.CreateUploadLinkAsync(Moderato.Files.BlobLocation! blob, Moderato.Files.UploadLink! link, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.SignedUpload!>!
 Moderato.Files.IBlobStore.DeleteAsync(Moderato.Files.BlobLocation! blob, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Moderato.Files.IBlobStore.OpenReadAsync(Moderato.Files.BlobLocation! blob, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.FileContent?>!
+Moderato.Files.IBlobStore.ListAsync(Moderato.Files.BlobContainer! container, string! prefix, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<Moderato.Files.StoredBlob!>!
+Moderato.Files.IBlobStore.OpenReadAsync(Moderato.Files.BlobLocation! blob, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.FileContent?>!
 Moderato.Files.IBlobStore.WriteAsync(Moderato.Files.BlobLocation! blob, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.IFileContainers
 Moderato.Files.IFileContainers.CreateForTenantAsync(Moderato.MultiTenancy.Primitives.TenantId tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.IFileStorage
 Moderato.Files.IFileStorage.CreatePath(string! folder, System.Guid fileId) -> Moderato.Files.FilePath!
+Moderato.Files.IFileStorage.CreateUploadLinkAsync(string! container, Moderato.Files.FilePath! path, Moderato.Files.UploadLink! link, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.SignedUpload?>!
 Moderato.Files.IFileStorage.DeleteAsync(string! container, Moderato.Files.FilePath! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Moderato.Files.IFileStorage.DownloadAsync(string! container, Moderato.Files.FilePath! path, Moderato.Files.FileDownloadHeaders! headers, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.FileDownload>!
-Moderato.Files.IFileStorage.OpenReadAsync(string! container, Moderato.Files.FilePath! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.FileContent?>!
+Moderato.Files.IFileStorage.DownloadAsync(string! container, Moderato.Files.FilePath! path, Moderato.Files.FileDownloadHeaders! headers, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.FileDownload>!
+Moderato.Files.IFileStorage.ListAsync(string! container, string! folder, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<Moderato.Files.ListedFile!>!
+Moderato.Files.IFileStorage.OpenReadAsync(string! container, Moderato.Files.FilePath! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.FileContent?>!
 Moderato.Files.IFileStorage.WriteAsync(string! container, Moderato.Files.FilePath! path, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.ITenantFileIsolation
 Moderato.Files.ITenantFileIsolation.FindAsync(Moderato.MultiTenancy.Primitives.TenantId tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.TenantFileIsolation>!
+Moderato.Files.ListedFile
+Moderato.Files.ListedFile.<Clone>$() -> Moderato.Files.ListedFile!
+Moderato.Files.ListedFile.Deconstruct(out Moderato.Files.FilePath! Path, out System.DateTimeOffset LastModified) -> void
+Moderato.Files.ListedFile.Equals(Moderato.Files.ListedFile? other) -> bool
+Moderato.Files.ListedFile.LastModified.get -> System.DateTimeOffset
+Moderato.Files.ListedFile.LastModified.init -> void
+Moderato.Files.ListedFile.ListedFile(Moderato.Files.FilePath! Path, System.DateTimeOffset LastModified) -> void
+Moderato.Files.ListedFile.Path.get -> Moderato.Files.FilePath!
+Moderato.Files.ListedFile.Path.init -> void
 Moderato.Files.ModeratoFilesBuilder
 Moderato.Files.ModeratoFilesBuilder.Configure(System.Action<Moderato.Files.FileStorageOptions!>! configure) -> Moderato.Files.ModeratoFilesBuilder!
 Moderato.Files.ModeratoFilesBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
@@ -133,11 +118,31 @@ Moderato.Files.SharedContainers
 Moderato.Files.SharedContainers.<Clone>$() -> Moderato.Files.SharedContainers!
 Moderato.Files.SharedContainers.Equals(Moderato.Files.SharedContainers? other) -> bool
 Moderato.Files.SharedContainers.SharedContainers() -> void
+Moderato.Files.StoredBlob
+Moderato.Files.StoredBlob.<Clone>$() -> Moderato.Files.StoredBlob!
+Moderato.Files.StoredBlob.Deconstruct(out string! Key, out System.DateTimeOffset LastModified) -> void
+Moderato.Files.StoredBlob.Equals(Moderato.Files.StoredBlob? other) -> bool
+Moderato.Files.StoredBlob.Key.get -> string!
+Moderato.Files.StoredBlob.Key.init -> void
+Moderato.Files.StoredBlob.LastModified.get -> System.DateTimeOffset
+Moderato.Files.StoredBlob.LastModified.init -> void
+Moderato.Files.StoredBlob.StoredBlob(string! Key, System.DateTimeOffset LastModified) -> void
 Moderato.Files.TenantFileIsolation
 Moderato.Files.TenantFileIsolation.TenantFileIsolation() -> void
 Moderato.Files.TenantFileIsolation.TenantFileIsolation(Moderato.Files.OwnContainers! value) -> void
 Moderato.Files.TenantFileIsolation.TenantFileIsolation(Moderato.Files.SharedContainers! value) -> void
 Moderato.Files.TenantFileIsolation.Value.get -> object?
+Moderato.Files.UploadLink
+Moderato.Files.UploadLink.<Clone>$() -> Moderato.Files.UploadLink!
+Moderato.Files.UploadLink.ContentType.get -> string!
+Moderato.Files.UploadLink.ContentType.init -> void
+Moderato.Files.UploadLink.Deconstruct(out string! ContentType, out long Length, out System.DateTimeOffset ExpiresAt) -> void
+Moderato.Files.UploadLink.Equals(Moderato.Files.UploadLink? other) -> bool
+Moderato.Files.UploadLink.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Files.UploadLink.ExpiresAt.init -> void
+Moderato.Files.UploadLink.Length.get -> long
+Moderato.Files.UploadLink.Length.init -> void
+Moderato.Files.UploadLink.UploadLink(string! ContentType, long Length, System.DateTimeOffset ExpiresAt) -> void
 override Moderato.Files.BlobContainer.Equals(object? obj) -> bool
 override Moderato.Files.BlobContainer.GetHashCode() -> int
 override Moderato.Files.BlobContainer.ToString() -> string!
@@ -147,47 +152,47 @@ override Moderato.Files.BlobLocation.ToString() -> string!
 override Moderato.Files.DownloadLink.Equals(object? obj) -> bool
 override Moderato.Files.DownloadLink.GetHashCode() -> int
 override Moderato.Files.DownloadLink.ToString() -> string!
-override Moderato.Files.FileContent.Equals(object? obj) -> bool
-override Moderato.Files.FileContent.GetHashCode() -> int
-override Moderato.Files.FileContent.ToString() -> string!
 override Moderato.Files.FileDownloadHeaders.Equals(object? obj) -> bool
 override Moderato.Files.FileDownloadHeaders.GetHashCode() -> int
 override Moderato.Files.FileDownloadHeaders.ToString() -> string!
-override Moderato.Files.FileMissing.Equals(object? obj) -> bool
-override Moderato.Files.FileMissing.GetHashCode() -> int
-override Moderato.Files.FileMissing.ToString() -> string!
 override Moderato.Files.FilePath.Equals(object? obj) -> bool
 override Moderato.Files.FilePath.GetHashCode() -> int
 override Moderato.Files.FilePath.ToString() -> string!
-override Moderato.Files.FileRedirect.Equals(object? obj) -> bool
-override Moderato.Files.FileRedirect.GetHashCode() -> int
-override Moderato.Files.FileRedirect.ToString() -> string!
+override Moderato.Files.ListedFile.Equals(object? obj) -> bool
+override Moderato.Files.ListedFile.GetHashCode() -> int
+override Moderato.Files.ListedFile.ToString() -> string!
 override Moderato.Files.OwnContainers.Equals(object? obj) -> bool
 override Moderato.Files.OwnContainers.GetHashCode() -> int
 override Moderato.Files.OwnContainers.ToString() -> string!
 override Moderato.Files.SharedContainers.Equals(object? obj) -> bool
 override Moderato.Files.SharedContainers.GetHashCode() -> int
 override Moderato.Files.SharedContainers.ToString() -> string!
+override Moderato.Files.StoredBlob.Equals(object? obj) -> bool
+override Moderato.Files.StoredBlob.GetHashCode() -> int
+override Moderato.Files.StoredBlob.ToString() -> string!
+override Moderato.Files.UploadLink.Equals(object? obj) -> bool
+override Moderato.Files.UploadLink.GetHashCode() -> int
+override Moderato.Files.UploadLink.ToString() -> string!
 static Moderato.Files.BlobContainer.operator !=(Moderato.Files.BlobContainer? left, Moderato.Files.BlobContainer? right) -> bool
 static Moderato.Files.BlobContainer.operator ==(Moderato.Files.BlobContainer? left, Moderato.Files.BlobContainer? right) -> bool
 static Moderato.Files.BlobLocation.operator !=(Moderato.Files.BlobLocation? left, Moderato.Files.BlobLocation? right) -> bool
 static Moderato.Files.BlobLocation.operator ==(Moderato.Files.BlobLocation? left, Moderato.Files.BlobLocation? right) -> bool
 static Moderato.Files.DownloadLink.operator !=(Moderato.Files.DownloadLink? left, Moderato.Files.DownloadLink? right) -> bool
 static Moderato.Files.DownloadLink.operator ==(Moderato.Files.DownloadLink? left, Moderato.Files.DownloadLink? right) -> bool
-static Moderato.Files.FileContent.operator !=(Moderato.Files.FileContent? left, Moderato.Files.FileContent? right) -> bool
-static Moderato.Files.FileContent.operator ==(Moderato.Files.FileContent? left, Moderato.Files.FileContent? right) -> bool
 static Moderato.Files.FileDownloadHeaders.operator !=(Moderato.Files.FileDownloadHeaders? left, Moderato.Files.FileDownloadHeaders? right) -> bool
 static Moderato.Files.FileDownloadHeaders.operator ==(Moderato.Files.FileDownloadHeaders? left, Moderato.Files.FileDownloadHeaders? right) -> bool
-static Moderato.Files.FileMissing.operator !=(Moderato.Files.FileMissing? left, Moderato.Files.FileMissing? right) -> bool
-static Moderato.Files.FileMissing.operator ==(Moderato.Files.FileMissing? left, Moderato.Files.FileMissing? right) -> bool
 static Moderato.Files.FilePath.operator !=(Moderato.Files.FilePath? left, Moderato.Files.FilePath? right) -> bool
 static Moderato.Files.FilePath.operator ==(Moderato.Files.FilePath? left, Moderato.Files.FilePath? right) -> bool
 static Moderato.Files.FilePath.Parse(string! s, System.IFormatProvider? provider) -> Moderato.Files.FilePath!
 static Moderato.Files.FilePath.TryParse(string? s, System.IFormatProvider? provider, out Moderato.Files.FilePath! result) -> bool
-static Moderato.Files.FileRedirect.operator !=(Moderato.Files.FileRedirect? left, Moderato.Files.FileRedirect? right) -> bool
-static Moderato.Files.FileRedirect.operator ==(Moderato.Files.FileRedirect? left, Moderato.Files.FileRedirect? right) -> bool
 static Moderato.Files.FilesHostApplicationBuilderExtensions.AddModeratoFiles(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Files.ModeratoFilesBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Files.ListedFile.operator !=(Moderato.Files.ListedFile? left, Moderato.Files.ListedFile? right) -> bool
+static Moderato.Files.ListedFile.operator ==(Moderato.Files.ListedFile? left, Moderato.Files.ListedFile? right) -> bool
 static Moderato.Files.OwnContainers.operator !=(Moderato.Files.OwnContainers? left, Moderato.Files.OwnContainers? right) -> bool
 static Moderato.Files.OwnContainers.operator ==(Moderato.Files.OwnContainers? left, Moderato.Files.OwnContainers? right) -> bool
 static Moderato.Files.SharedContainers.operator !=(Moderato.Files.SharedContainers? left, Moderato.Files.SharedContainers? right) -> bool
 static Moderato.Files.SharedContainers.operator ==(Moderato.Files.SharedContainers? left, Moderato.Files.SharedContainers? right) -> bool
+static Moderato.Files.StoredBlob.operator !=(Moderato.Files.StoredBlob? left, Moderato.Files.StoredBlob? right) -> bool
+static Moderato.Files.StoredBlob.operator ==(Moderato.Files.StoredBlob? left, Moderato.Files.StoredBlob? right) -> bool
+static Moderato.Files.UploadLink.operator !=(Moderato.Files.UploadLink? left, Moderato.Files.UploadLink? right) -> bool
+static Moderato.Files.UploadLink.operator ==(Moderato.Files.UploadLink? left, Moderato.Files.UploadLink? right) -> bool

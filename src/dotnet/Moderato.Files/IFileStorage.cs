@@ -1,3 +1,5 @@
+using Moderato.Files.Abstractions;
+
 namespace Moderato.Files;
 
 /// <summary>The files of the current scope's tenant, in the containers the host configured. A path of another tenant
@@ -32,4 +34,28 @@ public interface IFileStorage
 
     /// <summary>Deletes a file; no error when it is already gone.</summary>
     Task DeleteAsync(string container, FilePath path, CancellationToken cancellationToken);
+
+    /// <summary>Creates a signed link the browser uploads one new file with.</summary>
+    /// <param name="container">The container name, as the host configures it.</param>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="link">What the link accepts.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The link, or <see langword="null"/> when the storage has no links: upload through the app.</returns>
+    Task<SignedUpload?> CreateUploadLinkAsync(
+        string container,
+        FilePath path,
+        UploadLink link,
+        CancellationToken cancellationToken);
+
+    /// <summary>Lists the files of the current tenant in one folder. What is not a file of this package is left
+    /// out.</summary>
+    /// <param name="container">The container name, as the host configures it.</param>
+    /// <param name="folder">The folder.</param>
+    /// <param name="cancellationToken">Cancels the list.</param>
+    IAsyncEnumerable<ListedFile> ListAsync(string container, string folder, CancellationToken cancellationToken);
 }
+
+/// <summary>One file of a list.</summary>
+/// <param name="Path">Its path.</param>
+/// <param name="LastModified">When it was written.</param>
+public sealed record ListedFile(FilePath Path, DateTimeOffset LastModified);

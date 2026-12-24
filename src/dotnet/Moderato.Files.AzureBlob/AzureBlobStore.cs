@@ -1,8 +1,10 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
+using Moderato.Files.Abstractions;
 
 namespace Moderato.Files.AzureBlob;
 
@@ -14,7 +16,7 @@ internal sealed class AzureBlobStore(
     private static readonly TimeSpan DelegationKeyLifetime = TimeSpan.FromHours(4);
     private readonly ConcurrentDictionary<string, UserDelegationKey> _delegationKeys = new(StringComparer.Ordinal);
 
-    public bool CanCreateDownloadLinks => true;
+    public bool CanCreateLinks => true;
 
     public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken) =>
         await ClientOf(blob).UploadAsync(content, new BlobUploadOptions(), cancellationToken).ConfigureAwait(false);
@@ -38,22 +40,36 @@ internal sealed class AzureBlobStore(
         DownloadLink link,
         CancellationToken cancellationToken)
     {
-        var client = ClientOf(blob);
         var sas = new BlobSasBuilder(BlobSasPermissions.Read, link.ExpiresAt)
         {
-            BlobContainerName = client.BlobContainerName,
-            BlobName = client.Name,
-            Resource = "b",
             ContentDisposition = link.ContentDisposition,
             ContentType = link.ContentType,
-            Protocol = client.Uri.Scheme == Uri.UriSchemeHttps ? SasProtocol.Https : SasProtocol.HttpsAndHttp,
         };
-        if (client.CanGenerateSasUri)
-            return client.GenerateSasUri(sas);
+        return await SignAsync(blob, sas, cancellationToken).ConfigureAwait(false);
+    }
 
-        var key = await DelegationKeyAsync(blob.Container.Account, link.ExpiresAt, cancellationToken)
-            .ConfigureAwait(false);
-        return client.GenerateUserDelegationSasUri(sas, key);
+    public async Task<SignedUpload> CreateUploadLinkAsync(
+        BlobLocation blob,
+        UploadLink link,
+        CancellationToken cancellationToken)
+    {
+        // Create, not Write: the link cannot replace a blob that is already there.
+        var sas = new BlobSasBuilder(BlobSasPermissions.Create, link.ExpiresAt);
+        var location = await SignAsync(blob, sas, cancellationToken).ConfigureAwait(false);
+        return new SignedUpload(
+            location,
+            new Dictionary<string, string> { ["x-ms-blob-type"] = "BlockBlob", ["Content-Type"] = link.ContentType });
+    }
+
+    public async IAsyncEnumerable<StoredBlob> ListAsync(
+        BlobContainer container,
+        string prefix,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var blobs = ClientOf(container)
+            .GetBlobsAsync(new GetBlobsOptions { Prefix = prefix }, cancellationToken);
+        await foreach (var blob in blobs.ConfigureAwait(false))
+            yield return new StoredBlob(blob.Name, blob.Properties.LastModified ?? DateTimeOffset.MaxValue);
     }
 
     public async Task DeleteAsync(BlobLocation blob, CancellationToken cancellationToken) =>
@@ -73,6 +89,21 @@ internal sealed class AzureBlobStore(
         accounts.ClientOf(container.Account).GetBlobContainerClient(container.Name);
 
     private BlobClient ClientOf(BlobLocation blob) => ClientOf(blob.Container).GetBlobClient(blob.Key);
+
+    private async Task<Uri> SignAsync(BlobLocation blob, BlobSasBuilder sas, CancellationToken cancellationToken)
+    {
+        var client = ClientOf(blob);
+        sas.BlobContainerName = client.BlobContainerName;
+        sas.BlobName = client.Name;
+        sas.Resource = "b";
+        sas.Protocol = client.Uri.Scheme == Uri.UriSchemeHttps ? SasProtocol.Https : SasProtocol.HttpsAndHttp;
+        if (client.CanGenerateSasUri)
+            return client.GenerateSasUri(sas);
+
+        var key = await DelegationKeyAsync(blob.Container.Account, sas.ExpiresOn, cancellationToken)
+            .ConfigureAwait(false);
+        return client.GenerateUserDelegationSasUri(sas, key);
+    }
 
     // With a managed identity a link is signed with a key Azure hands out: one request per few hours, not per link.
     private async Task<UserDelegationKey> DelegationKeyAsync(
