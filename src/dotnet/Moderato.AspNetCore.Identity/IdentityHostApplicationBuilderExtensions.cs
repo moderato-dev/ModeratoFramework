@@ -47,6 +47,10 @@ public static class IdentityHostApplicationBuilderExtensions
                 ? ActivatorUtilities.CreateInstance<ClaimsRoleSource>(provider)
                 : ActivatorUtilities.CreateInstance<DatabaseRoleSource>(provider));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRoleProvider, ConfigurationRoleProvider>());
+        services.TryAddSingleton<IStaticRoles>(provider => new StaticRoles(
+            provider.GetServices<CodeRoleProvider>(),
+            provider.GetRequiredService<IOptionsMonitor<ModeratoIdentityOptions>>()));
+        services.TryAddScoped<IRolePermissions, RolePermissions>();
         services.TryAddScoped<AppUserSignIn>();
         services.TryAddSingleton<AppUserSessions>();
         services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(BffDefaults.OpenIdConnectScheme));

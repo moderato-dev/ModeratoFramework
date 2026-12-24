@@ -1,0 +1,100 @@
+using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Domain;
+using Moderato.Results;
+
+namespace Moderato.Modules.Identity.Application;
+
+internal sealed class ChangeOwnRole(
+    RoleCatalog catalog,
+    IRoleStore roles,
+    ReadRoles reader,
+    TimeProvider time
+)
+{
+    public async Task<Result<RoleResponse, RoleError>> CreateAsync(
+        SaveRoleRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (Refusal(request.Name, request.Permissions) is { } refusal)
+            return refusal;
+
+        var role = Role.Own(request.Name, request.Description, request.Permissions, time);
+        return await SaveAsync(role, cancellationToken);
+    }
+
+    public async Task<Result<RoleResponse, RoleError>> CopyAsync(
+        string key,
+        CopyRoleRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (await catalog.FindAsync(key, cancellationToken) is not { } source)
+            return (RoleError)new RoleNotFoundError(key);
+
+        if (Refusal(request.Name, source.Permissions) is { } refusal)
+            return refusal;
+
+        var role = Role.Own(request.Name, source.Stored?.Description, source.Permissions, time);
+        return await SaveAsync(role, cancellationToken);
+    }
+
+    public async Task<Result<RoleResponse, RoleError>> EditAsync(
+        string key,
+        SaveRoleRequest request,
+        long expectedVersion,
+        CancellationToken cancellationToken)
+    {
+        if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
+            return (RoleError)new RoleNotFoundError(key);
+
+        if (entry is not { IsStatic: false, Stored: { } role })
+            return (RoleError)new StaticRoleReadOnlyError(key);
+
+        if (role.Version != expectedVersion)
+            return (RoleError)new StaleVersionError(expectedVersion, role.Version);
+
+        string[] added = [.. request.Permissions.Except(role.Permissions, StringComparer.Ordinal)];
+        if (Refusal(request.Name, added) is { } refusal)
+            return refusal;
+
+        role.Edit(request.Name, request.Description, request.Permissions);
+        return await SaveAsync(role, cancellationToken);
+    }
+
+    public async Task<Result<RoleError>> DeleteAsync(string key, CancellationToken cancellationToken)
+    {
+        if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
+            return (RoleError)new RoleNotFoundError(key);
+
+        if (entry is not { IsStatic: false, Stored: { } role })
+            return (RoleError)new StaticRoleReadOnlyError(key);
+
+        var deleted = await roles.DeleteAsync(role, cancellationToken);
+        return deleted.IsFailure ? (RoleError)deleted.Error : new Success();
+    }
+
+    private RoleError? Refusal(string name, IReadOnlyList<string> newPermissions)
+    {
+        if (!Role.IsValidName(name))
+            return new InvalidRoleNameError();
+
+        if (catalog.IsNameOfStaticRole(name))
+            return new RoleNameTakenError(name);
+
+        if (catalog.Unknown(newPermissions) is { Count: > 0 } unknown)
+            return new UnknownPermissionsError(unknown);
+
+        return catalog.NotHeld(newPermissions) is { Count: > 0 } missing
+            ? (RoleError?)new PermissionsNotHeldError(missing)
+            : null;
+    }
+
+    private async Task<Result<RoleResponse, RoleError>> SaveAsync(Role role, CancellationToken cancellationToken)
+    {
+        var saved = await roles.SaveAsync(role, cancellationToken);
+        if (saved.IsFailure)
+            return (RoleError)saved.Error;
+
+        var response = await reader.GetAsync(role.Key, cancellationToken);
+        return response.IsSuccess ? response.Value : (RoleError)response.Error;
+    }
+}

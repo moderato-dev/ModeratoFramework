@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.TestHost;
 
 namespace Moderato.AspNetCore.Bff.Tests;
@@ -45,6 +46,22 @@ internal sealed class Browser : IDisposable
     /// <summary>A fetch of the shell: <c>X-CSRF: 1</c> unless <paramref name="hasCsrfHeader"/> is false.</summary>
     public Task<HttpResponseMessage> FetchAsync(string path, HttpMethod? method = null, bool hasCsrfHeader = true) =>
         SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader);
+
+    /// <summary>A fetch of the shell with a JSON body and, for a change, the version it read (<c>If-Match</c>).</summary>
+    public async Task<HttpResponseMessage> SendJsonAsync(
+        HttpMethod method,
+        string path,
+        object? body = null,
+        long? version = null)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        request.Headers.Add("X-CSRF", "1");
+        if (body is not null)
+            request.Content = JsonContent.Create(body);
+        if (version is not null)
+            request.Headers.IfMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue($"\"{version}\""));
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>The identity provider's auto-submitted form post back to the app.</summary>
     public async Task<HttpResponseMessage> PostFormAsync(Uri url, IReadOnlyDictionary<string, string> fields)

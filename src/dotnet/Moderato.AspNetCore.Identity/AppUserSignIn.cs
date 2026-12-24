@@ -16,7 +16,7 @@ namespace Moderato.AspNetCore.Identity;
 internal sealed class AppUserSignIn(
     IAppUserStore store,
     IRoleSource roleSource,
-    IEnumerable<IRoleProvider> roleProviders,
+    IRolePermissions rolePermissions,
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
@@ -47,7 +47,7 @@ internal sealed class AppUserSignIn(
             user,
             fixedRoles ?? await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct),
             ct);
-        return new SignedIn(user, await PermissionsAsync(user.Roles, ct));
+        return new SignedIn(user, await rolePermissions.GetAsync(user.Roles, ct));
     }
 
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
@@ -65,7 +65,7 @@ internal sealed class AppUserSignIn(
         return SessionClaims.ForAppUser(
             session,
             user.Id,
-            await PermissionsAsync(user.Roles, ct),
+            await rolePermissions.GetAsync(user.Roles, ct),
             permissions.Value.ClaimType);
     }
 
@@ -108,18 +108,6 @@ internal sealed class AppUserSignIn(
 
         await store.SetRolesAsync(user.Id, normalized, ct);
         return user with { Roles = normalized };
-    }
-
-    private async Task<IReadOnlyList<string>> PermissionsAsync(IReadOnlyList<string> roles, CancellationToken ct)
-    {
-        var granted = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var role in roles)
-        {
-            foreach (var provider in roleProviders)
-                granted.UnionWith(await provider.GetPermissionsAsync(role, ct));
-        }
-
-        return [.. granted];
     }
 
     private static string[] Normalize(IEnumerable<string> roles) =>

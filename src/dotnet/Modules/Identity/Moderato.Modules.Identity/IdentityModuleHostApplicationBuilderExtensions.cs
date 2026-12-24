@@ -7,8 +7,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
+using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
+using Moderato.Modularity;
 using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity;
@@ -24,6 +26,8 @@ public sealed class IdentityModuleBuilder
 
     internal bool HasUsersPerTenant { get; private set; }
 
+    internal ManagedRolesBuilder? Roles { get; private set; }
+
     /// <summary>Every tenant has its own app users: one person in two tenants is two users, each with an own profile
     /// and roles; user names and logins are unique within a tenant (ADR-0062). A sign-in without a tenant is a user of
     /// the platform. An app with tenants must choose; one without tenants has nothing to choose.</summary>
@@ -31,6 +35,16 @@ public sealed class IdentityModuleBuilder
     public IdentityModuleBuilder UseUsersPerTenant()
     {
         HasUsersPerTenant = true;
+        return this;
+    }
+
+    /// <summary>Administrators manage the roles in the app (ADR-0061): who has which role, which static roles are on
+    /// and which every new user gets; endpoints under <c>/api/moderato/identity</c>. Every static role then needs its
+    /// levels: <c>AddRole(role, RoleLevels.Tenant, permissions)</c>. Not together with roles from claims.</summary>
+    public IdentityModuleBuilder ManageRoles(Action<ManagedRolesBuilder>? configure = null)
+    {
+        Roles ??= new ManagedRolesBuilder();
+        configure?.Invoke(Roles);
         return this;
     }
 
@@ -109,29 +123,40 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         if (settings.HasUsersPerTenant)
         {
             services.AddDbContext<IdentityModuleDbContext, PerTenantIdentityModuleDbContext>(database);
-            services.AddAppUserEvents<PerTenantIdentityModuleDbContext>();
+            services.AddAppUserEvents<PerTenantIdentityModuleDbContext>(isAudited: settings.Roles is not null);
             identity.AddEntityFrameworkStores<PerTenantIdentityModuleDbContext>();
         }
         else
         {
             services.AddDbContext<IdentityModuleDbContext>(database);
-            services.AddAppUserEvents<IdentityModuleDbContext>();
+            services.AddAppUserEvents<IdentityModuleDbContext>(isAudited: settings.Roles is not null);
             identity.AddEntityFrameworkStores<IdentityModuleDbContext>();
         }
 
         services.TryAddScoped<IAppUserStore, IdentityAppUserStore>();
+        if (settings.Roles is not null)
+        {
+            services.AddSingleton(settings);
+            builder.AddModule<IdentityModule>();
+        }
+
         return builder;
     }
 
-    private static void AddAppUserEvents<TDbContext>(this IServiceCollection services)
+    private static void AddAppUserEvents<TDbContext>(this IServiceCollection services, bool isAudited)
         where TDbContext : IdentityModuleDbContext
     {
-        services.AddMessaging(IdentityModuleTables.Schema, messaging => messaging
-            .Publishes<AppUserCreatedIntegrationEvent>()
-            .Publishes<LoginAddedIntegrationEvent>()
-            .Publishes<LoginRemovedIntegrationEvent>()
-            .Publishes<AppUserRolesChangedIntegrationEvent>()
-            .UseEntityFrameworkOutbox<TDbContext>());
+        services.AddMessaging(IdentityModuleTables.Schema, messaging =>
+        {
+            messaging
+                .Publishes<AppUserCreatedIntegrationEvent>()
+                .Publishes<LoginAddedIntegrationEvent>()
+                .Publishes<LoginRemovedIntegrationEvent>()
+                .Publishes<AppUserRolesChangedIntegrationEvent>()
+                .UseEntityFrameworkOutbox<TDbContext>();
+            if (isAudited)
+                messaging.UseEntityFrameworkAuditing<TDbContext>(IdentityModule.Audit);
+        });
         services.ConfigureDbContext<TDbContext>(
             (provider, options) => options.AddInterceptors(new AppUserEventsInterceptor(provider)));
     }

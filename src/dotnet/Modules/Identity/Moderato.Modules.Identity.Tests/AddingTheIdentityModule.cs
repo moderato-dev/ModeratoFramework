@@ -47,6 +47,7 @@ public sealed class AddingTheIdentityModule
                 "AspNetUsers",
                 "InboxMessages",
                 "OutboxMessages",
+                "Roles",
             ],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
     }

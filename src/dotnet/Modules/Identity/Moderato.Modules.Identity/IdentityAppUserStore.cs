@@ -104,7 +104,8 @@ internal sealed class IdentityAppUserStore(
     {
         var row = await db.Users.SingleOrDefaultAsync(u => u.Id == user.Value, ct)
             ?? throw new InvalidOperationException($"App user {user} does not exist.");
-        var stored = await db.AppUserRoles.Where(role => role.UserId == user.Value).ToListAsync(ct);
+        var stored = await db.AppUserRoles.Where(role => role.UserId == user.Value && role.UnitId == null).ToListAsync(
+            ct);
 
         change(row);
         db.AppUserRoles.RemoveRange(stored.Where(role => !roles.Contains(role.Role, StringComparer.Ordinal)));
@@ -144,7 +145,7 @@ internal sealed class IdentityAppUserStore(
     private async Task<AppUser> ToAppUserAsync(IdentityModuleUser user, CancellationToken ct)
     {
         var roles = await db.AppUserRoles.AsNoTracking()
-            .Where(role => role.UserId == user.Id)
+            .Where(role => role.UserId == user.Id && role.UnitId == null)
             .Select(role => role.Role)
             .ToListAsync(ct);
         return new AppUser(AppUserId.From(user.Id), user.DisplayName)
