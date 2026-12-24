@@ -3,14 +3,7 @@ import {
   type BreadcrumbLevel,
   type BreadcrumbProps,
 } from '@moderato-dev/ui-contracts';
-import {
-  Autocomplete,
-  Input,
-  ListBox,
-  ListBoxItem,
-  SearchField,
-  type Selection,
-} from 'react-aria-components';
+import { Autocomplete, Input, Menu, MenuItem, SearchField } from 'react-aria-components';
 import { cx, fieldStyles } from '../../shared/shared.js';
 import styles from './Breadcrumb.module.css';
 
@@ -20,7 +13,7 @@ export interface LevelListProps extends Omit<BreadcrumbProps, 'levels' | 'testId
   onSearch: BreadcrumbProps['onSearch'] | undefined;
 }
 
-/** React Aria Autocomplete: the focus stays in the search field, the arrow keys move through the list. */
+/** React Aria Autocomplete with a Menu: the focus stays in the search field, choosing an item is a jump. */
 export function LevelList({
   level,
   testId,
@@ -48,23 +41,19 @@ export function LevelList({
           data-testid={testId && `${testId}-search`}
         />
       </SearchField>
-      <ListBox
+      <Menu
         aria-label={name}
         className={styles['list__options']}
         items={options}
         selectionMode="single"
-        escapeKeyBehavior="none"
+        disallowEmptySelection
         selectedKeys={selectedId === undefined ? [] : [selectedId]}
-        onSelectionChange={(keys: Selection) => {
-          // Choosing the current one again empties the selection: also a jump, up to that level.
-          const [chosen = selectedId] = keys === 'all' ? [] : [...keys];
-          if (chosen !== undefined) {
-            onSelect?.(level.id, String(chosen));
-          }
+        onAction={(id) => {
+          onSelect?.(level.id, String(id));
         }}
       >
         {(option) => (
-          <ListBoxItem
+          <MenuItem
             id={option.id}
             textValue={option.label}
             className={styles['list__option']}
@@ -72,9 +61,9 @@ export function LevelList({
           >
             {option.label}
             {option.id === selectedId ? <span aria-hidden="true">✓</span> : null}
-          </ListBoxItem>
+          </MenuItem>
         )}
-      </ListBox>
+      </Menu>
       <div role="status" className={styles['list__status']}>
         {options.length === 0 ? emptyText : hasMore ? texts.hasMore : ''}
       </div>

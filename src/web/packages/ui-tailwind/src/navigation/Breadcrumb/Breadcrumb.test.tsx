@@ -58,7 +58,10 @@ it('opens the list of a level, searches it and jumps, all with the keyboard', as
   await user.keyboard('{Enter}');
   expect(onSearch).toHaveBeenLastCalledWith('project', '');
   expect(screen.getByTestId('units-project-search')).toHaveFocus();
-  expect(screen.getByRole('option', { name: 'Studio' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('menuitemradio', { name: 'Studio' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
 
   await user.keyboard('web');
   expect(onSearch).toHaveBeenLastCalledWith('project', 'web');
@@ -91,10 +94,7 @@ it('marks the current unit in the list', async () => {
 
   await user.click(screen.getByTestId('units-project'));
 
-  expect(screen.getByTestId('units-project-option-studio')).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  expect(screen.getByTestId('units-project-option-studio')).toHaveAttribute('aria-checked', 'true');
 });
 
 it('closes with Escape without a jump and gives the focus back', async () => {
