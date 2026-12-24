@@ -92,6 +92,27 @@ public sealed class CorrectingValues(
         Assert.Equal(AuditAction.Deleted, Assert.Single(await CorrectionRecordsAsync()).Action);
     }
 
+    [Theory]
+    [InlineData(SettingCorrection.Nearest, SettingCorrection.Reset, 3)]
+    [InlineData(SettingCorrection.Reset, SettingCorrection.Nearest, 4)]
+    public async Task The_last_correction_chosen_before_the_job_runs_counts(
+        SettingCorrection first,
+        SettingCorrection last,
+        int expected)
+    {
+        await _app.ChangeAsync(null, change => AtMost(change, 6).Correct(s => s.MaxTickets, first));
+        _app.Time.Advance(TimeSpan.FromMinutes(1));
+        await _app.ChangeAsync(null, change => AtMost(change, 4).Correct(s => s.MaxTickets, last));
+
+        await _app.RunJobsAsync();
+        await _app.ChangeAsync(null, limits => limits.RemoveLimit(s => s.MaxTickets));
+
+        Assert.Equal(
+            (expected, expected),
+            (_app.MaxTickets(ShopApp.Acme), _app.MaxTickets(ShopApp.Globex)));
+        Assert.Equal(0, await database.PendingCorrectionsAsync());
+    }
+
     [Fact]
     public async Task A_value_that_fits_again_before_the_job_runs_is_kept()
     {

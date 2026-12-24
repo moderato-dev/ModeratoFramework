@@ -27,43 +27,34 @@ internal sealed partial class CorrectSettingValuesJob(
         JobContext context,
         CancellationToken cancellationToken)
     {
-        foreach (var correction in await corrections.FindPendingAsync(cancellationToken).ConfigureAwait(false))
+        var waiting = new HashSet<string>(StringComparer.Ordinal);
+        while (true)
         {
+            // The revision first: a correction requested after it makes the save fail, and then goes first.
+            var revision = await values.RefreshAsync(cancellationToken).ConfigureAwait(false);
+            var pending = await corrections.FindPendingAsync(cancellationToken).ConfigureAwait(false);
+            if (pending.FirstOrDefault(c => !waiting.Contains(c.Id)) is not { } correction)
+                return JobOutcome.Succeeded;
+
             var definition = definitions.FirstOrDefault(d => d.Settings.Any(s => s.Key == correction.Key));
             if (definition is null)
             {
                 // Another host of the app may have the module.
                 LogUnknown(correction.Id, correction.Key);
+                waiting.Add(correction.Id);
                 continue;
             }
 
             var setting = definition.Settings.Single(s => s.Key == correction.Key);
             if (correction.Limit is not null && !setting.CanReadLimit(correction.Limit))
                 LogUnreadable(correction.Id, correction.Key, setting.ValueType.Name);
-            else
-                await CorrectAsync(definition, setting, correction, cancellationToken).ConfigureAwait(false);
+            else if (!await TryCorrectAllAsync(definition, setting, correction, revision, cancellationToken)
+                .ConfigureAwait(false))
+                continue;
 
             await corrections.CompleteAsync(correction.Id, cancellationToken).ConfigureAwait(false);
+            await values.TryRefreshAsync(cancellationToken).ConfigureAwait(false);
         }
-
-        return JobOutcome.Succeeded;
-    }
-
-    private async Task CorrectAsync(
-        SettingsDefinition definition,
-        SettingDefinition setting,
-        PendingCorrection correction,
-        CancellationToken cancellationToken)
-    {
-        bool isDone;
-        do
-        {
-            isDone = await TryCorrectAllAsync(definition, setting, correction, cancellationToken)
-                .ConfigureAwait(false);
-        }
-        while (!isDone);
-
-        await values.TryRefreshAsync(cancellationToken).ConfigureAwait(false);
     }
 
     // False: an admin changed a setting in the meantime, so the values and limits in memory are old.
@@ -71,9 +62,9 @@ internal sealed partial class CorrectSettingValuesJob(
         SettingsDefinition definition,
         SettingDefinition setting,
         PendingCorrection correction,
+        long revision,
         CancellationToken cancellationToken)
     {
-        var revision = await values.RefreshAsync(cancellationToken).ConfigureAwait(false);
         var platformLimit = values.FindPlatformLimit(setting.Key);
         foreach (var stored in values.FindAll(setting.Key).OrderBy(value => value.Layer))
         {

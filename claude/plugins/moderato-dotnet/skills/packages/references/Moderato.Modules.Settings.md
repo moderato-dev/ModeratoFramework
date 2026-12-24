@@ -32,7 +32,7 @@ Optional module (ADR-0058) that stores the platform and tenant values, limits an
 |Other instances|Read the revision (one row) every `Interval`, load the values when it moved|
 |A secret changes|The value goes to the secret store before the commit: when the store fails or the request is cancelled, the change rolls back and secrets already written are restored. Not restored: a failed commit or a stopped process, or a store that refuses the restore (logged as an error): set the secret again|
 |Refresh fails|Keeps the last known values, logs, tries again|
-|Correction after a tighter limit|Job `settings.correct-values`, every 5 minutes: changes only values that do not fit, in the scope of their tenant, audited with the admin who asked. A result the settings class refuses is logged and skipped; the value in use stays within the limit|
+|Correction after a tighter limit|Job `settings.correct-values`, every 5 minutes: changes only values that do not fit, in the scope of their tenant, audited with the admin who asked. Chosen twice before it ran: the last choice counts. A result the settings class refuses is logged and skipped; the value in use stays within the limit|
 |No jobs runtime|The host does not start|
 |Not built|Admin screens (#365)|
 
