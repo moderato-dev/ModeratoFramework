@@ -37,7 +37,7 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
         services.AddModeratoLocalization(
             localization => localization.AddResources(CatalogMessages.Assembly, CatalogMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
-            .Entity("hall", AuditLevel.Full)
+            .Entity("hall", AuditLevel.Full, hall => hall.Ignore("seats"))   // thousands per hall
             .Entity("performance", AuditLevel.Full));
 
         services.AddCatalogDatabase(configuration);

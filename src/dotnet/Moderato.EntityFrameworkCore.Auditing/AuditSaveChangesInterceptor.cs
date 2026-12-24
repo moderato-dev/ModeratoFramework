@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -7,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
-using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
@@ -149,7 +147,10 @@ internal sealed class AuditSaveChangesInterceptor(
 
         var policy = scope.GetRequiredService<IAuditPolicy>();
         var changes = new List<PendingAudit>();
-        foreach (var entry in entries.Concat(tracker.Entries().Where(PendingAudit.HasChangedOwnedValue)))
+        var tracked = tracker.Entries().ToList();
+        var owned = new OwnedEntries(tracked);
+        var ownersOfChanges = tracked.Where(e => e.State == EntityState.Unchanged && owned.HasChanges(e));
+        foreach (var entry in entries.Concat(ownersOfChanges))
         {
             if (!entities.TryGetValue(entry.Metadata.ClrType, out var entity))
                 continue;
@@ -158,7 +159,7 @@ internal sealed class AuditSaveChangesInterceptor(
             if (level == AuditLevel.Off)
                 continue;
 
-            if (PendingAudit.Capture(entry, entity, module, level, policy) is { } change)
+            if (PendingAudit.Capture(entry, entity, module, level, policy, owned) is { } change)
                 changes.Add(change);
         }
 
@@ -166,7 +167,7 @@ internal sealed class AuditSaveChangesInterceptor(
             return null;
 
         var sink = Sink(context);
-        var header = Header(now, userId);
+        var header = AuditRecordHeader.Of(scope, now, userId);
         foreach (var change in changes.Where(c => !c.IsWaitingForTheSave))
         {
             sink.Add(change.ToRecord(header, Guid.CreateVersion7(now)));
@@ -220,21 +221,6 @@ internal sealed class AuditSaveChangesInterceptor(
         }
 
         return scope.GetRequiredKeyedService<IAuditRecordSink>(module);
-    }
-
-    private AuditRecordHeader Header(DateTimeOffset now, string? userId)
-    {
-        var current = scope.GetRequiredService<IAuditContext>().Current;
-        var tenant = scope.GetService<ITenantContext>()?.TenantId;
-        return new AuditRecordHeader(
-            current?.Id ?? new AuditScopeId(Guid.CreateVersion7(now)),
-            current?.ParentId,
-            current?.Key ?? EntityFrameworkAuditing.UnscopedKey,
-            current?.Parameters ?? new Dictionary<string, AuditValue>(),
-            current?.TraceId ?? Activity.Current?.TraceId.ToHexString(),
-            userId,
-            tenant?.Value,
-            now);
     }
 
     private static void StampAuditColumns(

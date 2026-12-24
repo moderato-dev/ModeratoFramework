@@ -41,6 +41,12 @@ public sealed record AuditWireValue(string Kind, string Value)
         _ => throw new ArgumentOutOfRangeException(nameof(value), value.Kind, "Unknown audit value kind."),
     };
 
+    internal static Dictionary<string, AuditWireValue> From(IReadOnlyDictionary<string, AuditValue> values) =>
+        values.ToDictionary(value => value.Key, value => From(value.Value), StringComparer.Ordinal);
+
+    internal static Dictionary<string, AuditValue> ToAuditValues(IReadOnlyDictionary<string, AuditWireValue> values) =>
+        values.ToDictionary(value => value.Key, value => value.Value.ToAuditValue(), StringComparer.Ordinal);
+
     /// <summary>The typed value back.</summary>
     /// <returns>The audit value.</returns>
     /// <exception cref="FormatException">Unknown kind, or a value that does not parse as its kind.</exception>
@@ -97,22 +103,31 @@ public sealed record AuditWireFieldChange(
     /// <example>false</example>
     public bool IsValueExcluded { get; init; } = IsValueExcluded;
 
+    /// <summary>The child row the field belongs to (an order line); <see langword="null"/> for a field of the entity
+    /// itself.</summary>
+    public AuditWireChildRow? Row { get; init; }
+
     /// <summary>The wire form of <paramref name="change"/>.</summary>
     /// <param name="change">The field change.</param>
     /// <returns>The wire change.</returns>
     public static AuditWireFieldChange From(AuditFieldChange change)
     {
         ArgumentNullException.ThrowIfNull(change);
-        return change.IsValueExcluded
-            ? new(change.Field, null, null, IsValueExcluded: true)
-            : new(change.Field, Wire(change.OldValue), Wire(change.NewValue), IsValueExcluded: false);
+        return new(change.Field, Wire(change.OldValue), Wire(change.NewValue), change.IsValueExcluded)
+        {
+            Row = change.Row is { } row ? new(row.Id, AuditWireAction.NameOf(row.Action)) : null,
+        };
     }
 
     /// <summary>The field change back.</summary>
     /// <returns>The field change.</returns>
-    public AuditFieldChange ToAuditFieldChange() => IsValueExcluded
-        ? AuditFieldChange.ValueExcluded(Field)
-        : new AuditFieldChange(Field, OldValue?.ToAuditValue(), NewValue?.ToAuditValue());
+    public AuditFieldChange ToAuditFieldChange()
+    {
+        var change = IsValueExcluded
+            ? AuditFieldChange.ValueExcluded(Field)
+            : new AuditFieldChange(Field, OldValue?.ToAuditValue(), NewValue?.ToAuditValue());
+        return change with { Row = Row is { } row ? new(row.Id, AuditWireAction.Parse(row.Action)) : null };
+    }
 
     private static AuditWireValue? Wire(AuditValue? value) =>
         value is { } present ? AuditWireValue.From(present) : null;

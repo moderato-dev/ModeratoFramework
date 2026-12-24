@@ -114,8 +114,8 @@ public sealed class RefundPaymentOverHttp(
             reason: $"Audit check {payment.Id}");
         await api.RelayAsync(Cancellation);
         await api.RelayAsync(Cancellation);
-        using var auditor = api.Client(PaymentsApi.Acme, "auditor@acme", "audit.records.read");
-        using var globexAuditor = api.Client(PaymentsApi.Globex, "auditor@globex", "audit.records.read");
+        using var auditor = api.Client(PaymentsApi.Acme, "auditor@acme", "payments.audit.read-changes");
+        using var globexAuditor = api.Client(PaymentsApi.Globex, "auditor@globex", "payments.audit.read-changes");
 
         using var found = await auditor.QueryAsync(
             "/api/moderato/audit/records",

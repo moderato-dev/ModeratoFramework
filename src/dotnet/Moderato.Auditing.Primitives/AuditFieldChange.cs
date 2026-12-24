@@ -13,6 +13,10 @@ public sealed record AuditFieldChange(string Field, AuditValue? OldValue, AuditV
     /// </summary>
     public bool IsValueExcluded { get; private init; }
 
+    /// <summary>The child row the field belongs to; <see langword="null"/> for a field of the entity itself. The field
+    /// is then <c>lines.quantity</c>.</summary>
+    public AuditChildRow? Row { get; init; }
+
     /// <summary>A change whose values are left out.</summary>
     /// <param name="field">The field key.</param>
     /// <returns>The change, without values.</returns>

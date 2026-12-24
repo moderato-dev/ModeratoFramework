@@ -77,7 +77,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 
 |Rule (`convention-tests.md`)|Method|Input|
 |-|-|-|
-|Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
+|Modules reference only other modules' `Application.Contracts`, a framework module's `.Contracts`, nothing of the audit module|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes; not an `AuthorizationHandler<,>`)|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|

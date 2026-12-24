@@ -4,7 +4,7 @@ namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>
 /// One stored audit record, as <c>QUERY /audit/records</c> returns it: keys and typed values (translated by the
-/// client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
+/// client), the user ID (never a name).
 /// </summary>
 public sealed record AuditRecordItem
 {
@@ -24,6 +24,10 @@ public sealed record AuditRecordItem
     /// <example>audit.customers.registered</example>
     public required string ScopeKey { get; init; }
 
+    /// <summary>The category: <c>change</c>, <c>read</c>, <c>security</c> or <c>custom</c>.</summary>
+    /// <example>change</example>
+    public required string Category { get; init; }
+
     /// <summary>The scope's typed parameters.</summary>
     public required IReadOnlyDictionary<string, AuditWireValue> ScopeParameters { get; init; }
 
@@ -35,6 +39,32 @@ public sealed record AuditRecordItem
     /// <example>user-42</example>
     public string? UserId { get; init; }
 
+    /// <summary>The tenant ID; <see langword="null"/> without a tenant.</summary>
+    /// <example>0193f000-0000-7000-8000-00000000000a</example>
+    public Guid? TenantId { get; init; }
+
+    /// <summary>The calling application: the app itself or an API or MCP client ID; <see langword="null"/> on records
+    /// from before this column.</summary>
+    /// <example>Ticketing.Host</example>
+    public string? Application { get; init; }
+
+    /// <summary>The channel: <c>web</c>, <c>api</c>, <c>mobile</c> or <c>mcp</c>; <see langword="null"/> for system
+    /// work.</summary>
+    /// <example>web</example>
+    public string? Channel { get; init; }
+
+    /// <summary>The ID of the unit the work belongs to, if any.</summary>
+    /// <example>null</example>
+    public Guid? UnitId { get; init; }
+
+    /// <summary>The ID of the user <see cref="UserId"/> acted for (AI, impersonation), if any.</summary>
+    /// <example>null</example>
+    public string? ActingForUserId { get; init; }
+
+    /// <summary>The ID of the sign-in session, if any; the session keeps the IP address and the device.</summary>
+    /// <example>null</example>
+    public string? SessionId { get; init; }
+
     /// <summary>When the change was saved.</summary>
     /// <example>2026-12-10T09:00:00+00:00</example>
     public required DateTimeOffset OccurredAt { get; init; }
@@ -43,15 +73,15 @@ public sealed record AuditRecordItem
     /// <example>banking</example>
     public required string Module { get; init; }
 
-    /// <summary>The entity type key.</summary>
+    /// <summary>The entity type key; <see langword="null"/> for an event that is not about one entity.</summary>
     /// <example>customer</example>
-    public required string EntityType { get; init; }
+    public string? EntityType { get; init; }
 
     /// <summary>The entity ID as invariant text.</summary>
     /// <example>17</example>
-    public required string EntityId { get; init; }
+    public string? EntityId { get; init; }
 
-    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c> or <c>read</c>.</summary>
+    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c>, <c>read</c> or <c>recorded</c>.</summary>
     /// <example>created</example>
     public required string Action { get; init; }
 
@@ -61,4 +91,7 @@ public sealed record AuditRecordItem
 
     /// <summary>The field changes (keys, typed old and new values); empty below level <c>Full</c>.</summary>
     public required IReadOnlyList<AuditWireFieldChange> Changes { get; init; }
+
+    /// <summary>App-specific data (the model of an AI call); empty when the app adds none.</summary>
+    public required IReadOnlyDictionary<string, AuditWireValue> Extensions { get; init; }
 }

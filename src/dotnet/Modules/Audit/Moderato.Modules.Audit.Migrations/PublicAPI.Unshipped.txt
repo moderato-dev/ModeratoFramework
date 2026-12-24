@@ -11,3 +11,11 @@ static Moderato.Modules.Audit.Migrations.AuditMigrations.MigrateUp(string! conne
 const Moderato.Migrations.AuditMigratorBuilderExtensions.ConnectionStringName = "Audit" -> string!
 Moderato.Migrations.AuditMigratorBuilderExtensions
 static Moderato.Migrations.AuditMigratorBuilderExtensions.AddAudit(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Audit") -> Moderato.Migrations.MigratorBuilder!
+Moderato.Modules.Audit.Migrations.AddAuditRecordCategory
+Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.AddAuditRecordCategory() -> void
+Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin
+Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.AddAuditRecordOrigin() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.Down() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.Up() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.Down() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.Up() -> void

@@ -31,6 +31,13 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 |`IAppUserStore`|App users, logins (`UserLoginInfo`; provider and key are case sensitive) and roles, in the tenant of the scope. An own store registered before wins|
 |`AddIdentityCore<IdentityModuleUser>()` · sign-in manager · `AddDefaultTokenProviders()`|`UserManager`/`SignInManager`; tokens for password reset and e-mail confirmation (Data Protection). `IsEnabled = false`: no sign-in, also not with a password|
 |`AddEntityFrameworkStores<…>()`|The module's DbContext, SQL Server, schema `identity`; `IdentityOptions.Stores.SchemaVersion` = version 1 (the frozen migration's layout)|
+|`ISecurityEventRecorder`|Security events ([audit](../../dotnet-backend/references/audit.md)) as audit records of module `identity`, about entity type `user`, through the module's own outbox. The host needs `AddModeratoMessaging` and `identity` in the `AuditedModules(...)` of the audit module|
+
+|Recorded for you|With|
+|-|-|
+|Sign-in (every BFF scheme)|User, tenant and session (the session keeps IP and device), scheme|
+|Refused sign-in (local form, app users)|A known user by ID; else nobody: never the typed name. Scheme, reason, time. No session: there is none yet|
+|Role change of an app user: `IAppUserStore` (`SetRolesAsync`, `UpdateAsync`), sign-in or refresh|Roles added and removed, tenant, the user who did it (none at a sign-in or refresh); stored in the transaction of the change. Not role claims of local accounts (`AddClaimAsync`): record those yourself|
 
 An e-mail never links a login: an unknown login with a known e-mail is a new app user. Linking = `IAppUserResolver` with verified claims.
 

@@ -1,6 +1,6 @@
 # Moderato.Modules.Audit
 
-The central audit module (ADR-0004), reusable as a package: subscribes to `<module>.audit-recorded.v1` of the modules you list, stores every record once in its own `audit` schema and serves `QUERY /api/moderato/audit/records`.
+The central audit module (ADR-0004), reusable as a package: subscribes to `<module>.audit-recorded.v1` of the modules you list, stores every record once in its own `audit` schema and serves `QUERY /api/moderato/audit/records`, with a right per module and kind of record.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Audit" />` in the host.
@@ -32,9 +32,11 @@ Content-Type: application/json
 |`AuditModuleBuilder.AuditedModules(params IEnumerable<string>)`|Modules to subscribe to; not `audit`, no duplicates; none (a host without modules yet) = audits nothing|
 |`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database (one of these two is required)|
 |`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|Same, the connection string `name` (else `fallbackName`, by convention `"Default"`, as every module) read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build); missing at use → `InvalidOperationException` naming it|
+|`AuditModuleBuilder.WithPlatformSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/platform`: security events of every tenant and of none (permission `identity.audit.read-platform-security`). Off by default|
+|`AuditModuleBuilder.WithOwnSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/own`: any signed-in user, only events about the own account. Off by default|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
 |`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
-|Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions.RecordsRead`|
+|Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions`|
 
 ## Table `audit.AuditRecords`
 |Column|Type|Null|Meaning|
@@ -44,16 +46,21 @@ Content-Type: application/json
 |`TenantId`|`uniqueidentifier`|yes|Tenant of the record; `NULL` = host work|
 |`ScopeId` · `ParentScopeId`|`uniqueidentifier`|no · yes|Audit scope|
 |`ScopeKey`|`nvarchar(200)`|no|Scope key (translated by the client)|
-|`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes|
+|`Category`|`varchar(16)`|no|`change`, `read`, `security`, `custom`|
+|`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes, those of child rows with their `row`|
 |`TraceId`|`varchar(32)`|yes|W3C trace ID|
 |`UserId`|`nvarchar(128)`|yes|`NULL` = system work|
+|`Application`|`nvarchar(200)`|yes|The app itself or an API or MCP client ID; `NULL` = stored before this column|
+|`Channel`|`varchar(32)`|yes|`web`, `api`, `mobile`, `mcp`; `NULL` = system work|
+|`UnitId` · `ActingForUserId` · `SessionId`|`uniqueidentifier` · `nvarchar(128)` · `nvarchar(128)`|yes|Unit · user acted for · sign-in session (which keeps IP and device)|
+|`Extensions`|`nvarchar(max)`|yes|JSON: the app's own data (`IAuditScope.Extend`); returned, not a filter|
 |`OccurredAt`|`datetimeoffset`|no|When the change happened|
-|`Module` · `EntityType`|`nvarchar(200)`|no|Publishing module · entity type key|
-|`EntityId`|`nvarchar(200)`|no|Entity ID as text|
-|`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`|
+|`Module`|`nvarchar(200)`|no|Publishing module|
+|`EntityType` · `EntityId`|`nvarchar(200)`|yes|Entity type key · entity ID as text; `NULL` = not about one entity. A security event: `user` + the user ID|
+|`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`, `recorded`|
 |`EventKey`|`nvarchar(200)`|yes|Business event key|
 
-Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, trace (filtered `NOT NULL`).
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: trace, unit, acting-for user, session. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
 
 ## Behaviour
 |Case|Result|
@@ -65,11 +72,13 @@ Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredA
 |`QUERY /api/moderato/audit/records` in a tenant|That tenant's records only; all filters optional and combined (AND)|
 |Same, in host scope|Untenanted records only|
 |Sort|`OccurredAt` desc, then `Sequence` desc: stable across pages|
-|Caller|Anonymous 401; without `audit.records.read` 403|
+|Caller|Anonymous 401; without any audit right 403|
+|Rights, declared per audited module (kebab-case)|`<module>.audit.read-changes`: categories `change` and `custom` · `<module>.audit.read-views`: `read` · `identity.audit.read-security`: `security`, of the caller's tenant. Records without the right are left out, not refused|
+|Security event views (`platform`, `own`)|404 until the host adds them. `own` ignores what the query asks for about someone else: empty|
 
 ## Decisions
 - **Not tenant-isolated** (`IsTenantOwned` not used): host-scope records have no tenant, and host maintenance stores a tenant's records without a tenant header. The store checks the tenant on write and filters it on read itself.
-- **Layout: two packages, not the 8-project module layout.** A framework module ships as packages: `Modules.Audit.Contracts` is BCL-only so audited modules' infrastructure (and clients) can reference it; everything else (`AuditDbContext`, handler, endpoint) is internal to `Moderato.Modules.Audit`, with a namespace per layer (`Domain`, `Application`, `Infrastructure`, `Api`; ADR-0012). The module-layer analyzers (MOD05xx) do not apply to these assembly names.
+- **Layout: two packages, not the 8-project module layout.** A framework module ships as packages: `Modules.Audit.Contracts` is BCL-only for hosts and clients; audited modules reference neither (MOD0502), only `Moderato.Auditing`; everything else (`AuditDbContext`, handler, endpoint) is internal to `Moderato.Modules.Audit`, with a namespace per layer (`Domain`, `Application`, `Infrastructure`, `Api`; ADR-0012). The module-layer analyzers (MOD05xx) do not apply to these assembly names.
 - Own `DbContext`, own schema, own outbox/inbox: same rules as any module (ADR-0001).
 
 ## Rules

@@ -30,3 +30,41 @@ static Moderato.Context.ContextServiceCollectionExtensions.AddModeratoContext(th
 Moderato.Context.CurrentUserAccessor.Principal.get -> System.Security.Claims.ClaimsPrincipal!
 Moderato.Context.CurrentUserAccessor.Set(string! userId, System.Security.Claims.ClaimsPrincipal! principal) -> void
 Moderato.Context.ICurrentUser.Principal.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.Context.CurrentOriginAccessor
+Moderato.Context.CurrentOriginAccessor.CurrentOriginAccessor() -> void
+Moderato.Context.CurrentOriginAccessor.Origin.get -> Moderato.Context.WorkOrigin!
+Moderato.Context.CurrentOriginAccessor.Set(Moderato.Context.WorkOrigin! origin) -> void
+Moderato.Context.ICurrentOrigin
+Moderato.Context.ICurrentOrigin.Origin.get -> Moderato.Context.WorkOrigin!
+Moderato.Context.WorkChannels
+Moderato.Context.WorkOrigin
+Moderato.Context.WorkOrigin.<Clone>$() -> Moderato.Context.WorkOrigin!
+Moderato.Context.WorkOrigin.ActingForUserId.get -> string?
+Moderato.Context.WorkOrigin.ActingForUserId.init -> void
+Moderato.Context.WorkOrigin.Application.get -> string?
+Moderato.Context.WorkOrigin.Application.init -> void
+Moderato.Context.WorkOrigin.Channel.get -> string?
+Moderato.Context.WorkOrigin.Channel.init -> void
+Moderato.Context.WorkOrigin.Equals(Moderato.Context.WorkOrigin? other) -> bool
+Moderato.Context.WorkOrigin.SessionId.get -> string?
+Moderato.Context.WorkOrigin.SessionId.init -> void
+Moderato.Context.WorkOrigin.UnitId.get -> System.Guid?
+Moderato.Context.WorkOrigin.UnitId.init -> void
+Moderato.Context.WorkOrigin.WorkOrigin() -> void
+const Moderato.Context.ContextHeaders.AuditScopeCategory = "audit-scope-category" -> string!
+const Moderato.Context.ContextHeaders.AuditScopeExtensions = "audit-scope-extensions" -> string!
+const Moderato.Context.ContextHeaders.OriginActingForUserId = "origin-acting-for-user-id" -> string!
+const Moderato.Context.ContextHeaders.OriginApplication = "origin-application" -> string!
+const Moderato.Context.ContextHeaders.OriginChannel = "origin-channel" -> string!
+const Moderato.Context.ContextHeaders.OriginSessionId = "origin-session-id" -> string!
+const Moderato.Context.ContextHeaders.OriginUnitId = "origin-unit-id" -> string!
+const Moderato.Context.WorkChannels.Api = "api" -> string!
+const Moderato.Context.WorkChannels.Mcp = "mcp" -> string!
+const Moderato.Context.WorkChannels.Mobile = "mobile" -> string!
+const Moderato.Context.WorkChannels.Web = "web" -> string!
+override Moderato.Context.WorkOrigin.Equals(object? obj) -> bool
+override Moderato.Context.WorkOrigin.GetHashCode() -> int
+override Moderato.Context.WorkOrigin.ToString() -> string!
+static Moderato.Context.WorkOrigin.None.get -> Moderato.Context.WorkOrigin!
+static Moderato.Context.WorkOrigin.operator !=(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool
+static Moderato.Context.WorkOrigin.operator ==(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool

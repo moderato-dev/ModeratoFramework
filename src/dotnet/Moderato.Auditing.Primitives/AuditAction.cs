@@ -14,4 +14,7 @@ public enum AuditAction
 
     /// <summary>The entity was read (<see cref="AuditLevel.Reads"/>).</summary>
     Read,
+
+    /// <summary>Nothing changed: an event was recorded (<c>IAuditRecorder</c>).</summary>
+    Recorded,
 }

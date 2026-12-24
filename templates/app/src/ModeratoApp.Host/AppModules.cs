@@ -13,6 +13,9 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+#if (authLocal)
+using Moderato.Modules.Identity;
+#endif
 
 namespace ModeratoApp.Host;
 
@@ -82,7 +85,16 @@ public static class AppModules
         builder.AddReferencedModules();
 
         // The audit module records the changes of the app's modules; it refuses to run without one.
+#if (authLocal)
+        // The identity module is not an app module: it adds the sign-ins and other security events.
+        string[] audited =
+        [
+            .. builder.GetModuleRegistry().Modules.Select(module => module.Name),
+            IdentityModuleTables.Schema,
+        ];
+#else
         string[] audited = [.. builder.GetModuleRegistry().Modules.Select(module => module.Name)];
+#endif
         if (audited.Length > 0)
             builder.AddAuditModule(audit => audit
                 .AuditedModules(audited)
