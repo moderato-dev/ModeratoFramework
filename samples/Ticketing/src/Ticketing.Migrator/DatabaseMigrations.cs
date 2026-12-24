@@ -8,6 +8,7 @@ public static class DatabaseMigrations
     public static void Configure(MigratorBuilder migrator) => migrator
         .AddReferencedModules()
         .AddAudit()
+        .AddTenants()
         .AddIdentity(hasUsersPerTenant: true)
         .AddHangfire();
 }

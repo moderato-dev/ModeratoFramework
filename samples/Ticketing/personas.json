@@ -1,5 +1,7 @@
 [
-  { "id": "alice", "name": "Alice Admin", "tenant": "acme-events", "tenantId": "0193f000-0000-7000-8000-000000000001", "roles": ["admin"], "email": "alice@acme.example" },
-  { "id": "bob", "name": "Bob Buyer", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "roles": ["viewer"], "email": "bob@globex.example" },
-  { "id": "carol", "name": "Carol Buyer", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "roles": ["viewer"], "email": "carol@globex.example" }
+  { "id": "alice", "name": "Alice Admin", "tenant": "acme-events", "tenantId": "0193f000-0000-7000-8000-000000000001", "email": "alice@acme.example" },
+  { "id": "bob", "name": "Bob Buyer", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "bob@globex.example" },
+  { "id": "carol", "name": "Carol Buyer", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "carol@globex.example" },
+  { "id": "grace", "name": "Grace Admin", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "grace@globex.example" },
+  { "id": "nora", "name": "Nora New", "email": "nora@initech.example" }
 ]
