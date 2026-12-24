@@ -49,7 +49,7 @@ import { AppFrame } from '@moderato-dev/ui-contracts/components';
 
 |Name|Type|Default|What|
 |-|-|-|-|
-|`navigation` (required)|`ReactNode`||`Link`s with `variant="standalone"`, from the features the user may use.|
+|`navigation` (required)|`ReactNode`||`Link`s with `variant="standalone"`, from the features the user may use; then a `Breadcrumb`, if the app has one.|
 |`navigationLabel` (required)|`string`||Name of the navigation for a screen reader, e.g. "Main".|
 |`actions`|`ReactNode`||On the other side of the header: who is signed in, sign out, colour scheme.|
 |`children` (required)|`ReactNode`||The page.|

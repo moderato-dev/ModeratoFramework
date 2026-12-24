@@ -1,4 +1,4 @@
-import { Breadcrumb } from '../../components.js';
+import { AppFrame, Breadcrumb, Button, Link, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { userEvent } from 'storybook/test';
@@ -57,6 +57,28 @@ export const Phone: Story = {
       <BreadcrumbDemo />
     </div>
   ),
+};
+const header = () => (
+  <AppFrame
+    navigationLabel="Main"
+    navigation={
+      <>
+        <Link to="/desks" variant="standalone">
+          Desks
+        </Link>
+        <BreadcrumbDemo />
+      </>
+    }
+    actions={<Button size="sm">Sign out</Button>}
+  >
+    <Text>Reserve a desk in this branch.</Text>
+  </AppFrame>
+);
+// The frame brings its own `<main>`: the preview adds none.
+export const Header: Story = { parameters: { layout: 'fullscreen' }, render: header };
+export const PhoneHeader: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <div style={{ width: '21rem' }}>{header()}</div>,
 };
 export const LongNames: Story = {
   render: () => (

@@ -9,7 +9,7 @@ import type { BaseProps } from '../../base.js';
  * @behaviour The `<nav>` has the test id `navigation`.
  */
 export interface AppFrameProps extends BaseProps {
-  /** `Link`s with `variant="standalone"`, from the features the user may use. */
+  /** `Link`s with `variant="standalone"`, from the features the user may use; then a `Breadcrumb`, if the app has one. */
   navigation: ReactNode;
   /** Name of the navigation for a screen reader, e.g. "Main". */
   navigationLabel: string;

@@ -23,6 +23,9 @@
 .app-frame__actions {
   @apply flex flex-wrap items-center gap-4;
 }
+.app-frame__navigation {
+  @apply grow;
+}
 .app-frame__main {
   @apply py-6 outline-none;
 }
