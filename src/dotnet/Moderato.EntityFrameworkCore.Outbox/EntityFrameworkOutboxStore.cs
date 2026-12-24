@@ -17,7 +17,9 @@ internal sealed class EntityFrameworkOutboxStore(
 
     // READPAST skips rows another relay is leasing; UPDLOCK, ROWLOCK hold the chosen ones, so two relays never get the
     // same message. OUTPUT order is not guaranteed: sorted below.
+    // SET: READPAST fails above REPEATABLE READ, and a pooled connection keeps the level of a TransactionScope.
     private static string LeaseSql(string table) => $"""
+        SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
         WITH batch AS (
             SELECT TOP (@maxCount) *
             FROM {table} WITH (UPDLOCK, READPAST, ROWLOCK)

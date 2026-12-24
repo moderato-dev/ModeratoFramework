@@ -156,6 +156,23 @@ public sealed class StagingMessagesInTheCallersTransaction(
     }
 
     [Fact]
+    public async Task The_relay_still_leases_on_a_pooled_connection_that_a_serializable_transaction_left_behind()
+    {
+        var (db, outbox, _) = Stores.OpenUnitOfWork();
+        var message = Envelope();
+        using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+        {
+            outbox.Append(message);
+            await db.SaveChangesAsync(Token);
+            transaction.Complete();
+        }
+
+        var leased = await Stores.OpenStore().LeaseBatchAsync(100, TimeSpan.FromMinutes(1), Token);
+
+        Assert.Contains(leased, m => m.Envelope.MessageId == message.MessageId);
+    }
+
+    [Fact]
     public async Task Stores_a_message_once_when_the_caller_saves_again()
     {
         var (db, outbox, _) = Stores.OpenUnitOfWork();
