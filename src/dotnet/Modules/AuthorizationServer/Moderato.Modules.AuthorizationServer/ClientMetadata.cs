@@ -1,4 +1,7 @@
+using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.WebUtilities;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer;
 
@@ -20,7 +23,10 @@ internal sealed record ClientMetadata(string? Name, IReadOnlyList<Uri> RedirectU
     }
 
     public static string? TextIn(JsonElement json, string name) =>
-        json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        json.TryGetProperty(name, out var value) ? TextOf(value) : null;
+
+    // Letters of another alphabet can look like a known product; in punycode (xn--) they show.
+    public static bool HasPlainHost(Uri uri) => Ascii.IsValid(uri.Host);
 
     private static string? Problem(JsonElement json, out IReadOnlyList<Uri> redirectUris)
     {
@@ -35,7 +41,15 @@ internal sealed record ClientMetadata(string? Name, IReadOnlyList<Uri> RedirectU
 
         var read = uris.EnumerateArray().Select(RedirectUriIn).ToList();
         if (read.Contains(null))
-            return "Every redirect address is https, or http on localhost, without a fragment.";
+        {
+            return "Every redirect address is https, or http on localhost, with a host in ASCII, without a fragment "
+                + "or an iss parameter.";
+        }
+
+        if (json.TryGetProperty("client_name", out var name)
+            && name.ValueKind != JsonValueKind.Null
+            && TextOf(name) is null)
+            return "client_name is not a text.";
 
         redirectUris = [.. read.OfType<Uri>()];
         return Allows(json, "grant_types", "authorization_code") && Allows(json, "response_types", "code")
@@ -44,13 +58,34 @@ internal sealed record ClientMetadata(string? Name, IReadOnlyList<Uri> RedirectU
     }
 
     private static Uri? RedirectUriIn(JsonElement json) =>
-        json.ValueKind == JsonValueKind.String
-        && Uri.TryCreate(json.GetString(), UriKind.Absolute, out var uri)
+        Uri.TryCreate(TextOf(json), UriKind.Absolute, out var uri)
         && uri.Fragment.Length == 0
         && uri.UserInfo.Length == 0
+        && HasPlainHost(uri)
+        && !HasIssuer(uri)
         && (uri.Scheme == Uri.UriSchemeHttps || IsLoopback(uri))
             ? uri
             : null;
+
+    // OpenIddict does not store such an address: the server adds iss to it itself. It also splits on a semicolon.
+    private static bool HasIssuer(Uri uri) =>
+        QueryHelpers.ParseQuery(uri.Query.Replace(';', '&')).ContainsKey(Parameters.Iss);
+
+    // Null: no text, or half a character ("\ud800"), which JSON lets through until it is read.
+    private static string? TextOf(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.String)
+            return null;
+
+        try
+        {
+            return value.GetString();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
 
     private static bool IsLoopback(Uri uri) => uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback;
 
@@ -63,7 +98,7 @@ internal sealed record ClientMetadata(string? Name, IReadOnlyList<Uri> RedirectU
     private static string? NameIn(JsonElement json)
     {
         var name = string.Concat((TextIn(json, "client_name") ?? "").EnumerateRunes()
-            .Where(rune => System.Text.Rune.GetUnicodeCategory(rune)
+            .Where(rune => Rune.GetUnicodeCategory(rune)
                 is not (System.Globalization.UnicodeCategory.Control
                     or System.Globalization.UnicodeCategory.Format
                     or System.Globalization.UnicodeCategory.LineSeparator
