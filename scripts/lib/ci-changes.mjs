@@ -2,7 +2,7 @@
 // A tiny glob list instead of a paths-filter action (ADR-0006, minimal dependencies); `ci.yml` skips a job through its `if`,
 // so the aggregating PR gate still reports. Unknown files count as affecting the .NET build: a miss costs minutes, not a gap.
 
-export const ALL_JOBS = ['dotnet', 'frontend', 'pack', 'template', 'e2e', 'cli'];
+export const ALL_JOBS = ['dotnet', 'frontend', 'pack', 'template', 'e2e', 'cli', 'stories'];
 
 // The PR gate and its change detection prove themselves: they run every job.
 const EVERYTHING = ['.github/workflows/ci.yml', '.github/workflows/e2e-fast.yml', 'scripts/ci/**', 'scripts/lib/ci-changes.mjs'];
@@ -18,7 +18,7 @@ const NOT_DOTNET = [
   'samples/**', 'src/devcontainer/**', '.devcontainer/**',
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
-  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/component-docs.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs',
+  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/component-docs.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 
@@ -56,6 +56,9 @@ const E2E = [
   'samples/Ticketing/scripts/e2e/**', 'samples/Ticketing/personas.json',
 ];
 
+// The stories in a real browser: axe and screenshots (ADR-0060).
+const STORIES = ['src/web/packages/ui-*/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs'];
+
 const GLOB_PARTS = { '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' };
 const toRegExp = (glob) =>
   new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/|\*\*|\*/g, (part) => GLOB_PARTS[part])}$`);
@@ -68,7 +71,7 @@ const matcher = (globs) => {
 
 const everything = matcher(EVERYTHING);
 const notDotnet = matcher(NOT_DOTNET);
-const jobs = { frontend: matcher(FRONTEND), pack: matcher(PACK), template: matcher(TEMPLATE), e2e: matcher(E2E), cli: matcher(CLI) };
+const jobs = { frontend: matcher(FRONTEND), pack: matcher(PACK), template: matcher(TEMPLATE), e2e: matcher(E2E), cli: matcher(CLI), stories: matcher(STORIES) };
 
 export function affectedJobs(files) {
   const result = Object.fromEntries(ALL_JOBS.map((job) => [job, false]));
