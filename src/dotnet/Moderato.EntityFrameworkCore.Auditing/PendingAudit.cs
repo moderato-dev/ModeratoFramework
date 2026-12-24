@@ -8,17 +8,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
-internal sealed record AuditRecordHeader(
-    AuditScopeId ScopeId,
-    AuditScopeId? ParentScopeId,
-    string ScopeKey,
-    IReadOnlyDictionary<string, AuditValue> ScopeParameters,
-    string? TraceId,
-    string? UserId,
-    Guid? TenantId,
-    DateTimeOffset OccurredAt
-);
-
 internal sealed class PendingAudit
 {
     private readonly EntityEntry _entry;
@@ -157,21 +146,14 @@ internal sealed class PendingAudit
                     value.Property(property.Name).CurrentValue)));
     }
 
-    public AuditRecord ToRecord(AuditRecordHeader header, Guid recordId) => new()
+    public AuditRecord ToRecord(AuditRecordHeader header, Guid recordId) => header.ToRecord(
+        recordId,
+        _module,
+        _entity.EntityType,
+        _entity.FormatId(_entry.Entity),
+        _action) with
     {
-        Id = recordId,
-        ScopeId = header.ScopeId,
-        ParentScopeId = header.ParentScopeId,
-        ScopeKey = header.ScopeKey,
-        ScopeParameters = header.ScopeParameters,
-        TraceId = header.TraceId,
-        UserId = header.UserId,
         TenantId = RowTenant() ?? header.TenantId,
-        OccurredAt = header.OccurredAt,
-        ModuleName = _module,
-        EntityType = _entity.EntityType,
-        EntityId = _entity.FormatId(_entry.Entity),
-        Action = _action,
         Changes = _level >= AuditLevel.Full ? [.. _fields.Select(Change).OfType<AuditFieldChange>()] : [],
     };
 

@@ -32,6 +32,22 @@ public sealed record AuditRecord
     /// <summary>The tenant ID; <see langword="null"/> in host scope or without multi-tenancy.</summary>
     public Guid? TenantId { get; init; }
 
+    /// <summary>The calling application: the app itself or the client ID of an API or MCP client.</summary>
+    public string? Application { get; init; }
+
+    /// <summary>The channel: <c>web</c>, <c>api</c>, <c>mobile</c> or <c>mcp</c>; <see langword="null"/> for system
+    /// work.</summary>
+    public string? Channel { get; init; }
+
+    /// <summary>The ID of the unit the work belongs to; <see langword="null"/> without units.</summary>
+    public Guid? UnitId { get; init; }
+
+    /// <summary>The ID of the user <see cref="UserId"/> acted for (AI, impersonation).</summary>
+    public string? ActingForUserId { get; init; }
+
+    /// <summary>The ID of the sign-in session, which keeps the IP address and the device.</summary>
+    public string? SessionId { get; init; }
+
     /// <summary>When it happened (<see cref="TimeProvider"/>).</summary>
     public required DateTimeOffset OccurredAt { get; init; }
 
@@ -52,4 +68,9 @@ public sealed record AuditRecord
 
     /// <summary>The field changes; empty below <see cref="AuditLevel.Full"/>.</summary>
     public IReadOnlyList<AuditFieldChange> Changes { get; init; } = [];
+
+    /// <summary>App-specific data the framework has no field for (<c>aiModel</c>), from
+    /// <c>IAuditScope.Extend</c>.</summary>
+    public IReadOnlyDictionary<string, AuditValue> Extensions { get; init; } =
+        new Dictionary<string, AuditValue>();
 }

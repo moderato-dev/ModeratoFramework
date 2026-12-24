@@ -26,6 +26,11 @@ public sealed class TheAuditRecordedIntegrationEvent
         TraceId = "4bf92f3577b34da6a3ce929d0e0e4736",
         UserId = "user-42",
         TenantId = Guid.Parse(TestTenants.Acme),
+        Application = "assistant",
+        Channel = "mcp",
+        UnitId = Guid.CreateVersion7(Now),
+        ActingForUserId = "user-7",
+        SessionId = "session-1",
         OccurredAt = Now,
         ModuleName = "banking",
         EntityType = "account",
@@ -37,6 +42,7 @@ public sealed class TheAuditRecordedIntegrationEvent
             new AuditFieldChange("closedOn", null, new DateOnly(2026, 12, 10)),
             AuditFieldChange.ValueExcluded("iban")
         ],
+        Extensions = new Dictionary<string, AuditValue> { ["aiModel"] = "large" },
     };
 
     [Fact]
@@ -48,7 +54,15 @@ public sealed class TheAuditRecordedIntegrationEvent
             json,
             JsonSerializerOptions.Web)!.ToAuditRecord();
 
-        Assert.Equal(Record with { ScopeParameters = back.ScopeParameters, Changes = back.Changes }, back);
+        Assert.Equal(
+            Record with
+            {
+                ScopeParameters = back.ScopeParameters,
+                Changes = back.Changes,
+                Extensions = back.Extensions
+            },
+            back);
+        Assert.Equal(Record.Extensions, back.Extensions);
         Assert.Equal(
             Record.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal),
             back.ScopeParameters.OrderBy(p => p.Key, StringComparer.Ordinal));
@@ -90,19 +104,42 @@ public sealed class TheAuditRecordedIntegrationEvent
                 "traceId",
                 "userId",
                 "tenantId",
+                "application",
+                "channel",
+                "unitId",
+                "actingForUserId",
+                "sessionId",
                 "occurredAt",
                 "module",
                 "entityType",
                 "entityId",
                 "action",
                 "eventKey",
-                "changes"],
+                "changes",
+                "extensions"],
             json.RootElement.EnumerateObject().Select(p => p.Name));
         Assert.Equal("changed", json.RootElement.GetProperty("action").GetString());
         var excluded = json.RootElement.GetProperty("changes")[2];
         Assert.Equal(
             """{"field":"iban","oldValue":null,"newValue":null,"isValueExcluded":true}""",
             excluded.GetRawText());
+    }
+
+    [Fact]
+    public void Reads_a_message_from_before_the_origin_and_the_extensions()
+    {
+        const string message = """
+            {"recordId":"0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47","scopeId":"0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48",
+             "scopeKey":"audit.accounts.renamed","occurredAt":"2026-12-10T09:00:00+00:00","module":"banking",
+             "entityType":"account","entityId":"17","action":"changed"}
+            """;
+
+        var record = JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>(
+            message,
+            JsonSerializerOptions.Web)!.ToAuditRecord();
+
+        Assert.Equal((null, null), (record.Application, record.Channel));
+        Assert.Empty(record.Extensions);
     }
 
     [Fact]

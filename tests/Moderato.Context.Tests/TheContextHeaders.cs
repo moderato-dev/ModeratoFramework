@@ -8,7 +8,11 @@ public sealed class TheContextHeaders
 
     [Fact]
     public void Are_lowercase_kebab_case() =>
-        Assert.Equal(["tenant-id", "user-id", "audit-scope-id", "audit-scope-key", "culture", "ui-culture"],
+        Assert.Equal(["tenant-id", "user-id", "audit-scope-id", "audit-scope-key", "audit-scope-extensions",
+                "origin-application", "origin-channel", "origin-session-id", "origin-unit-id",
+                "origin-acting-for-user-id", "culture", "ui-culture"],
             [ContextHeaders.TenantId, ContextHeaders.UserId, ContextHeaders.AuditScopeId, ContextHeaders.AuditScopeKey,
+                ContextHeaders.AuditScopeExtensions, ContextHeaders.OriginApplication, ContextHeaders.OriginChannel,
+                ContextHeaders.OriginSessionId, ContextHeaders.OriginUnitId, ContextHeaders.OriginActingForUserId,
                 ContextHeaders.Culture, ContextHeaders.UICulture]);
 }

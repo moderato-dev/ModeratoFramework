@@ -25,7 +25,7 @@ using var child = scopes.Begin("audit.customers.checked");   // child.ParentId =
 |-|-|
 |`IAuditContext`, `IAuditScopeFactory` (same instance)|Singleton; state is `AsyncLocal`|
 |`IAuditPolicy` (all `AddAuditPolicy` calls)|Singleton|
-|Audit scope carrier (after trace, culture, user; calls `AddModeratoContext`)|Scoped|
+|Audit scope carrier (after trace, culture, user, origin; calls `AddModeratoContext`)|Scoped|
 |`TimeProvider`|`TimeProvider.System` unless one is registered|
 
 ## Runtime ports
@@ -47,9 +47,10 @@ Used by `Moderato.EntityFrameworkCore.Auditing` and `Moderato.AspNetCore.Auditin
 |Scope disposed|Its parent becomes current; disposing twice or out of order changes nothing else|
 |Awaited calls, tasks started inside|See the scope; flows started before it do not|
 |`TraceId`|`Activity.Current` trace ID at begin, `null` outside a trace|
-|Captured|`audit-scope-id` + `audit-scope-key` of the current scope; nothing outside a scope|
-|Restored|New child scope: same key, `ParentId` = captured ID, no parameters; ends on dispose|
-|Invalid ID, or ID without a valid key|`FormatException` on restore|
+|`Extend(name, value)`|On records saved from then on, not on earlier ones; the last value wins; inherited by scopes begun after it|
+|Captured|`audit-scope-id`, `audit-scope-key` and `audit-scope-extensions` of the current scope; nothing outside a scope|
+|Restored|New child scope: same key and extensions, `ParentId` = captured ID, no parameters; ends on dispose|
+|Invalid ID or extensions, or ID without a valid key|`FormatException` on restore|
 |Module without policy · entity without config · field without config|`Basic` · module level · `Recorded`|
 |Module, entity or field configured twice|`InvalidOperationException` · `ArgumentException` · `ArgumentException`|
 

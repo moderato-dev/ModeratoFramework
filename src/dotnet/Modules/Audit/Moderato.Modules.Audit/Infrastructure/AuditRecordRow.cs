@@ -20,6 +20,16 @@ internal sealed class AuditRecordRow
 
     public string? UserId { get; set; }
 
+    public string? Application { get; set; }
+
+    public string? Channel { get; set; }
+
+    public Guid? UnitId { get; set; }
+
+    public string? ActingForUserId { get; set; }
+
+    public string? SessionId { get; set; }
+
     public DateTimeOffset OccurredAt { get; set; }
 
     public required string Module { get; set; }
@@ -33,4 +43,6 @@ internal sealed class AuditRecordRow
     public string? EventKey { get; set; }
 
     public required string Changes { get; set; }
+
+    public string? Extensions { get; set; }
 }

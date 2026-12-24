@@ -73,6 +73,8 @@ internal sealed class RecordingScopes(
         }
     }
 
+    public IAuditScope? Current => inner.Current;
+
     public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null)
     {
         var recorded = new Recorded(inner.Begin(key, parameters));
@@ -96,6 +98,10 @@ internal sealed class RecordingScopes(
         public IReadOnlyDictionary<string, AuditValue> Parameters => scope.Parameters;
 
         public string? TraceId => scope.TraceId;
+
+        public IReadOnlyDictionary<string, AuditValue> Extensions => scope.Extensions;
+
+        public void Extend(string name, AuditValue value) => scope.Extend(name, value);
 
         public void Dispose()
         {

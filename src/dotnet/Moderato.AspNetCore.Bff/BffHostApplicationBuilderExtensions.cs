@@ -48,6 +48,7 @@ public static class BffHostApplicationBuilderExtensions
                     provider.GetRequiredService<IHostEnvironment>(),
                     provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
+        services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType ??= BffDefaults.SessionIdClaimType);
         services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
         services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);

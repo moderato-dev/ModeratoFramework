@@ -62,6 +62,10 @@ internal sealed class StoreAuditRecord(
             ?? TooLong(record.EntityId, AuditRecordConstants.EntityIdMaxLength, "entity ID")
             ?? TooLong(record.EventKey, AuditRecordConstants.KeyMaxLength, "event key")
             ?? TooLong(record.UserId, AuditRecordConstants.UserIdMaxLength, "user ID")
+            ?? TooLong(record.Application, AuditRecordConstants.ApplicationMaxLength, "application")
+            ?? TooLong(record.Channel, AuditRecordConstants.ChannelMaxLength, "channel")
+            ?? TooLong(record.ActingForUserId, AuditRecordConstants.UserIdMaxLength, "acting-for user ID")
+            ?? TooLong(record.SessionId, AuditRecordConstants.SessionIdMaxLength, "session ID")
             ?? TooLong(record.TraceId, AuditRecordConstants.TraceIdLength, "trace ID");
     }
 

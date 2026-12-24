@@ -38,6 +38,9 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 ## Architecture
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
+|Work origin (`WorkOrigin`)|Where work comes from: application (the app itself or a client ID), channel, session, unit and the user acted for; set by the edge, carried into messages and jobs, recorded by the audit|-|ADR-0004, #314|
+|Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
+|Audit extensions|App-specific data on an audit record (`IAuditScope.Extend("aiModel", …)`), where the framework has no field|-|ADR-0004, #314|
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
 |Edge|What a host serves from a module: web edge = its endpoints (`IModuleWithEndpoints`), worker edge = the subscriptions and jobs its core declares; raw input → typed values, errors → responses. Core = `IModule.Install`, needed by every host|Minimal API endpoints|ADR-0002, ADR-0012, ADR-0044|
 |Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|

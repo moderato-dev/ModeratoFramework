@@ -35,6 +35,28 @@ public sealed record AuditRecordItem
     /// <example>user-42</example>
     public string? UserId { get; init; }
 
+    /// <summary>The calling application: the app itself or an API or MCP client ID; <see langword="null"/> on records
+    /// from before this column.</summary>
+    /// <example>Ticketing.Host</example>
+    public string? Application { get; init; }
+
+    /// <summary>The channel: <c>web</c>, <c>api</c>, <c>mobile</c> or <c>mcp</c>; <see langword="null"/> for system
+    /// work.</summary>
+    /// <example>web</example>
+    public string? Channel { get; init; }
+
+    /// <summary>The ID of the unit the work belongs to, if any.</summary>
+    /// <example>null</example>
+    public Guid? UnitId { get; init; }
+
+    /// <summary>The ID of the user <see cref="UserId"/> acted for (AI, impersonation), if any.</summary>
+    /// <example>null</example>
+    public string? ActingForUserId { get; init; }
+
+    /// <summary>The ID of the sign-in session, if any; the session keeps the IP address and the device.</summary>
+    /// <example>null</example>
+    public string? SessionId { get; init; }
+
     /// <summary>When the change was saved.</summary>
     /// <example>2026-12-10T09:00:00+00:00</example>
     public required DateTimeOffset OccurredAt { get; init; }
@@ -61,4 +83,7 @@ public sealed record AuditRecordItem
 
     /// <summary>The field changes (keys, typed old and new values); empty below level <c>Full</c>.</summary>
     public required IReadOnlyList<AuditWireFieldChange> Changes { get; init; }
+
+    /// <summary>App-specific data (the model of an AI call); empty when the app adds none.</summary>
+    public required IReadOnlyDictionary<string, AuditWireValue> Extensions { get; init; }
 }

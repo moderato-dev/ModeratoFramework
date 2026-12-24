@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
 
@@ -15,6 +16,11 @@ internal sealed class AuditScopeContextCarrier(
         {
             headers[ContextHeaders.AuditScopeId] = scope.Id.ToString();
             headers[ContextHeaders.AuditScopeKey] = scope.Key;
+            if (scope.Extensions.Count > 0)
+            {
+                headers[ContextHeaders.AuditScopeExtensions] = JsonSerializer.Serialize(
+                    scope.Extensions.ToDictionary(entry => entry.Key, entry => AuditWireValue.From(entry.Value)));
+            }
         }
     }
 
@@ -30,7 +36,24 @@ internal sealed class AuditScopeContextCarrier(
             throw new FormatException($"Header '{ContextHeaders.AuditScopeKey}' is missing or not an audit key.");
         }
 
-        return scopes.BeginChildOf(AuditScopeId.Parse(id, null), key);
+        return scopes.BeginChildOf(AuditScopeId.Parse(id, null), key, Extensions(headers));
+    }
+
+    private static Dictionary<string, AuditValue>? Extensions(IReadOnlyDictionary<string, string> headers)
+    {
+        if (!headers.TryGetValue(ContextHeaders.AuditScopeExtensions, out var json))
+            return null;
+
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, AuditWireValue>>(json)?.ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value.ToAuditValue());
+        }
+        catch (JsonException exception)
+        {
+            throw new FormatException($"Header '{ContextHeaders.AuditScopeExtensions}' is not readable.", exception);
+        }
     }
 
     private sealed class NoUndo : IDisposable

@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -22,6 +24,10 @@ namespace Moderato.Modules.Audit.Tests.Fixtures;
 public sealed class AuditApp : IAsyncDisposable
 {
     public const string AuditedSubscription = "audit.notes.audit-recorded.v1";
+
+    public const string TokenClaimsHeader = "Test-Token-Claims";
+
+    public const string UnitHeader = "Test-Unit";
 
     private readonly WebApplication _app;
 
@@ -48,6 +54,7 @@ public sealed class AuditApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddSingleton<ITenantCatalog>(new TenantCatalog());
         builder.Services.AddModeratoCurrentUser();
+        builder.Services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType = "sid");
         builder.Services.AddModeratoTenantResolution();
         builder.Services.AddModeratoEndpoints();
         builder.AddModule<NotesModule>();
@@ -59,7 +66,9 @@ public sealed class AuditApp : IAsyncDisposable
         var app = builder.Build();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
+        app.Use(AddTokenClaims);
         app.UseModeratoCurrentUser();
+        app.Use(SetUnit);
         app.UseModeratoTenantResolution();
         app.UseAuthorization();
         app.MapModules();
@@ -119,6 +128,30 @@ public sealed class AuditApp : IAsyncDisposable
             TestContext.Current.CancellationToken);
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
+
+    // "client_id=assistant,acting_for=user-7": claims of a token, which the test sign-in does not issue.
+    private static Task AddTokenClaims(HttpContext context, RequestDelegate next)
+    {
+        if (context.Request.Headers[TokenClaimsHeader].ToString() is { Length: > 0 } claims)
+        {
+            ((ClaimsIdentity)context.User.Identity!).AddClaims(
+                claims.Split(',').Select(claim => claim.Split('=')).Select(claim => new Claim(claim[0], claim[1])));
+        }
+
+        return next(context);
+    }
+
+    // Stands in for the unit of the request until the framework resolves it (ADR-0065).
+    private static Task SetUnit(HttpContext context, RequestDelegate next)
+    {
+        if (Guid.TryParse(context.Request.Headers[UnitHeader], out var unitId))
+        {
+            var origin = context.RequestServices.GetRequiredService<CurrentOriginAccessor>();
+            origin.Set(origin.Origin with { UnitId = unitId });
+        }
+
+        return next(context);
+    }
 
     private static void DeliverTwice(IServiceCollection services)
     {

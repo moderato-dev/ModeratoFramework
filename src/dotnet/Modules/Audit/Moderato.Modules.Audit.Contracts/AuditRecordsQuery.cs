@@ -32,6 +32,30 @@ public sealed record AuditRecordsQuery : PageRequest
     [StringLength(128)]
     public string? UserId { get; init; }
 
+    /// <summary>The calling application: the app itself or an API or MCP client ID.</summary>
+    /// <example>Ticketing.Host</example>
+    [StringLength(200)]
+    public string? Application { get; init; }
+
+    /// <summary>The channel: <c>web</c>, <c>api</c>, <c>mobile</c> or <c>mcp</c>.</summary>
+    /// <example>web</example>
+    [StringLength(32)]
+    public string? Channel { get; init; }
+
+    /// <summary>The unit the work belongs to.</summary>
+    /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48</example>
+    public Guid? UnitId { get; init; }
+
+    /// <summary>The user someone else, or an AI, acted for (user ID).</summary>
+    /// <example>user-7</example>
+    [StringLength(128)]
+    public string? ActingForUserId { get; init; }
+
+    /// <summary>The sign-in session.</summary>
+    /// <example>q8Zk1vXl0R2mWc7TnB5yQA</example>
+    [StringLength(128)]
+    public string? SessionId { get; init; }
+
     /// <summary>The audit scope (business action) the records belong to.</summary>
     /// <example>0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47</example>
     public Guid? ScopeId { get; init; }

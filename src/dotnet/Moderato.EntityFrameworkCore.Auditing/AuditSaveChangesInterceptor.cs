@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -7,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
-using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
@@ -166,7 +164,7 @@ internal sealed class AuditSaveChangesInterceptor(
             return null;
 
         var sink = Sink(context);
-        var header = Header(now, userId);
+        var header = AuditRecordHeader.Of(scope, now, userId);
         foreach (var change in changes.Where(c => !c.IsWaitingForTheSave))
         {
             sink.Add(change.ToRecord(header, Guid.CreateVersion7(now)));
@@ -220,21 +218,6 @@ internal sealed class AuditSaveChangesInterceptor(
         }
 
         return scope.GetRequiredKeyedService<IAuditRecordSink>(module);
-    }
-
-    private AuditRecordHeader Header(DateTimeOffset now, string? userId)
-    {
-        var current = scope.GetRequiredService<IAuditContext>().Current;
-        var tenant = scope.GetService<ITenantContext>()?.TenantId;
-        return new AuditRecordHeader(
-            current?.Id ?? new AuditScopeId(Guid.CreateVersion7(now)),
-            current?.ParentId,
-            current?.Key ?? EntityFrameworkAuditing.UnscopedKey,
-            current?.Parameters ?? new Dictionary<string, AuditValue>(),
-            current?.TraceId ?? Activity.Current?.TraceId.ToHexString(),
-            userId,
-            tenant?.Value,
-            now);
     }
 
     private static void StampAuditColumns(

@@ -39,6 +39,22 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     /// <summary>The tenant ID; <see langword="null"/> in host scope or without multi-tenancy.</summary>
     public Guid? TenantId { get; init; }
 
+    /// <summary>The calling application: the app itself or the client ID of an API or MCP client.</summary>
+    public string? Application { get; init; }
+
+    /// <summary>The channel: <c>web</c>, <c>api</c>, <c>mobile</c> or <c>mcp</c>; <see langword="null"/> for system
+    /// work.</summary>
+    public string? Channel { get; init; }
+
+    /// <summary>The ID of the unit the work belongs to; <see langword="null"/> without units.</summary>
+    public Guid? UnitId { get; init; }
+
+    /// <summary>The ID of the user <see cref="UserId"/> acted for (AI, impersonation).</summary>
+    public string? ActingForUserId { get; init; }
+
+    /// <summary>The ID of the sign-in session, which keeps the IP address and the device.</summary>
+    public string? SessionId { get; init; }
+
     /// <summary>When the change was saved (UTC from <see cref="TimeProvider"/>).</summary>
     public required DateTimeOffset OccurredAt { get; init; }
 
@@ -59,6 +75,11 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
 
     /// <summary>The field changes; empty below <see cref="AuditLevel.Full"/>.</summary>
     public IReadOnlyList<AuditWireFieldChange> Changes { get; init; } = [];
+
+    /// <summary>App-specific data the framework has no field for (<c>aiModel</c>), from
+    /// <c>IAuditScope.Extend</c>.</summary>
+    public IReadOnlyDictionary<string, AuditWireValue> Extensions { get; init; } =
+        new Dictionary<string, AuditWireValue>();
 
     /// <summary>The message type a module publishes its audit records under.</summary>
     /// <param name="module">The module name (<c>banking</c>).</param>
@@ -81,13 +102,15 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
             ScopeId = record.ScopeId.Value,
             ParentScopeId = record.ParentScopeId?.Value,
             ScopeKey = record.ScopeKey,
-            ScopeParameters = record.ScopeParameters.ToDictionary(
-                p => p.Key,
-                p => AuditWireValue.From(p.Value),
-                StringComparer.Ordinal),
+            ScopeParameters = AuditWireValue.From(record.ScopeParameters),
             TraceId = record.TraceId,
             UserId = record.UserId,
             TenantId = record.TenantId,
+            Application = record.Application,
+            Channel = record.Channel,
+            UnitId = record.UnitId,
+            ActingForUserId = record.ActingForUserId,
+            SessionId = record.SessionId,
             OccurredAt = record.OccurredAt,
             Module = record.ModuleName,
             EntityType = record.EntityType,
@@ -95,6 +118,7 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
             Action = ActionName(record.Action),
             EventKey = record.EventKey,
             Changes = [.. record.Changes.Select(AuditWireFieldChange.From)],
+            Extensions = AuditWireValue.From(record.Extensions),
         };
     }
 
@@ -107,10 +131,15 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         ScopeId = new AuditScopeId(ScopeId),
         ParentScopeId = ParentScopeId is { } parent ? new AuditScopeId(parent) : null,
         ScopeKey = ScopeKey,
-        ScopeParameters = ScopeParameters.ToDictionary(p => p.Key, p => p.Value.ToAuditValue(), StringComparer.Ordinal),
+        ScopeParameters = AuditWireValue.ToAuditValues(ScopeParameters),
         TraceId = TraceId,
         UserId = UserId,
         TenantId = TenantId,
+        Application = Application,
+        Channel = Channel,
+        UnitId = UnitId,
+        ActingForUserId = ActingForUserId,
+        SessionId = SessionId,
         OccurredAt = OccurredAt,
         ModuleName = Module,
         EntityType = EntityType,
@@ -125,6 +154,7 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         },
         EventKey = EventKey,
         Changes = [.. Changes.Select(change => change.ToAuditFieldChange())],
+        Extensions = AuditWireValue.ToAuditValues(Extensions),
     };
 
     private static string ActionName(AuditAction action) => action switch

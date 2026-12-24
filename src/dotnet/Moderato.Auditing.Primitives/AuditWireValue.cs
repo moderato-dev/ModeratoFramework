@@ -41,6 +41,12 @@ public sealed record AuditWireValue(string Kind, string Value)
         _ => throw new ArgumentOutOfRangeException(nameof(value), value.Kind, "Unknown audit value kind."),
     };
 
+    internal static Dictionary<string, AuditWireValue> From(IReadOnlyDictionary<string, AuditValue> values) =>
+        values.ToDictionary(value => value.Key, value => From(value.Value), StringComparer.Ordinal);
+
+    internal static Dictionary<string, AuditValue> ToAuditValues(IReadOnlyDictionary<string, AuditWireValue> values) =>
+        values.ToDictionary(value => value.Key, value => value.Value.ToAuditValue(), StringComparer.Ordinal);
+
     /// <summary>The typed value back.</summary>
     /// <returns>The audit value.</returns>
     /// <exception cref="FormatException">Unknown kind, or a value that does not parse as its kind.</exception>

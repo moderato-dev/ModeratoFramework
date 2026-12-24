@@ -29,12 +29,17 @@ internal sealed class AuditDbContext(
             record.Property(r => r.ScopeParameters).HasColumnType("nvarchar(max)");
             record.Property(r => r.TraceId).HasMaxLength(AuditRecordConstants.TraceIdLength).IsUnicode(false);
             record.Property(r => r.UserId).HasMaxLength(AuditRecordConstants.UserIdMaxLength);
+            record.Property(r => r.Application).HasMaxLength(AuditRecordConstants.ApplicationMaxLength);
+            record.Property(r => r.Channel).HasMaxLength(AuditRecordConstants.ChannelMaxLength).IsUnicode(false);
+            record.Property(r => r.ActingForUserId).HasMaxLength(AuditRecordConstants.UserIdMaxLength);
+            record.Property(r => r.SessionId).HasMaxLength(AuditRecordConstants.SessionIdMaxLength);
             record.Property(r => r.Module).HasMaxLength(AuditRecordConstants.KeyMaxLength);
             record.Property(r => r.EntityType).HasMaxLength(AuditRecordConstants.KeyMaxLength);
             record.Property(r => r.EntityId).HasMaxLength(AuditRecordConstants.EntityIdMaxLength);
             record.Property(r => r.Action).HasMaxLength(16).IsUnicode(false);
             record.Property(r => r.EventKey).HasMaxLength(AuditRecordConstants.KeyMaxLength);
             record.Property(r => r.Changes).HasColumnType("nvarchar(max)");
+            record.Property(r => r.Extensions).HasColumnType("nvarchar(max)");
         });
     }
 }

@@ -47,13 +47,17 @@ Content-Type: application/json
 |`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes|
 |`TraceId`|`varchar(32)`|yes|W3C trace ID|
 |`UserId`|`nvarchar(128)`|yes|`NULL` = system work|
+|`Application`|`nvarchar(200)`|yes|The app itself or an API or MCP client ID; `NULL` = stored before this column|
+|`Channel`|`varchar(32)`|yes|`web`, `api`, `mobile`, `mcp`; `NULL` = system work|
+|`UnitId` · `ActingForUserId` · `SessionId`|`uniqueidentifier` · `nvarchar(128)` · `nvarchar(128)`|yes|Unit · user acted for · sign-in session (which keeps IP and device)|
+|`Extensions`|`nvarchar(max)`|yes|JSON: the app's own data (`IAuditScope.Extend`); returned, not a filter|
 |`OccurredAt`|`datetimeoffset`|no|When the change happened|
 |`Module` · `EntityType`|`nvarchar(200)`|no|Publishing module · entity type key|
 |`EntityId`|`nvarchar(200)`|no|Entity ID as text|
 |`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`|
 |`EventKey`|`nvarchar(200)`|yes|Business event key|
 
-Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, trace (filtered `NOT NULL`).
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: trace, unit, acting-for user, session.
 
 ## Behaviour
 |Case|Result|

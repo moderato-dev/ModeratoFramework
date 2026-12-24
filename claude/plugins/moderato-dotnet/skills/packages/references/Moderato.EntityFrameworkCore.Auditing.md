@@ -60,6 +60,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Save fails (either save)|Nothing stored: neither the change nor its records|
 |Another interceptor throws in `SavingChanges` (e.g. the tenant write guard registered after this one)|Nothing stored; the next save on that DbContext rolls back the transaction begun for it and forgets its records|
 |Who, tenant, scope, time|`ICurrentUser`, the row's stamped tenant (tenant-owned rows; also in host maintenance) else `ITenantContext`, `IAuditContext.Current` (or `audit.unscoped`), `TimeProvider`; trace from the scope or `Activity.Current`|
+|Origin|`ICurrentOrigin` of the scope; in a message or job that of the work that sent it. System work: `application` = the host's name, the rest `null`|
 |DbContext not the scope's instance (factory, pool, `new`)|`InvalidOperationException` on save: the outbox writes to the scope's DbContext|
 
 ## Contract for the audit module
@@ -72,10 +73,12 @@ Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAud
 ```json
 { "recordId": "guid", "scopeId": "guid", "parentScopeId": "guid|null", "scopeKey": "audit.customers.registered",
   "scopeParameters": { "customerName": { "kind": "text", "value": "Ada" } },
-  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "0193f000-…|null", "occurredAt": "2026-12-10T09:00:00+00:00",
+  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "0193f000-…|null",
+  "application": "assistant", "channel": "web|api|mobile|mcp|null", "unitId": "guid|null", "actingForUserId": "user-7|null", "sessionId": "…|null", "occurredAt": "2026-12-10T09:00:00+00:00",
   "module": "banking", "entityType": "customer", "entityId": "17", "action": "created|changed|deleted|read", "eventKey": null,
   "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false },
-               { "field": "iban", "oldValue": null, "newValue": null, "isValueExcluded": true } ] }
+               { "field": "iban", "oldValue": null, "newValue": null, "isValueExcluded": true } ],
+  "extensions": { "aiModel": { "kind": "text", "value": "large" } } }
 ```
 
 |`kind`|`value` (invariant text)|

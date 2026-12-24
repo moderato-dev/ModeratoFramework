@@ -32,7 +32,7 @@ sink.Add(new AuditRecord
 |`AuditScopeId`|`readonly record struct` over a v7 `Guid`; `New(TimeProvider)`, `IParsable`, formats as `D`; never empty|
 |`AuditValue`|Typed value: implicit from `string`, `long` (and `int`), `decimal`, `bool`, `Guid`, `DateTimeOffset`, `DateOnly`; `Kind` + `Value`|
 |`AuditValueKind`|`Text`, `WholeNumber`, `Number`, `Flag`, `Identifier`, `Timestamp`, `Date`|
-|`AuditRecord`|One fact about one entity: record ID (relay idempotency), scope, who (user ID only), when, tenant, module/entity type/ID, action, event key, changes|
+|`AuditRecord`|One fact about one entity: record ID (relay idempotency), scope, who (user ID only), origin (application, channel, unit, acting-for user, session), when, tenant, module/entity type/ID, action, event key, changes, extensions (app data)|
 |`AuditFieldChange(Field, OldValue?, NewValue?)`|`ValueExcluded(field)`: field only, `IsValueExcluded`|
 |`AuditAction`|`Created`, `Changed`, `Deleted`, `Read`|
 |`AuditLevel`|`Off` < `Basic` (who/when) < `Full` (+ field changes) < `Reads` (+ reads)|

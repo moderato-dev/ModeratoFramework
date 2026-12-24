@@ -184,6 +184,30 @@ public sealed class AnAuditScope : IDisposable
             () => Scopes.Begin("audit.accounts.opened", new Dictionary<string, AuditValue> { [" "] = 1 }));
 
     [Fact]
+    public void Takes_app_specific_data_and_keeps_the_last_value()
+    {
+        using var scope = Scopes.Begin("audit.texts.suggested");
+
+        scope.Extend("aiModel", "small");
+        Scopes.Current!.Extend("aiModel", "large");
+
+        Assert.Equal(new Dictionary<string, AuditValue> { ["aiModel"] = "large" }, scope.Extensions);
+    }
+
+    [Fact]
+    public void Hands_its_app_specific_data_to_the_scopes_begun_in_it_and_gets_none_back()
+    {
+        using var parent = Scopes.Begin("audit.texts.suggested");
+        parent.Extend("aiModel", "large");
+
+        using var child = Scopes.Begin("audit.texts.saved");
+        child.Extend("tokens", 1200);
+
+        Assert.Equal(new Dictionary<string, AuditValue> { ["aiModel"] = "large", ["tokens"] = 1200 }, child.Extensions);
+        Assert.Equal(new Dictionary<string, AuditValue> { ["aiModel"] = "large" }, parent.Extensions);
+    }
+
+    [Fact]
     public void Is_shared_by_the_context_and_the_factory() =>
         Assert.Same(_provider.GetRequiredService<IAuditContext>(), _provider.GetRequiredService<IAuditScopeFactory>());
 }
