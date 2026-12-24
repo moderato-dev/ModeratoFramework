@@ -67,7 +67,10 @@ describe('The audit log', () => {
     render(element);
 
     await userEvent.type(await screen.findByTestId('audit-unitId'), 'North');
-    await userEvent.click(await screen.findByRole('option'));
+    await waitFor(() => {
+      expect(screen.getByRole('option')).toHaveTextContent('North / Shop 1');
+    });
+    await userEvent.click(screen.getByRole('option'));
 
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ unitId: northShop });

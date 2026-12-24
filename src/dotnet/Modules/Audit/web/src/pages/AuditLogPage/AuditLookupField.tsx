@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { Combobox } from '@moderato-dev/ui-contracts/components';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useDebounced } from '../../lib/useDebounced.js';
 import type { suggestUnits, suggestUsers } from '../../queries.js';
@@ -18,25 +18,25 @@ export function AuditLookupField({ name, label, suggest, value, onChange }: Audi
   const { t } = useTranslation('audit');
   // `null`: the user is not typing, the field shows the active filter.
   const [typed, setTyped] = useState<string | null>(null);
-  const search = useDebounced(typed ?? '');
+  const wanted = typed ?? '';
+  const search = useDebounced(wanted);
   const { data: chosen } = useQuery({
     ...suggest(value ?? ''),
     enabled: value !== undefined,
     throwOnError: false,
   });
-  const { data, isFetching } = useQuery({
-    ...suggest(search),
-    placeholderData: keepPreviousData,
-    throwOnError: false,
-  });
+  const { data, isFetching } = useQuery({ ...suggest(search), throwOnError: false });
 
+  // Choices of an older search are never shown: a quick Enter would filter on the wrong one.
+  const isSettled = search === wanted;
+  const choices = isSettled ? (data?.items ?? []) : [];
   const chosenName = value === undefined ? '' : (chosen?.items[0]?.name ?? value);
 
   return (
     <Combobox
       name={name}
       label={label}
-      items={(data?.items ?? []).map((item) => ({ id: item.id, label: item.name }))}
+      items={choices.map((item) => ({ id: item.id, label: item.name }))}
       selectedId={value ?? null}
       inputValue={typed ?? chosenName}
       onInputChange={setTyped}
@@ -47,7 +47,7 @@ export function AuditLookupField({ name, label, suggest, value, onChange }: Audi
         setTyped(null);
         onChange(id ?? undefined);
       }}
-      isLoading={isFetching}
+      isLoading={!isSettled || isFetching}
       emptyText={t('filters.noChoices')}
       testId={`audit-${name}`}
     />
