@@ -18,6 +18,12 @@ internal static class JobOutcomeStates
                         $"Attempt {attempt} failed, retrying: {outcome.Error}"),
                 },
                 attempt + 1),
+            JobAttemptOutcomeKind.Postponed => (
+                new ScheduledState(HangfireSchedule.NotBefore(now + outcome.RetryAfter))
+                {
+                    Reason = "Waits: the tenant is suspended",
+                },
+                attempt),
             JobAttemptOutcomeKind.Dead => (
                 new FailedState(new DeadJobException(outcome.Error ?? "Unknown error."))
                 {
@@ -27,7 +33,7 @@ internal static class JobOutcomeStates
             _ => throw new ArgumentOutOfRangeException(
                 nameof(outcome),
                 outcome,
-                "Only succeeded, retry and dead outcomes elect a state."),
+                "Only succeeded, retry, postponed and dead outcomes elect a state."),
         };
 }
 

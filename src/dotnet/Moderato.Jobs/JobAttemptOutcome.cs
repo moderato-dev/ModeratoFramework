@@ -27,7 +27,8 @@ public readonly record struct JobAttemptOutcome
     /// <summary>What to do.</summary>
     public JobAttemptOutcomeKind Kind { get; }
 
-    /// <summary>For <see cref="JobAttemptOutcomeKind.Retry"/>: the delay before the next attempt.</summary>
+    /// <summary>For <see cref="JobAttemptOutcomeKind.Retry"/> and <see cref="JobAttemptOutcomeKind.Postponed"/>: the
+    /// delay before the next attempt.</summary>
     public TimeSpan RetryAfter { get; }
 
     /// <summary>
@@ -43,6 +44,11 @@ public readonly record struct JobAttemptOutcome
     public static JobAttemptOutcome Retry(TimeSpan after, string error) =>
         new(JobAttemptOutcomeKind.Retry, after, error);
 
+    /// <summary>The job did not run and waits; the attempt does not count.</summary>
+    /// <param name="delay">The delay before it is tried again.</param>
+    /// <returns>The outcome.</returns>
+    public static JobAttemptOutcome Postponed(TimeSpan delay) => new(JobAttemptOutcomeKind.Postponed, delay, null);
+
     /// <summary>Never run again.</summary>
     /// <param name="error">Why the job failed.</param>
     /// <returns>The outcome.</returns>
@@ -53,6 +59,7 @@ public readonly record struct JobAttemptOutcome
     public override string ToString() => Kind switch
     {
         JobAttemptOutcomeKind.Retry => string.Create(CultureInfo.InvariantCulture, $"Retry({RetryAfter}, {Error})"),
+        JobAttemptOutcomeKind.Postponed => string.Create(CultureInfo.InvariantCulture, $"Postponed({RetryAfter})"),
         JobAttemptOutcomeKind.Dead => $"Dead({Error})",
         _ => Kind.ToString(),
     };

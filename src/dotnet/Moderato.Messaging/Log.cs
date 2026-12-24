@@ -78,4 +78,7 @@ internal static partial class Log
 
     [LoggerMessage(10, LogLevel.Error, "The outbox relay loop failed; it continues after the polling interval")]
     public static partial void RelayLoopFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(11, LogLevel.Debug, "{Count} messages of module {Module} wait: their tenant is suspended")]
+    public static partial void Postponed(this ILogger logger, int count, string module);
 }

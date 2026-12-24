@@ -171,6 +171,15 @@ public sealed class ContractTenants : ITenantCatalog
         }
     }
 
+    public void SetStatus(string tenantId, TenantStatus status)
+    {
+        lock (_tenants)
+        {
+            var index = _tenants.IndexOf(_tenants.Single(t => t.Id == TenantId.Parse(tenantId, null)));
+            _tenants[index] = _tenants[index] with { Status = status };
+        }
+    }
+
     public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken)
     {
         lock (_tenants)

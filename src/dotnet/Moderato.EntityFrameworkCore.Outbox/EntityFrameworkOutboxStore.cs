@@ -101,6 +101,22 @@ internal sealed class EntityFrameworkOutboxStore(
                 cancellationToken);
     }
 
+    public Task PostponeAsync(
+        IReadOnlyCollection<Guid> messageIds,
+        DateTimeOffset until,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(messageIds);
+        var ids = messageIds.ToArray();
+        return db.Set<OutboxMessageRow>()
+            .Where(r => ids.Contains(r.MessageId) && r.RetryAt != null)
+            .ExecuteUpdateAsync(
+                row => row
+                    .SetProperty(r => r.RetryAt, until)
+                    .SetProperty(r => r.LeasedUntil, (DateTimeOffset?)null),
+                cancellationToken);
+    }
+
     public async Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken)
     {
         var messages = db.Set<OutboxMessageRow>().AsNoTracking();

@@ -49,8 +49,9 @@ app.MapPost("/webhooks/payments",
 |Anonymous request|Host scope; authorization answers 401 on protected endpoints|
 |Signed in, no tenant|403 `tenancy.tenant-required`; `/config.json` and `/bff/*` still answer, the shell shows a message ([Bff](Moderato.AspNetCore.Bff.md))|
 |Not a `TenantId` (a slug is not), or not in the catalog|403 `tenancy.tenant-unknown` (404 with `UnknownTenantStatusCode = 404`)|
+|Suspended tenant|403 `tenancy.tenant-suspended`, whatever the credential (session, token, key)|
 |Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; tenant management and cross-tenant administration use it too|
-|`TrySelectAsync` with an invalid or unknown ID|`false`, tenant not set: answer 404|
+|`TrySelectAsync` with an invalid or unknown ID, or a suspended tenant|`false`, tenant not set: answer 404|
 |Signed in|`ICurrentUser.UserId` = first of `UserIdClaimTypes` the principal has|
 
 - 403 for the claim strategy: the tenant comes from the user's own token, nothing to hide. A client-chosen tenant (URL, header, host) → 404, and the resolver checks the user's membership (return `null` otherwise).

@@ -35,6 +35,7 @@ public static class BffEndpointRouteBuilderExtensions
         group.MapGet("/login", Login);
         group.MapGet("/logout", Logout);
         group.MapGet("/signed-in", SignedIn);
+        group.MapGet("/tenant-suspended", TenantSuspended);
         group.MapGet("/user", User).RequireBffCsrfHeader();
         group.MapGet("/schemes", Schemes).RequireBffCsrfHeader();
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
@@ -51,6 +52,25 @@ public static class BffEndpointRouteBuilderExtensions
         context.Response.Headers.CacheControl = "no-store";
         context.Response.Headers.ContentSecurityPolicy = Bff.SignedInPage.ContentSecurityPolicy;
         return TypedResults.Content(Bff.SignedInPage.Html, "text/html; charset=utf-8");
+    }
+
+    private static Microsoft.AspNetCore.Http.HttpResults.ContentHttpResult TenantSuspended(HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers.ContentSecurityPolicy = SuspendedTenant.ContentSecurityPolicy;
+        return TypedResults.Content(SuspendedTenant.Render(context), "text/html; charset=utf-8");
+    }
+
+    private static async Task<IResult> SignInUnlessSuspendedAsync(
+        HttpContext context,
+        ClaimsPrincipal session,
+        string target)
+    {
+        if (await SuspendedTenant.IsTenantOfAsync(context, session))
+            return TypedResults.LocalRedirect($"{context.Request.PathBase}{BffDefaults.TenantSuspendedPath}");
+
+        await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
+        return TypedResults.LocalRedirect(target);
     }
 
     private static async Task<IResult> Login(
@@ -93,8 +113,7 @@ public static class BffEndpointRouteBuilderExtensions
                     "The Windows user has no SID, the session's subject.");
             }
 
-            await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
-            return TypedResults.LocalRedirect(target);
+            return await SignInUnlessSuspendedAsync(context, session, target);
         }
 
         return TypedResults.Challenge(new AuthenticationProperties { RedirectUri = target }, [signInScheme]);
@@ -170,11 +189,10 @@ public static class BffEndpointRouteBuilderExtensions
                 + $"&returnUrl={Uri.EscapeDataString(target)}");
         }
 
-        await context.SignInAsync(
-            BffDefaults.CookieScheme,
+        return await SignInUnlessSuspendedAsync(
+            context,
             BffClaims.ToLocalSessionPrincipal(account, BffDefaults.LocalScheme, bff.Value, permissions.Value.ClaimType),
-            new AuthenticationProperties());
-        return TypedResults.LocalRedirect(target);
+            target);
     }
 
     private static async Task<IResult> Schemes(

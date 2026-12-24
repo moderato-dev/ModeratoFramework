@@ -1,5 +1,8 @@
 {
   "tenancy.tenant-slug-invalid": "Dies ist kein gültiger Mandantenname.",
   "tenancy.tenant-required": "Diese Anfrage benötigt einen Mandanten und nennt keinen.",
-  "tenancy.tenant-unknown": "Der Mandant dieser Anfrage ist unbekannt."
+  "tenancy.tenant-unknown": "Der Mandant dieser Anfrage ist unbekannt.",
+  "tenancy.tenant-suspended": "Diese Organisation ist gesperrt.",
+  "tenancy.tenant-suspended-help": "Vorübergehend kann sich niemand anmelden. Die Daten bleiben erhalten. Fragen Sie Ihren Administrator.",
+  "tenancy.tenant-suspended-retry": "Erneut versuchen"
 }

@@ -73,6 +73,7 @@ Index `IX_OutboxMessages_Pending` on (`OccurredAt`, `Sequence`) include (`RetryA
 |Two relays|A row another relay is leasing is skipped, never handed out twice; lease expiry = takeover|
 |`MarkSentAsync`|Deletes the rows (see retention); twice = no-op; a late `MarkFailedAsync` finds nothing: stays sent|
 |`MarkFailedAsync(id, error, retryAt)`|`FailedAttempts + 1`, `LastError`, `RetryAt` (`null` = dead letter), lease released|
+|`PostponeAsync(ids, until)`|`RetryAt = until`, lease released; no failed attempt|
 |Time|Only from `TimeProvider` (never `SYSUTCDATETIME()`): relays and tests share one clock|
 |`TryBeginAsync`|`false` when a committed row exists; else stages the row in the handler's DbContext|
 |Handler saves|Inbox row commits with the effect; a concurrent duplicate fails that save on the PK, is redelivered and then is `Duplicate`|

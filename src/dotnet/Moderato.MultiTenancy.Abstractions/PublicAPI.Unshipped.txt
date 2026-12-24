@@ -26,3 +26,7 @@ static Moderato.MultiTenancy.Abstractions.TenantContextExtensions.get_IsHostScop
 static Moderato.MultiTenancy.Abstractions.TenantContextExtensions.get_RequiredTenantId(Moderato.MultiTenancy.Abstractions.ITenantContext! context) -> Moderato.MultiTenancy.Primitives.TenantId
 static Moderato.MultiTenancy.Abstractions.TenantInfo.operator !=(Moderato.MultiTenancy.Abstractions.TenantInfo? left, Moderato.MultiTenancy.Abstractions.TenantInfo? right) -> bool
 static Moderato.MultiTenancy.Abstractions.TenantInfo.operator ==(Moderato.MultiTenancy.Abstractions.TenantInfo? left, Moderato.MultiTenancy.Abstractions.TenantInfo? right) -> bool
+Moderato.MultiTenancy.Abstractions.ITenantCatalog.FindBySlugAsync(Moderato.MultiTenancy.Primitives.TenantSlug slug, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.MultiTenancy.Abstractions.TenantInfo?>!
+Moderato.MultiTenancy.Abstractions.TenantInfo.IsSuspended.get -> bool
+Moderato.MultiTenancy.Abstractions.TenantInfo.Status.get -> Moderato.MultiTenancy.Primitives.TenantStatus
+Moderato.MultiTenancy.Abstractions.TenantInfo.Status.init -> void

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Context;
 using Moderato.Messaging.InProcess;
 using Moderato.Messaging.Tests.Fixtures;
 
@@ -20,9 +21,12 @@ public sealed class RelayingTheOutbox : IDisposable
     private OutboxRelay Relay(
         Action<OutboxRelayOptions>? configure = null,
         RecordingTransport? transport = null,
-        IOutboxStore? store = null)
+        IOutboxStore? store = null,
+        IContextGate? gate = null)
     {
         var services = MessagingTestHost.Services(_time, _script);
+        if (gate is not null)
+            services.AddSingleton(gate);
         services.AddMessaging("orders", m =>
         {
             m.Publishes<OrderPaidIntegrationEvent>();
@@ -311,7 +315,38 @@ public sealed class RelayingTheOutbox : IDisposable
             CancellationToken cancellationToken) =>
             inner.MarkFailedAsync(messageId, lastError, retryAt, cancellationToken);
 
+        public Task PostponeAsync(
+            IReadOnlyCollection<Guid> messageIds,
+            DateTimeOffset until,
+            CancellationToken cancellationToken) =>
+            inner.PostponeAsync(messageIds, until, cancellationToken);
+
         public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
             inner.GetBacklogAsync(cancellationToken);
+    }
+
+    [Fact]
+    public async Task Keeps_the_messages_behind_a_closed_gate_and_sends_them_once_it_opens()
+    {
+        var gate = new Gate();
+        var relay = Relay(gate: gate);
+        var message = Append();
+
+        await relay.RelayOnceAsync(Token);
+        Assert.Equal((OutboxEntryState.Pending, 0), (Entry(message).State, Entry(message).FailedAttempts));
+
+        gate.IsOpen = true;
+        _time.Advance(ContextGates.RecheckDelay);
+        await relay.RelayOnceAsync(Token);
+        Assert.Equal(OutboxEntryState.Sent, Entry(message).State);
+    }
+
+    private sealed class Gate : IContextGate
+    {
+        public bool IsOpen { get; set; }
+
+        public ValueTask<bool> IsOpenAsync(
+            IReadOnlyDictionary<string, string> headers,
+            CancellationToken cancellationToken) => ValueTask.FromResult(IsOpen);
     }
 }

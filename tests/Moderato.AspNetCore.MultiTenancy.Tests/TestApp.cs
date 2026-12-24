@@ -13,6 +13,8 @@ namespace Moderato.AspNetCore.MultiTenancy.Tests;
 /// </summary>
 internal sealed class TestApp : IAsyncDisposable
 {
+    public const string Suspended = "0193f000-0000-7000-8000-0000000000ff";
+
     private readonly WebApplication _app;
 
     private TestApp(WebApplication app) => _app = app;
@@ -58,7 +60,11 @@ internal sealed class TestApp : IAsyncDisposable
     {
         private static readonly TenantInfo[] Tenants = [
             new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From("acme"), "Acme"),
-            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex")
+            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex"),
+            new(TenantId.Parse(Suspended, null), TenantSlug.From("suspended"), "Suspended")
+            {
+                Status = TenantStatus.Suspended,
+            }
         ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>

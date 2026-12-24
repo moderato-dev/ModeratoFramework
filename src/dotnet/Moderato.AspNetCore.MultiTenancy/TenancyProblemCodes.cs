@@ -11,4 +11,7 @@ public static class TenancyProblemCodes
     /// catalog.
     /// </summary>
     public const string TenantUnknown = "tenancy.tenant-unknown";
+
+    /// <summary>403: an administrator suspended the tenant; nobody gets in, not even to read.</summary>
+    public const string TenantSuspended = "tenancy.tenant-suspended";
 }

@@ -1,5 +1,8 @@
 {
   "tenancy.tenant-slug-invalid": "Ceci n'est pas un nom de tenant valide.",
   "tenancy.tenant-required": "Cette requête nécessite un tenant et n'en indique aucun.",
-  "tenancy.tenant-unknown": "Le tenant de cette requête est inconnu."
+  "tenancy.tenant-unknown": "Le tenant de cette requête est inconnu.",
+  "tenancy.tenant-suspended": "Cette organisation est suspendue.",
+  "tenancy.tenant-suspended-help": "Personne ne peut se connecter pour le moment. Les données sont conservées. Demandez plus d'informations à votre administrateur.",
+  "tenancy.tenant-suspended-retry": "Réessayer"
 }

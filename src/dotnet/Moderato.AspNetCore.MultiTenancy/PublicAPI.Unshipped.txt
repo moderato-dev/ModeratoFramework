@@ -32,3 +32,4 @@ static Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtens
 Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver
 Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver.ClaimTenantResolver(string! claimType) -> void
 Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantSuspended = "tenancy.tenant-suspended" -> string!

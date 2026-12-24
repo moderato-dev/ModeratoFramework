@@ -30,3 +30,9 @@ static Moderato.Context.ContextServiceCollectionExtensions.AddModeratoContext(th
 Moderato.Context.CurrentUserAccessor.Principal.get -> System.Security.Claims.ClaimsPrincipal!
 Moderato.Context.CurrentUserAccessor.Set(string! userId, System.Security.Claims.ClaimsPrincipal! principal) -> void
 Moderato.Context.ICurrentUser.Principal.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.Context.ContextGates
+Moderato.Context.IContextGate
+Moderato.Context.IContextGate.IsOpenAsync(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+static Moderato.Context.ContextGates.AreContextGatesOpenAsync(this System.IServiceProvider! scope, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+static Moderato.Context.ContextGates.RecheckDelay.get -> System.TimeSpan
+static Moderato.Context.ContextServiceCollectionExtensions.AddContextGate<TGate>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TGate!>! factory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -223,6 +223,12 @@ public sealed class RelayingFromOneModuleToAnother(
             CancellationToken cancellationToken) =>
             inner.MarkFailedAsync(messageId, lastError, retryAt, cancellationToken);
 
+        public Task PostponeAsync(
+            IReadOnlyCollection<Guid> messageIds,
+            DateTimeOffset until,
+            CancellationToken cancellationToken) =>
+            inner.PostponeAsync(messageIds, until, cancellationToken);
+
         public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
             inner.GetBacklogAsync(cancellationToken);
     }

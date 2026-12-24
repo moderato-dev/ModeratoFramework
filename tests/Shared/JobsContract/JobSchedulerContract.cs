@@ -1,4 +1,5 @@
 using Moderato.Jobs.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs.Contract;
 
@@ -216,5 +217,23 @@ public abstract class JobSchedulerContract : JobsContract
 
         Assert.NotEqual(acme, globex);
         Assert.Equal(2, Probe.Runs.Count);
+    }
+
+    [Fact]
+    public async Task Keeps_the_jobs_of_a_suspended_tenant_and_runs_them_after_the_suspension_is_lifted()
+    {
+        await StartAsync();
+        Tenants.SetStatus(TestTenants.Acme, TenantStatus.Suspended);
+        await EnqueueAsync("acme", JobOptions.Deduplicate("mail"), tenant: TestTenants.Acme);
+        await EnqueueAsync("globex", tenant: TestTenants.Globex);
+
+        await Host.AdvanceAsync(TimeSpan.FromMinutes(3));
+        Assert.Equal(["globex"], Probe.Runs.Select(run => run.Key));
+
+        Tenants.SetStatus(TestTenants.Acme, TenantStatus.Active);
+        await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
+
+        Assert.Equal(["globex", "acme"], Probe.Runs.Select(run => run.Key));
+        Assert.Equal(1, Probe.Runs[1].Context.Attempt);
     }
 }

@@ -82,6 +82,9 @@ public static class BffDefaults
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";
 
+    /// <summary>The page a sign-in to a suspended tenant ends on.</summary>
+    public const string TenantSuspendedPath = "/bff/tenant-suspended";
+
     /// <summary>
     /// Where the identity provider returns the code (<c>redirect_uri</c>; register it at the identity provider).
     /// </summary>
