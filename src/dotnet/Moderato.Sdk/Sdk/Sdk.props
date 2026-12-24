@@ -90,6 +90,7 @@
     <PackageVersion Include="Moderato.Modules.Audit.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Identity.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />

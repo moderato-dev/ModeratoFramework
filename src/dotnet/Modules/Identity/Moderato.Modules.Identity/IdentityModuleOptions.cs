@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Messaging;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Modules.Identity;
@@ -20,6 +21,13 @@ internal sealed class IdentityModuleOptionsValidator(
 {
     public ValidateOptionsResult Validate(string? name, IdentityModuleOptions options)
     {
+        if (!services.IsService(typeof(IMessagePump)))
+        {
+            return ValidateOptionsResult.Fail(
+                "The identity module publishes app user events, but the host has no messaging to send them: add "
+                + "builder.AddModeratoMessaging(messaging => messaging.UseInProcess()) or another transport.");
+        }
+
         var isMultiTenant = services.IsService(typeof(ITenantContext));
         if (isMultiTenant == options.HasUsersPerTenant)
             return ValidateOptionsResult.Success;

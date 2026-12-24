@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Identity
 
-Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge, `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
+Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge (#231), `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
 
 Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
 
@@ -47,7 +47,22 @@ Tenant: sign-in and role refresh run in a scope of their own, in the tenant the 
 
 `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id`: filter "my" items on `ICurrentUser.UserId` in the handler (object-level authorization).
 
+## Who manages users and roles (ADR-0062)
+|Mode|In code|What happens|
+|-|-|-|
+|The identity provider|`i.UseProviderManagedUsers(roleMap, claimType?, scheme?)`|Everyone the provider lets in gets a minimal stored app user (id, login, name) at the first sign-in; claims become static roles through `roleMap` at every sign-in; no management endpoints. A policy in `Schemes:<scheme>` or `UseSignInPolicy<T>` stays|
+|The app|Default (`RoleSource:Kind = Database`)|Roles are kept in the store; management module: #230, #99|
+
+```csharp
+builder.AddModeratoIdentity(i => i
+    .UseProviderManagedUsers(new Dictionary<string, string[]> { ["bank-teller"] = ["teller"] })   // claim value → static roles
+    .AddRole("teller", BankingPermissions.AccountsRead, BankingPermissions.AccountsOpen));        // static role → permissions
+```
+Everyone at the provider: restrict who gets a token there (Entra ID: "assignment required"), or set a sign-in policy.
+
 ## Role source and refresh
+One role source per app; never two together.
+
 |`RoleSource:Kind`|Roles from|
 |-|-|
 |`Database` (default)|`AppUser.Roles` in the store, managed in the app|

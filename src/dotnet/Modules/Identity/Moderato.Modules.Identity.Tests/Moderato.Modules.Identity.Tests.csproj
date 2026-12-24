@@ -24,6 +24,7 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
+    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <Using Include="Xunit" />
     <Using Include="Moderato.Testing.Integration" />
     <Using Include="Moderato.AspNetCore.Bff.Tests" />

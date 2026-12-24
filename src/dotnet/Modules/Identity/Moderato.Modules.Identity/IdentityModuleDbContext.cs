@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Outbox;
 
 namespace Moderato.Modules.Identity;
 
@@ -32,6 +33,7 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
     {
         base.OnModelCreating(builder);
         builder.HasDefaultSchema(IdentityModuleTables.Schema);
+        builder.ApplyModeratoOutbox();
         // The sizes of the frozen migration, where they differ from the default length.
         builder.Entity<IdentityModuleUser>(user =>
         {

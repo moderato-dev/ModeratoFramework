@@ -4,7 +4,21 @@
       {
         "Name": "sbemulatorns",
         "Queues": [],
+        //#if (authLocal)
+        "Topics": [
+          {
+            "Name": "identity",
+            "Properties": {
+              "DefaultMessageTimeToLive": "PT1H",
+              "DuplicateDetectionHistoryTimeWindow": "PT5M",
+              "RequiresDuplicateDetection": true
+            },
+            "Subscriptions": []
+          }
+        ]
+        //#else
         "Topics": []
+        //#endif
       }
     ],
     "Logging": {

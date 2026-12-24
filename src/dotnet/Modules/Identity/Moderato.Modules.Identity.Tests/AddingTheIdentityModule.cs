@@ -38,7 +38,16 @@ public sealed class AddingTheIdentityModule
         var model = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Model;
 
         Assert.All(model.GetEntityTypes(), entity => Assert.Equal(IdentityModuleTables.Schema, entity.GetSchema()));
-        Assert.Equal(["AppUserRoles", "AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers"],
+        Assert.Equal(
+            [
+                "AppUserRoles",
+                "AspNetUserClaims",
+                "AspNetUserLogins",
+                "AspNetUserTokens",
+                "AspNetUsers",
+                "InboxMessages",
+                "OutboxMessages",
+            ],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
     }
 
@@ -65,6 +74,20 @@ public sealed class AddingTheIdentityModule
     [Fact]
     public void Without_a_database_the_module_refuses_to_be_added() =>
         Assert.Throws<InvalidOperationException>(() => Build(_ => { }));
+
+    [Fact]
+    public async Task Without_messaging_for_its_events_the_host_does_not_start()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Services.AddAuthentication();
+        builder.AddIdentityModule(identity => identity.UseSqlServer(ConnectionString));
+        await using var app = builder.Build();
+
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => app.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("AddModeratoMessaging", exception.Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void A_connection_string_without_its_own_setting_falls_back_to_the_named_default()

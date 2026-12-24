@@ -94,6 +94,7 @@ public sealed class ChoosingTheUserScope
         builder.Services.AddAuthentication();
         if (isMultiTenant)
             builder.Services.AddModeratoMultiTenancy();
+        builder.AddMessagingWithoutRelay();
         builder.AddIdentityModule(identity => configure(identity.UseSqlServer(ConnectionString)));
         return builder.Build();
     }

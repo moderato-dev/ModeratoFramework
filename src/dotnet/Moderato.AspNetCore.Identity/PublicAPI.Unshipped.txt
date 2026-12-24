@@ -61,6 +61,7 @@ Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.Services.get -> Microsoft.E
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseAppUserResolver<TResolver>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseAppUserStore<TStore>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseInMemoryAppUserStore() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseProviderManagedUsers(System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>! roleMap, string? claimType = null, string! scheme = "Moderato.Bff.OpenIdConnect") -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseRoleSource<TSource>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseSignInPolicy<TPolicy>(string! scheme) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityOptions

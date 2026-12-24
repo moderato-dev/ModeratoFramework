@@ -1,4 +1,8 @@
 #nullable enable
+Moderato.Modules.Identity.Migrations.AddAppUserEvents
+Moderato.Modules.Identity.Migrations.AddAppUserEvents.AddAppUserEvents() -> void
+override Moderato.Modules.Identity.Migrations.AddAppUserEvents.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddAppUserEvents.Up() -> void
 Moderato.Modules.Identity.Migrations.CreateIdentityAccounts
 Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.CreateIdentityAccounts() -> void
 Moderato.Modules.Identity.Migrations.IdentityMigrations

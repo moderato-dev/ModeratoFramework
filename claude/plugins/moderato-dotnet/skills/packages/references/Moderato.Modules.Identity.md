@@ -36,6 +36,18 @@ An e-mail never links a login: an unknown login with a known e-mail is a new app
 
 Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in form knows no tenant: create local accounts outside a tenant.
 
+## Events
+Published through the module's outbox, in the transaction of the change, also for a change with `UserManager`; a change that fails or rolls back publishes nothing. The host needs messaging (`AddModeratoMessaging`), else it does not start. Contracts: [`.Contracts`](Moderato.Modules.Identity.Contracts.md).
+
+|Event|When|
+|-|-|
+|`AppUserCreated`|A new app user (first sign-in, or `CreateAsync`)|
+|`LoginAdded` · `LoginRemoved`|A login is added, the first one included · removed (`UserManager.RemoveLoginAsync`)|
+|`AppUserRolesChanged`|The roles differ after a sign-in, refresh or change; the first roles of a new user too. Same roles: nothing|
+|`AppUsersMerged`|Contract only; merging is #231|
+
+The tenant is the message's `tenant-id` header, not in the body. Partition key: the app user id, so one user's events stay in order.
+
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
@@ -45,5 +57,5 @@ Local accounts, hooks (the app's endpoints, no framework UI yet): register = `Us
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0062 · ADR-0036 · ADR-0005 (module migrations)
-- Other modules key on the app user id, never on these tables.
+- Other modules key on the app user id and follow the events, never these tables. Roles in the `AppUserRoles` table change only through `IAppUserStore` (the event lists all roles of the user).
 - Login keys: provider 128, key 256 characters (`IdentityModuleTables`): fits a SQL Server index key and an OpenID Connect `sub`. Other text columns: `StringLengths.Default`; password hash, stamps, phone number, claims, tokens and the provider display name are explicitly `nvarchar(max)`, as ASP.NET Core Identity maps them.

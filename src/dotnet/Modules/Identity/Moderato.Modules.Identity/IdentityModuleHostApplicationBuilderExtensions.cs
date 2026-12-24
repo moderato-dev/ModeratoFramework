@@ -7,6 +7,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
+using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Messaging;
+using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity;
 
@@ -74,8 +77,8 @@ public static class IdentityModuleHostApplicationBuilderExtensions
 {
     /// <summary>Stores the app users of every sign-in scheme in ASP.NET Core Identity
     /// (<see cref="IdentityModuleUser"/>, schema <c>identity</c>): call it before <c>AddModeratoIdentity</c>, which
-    /// then uses it as its app user store. Identity's options stay ASP.NET Core's
-    /// (<c>services.Configure&lt;IdentityOptions&gt;</c>).</summary>
+    /// then uses it as its app user store. The host also adds messaging (<c>AddModeratoMessaging</c>) for the app user
+    /// events. Identity's options stay ASP.NET Core's.</summary>
     /// <exception cref="InvalidOperationException">No database.</exception>
     public static IHostApplicationBuilder AddIdentityModule(
         this IHostApplicationBuilder builder,
@@ -106,15 +109,30 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         if (settings.HasUsersPerTenant)
         {
             services.AddDbContext<IdentityModuleDbContext, PerTenantIdentityModuleDbContext>(database);
+            services.AddAppUserEvents<PerTenantIdentityModuleDbContext>();
             identity.AddEntityFrameworkStores<PerTenantIdentityModuleDbContext>();
         }
         else
         {
             services.AddDbContext<IdentityModuleDbContext>(database);
+            services.AddAppUserEvents<IdentityModuleDbContext>();
             identity.AddEntityFrameworkStores<IdentityModuleDbContext>();
         }
 
         services.TryAddScoped<IAppUserStore, IdentityAppUserStore>();
         return builder;
+    }
+
+    private static void AddAppUserEvents<TDbContext>(this IServiceCollection services)
+        where TDbContext : IdentityModuleDbContext
+    {
+        services.AddMessaging(IdentityModuleTables.Schema, messaging => messaging
+            .Publishes<AppUserCreatedIntegrationEvent>()
+            .Publishes<LoginAddedIntegrationEvent>()
+            .Publishes<LoginRemovedIntegrationEvent>()
+            .Publishes<AppUserRolesChangedIntegrationEvent>()
+            .UseEntityFrameworkOutbox<TDbContext>());
+        services.ConfigureDbContext<TDbContext>(
+            (provider, options) => options.AddInterceptors(new AppUserEventsInterceptor(provider)));
     }
 }

@@ -50,6 +50,19 @@ public sealed class SigningInWithUsersPerTenant(
     }
 
     [Fact]
+    public async Task The_events_carry_the_tenant_next_to_the_app_user()
+    {
+        await using var app = await StartAsync();
+
+        var id = await SignInAsync(app, "event", TestTenants.Acme);
+
+        var created = Assert.Single(
+            await database.Database.ReadOutboxAsync("identity", "identity.app-user-created.v1", Cancel),
+            message => message.Body.GetProperty("appUserId").GetString() == id);
+        Assert.Equal(TestTenants.Acme, created.Headers["tenant-id"]);
+    }
+
+    [Fact]
     public async Task The_session_of_a_tenant_user_survives_the_role_refresh()
     {
         await using var app = await StartAsync();
@@ -86,8 +99,12 @@ public sealed class SigningInWithUsersPerTenant(
 
     private Task<IdentityApp> StartAsync() => IdentityApp.StartAsync(
         settings: IdentityApp.OpenSignIn,
-        store: builder => builder.AddIdentityModule(
-            identity => identity.UseSqlServer(database.Database.ConnectionString).UseUsersPerTenant()));
+        store: builder =>
+        {
+            builder.AddMessagingWithoutRelay();
+            builder.AddIdentityModule(
+                identity => identity.UseSqlServer(database.Database.ConnectionString).UseUsersPerTenant());
+        });
 
     private static FakeOidcUser User(string subject, string? tenant) => tenant is null
         ? new FakeOidcUser(subject, subject)

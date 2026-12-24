@@ -189,8 +189,11 @@ public sealed class SigningInWithStoredAppUsers(
             all[key] = value;
         return IdentityApp.StartAsync(
             settings: all,
-            store: builder => builder.AddIdentityModule(
-                identity => identity.UseSqlServer(database.Database.ConnectionString)),
+            store: builder =>
+            {
+                builder.AddMessagingWithoutRelay();
+                builder.AddIdentityModule(identity => identity.UseSqlServer(database.Database.ConnectionString));
+            },
             isMultiTenant: false);
     }
 
