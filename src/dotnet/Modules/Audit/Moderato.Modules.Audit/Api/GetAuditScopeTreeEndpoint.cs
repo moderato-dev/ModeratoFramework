@@ -16,7 +16,7 @@ internal sealed class GetAuditScopeTreeEndpoint : IEndpoint
         var modules = app.ServiceProvider.GetRequiredService<AuditedModules>().Names;
         app.MapGet("/scopes/{scopeId:guid}/tree",
             async (
-                Guid scopeId,
+                [FromRoute] Guid scopeId,
                 [FromServices] IAuditRecordReadStore records,
                 HttpContext context,
                 CancellationToken cancellationToken) =>

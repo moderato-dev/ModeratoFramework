@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Moderato.Auditing.Primitives;
 using Moderato.Messaging;
 using Moderato.Modules.Audit.Contracts;
@@ -22,8 +21,8 @@ public sealed class FollowingABusinessAction(
         await using var app = await AuditApp.StartAsync(database.ConnectionString);
         var (order, handler, job) = (NewScope(app), NewScope(app), NewScope(app));
         await StoreAsync(app, Records.Note(app.Time, entityId: "order", scopeId: order));
-        await StoreAsync(app, Records.Note(app.Time, entityId: "handler", scopeId: handler) with { ParentScopeId = order });
-        await StoreAsync(app, Records.Note(app.Time, entityId: "job", scopeId: job) with { ParentScopeId = handler });
+        await StoreAsync(app, After(order, Records.Note(app.Time, entityId: "handler", scopeId: handler)));
+        await StoreAsync(app, After(handler, Records.Note(app.Time, entityId: "job", scopeId: job)));
         await StoreAsync(app, Records.Note(app.Time, entityId: "other"));
 
         var fromTheTop = await GetTreeAsync(app, order, AuditApp.ReadChanges);
@@ -40,8 +39,8 @@ public sealed class FollowingABusinessAction(
     {
         await using var app = await AuditApp.StartAsync(database.ConnectionString);
         var (unrecorded, first, second) = (NewScope(app), NewScope(app), NewScope(app));
-        await StoreAsync(app, Records.Note(app.Time, entityId: "first", scopeId: first) with { ParentScopeId = unrecorded });
-        await StoreAsync(app, Records.Note(app.Time, entityId: "second", scopeId: second) with { ParentScopeId = unrecorded });
+        await StoreAsync(app, After(unrecorded, Records.Note(app.Time, entityId: "first", scopeId: first)));
+        await StoreAsync(app, After(unrecorded, Records.Note(app.Time, entityId: "second", scopeId: second)));
 
         var tree = await GetTreeAsync(app, second, AuditApp.ReadChanges);
 
@@ -56,8 +55,8 @@ public sealed class FollowingABusinessAction(
         await StoreAsync(app, Records.Note(app.Time, entityId: "order", scopeId: order));
         await StoreAsync(
             app,
-            Records.Note(app.Time, entityId: "invoice", scopeId: invoice, module: "invoices") with { ParentScopeId = order });
-        await StoreAsync(app, Records.Note(app.Time, entityId: "note", scopeId: note) with { ParentScopeId = invoice });
+            After(order, Records.Note(app.Time, entityId: "invoice", scopeId: invoice, module: "invoices")));
+        await StoreAsync(app, After(invoice, Records.Note(app.Time, entityId: "note", scopeId: note)));
 
         var tree = await GetTreeAsync(app, order, AuditApp.ReadChanges);
 
@@ -90,6 +89,9 @@ public sealed class FollowingABusinessAction(
     private static Uri Tree(Guid scopeId) => new($"/api/moderato/audit/scopes/{scopeId}/tree", UriKind.Relative);
 
     private static Guid NewScope(AuditApp app) => Guid.CreateVersion7(app.Time.GetUtcNow());
+
+    private static AuditRecordedIntegrationEvent After(Guid parentScopeId, AuditRecordedIntegrationEvent record) =>
+        record with { ParentScopeId = parentScopeId };
 
     private static async Task StoreAsync(AuditApp app, AuditRecordedIntegrationEvent record)
     {
