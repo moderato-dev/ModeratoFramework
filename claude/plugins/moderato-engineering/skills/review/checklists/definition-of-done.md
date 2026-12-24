@@ -3,7 +3,7 @@
 |Item|Verified by|
 |-|-|
 |Ticket, Conventional Commits, branch name|Hooks + PR check|
-|TDD, behavioural test names|Check flags code without test changes; rest by review|
+|Good tests (`dotnet-testing`: when a test is needed), behavioural test names|Check flags code without test changes; rest by review, not by commit order|
 |Code layout: guards, blank lines between load · act · save, primary constructors, `Match`, 120 columns|IDE2001, MOD0108, MOD0901, MOD0902, MOD0903 (build); grouping: review|
 |`CancellationToken` everywhere|CA2016 + convention test|
 |Lists paged|Convention test|

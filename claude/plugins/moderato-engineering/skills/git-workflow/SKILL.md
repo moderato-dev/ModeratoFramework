@@ -36,6 +36,6 @@ A patch never breaks: only fixes and patch updates; no API, event, permission or
 1. One module, under agreed size.
 2. No contracts, auth, migrations, Bicep, pipelines, framework files.
 3. No new package or major upgrade.
-4. Patch update, bugfix with red→green test, or small change on an existing pattern.
+4. Patch update, bugfix with a test that fails without the fix, or small change on an existing pattern.
 5. All checks + smoke tests green, comments resolved.
 6. If UI changed: Storybook builds and every story passes the jsdom axe test.
