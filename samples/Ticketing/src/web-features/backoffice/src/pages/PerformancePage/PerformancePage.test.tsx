@@ -27,6 +27,32 @@ describe('Performances', () => {
     });
   });
 
+  it('refuses a price above the maximum at its field and sends nothing', async () => {
+    const { host } = await renderAt(`/backoffice/performances/${performanceId}`);
+    await userEvent.type(await screen.findByTestId('price-Balcony-Student'), '10001');
+    await userEvent.click(screen.getByTestId('save-prices'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('price-Balcony-Student')).toHaveAccessibleDescription(
+        'Enter a price from €0.00 to €10,000.00, or leave it empty.',
+      );
+    });
+    expect(screen.getByTestId('price-Balcony-Student')).toHaveValue('€10,001.00');
+    expect(host.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
+  it('saves the price that was typed, also between two steps', async () => {
+    const { host } = await renderAt(`/backoffice/performances/${performanceId}`);
+    await userEvent.type(await screen.findByTestId('price-Balcony-Student'), '12.30');
+    await userEvent.click(screen.getByTestId('save-prices'));
+
+    await waitFor(() => {
+      expect(host.calls.find((c) => c.method === 'PUT')?.body).toMatchObject({
+        prices: [{ priceInCents: 5000 }, { priceInCents: 1230 }],
+      });
+    });
+  });
+
   it('asks before leaving a price list with unsaved changes', async () => {
     const { router } = await renderAt(`/backoffice/performances/${performanceId}`);
     await userEvent.type(await screen.findByTestId('price-Balcony-Student'), '25');
