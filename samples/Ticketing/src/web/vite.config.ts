@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [
     react(),
     moderatoUi({ combine: ['@moderato-dev/ui-tailwind'] }), // the components behind the UI contracts (ADR-0040)
-    moderatoI18n({ namespace: 'app' }), // typed message keys from src/locales/en.json; <noscript> per language
+    moderatoI18n({ namespace: 'app' }), // typed message keys from the base language of languages.json; <noscript> per language
     moderatoBrowserSupport(), // blocks a browser outside package.json "browserslist" (ADR-0052)
   ],
   build: {

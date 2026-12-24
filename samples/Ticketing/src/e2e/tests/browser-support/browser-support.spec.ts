@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import languages from '../../../../languages.json' with { type: 'json' };
 import { bob } from '../shared/personas.js';
 import { signIn } from '../shared/sign-in.js';
 
+const appLanguages = [languages.base, ...languages.extra];
 const internetExplorer = 'Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko';
 
 function cspViolations(page: Page): string[] {
@@ -37,9 +39,24 @@ test.describe('Browser support', { tag: '@browser' }, () => {
       await page.goto('/');
 
       await expect(page).toHaveURL(/\/unsupported\.html$/);
-      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      for (const language of appLanguages) {
+        const section = page.locator(`section[lang="${language}"]`);
+        await expect(section.getByRole('heading', { level: 1 })).toBeVisible();
+      }
       await expect(page.getByRole('listitem').first()).toBeVisible();
       expect(violations).toEqual([]);
+    });
+  });
+
+  test.describe('a browser without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('is asked to turn it on, in every app language', async ({ page }) => {
+      await page.goto('/');
+
+      for (const language of appLanguages) {
+        await expect(page.locator(`noscript p[lang="${language}"]`)).toBeVisible();
+      }
     });
   });
 });

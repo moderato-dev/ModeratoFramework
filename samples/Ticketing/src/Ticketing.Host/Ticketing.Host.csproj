@@ -10,6 +10,11 @@
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
   </PropertyGroup>
 
+  <!-- The app's languages (HostSettings.Cultures), next to the host's assembly; also in the output of the test projects. -->
+  <ItemGroup>
+    <Content Include="../../languages.json" Link="languages.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- dotnet publish serves the web app from wwwroot: build it first (pnpm build). -->
   <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/../web/dist/index.html')">
     <None Include="../web/dist/**" Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
