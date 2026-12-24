@@ -42,6 +42,7 @@ Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, ([FromBo
 ## Paging
 - Always; default 25, max 100 (more → 400); out-of-range page → 200 empty list + correct metadata.
 - `PagedResult`: items, page, pageSize, totalItems, totalPages. GET lists bind `[AsParameters] <X>Query : PageRequest`.
+- Sort: a list the user can sort has `<X>Sort Sort` (enum of the sortable columns, first = default; string converter) and `SortDirection Direction` (`Moderato.Contracts`); never a free column name. GET binds enums by exact name (`?sort=Balance&direction=Descending`), another value → 400.
 - Stable default sort per type, unique key as tiebreaker. Offset paging; cursor only with a reason.
 
 ## Concurrency

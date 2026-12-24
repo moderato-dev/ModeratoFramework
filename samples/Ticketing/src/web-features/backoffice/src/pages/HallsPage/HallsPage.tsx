@@ -7,6 +7,7 @@ import {
   Pagination,
   Stack,
   Table,
+  TextField,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/model';
@@ -25,11 +26,18 @@ export function HallsPage() {
   });
   const pages = list.pagination(data);
   const columns: TableColumn<Hall>[] = [
-    { id: 'name', header: t('halls.column.name'), isRowHeader: true, cell: (h) => h.name },
     {
-      id: 'capacity',
+      id: 'Name',
+      header: t('halls.column.name'),
+      isRowHeader: true,
+      isSortable: true,
+      cell: (h) => h.name,
+    },
+    {
+      id: 'Capacity',
       header: t('halls.column.capacity'),
       align: 'end',
+      isSortable: true,
       cell: (h) => String(h.capacity),
     },
   ];
@@ -42,6 +50,19 @@ export function HallsPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(h) => h.hallId}
+        testId="halls"
+        filters={
+          <TextField
+            name="q"
+            type="search"
+            label={t('halls.search')}
+            value={list.filters.q}
+            onChange={(q) => {
+              list.setFilters({ q });
+            }}
+            testId="halls-search"
+          />
+        }
         isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('halls.empty')} />}
       />

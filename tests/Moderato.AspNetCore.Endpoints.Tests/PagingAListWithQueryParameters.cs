@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Moderato.AspNetCore.Endpoints.Tests.Fixtures;
+using Moderato.Contracts;
 using Moderato.Testing.Integration;
 
 namespace Moderato.AspNetCore.Endpoints.Tests;
@@ -69,6 +70,22 @@ public sealed class PagingAListWithQueryParameters : IAsyncLifetime
             await response.Content.ReadFromJsonAsync<AccountsQuery>(TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("?direction=Descending", SortDirection.Descending)]
+    [InlineData("?direction=Ascending", SortDirection.Ascending)]
+    [InlineData("", SortDirection.Ascending)]
+    public async Task A_sort_direction_binds_by_its_name_and_is_ascending_when_absent(
+        string queryString,
+        SortDirection expected)
+    {
+        using var response = await _client.GetAsync(
+            new Uri($"/accounts{queryString}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        await response.AssertStatusAsync(System.Net.HttpStatusCode.OK);
+        var query = await response.Content.ReadFromJsonAsync<AccountsQuery>(TestContext.Current.CancellationToken);
+        Assert.Equal(expected, query!.Direction);
+    }
 
     private async Task<EligibleCustomersQuery> GetAsync(string uri)
     {

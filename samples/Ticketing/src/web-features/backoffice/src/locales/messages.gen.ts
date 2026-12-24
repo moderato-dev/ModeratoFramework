@@ -12,6 +12,8 @@ export interface BackofficeMessages {
   'halls.column.capacity': NoParameters;
   /** No halls yet */
   'halls.empty': NoParameters;
+  /** Search a hall by name */
+  'halls.search': NoParameters;
   /** New hall */
   'hall.form': NoParameters;
   /** Hall name */
@@ -46,6 +48,8 @@ export interface BackofficeMessages {
   'performances.column.state': NoParameters;
   /** No performances yet */
   'performances.empty': NoParameters;
+  /** All */
+  'performances.filter.all': NoParameters;
   /** Schedule a performance */
   'performance.form': NoParameters;
   /** Hall */

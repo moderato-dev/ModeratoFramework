@@ -19,7 +19,7 @@ A package depends only on lower levels. The suffix shows the project layer: `.Pr
 |`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFoundError`, `RuleViolationError`, …), `ConcurrencyConflictError`, `StaleVersionError`|
 |`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, `[ValueObject<TValue>]`, `IValueObject`, JSON converter bases|
 |`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per value object: `Create`, `TryCreate`, `From`, parsing, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
-|`Moderato.Contracts`|`PageRequest`, `PagedResult`|
+|`Moderato.Contracts`|`PageRequest`, `PagedResult`, `SortDirection`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
 |`Moderato.MultiTenancy.Primitives`|`TenantId` (GUID, the key), `TenantSlug` (readable name), `InvalidTenantSlugError`; opt-in|
 |`Moderato.Auditing.Primitives`|Audit record model (`AuditLevel`, `AuditValue`, `AuditRecord`, …) and wire contract `AuditRecordedIntegrationEvent`|

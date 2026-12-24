@@ -123,4 +123,27 @@ public sealed class ReadingAnAccount(
             Cancellation);
         Assert.Equal((3L, 2, "Account 3"), (page.TotalItems, page.TotalPages, Assert.Single(page.Items).Name));
     }
+
+    [Fact]
+    public async Task A_customers_accounts_are_sorted_on_the_column_and_in_the_direction_asked_for()
+    {
+        using var teller = api.Teller();
+        var customerId = await teller.RegisterCustomerAsync("Barbara Liskov");
+        foreach (var name in new[] { "First", "Second" })
+        {
+            await teller.OpenAccountAsync(customerId, name);
+            api.Time.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        using var response = await teller.GetAsync(
+            new Uri(
+                $"/api/banking/customers/{customerId}/accounts?sort=OpenedAt&direction=Descending",
+                UriKind.Relative),
+            Cancellation);
+
+        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
+            BankingJson.Options,
+            Cancellation);
+        Assert.Equal(["Second", "First"], page.Items.Select(a => a.Name));
+    }
 }

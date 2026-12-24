@@ -43,16 +43,6 @@ export function DemoListPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('title')} description={t('description')} />
-      <TextField
-        name="q"
-        type="search"
-        testId="demo-search"
-        label={t('search')}
-        value={list.filters.q}
-        onChange={(q) => {
-          list.setFilters({ q });
-        }}
-      />
       {data ? (
         <Text tone="muted" testId="item-count">
           {t('count', { count: data.totalItems })}
@@ -64,6 +54,18 @@ export function DemoListPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(item) => item.id}
+        filters={
+          <TextField
+            name="q"
+            type="search"
+            testId="demo-search"
+            label={t('search')}
+            value={list.filters.q}
+            onChange={(q) => {
+              list.setFilters({ q });
+            }}
+          />
+        }
         isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('empty.title')} />}
       />

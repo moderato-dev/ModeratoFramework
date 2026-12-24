@@ -29,10 +29,11 @@ export interface TableColumn<T> {
 }
 
 /**
- * Many records of one kind in rows and columns, with sorting, selection and a row action. One record: `DescriptionList`.
+ * Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
  * @keyboard Arrow keys move through rows and cells; Space selects a row; Enter runs the row action, or sorts on a column header.
- * @a11y A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading.
+ * @a11y The filters are a named group before the grid; clearing them moves the focus to the first field. A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading.
  * @behaviour Shows `rows` in the given order: sorting, filtering and paging happen on the server, with `Pagination` below the table.
+ * @behaviour No rows while a filter is active: a "nothing matches" text instead of `emptyState`.
  * @behaviour Loading without rows shows a spinner; loading with rows keeps them visible.
  */
 export interface TableProps<T> extends BaseProps {
@@ -48,6 +49,10 @@ export interface TableProps<T> extends BaseProps {
   sort?: TableSort;
   /** The user chose another column or order: load the rows again. */
   onSortChange?: (sort: TableSort) => void;
+  /** Fields above the table that narrow its rows: controlled, keep their values in the URL. */
+  filters?: ReactNode;
+  /** The user cleared all filters. Pass it only while a filter is active: with `filters` it shows the button. */
+  onClearFilters?: (() => void) | undefined;
   /** How many rows the user can select; `multiple` adds checkboxes. @defaultValue `'none'` */
   selectionMode?: 'none' | 'single' | 'multiple';
   /** Ids of the selected rows: controlled. */
@@ -58,6 +63,6 @@ export interface TableProps<T> extends BaseProps {
   onRowAction?: (id: string) => void;
   /** The rows are being loaded. @defaultValue `false` */
   isLoading?: boolean;
-  /** Shown when `rows` is empty and not loading: an `EmptyState`. */
+  /** Shown when `rows` is empty, not loading and not filtered: an `EmptyState`. */
   emptyState?: ReactNode;
 }

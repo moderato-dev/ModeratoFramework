@@ -14,6 +14,19 @@ describe('Performances', () => {
     expect(screen.getByTestId('performance-status-Draft')).toBeInTheDocument();
   });
 
+  it('filters on the state through the URL, and the host does the filtering', async () => {
+    const { host, router } = await renderAt('/backoffice/performances');
+    await userEvent.selectOptions(await screen.findByTestId('performances-state'), 'OnSale');
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ state: 'OnSale' });
+    });
+    await waitFor(() => {
+      expect(
+        host.calls.findLast((c) => c.method === 'QUERY' && c.path.endsWith('/performances'))?.body,
+      ).toMatchObject({ state: 'OnSale', page: 1 });
+    });
+  });
+
   it('asks for the hall and the date before it schedules a performance', async () => {
     const { host } = await renderAt('/backoffice/performances');
     await userEvent.type(await screen.findByTestId('performance-title'), 'Autumn Concert');

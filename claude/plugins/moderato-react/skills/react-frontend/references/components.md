@@ -26,7 +26,8 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Spinner](components/Spinner.md): A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.
 - [Progress](components/Progress.md): How far a longer task is: an upload, an export. A short wait of unknown length: `Spinner`.
 - [Alert](components/Alert.md): A message inside the page that stays: a failure, a warning, a notice. A short confirmation after an action: a toast (`ToastProvider`).
-- [Badge](components/Badge.md): A short status or category next to a name or in a table cell. A message: `Alert`.
+- [Badge](components/Badge.md): A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.
+- [StatusBadge](components/StatusBadge.md): The status of a record (order, user, document), with the same colour and icon for the same meaning in the whole app. A category or a count: `Badge`.
 - [ToastProvider](components/ToastProvider.md): The place where toasts appear, once around the app (the shell renders it). Show one: `useToast().show(…)` from `@moderato-dev/ui-contracts`.
 - [Stack](components/Stack.md): Puts things below or next to each other with equal space: the default for layout. Equal columns: `Grid`.
 - [Grid](components/Grid.md): Equal columns, as many as fit: cards, tiles. One row or column: `Stack`; records: `Table`.
@@ -35,4 +36,4 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Text](components/Text.md): A paragraph. A title: `Heading`; a message that needs attention: `Alert`.
 - [EmptyState](components/EmptyState.md): Shown where a list or table would be when there is nothing yet, with the first step.
 - [PageHeader](components/PageHeader.md): Top of every page: its title, the way back and the actions for the whole page.
-- [Table](components/Table.md): Many records of one kind in rows and columns, with sorting, selection and a row action. One record: `DescriptionList`.
+- [Table](components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.

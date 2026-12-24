@@ -412,11 +412,28 @@
             "name": "IsClosedIncluded",
             "in": "query",
             "description": "Whether closed accounts are listed too.",
-            "required": true,
             "schema": {
               "type": "boolean"
             },
             "example": false
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "description": "The column to sort on.",
+            "schema": {
+              "$ref": "#/components/schemas/AccountSort"
+            },
+            "example": "Balance"
+          },
+          {
+            "name": "Direction",
+            "in": "query",
+            "description": "The order of that column.",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            },
+            "example": "Descending"
           },
           {
             "name": "Page",
@@ -1438,6 +1455,13 @@
           }
         },
         "description": "An account."
+      },
+      "AccountSort": {
+        "enum": [
+          "OpenedAt",
+          "Balance"
+        ],
+        "description": "The columns a customer's accounts can be sorted on; the first is the default."
       },
       "AuditRecordItem": {
         "required": [
@@ -2634,6 +2658,13 @@
           }
         },
         "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "SortDirection": {
+        "enum": [
+          "Ascending",
+          "Descending"
+        ],
+        "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
       },
       "StartTransferRequest": {
         "required": [

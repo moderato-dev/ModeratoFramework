@@ -60,6 +60,15 @@ public sealed class DocumentingQueriesAndPaging : IAsyncLifetime
     }
 
     [Fact]
+    public void A_sort_direction_is_optional_and_documented_by_name()
+    {
+        Assert.False(_document.Operation("/api/banking/customers", "GET").Parameter("Direction").Required);
+        Assert.Equal(
+            ["Ascending", "Descending"],
+            _document.Component("SortDirection").Enum!.Select(value => value!.GetValue<string>()));
+    }
+
+    [Fact]
     public void A_query_parameter_gets_the_example_and_description_of_its_property()
     {
         var search = _document.Operation("/api/banking/customers", "GET").Parameter("Search");

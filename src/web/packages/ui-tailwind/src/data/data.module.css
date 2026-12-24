@@ -1,5 +1,9 @@
 @reference '../styles/theme.css';
 
+.filters {
+  @apply mb-4 flex flex-wrap items-end gap-4;
+}
+
 .table {
   @apply w-full border-collapse text-sm;
 }

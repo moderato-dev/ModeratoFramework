@@ -10,7 +10,7 @@ export interface UiMessages {
     range: (from: number, to: number, total: number) => string;
     pageSize: string;
   };
-  table: { loading: string };
+  table: { loading: string; filters: string; clearFilters: string; noMatches: string };
   combobox: { showSuggestions: string; loading: string };
   date: { pickDate: string };
   toast: { region: string; dismiss: string };
@@ -28,7 +28,12 @@ export const defaultUiMessages: UiMessages = {
     range: (from, to, total) => `${from}–${to} of ${total}`,
     pageSize: 'Rows per page',
   },
-  table: { loading: 'Loading…' },
+  table: {
+    loading: 'Loading…',
+    filters: 'Filters',
+    clearFilters: 'Clear filters',
+    noMatches: 'Nothing matches these filters.',
+  },
   combobox: { showSuggestions: 'Show suggestions', loading: 'Loading…' },
   date: { pickDate: 'Pick a date' },
   toast: { region: 'Notifications', dismiss: 'Dismiss' },

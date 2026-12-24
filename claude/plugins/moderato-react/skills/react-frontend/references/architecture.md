@@ -61,7 +61,7 @@ customer-notes/      (src/web-features/)
     i18n.ts  routes.ts  index.ts   (namespace · lazy routes with their URL state · public surface)
     pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
     components/                    parts used by > 1 page: add when needed
-    lib/                           constants.ts (intervals, currency) · <enum>Tone.ts (badge tone per state): add when needed
+    lib/                           constants.ts (intervals, currency) · <enum>Kind.ts (StatusBadge kind per state): add when needed
   test/setup.ts                    shared test setup; a fake backend used by > 1 page test goes in test/ too
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
@@ -82,7 +82,7 @@ Shared helpers live in the packages, never copied per feature: `useFormat().mone
 - `rootRoute` (shell) renders the app layout around an `<Outlet />`, with the not-found page. Features hang routes under it; the app mounts them.
 ```ts
 // src/web/features/demo/src/routes.ts
-const demoSearch = listSearch();   // sortable once the API sorts: listSearch(['name'], { sort: 'name' })
+const demoSearch = listSearch();   // sortable once the API sorts: listSearch(['Name'], { sort: 'Name' })
 export const demoListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo',

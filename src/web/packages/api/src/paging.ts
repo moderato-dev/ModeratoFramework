@@ -55,3 +55,10 @@ export function paginationOf(
   const { page, pageSize, totalItems, totalPages } = result;
   return { page, pageSize, totalItems, totalPages, onPageChange };
 }
+
+/** A sort direction of the UI (`ascending`) as `Moderato.Contracts.SortDirection` on the wire (`Ascending`). */
+export function sortDirectionOf(
+  direction: 'ascending' | 'descending' | undefined,
+): 'Ascending' | 'Descending' {
+  return direction === 'descending' ? 'Descending' : 'Ascending';
+}

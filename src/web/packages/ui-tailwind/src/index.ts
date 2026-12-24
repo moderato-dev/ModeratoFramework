@@ -8,6 +8,7 @@ export { Alert } from './feedback/Alert/Alert.js';
 export { Badge } from './feedback/Badge/Badge.js';
 export { Progress } from './feedback/Progress/Progress.js';
 export { Spinner } from './feedback/Spinner/Spinner.js';
+export { StatusBadge } from './feedback/StatusBadge/StatusBadge.js';
 export { ToastProvider } from './feedback/ToastProvider/ToastProvider.js';
 export { Checkbox } from './fields/Checkbox/Checkbox.js';
 export { Combobox } from './fields/Combobox/Combobox.js';

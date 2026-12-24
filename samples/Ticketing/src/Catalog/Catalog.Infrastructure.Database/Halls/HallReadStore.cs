@@ -12,11 +12,16 @@ public sealed class HallReadStore(
 {
     public Task<PagedResult<HallListItem>> ListAsync(ListHallsQuery query, CancellationToken cancellationToken)
     {
-        return db.Halls.AsNoTracking()
+        var halls = db.Halls.AsNoTracking()
             .WhereIf(
                 !string.IsNullOrWhiteSpace(query.Search),
-                h => ((string)(object)h.Name).Contains(query.Search!.Trim()))
-            .OrderBy(h => h.Name).ThenBy(h => h.Id)
+                h => ((string)(object)h.Name).Contains(query.Search!.Trim()));
+        var sorted = query.Sort switch
+        {
+            HallSort.Capacity => halls.OrderBy(h => h.Capacity, query.Direction),
+            _ => halls.OrderBy(h => h.Name, query.Direction),
+        };
+        return sorted.ThenBy(h => h.Id)
             .ToPagedResultAsync(query, HallMappings.ToListItem, cancellationToken);
     }
 }

@@ -85,7 +85,7 @@ export const getListHallsUrl = (params?: ListHallsParams,) => {
 }
 
 /**
- * @summary Lists the halls by name, then ID; optional name search.
+ * @summary Lists the halls, sorted by name or capacity, then ID; optional name search.
  */
 export const listHalls = async (params?: ListHallsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfHallListItem> => {
 

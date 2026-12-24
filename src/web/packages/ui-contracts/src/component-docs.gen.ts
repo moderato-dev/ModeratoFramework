@@ -1671,7 +1671,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     ]
   },
   "Badge": {
-    "text": "A short status or category next to a name or in a table cell. A message: `Alert`.",
+    "text": "A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.",
     "keyboard": [
       "None: not interactive."
     ],
@@ -1707,6 +1707,46 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "events": [],
     "types": [
       "/** Meaning of a message or status; the adapter gives it a colour. */\nexport type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';"
+    ]
+  },
+  "StatusBadge": {
+    "text": "The status of a record (order, user, document), with the same colour and icon for the same meaning in the whole app. A category or a count: `Badge`.",
+    "keyboard": [
+      "None: not interactive."
+    ],
+    "a11y": [
+      "Plain text; the icon is hidden from screen readers and the text carries the meaning."
+    ],
+    "behaviour": [
+      "The adapter picks colour and icon by `kind`; a feature keeps one map from its domain states to a `StatusKind`.",
+      "A change is not announced."
+    ],
+    "props": [
+      {
+        "name": "kind",
+        "isRequired": true,
+        "type": "StatusKind",
+        "text": "What the status means; decides colour and icon.",
+        "defaultValue": ""
+      },
+      {
+        "name": "children",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "The translated name of the status: one or two words.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [],
+    "types": [
+      "/**\n * What a status means to the user: `draft` not final yet · `waiting` for someone or something · `running` now · `active`\n * usable now · `done` ended well · `attention` somebody must act · `failed` ended badly · `inactive` no longer in use.\n */\nexport type StatusKind =\n  'draft' | 'waiting' | 'running' | 'active' | 'done' | 'attention' | 'failed' | 'inactive';"
     ]
   },
   "ToastProvider": {
@@ -2087,15 +2127,16 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "types": []
   },
   "Table": {
-    "text": "Many records of one kind in rows and columns, with sorting, selection and a row action. One record: `DescriptionList`.",
+    "text": "Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.",
     "keyboard": [
       "Arrow keys move through rows and cells; Space selects a row; Enter runs the row action, or sorts on a column header."
     ],
     "a11y": [
-      "A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading."
+      "The filters are a named group before the grid; clearing them moves the focus to the first field. A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading."
     ],
     "behaviour": [
       "Shows `rows` in the given order: sorting, filtering and paging happen on the server, with `Pagination` below the table.",
+      "No rows while a filter is active: a \"nothing matches\" text instead of `emptyState`.",
       "Loading without rows shows a spinner; loading with rows keeps them visible."
     ],
     "props": [
@@ -2135,6 +2176,13 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
         "defaultValue": ""
       },
       {
+        "name": "filters",
+        "isRequired": false,
+        "type": "ReactNode",
+        "text": "Fields above the table that narrow its rows: controlled, keep their values in the URL.",
+        "defaultValue": ""
+      },
+      {
         "name": "selectionMode",
         "isRequired": false,
         "type": "'none' | 'single' | 'multiple'",
@@ -2159,7 +2207,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
         "name": "emptyState",
         "isRequired": false,
         "type": "ReactNode",
-        "text": "Shown when `rows` is empty and not loading: an `EmptyState`.",
+        "text": "Shown when `rows` is empty, not loading and not filtered: an `EmptyState`.",
         "defaultValue": ""
       },
       {
@@ -2176,6 +2224,13 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
         "isRequired": false,
         "type": "(sort: TableSort) => void",
         "text": "The user chose another column or order: load the rows again.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onClearFilters",
+        "isRequired": false,
+        "type": "(() => void) | undefined",
+        "text": "The user cleared all filters. Pass it only while a filter is active: with `filters` it shows the button.",
         "defaultValue": ""
       },
       {

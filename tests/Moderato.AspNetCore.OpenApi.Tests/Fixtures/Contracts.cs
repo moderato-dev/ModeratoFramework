@@ -44,6 +44,10 @@ public sealed record EligibleCustomersQuery : PageRequest
     /// <example>jans</example>
     [MaxLength(100)]
     public string? Search { get; init; }
+
+    /// <summary>The order of the names.</summary>
+    /// <example>Descending</example>
+    public SortDirection Direction { get; init; }
 }
 
 /// <summary>

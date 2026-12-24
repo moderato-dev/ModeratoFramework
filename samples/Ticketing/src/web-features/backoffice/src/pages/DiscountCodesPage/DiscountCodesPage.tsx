@@ -3,7 +3,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   Button,
   EmptyState,
   PageHeader,
@@ -53,9 +53,9 @@ export function DiscountCodesPage() {
       id: 'state',
       header: t('codes.column.state'),
       cell: (c) => (
-        <Badge tone={c.isActive ? 'success' : 'neutral'}>
+        <StatusBadge kind={c.isActive ? 'active' : 'inactive'}>
           {c.isActive ? t('codes.active') : t('codes.inactive')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {

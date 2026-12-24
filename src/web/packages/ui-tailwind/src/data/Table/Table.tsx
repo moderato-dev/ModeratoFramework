@@ -13,6 +13,7 @@ import styles from '../data.module.css';
 import { Spinner } from '../../feedback/Spinner/Spinner.js';
 import { cx } from '../../shared/shared.js';
 import { SelectionBox } from './SelectionBox.js';
+import { TableFilters } from './TableFilters.js';
 import { columnIdOf, columnKey, sortDescriptorOf, useTableEngine } from './table-engine.js';
 
 /**
@@ -27,6 +28,8 @@ export function Table<T>({
   getRowId,
   sort,
   onSortChange,
+  filters,
+  onClearFilters,
   selectionMode = 'none',
   selectedIds,
   onSelectionChange,
@@ -45,7 +48,8 @@ export function Table<T>({
       keys === 'all' ? new Set(items.map((i) => i.id)) : new Set([...keys].map(String)),
     );
   };
-  return (
+  const noRows = filters && onClearFilters ? messages.table.noMatches : emptyState;
+  const grid = (
     <AriaTable
       aria-label={caption}
       className={styles.table}
@@ -107,7 +111,7 @@ export function Table<T>({
         items={isLoading && items.length === 0 ? [] : items}
         renderEmptyState={() => (
           <div className={styles['table__empty']}>
-            {isLoading ? <Spinner label={messages.table.loading} /> : emptyState}
+            {isLoading ? <Spinner label={messages.table.loading} /> : noRows}
           </div>
         )}
       >
@@ -136,5 +140,15 @@ export function Table<T>({
         )}
       </TableBody>
     </AriaTable>
+  );
+  return filters ? (
+    <div>
+      <TableFilters onClear={onClearFilters} testId={testId}>
+        {filters}
+      </TableFilters>
+      {grid}
+    </div>
+  ) : (
+    grid
   );
 }

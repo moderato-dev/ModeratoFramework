@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { BaseProps, Tone } from '../../base.js';
 
 /**
- * A short status or category next to a name or in a table cell. A message: `Alert`.
+ * A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.
  * @keyboard None: not interactive.
  * @a11y Plain text; the text carries the meaning, the colour only supports it.
  * @behaviour A change is not announced.

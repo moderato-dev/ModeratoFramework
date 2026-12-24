@@ -37,11 +37,11 @@ internal sealed class QueryParameterTransformer : IOpenApiOperationTransformer
                     continue;
 
                 if (defaults is not null && property.PropertyType.IsValueType && property.GetValue(
-                    defaults) is { } value && !value.Equals(
-                    Activator.CreateInstance(property.PropertyType)))
+                    defaults) is { } value)
                 {
                     parameter.Required = false;
-                    if (parameter.Schema is OpenApiSchema schema)
+                    if (parameter.Schema is OpenApiSchema schema && !value.Equals(
+                        Activator.CreateInstance(property.PropertyType)))
                         schema.Default = JsonSerializer.SerializeToNode(
                             value,
                             property.PropertyType,

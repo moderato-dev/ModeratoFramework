@@ -2,7 +2,7 @@ import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/she
 import { createRoute, stripSearchParams } from '@tanstack/react-router';
 import { getDemo, listDemo } from './api/index.js';
 
-// Sortable once the API sorts: `listSearch(['name'], { sort: 'name' })`.
+// Sortable once the API sorts: `listSearch(['Name'], { sort: 'Name' })`.
 const demoSearch = listSearch();
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */

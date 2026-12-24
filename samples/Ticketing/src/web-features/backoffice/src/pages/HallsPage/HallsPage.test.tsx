@@ -10,6 +10,30 @@ describe('Halls', () => {
     expect(screen.getByRole('gridcell', { name: '60' })).toBeInTheDocument();
   });
 
+  it('asks the host to search and sort, and keeps both in the URL', async () => {
+    const { host, router } = await renderAt('/backoffice/halls');
+    await userEvent.type(await screen.findByTestId('halls-search'), 'main');
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ q: 'main' });
+    });
+    const [, capacity] = within(screen.getByTestId('halls')).getAllByRole('columnheader');
+    await userEvent.click(capacity as HTMLElement);
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ q: 'main', sort: 'Capacity' });
+    });
+    await waitFor(() => {
+      expect(host.calls.at(-1)?.search).toMatchObject({
+        Search: 'main',
+        Sort: 'Capacity',
+        Direction: 'Ascending',
+      });
+    });
+    await userEvent.click(screen.getByTestId('halls-clear-filters'));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ sort: 'Capacity' });
+    });
+  });
+
   it('creates a hall from rows and seats per row, sending an idempotency key', async () => {
     const { host } = await renderAt('/backoffice/halls');
     await userEvent.type(await screen.findByTestId('hall-name'), 'Studio');
