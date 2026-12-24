@@ -47,6 +47,10 @@ test.describe('The back office', { tag: '@backoffice' }, () => {
 
     await expect(halls.seatsPerRow).toHaveAttribute('aria-invalid', 'true');
     await expect(halls.seatsPerRow).toHaveValue('9,999');
+
+    await halls.seatsPerRow.press('Enter');
+
+    await expect(halls.seatsPerRow).toHaveValue('9,999');
     await expect(halls.hall(name)).toBeHidden();
   });
 
