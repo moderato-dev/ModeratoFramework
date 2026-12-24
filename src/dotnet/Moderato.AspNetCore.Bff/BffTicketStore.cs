@@ -57,9 +57,12 @@ internal sealed class BffTicketStore(
         }
 
         if (signIn is not null && !browser.SignIns.Contains(signIn))
-            browser = new BrowserEntry([.. browser.SignIns, signIn]);
+            browser = browser with { SignIns = [.. browser.SignIns, signIn] };
 
         var session = SessionTenants.NameOf(httpContext, ticket.Principal);
+        if (browser.Sessions?.Contains(session) != true)
+            browser = browser with { Sessions = [.. browser.Sessions ?? [], session] };
+
         var key = NewKey();
         await WriteAsync(SessionKey(browserId!, session), ticket, ct);
         await WriteAsync(BrowserKey(browserId!), browser, ct);
@@ -128,6 +131,23 @@ internal sealed class BffTicketStore(
     public async Task<bool> HasSessionAsync(HttpContext httpContext, string session, CancellationToken ct) =>
         httpContext.Features.Get<BffBrowserSession>() is { } current
         && await cache.GetAsync(KeyPrefix + SessionKey(current.BrowserId, session), ct) is not null;
+
+    // The tenants this browser has a session in now.
+    public async Task<IReadOnlyList<string>> SessionsAsync(HttpContext httpContext, CancellationToken ct)
+    {
+        if (httpContext.Features.Get<BffBrowserSession>() is not { } current
+            || await ReadAsync<BrowserEntry>(BrowserKey(current.BrowserId), ct) is not { Sessions: { } known })
+            return [];
+
+        var open = new List<string>();
+        foreach (var session in known)
+        {
+            if (await HasSessionAsync(httpContext, session, ct))
+                open.Add(session);
+        }
+
+        return open;
+    }
 
     // The session that answers a request naming no tenant, in an app that keeps the tenant in the session.
     public Task ChooseAsync(HttpContext httpContext, string session, CancellationToken ct)
@@ -212,7 +232,11 @@ internal sealed class BffTicketStore(
 
     private sealed record KeyEntry(string Browser, string Session);
 
-    private sealed record BrowserEntry(IReadOnlyList<string> SignIns);
+    private sealed record BrowserEntry(IReadOnlyList<string> SignIns)
+    {
+        // Ended ones too; an entry of an older version has none.
+        public IReadOnlyList<string>? Sessions { get; init; }
+    }
 }
 
 // What the cookie of this request leads to; Session = the tenant the request picked, Chosen = the last one signed in

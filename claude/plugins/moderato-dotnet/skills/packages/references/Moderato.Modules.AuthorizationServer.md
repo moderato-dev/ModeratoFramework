@@ -92,7 +92,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|
 |`/.well-known/oauth-protected-resource[/path]`|Protected resource metadata (RFC 9728); a 401 on a `RequireAccessToken()` endpoint names it in `WWW-Authenticate`|
 
-- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer.
+- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer. A browser that is signed in to one tenant goes on there, without signing in again; signed in to several, it goes to the sign-in.
 - Production needs HTTPS; behind a proxy the host must see the public address (forwarded headers).
 
 ## Tokens
