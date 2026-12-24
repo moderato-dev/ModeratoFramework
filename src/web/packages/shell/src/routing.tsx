@@ -93,7 +93,7 @@ export function useNavigation(features: readonly Feature[]): NavigationItem[] {
     );
 }
 
-/** Else the next page shows a cached error again instead of asking the API. */
+// Else the next page shows a cached error again instead of asking the API.
 function forgetFailed(queryClient: QueryClient): void {
   queryClient.removeQueries({
     type: 'inactive',
