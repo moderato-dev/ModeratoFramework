@@ -371,7 +371,10 @@ describe('Signing in again in another tab', () => {
 
   it.each([
     ['a different user', { ...user, sub: 'u2', name: 'Grace' }],
-    ['the same user in a different tenant', { ...user, tenantId: '0193f000-0000-7000-8000-00000000000b' }],
+    [
+      'the same user in a different tenant',
+      { ...user, tenantId: '0193f000-0000-7000-8000-00000000000b' },
+    ],
   ])('as %s takes the previous data off the screen and loads it again', async (_, next) => {
     const [here, other] = channelPair();
     const { loadOrders, answer } = ordersOf("Ada's orders");
@@ -394,7 +397,10 @@ describe('Signing in again in another tab', () => {
 
   it.each([
     ['a different user', { ...user, sub: 'u2', name: 'Grace' }],
-    ['the same user in a different tenant', { ...user, tenantId: '0193f000-0000-7000-8000-00000000000b' }],
+    [
+      'the same user in a different tenant',
+      { ...user, tenantId: '0193f000-0000-7000-8000-00000000000b' },
+    ],
   ])(
     'as %s through an ordinary page load shows that user when the tab returns',
     async (_, next) => {
