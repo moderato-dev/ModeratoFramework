@@ -83,9 +83,9 @@ public sealed class WriteEndpointAnalyzer : DiagnosticAnalyzer
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var call = chain; call != map && call is InvocationExpressionSyntax
-            {
-                Expression: MemberAccessExpressionSyntax access
-            }; call = access.Expression)
+        {
+            Expression: MemberAccessExpressionSyntax access
+        }; call = access.Expression)
             names.Add(access.Name.Identifier.ValueText);
 
         // var endpoint = app.MapPost(...); endpoint.Audited(...);
