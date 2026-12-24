@@ -69,7 +69,7 @@
         },
         {
           "choice": "hangfire",
-          "description": "Hangfire on SQL Server (connection string Jobs; the Migrator installs its schema)."
+          "description": "Hangfire on SQL Server (connection string Jobs, else Default; the Migrator installs its schema)."
         }
       ]
     },

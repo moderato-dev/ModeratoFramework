@@ -40,6 +40,44 @@ public sealed class UsingHangfire
     }
 
     [Fact]
+    public void Reads_the_fallback_when_the_connection_string_is_missing()
+    {
+        using var provider = Build(j => j.UseHangfire("Scheduler", fallbackName: "Jobs"));
+
+        Assert.Equal(ConnectionString, provider.GetRequiredService<HangfireJobsStorage>().ConnectionString);
+    }
+
+    [Fact]
+    public void Prefers_its_own_connection_string_over_the_fallback()
+    {
+        using var provider = Build(j => j.UseHangfire("Jobs", fallbackName: "Default"), ("Default", "Server=other"));
+
+        Assert.Equal(ConnectionString, provider.GetRequiredService<HangfireJobsStorage>().ConnectionString);
+    }
+
+    // As the Migrator: a blank value is a mistake, not a missing one. Falling back would run on another database.
+    [Fact]
+    public void A_blank_connection_string_does_not_fall_back()
+    {
+        using var provider = Build(j => j.UseHangfire("Scheduler", fallbackName: "Jobs"), ("Scheduler", ""));
+
+        Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IJobBackend>());
+    }
+
+    [Fact]
+    public void Names_both_connection_strings_when_the_fallback_is_missing_too()
+    {
+        using var provider = Build(j => j.UseHangfire("Scheduler", fallbackName: "Default"));
+
+        var exception = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IJobBackend>());
+
+        Assert.Contains(
+            "'ConnectionStrings:Scheduler' (or 'ConnectionStrings:Default')",
+            exception.Message,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Runs_a_Hangfire_server_in_the_host()
     {
         using var provider = Build(j => j.UseHangfire("Jobs"));
@@ -74,12 +112,15 @@ public sealed class UsingHangfire
         Assert.Throws<ArgumentException>(() => services.AddModeratoJobs(j => j.UseHangfire(" ")));
     }
 
-    private static ServiceProvider Build(Action<ModeratoJobsBuilder> configure)
+    private static ServiceProvider Build(
+        Action<ModeratoJobsBuilder> configure,
+        params (string Name, string Value)[] more)
     {
+        var settings = new Dictionary<string, string?> { ["ConnectionStrings:Jobs"] = ConnectionString };
+        foreach (var (name, value) in more)
+            settings[$"ConnectionStrings:{name}"] = value;
         var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:Jobs"] = ConnectionString })
-            .Build());
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
         services.AddLogging();
         services.AddModeratoJobs(configure);
         return services.BuildServiceProvider();

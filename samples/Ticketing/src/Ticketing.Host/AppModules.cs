@@ -32,7 +32,9 @@ public static class AppModules
             if (isLocal)
                 jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
             else
-                jobs.UseHangfire(HostSettings.JobsConnectionStringName);
+                jobs.UseHangfire(
+                    HostSettings.JobsConnectionStringName,
+                    fallbackName: HostSettings.DefaultConnectionStringName);
         });
 
         // Every module this project references (src/*/*.Module), generated at compile time: AppModules.g.cs.

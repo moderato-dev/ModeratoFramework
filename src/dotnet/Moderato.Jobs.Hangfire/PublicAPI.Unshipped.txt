@@ -26,7 +26,7 @@ Moderato.Jobs.Hangfire.HangfireJobsOptions.WorkerCount.get -> int?
 Moderato.Jobs.Hangfire.HangfireJobsOptions.WorkerCount.set -> void
 Moderato.Jobs.Hangfire.HangfireJobsSchema
 static Moderato.Jobs.Hangfire.HangfireDashboardEndpointRouteBuilderExtensions.MapModeratoJobsDashboard(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! authorizationPolicy, string! pattern = "/hangfire") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
-static Moderato.Jobs.Hangfire.HangfireJobsBuilderExtensions.UseHangfire(this Moderato.Jobs.ModeratoJobsBuilder! jobs, string! connectionStringName, System.Action<Moderato.Jobs.Hangfire.HangfireJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!
+static Moderato.Jobs.Hangfire.HangfireJobsBuilderExtensions.UseHangfire(this Moderato.Jobs.ModeratoJobsBuilder! jobs, string! connectionStringName, System.Action<Moderato.Jobs.Hangfire.HangfireJobsOptions!>? configure = null, string? fallbackName = null) -> Moderato.Jobs.ModeratoJobsBuilder!
 static Moderato.Jobs.Hangfire.HangfireJobsSchema.GetInstallScript(string! schemaName = "hangfire") -> string!
 static Moderato.Jobs.Hangfire.HangfireJobsSchema.InstallAsync(string! connectionString, string! schemaName = "hangfire", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Moderato.Jobs.Hangfire.HangfireJobsSchema.RequiredVersion.get -> int

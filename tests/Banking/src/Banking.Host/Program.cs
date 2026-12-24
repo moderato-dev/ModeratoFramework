@@ -44,7 +44,9 @@ builder.AddModeratoJobs(jobs =>
     if (isLocal)
         jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
     else
-        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
+        jobs.UseHangfire(
+            HostSettings.JobsConnectionStringName,
+            fallbackName: BankingNames.DefaultConnectionStringName);
 });
 // </snippet:adapters-chosen-in-code>
 
@@ -52,7 +54,9 @@ builder.AddModeratoJobs(jobs =>
 builder.AddModule<BankingModule>();
 builder.AddAuditModule(audit => audit
     .AuditedModules(BankingNames.Module)
-    .UseSqlServerConnectionString(HostSettings.AuditConnectionStringName));
+    .UseSqlServerConnectionString(
+        HostSettings.AuditConnectionStringName,
+        fallbackName: BankingNames.DefaultConnectionStringName));
 
 var app = builder.Build();
 

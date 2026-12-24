@@ -47,7 +47,9 @@ internal sealed class ProductionAdapterHost : WebApplicationFactory<Program>
 #endif
 #if (hangfire)
         builder.ConfigureTestServices(services =>
-            services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));
+            services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(
+                HostSettings.JobsConnectionStringName,
+                fallbackName: HostSettings.DefaultConnectionStringName)));
 #endif
     }
 }

@@ -10,7 +10,7 @@ dotnet run --project src/ModeratoApp.Migrator
 dotnet run --project src/ModeratoApp.Host
 ```
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
-user secrets `dotnet-ModeratoApp` (shared by all projects, written by `start-sql.sh`): `Default` for every database that has none of its own, plus `Jobs`.
+user secrets `dotnet-ModeratoApp` (shared by all projects, written by `start-sql.sh`): `Default` for every database, jobs included, that has no connection string of its own.
 No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?
 `SQL_PASSWORD=x docker compose down -v`, which deletes the local data, and start again). A secret two processes share: `builder.AddModeratoSharedSecret("<key>")` in both generates it in Development;
 any other environment fails to start without it.

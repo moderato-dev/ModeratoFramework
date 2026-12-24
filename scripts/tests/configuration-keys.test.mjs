@@ -24,3 +24,13 @@ test('templates, the Ticketing sample and the Banking snippets read their settin
   }
   assert.deepEqual(found, []);
 });
+
+// The Migrator falls back to Default for every database: a host registration without it needs one more connection string.
+test('every host registration of a database falls back to ConnectionStrings:Default, like the Migrator (#208)', () => {
+  const registration = /\b(?:UseHangfire|UseSqlServerConnectionString)\((?:[^()]|\([^()]*\))*\)/g;
+  const calls = ['templates', 'samples/Ticketing', 'tests/Banking'].flatMap((folder) =>
+    walk(join(root, folder), { skip }).filter((path) => path.endsWith('.cs')).flatMap((file) =>
+      [...readFileSync(join(root, folder, file), 'utf8').matchAll(registration)].map(([call]) => ({ file: `${folder}/${file}`, call }))));
+  assert.ok(calls.length > 5);
+  assert.deepEqual(calls.filter(({ call }) => !call.includes('fallbackName:')).map(({ file, call }) => `${file} ${call.replace(/\s+/g, ' ')}`), []);
+});

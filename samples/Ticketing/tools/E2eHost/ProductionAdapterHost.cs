@@ -30,6 +30,8 @@ internal sealed class ProductionAdapterHost(
                 ServiceBusConnectionStringName)
             .ConfigureTestServices(services => services
                 .ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus())
-                .ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));
+                .ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(
+                    HostSettings.JobsConnectionStringName,
+                    fallbackName: HostSettings.DefaultConnectionStringName)));
     }
 }

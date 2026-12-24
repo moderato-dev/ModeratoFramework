@@ -13,11 +13,13 @@ public static class HangfireJobsBuilderExtensions
 {
     /// <summary>Uses Hangfire on SQL Server as the job adapter: durable, and several servers may share the storage.
     /// Runs a Hangfire server unless <see cref="HangfireJobsOptions.IsServerEnabled"/> is off.
-    /// <paramref name="connectionStringName"/> is a name under <c>ConnectionStrings</c>.</summary>
+    /// <paramref name="connectionStringName"/> is a name under <c>ConnectionStrings</c>, else
+    /// <paramref name="fallbackName"/> (by convention <c>Default</c>, as the Migrator).</summary>
     public static ModeratoJobsBuilder UseHangfire(
         this ModeratoJobsBuilder jobs,
         string connectionStringName,
-        Action<HangfireJobsOptions>? configure = null)
+        Action<HangfireJobsOptions>? configure = null,
+        string? fallbackName = null)
     {
         ArgumentNullException.ThrowIfNull(jobs);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionStringName);
@@ -29,7 +31,7 @@ public static class HangfireJobsBuilderExtensions
             services.AddSingleton(options);
             services.AddSingleton(new JobProcessing(options.IsServerEnabled, IsCrossProcess: true));
             services.AddSingleton(provider => new HangfireJobsStorage(
-                ConnectionString(provider, connectionStringName),
+                ConnectionString(provider, connectionStringName, fallbackName),
                 options,
                 provider.GetRequiredService<TimeProvider>()));
             services.AddSingleton(
@@ -66,12 +68,19 @@ public static class HangfireJobsBuilderExtensions
         });
     }
 
-    private static string ConnectionString(IServiceProvider provider, string name) =>
-        provider.GetService<IConfiguration>()?.GetConnectionString(name) is { Length: > 0 } connectionString
-            ? connectionString
-            : throw new InvalidOperationException(
-                $"The Hangfire job adapter needs connection string 'ConnectionStrings:{name}' in the host's "
-                + "configuration (IConfiguration).");
+    private static string ConnectionString(IServiceProvider provider, string name, string? fallbackName)
+    {
+        var configuration = provider.GetService<IConfiguration>();
+        var connectionString = configuration?.GetConnectionString(name)
+            ?? (fallbackName is null ? null : configuration?.GetConnectionString(fallbackName));
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            return connectionString;
+
+        var fallback = fallbackName is null ? "" : $" (or 'ConnectionStrings:{fallbackName}')";
+        throw new InvalidOperationException(
+            $"The Hangfire job adapter needs connection string 'ConnectionStrings:{name}'{fallback} in the host's "
+            + "configuration (IConfiguration).");
+    }
 
     private static ILogger<T> Logger<T>(IServiceProvider provider) =>
         (provider.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance).CreateLogger<T>();

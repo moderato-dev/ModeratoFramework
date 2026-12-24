@@ -39,10 +39,11 @@ public sealed class ServiceBusTicketingApi(
                     AzureServiceBusOptions.SectionName,
                     nameof(AzureServiceBusOptions.SessionIdleTimeout)),
                 "00:00:00.200")
-            .WithConnectionString(HostSettings.JobsConnectionStringName, Database.ConnectionString)
             .ConfigureServices(services => services
                 .ReplaceModeratoMessagingTransport(messaging => messaging.UseAzureServiceBus())
-                .ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(HostSettings.JobsConnectionStringName)));
+                .ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire(
+                    HostSettings.JobsConnectionStringName,
+                    fallbackName: HostSettings.DefaultConnectionStringName)));
     }
 
     public override async Task SettleAsync(Func<Task<bool>> isDone, CancellationToken cancellationToken)

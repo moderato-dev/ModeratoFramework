@@ -17,7 +17,9 @@ public static class AppModules
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
     {
         builder.AddModeratoMessaging(messaging => messaging.UseAzureServiceBus());
-        builder.AddModeratoJobs(jobs => jobs.UseHangfire(JobsConnectionStringName));
+        builder.AddModeratoJobs(jobs => jobs.UseHangfire(
+            JobsConnectionStringName,
+            fallbackName: DefaultConnectionStringName));
 
         // Generated: every referenced module (AppModules.g.cs). A subset: paste the generated lines and delete the ones
         // this host does not run (the convention tests check every subscription and job still has a host).

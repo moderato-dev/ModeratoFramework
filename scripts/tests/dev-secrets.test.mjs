@@ -90,11 +90,11 @@ for (const app of [
       assert.equal(app.password(), first);
       app.clean();
     });
-    test('writes the connection strings of the app into its user secrets, with the published port', { skip }, () => {
+    test('writes one connection string, Default, into the user secrets of the app, with the published port', { skip }, () => {
       const started = run();
       const output = started.start();
-      for (const name of ['Default', 'Jobs'])
-        assert.ok(started.calls().includes(`dotnet user-secrets set ConnectionStrings:${name} Server=localhost,14333;User ID=sa;Password=${started.password()};Encrypt=True;TrustServerCertificate=True;Database=${app.database} --id ${app.id}`), started.calls());
+      assert.ok(started.calls().includes(`dotnet user-secrets set ConnectionStrings:Default Server=localhost,14333;User ID=sa;Password=${started.password()};Encrypt=True;TrustServerCertificate=True;Database=${app.database} --id ${app.id}`), started.calls());
+      assert.equal(started.calls().match(/ConnectionStrings:/g).length, 1);
       assert.match(output, /^export MODERATO_TEST_SQL='Server=localhost,14333;/);
       started.clean();
     });
