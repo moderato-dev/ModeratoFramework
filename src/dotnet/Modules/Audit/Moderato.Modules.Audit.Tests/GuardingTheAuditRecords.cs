@@ -22,13 +22,16 @@ public sealed class GuardingTheAuditRecords : IAsyncLifetime
     public ValueTask DisposeAsync() => _app.DisposeAsync();
 
     [Fact]
-    public void The_search_is_QUERY_audit_records_of_the_audit_module()
+    public void The_module_has_a_search_and_the_tree_of_one_action()
     {
-        var endpoint = Assert.Single(EndpointCatalog.Describe(_app.Services), e => e.Module == AuditModule.ModuleName);
+        var endpoints = EndpointCatalog.Describe(_app.Services).Where(e => e.Module == AuditModule.ModuleName);
 
         Assert.Equal(
-            ("SearchAuditRecords", HttpMethods.Query, "/api/moderato/audit/records", true),
-            (endpoint.Name, endpoint.HttpMethod, endpoint.Route, endpoint.IsList));
+            [
+                ("GetAuditScopeTree", HttpMethods.Get, "/api/moderato/audit/scopes/{scopeId:guid}/tree", false),
+                ("SearchAuditRecords", HttpMethods.Query, "/api/moderato/audit/records", true),
+            ],
+            endpoints.Select(e => (e.Name, e.HttpMethod, e.Route, e.IsList)).OrderBy(e => e.Name));
     }
 
     [Fact]

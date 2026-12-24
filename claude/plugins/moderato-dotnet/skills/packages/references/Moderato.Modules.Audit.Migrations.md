@@ -17,6 +17,7 @@ migrator.AddReferencedModules().AddAudit();   // ConnectionStrings:Audit, else D
 |`migrator.AddAudit(connectionStringName = "Audit")`|The audit migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`AuditMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending audit migrations · `audit`|
 |`CreateAuditRecords`|Version 1 (`2026_03_01_0001`); public only because FluentMigrator finds exported migrations|
+|`AddAuditRecordParentScopeIndex`|Index for what followed from an action|
 |`AddAuditRecordOrigin`|Origin columns and extensions; older records keep `NULL`|
 
 ## Rules

@@ -99,6 +99,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts, bound to an adapter at build time (`moderatoUi`, `/vite`); reference adapter (Tailwind tokens, BEM CSS modules)|
 |`@moderato-dev/ui-markdown-contracts` · `ui-markdown`|Optional UI module: Markdown and Mermaid diagrams, safe for text of anyone (ADR-0060)|
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
+|`@moderato-dev/module-audit`|Screen of the audit module: the audit log ([page](Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
 |`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|

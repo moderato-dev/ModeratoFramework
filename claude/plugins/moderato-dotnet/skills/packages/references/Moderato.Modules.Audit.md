@@ -7,6 +7,7 @@ The central audit module (ADR-0004), reusable as a package: subscribes to `<modu
 2. `builder.AddAuditModule(a => a.AuditedModules("banking", "payments").UseSqlServer(connectionString))`; `app.MapModules()` mounts it under `/api/moderato/audit` (a framework module, `IFrameworkModule`; `Moderato:Modules:audit:RoutePrefix` overrides).
 3. Audited modules: `UseEntityFrameworkAuditing` ([Moderato.EntityFrameworkCore.Auditing](Moderato.EntityFrameworkCore.Auditing.md)); the host needs messaging (relay + transport), multi-tenancy, authentication and `AddPermissions`.
 4. Migration: `.AddAudit()` in the app's Migrator ([Moderato.Modules.Audit.Migrations](Moderato.Modules.Audit.Migrations.md)).
+5. Screen: npm package `@moderato-dev/module-audit` ([below](#screen)).
 
 ## Use
 ```csharp
@@ -38,6 +39,17 @@ Content-Type: application/json
 |`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
 |Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions`|
 
+## Screen
+`@moderato-dev/module-audit` (en, nl, fr, de): the audit log at `/audit`, for users with at least one audit right.
+
+|Export|Use|
+|-|-|
+|`auditFeature`, `auditMessages`|`features` and `featureMessages` of the app. Filters in the URL; a row opens the action: changed fields, origin and all that followed from it|
+|`auditLogLink({ module, entityType, entityId })`|`<Link to={…}>` on a detail page: the log of that record. Takes every filter of the screen|
+|`auditTraceUrl` in `config.json`|Optional link to the trace in your monitoring tool: `"https://<tool>/traces/{traceId}"`; without it no link|
+
+Texts come from the app's i18n namespaces; without one the key is shown: the scope key (`audit.orders.placed`), `audit.entity.<entityType>`, `audit.field.<entityType>.<field>` (`audit.field.order.lines.quantity`). The texts of security events are in the package.
+
 ## Table `audit.AuditRecords`
 |Column|Type|Null|Meaning|
 |-|-|-|-|
@@ -60,7 +72,7 @@ Content-Type: application/json
 |`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`, `recorded`|
 |`EventKey`|`nvarchar(200)`|yes|Business event key|
 
-Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: trace, unit, acting-for user, session. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: parent scope, trace, unit, acting-for user, session. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
 
 ## Behaviour
 |Case|Result|
@@ -71,6 +83,7 @@ Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredA
 |Record of another tenant than the message · module ≠ publisher · unreadable or too long|`Reject` (dead letter) with `audit.record-of-other-tenant` · `audit.record-of-other-module` · `audit.record-unreadable`|
 |`QUERY /api/moderato/audit/records` in a tenant|That tenant's records only; all filters optional and combined (AND)|
 |Same, in host scope|Untenanted records only|
+|`GET /api/moderato/audit/scopes/{scopeId}/tree`|All that followed from the action `scopeId` belongs to: from its highest scope down, oldest first, at most 200 scopes and 500 records (`isTruncated`). Same rights and tenant as the search; what followed from a hidden record stays. A scope without any record cuts the tree there|
 |Sort|`OccurredAt` desc, then `Sequence` desc: stable across pages|
 |Caller|Anonymous 401; without any audit right 403|
 |Rights, declared per audited module (kebab-case)|`<module>.audit.read-changes`: categories `change` and `custom` · `<module>.audit.read-views`: `read` · `identity.audit.read-security`: `security`, of the caller's tenant. Records without the right are left out, not refused|

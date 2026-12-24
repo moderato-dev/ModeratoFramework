@@ -95,3 +95,18 @@ static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator !=(Moderato.Mod
 static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordItem? left, Moderato.Modules.Audit.Contracts.AuditRecordItem? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
+Moderato.Modules.Audit.Contracts.AuditScopeTree
+Moderato.Modules.Audit.Contracts.AuditScopeTree.<Clone>$() -> Moderato.Modules.Audit.Contracts.AuditScopeTree!
+Moderato.Modules.Audit.Contracts.AuditScopeTree.AuditScopeTree() -> void
+Moderato.Modules.Audit.Contracts.AuditScopeTree.Equals(Moderato.Modules.Audit.Contracts.AuditScopeTree? other) -> bool
+Moderato.Modules.Audit.Contracts.AuditScopeTree.IsTruncated.get -> bool
+Moderato.Modules.Audit.Contracts.AuditScopeTree.IsTruncated.init -> void
+Moderato.Modules.Audit.Contracts.AuditScopeTree.Records.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Audit.Contracts.AuditRecordItem!>!
+Moderato.Modules.Audit.Contracts.AuditScopeTree.Records.init -> void
+Moderato.Modules.Audit.Contracts.AuditScopeTree.RootScopeId.get -> System.Guid
+Moderato.Modules.Audit.Contracts.AuditScopeTree.RootScopeId.init -> void
+override Moderato.Modules.Audit.Contracts.AuditScopeTree.Equals(object? obj) -> bool
+override Moderato.Modules.Audit.Contracts.AuditScopeTree.GetHashCode() -> int
+override Moderato.Modules.Audit.Contracts.AuditScopeTree.ToString() -> string!
+static Moderato.Modules.Audit.Contracts.AuditScopeTree.operator !=(Moderato.Modules.Audit.Contracts.AuditScopeTree? left, Moderato.Modules.Audit.Contracts.AuditScopeTree? right) -> bool
+static Moderato.Modules.Audit.Contracts.AuditScopeTree.operator ==(Moderato.Modules.Audit.Contracts.AuditScopeTree? left, Moderato.Modules.Audit.Contracts.AuditScopeTree? right) -> bool

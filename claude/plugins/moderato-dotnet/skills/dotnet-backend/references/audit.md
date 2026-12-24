@@ -11,7 +11,7 @@
    `{ "field": "lines.quantity", "oldValue": 1, "newValue": 2, "row": { "id": "3", "action": "changed" } }` (values shortened). Never register a child row as an entity.
 3. Scope ID, parent ID, OTel trace ID.
 4. Sync calls inherit as child scope; events and jobs carry the scope ID.
-5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`).
+5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`); the [screen](../../packages/references/Moderato.Modules.Audit.md#screen) also reads `audit.entity.<type>` and `audit.field.<type>.<field>`.
 6. Level per module/entity (`AddAuditPolicy(module, level, audit => audit.Entity("customer", AuditLevel.Full, c => c.ExcludeValue("name")))`) and per field; child rows follow their aggregate: `ExcludeValue("lines.price")`, `Ignore("lines")` (all of them; do so for collections of many rows).
 7. Where it came from is filled in for you, over HTTP and in the messages and jobs after it: `application` (the app or a client ID), `channel` (`web`, `api`, `mobile`, `mcp`), unit, acting-for user (AI, impersonation), session. No IP or device: the session has them.
 8. Category per scope: `change` (default), `read` (`AuditedRead`), `security` (sign-ins, roles, keys, consent), `custom` (the app's own events). It decides who may read the record (below).

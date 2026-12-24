@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
@@ -15,21 +16,38 @@ internal sealed class AuditRecordReadStore(
     ITenantContext? tenantContext
 ) : IAuditRecordReadStore
 {
+    private const int MaxTreeDepth = 50;
+    private const int MaxTreeScopes = 200;
+    private const int MaxTreeRecords = 500;
+
     public Task<PagedResult<AuditRecordItem>> SearchAsync(
         AuditRecordsQuery query,
         AuditRights rights,
+        CancellationToken cancellationToken) =>
+        PageAsync(OfTenant().Where(IsVisible(rights)), query, cancellationToken);
+
+    public async Task<AuditScopeTree> GetScopeTreeAsync(
+        Guid scopeId,
+        AuditRights rights,
         CancellationToken cancellationToken)
     {
-        var tenantId = tenantContext?.TenantId?.Value;
-        return PageAsync(
-            db.Records.Where(r => r.TenantId == tenantId).Where(r =>
-                ((r.Category == AuditRecordConstants.ChangeCategory
-                        || r.Category == AuditRecordConstants.CustomCategory)
-                    && rights.ChangesOf.Contains(r.Module))
-                || (r.Category == AuditRecordConstants.ReadCategory && rights.ReadsOf.Contains(r.Module))
-                || (r.Category == AuditRecordConstants.SecurityCategory && rights.CanReadSecurity)),
-            query,
-            cancellationToken);
+        var root = await FindRootAsync(scopeId, cancellationToken).ConfigureAwait(false);
+        var (scopes, hasMoreScopes) = await FindScopesBelowAsync(root, cancellationToken).ConfigureAwait(false);
+        var rows = await OfTenant()
+            .AsNoTracking()
+            .Where(IsVisible(rights))
+            .Where(r => scopes.Contains(r.ScopeId))
+            .OrderBy(r => r.OccurredAt)
+            .ThenBy(r => r.Sequence)
+            .Take(MaxTreeRecords + 1)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        return new AuditScopeTree
+        {
+            RootScopeId = root,
+            Records = [.. rows.Take(MaxTreeRecords).Select(ToItem)],
+            IsTruncated = hasMoreScopes || rows.Count > MaxTreeRecords,
+        };
     }
 
     public Task<PagedResult<AuditRecordItem>> SearchPlatformSecurityAsync(
@@ -51,6 +69,62 @@ internal sealed class AuditRecordReadStore(
                 && r.EntityId == userId),
             query,
             cancellationToken);
+
+    private static Expression<Func<AuditRecordRow, bool>> IsVisible(AuditRights rights) => r =>
+        ((r.Category == AuditRecordConstants.ChangeCategory || r.Category == AuditRecordConstants.CustomCategory)
+            && rights.ChangesOf.Contains(r.Module))
+        || (r.Category == AuditRecordConstants.ReadCategory && rights.ReadsOf.Contains(r.Module))
+        || (r.Category == AuditRecordConstants.SecurityCategory && rights.CanReadSecurity);
+
+    private IQueryable<AuditRecordRow> OfTenant()
+    {
+        var tenantId = tenantContext?.TenantId?.Value;
+        return db.Records.Where(r => r.TenantId == tenantId);
+    }
+
+    // Both walks ignore the caller's rights: a scope the caller may not see still links the ones above and below it.
+    private async Task<Guid> FindRootAsync(Guid scopeId, CancellationToken cancellationToken)
+    {
+        var path = new HashSet<Guid> { scopeId };
+        var root = scopeId;
+        while (path.Count < MaxTreeDepth)
+        {
+            var current = root;
+            var parent = await OfTenant()
+                .Where(r => r.ScopeId == current && r.ParentScopeId != null)
+                .Select(r => r.ParentScopeId)
+                .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            if (parent is not { } parentId || !path.Add(parentId))
+                break;
+
+            root = parentId;
+        }
+
+        return root;
+    }
+
+    private async Task<(IReadOnlyCollection<Guid> Scopes, bool HasMore)> FindScopesBelowAsync(
+        Guid root,
+        CancellationToken cancellationToken)
+    {
+        var scopes = new HashSet<Guid> { root };
+        IReadOnlyList<Guid> level = [root];
+        while (level.Count > 0)
+        {
+            var parents = level;
+            var children = await OfTenant()
+                .Where(r => r.ParentScopeId != null && parents.Contains(r.ParentScopeId.Value))
+                .Select(r => r.ScopeId)
+                .Distinct()
+                .Take(MaxTreeScopes + 1)
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+            level = [.. children.Where(scopes.Add)];
+            if (scopes.Count > MaxTreeScopes)
+                return ([.. scopes.Take(MaxTreeScopes)], true);
+        }
+
+        return (scopes, false);
+    }
 
     private static async Task<PagedResult<AuditRecordItem>> PageAsync(
         IQueryable<AuditRecordRow> records,

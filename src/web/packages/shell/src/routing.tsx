@@ -70,8 +70,8 @@ export interface NavigationItem {
   labelKey?: string;
   namespace?: string;
   to: string;
-  /** Shown only to users with this permission. */
-  permission?: string;
+  /** Shown only to users with this permission; a function when one of several is enough. */
+  permission?: string | ((granted: ReadonlySet<string>) => boolean);
 }
 
 export const defineFeature = <const R extends readonly AnyRoute[]>(
@@ -88,10 +88,12 @@ export function useNavigation(features: readonly Feature[]): NavigationItem[] {
   const permissions = usePermissions();
   return features
     .flatMap((f) => f.navigation ?? [])
-    .filter(
-      (item) =>
-        item.permission === undefined || permissions === 'all' || permissions.has(item.permission),
-    );
+    .filter(({ permission }) => {
+      if (permission === undefined || permissions === 'all') {
+        return true;
+      }
+      return typeof permission === 'string' ? permissions.has(permission) : permission(permissions);
+    });
 }
 
 // Else the next page shows a cached error again instead of asking the API.

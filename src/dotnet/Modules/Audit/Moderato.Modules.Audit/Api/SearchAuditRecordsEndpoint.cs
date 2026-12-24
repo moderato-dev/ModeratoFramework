@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
@@ -19,17 +18,11 @@ internal sealed class SearchAuditRecordsEndpoint : IEndpoint
             async (
                 [FromBody] AuditRecordsQuery query,
                 [FromServices] IAuditRecordReadStore records,
-                [FromServices] IOptions<PermissionOptions> permissions,
                 HttpContext context,
                 CancellationToken cancellationToken) =>
-            {
-                var granted = context.User.FindAll(permissions.Value.ClaimType)
-                    .Select(claim => claim.Value)
-                    .ToHashSet(StringComparer.Ordinal);
-                return TypedResults.Ok(
-                    await records.SearchAsync(query, AuditRights.Of(granted, modules), cancellationToken)
-                        .ConfigureAwait(false));
-            })
+                TypedResults.Ok(
+                    await records.SearchAsync(query, context.AuditRights(modules), cancellationToken)
+                        .ConfigureAwait(false)))
            .WithName("SearchAuditRecords")
            .RequireAnyPermission([.. AuditRights.Permissions(modules)]);
     }

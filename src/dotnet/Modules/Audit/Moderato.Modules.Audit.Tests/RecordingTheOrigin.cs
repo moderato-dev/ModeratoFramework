@@ -66,7 +66,7 @@ public sealed class RecordingTheOrigin(
     public async Task Another_origin_finds_nothing(string query)
     {
         await using var app = await AuditApp.StartAsync(database.ConnectionString);
-        await WriteAsync(app, "client_id=assistant,acting_for=user-7");
+        await WriteAsync(app, "client_id=helper,acting_for=user-9");
 
         Assert.Empty(
             await SearchAsync(

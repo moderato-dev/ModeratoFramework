@@ -74,6 +74,7 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
         ArgumentNullException.ThrowIfNull(app);
         var settings = app.ServiceProvider.GetRequiredService<AuditModuleBuilder>();
         app.Map<SearchAuditRecordsEndpoint>();
+        app.Map<GetAuditScopeTreeEndpoint>();
         if (settings.HasPlatformSecurityEvents)
             app.Map<SearchPlatformSecurityEventsEndpoint>();
         if (settings.HasOwnSecurityEvents)

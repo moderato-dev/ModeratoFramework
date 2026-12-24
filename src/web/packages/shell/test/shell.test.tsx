@@ -95,6 +95,8 @@ const accounts = defineFeature({
   navigation: [
     { label: 'Accounts', to: '/accounts', permission: 'accounts.read' },
     { label: 'Audit', to: '/audit', permission: 'audit.read' },
+    { label: 'Reports', to: '/reports', permission: (granted) => granted.has('accounts.read') },
+    { label: 'Exports', to: '/exports', permission: (granted) => granted.has('exports.read') },
   ],
 });
 
