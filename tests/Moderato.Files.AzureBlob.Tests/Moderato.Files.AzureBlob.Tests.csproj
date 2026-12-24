@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Tests against a storage emulator need a Docker host: [Trait("Category", "storage")], left out unless -p:ModeratoStorageTests=true. -->
+  <PropertyGroup Condition="'$(ModeratoStorageTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=storage"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tests only: the host, configuration and DI implementations. The package itself stays host-neutral. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- Testcontainers.MsSql brings the core Testcontainers API (generic containers). -->
+    <PackageReference Include="Testcontainers.MsSql" />
+    <ProjectReference Include="../../src/dotnet/Moderato.Files.AzureBlob/Moderato.Files.AzureBlob.csproj" />
+    <!-- The adapter contract, shared with every storage adapter. -->
+    <Compile Include="../Shared/FilesContract/**/*.cs" LinkBase="Contract" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

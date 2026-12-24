@@ -5,6 +5,7 @@
 - Request: `UseModeratoCurrentUser()` + `UseModeratoTenantResolution()` (claim `tenant_id` by default, or an `ITenantResolver`) fill the scoped `ITenantContext`; the claim holds the GUID; no tenant → 403 `tenancy.tenant-required`, unknown → 403 `tenancy.tenant-unknown`. A client-chosen tenant (URL, header) answers 404 and the resolver checks membership.
 - Database: every tenant-owned row type calls `IsTenantOwned()` (`TenantId` column, query filter, save guard); the DbContext implements `ITenantIsolatedDbContext` and is registered with `.UseTenantIsolation()`. Fail-closed: a query on tenant-owned rows in host scope throws; `IgnoreQueryFilters()` is refused. Another tenant's row simply does not exist → 404.
 - Host-scope maintenance only: `using (db.TenantIsolation.BypassForHostMaintenance("reason"))` (greppable, reason required, not nested). Prefer a scope per tenant (`TenantContextAccessor.Set`). Raw SQL is not filtered: add the tenant predicate yourself.
+- Files: a folder per tenant in shared containers, own containers for a tenant with its own database; the framework builds the path and refuses another tenant's ([Moderato.Files](../../packages/references/Moderato.Files.md), ADR-0059).
 - Not tenant-isolated on purpose: the audit module (own nullable tenant column: host work has none; it checks the tenant on write and filters on read), outbox and inbox rows (relay runs in host scope), idempotency records (scoped by tenant in their key).
 
 |Crossing|Tenant handling|

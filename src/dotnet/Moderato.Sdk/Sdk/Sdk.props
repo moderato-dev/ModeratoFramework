@@ -108,5 +108,9 @@
     <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Authorization" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.FileSystem" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.AzureBlob" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.S3" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>
