@@ -8,6 +8,7 @@
 - Database: every tenant-owned row type calls `IsTenantOwned()` (`TenantId` column, query filter, save guard); the DbContext implements `ITenantIsolatedDbContext` and is registered with `.UseTenantIsolation()`. Fail-closed: a query on tenant-owned rows in host scope throws; `IgnoreQueryFilters()` is refused. Another tenant's row simply does not exist → 404.
 - Host-scope maintenance only: `using (db.TenantIsolation.BypassForHostMaintenance("reason"))` (greppable, reason required, not nested). Prefer a scope per tenant (`TenantContextAccessor.Set`). Raw SQL is not filtered: add the tenant predicate yourself.
 - Not tenant-isolated on purpose: the audit module (own nullable tenant column: host work has none; it checks the tenant on write and filters on read), outbox and inbox rows (relay runs in host scope), idempotency records (scoped by tenant in their key).
+- Parts of an organisation with their own data (workspaces, branches): [units.md](units.md), next to the tenant filter.
 - Suspended tenant (`TenantInfo.IsSuspended`): sessions and tokens are refused, sign-in shows a message page, jobs and outgoing messages wait without losing an attempt. The framework does this; do not check it in app code. A webhook gets `false` from `TrySelectAsync`.
 
 |Crossing|Tenant handling|

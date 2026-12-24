@@ -11,6 +11,9 @@ internal static class TypeUsage
 
     private const byte TwoByteOpCode = 0xFE;
 
+    private static readonly OperandType[] MemberOperands =
+        [OperandType.InlineMethod, OperandType.InlineField, OperandType.InlineType, OperandType.InlineTok];
+
     private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes)
         .GetFields(BindingFlags.Public | BindingFlags.Static)
         .Select(field => (OpCode)field.GetValue(null)!)
@@ -24,6 +27,13 @@ internal static class TypeUsage
             .Concat(type.GetConstructors(Declared))
             .SelectMany(CallsOf)
             .Concat(type.GetNestedTypes(BindingFlags.NonPublic).SelectMany(Calls));
+
+    // The text constants in the same bodies as Calls; a constant of another class is copied into them.
+    public static IEnumerable<string> Strings(Type type) =>
+        type.GetMethods(Declared).Cast<MethodBase>()
+            .Concat(type.GetConstructors(Declared))
+            .SelectMany(method => Tokens(BodyOf(method), OperandType.InlineString).Select(method.Module.ResolveString))
+            .Concat(type.GetNestedTypes(BindingFlags.NonPublic).SelectMany(Strings));
 
     // A lambda or an async method compiles to a nested type.
     public static Type Outermost(Type type)
@@ -66,12 +76,12 @@ internal static class TypeUsage
             .. body.ExceptionHandlingClauses
                 .Where(clause => clause.Flags == ExceptionHandlingClauseOptions.Clause)
                 .Select(clause => clause.CatchType),
-            .. Tokens(body.GetILAsByteArray() ?? []).SelectMany(token => OfToken(method, token)),
+            .. Tokens(BodyOf(method), MemberOperands).SelectMany(token => OfToken(method, token)),
         ];
     }
 
     private static IEnumerable<MethodBase> CallsOf(MethodBase method) =>
-        Tokens(method.GetMethodBody()?.GetILAsByteArray() ?? [])
+        Tokens(BodyOf(method), MemberOperands)
             .Select(token => Resolve(method, token))
             .OfType<MethodBase>();
 
@@ -94,7 +104,9 @@ internal static class TypeUsage
             null => [],
         };
 
-    private static IEnumerable<int> Tokens(byte[] il)
+    private static byte[] BodyOf(MethodBase method) => method.GetMethodBody()?.GetILAsByteArray() ?? [];
+
+    private static IEnumerable<int> Tokens(byte[] il, params OperandType[] operands)
     {
         var position = 0;
         while (position < il.Length)
@@ -103,11 +115,8 @@ internal static class TypeUsage
                 ? Codes[(short)((TwoByteOpCode << 8) | il[position + 1])]
                 : Codes[il[position]];
             position += code.Size;
-            if (code.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType
-                or OperandType.InlineTok)
-            {
+            if (operands.Contains(code.OperandType))
                 yield return BitConverter.ToInt32(il, position);
-            }
 
             position += OperandSize(code.OperandType, il, position);
         }

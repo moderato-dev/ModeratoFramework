@@ -59,6 +59,7 @@ protected override void ConfigureHost(ModuleHostBuilder builder) => builder
         "https://sanctions.example.com/v1/")
     .ConfigureServices(services =>
     {
+        services.AddModeratoUnits();                      // as the host; only in an app with units
         services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(
             () => Sanctions);
         services.AddSingleton(ConcurrentWrites);

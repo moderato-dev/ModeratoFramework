@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.EntityFrameworkCore.Units;
 
 namespace Banking.Infrastructure.Database;
 
@@ -28,7 +29,7 @@ public static class BankingDatabaseServiceCollectionExtensions
                 ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
                     + $"or {BankingNames.DefaultConnectionStringName}."))
-            .UseTenantIsolation());
+            .UseTenantIsolation().UseUnitIsolation());   // units: only in an app that has them
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IAccountRepository, AccountRepository>();
         // <snippet-hide> the transfer repository and the read stores: the same shape

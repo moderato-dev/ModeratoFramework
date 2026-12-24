@@ -49,6 +49,11 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Session choice|The tenant resolver that takes the tenant the browser signed in to last (`UseSessionChoice()`); every tab is in the same one|-|ADR-0064|
 |Former slug|A slug a tenant had before a rename and still holds: it redirects until it is free or released (`FormerSlugs`)|-|ADR-0064|
 |Suspended tenant|A tenant nobody gets into; the data stays, jobs and outgoing messages wait (`TenantStatus.Suspended`); lifted with `resume`|-|ADR-0064|
+|Unit|A part of an organisation with its own data, below the tenant or in an app without tenants; key `UnitId`, a GUID that never changes|-|ADR-0065, `units.md`|
+|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
+|Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
+|Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
+|Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 
 ## Architecture

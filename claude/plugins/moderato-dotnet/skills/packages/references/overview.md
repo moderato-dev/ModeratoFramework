@@ -11,7 +11,7 @@ Small packages, each with one job and only the dependencies of its layer. `Moder
 |`Moderato.Cli`|Start CLI (.NET tool `moderato`): `dnx Moderato.Cli new <App>` installs the matching templates, generates, configures Claude Code and builds; parameters in a shipped JSON Schema (run, not referenced)|—|
 
 ## Package levels (ADR-0042)
-A package depends only on lower levels. The suffix shows the project layer: `.Primitives` (level 0) → `Domain.Shared`, contracts, messages; `.Abstractions` (level 1) → `Application` and up; no suffix (runtime package, level 1) → `Module`, host, adapters; a technology segment (level 2) → `Api`, `Infrastructure.*`, host. Each package's `<Description>` starts with its project layer. An opt-in family (multitenancy: `ModeratoMultiTenancy`, [Moderato.Sdk](Moderato.Sdk.md)) is referenced only by apps that use it.
+A package depends only on lower levels. The suffix shows the project layer: `.Primitives` (level 0) → `Domain.Shared`, contracts, messages; `.Abstractions` (level 1) → `Application` and up; no suffix (runtime package, level 1) → `Module`, host, adapters; a technology segment (level 2) → `Api`, `Infrastructure.*`, host. Each package's `<Description>` starts with its project layer. An opt-in family (multitenancy: `ModeratoMultiTenancy`, units: `ModeratoUnits`, [Moderato.Sdk](Moderato.Sdk.md)) is referenced only by apps that use it.
 
 ## Level 0: no dependencies beyond the BCL
 |Package|Contents|
@@ -22,6 +22,7 @@ A package depends only on lower levels. The suffix shows the project layer: `.Pr
 |`Moderato.Contracts`|`PageRequest`, `PagedResult`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
 |`Moderato.MultiTenancy.Primitives`|`TenantId` (GUID, the key), `TenantSlug` (readable name), `InvalidTenantSlugError`; opt-in|
+|`Moderato.Units.Primitives`|`Unit`, `Unit<TParent>` (base of the app's unit types), `UnitId`; opt-in|
 |`Moderato.Auditing.Primitives`|Audit record model (`AuditLevel`, `AuditValue`, `AuditRecord`, …) and wire contract `AuditRecordedIntegrationEvent`|
 
 ## Level 1: building blocks without third-party technology
@@ -36,6 +37,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
+|`Moderato.Units`|`UnitPath`, `IUnitContext`: the unit of the scope; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
 |`Moderato.Idempotency.Abstractions`|`IIdempotencyStore` port and its key, request, response, claim (a store exists without ASP.NET Core)|
 |`Moderato.Jobs.Abstractions` · `Moderato.Jobs`|`IJob<TArgs>`, `IJobScheduler`, schedules · job runtime, adapter ports (`IJobBackend`, `IRecurringJobs`)|
@@ -54,6 +56,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
+|`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
@@ -61,7 +64,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
 |`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
-|`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005)|EF Core (SQL Server)|
+|`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005); `UnitAssert`: every entity declares its unit|EF Core (SQL Server)|
 |`Moderato.Testing.Architecture`|Reflection-based layer, module and API rules (no external library)|—|
 
 ## Level 3: modules
@@ -72,7 +75,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
-One per module project; multitenancy packages come through `ModeratoMultiTenancy`, not the bundles.
+One per module project; multitenancy and unit packages come through `ModeratoMultiTenancy` and `ModeratoUnits`, not the bundles.
 
 |Package|Includes|
 |-|-|

@@ -24,6 +24,7 @@
     <ModeratoStrictAnalysis Condition="'$(ModeratoStrictAnalysis)' == ''">$([MSBuild]::ValueOrDefault('$(ContinuousIntegrationBuild)', 'false'))</ModeratoStrictAnalysis>
     <!-- Opt-in multitenancy (ADR-0042; items in Moderato.Project.targets): the app template sets it to true. -->
     <ModeratoMultiTenancy Condition="'$(ModeratoMultiTenancy)' == ''">false</ModeratoMultiTenancy>
+    <ModeratoUnits Condition="'$(ModeratoUnits)' == ''">false</ModeratoUnits>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
@@ -83,6 +84,7 @@
     <PackageVersion Include="Moderato.EntityFrameworkCore.StronglyTypedValues" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Idempotency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Querying" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Units" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Audit.Contracts" Version="$(ModeratoVersion)" />
@@ -111,5 +113,7 @@
     <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Authorization" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Units.Primitives" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Units" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>
