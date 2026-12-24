@@ -20,6 +20,11 @@ public sealed class BffOptions
 
     internal bool HasOpenIdConnect => !string.IsNullOrEmpty(Authority);
 
+    /// <summary>
+    /// The name of the identity provider on the sign-in page's button, e.g. <c>Contoso</c>. Empty: "your work account".
+    /// </summary>
+    public string? AuthorityDisplayName { get; set; }
+
     /// <summary>The client id registered at the identity provider.</summary>
     public string ClientId { get; set; } = "";
 

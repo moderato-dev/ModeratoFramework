@@ -7,6 +7,8 @@
   "@audit.security.signed-out-everywhere": { "description": "SecurityEventKeys.SignedOutEverywhere: out of every tenant in this browser." },
   "audit.security.sign-in-failed": "Sign-in failed ({scheme}): {reason}",
   "@audit.security.sign-in-failed": { "description": "SecurityEventKeys.SignInFailed: a sign-in failed; reason is a code." },
+  "audit.security.password-changed": "Changed the password",
+  "@audit.security.password-changed": { "description": "SecurityEventKeys.PasswordChanged: a user chose another password." },
   "audit.security.roles-changed": "Roles changed; added: {added}; removed: {removed}",
   "@audit.security.roles-changed": { "description": "SecurityEventKeys.RolesChanged: role keys, separated by commas; one of them can be empty." },
   "audit.security.key-created": "Created a key",

@@ -34,7 +34,8 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 ## Frontend (ADR-0028, ADR-0054)
 `AddModeratoFrontend()` binds `ModeratoFrontendOptions` (`Moderato:Frontend`, validated on start); `UseModerato` then calls `UseModeratoFrontend()`:
 - Every response: header `Moderato-Environment: <Environment>` (CORS exposes it), for a web app hosted apart.
-- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`; `GET /config.json` = the built `config.json` + `environment` and, with `UsePath`, `tenantPath` (no-cache; also for a signed-in user without a tenant). No build: API only.
+- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`, `/account`; `GET /config.json` = the built `config.json` + `environment` and, with `UsePath`, `tenantPath` (no-cache; also for a signed-in user without a tenant). No build: API only.
+- Sign-in pages in the build (`account/`, [sign-in-pages.md](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)): `GET /account` and `/sign-in-refused`, never cached or framed, with a content security policy that runs only the scripts of the build (`account/script-hashes.json`). `/account…` is no route of the app.
 
 |Key|Default|In `config.json` `environment`|
 |-|-|-|

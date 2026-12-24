@@ -1,8 +1,6 @@
-using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -19,8 +17,8 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
-/// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c> and, with
-/// the local scheme, <c>/bff/login/local</c>.
+/// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c> and
+/// <c>/bff/sign-in</c>, the steps of the sign-in page.
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
@@ -40,12 +38,10 @@ public static class BffEndpointRouteBuilderExtensions
         group.MapGet("/tenant-no-access", TenantNoAccess);
         group.MapGet("/user", User).RequireBffCsrfHeader();
         group.MapGet("/schemes", Schemes).RequireBffCsrfHeader();
-        if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
-        {
-            group.MapGet("/login/local", LocalSignInForm);
-            group.MapPost("/login/local", LocalSignInPost);
-        }
-
+        SignInFlowEndpoints.Map(
+            group,
+            hasLocalAccounts: app.ServiceProvider.GetRequiredService<IServiceProviderIsService>()
+                .IsService(typeof(LocalSignIn)));
         return group;
     }
 
@@ -69,55 +65,20 @@ public static class BffEndpointRouteBuilderExtensions
         return TypedResults.Content(html, "text/html; charset=utf-8");
     }
 
-    private static async Task<IResult> SignInToTenantAsync(
-        HttpContext context,
-        ClaimsPrincipal session,
-        TenantId? requested,
-        string target)
-    {
-        var scheme = session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value ?? "";
-        var userId = session.FindFirst(BffClaims.Subject)?.Value;
-        if (requested is not null && SessionTenants.NameOf(context, session) != SessionTenants.NameOf(requested))
-        {
-            await BffSecurityEvents.TenantRefusedAsync(
-                context,
-                scheme,
-                BffSecurityEvents.OtherTenant,
-                requested,
-                userId);
-            return TypedResults.LocalRedirect(
-                await SessionTenants.UrlInTenantAsync(context, requested, BffDefaults.TenantNoAccessPath));
-        }
-
-        var tenant = SessionTenants.TenantOf(context, session);
-        if (await TenantPages.IsSuspendedAsync(context, session))
-        {
-            await BffSecurityEvents.TenantRefusedAsync(
-                context,
-                scheme,
-                BffSecurityEvents.TenantSuspended,
-                tenant,
-                userId);
-            return TypedResults.LocalRedirect(
-                await SessionTenants.UrlInTenantAsync(context, tenant, BffDefaults.TenantSuspendedPath));
-        }
-
-        await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
-        return TypedResults.LocalRedirect(await SessionTenants.UrlInTenantAsync(context, tenant, target));
-    }
-
     private static async Task<IResult> Login(
         HttpContext context,
         IOptions<BffOptions> bff,
         IOptions<PermissionOptions> permissions,
         ILoggerFactory logger,
         BffTicketStore store,
+        SignInFlowStore flows,
+        IAuthenticationSchemeProvider schemes,
         string? returnUrl,
         string? scheme,
         TenantId? tenant)
     {
-        var target = LocalPath(returnUrl);
-        var signInSchemes = SignInSchemes(bff.Value).ToList();
+        var target = SignInPage.LocalPath(returnUrl);
+        var signInSchemes = SignInPage.NamesOf(bff.Value).ToList();
         var signInScheme = scheme ?? signInSchemes.FirstOrDefault() ?? BffDefaults.OpenIdConnectScheme;
         if (!signInSchemes.Contains(signInScheme, StringComparer.Ordinal))
             return Problems.Create(
@@ -140,6 +101,10 @@ public static class BffEndpointRouteBuilderExtensions
                     requested ?? SessionTenants.TenantOf(context, context.User),
                     target));
 
+        await flows.RemoveAsync(context, context.RequestAborted);   // one left halfway: this is a new sign-in
+        if (scheme is null && SignInPage.IsNeeded(await SignInPage.OfferedAsync(bff.Value, schemes)))
+            return TypedResults.LocalRedirect(SignInPage.UrlOf(context.Request, target, requested));
+
         // Windows authenticates the request itself: sign only the mapped user into the session cookie, once, never the
         // raw Windows principal.
         if (signInScheme == BffDefaults.WindowsScheme && await context.AuthenticateAsync(
@@ -160,7 +125,7 @@ public static class BffEndpointRouteBuilderExtensions
                     "The Windows user has no SID, the session's subject.");
             }
 
-            return await SignInToTenantAsync(context, session, requested, target);
+            return TypedResults.LocalRedirect(await TenantSignIn.SignInAsync(context, session, requested, target));
         }
 
         ReturnToTheRegisteredUrl(context);
@@ -206,89 +171,6 @@ public static class BffEndpointRouteBuilderExtensions
         return state;
     }
 
-    private static async Task<IResult> LocalSignInForm(
-        HttpContext context,
-        IAntiforgery antiforgery,
-        string? returnUrl,
-        string? error)
-    {
-        var target = LocalPath(returnUrl);
-        if (IsSignedIn(context.User))
-            return TypedResults.LocalRedirect(
-                await SessionTenants.UrlInTenantAsync(
-                    context,
-                    SessionTenants.TenantOf(context, context.User),
-                    target));
-
-        var tokens = antiforgery.GetAndStoreTokens(context);
-        context.Response.Headers.CacheControl = "no-store";
-        context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; form-action 'self'; frame-ancestors "
-            + "'none'; base-uri 'none'";
-        return TypedResults.Content(
-            Bff.LocalSignInForm.Render(
-                $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}",
-                tokens.FormFieldName,
-                tokens.RequestToken!,
-                target,
-                error is not null),
-            "text/html; charset=utf-8");
-    }
-
-    // Antiforgery first: another site's post uses up no attempt (login CSRF). One message for every failure (no account
-    // enumeration); the log never holds the user name or password.
-    private static async Task<IResult> LocalSignInPost(
-        HttpContext context,
-        IAntiforgery antiforgery,
-        LocalSignIn localSignIn,
-        LocalSignInRateLimiter rateLimiter,
-        IOptions<BffOptions> bff,
-        IOptions<PermissionOptions> permissions,
-        ILoggerFactory logger)
-    {
-        if (!context.Request.HasFormContentType || !await antiforgery.IsRequestValidAsync(context))
-            return Problems.Create(
-                StatusCodes.Status400BadRequest,
-                BffProblemCodes.SignInFormInvalid,
-                "The sign-in post needs the antiforgery token of the sign-in form.");
-
-        var form = await context.Request.ReadFormAsync(context.RequestAborted);
-        var userName = form[Bff.LocalSignInForm.UserNameField].ToString();
-        var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
-        if (!rateLimiter.TryAcquire(
-            context.Connection.RemoteIpAddress,
-            localSignIn.NormalizeUserName(userName),
-            out var retryAfter))
-        {
-            // Only logged: an audit record per refused attempt would let an attacker fill the audit log.
-            BffLog.LocalSignInFailed(log, "rate-limited");
-            context.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(
-                CultureInfo.InvariantCulture);
-            return Problems.Create(
-                StatusCodes.Status429TooManyRequests,
-                BffProblemCodes.SignInRateLimited,
-                "Too many sign-in attempts. Wait a moment and try again.");
-        }
-
-        var target = LocalPath(form[Bff.LocalSignInForm.ReturnUrlField]);
-        var outcome = await localSignIn.CheckPasswordAsync(
-            userName,
-            form[Bff.LocalSignInForm.PasswordField].ToString());
-        if (outcome.Account is not { } account)
-        {
-            BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
-            await BffSecurityEvents.LocalSignInFailedAsync(context, outcome);
-            return TypedResults.LocalRedirect(
-                $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}"
-                + $"&returnUrl={Uri.EscapeDataString(target)}");
-        }
-
-        return await SignInToTenantAsync(
-            context,
-            BffClaims.ToLocalSessionPrincipal(account, BffDefaults.LocalScheme, bff.Value, permissions.Value.ClaimType),
-            (await SessionTenants.TenantOfRequestAsync(context, context.RequestAborted))?.Id,
-            target);
-    }
-
     private static async Task<IResult> Schemes(
         HttpContext context,
         IOptions<BffOptions> bff,
@@ -296,7 +178,7 @@ public static class BffEndpointRouteBuilderExtensions
     {
         context.Response.Headers.CacheControl = "no-store";
         var list = new List<BffSignInScheme>();
-        foreach (var name in SignInSchemes(bff.Value))
+        foreach (var name in SignInPage.NamesOf(bff.Value))
         {
             if (await schemes.GetSchemeAsync(name) is { } registered)
                 list.Add(new BffSignInScheme(name, registered.DisplayName ?? name));
@@ -305,19 +187,15 @@ public static class BffEndpointRouteBuilderExtensions
         return TypedResults.Ok(new BffSchemesResponse(list));
     }
 
-    private static IEnumerable<string> SignInSchemes(BffOptions bff) =>
-        (bff.HasOpenIdConnect
-            ? bff.AdditionalSignInSchemes.Prepend(BffDefaults.OpenIdConnectScheme)
-            : bff.AdditionalSignInSchemes).Distinct(StringComparer.Ordinal);
-
     private static async Task<IResult> Logout(
         HttpContext context,
         IAuthenticationSchemeProvider schemes,
+        IOptions<BffOptions> bff,
         string? sid,
         string? returnUrl,
         [FromQuery(Name = "everywhere")] bool isEverywhere = false)
     {
-        var target = LocalPath(returnUrl);
+        var target = SignInPage.LocalPath(returnUrl);
         if (!IsSignedIn(context.User))
             return TypedResults.LocalRedirect(target);
 
@@ -327,6 +205,7 @@ public static class BffEndpointRouteBuilderExtensions
             return Problems.Create(StatusCodes.Status400BadRequest, BffProblemCodes.LogoutSessionMismatch,
                 "Logout needs the session id of the logoutUrl that /bff/user returns.");
 
+        RememberedUser.Forget(context, bff.Value);
         // Cookie first, then the current login's scheme when it can sign out (OIDC: RP-initiated logout,
         // id_token_hint); back to target.
         var signInScheme = context.User.FindFirst(
@@ -385,11 +264,4 @@ public static class BffEndpointRouteBuilderExtensions
             : null;
 
     private static bool IsSignedIn(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true;
-
-    // No open redirect: //host, /\host and control characters are refused.
-    private static string LocalPath(string? url) =>
-        url is { Length: > 0 } && url[0] == '/' && (url.Length == 1 || (url[1] != '/' && url[1] != '\\')) && !url.Any(
-            char.IsControl)
-            ? url
-            : "/";
 }

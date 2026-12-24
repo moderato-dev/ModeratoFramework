@@ -33,6 +33,7 @@
   },
   "pnpm": {
     "overrides": {
+      "@moderato-dev/account": "file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz",
       "@moderato-dev/api": "file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz",
       "@moderato-dev/eslint-config": "file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz",
       "@moderato-dev/generators": "file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz",

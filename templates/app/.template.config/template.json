@@ -117,7 +117,7 @@
         },
         {
           "choice": "local",
-          "description": "Local accounts (ASP.NET Core Identity, identity module) at /bff/login?scheme=local, the BFF's sign-in form, ending in the BFF cookie; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
+          "description": "Local accounts (ASP.NET Core Identity, identity module) on the sign-in pages (/account), ending in the BFF cookie; the Migrator makes the first admin from its secret settings; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
         },
         {
           "choice": "none",
@@ -517,6 +517,19 @@
             "src/e2e/tests/shared/personas.ts",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
+          ]
+        },
+        {
+          "condition": "(!bff)",
+          "exclude": [
+            "src/web/account/**",
+            "src/e2e/tests/sign-in/**"
+          ]
+        },
+        {
+          "condition": "(!authLocal)",
+          "exclude": [
+            "src/e2e/tests/sign-in/first-admin.spec.ts"
           ]
         },
         {

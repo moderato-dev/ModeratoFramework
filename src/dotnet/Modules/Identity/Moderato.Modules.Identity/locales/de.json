@@ -3,6 +3,7 @@
   "audit.security.signed-out": "Abgemeldet ({scheme})",
   "audit.security.signed-out-everywhere": "Überall abgemeldet ({scheme})",
   "audit.security.sign-in-failed": "Anmeldung fehlgeschlagen ({scheme}): {reason}",
+  "audit.security.password-changed": "Passwort geändert",
   "audit.security.roles-changed": "Rollen geändert; hinzugefügt: {added}; entfernt: {removed}",
   "audit.security.key-created": "Schlüssel erstellt",
   "audit.security.key-revoked": "Schlüssel widerrufen",

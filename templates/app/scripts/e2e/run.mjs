@@ -61,6 +61,9 @@ const env = {
   ConnectionStrings__Identity: connectionString,
   ConnectionStrings__Jobs: connectionString,
   Moderato__Frontend__Path: resolve(root, 'src/web/dist'),
+  // --auth local: the Migrator adds this account (AddFirstAdmin), the flow signs in with it.
+  Moderato__Identity__FirstAdmin__Email: 'first-admin@e2e.test',
+  Moderato__Identity__FirstAdmin__Password: `One-time-1-${randomBytes(12).toString('hex')}`,
 };
 // The host starts without its Service Bus (it keeps retrying in the background): enough for --check-host.
 if (checkHost) env.MODERATO_TEST_SERVICEBUS ||= 'Endpoint=sb://localhost;SharedAccessKeyName=none;SharedAccessKey=none;UseDevelopmentEmulator=true;';
@@ -116,7 +119,7 @@ async function runTheFlows() {
   await waitFor('http://localhost:5180/health/ready', 'host');
   console.log(`e2e: environment ready after ${Math.round((Date.now() - started) / 1000)} s; running ${grep ?? 'every area'}.`);
   try {
-    run('pnpm', ['--filter', '@moderatoapp/e2e', 'e2e', ...(grep ? ['--grep', grep] : [])]);
+    run('pnpm', ['--filter', '@moderatoapp/e2e', 'e2e', ...(grep ? ['--grep', grep] : [])], { env });
     return 0;
   } catch {
     return 1;

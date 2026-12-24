@@ -1,3 +1,6 @@
+//#if (bff)
+import { moderatoAccount } from '@moderato-dev/account/vite';
+//#endif
 import { moderatoI18n } from '@moderato-dev/i18n/vite';
 import { browserslistToEsbuild, moderatoBrowserSupport } from '@moderato-dev/shell/vite';
 import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
@@ -32,6 +35,11 @@ export default defineConfig({
     moderatoUi({ combine: ['@moderato-dev/ui-tailwind'] }), // the components behind the UI contracts (ADR-0040)
     moderatoI18n({ namespace: 'app' }), // typed message keys from the base language of languages.json; <noscript> per language
     moderatoBrowserSupport(), // blocks a browser outside .browserslistrc (ADR-0052)
+//#if (bff && byPath && !singleTenant)
+    moderatoAccount({ tenantPath: '/t/{tenant}' }), // the sign-in pages, account/: a second bundle (ADR-0069)
+//#elseif (bff)
+    moderatoAccount(), // the sign-in pages, account/: a second bundle (ADR-0069)
+//#endif
   ],
   build: {
     sourcemap: true,

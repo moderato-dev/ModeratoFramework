@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Modules.Identity.Infrastructure;
@@ -122,7 +123,7 @@ public sealed class SigningInWithStoredAppUsers(
 
         using var browser = app.CreateBrowser();
         using var callback = await app.SignInAsync(browser, person);
-        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Equal(BffDefaults.SignInRefusedPath, callback.Headers.Location!.OriginalString);
         using var me = await signedIn.FetchAsync("/me");
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
     }

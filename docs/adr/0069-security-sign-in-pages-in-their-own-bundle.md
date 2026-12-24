@@ -27,4 +27,4 @@ Accepted · security · 2026-12-23
 - `/account` shares its address with the app, so a script bug in the app can still call the account API. The app's own policy, the CSRF header (ADR-0026) and signing in again for sensitive actions limit that.
 - A second bundle to build and test.
 - Moving to another address later makes existing passkeys useless: choose the address once.
-- Built in preview.8 (#237).
+- Built in preview.8 (#237): the scripts are inline in the page, because not every browser accepts a hash for a script file. `/account` is no longer free for a route of the app.

@@ -190,7 +190,8 @@ internal sealed class BffApp : IAsyncDisposable
         string at = "")
     {
         using var login = await browser.NavigateAsync(
-            $"{at}/bff/login?returnUrl={Uri.EscapeDataString(returnUrl)}{(tenant is null ? "" : $"&tenant={tenant}")}");
+            $"{at}/bff/login?scheme={BffDefaults.OpenIdConnectScheme}&returnUrl={Uri.EscapeDataString(returnUrl)}"
+            + (tenant is null ? "" : $"&tenant={tenant}"));
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
         return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields, isCrossSite: true);
     }

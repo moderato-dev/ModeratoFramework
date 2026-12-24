@@ -1,4 +1,3 @@
-using System.Net;
 using System.Security.Claims;
 using Moderato.AspNetCore.Bff;
 
@@ -43,7 +42,7 @@ public sealed class SigningInWithProviderManagedUsers
 
         using var callback = await app.SignInAsync(browser, new FakeOidcUser("p-3", "Uninvited"));
 
-        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Equal(BffDefaults.SignInRefusedPath, callback.Headers.Location!.OriginalString);
     }
 
     [Fact]

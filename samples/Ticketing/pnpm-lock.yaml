@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@moderato-dev/account': file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz
   '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
   '@moderato-dev/eslint-config': file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
   '@moderato-dev/generators': file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz
@@ -62,6 +63,9 @@ importers:
 
   src/web:
     dependencies:
+      '@moderato-dev/account':
+        specifier: file:../../../../.npm-local/moderato-dev-account-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@moderato-dev/api':
         specifier: file:../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)
@@ -966,6 +970,19 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@moderato-dev/account@file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-nB+D/d4MiCw9Bbsejb/N09iLpMc63Uxvc3M2HkwxV5W0takYEhe0Z/xPlMoczFSPuPNxtR9lce9IcbjoHII6Ow==, tarball: file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz}
+    version: 0.0.0-dev
+    peerDependencies:
+      '@moderato-dev/i18n': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/lane-e/.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/lane-e/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      react: ^19.0.0
+      react-dom: ^19.0.0
+      vite: ^8.0.0
+    peerDependenciesMeta:
+      vite:
+        optional: true
 
   '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz':
     resolution: {integrity: sha512-KHR4jw11PIEgYNG3oV2fSOV4HeQH9d8jySMJT5Tww8lVvRwlRVa467BpfLY8vt7Pt9taGfhkkcCCAsr5S0Co1g==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
@@ -3928,6 +3945,15 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@moderato-dev/account@file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz(@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      vite: 8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)':
     dependencies:

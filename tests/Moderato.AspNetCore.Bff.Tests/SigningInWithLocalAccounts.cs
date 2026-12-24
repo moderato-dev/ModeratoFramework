@@ -1,10 +1,8 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,58 +12,39 @@ using Moderato.Auditing.Abstractions;
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>
-/// The <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts, challenged once at
-/// <c>/bff/login?scheme=local</c>
-/// (the BFF's sign-in form), the account ends in the BFF cookie (sub = Identity user id). Identity runs on an in-memory
-/// store.
+/// The <c>local</c> sign-in scheme (ADR-0036): an ASP.NET Core Identity account signs in with user name and password
+/// and ends in the BFF cookie (sub = Identity user id). Identity runs on an in-memory store.
 /// </summary>
-public sealed partial class SigningInWithLocalAccounts
+public sealed class SigningInWithLocalAccounts
 {
     private const string UserName = "alice@contoso.test";
     private const string Password = "Correct-horse-1";
     private const string Stranger = "nobody@contoso.test";
     private const string WrongPassword = "Not-the-password-9";
 
-    [Fact]
-    public async Task Login_with_the_local_scheme_redirects_to_the_sign_in_form_with_the_return_path()
+    [Theory]
+    [InlineData("/bff/login?scheme=local&returnUrl=%2Faccounts")]
+    [InlineData("/bff/login?returnUrl=%2Faccounts")]
+    public async Task Login_goes_to_the_sign_in_page_with_the_return_path(string path)
     {
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
 
-        using var login = await browser.NavigateAsync("/bff/login?scheme=local&returnUrl=%2Faccounts");
+        using var login = await browser.NavigateAsync(path);
 
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
-        Assert.Equal("/bff/login/local?returnUrl=%2Faccounts", login.Headers.Location!.OriginalString);
+        Assert.Equal("/account?returnUrl=%2Faccounts", login.Headers.Location!.OriginalString);
     }
 
     [Fact]
-    public async Task The_sign_in_form_carries_an_antiforgery_token_and_may_not_be_framed()
-    {
-        await using var app = await StartAsync();
-        using var browser = app.CreateBrowser();
-
-        using var form = await browser.NavigateAsync(BffDefaults.LocalSignInPath);
-
-        Assert.Equal(HttpStatusCode.OK, form.StatusCode);
-        Assert.Equal("text/html", form.Content.Headers.ContentType!.MediaType);
-        Assert.Matches(TokenPattern(), await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        Assert.Contains(
-            "frame-ancestors 'none'",
-            Assert.Single(form.Headers.GetValues("Content-Security-Policy")),
-            StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task The_right_password_signs_into_the_session_cookie_and_returns_to_the_local_path()
+    public async Task The_right_password_signs_into_the_session_cookie_and_goes_on_to_the_local_path()
     {
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
 
         using var signIn = await SignInAsync(browser, UserName, Password, "/accounts");
 
-        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
-        Assert.Equal("/accounts", signIn.Headers.Location!.OriginalString);
-        Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        await AssertSignedInAsync(browser, signIn, "/accounts");
     }
 
     [Fact]
@@ -101,23 +80,32 @@ public sealed partial class SigningInWithLocalAccounts
             json.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
-    [Theory]
-    [InlineData(UserName, WrongPassword)]
-    [InlineData("nobody@contoso.test", Password)]
-    public async Task A_wrong_password_or_an_unknown_user_returns_to_the_form_with_an_error_and_no_session(
-        string userName,
-        string password)
+    [Fact]
+    public async Task A_wrong_password_and_an_unknown_user_get_the_same_answer_and_no_session()
     {
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
 
-        using var signIn = await SignInAsync(browser, userName, password, "/accounts");
+        using var wrong = await SignInAsync(browser, UserName, WrongPassword);
+        using var unknown = await SignInAsync(browser, Stranger, Password);
 
-        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+        await AssertRefusedAsync(browser, wrong);
+        await AssertRefusedAsync(browser, unknown);
+        Assert.Equal(await TextWithoutTraceAsync(wrong), await TextWithoutTraceAsync(unknown));
+    }
+
+    [Fact]
+    public async Task The_first_step_says_nothing_about_whether_the_account_exists()
+    {
+        await using var app = await StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var known = await IdentifyAsync(browser, UserName);
+        using var unknown = await IdentifyAsync(browser, Stranger);
+
         Assert.Equal(
-            "/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts",
-            signIn.Headers.Location!.OriginalString);
-        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+            (await known.JsonAsync()).GetRawText().Replace(UserName, "", StringComparison.Ordinal),
+            (await unknown.JsonAsync()).GetRawText().Replace(Stranger, "", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -132,24 +120,30 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var signIn = await SignInAsync(browser, UserName, Password);
 
-        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
-        Assert.StartsWith("/bff/login/local?error=", signIn.Headers.Location!.OriginalString, StringComparison.Ordinal);
-        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        await AssertRefusedAsync(browser, signIn);
         var users = app.Services.GetRequiredService<UserManager<TestAccount>>();
         Assert.True(await users.IsLockedOutAsync((await users.FindByNameAsync(UserName))!));
     }
 
     [Fact]
-    public async Task A_sign_in_post_without_the_antiforgery_token_is_refused()
+    public async Task Another_site_cannot_sign_anybody_in_it_cannot_send_the_header()
     {
-        await using var app = await StartAsync();
+        await using var app = await StartAsync(Limits(perUserName: 1, perIp: 1));
         using var browser = app.CreateBrowser();
+        using var identified = await IdentifyAsync(browser, UserName);
 
-        using var signIn = await browser.PostFormAsync(new Uri(Browser.Origin, BffDefaults.LocalSignInPath),
-            new Dictionary<string, string> { ["userName"] = UserName, ["password"] = Password });
+        using var forged = await browser.PostFormAsync(
+            new Uri(Browser.Origin, $"{BffDefaults.SignInStepsPath}/password"),
+            new Dictionary<string, string> { ["password"] = Password });
+        using var state = await browser.FetchAsync(BffDefaults.SignInStepsPath, hasCsrfHeader: false);
+        using var signIn = await browser.SendJsonAsync(
+            HttpMethod.Post,
+            $"{BffDefaults.SignInStepsPath}/password",
+            new { password = Password });
 
-        await signIn.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.SignInFormInvalid);
-        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        Assert.False(forged.IsSuccessStatusCode);
+        await state.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.CsrfHeaderRequired);
+        await AssertSignedInAsync(browser, signIn, "/");   // the forged post used up no attempt
     }
 
     [Fact]
@@ -196,10 +190,7 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var signIn = await SignInAsync(browser, UserName, Password, "/accounts");
 
-        Assert.Equal(
-            "/bff/login/local?error=sign-in-failed&returnUrl=%2Faccounts",
-            signIn.Headers.Location!.OriginalString);
-        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        await AssertRefusedAsync(browser, signIn);
         Assert.Contains(logs.Messages, message => message.Contains("two-factor-unsupported", StringComparison.Ordinal));
     }
 
@@ -211,15 +202,9 @@ public sealed partial class SigningInWithLocalAccounts
         await using var app = await StartAsync();
         using var browser = app.CreateBrowser();
 
-        using var form = await browser.NavigateAsync(
-            BffDefaults.LocalSignInPath + "?foreignPath=" + Uri.EscapeDataString(foreignPath));
         using var signIn = await SignInAsync(browser, UserName, Password, foreignPath);
 
-        Assert.Contains(
-            "name=\"returnUrl\" value=\"/\"",
-            await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
-            StringComparison.Ordinal);
-        Assert.Equal("/", signIn.Headers.Location!.OriginalString);
+        await AssertSignedInAsync(browser, signIn, "/");
     }
 
     [Fact]
@@ -248,7 +233,7 @@ public sealed partial class SigningInWithLocalAccounts
         for (var attempt = 0; attempt < 10; attempt++)
         {
             using var allowed = await SignInAsync(browser, Stranger, WrongPassword);
-            Assert.Equal(HttpStatusCode.Redirect, allowed.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, allowed.StatusCode);
         }
 
         using var limited = await SignInAsync(browser, Stranger, Password);
@@ -269,8 +254,7 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var signIn = await SignInAsync(browser, UserName, Password);
 
-        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
-        Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        await AssertSignedInAsync(browser, signIn, "/");
     }
 
     [Fact]
@@ -281,7 +265,7 @@ public sealed partial class SigningInWithLocalAccounts
         for (var attempt = 0; attempt < 3; attempt++)
         {
             using var allowed = await SignInAsync(browser, $"user{attempt}@contoso.test", WrongPassword);
-            Assert.Equal(HttpStatusCode.Redirect, allowed.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, allowed.StatusCode);
         }
 
         using var limited = await SignInAsync(browser, UserName, Password);
@@ -316,21 +300,7 @@ public sealed partial class SigningInWithLocalAccounts
 
         using var signIn = await SignInAsync(browser, UserName, Password);
 
-        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
-        Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
-    }
-
-    [Fact]
-    public async Task A_post_without_the_antiforgery_token_uses_no_attempt()
-    {
-        await using var app = await StartAsync(Limits(perUserName: 1, perIp: 1));
-        using var browser = app.CreateBrowser();
-        using var forged = await browser.PostFormAsync(new Uri(Browser.Origin, BffDefaults.LocalSignInPath),
-            new Dictionary<string, string> { ["userName"] = UserName, ["password"] = Password });
-
-        using var signIn = await SignInAsync(browser, UserName, Password);
-
-        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+        await AssertSignedInAsync(browser, signIn, "/");
     }
 
     [Fact]
@@ -395,14 +365,15 @@ public sealed partial class SigningInWithLocalAccounts
     }
 
     [Fact]
-    public async Task Without_the_local_scheme_there_is_no_sign_in_form()
+    public async Task Without_the_local_scheme_nobody_signs_in_with_a_password()
     {
         await using var app = await BffApp.StartAsync();
         using var browser = app.CreateBrowser();
 
-        using var form = await browser.NavigateAsync(BffDefaults.LocalSignInPath);
+        using var identified = await IdentifyAsync(browser, UserName);
 
-        Assert.Equal(HttpStatusCode.NotFound, form.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, identified.StatusCode);
+        Assert.False((await browser.SignInStateAsync()).GetProperty("hasLocalAccounts").GetBoolean());
     }
 
     private static async Task<BffApp> StartAsync(Action<WebApplicationBuilder>? arrange = null)
@@ -430,33 +401,49 @@ public sealed partial class SigningInWithLocalAccounts
     private static async Task<string> AliceIdAsync(BffApp app) =>
         (await app.Services.GetRequiredService<UserManager<TestAccount>>().FindByNameAsync(UserName))!.Id;
 
-    /// <summary>
-    /// The form as a browser fills it in: its antiforgery token (and cookie), the user name, the password, the return
-    /// path.
-    /// </summary>
+    // Both steps, as the sign-in page posts them.
     private static async Task<HttpResponseMessage> SignInAsync(
         Browser browser,
         string userName,
         string password,
         string returnUrl = "/")
     {
-        using var form = await browser.NavigateAsync(
-            BffDefaults.LocalSignInPath + "?returnUrl=" + Uri.EscapeDataString(returnUrl));
-        var token = TokenPattern().Match(
-            await form.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Groups[1].Value;
-        return await browser.PostFormAsync(new Uri(
-            Browser.Origin,
-            BffDefaults.LocalSignInPath), new Dictionary<string, string>
-            {
-                ["__RequestVerificationToken"] = token,
-                ["userName"] = userName,
-                ["password"] = password,
-                ["returnUrl"] = returnUrl,
-            });
+        using var identified = await IdentifyAsync(browser, userName, returnUrl);
+        Assert.Equal(HttpStatusCode.OK, identified.StatusCode);
+        return await browser.SendJsonAsync(
+            HttpMethod.Post,
+            $"{BffDefaults.SignInStepsPath}/password",
+            new { password });
     }
 
-    [GeneratedRegex("name=\"__RequestVerificationToken\" value=\"([^\"]+)\"")]
-    private static partial Regex TokenPattern();
+    private static Task<HttpResponseMessage> IdentifyAsync(
+        Browser browser,
+        string userName,
+        string returnUrl = "/") =>
+        browser.SendJsonAsync(
+            HttpMethod.Post,
+            $"{BffDefaults.SignInStepsPath}/identifier",
+            new { userName, returnUrl });
+
+    private static async Task AssertSignedInAsync(Browser browser, HttpResponseMessage response, string url)
+    {
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var state = await response.JsonAsync();
+        Assert.Equal(
+            ("done", url),
+            (state.GetProperty("step").GetString(), state.GetProperty("url").GetString()));
+        Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    private static async Task AssertRefusedAsync(Browser browser, HttpResponseMessage response)
+    {
+        await response.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.CredentialsRefused);
+        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    private static async Task<string> TextWithoutTraceAsync(HttpResponseMessage response) => string.Join(
+        '|',
+        (await response.JsonAsync()).EnumerateObject().Where(property => property.Name != "traceId"));
 
     /// <summary>Every sign-in post comes from its own client IP.</summary>
     private sealed class NewIpPerSignInPost : IStartupFilter
@@ -467,7 +454,7 @@ public sealed partial class SigningInWithLocalAccounts
         {
             app.Use((context, following) =>
             {
-                if (HttpMethods.IsPost(context.Request.Method))
+                if (context.Request.Path.Value!.EndsWith("/password", StringComparison.Ordinal))
                     context.Connection.RemoteIpAddress = new IPAddress(
                         [10, 0, 0, (byte)Interlocked.Increment(ref _posts)]);
 
