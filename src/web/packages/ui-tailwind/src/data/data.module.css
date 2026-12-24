@@ -63,3 +63,48 @@
 .description-list__term {
   @apply font-medium text-text-muted;
 }
+
+.tree {
+  @apply overflow-auto text-sm outline-none;
+}
+.tree--virtual {
+  @apply h-96;
+}
+.tree__row {
+  @apply rounded-sm outline-none;
+}
+.tree__row[data-hovered] {
+  @apply bg-surface-muted;
+}
+.tree__row[data-selected] {
+  @apply bg-primary-subtle;
+}
+.tree__row[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.tree__content {
+  @apply flex min-h-10 items-center gap-2 pr-2;
+  padding-inline-start: calc((var(--tree-item-level) - 1) * var(--spacing) * 5);
+}
+.tree__row--virtual .tree__label {
+  @apply truncate;
+}
+.tree__toggle {
+  @apply inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-text-muted outline-none;
+}
+.tree__label {
+  @apply min-w-0;
+}
+.tree__row--disabled .tree__label {
+  @apply text-text-muted;
+}
+.tree__check {
+  @apply inline-flex shrink-0 cursor-pointer;
+}
+.tree__row--disabled .tree__check {
+  @apply cursor-not-allowed opacity-50;
+}
+.tree__detail {
+  @apply ml-auto shrink-0 text-text-muted;
+}

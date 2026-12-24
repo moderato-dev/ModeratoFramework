@@ -49,3 +49,32 @@
 .menu__item--danger {
   @apply text-danger;
 }
+
+.side-panel-layout {
+  @apply flex flex-wrap items-start gap-6;
+}
+.side-panel-layout__main {
+  @apply min-w-0 outline-none;
+  flex: 999 1 var(--container-lg);
+}
+.side-panel {
+  @apply rounded-lg border border-border-subtle bg-surface-raised text-text;
+  flex: 1 1 var(--container-lg);
+}
+.side-panel[tabindex]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.side-panel--modal {
+  @apply ml-auto h-full w-full max-w-lg overflow-y-auto rounded-none shadow-overlay;
+}
+.side-panel__dialog {
+  @apply outline-none;
+}
+.side-panel__body {
+  @apply flex flex-col gap-4 p-6;
+}
+.side-panel-backdrop {
+  @apply fixed inset-0;
+  background: var(--color-backdrop);
+}

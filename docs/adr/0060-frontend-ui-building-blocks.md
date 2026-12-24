@@ -27,6 +27,16 @@ Accepted · frontend · 2026-12-23
 |Markdown editor|MDXEditor behind our contract, after its spike and the owner's approval (#344); Milkdown as fallback|
 
 - No library type appears in a contract.
+- `Tree` has one contract with an optional virtualised mode (`isVirtualized`): react-aria's Tree in its Virtualizer. The spike passed (#340, below); headless-tree + TanStack Virtual stays the fallback behind the same contract.
+
+|Spike 2026-12-24: `Tree` in Chromium, production build, busy 4-core machine|First draw|Arrow key (median)|Choose a row|Open or close a group|
+|-|-|-|-|-|
+|10,000 items on one level|0.4 s|42 ms|132 ms|-|
+|50,000 in 500 open groups|2.0 s|26 ms|49 ms|140–218 ms|
+|5,000 siblings in one group|0.6 s|42 ms|31 ms|16–70 ms|
+|Not virtualised: 200 / 500 / 2,000 rows|0.7 / 0.9 / 6.4 s|107 / 287 / 1,222 ms|105 / 204 / 1,112 ms|74–173 / 193–299 / 616–1,356 ms|
+
+- So: virtualise from about 200 visible rows. The open react-aria bug (adobe/react-spectrum#11175: cost grows with the siblings of a row) is not felt at these sizes; more than 10,000 siblings was not measured.
 
 **The contract is the spec**
 - Every component, prop and event has TSDoc in the contract; behaviour goes in the tags `@keyboard`, `@a11y`, `@behaviour`. A check fails on a missing one.

@@ -5,6 +5,8 @@
   "halls.column.capacity": "Plaatsen",
   "halls.empty": "Nog geen zalen",
   "halls.search": "Zoek een zaal op naam",
+  "halls.seating": "Zitplaatsen",
+  "halls.seating.loading": "Zitplaatsen laden…",
   "hall.form": "Nieuwe zaal",
   "hall.name": "Naam van de zaal",
   "hall.nameRequired": "Geef de zaal een naam.",

@@ -14,6 +14,10 @@ export interface BackofficeMessages {
   'halls.empty': NoParameters;
   /** Search a hall by name */
   'halls.search': NoParameters;
+  /** Seating */
+  'halls.seating': NoParameters;
+  /** Loading the seating… */
+  'halls.seating.loading': NoParameters;
   /** New hall */
   'hall.form': NoParameters;
   /** Hall name */

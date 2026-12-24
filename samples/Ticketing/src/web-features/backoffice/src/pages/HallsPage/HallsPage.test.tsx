@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { renderAt } from '../../../test/app.js';
+import { hallId, renderAt } from '../../../test/app.js';
 
 describe('Halls', () => {
   it('lists the halls with their capacity', async () => {
@@ -32,6 +32,28 @@ describe('Halls', () => {
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ sort: 'Capacity' });
     });
+  });
+
+  it('shows the seating of a hall beside the list, and closes it again', async () => {
+    const { router } = await renderAt('/backoffice/halls?q=main');
+    await userEvent.click(await screen.findByRole('rowheader', { name: 'Main Hall' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('hall-panel')).toHaveAccessibleName('Main Hall');
+    });
+    expect(router.state.location.search).toEqual({ q: 'main', hall: hallId });
+    await userEvent.click(screen.getByTestId('hall-seating-Stalls-toggle'));
+    expect(screen.getByTestId('hall-seating-Stalls/A')).toBeInTheDocument();
+    expect(screen.getByTestId('halls')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('hall-panel-close'));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ q: 'main' });
+    });
+    expect(screen.queryByTestId('hall-panel')).not.toBeInTheDocument();
+  });
+
+  it('opens the seating from a link', async () => {
+    await renderAt(`/backoffice/halls?hall=${hallId}`);
+    expect(await screen.findByTestId('hall-seating-Balcony')).toBeInTheDocument();
   });
 
   it('creates a hall from rows and seats per row, sending an idempotency key', async () => {

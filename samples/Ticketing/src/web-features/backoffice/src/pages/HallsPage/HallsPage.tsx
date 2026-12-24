@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { useListSearch } from '@moderato-dev/shell';
+import { useListSearch, useSidePanel } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
   EmptyState,
@@ -14,12 +14,14 @@ import type * as Model from '@ticketing/api/model';
 import { listHalls } from '../../queries.js';
 import { hallsRoute as route } from '../../routes.js';
 import { CreateHallForm } from './CreateHallForm.js';
+import { HallPanel } from './HallPanel.js';
 
 type Hall = Model.HallListItem;
 
 export function HallsPage() {
   const { t } = useTranslation('backoffice');
   const list = useListSearch(route);
+  const hall = useSidePanel('hall');
   const { data } = useQuery({
     ...listHalls(list.query),
     placeholderData: keepPreviousData,
@@ -44,27 +46,33 @@ export function HallsPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('halls.title')} description={t('halls.description')} />
-      <Table
-        {...list.table}
-        caption={t('halls.title')}
-        columns={columns}
-        rows={data?.items ?? []}
-        getRowId={(h) => h.hallId}
-        testId="halls"
-        filters={
-          <TextField
-            name="q"
-            type="search"
-            label={t('halls.search')}
-            value={list.filters.q}
-            onChange={(q) => {
-              list.setFilters({ q });
-            }}
-            testId="halls-search"
+      <HallPanel
+        hall={hall}
+        main={
+          <Table
+            {...list.table}
+            caption={t('halls.title')}
+            columns={columns}
+            rows={data?.items ?? []}
+            getRowId={(h) => h.hallId}
+            onRowAction={hall.open}
+            testId="halls"
+            filters={
+              <TextField
+                name="q"
+                type="search"
+                label={t('halls.search')}
+                value={list.filters.q}
+                onChange={(q) => {
+                  list.setFilters({ q });
+                }}
+                testId="halls-search"
+              />
+            }
+            isLoading={list.isLoading(data)}
+            emptyState={<EmptyState title={t('halls.empty')} />}
           />
         }
-        isLoading={list.isLoading(data)}
-        emptyState={<EmptyState title={t('halls.empty')} />}
       />
       {pages ? <Pagination {...pages} /> : null}
       <CreateHallForm />

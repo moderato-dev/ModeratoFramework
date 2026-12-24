@@ -6,6 +6,8 @@
   "halls.column.capacity": "Seats",
   "halls.empty": "No halls yet",
   "halls.search": "Search a hall by name",
+  "halls.seating": "Seating",
+  "halls.seating.loading": "Loading the seating…",
   "hall.form": "New hall",
   "hall.name": "Hall name",
   "hall.nameRequired": "Enter a name for the hall.",

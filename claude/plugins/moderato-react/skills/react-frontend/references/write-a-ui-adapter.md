@@ -42,7 +42,7 @@ export default {
 - Per component: behaviour the contract promises (its `@keyboard`, `@a11y` and `@behaviour` tags: [components.md](components.md); `onChange` values) in `<Name>.test.tsx`.
 
 ## 4. Size budget
-`size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (15 kB script with `"together": true`, 8 kB CSS gzipped) is the bar.
+`size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (17 kB script with `"together": true`, 8 kB CSS gzipped) is the bar.
 
 ## UI module
 A large special (map, Markdown) = two packages; an app without it installs neither (ADR-0060).

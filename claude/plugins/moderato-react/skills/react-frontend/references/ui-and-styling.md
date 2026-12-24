@@ -6,7 +6,7 @@
 - `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + story (in `ui-contracts`) + adapter implementation: [write-a-ui-adapter.md](write-a-ui-adapter.md).
 - The contract is the spec (ADR-0060): TSDoc on every component, prop, event and type, defaults in `@defaultValue`; behaviour on the component in `@keyboard`, `@a11y`, `@behaviour` (nothing to say: "None: not interactive."). First sentence = what it is for and which component to take instead. In this repo `node scripts/component-docs.mjs` checks them and writes the catalogue, the pages and the Storybook docs (`Docs/<Name>`).
 - Folder rule: family folders, no atomic levels (no atoms/molecules/organisms: no debates about a component's level; ADR-0040). One folder per component, grouped by family (`actions`, `fields`, `form`, `overlays`, `navigation`, `data`, `feedback`, `layout`). `ui-contracts`: `src/<family>/<Name>/<Name>.contract.ts` + `<Name>.stories.tsx`; a family root holds only shared contract types. Adapter: `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; a family root holds only its CSS module `<family>.module.css`; a helper used by two components sits in the folder of the one it belongs to. Enforced by `ui-contracts/test/layout.test.ts` and `ui-tailwind/src/conformance.test.tsx`.
-- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, toast.
+- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, tree, modal side panel, toast.
 
 ## Binding at build time (ADR-0040)
 ```ts
@@ -42,7 +42,7 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 15 kB script (its files `together`), 8 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 17 kB script (its files `together`), 8 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
 No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.

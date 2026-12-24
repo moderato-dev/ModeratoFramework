@@ -3,6 +3,7 @@ import type { ButtonProps } from './actions/Button/Button.contract.js';
 import type { LinkProps } from './actions/Link/Link.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
+import type { TreeProps } from './data/Tree/Tree.contract.js';
 import type { AlertProps } from './feedback/Alert/Alert.contract.js';
 import type { BadgeProps } from './feedback/Badge/Badge.contract.js';
 import type { ProgressProps } from './feedback/Progress/Progress.contract.js';
@@ -32,6 +33,7 @@ import type { TabsProps } from './navigation/Tabs/Tabs.contract.js';
 import type { DialogProps } from './overlays/Dialog/Dialog.contract.js';
 import type { MenuProps } from './overlays/Menu/Menu.contract.js';
 import type { PopoverProps } from './overlays/Popover/Popover.contract.js';
+import type { SidePanelProps } from './overlays/SidePanel/SidePanel.contract.js';
 
 /** Every contract an adapter implements. */
 export interface UiComponents {
@@ -49,11 +51,13 @@ export interface UiComponents {
   Field: ComponentType<FieldProps>;
   ErrorSummary: ComponentType<ErrorSummaryProps>;
   Dialog: ComponentType<DialogProps>;
+  SidePanel: ComponentType<SidePanelProps>;
   Popover: ComponentType<PopoverProps>;
   Menu: ComponentType<MenuProps>;
   Tabs: ComponentType<TabsProps>;
   Pagination: ComponentType<PaginationProps>;
   Table: <T>(props: TableProps<T>) => ReactElement | null;
+  Tree: ComponentType<TreeProps>;
   DescriptionList: ComponentType<DescriptionListProps>;
   Spinner: ComponentType<SpinnerProps>;
   Progress: ComponentType<ProgressProps>;
@@ -108,6 +112,8 @@ export const contractNames = [
   'Text',
   'EmptyState',
   'PageHeader',
+  'Tree',
+  'SidePanel',
 ] as const satisfies readonly ContractName[];
 
 // Compile-time check: `contractNames` lists every key of `UiComponents`.
