@@ -6,17 +6,19 @@ namespace Moderato.Modules.Settings.Infrastructure;
 
 internal sealed class SettingValueStore(
     SettingsDbContext db,
-    SettingValues cache
+    SettingValues cache,
+    SecretChanges secretChanges
 ) : ISettingValueStore
 {
     public async Task SaveAsync(
         SettingLayer layer,
         string scope,
         IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, SecretValue?> secrets,
         CancellationToken cancellationToken)
     {
         await db.Database.CreateExecutionStrategy().ExecuteAsync(
-            ct => SaveOnceAsync(layer, scope, values, ct),
+            ct => SaveOnceAsync(layer, scope, values, secrets, ct),
             cancellationToken).ConfigureAwait(false);
         await cache.TryRefreshAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -25,6 +27,7 @@ internal sealed class SettingValueStore(
         SettingLayer layer,
         string scope,
         IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, SecretValue?> secrets,
         CancellationToken cancellationToken)
     {
         db.ChangeTracker.Clear();
@@ -62,6 +65,9 @@ internal sealed class SettingValueStore(
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        // Between saving and committing: a store that fails leaves the settings and their audit record unchanged.
+        await secretChanges.SaveAsync(secrets, cancellationToken).ConfigureAwait(false);
+        // Not cancellable: the secrets are already replaced.
+        await transaction.CommitAsync(CancellationToken.None).ConfigureAwait(false);
     }
 }

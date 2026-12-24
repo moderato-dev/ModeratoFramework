@@ -56,7 +56,8 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
     /// <summary>Validates the current values with <paramref name="changes"/> applied.</summary>
     /// <param name="services">The service provider of the scope.</param>
     /// <param name="optionsName">The tenant ID, or <see cref="Options.DefaultName"/> for the platform.</param>
-    /// <param name="changes">The new values; a reset setting has the value it falls back to.</param>
+    /// <param name="changes">The new values; a reset setting has the value it falls back to, a
+    /// new secret only a reference.</param>
     public ValidateOptionsResult Validate(
         IServiceProvider services,
         string optionsName,
@@ -87,7 +88,12 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
         }
 
         foreach (var change in changes.All.Where(change => !change.IsReset))
-            Settings.Single(setting => setting.Property == change.Property).SetValue(candidate, change.Value);
+        {
+            var setting = Settings.Single(setting => setting.Property == change.Property);
+            setting.SetValue(
+                candidate,
+                change.Value is SecretValue ? new SecretReference(setting.Key, Version: "new") : change.Value);
+        }
 
         var failures = services.GetServices<IValidateOptions<TSettings>>()
             .Select(validator => validator.Validate(optionsName, candidate))

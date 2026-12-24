@@ -25,6 +25,8 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 |`SettingsBuilder<T>.ChangedWith(layer, permission)`|The permission of a layer; required for every layer in use|
 |`SettingsDefinition(<T>)` · `SettingDefinition`|The definitions in the container: key, type, layers, permissions; for the store and admin screens|
 |`ISettingValueSource`|Port of the runtime layers: synchronous `Find(layer, scope, key)` + `GetReloadToken()`. Implemented by [Moderato.Modules.Settings](Moderato.Modules.Settings.md)|
+|`ISecretStore`|Port of the secret values: `SetAsync`, `FindAsync`, `DeleteAsync` by name, a singleton. Adapters: [Azure Key Vault](Moderato.Settings.AzureKeyVault.md), the database of [Moderato.Modules.Settings](Moderato.Modules.Settings.md)|
+|`services.AddSecretStore(provider => …)`|Registers an own `ISecretStore`; a second store throws|
 
 ## Behaviour
 |Case|Result|
@@ -34,7 +36,9 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 |`IOptions<T>.Value`|Throws: it would never change|
 |Key in the section that is no setting, wrong type, invalid value|The host does not start|
 |Property without definition, layer without permission, key over 190 characters, layer that is only modelled|Exception at registration|
+|Secret setting and no secret store|The host does not start|
+|Secret in the configuration|A reference to its key; an error about it never shows the value|
 |Stored value of a removed setting, a changed type or a layer no longer allowed|Ignored, logged|
 
 ## Rules
-- [Settings](../../dotnet-backend/references/settings.md)
+- [Settings](../../dotnet-backend/references/settings.md) · [Secret settings](../../dotnet-backend/references/settings-secrets.md)

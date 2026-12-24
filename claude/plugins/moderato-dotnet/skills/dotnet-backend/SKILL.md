@@ -43,6 +43,7 @@ paths:
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
 |Settings a platform or tenant admin changes at runtime|[settings.md](references/settings.md)|
+|Passwords and keys an admin sets at runtime|[settings-secrets.md](references/settings-secrets.md)|
 |Build, packages, code layout, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
 |Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|
 |Example: contracts, handler, endpoint, lookup|[example-application-api.md](references/example-application-api.md)|

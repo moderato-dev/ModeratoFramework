@@ -10,6 +10,11 @@ public static class SettingsTables
     /// <summary>The stored values, one row per setting, layer and scope.</summary>
     public const string ValuesTableName = "SettingValues";
 
+    /// <summary>The encrypted secrets of <c>UseDatabaseSecretStore()</c>.</summary>
+    public const string SecretsTableName = "SettingSecrets";
+
+    internal const string SecretNameCollation = "Latin1_General_100_BIN2";
+
     /// <summary>One row that every change increases: how an instance sees that another one changed a value.</summary>
     public const string RevisionTableName = "SettingsRevision";
 }

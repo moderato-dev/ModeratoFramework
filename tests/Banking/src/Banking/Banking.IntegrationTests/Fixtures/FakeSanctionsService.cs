@@ -17,12 +17,15 @@ public sealed class FakeSanctionsService : HttpMessageHandler
 
     public bool IsIdempotencyKeySent { get; private set; }
 
+    public string? ApiKey { get; private set; }
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref _requests);
         IsIdempotencyKeySent = request.Headers.Contains("Idempotency-Key");
+        ApiKey = request.Headers.Authorization?.Parameter;
         if (IsDown)
             throw new InvalidOperationException(InternalFailure);   // not an HTTP failure: never retried
 

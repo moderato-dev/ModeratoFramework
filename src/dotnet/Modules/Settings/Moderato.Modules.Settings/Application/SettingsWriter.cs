@@ -30,10 +30,23 @@ internal sealed class SettingsWriter(
 
         var changes = new SettingChanges<TSettings>();
         change(changes);
-        var values = changes.All.ToDictionary(
-            c => Definition(definition, c.Property, layer).Key,
-            c => c.IsReset ? null : Definition(definition, c.Property, layer).Write(c.Value),
-            StringComparer.Ordinal);
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var secrets = new Dictionary<string, SecretValue?>(StringComparer.Ordinal);
+        foreach (var c in changes.All)
+        {
+            var setting = Definition(definition, c.Property, layer);
+            var value = c.Value;
+            if (setting.IsSecret)
+            {
+                // The new version makes a replaced secret a change: audited, and seen by every instance.
+                var name = setting.SecretNameIn(layer, scope);
+                secrets.Add(name, c.Value as SecretValue);
+                value = new SecretReference(name, Guid.CreateVersion7().ToString());
+            }
+
+            values.Add(setting.Key, c.IsReset ? null : setting.Write(value));
+        }
+
         if (values.Count == 0)
             return Result.Ok();
 
@@ -42,7 +55,7 @@ internal sealed class SettingsWriter(
         if (validation.Failed)
             return new ChangeSettingsError(new SettingsErrors.Invalid(validation.FailureMessage));
 
-        await store.SaveAsync(layer, scope, values, cancellationToken).ConfigureAwait(false);
+        await store.SaveAsync(layer, scope, values, secrets, cancellationToken).ConfigureAwait(false);
         return Result.Ok();
     }
 
