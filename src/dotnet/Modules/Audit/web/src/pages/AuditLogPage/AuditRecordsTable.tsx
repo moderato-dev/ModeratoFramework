@@ -30,7 +30,7 @@ export function AuditRecordsTable({ records, onOpen, ...table }: AuditRecordsTab
       cell: (item) => text.action(item),
     },
     { id: 'record', header: t('column.record'), cell: (item) => text.record(item) },
-    { id: 'user', header: t('column.user'), cell: (item) => item.userId ?? t('system') },
+    { id: 'user', header: t('column.user'), cell: (item) => text.who(item) },
   ];
 
   return (

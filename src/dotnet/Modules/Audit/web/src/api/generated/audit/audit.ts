@@ -5,9 +5,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  AuditAccess,
+  AuditFilterOptions,
   AuditRecordsQuery,
   AuditScopeTree,
-  PagedResultOfAuditRecordItem
+  PagedResultOfAuditRecordItem,
+  SearchAuditUnitsParams,
+  SearchAuditUsersParams
 } from './model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -63,6 +67,80 @@ export const getGetAuditScopeTreeUrl = (scopeId: string,) => {
 export const getAuditScopeTree = async (scopeId: string, options?: Parameters<typeof apiFetch>[1]): Promise<AuditScopeTree> => {
 
   return apiFetch<AuditScopeTree>(getGetAuditScopeTreeUrl(scopeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getGetAuditAccessUrl = () => {
+
+
+
+
+  return `/api/moderato/audit/access`
+}
+
+export const getAuditAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<AuditAccess> => {
+
+  return apiFetch<AuditAccess>(getGetAuditAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getSearchAuditUnitsUrl = (params?: SearchAuditUnitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/audit/units?${stringifiedParams}` : `/api/moderato/audit/units`
+}
+
+export const searchAuditUnits = async (params?: SearchAuditUnitsParams, options?: Parameters<typeof apiFetch>[1]): Promise<AuditFilterOptions> => {
+
+  return apiFetch<AuditFilterOptions>(getSearchAuditUnitsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getSearchAuditUsersUrl = (params?: SearchAuditUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/audit/users?${stringifiedParams}` : `/api/moderato/audit/users`
+}
+
+export const searchAuditUsers = async (params?: SearchAuditUsersParams, options?: Parameters<typeof apiFetch>[1]): Promise<AuditFilterOptions> => {
+
+  return apiFetch<AuditFilterOptions>(getSearchAuditUsersUrl(params),
   {
     ...options,
     method: 'GET'

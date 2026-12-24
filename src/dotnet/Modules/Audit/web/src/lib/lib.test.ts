@@ -1,19 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { auditedModulesOf, canReadAudit } from './auditRights.js';
+import { canReadAudit } from './auditRights.js';
 import { traceUrlOf } from './traceUrlOf.js';
 
 describe('The rights on the audit log', () => {
-  it('come from the permissions of each module', () => {
-    const granted = new Set([
-      'orders.audit.read-views',
-      'orders.audit.read-changes',
-      'identity.audit.read-security',
-      'payments.payments.read',
-    ]);
-    expect(auditedModulesOf(granted)).toEqual(['identity', 'orders']);
-    expect(canReadAudit(granted)).toBe(true);
-    expect(canReadAudit(new Set(['payments.payments.read']))).toBe(false);
+  it.each(['orders.audit.read-views', 'orders.audit.read-changes', 'identity.audit.read-security'])(
+    'one is enough: %s',
+    (permission) => {
+      expect(canReadAudit(new Set(['payments.payments.read', permission]))).toBe(true);
+    },
+  );
+
+  it('do not include other permissions, nor the security events of every tenant', () => {
+    const granted = new Set(['payments.payments.read', 'identity.audit.read-platform-security']);
+    expect(canReadAudit(granted)).toBe(false);
   });
 });
 

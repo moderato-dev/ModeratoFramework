@@ -4,7 +4,7 @@ namespace Moderato.Modules.Audit.Contracts;
 
 /// <summary>
 /// One stored audit record, as <c>QUERY /audit/records</c> returns it: keys and typed values (translated by the
-/// client), the user ID (never a name).
+/// client). Names of users and units are looked up when it is read, never stored.
 /// </summary>
 public sealed record AuditRecordItem
 {
@@ -39,6 +39,10 @@ public sealed record AuditRecordItem
     /// <example>user-42</example>
     public string? UserId { get; init; }
 
+    /// <summary>The name of that user, if the app knows it.</summary>
+    /// <example>Jos Peeters</example>
+    public string? UserName { get; init; }
+
     /// <summary>What did it without a user: a job, a message handler, an integration; <see langword="null"/> for a
     /// user.</summary>
     /// <example>null</example>
@@ -48,6 +52,10 @@ public sealed record AuditRecordItem
     /// any.</summary>
     /// <example>null</example>
     public string? TriggeredByUserId { get; init; }
+
+    /// <summary>The name of that user, if the app knows it.</summary>
+    /// <example>null</example>
+    public string? TriggeredByUserName { get; init; }
 
     /// <summary>The tenant ID; <see langword="null"/> without a tenant.</summary>
     /// <example>0193f000-0000-7000-8000-00000000000a</example>
@@ -67,9 +75,17 @@ public sealed record AuditRecordItem
     /// <example>null</example>
     public Guid? UnitId { get; init; }
 
+    /// <summary>The name of that unit after those above it, if it still exists.</summary>
+    /// <example>North / Shop 1</example>
+    public string? UnitName { get; init; }
+
     /// <summary>The ID of the user <see cref="UserId"/> acted for (AI, impersonation), if any.</summary>
     /// <example>null</example>
     public string? ActingForUserId { get; init; }
+
+    /// <summary>The name of that user, if the app knows it.</summary>
+    /// <example>null</example>
+    public string? ActingForUserName { get; init; }
 
     /// <summary>The ID of the sign-in session, if any; the session keeps the IP address and the device.</summary>
     /// <example>null</example>

@@ -1,8 +1,5 @@
-const right = /^(.+)\.audit\.read-(changes|views|security)$/;
+const right = /\.audit\.read-(changes|views|security)$/;
 
-/** The modules whose records the user may see: a right per module (`orders.audit.read-changes`). */
-export const auditedModulesOf = (granted: ReadonlySet<string>): string[] =>
-  [...new Set([...granted].flatMap((permission) => right.exec(permission)?.[1] ?? []))].sort();
-
+/** A right on the records of at least one module (`orders.audit.read-changes`), for the whole tenant. */
 export const canReadAudit = (granted: ReadonlySet<string>): boolean =>
-  auditedModulesOf(granted).length > 0;
+  [...granted].some((permission) => right.test(permission));

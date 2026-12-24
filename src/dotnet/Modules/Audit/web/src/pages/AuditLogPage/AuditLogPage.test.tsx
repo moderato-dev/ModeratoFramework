@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { mailed, placed, renderAt, unknownScope } from '../../../test/app.js';
+import { mailed, northShop, placed, renderAt, unknownScope } from '../../../test/app.js';
 
 describe('The audit log', () => {
   it('tells what happened as a sentence, with who and on which record', async () => {
@@ -12,7 +12,8 @@ describe('The audit log', () => {
       expect(table).toHaveTextContent('Placed an order for 2 seats');
     });
     expect(table).toHaveTextContent('Order 12');
-    expect(table).toHaveTextContent('user-42');
+    expect(table).toHaveTextContent('Jos Peeters');
+    expect(table).toHaveTextContent('System: job mails.send');
     expect(table).toHaveTextContent('Signed in (Entra)');
     expect(table).toHaveTextContent('System');
     expect(screen.getByTestId('audit-count')).toHaveTextContent('3 events');
@@ -61,6 +62,40 @@ describe('The audit log', () => {
     });
   });
 
+  it('filters on a unit, found by its name', async () => {
+    const { element, router } = await renderAt('/audit');
+    render(element);
+
+    await userEvent.type(await screen.findByTestId('audit-unitId'), 'North');
+    await userEvent.click(await screen.findByRole('option'));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ unitId: northShop });
+    });
+    expect(screen.getByTestId('audit-unitId')).toHaveValue('North / Shop 1');
+  });
+
+  it('shows the name of the user in its address', async () => {
+    render((await renderAt('/audit?userId=user-42')).element);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('audit-userId')).toHaveValue('Jos Peeters');
+    });
+  });
+
+  it('takes the ID of a user and has no unit filter in an app without names and units', async () => {
+    const access = { modules: ['orders'], hasUnits: false, hasUserNames: false };
+    const { element, router } = await renderAt('/audit', { access });
+    render(element);
+
+    await userEvent.type(await screen.findByTestId('audit-userId'), '7');
+
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ userId: '7' });
+    });
+    expect(screen.queryByTestId('audit-unitId')).not.toBeInTheDocument();
+  });
+
   it('opens from a link on the history of one record', async () => {
     const { element, searches } = await renderAt('/orders');
     render(element);
@@ -88,6 +123,18 @@ describe('One action of the audit log', () => {
     expect(changes).toHaveTextContent('StateEmptyPlaced');
     expect(changes).toHaveTextContent('buyerNot shown: personal data');
     expect(changes).toHaveTextContent('lines.quantity (3)12,000');
+  });
+
+  it('tells who and where, and who started a job', async () => {
+    const { element } = await renderAt(`/audit?action=${placed.scopeId}`);
+    const { unmount } = render(element);
+    const origin = await screen.findByTestId('audit-origin');
+    expect(origin).toHaveTextContent('Jos Peeters');
+    expect(origin).toHaveTextContent('North / Shop 1');
+    unmount();
+
+    render((await renderAt(`/audit?action=${mailed.scopeId}`)).element);
+    expect(await screen.findByTestId('audit-origin')).toHaveTextContent('Started byJos Peeters');
   });
 
   it('shows what followed from it and goes there', async () => {

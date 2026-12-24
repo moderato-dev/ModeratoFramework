@@ -44,7 +44,7 @@ public sealed class DescribingTheApi
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddAuthorization();
-        builder.Services.AddModeratoTenantResolution();
+        builder.Services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddOpenApi("v1", options => options.AddDocumentTransformer((document, _, _) =>
         {

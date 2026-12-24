@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { usePermissions } from '@moderato-dev/shell';
 import { DateTimeField, Select, TextField } from '@moderato-dev/ui-contracts/components';
+import { useQuery } from '@tanstack/react-query';
 import {
   auditCategories,
   auditChannels,
@@ -8,20 +8,22 @@ import {
   type AuditChannel,
   type AuditFilters,
 } from '../../lib/auditFilters.js';
-import { auditedModulesOf } from '../../lib/auditRights.js';
+import { getAccess, suggestUnits, suggestUsers } from '../../queries.js';
+import { AuditLookupField } from './AuditLookupField.js';
 
 interface AuditFilterFieldsProps {
   filters: AuditFilters;
   onChange: (patch: AuditFilters) => void;
 }
 
-const textFilters = ['userId', 'application', 'entityType', 'entityId'] as const;
+const textFilters = ['userId', 'systemActor', 'application', 'entityType', 'entityId'] as const;
 
 export function AuditFilterFields({ filters, onChange }: AuditFilterFieldsProps) {
   const { t } = useTranslation('audit');
-  const granted = usePermissions();
+  const { data: access } = useQuery(getAccess());
 
-  const modules = granted === 'all' ? [] : auditedModulesOf(granted);
+  const modules = access?.modules ?? [];
+  const hasUserNames = access?.hasUserNames === true;
 
   return (
     <>
@@ -78,18 +80,42 @@ export function AuditFilterFields({ filters, onChange }: AuditFilterFieldsProps)
         }}
         testId="audit-channel"
       />
-      {textFilters.map((name) => (
-        <TextField
-          key={name}
-          name={name}
-          label={t(`filters.${name}`)}
-          value={filters[name] ?? ''}
-          onChange={(value) => {
-            onChange({ [name]: value || undefined });
+      {access?.hasUnits ? (
+        <AuditLookupField
+          name="unitId"
+          label={t('filters.unit')}
+          suggest={suggestUnits}
+          value={filters.unitId}
+          onChange={(unitId) => {
+            onChange({ unitId });
           }}
-          testId={`audit-${name}`}
         />
-      ))}
+      ) : null}
+      {hasUserNames ? (
+        <AuditLookupField
+          name="userId"
+          label={t('filters.user')}
+          suggest={suggestUsers}
+          value={filters.userId}
+          onChange={(userId) => {
+            onChange({ userId });
+          }}
+        />
+      ) : null}
+      {textFilters
+        .filter((name) => name !== 'userId' || !hasUserNames)
+        .map((name) => (
+          <TextField
+            key={name}
+            name={name}
+            label={t(`filters.${name}`)}
+            value={filters[name] ?? ''}
+            onChange={(value) => {
+              onChange({ [name]: value || undefined });
+            }}
+            testId={`audit-${name}`}
+          />
+        ))}
     </>
   );
 }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
+using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
@@ -63,6 +64,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         }
 
         services.TryAddScoped<IAppUserStore, IdentityAppUserStore>();
+        services.TryAddScoped<IUserNames, UserNames>();
         services.TryAddScoped<ISecurityEventRecorder, SecurityEventRecorder>();
         services.Configure<ModeratoLocalizationOptions>(
             localization => localization.AddFrameworkResources(typeof(IdentityModuleBuilder).Assembly));

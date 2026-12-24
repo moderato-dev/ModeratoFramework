@@ -12,6 +12,10 @@ export interface AuditMessages {
   'filters.category': NoParameters;
   /** User ID */
   'filters.userId': NoParameters;
+  /** User */
+  'filters.user': NoParameters;
+  /** System task */
+  'filters.systemActor': NoParameters;
   /** Application */
   'filters.application': NoParameters;
   /** Channel */
@@ -20,12 +24,14 @@ export interface AuditMessages {
   'filters.entityType': NoParameters;
   /** Record ID */
   'filters.entityId': NoParameters;
-  /** Unit ID */
+  /** Unit */
   'filters.unit': NoParameters;
   /** From */
   'filters.from': NoParameters;
   /** Until */
   'filters.before': NoParameters;
+  /** Nothing found */
+  'filters.noChoices': NoParameters;
   /** All */
   'any': NoParameters;
   /** Change */
@@ -60,6 +66,12 @@ export interface AuditMessages {
   'at': { at: number | Date | null };
   /** System */
   'system': NoParameters;
+  /** System: job {name} */
+  'actor.job': { name: string | number | boolean | null };
+  /** System: after {name} */
+  'actor.handler': { name: string | number | boolean | null };
+  /** Integration {name} */
+  'actor.integration': { name: string | number | boolean | null };
   /** {type} {id} */
   'record': { type: string | number | boolean | null; id: string | number | boolean | null };
   /** Loading what happened */
@@ -76,6 +88,8 @@ export interface AuditMessages {
   'panel.trace': NoParameters;
   /** On behalf of */
   'panel.actingFor': NoParameters;
+  /** Started by */
+  'panel.triggeredBy': NoParameters;
   /** Session */
   'panel.session': NoParameters;
   /** No field values were recorded. */
@@ -114,6 +128,10 @@ export interface AuditMessages {
   'audit.unscoped': NoParameters;
   /** Signed in ({scheme}) */
   'audit.security.signed-in': { scheme: string | number | boolean | null };
+  /** Signed out ({scheme}) */
+  'audit.security.signed-out': { scheme: string | number | boolean | null };
+  /** Signed out everywhere ({scheme}) */
+  'audit.security.signed-out-everywhere': { scheme: string | number | boolean | null };
   /** Sign-in failed ({scheme}): {reason} */
   'audit.security.sign-in-failed': { scheme: string | number | boolean | null; reason: string | number | boolean | null };
   /** Roles changed; added: {added}; removed: {removed} */
@@ -128,6 +146,8 @@ export interface AuditMessages {
   'audit.security.consent-withdrawn': NoParameters;
   /** Suspended the tenant */
   'audit.security.tenant-suspended': NoParameters;
+  /** Lifted the suspension of the tenant */
+  'audit.security.tenant-resumed': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

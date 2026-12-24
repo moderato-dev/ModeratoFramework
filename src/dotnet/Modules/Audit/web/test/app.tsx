@@ -3,11 +3,12 @@ import { rootRoute, type Feature } from '@moderato-dev/shell';
 import { testApp } from '@moderato-dev/shell/testing';
 import { Link } from '@moderato-dev/ui-contracts/components';
 import { createRoute } from '@tanstack/react-router';
-import type { AuditRecordItem } from '../src/api/generated/audit/index.js';
+import type { AuditAccess, AuditRecordItem } from '../src/api/generated/audit/index.js';
 import { auditFeature, auditLogLink, auditMessages } from '../src/index.js';
 
 const orderScope = '0193f000-0000-7000-8000-000000000001';
 const mailScope = '0193f000-0000-7000-8000-000000000002';
+export const northShop = '0193f000-0000-7000-8000-0000000000f1';
 export const unknownScope = '0193f000-0000-7000-8000-000000000009';
 
 export const placed: AuditRecordItem = {
@@ -17,6 +18,9 @@ export const placed: AuditRecordItem = {
   scopeParameters: { seats: { kind: 'wholeNumber', value: '2' } },
   category: 'change',
   userId: 'user-42',
+  userName: 'Jos Peeters',
+  unitId: northShop,
+  unitName: 'North / Shop 1',
   application: 'Shop.Host',
   channel: 'web',
   traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
@@ -52,6 +56,12 @@ export const mailed: AuditRecordItem = {
   scopeKey: 'audit.mails.sent',
   scopeParameters: {},
   userId: null,
+  userName: null,
+  systemActor: 'system:job:mails.send',
+  triggeredByUserId: 'user-42',
+  triggeredByUserName: 'Jos Peeters',
+  unitId: null,
+  unitName: null,
   channel: null,
   entityType: 'mail',
   entityId: '7',
@@ -62,6 +72,9 @@ export const mailed: AuditRecordItem = {
 export const signedIn: AuditRecordItem = {
   ...mailed,
   recordId: '0193f000-0000-7000-8000-00000000000c',
+  systemActor: null,
+  triggeredByUserId: null,
+  triggeredByUserName: null,
   scopeId: '0193f000-0000-7000-8000-000000000003',
   parentScopeId: null,
   scopeKey: 'audit.security.signed-in',
@@ -70,10 +83,35 @@ export const signedIn: AuditRecordItem = {
   module: 'identity',
 };
 
-export function backend() {
+const choices = {
+  units: [
+    { id: northShop, name: 'North / Shop 1' },
+    { id: '0193f000-0000-7000-8000-0000000000f2', name: 'South / Shop 2' },
+  ],
+  users: [{ id: 'user-42', name: 'Jos Peeters' }],
+};
+
+const everything: AuditAccess = {
+  modules: ['identity', 'orders'],
+  hasUnits: true,
+  hasUserNames: true,
+};
+
+export function backend(access: AuditAccess = everything) {
   const searches: Record<string, unknown>[] = [];
   const fetch = async (request: Request): Promise<Response> => {
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
+    if (pathname === '/api/moderato/audit/access') {
+      return Response.json(access);
+    }
+    const kind = /audit\/(units|users)$/.exec(pathname)?.[1] as keyof typeof choices | undefined;
+    if (kind) {
+      const search = searchParams.get('search') ?? '';
+      return Response.json({
+        items: choices[kind].filter(({ id, name }) => id === search || name.includes(search)),
+        hasMore: false,
+      });
+    }
     if (pathname === '/api/moderato/audit/records') {
       const body = (await request.json()) as Record<string, unknown>;
       searches.push(body);
@@ -125,14 +163,20 @@ const appTexts = defineNamespace('orders', {
     }),
 });
 
-export async function renderAt(path: string, { fetch, searches } = backend()) {
+const auditor = ['orders.audit.read-changes', 'identity.audit.read-security'];
+
+export async function renderAt(
+  path: string,
+  { access, permissions = auditor }: { access?: AuditAccess; permissions?: string[] } = {},
+) {
+  const { fetch, searches } = backend(access);
   const i18n = await createI18n({ language: 'en', namespaces: [auditMessages, appTexts] });
   const app = testApp({
     features: [orderPage, auditFeature],
     fetch,
     path,
     i18n,
-    user: { permissions: ['orders.audit.read-changes', 'identity.audit.read-security'] },
+    user: { permissions },
   });
   return { ...app, searches };
 }

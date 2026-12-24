@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Auditing.Primitives;
@@ -24,7 +23,7 @@ internal sealed class AuditRecordReadStore(
         AuditRecordsQuery query,
         AuditRights rights,
         CancellationToken cancellationToken) =>
-        PageAsync(OfTenant().Where(IsVisible(rights)), query, cancellationToken);
+        PageAsync(OfTenant().Where(VisibleAuditRecords.Of(rights)), query, cancellationToken);
 
     public async Task<AuditScopeTree> GetScopeTreeAsync(
         Guid scopeId,
@@ -35,7 +34,7 @@ internal sealed class AuditRecordReadStore(
         var (scopes, hasMoreScopes) = await FindScopesBelowAsync(root, cancellationToken).ConfigureAwait(false);
         var rows = await OfTenant()
             .AsNoTracking()
-            .Where(IsVisible(rights))
+            .Where(VisibleAuditRecords.Of(rights))
             .Where(r => scopes.Contains(r.ScopeId))
             .OrderBy(r => r.OccurredAt)
             .ThenBy(r => r.Sequence)
@@ -69,12 +68,6 @@ internal sealed class AuditRecordReadStore(
                 && r.EntityId == userId),
             query,
             cancellationToken);
-
-    private static Expression<Func<AuditRecordRow, bool>> IsVisible(AuditRights rights) => r =>
-        ((r.Category == AuditRecordConstants.ChangeCategory || r.Category == AuditRecordConstants.CustomCategory)
-            && rights.ChangesOf.Contains(r.Module))
-        || (r.Category == AuditRecordConstants.ReadCategory && rights.ReadsOf.Contains(r.Module))
-        || (r.Category == AuditRecordConstants.SecurityCategory && rights.CanReadSecurity);
 
     private IQueryable<AuditRecordRow> OfTenant()
     {

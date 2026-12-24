@@ -2,7 +2,11 @@ import { useMessageKeyFormatter, useTranslation } from '@moderato-dev/i18n';
 import type { AuditRecordItem, AuditWireValue } from '../api/generated/audit/index.js';
 
 type Described = Pick<AuditRecordItem, 'scopeKey' | 'scopeParameters'>;
+type DoneBy = Pick<AuditRecordItem, 'userId' | 'userName' | 'systemActor'>;
 type AboutRecord = Pick<AuditRecordItem, 'entityType' | 'entityId'>;
+
+type ActorKind = 'job' | 'handler' | 'integration';
+const systemActorName = /^(?:system:)?(job|handler|integration):(.+)$/;
 
 const plain = ({ kind, value }: AuditWireValue): string | number | boolean => {
   if (kind === 'wholeNumber' || kind === 'number') {
@@ -30,6 +34,14 @@ export function useAuditText() {
         ),
       ) ?? scopeKey,
     entity,
+    who: ({ userId, userName, systemActor }: DoneBy): string => {
+      const [, kind, name] = systemActorName.exec(systemActor ?? '') ?? [];
+      return (
+        userName ??
+        userId ??
+        (kind && name ? t(`actor.${kind as ActorKind}`, { name }) : t('system'))
+      );
+    },
     record: ({ entityType, entityId }: AboutRecord): string =>
       entityType ? t('record', { type: entity(entityType), id: entityId ?? '' }) : '',
     field: (entityType: string | null | undefined, field: string): string =>

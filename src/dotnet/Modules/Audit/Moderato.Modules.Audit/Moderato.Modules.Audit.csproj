@@ -18,6 +18,8 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- SkipTenantResolution on the security event views, which cross tenants. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- Rights per unit and the names of units, in an app that has them. -->
+    <ProjectReference Include="../../../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
     <!-- The scope's tenant: records are stored with theirs and searched per tenant. -->
     <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
   </ItemGroup>

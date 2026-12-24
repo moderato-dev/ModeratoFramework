@@ -11,6 +11,9 @@ export interface AuditFilters {
   entityType?: string | undefined;
   entityId?: string | undefined;
   userId?: string | undefined;
+  /** A job, message handler or integration: `system:job:orders.expire`. */
+  systemActor?: string | undefined;
+  triggeredByUserId?: string | undefined;
   application?: string | undefined;
   channel?: AuditChannel | undefined;
   unitId?: string | undefined;

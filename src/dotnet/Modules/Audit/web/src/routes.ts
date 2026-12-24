@@ -14,6 +14,8 @@ const auditSearch = listSearch({
     entityType: z.string(),
     entityId: text,
     userId: text,
+    systemActor: z.string(),
+    triggeredByUserId: text,
     application: text,
     channel: z.enum(auditChannels),
     unitId: z.guid(),
