@@ -52,10 +52,13 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 17 kB script (its files `together`), 8 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 18 kB script (its files `together`), 8 kB CSS gzipped.
 
-## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
-No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.
+## Known gaps in `ui-contracts`
+None open. Still missing something: build it in the app's own set (`./src/ui`, in `combine`), never as HTML in a feature, and report it (`framework-feedback`).
+
+## Moments
+`DateTimeField` takes and gives an ISO instant (what the API sends and expects): bind it to the field, no conversion. It shows the browser's time zone, like `{when, time, short}` in a text. Two of its values compare as text (`endsAt > startsAt` in the schema). Only the day matters: `DateField`.
 
 ## i18n (`@moderato-dev/i18n`)
 - ICU via FormatJS `intl-messageformat` (ADR-0045); i18next only loads namespaces. Numbers and dates take a type: `{n, number}`, `{d, date}` (FormatJS leaves `{n}` ungrouped; the generated types reject a `Date` in `{d}`). Select keys without `-` (`tooLong`).

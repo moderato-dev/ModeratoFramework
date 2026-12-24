@@ -3,6 +3,9 @@ import type { UiComponents } from './names.js';
 
 export const Button: UiComponents['Button'] = unboundComponent('Button');
 export const Link: UiComponents['Link'] = unboundComponent('Link');
+export const ToggleButton: UiComponents['ToggleButton'] = unboundComponent('ToggleButton');
+export const ToggleButtonGroup: UiComponents['ToggleButtonGroup'] =
+  unboundComponent('ToggleButtonGroup');
 export const TextField: UiComponents['TextField'] = unboundComponent('TextField');
 export const NumberField: UiComponents['NumberField'] = unboundComponent('NumberField');
 export const Select: UiComponents['Select'] = unboundComponent('Select');
@@ -10,6 +13,7 @@ export const Checkbox: UiComponents['Checkbox'] = unboundComponent('Checkbox');
 export const Switch: UiComponents['Switch'] = unboundComponent('Switch');
 export const RadioGroup: UiComponents['RadioGroup'] = unboundComponent('RadioGroup');
 export const DateField: UiComponents['DateField'] = unboundComponent('DateField');
+export const DateTimeField: UiComponents['DateTimeField'] = unboundComponent('DateTimeField');
 export const Combobox: UiComponents['Combobox'] = unboundComponent('Combobox');
 export const Form: UiComponents['Form'] = unboundComponent('Form');
 export const Field: UiComponents['Field'] = unboundComponent('Field');

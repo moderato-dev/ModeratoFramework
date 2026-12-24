@@ -3,6 +3,12 @@ import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { performanceId, renderAt } from '../../../test/app.js';
 
+async function typeMoment(testId: string, digits: string) {
+  const [first] = within(await screen.findByTestId(testId)).getAllByRole('spinbutton');
+  await userEvent.click(first!);
+  await userEvent.keyboard(digits); // month, day, year, hour, minute, AM or PM: each segment moves on by itself
+}
+
 describe('Performances', () => {
   it('lists the performances with their state', async () => {
     await renderAt('/backoffice/performances');
@@ -27,11 +33,11 @@ describe('Performances', () => {
     });
   });
 
-  it('asks for the hall and the date before it schedules a performance', async () => {
+  it('asks for the hall before it schedules a performance', async () => {
     const { host } = await renderAt('/backoffice/performances');
     await userEvent.type(await screen.findByTestId('performance-title'), 'Autumn Concert');
-    await userEvent.type(screen.getByTestId('performance-start'), '20:00');
-    await userEvent.type(screen.getByTestId('performance-end'), '22:30');
+    await typeMoment('performance-start', '012020270800P');
+    await typeMoment('performance-end', '012020271030P');
     await userEvent.click(screen.getByTestId('schedule-performance'));
     await waitFor(() => {
       expect(screen.getByTestId('performance-hall')).toHaveAccessibleDescription('Choose a hall.');
@@ -39,5 +45,17 @@ describe('Performances', () => {
     expect(
       host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/performances'),
     ).toBe(false);
+  });
+
+  it('refuses an end before the start at the field', async () => {
+    await renderAt('/backoffice/performances');
+    await typeMoment('performance-start', '012020270800P');
+    await typeMoment('performance-end', '012020270700P');
+    await userEvent.click(screen.getByTestId('schedule-performance'));
+    await waitFor(() => {
+      expect(screen.getByTestId('performance-end')).toHaveTextContent(
+        'The end must be after the start.',
+      );
+    });
   });
 });

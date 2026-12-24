@@ -2,7 +2,7 @@
 
 <!-- Generated from src/web/packages/ui-contracts/src/fields/DateField/DateField.contract.ts: node scripts/component-docs.mjs -->
 
-A calendar date without a time, typed or picked from a calendar.
+A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.
 
 ```tsx
 import { DateField } from '@moderato-dev/ui-contracts/components';

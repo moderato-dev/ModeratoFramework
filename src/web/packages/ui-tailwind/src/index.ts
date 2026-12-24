@@ -2,6 +2,8 @@ import './styles/index.css';
 
 export { Button } from './actions/Button/Button.js';
 export { Link } from './actions/Link/Link.js';
+export { ToggleButton } from './actions/ToggleButton/ToggleButton.js';
+export { ToggleButtonGroup } from './actions/ToggleButtonGroup/ToggleButtonGroup.js';
 export { DescriptionList } from './data/DescriptionList/DescriptionList.js';
 export { Table } from './data/Table/Table.js';
 export { Tree } from './data/Tree/Tree.js';
@@ -14,6 +16,7 @@ export { ToastProvider } from './feedback/ToastProvider/ToastProvider.js';
 export { Checkbox } from './fields/Checkbox/Checkbox.js';
 export { Combobox } from './fields/Combobox/Combobox.js';
 export { DateField } from './fields/DateField/DateField.js';
+export { DateTimeField } from './fields/DateTimeField/DateTimeField.js';
 export { NumberField } from './fields/NumberField/NumberField.js';
 export { RadioGroup } from './fields/RadioGroup/RadioGroup.js';
 export { Select } from './fields/Select/Select.js';

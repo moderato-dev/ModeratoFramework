@@ -1,6 +1,8 @@
 import type { ComponentType, ReactElement } from 'react';
 import type { ButtonProps } from './actions/Button/Button.contract.js';
 import type { LinkProps } from './actions/Link/Link.contract.js';
+import type { ToggleButtonProps } from './actions/ToggleButton/ToggleButton.contract.js';
+import type { ToggleButtonGroupProps } from './actions/ToggleButtonGroup/ToggleButtonGroup.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
 import type { TreeProps } from './data/Tree/Tree.contract.js';
@@ -13,6 +15,7 @@ import type { ToastProviderProps } from './feedback/ToastProvider/ToastProvider.
 import type { CheckboxProps } from './fields/Checkbox/Checkbox.contract.js';
 import type { ComboboxProps } from './fields/Combobox/Combobox.contract.js';
 import type { DateFieldProps } from './fields/DateField/DateField.contract.js';
+import type { DateTimeFieldProps } from './fields/DateTimeField/DateTimeField.contract.js';
 import type { NumberFieldProps } from './fields/NumberField/NumberField.contract.js';
 import type { RadioGroupProps } from './fields/RadioGroup/RadioGroup.contract.js';
 import type { SelectProps } from './fields/Select/Select.contract.js';
@@ -39,6 +42,8 @@ import type { SidePanelProps } from './overlays/SidePanel/SidePanel.contract.js'
 export interface UiComponents {
   Button: ComponentType<ButtonProps>;
   Link: ComponentType<LinkProps>;
+  ToggleButton: ComponentType<ToggleButtonProps>;
+  ToggleButtonGroup: ComponentType<ToggleButtonGroupProps>;
   TextField: ComponentType<TextFieldProps>;
   NumberField: ComponentType<NumberFieldProps>;
   Select: ComponentType<SelectProps>;
@@ -46,6 +51,7 @@ export interface UiComponents {
   Switch: ComponentType<SwitchProps>;
   RadioGroup: ComponentType<RadioGroupProps>;
   DateField: ComponentType<DateFieldProps>;
+  DateTimeField: ComponentType<DateTimeFieldProps>;
   Combobox: ComponentType<ComboboxProps>;
   Form: ComponentType<FormProps>;
   Field: ComponentType<FieldProps>;
@@ -81,6 +87,8 @@ export type ContractName = keyof UiComponents;
 export const contractNames = [
   'Button',
   'Link',
+  'ToggleButton',
+  'ToggleButtonGroup',
   'TextField',
   'NumberField',
   'Select',
@@ -88,6 +96,7 @@ export const contractNames = [
   'Switch',
   'RadioGroup',
   'DateField',
+  'DateTimeField',
   'Combobox',
   'Form',
   'Field',

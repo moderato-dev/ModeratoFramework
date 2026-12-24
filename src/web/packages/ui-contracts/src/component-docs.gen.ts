@@ -142,6 +142,110 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "events": [],
     "types": []
   },
+  "ToggleButton": {
+    "text": "A choice that stays pressed: a seat, bold text, a filter. An action: `Button`; a setting with its own label: `Switch`; yes or no in a form: `Checkbox`.",
+    "keyboard": [
+      "Enter or Space presses it; in a `ToggleButtonGroup` the arrow keys move between the buttons."
+    ],
+    "a11y": [
+      "A native `<button>` with `aria-pressed`. Keep the same text in both states: the state is announced already."
+    ],
+    "behaviour": [
+      "Controlled. Disabled: cannot get the focus."
+    ],
+    "props": [
+      {
+        "name": "children",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "Text, or an icon with an `aria-label`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "isSelected",
+        "isRequired": true,
+        "type": "boolean",
+        "text": "The button is pressed.",
+        "defaultValue": ""
+      },
+      {
+        "name": "size",
+        "isRequired": false,
+        "type": "'sm' | 'md'",
+        "text": "`sm` for many buttons close together.",
+        "defaultValue": "`'md'`"
+      },
+      {
+        "name": "isDisabled",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Cannot be changed now; say why in the text or near the button.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "aria-label",
+        "isRequired": false,
+        "type": "string",
+        "text": "Accessible name; required when `children` is not text.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onChange",
+        "isRequired": true,
+        "type": "(isSelected: boolean) => void",
+        "text": "The user pressed the button; gets the new state.",
+        "defaultValue": ""
+      }
+    ],
+    "types": []
+  },
+  "ToggleButtonGroup": {
+    "text": "`ToggleButton`s that belong together: a row of seats, text styles, filters. One of a few that is saved with a form: `RadioGroup`.",
+    "keyboard": [
+      "One stop for Tab, which returns to the button used last; the arrow keys move between the buttons and skip disabled ones."
+    ],
+    "a11y": [
+      "A named `toolbar`."
+    ],
+    "behaviour": [
+      "Holds no state: each button has its own `isSelected`. For one pressed at a time, let `onChange` of a button release the others.",
+      "Buttons that do not fit continue on the next line."
+    ],
+    "props": [
+      {
+        "name": "children",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "The `ToggleButton`s.",
+        "defaultValue": ""
+      },
+      {
+        "name": "aria-label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Name of the group for a screen reader, e.g. \"Row A\".",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [],
+    "types": []
+  },
   "TextField": {
     "text": "Text on one line, or on more lines with `rows`. A number: `NumberField`; a date: `DateField`.",
     "keyboard": [
@@ -802,7 +906,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     ]
   },
   "DateField": {
-    "text": "A calendar date without a time, typed or picked from a calendar.",
+    "text": "A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.",
     "keyboard": [
       "Typing or Up and Down change the day, month or year; Left and Right move between them. In the calendar: arrow keys move, Enter chooses, Escape closes."
     ],
@@ -897,6 +1001,115 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
         "isRequired": true,
         "type": "(value: string | null) => void",
         "text": "The user entered a complete date, or cleared it (`null`).",
+        "defaultValue": ""
+      },
+      {
+        "name": "onBlur",
+        "isRequired": false,
+        "type": "() => void",
+        "text": "The user left the field: the moment to validate it.",
+        "defaultValue": ""
+      }
+    ],
+    "types": []
+  },
+  "DateTimeField": {
+    "text": "A moment: a calendar date with a time, typed or picked from a calendar. Only the day: `DateField`.",
+    "keyboard": [
+      "Typing or Up and Down change the day, month, year, hour or minute; Left and Right move between them. In the calendar: arrow keys move, Enter chooses, Escape closes."
+    ],
+    "a11y": [
+      "A labelled group with one spin button per part, in the order of the language."
+    ],
+    "behaviour": [
+      "Shows and reads the time in the time zone of the browser, with 12 or 24 hours as in the language.",
+      "Changes only with a complete date and time, or with `null` when it is cleared. A day chosen in the calendar keeps the time; without one it starts at midnight."
+    ],
+    "props": [
+      {
+        "name": "value",
+        "isRequired": true,
+        "type": "string | null",
+        "text": "ISO instant with a zone or offset (`2026-12-10T19:00:00Z`, the API format), or `null`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "minValue",
+        "isRequired": false,
+        "type": "string",
+        "text": "First moment the calendar offers (ISO instant); put the limit in the form schema too.",
+        "defaultValue": ""
+      },
+      {
+        "name": "maxValue",
+        "isRequired": false,
+        "type": "string",
+        "text": "Last moment the calendar offers (ISO instant); put the limit in the form schema too.",
+        "defaultValue": ""
+      },
+      {
+        "name": "name",
+        "isRequired": true,
+        "type": "string",
+        "text": "Name in the form; also used for the `id` and the link from the `ErrorSummary`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Text above or next to the field, always visible.",
+        "defaultValue": ""
+      },
+      {
+        "name": "description",
+        "isRequired": false,
+        "type": "string",
+        "text": "Help that stays visible below the field.",
+        "defaultValue": ""
+      },
+      {
+        "name": "error",
+        "isRequired": false,
+        "type": "string | undefined",
+        "text": "Translated error below the field; sets `aria-invalid`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "isRequired",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Marks the field as required; the form schema does the check.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "isDisabled",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Cannot be used now.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "isReadOnly",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Shows a value that can be read and copied, not changed.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onChange",
+        "isRequired": true,
+        "type": "(value: string | null) => void",
+        "text": "The user entered a complete date and time, or cleared it (`null`). Always UTC with milliseconds (`2026-12-10T19:00:00.000Z`), so two values compare as text.",
         "defaultValue": ""
       },
       {
