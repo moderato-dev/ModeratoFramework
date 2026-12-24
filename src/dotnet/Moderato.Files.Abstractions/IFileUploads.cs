@@ -30,6 +30,12 @@ public interface IFileUploads
     /// <summary>Finds an upload, to follow its progress.</summary>
     /// <returns>The file, or <see langword="null"/> when this user has no such upload.</returns>
     Task<StoredFile?> FindAsync(FileUpload upload, Guid fileId, CancellationToken cancellationToken);
+
+    /// <summary>Opens an image that no action picked up yet, for its uploader: always the content, never a storage
+    /// link.</summary>
+    /// <returns>The image, or <see langword="null"/> when this user has no such upload or it has no preview
+    /// (<see cref="StoredFile.HasPreview"/>).</returns>
+    Task<DeliveredFile?> PreviewAsync(FileUpload upload, Guid fileId, CancellationToken cancellationToken);
 }
 
 /// <summary>An upload that may begin.</summary>

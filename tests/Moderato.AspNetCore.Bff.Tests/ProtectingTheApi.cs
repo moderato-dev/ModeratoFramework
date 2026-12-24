@@ -52,6 +52,26 @@ public sealed class ProtectingTheApi
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.CsrfHeaderRequired);
     }
 
+    [Theory]
+    [InlineData("/accounts/export", "same-origin", HttpStatusCode.OK)]
+    [InlineData("/accounts/export", "none", HttpStatusCode.OK)]
+    [InlineData("/accounts/export", "same-site", HttpStatusCode.BadRequest)]
+    [InlineData("/accounts/export", "cross-site", HttpStatusCode.BadRequest)]
+    [InlineData("/accounts/export", null, HttpStatusCode.BadRequest)]
+    [InlineData("/accounts", "same-origin", HttpStatusCode.BadRequest)]
+    public async Task A_link_opens_only_an_endpoint_for_browsers_and_only_from_the_app_itself(
+        string path,
+        string? fetchSite,
+        HttpStatusCode expected)
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = await app.SignedInBrowserAsync(Auditor);
+
+        using var response = await browser.OpenAsync(path, fetchSite);
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
     [Fact]
     public async Task With_the_session_cookie_and_the_csrf_header_the_api_answers()
     {

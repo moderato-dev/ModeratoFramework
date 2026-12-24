@@ -4,6 +4,7 @@ import type { LinkProps } from './actions/Link/Link.contract.js';
 import type { ToggleButtonProps } from './actions/ToggleButton/ToggleButton.contract.js';
 import type { ToggleButtonGroupProps } from './actions/ToggleButtonGroup/ToggleButtonGroup.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
+import type { FileListProps } from './data/FileList/FileList.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
 import type { TreeProps } from './data/Tree/Tree.contract.js';
 import type { AlertProps } from './feedback/Alert/Alert.contract.js';
@@ -16,6 +17,7 @@ import type { CheckboxProps } from './fields/Checkbox/Checkbox.contract.js';
 import type { ComboboxProps } from './fields/Combobox/Combobox.contract.js';
 import type { DateFieldProps } from './fields/DateField/DateField.contract.js';
 import type { DateTimeFieldProps } from './fields/DateTimeField/DateTimeField.contract.js';
+import type { FileFieldProps } from './fields/FileField/FileField.contract.js';
 import type { NumberFieldProps } from './fields/NumberField/NumberField.contract.js';
 import type { RadioGroupProps } from './fields/RadioGroup/RadioGroup.contract.js';
 import type { SelectProps } from './fields/Select/Select.contract.js';
@@ -54,6 +56,7 @@ export interface UiComponents {
   DateField: ComponentType<DateFieldProps>;
   DateTimeField: ComponentType<DateTimeFieldProps>;
   Combobox: ComponentType<ComboboxProps>;
+  FileField: ComponentType<FileFieldProps>;
   Form: ComponentType<FormProps>;
   Field: ComponentType<FieldProps>;
   ErrorSummary: ComponentType<ErrorSummaryProps>;
@@ -66,6 +69,7 @@ export interface UiComponents {
   Table: <T>(props: TableProps<T>) => ReactElement | null;
   Tree: ComponentType<TreeProps>;
   DescriptionList: ComponentType<DescriptionListProps>;
+  FileList: ComponentType<FileListProps>;
   Spinner: ComponentType<SpinnerProps>;
   Progress: ComponentType<ProgressProps>;
   Alert: ComponentType<AlertProps>;
@@ -100,6 +104,7 @@ export const contractNames = [
   'DateField',
   'DateTimeField',
   'Combobox',
+  'FileField',
   'Form',
   'Field',
   'ErrorSummary',
@@ -110,6 +115,7 @@ export const contractNames = [
   'Pagination',
   'Table',
   'DescriptionList',
+  'FileList',
   'Spinner',
   'Progress',
   'Alert',

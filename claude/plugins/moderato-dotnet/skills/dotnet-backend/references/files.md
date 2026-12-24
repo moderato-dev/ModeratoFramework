@@ -101,9 +101,43 @@ app.MapFileUpload("/{id}/floorplan/upload", EventFiles.Floorplan).RequireAuthori
 
 app.MapGet("/{id}/floorplan", async (EventId id, DownloadFloorplanHandler handler, CancellationToken cancellationToken) =>
         await handler.HandleAsync(id, cancellationToken).ToFileResult())   // null = 404
+    .WithName("DownloadFloorplan")
     .RequireAuthorization(EventPermissions.Read);
 ```
 The handler loads the event, asks `CanAsync`, then returns `files.DownloadAsync(EventFiles.OwnerOf(id), fileId, cancellationToken)`; no access = `null`, the same as no file.
+
+## 5. Upload and list (frontend)
+```tsx
+import { getDownloadFloorplanUrl, getStartEventsFloorplanUploadUrl } from '@<app>/api/events';
+
+// The definition's limits, checked before sending and shown as a hint; the server decides.
+const floorplanTypes = ['pdf', 'png'];
+const floorplanMaxSize = 10 * 1024 * 1024;
+
+// Schema: '' = still uploading, being checked or refused; null = no file
+fileId: z.uuid(t('floorplan.notReady')),   // optional: z.nullable(z.uuid(…))
+
+<form.Field name="fileId">
+  {(field) => (
+    <FileUploadField
+      label={t('floorplan.label')}
+      path={getStartEventsFloorplanUploadUrl(eventId)}
+      types={floorplanTypes}
+      maxSize={floorplanMaxSize}
+      {...fieldConstraints(schema.shape.fileId)}
+      {...bindField<string | null>(field)}
+    />
+  )}
+</form.Field>
+
+<FileList
+  label={t('floorplan.label')}
+  files={[{ id: file.id, name: file.name, size: file.size, downloadUrl: apiUrl(getDownloadFloorplanUrl(eventId)) }]}
+/>
+```
+- `FileUploadField` (shell) does steps 1 to 3 and shows progress, virus check, errors and retry; a clean image has a preview, for the uploader only. More files: `FileUploadsField`, value `string[]`, schema `z.array(z.string()).check(z.refine((ids) => !ids.includes(''), t(…)))`.
+- `previewUrl` in a `FileList` is the module's own download endpoint too: each image shown counts as a download in the audit trail.
+- The host's `SecurityHeaders:HtmlContentSecurityPolicy` allows the app's own origin only. Add the storage origin to `connect-src` for `DirectToStorage`, and to `img-src` for a `previewUrl` from a container with `Redirect`.
 
 ## Rules
 - Access first: `IFiles` checks no permissions. Never hand out a storage link or call `IFileStorage` from a handler.

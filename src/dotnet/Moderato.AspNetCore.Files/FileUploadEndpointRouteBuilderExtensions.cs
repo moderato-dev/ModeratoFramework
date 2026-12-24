@@ -15,9 +15,9 @@ namespace Moderato.AspNetCore.Files;
 /// <summary>Maps the endpoints of an upload.</summary>
 public static class FileUploadEndpointRouteBuilderExtensions
 {
-    /// <summary>Maps the steps of <paramref name="upload"/> under <paramref name="pattern"/>: <c>POST</c> starts it,
-    /// <c>PUT {fileId}/content</c> sends the content through the app, <c>POST {fileId}/complete</c> follows a
-    /// <c>PUT</c> straight to the storage, <c>GET {fileId}</c> gives the progress. Add
+    /// <summary>Maps the steps of <paramref name="upload"/> under <paramref name="pattern"/>: <c>POST</c> (start),
+    /// <c>PUT {fileId}/content</c>, <c>POST {fileId}/complete</c> after a <c>PUT</c> straight to the storage,
+    /// <c>GET {fileId}</c> (progress) and <c>GET {fileId}/preview</c> (clean image). Add
     /// <c>RequireAuthorization(...)</c>: an upload needs a signed-in user.</summary>
     /// <returns>The group of the endpoints.</returns>
     public static RouteGroupBuilder MapFileUpload(
@@ -55,6 +55,10 @@ public static class FileUploadEndpointRouteBuilderExtensions
             .WithName($"Get{name}Upload")
             .Produces<FileUploadResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapGet(
+                "/{fileId:guid}/preview",
+                (Guid fileId, HttpContext context) => PreviewAsync(upload, fileId, context))
+            .WithName($"Get{name}Preview");
         return group;
     }
 
@@ -93,6 +97,9 @@ public static class FileUploadEndpointRouteBuilderExtensions
         await UploadsOf(context).FindAsync(upload, fileId, context.RequestAborted) is { } file
             ? TypedResults.Ok(FileUploadResponse.Of(file))
             : Problems.From(new FileErrors.NotFound(fileId));
+
+    private static async Task<FileDownloadResult> PreviewAsync(FileUpload upload, Guid fileId, HttpContext context) =>
+        new(await UploadsOf(context).PreviewAsync(upload, fileId, context.RequestAborted), isInline: true);
 
     private static IFileUploads UploadsOf(HttpContext context)
     {

@@ -46,6 +46,15 @@ internal sealed class Browser : IDisposable
     public Task<HttpResponseMessage> FetchAsync(string path, HttpMethod? method = null, bool hasCsrfHeader = true) =>
         SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader);
 
+    /// <summary>A link or an image of a page: the browser adds <c>Sec-Fetch-Site</c>, never <c>X-CSRF</c>.</summary>
+    public async Task<HttpResponseMessage> OpenAsync(string path, string? fetchSite)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        if (fetchSite is not null)
+            request.Headers.Add("Sec-Fetch-Site", fetchSite);
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>The identity provider's auto-submitted form post back to the app.</summary>
     public async Task<HttpResponseMessage> PostFormAsync(Uri url, IReadOnlyDictionary<string, string> fields)
     {

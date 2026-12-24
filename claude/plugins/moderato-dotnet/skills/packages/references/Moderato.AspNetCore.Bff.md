@@ -44,6 +44,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`GET /bff/logout?sid=<id>&returnUrl=/x`|Clears the cookie, 302 to `end_session_endpoint` (`id_token_hint`, `client_id`, `post_logout_redirect_uri`), then to `/x`. Signs out the current login's scheme only (`bff_scheme` claim, default OpenID Connect), and only when it can sign out (a persona: cookie only, 302 to `/x`)|
 |Logout with a missing or other `sid`|400 `bff.logout-session-mismatch`, session kept; without a session: 302 to `returnUrl`|
 |Endpoint with `RequireBffCsrfHeader()`, cookie present, no `X-CSRF: 1`|400 `bff.csrf-header-required`, any method (GET and `QUERY` too)|
+|`GET` with `OpenedByBrowserMetadata` (file download, preview), cookie present, no `X-CSRF: 1`|Passes with `Sec-Fetch-Site: same-origin` or `none` (address bar), which only the browser sets; else the same 400|
 |Same, no cookie (bearer client, test sign-in, webhook)|Passes: no ambient credential to abuse|
 |API without session / without permission|401 / 403 Problem Details, never a redirect|
 

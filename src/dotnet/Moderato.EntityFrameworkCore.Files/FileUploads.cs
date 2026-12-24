@@ -137,6 +137,20 @@ internal sealed class FileUploads(
     public async Task<StoredFile?> FindAsync(FileUpload upload, Guid fileId, CancellationToken cancellationToken) =>
         (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false))?.ToStoredFile();
 
+    public async Task<DeliveredFile?> PreviewAsync(FileUpload upload, Guid fileId, CancellationToken cancellationToken)
+    {
+        if (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false) is not { } row
+            || row.ToStoredFile() is not { HasPreview: true } file)
+        {
+            return null;
+        }
+
+        var path = FilePath.Parse(row.Path, null);
+        var content = await storage.OpenReadAsync(FileUploadOptions.ZoneContainer, path, cancellationToken)
+            .ConfigureAwait(false);
+        return content is null ? null : new DeliveredFile(file, content);
+    }
+
     private async Task<Result<StoredFile, FileContentError>> AcceptAsync(
         FileUpload upload,
         FileRow file,

@@ -67,9 +67,7 @@ describe('Telemetry', () => {
     const fetch = vi.fn<(request: Request) => Promise<Response>>(() =>
       Promise.resolve(new Response()),
     );
-    await withTraceparent(fetch as unknown as typeof globalThis.fetch)(
-      'https://api.example/accounts',
-    );
+    await withTraceparent(fetch)(new Request('https://api.example/accounts'));
     expect(fetch.mock.calls[0]![0].headers.get('traceparent')).toMatch(/^00-/);
   });
 });
