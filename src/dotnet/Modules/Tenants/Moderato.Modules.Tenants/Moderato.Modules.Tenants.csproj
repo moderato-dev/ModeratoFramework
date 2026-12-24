@@ -4,6 +4,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Moderato.Modules.Tenants.Contracts/Moderato.Modules.Tenants.Contracts.csproj" />
+    <!-- ITenantAdmins: the first admin of a new tenant, when the app has the identity module. -->
+    <ProjectReference Include="../../Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
     <ProjectReference Include="../../../Moderato.Domain/Moderato.Domain.csproj" />
     <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />

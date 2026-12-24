@@ -29,3 +29,7 @@ override Moderato.Modules.Identity.Migrations.AddManagedRoles.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddManagedRoles.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddManagedRolesPerTenant.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddManagedRolesPerTenant.Up() -> void
+Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins
+Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.AddNamedTenantAdmins() -> void
+override Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.Up() -> void

@@ -43,18 +43,27 @@ The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/opena
 ## Sign-in
 The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` package.
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
-  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles become app roles in
-  `HostSettings.RoleMap`, their permissions are `Moderato:Identity:RolePermissions`.
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; roles and their permissions: `AppRoles.cs`.
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
-  after a restart (`ICurrentUser.UserId`, the customer of an order). The provider manages users and roles (`UseProviderManagedUsers`): no user screens.
-  Reservations cancels the unpaid orders of a user who signs in without any role left.
+  after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
+  the address named at the creation of a tenant is its `admin`. No screens yet (#99, #442). Reservations cancels the unpaid orders of a user without any role left.
+- Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo.
 - Locally: the fake OpenID Connect provider (`tools/FakeOidc`, ADR-0036; no Keycloak): the real code flow + PKCE, no passwords,
-  a button per persona of `personas.json` (`{ id, name, tenant, tenantId, roles }`; `id` → `sub`, roles → `roles`, `tenantId` → `tenant_id`).
+  a button per persona of `personas.json` (`{ id, name, tenant, tenantId, email }`; `id` → `sub`, `tenantId` → `tenant_id`).
 
 |Persona|Role, tenant|
 |-|-|
-|`alice`|`admin` (back office), `acme-events`|
+|`alice` · `grace`|`admin` (back office), `acme-events` · `globex-live`|
 |`bob`, `carol`|`viewer` (buyers), `globex-live`|
+|`nora`|None: the first admin of the organisation you sign up below|
+
+### Sign up an organisation
+`src/Ticketing.Host/SigningUp/` (request and response in `Catalog.Application.Contracts`): the app's own process, on the blocks of the framework. Tenant, first hall and first admin are one transaction: one part fails, nothing is left behind.
+```bash
+curl -k https://localhost:7180/api/sign-up -H "X-CSRF: 1" -H "Content-Type: application/json" \
+  -d '{"organisationName":"Initech Events","slug":"initech-events","adminEmail":"nora@initech.example","hallName":"Main hall"}'
+```
+Open the `signInPath` of the answer and pick `nora`: admin of `initech-events`. API only, no page.
 
 Client `ticketing-bff` in `tools/FakeOidc/appsettings.json`: redirect `https://localhost:7180/bff/signin-oidc`, post-logout
 `…/bff/signout-callback-oidc`. It refuses any environment but Development/Testing. It issues no bearer tokens for `JwtBearer`.
@@ -71,9 +80,11 @@ dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL
 ## Migrate
 `src/Ticketing.Migrator` (`dotnet Ticketing.Migrator.dll` in a pipeline step or a container job) migrates every database before the new version of the host starts, with an identity that may run DDL. Each module has its own version table.
 
-A local database from before GUID tenant ids (#421): add per tenant `--Moderato:MultiTenancy:Tenants:<n>:Id=<guid> --Moderato:MultiTenancy:Tenants:<n>:Slug=<old id>` with the values of `src/Ticketing.Host/appsettings.json`, or drop it.
+A local database from before GUID tenant ids (#421): add per tenant `--Moderato:MultiTenancy:Tenants:<n>:Id=<guid> --Moderato:MultiTenancy:Tenants:<n>:Slug=<old id>` with the values of `src/Ticketing.Host/Seeding/DemoData.cs`, or drop it.
 
 Orders in a local database from before the stored app users (#419) belong to the provider's user id, so *My orders* does not show them: drop that database.
+
+A local database from before the tenants were stored (#270): run the Migrator, then `seed`: it creates the two organisations with the same ids and leaves their data.
 
 ## Add
 ```bash

@@ -22,5 +22,7 @@
   "identity.default-role-users-changed": "Die Anzahl der Benutzer hat sich geändert. Prüfen Sie sie erneut und bestätigen Sie.",
   "identity.too-many-roles": "Dieser Benutzer hat hier die maximale Anzahl an Rollen. Vergeben Sie eine Rolle auf einer höheren Ebene.",
   "identity.user-not-found": "Dieser Benutzer existiert nicht.",
-  "identity.unit-not-found": "Diese Einheit existiert nicht."
+  "identity.unit-not-found": "Diese Einheit existiert nicht.",
+  "identity.admin-email-invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+  "identity.last-tenant-admin": "Das ist der letzte Mandantenadministrator. Ernennen Sie zuerst einen anderen."
 }

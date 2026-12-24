@@ -16,6 +16,7 @@ public sealed class FakeOidcProvider : IDisposable
     private static readonly HashSet<string> IssuedClaims = new(StringComparer.Ordinal)
     {
         "iss", "aud", "sub", "name", "preferred_username", "nonce", "sid", "iat", "nbf", "exp", "email",
+        "email_verified",
     };
 
     private readonly FakeOidcProviderOptions _options;
@@ -321,7 +322,11 @@ public sealed class FakeOidcProvider : IDisposable
         if (pending.Nonce is { Length: > 0 } nonce)
             payload["nonce"] = nonce;
         if (user.Email is not null)
+        {
             payload["email"] = user.Email;
+            payload["email_verified"] = user.IsEmailVerified;
+        }
+
         if (user.TenantId is { } tenantId)
             payload[_options.TenantClaimType] = tenantId.ToString();
         SetPath(payload, _options.RoleClaimType, new JsonArray([.. user.Roles.Select(role => JsonValue.Create(role))]));

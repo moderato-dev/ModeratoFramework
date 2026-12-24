@@ -51,6 +51,7 @@ builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString("Identity", fallbackName: "Default")
     .UseUsersPerTenant()
     .ManageRoles(roles => roles
+        .UseTenantAdminRole("admin")          // required with users per tenant: the static role every tenant keeps
         .AllowOwnRoles(RoleLevels.Tenant)     // opt-in; leave out: static roles only, no create or copy endpoints
         .UseUnits<Classes>()));               // IRoleUnits, only when a role fits RoleLevels.Unit
 builder.AddModeratoIdentity(i => i
@@ -72,13 +73,16 @@ Host: add `IdentityModule.ModuleName` to `AuditedModules(...)`. Not with roles f
 |`PUT /roles/{role}` with `If-Match` · `DELETE /roles/{role}`|`roles.edit` · `roles.delete`|Own roles only (422 `identity.role-read-only`); a deleted role is taken from its users|
 |`POST /roles/{role}/disable` · `/enable`|`roles.disable` · `roles.enable`|Static roles: off = grants nothing, assignments stay|
 |`GET /roles/{role}/default` · `POST` · `DELETE`|`roles.set-default`|Number of existing users that would get it · make default with that number as `confirmedUsers` (409 `identity.default-role-users-changed` when it changed) · no longer default, nobody loses it|
+|`QUERY /users` · `POST /users/{userId}/disable` · `/enable`|`users.read` · `.disable` · `.enable`|The users of the own tenant, by name · a disabled user is out at the next request|
 |`GET /users/{userId}/roles` · `PUT` · `DELETE /users/{userId}/roles/{role}?unitId=`|`role-assignments.read` · `.assign` · `.remove`|Without `unitId`: the whole tenant (or app)|
 
-- Nobody gives what they do not have: a permission added to a role, a role assigned, removed, made default or switched on needs all of those permissions with the caller (422 `identity.permissions-not-held`).
+- A tenant keeps at least one enabled tenant admin: taking the role from the last one, disabling or deleting them is refused (422 `identity.last-tenant-admin`; with `UserManager` a `LastTenantAdminException`), also when two admins do it at the same moment. With `EnableRetryOnFailure` such a change is not saved again after a lost connection: the request fails and the user repeats it. The role itself cannot be switched off in a tenant.
+- First tenant admin (`ITenantAdmins` in `.Contracts`, in a scope of that tenant): `AddAsync(appUserId)` for a user that exists, or `NameFirstAsync(email)`: the first sign-in with that address and `email_verified = true` (or Entra ID's optional claim `xms_edov`) gets the role, whatever the sign-in policy says. Naming again replaces the name; once the tenant has an enabled admin it does nothing. Entra ID: add the optional claims `email` and `xms_edov` to the ID token; without them nobody matches.
+- Nobody disables or enables a user with permissions they do not have. Nobody gives what they do not have: a permission added to a role, a role assigned, removed, made default or switched on needs all of those permissions with the caller (422 `identity.permissions-not-held`).
 - At most 500 roles per user and level, `LimitRolesPerUser(n)` up to 1,000 (422 `identity.too-many-roles`: give one role on a higher level).
 - A change works from the next request: `RoleRefresh` becomes `EveryRequest` unless the configuration sets it. Role → permissions: at most one query per tenant per second and instance.
 - `IAccessResolver` (`.Contracts`): the current user's permissions for the tenant and per unit, loaded once per request. Endpoint policies see the tenant (or app) level only; for a unit ask `access.Has(permission, unitId)` in the handler, for a menu `HasOnAnyLevel`.
-- Audit: entities `role` and `role-assignment`, scopes `audit.identity.role-…`; each role change of a user is a security event too.
+- Audit: entities `role`, `role-assignment`, `user` and `named-tenant-admin` (names, addresses and hashes left out), scopes `audit.identity.role-…` and `.user-…`; each role change of a user is a security event too.
 
 ## Events
 Published through the module's outbox, in the transaction of the change, also for a change with `UserManager`; a change that fails or rolls back publishes nothing. The host needs messaging (`AddModeratoMessaging`), else it does not start. Contracts: [`.Contracts`](Moderato.Modules.Identity.Contracts.md).
@@ -97,7 +101,7 @@ The tenant is the message's `tenant-id` header, not in the body. Partition key: 
 |-|-|-|
 |`UseSqlServer(connectionString)` · `UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|required|The module's database (convention: connection string `Identity`, else `Default` = the app's database, one schema per module); the name is read when the first DbContext is built|
 |`UseUsersPerTenant()`|none: an app with tenants must choose|The user scope|
-|`ManageRoles(roles => …)`|off|Roles managed in the app; `AllowOwnRoles(levels)`, `UseUnits<T>()`, `LimitRolesPerUser(n)`|
+|`ManageRoles(roles => …)`|off|Roles managed in the app; `UseTenantAdminRole(role)`, `AllowOwnRoles(levels)`, `UseUnits<T>()`, `LimitRolesPerUser(n)`|
 |`IdentityOptions`|ASP.NET Core's|Password rules, lockout (5 failures → 5 min), `RequireConfirmedAccount`, user name characters|
 
 ## Rules

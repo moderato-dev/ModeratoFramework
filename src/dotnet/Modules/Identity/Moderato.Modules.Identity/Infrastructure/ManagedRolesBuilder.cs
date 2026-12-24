@@ -39,6 +39,16 @@ public sealed class ManagedRolesBuilder
         return this;
     }
 
+    /// <summary>The static role of a tenant admin. A tenant always keeps at least one enabled user with this role, and
+    /// it cannot be switched off. Required with users per tenant.</summary>
+    /// <param name="role">The role of <c>AddRole(role, RoleLevels.Tenant, permissions)</c>.</param>
+    public ManagedRolesBuilder UseTenantAdminRole(string role)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+        Settings = Settings with { TenantAdminRole = role };
+        return this;
+    }
+
     /// <summary>The most roles one user can have directly on one level. Default 500, at most 1,000
     /// (ADR-0061).</summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maximum"/> is not 1 to 1,000.</exception>

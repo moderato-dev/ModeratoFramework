@@ -9,6 +9,10 @@ namespace Moderato.AspNetCore.Identity;
 /// </summary>
 public interface IAppUserStore
 {
+    /// <summary>Whether every tenant has app users of its own (ADR-0062). Then an app user of a tenant is a member of
+    /// it, also when the identity provider names no tenant.</summary>
+    bool HasUsersPerTenant => false;
+
     /// <summary>Finds an app user by id.</summary>
     /// <param name="id">The app user id.</param>
     /// <param name="ct">The cancellation token.</param>

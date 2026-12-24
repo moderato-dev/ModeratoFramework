@@ -21,10 +21,11 @@ services.AddMessaging(LessonsNames.Module, m => m
 
 |Type|What|
 |-|-|
-|`IdentityPermissions`|One permission per action on roles and assignments (`identity.roles.…`, `identity.role-assignments.…`)|
+|`IdentityPermissions`|One permission per action on users, roles and assignments (`identity.users.…`, `identity.roles.…`, `identity.role-assignments.…`)|
 |`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)`, `HasOnAnyLevel(p)`, `UnitsWith(p)`; needs `ManageRoles`. A system actor has every declared permission|
+|`ITenantAdmins`|`AddAsync(appUserId)` · `NameFirstAsync(email)`: the first admin of a tenant, for a sign-up of the app; checks no permission|
 |`IRoleUnits`|The app says which units exist|
-|Requests, responses and errors of the role endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
+|Requests, responses and errors of the role and user endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
 
 ## Rules
 - `AppUserId` = `ICurrentUser.UserId`; key your own domain object on it. No name or e-mail in an event.
