@@ -29,7 +29,7 @@ const components = {
   ToastProvider: ({ children }: { children: ReactNode }) => children,
 } as unknown as UiComponents;
 
-const renderAs = (user: { tenantId?: string; isTenantMissing?: boolean }) =>
+const renderAs = (user: { tenantId?: string; tenantSlug?: string; isTenantMissing?: boolean }) =>
   render(
     <ShellProvider
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
