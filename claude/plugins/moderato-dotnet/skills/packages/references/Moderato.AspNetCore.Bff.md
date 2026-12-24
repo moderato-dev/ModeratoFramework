@@ -92,8 +92,8 @@ The order of the steps is the framework's (`ISignInStep`, internal): own passwor
 |`RolePermissions`|empty|Role (or Windows group, or local account role claim) → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
 |`TenantClaimType`|`tenant_id`|ID token claim with the tenant id: the GUID of `Moderato:MultiTenancy:Tenants`, set by the identity provider|
 |`IdleTimeout` · `AbsoluteLifetime`|30 days · 90 days|Validated: positive, absolute ≥ idle|
-|`LocalSignInRateLimit.UserNamePermitLimit` · `UserNameWindow`|10 · 1 min|Local sign-in attempts per client IP + user name (any spelling Identity treats as the same)|
-|`LocalSignInRateLimit.IpPermitLimit` · `IpWindow`|100 · 1 min|Local sign-in attempts per client IP, all user names; raise it for a large office behind one IP. Attempts the strict limit refused do not count|
+|`LocalSignInRateLimit.UserNamePermitLimit` · `UserNameWindow`|10 · 1 min|Local sign-in attempts per client IP (IPv6: per /64) + user name (any spelling Identity treats as the same)|
+|`LocalSignInRateLimit.IpPermitLimit` · `IpWindow`|100 · 1 min|Local sign-in attempts per client IP (IPv6: per /64), all user names; raise it for a large office behind one IP. Attempts the strict limit refused do not count|
 |`CookieName`|`__Host-bff`|Must start with `__Host-`; cookies ignore ports: one name per app on localhost|
 
 Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).

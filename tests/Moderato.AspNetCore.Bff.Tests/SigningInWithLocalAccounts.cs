@@ -293,7 +293,7 @@ public sealed class SigningInWithLocalAccounts
         await using var app = await StartAsync(builder =>
         {
             Limits(perUserName: 1, perIp: 1)(builder);
-            builder.Services.AddSingleton<IStartupFilter>(new NewIpPerSignInPost());
+            builder.Services.AddSingleton<IStartupFilter>(new NewIpPerSignInPost(post => $"10.0.0.{post}"));
         });
         using var browser = app.CreateBrowser();
         using var attacker = await SignInAsync(browser, UserName, WrongPassword);
@@ -301,6 +301,24 @@ public sealed class SigningInWithLocalAccounts
         using var signIn = await SignInAsync(browser, UserName, Password);
 
         await AssertSignedInAsync(browser, signIn, "/");
+    }
+
+    [Theory]
+    [InlineData(1, 10)]
+    [InlineData(10, 1)]
+    public async Task Another_address_of_the_same_IPv6_network_gives_no_new_attempts(int perUserName, int perIp)
+    {
+        await using var app = await StartAsync(builder =>
+        {
+            Limits(perUserName, perIp)(builder);
+            builder.Services.AddSingleton<IStartupFilter>(new NewIpPerSignInPost(post => $"2001:db8:1:2::{post}"));
+        });
+        using var browser = app.CreateBrowser();
+        using var first = await SignInAsync(browser, UserName, WrongPassword);
+
+        using var limited = await SignInAsync(browser, UserName, Password);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
     }
 
     [Fact]
@@ -446,7 +464,9 @@ public sealed class SigningInWithLocalAccounts
         (await response.JsonAsync()).EnumerateObject().Where(property => property.Name != "traceId"));
 
     /// <summary>Every sign-in post comes from its own client IP.</summary>
-    private sealed class NewIpPerSignInPost : IStartupFilter
+    private sealed class NewIpPerSignInPost(
+        Func<int, string> addressOf
+    ) : IStartupFilter
     {
         private int _posts;
 
@@ -455,8 +475,8 @@ public sealed class SigningInWithLocalAccounts
             app.Use((context, following) =>
             {
                 if (context.Request.Path.Value!.EndsWith("/password", StringComparison.Ordinal))
-                    context.Connection.RemoteIpAddress = new IPAddress(
-                        [10, 0, 0, (byte)Interlocked.Increment(ref _posts)]);
+                    context.Connection.RemoteIpAddress = IPAddress.Parse(
+                        addressOf(Interlocked.Increment(ref _posts)));
 
                 return following(context);
             });

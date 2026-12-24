@@ -80,7 +80,7 @@ internal sealed class RateLimits(
 
     private string[] CallerOf(HttpContext context) => UserOf(context) is { } user
         ? [TenantOf(context), ApplicationOf(context) ?? "", user]
-        : ["ip", context.Connection.RemoteIpAddress?.ToString() ?? ""];
+        : ["ip", ClientAddress.LimitKeyOf(context.Connection.RemoteIpAddress)];
 
     private RateLimitSettings LimitsOf(HttpContext context) =>
         UserOf(context) is not null && TenantOf(context) is { Length: > 0 } tenant
