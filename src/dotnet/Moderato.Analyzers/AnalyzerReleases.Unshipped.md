@@ -20,6 +20,7 @@ MOD0401 | Moderato | Warning | QueryableExposureAnalyzer
 MOD0402 | Moderato | Warning | ManualPagingAnalyzer
 MOD0403 | Moderato | Warning | HandSerializedJsonAnalyzer
 MOD0404 | Moderato | Warning | OptionalFilterAnalyzer
+MOD0405 | Moderato | Warning | SingleSaveAnalyzer
 MOD0501 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0502 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0503 | Moderato | Warning | LayerReferenceAnalyzer

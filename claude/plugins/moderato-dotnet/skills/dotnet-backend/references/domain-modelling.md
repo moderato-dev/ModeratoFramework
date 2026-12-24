@@ -2,7 +2,7 @@
 
 ## Aggregates
 - Always valid; small; derive from `AggregateRoot` (`Version`, `Raise`, `DequeueEvents`). Banking has two: `Customer` and `Account` (each its own repository and version).
-- One action changes one aggregate. A rule that needs another aggregate reads it and gets it passed in (`Account.Open(customer, openAccounts, name, time)`).
+- One action changes one aggregate. A rule that needs another aggregate reads it and gets it passed in (`Account.Open(customer, openAccounts, name, time)`). Creating one along with the change: one save ([reliability.md](reliability.md#transaction-boundary)).
 - Static factories: `Open`/`Register` create (version 0, raise events); `FromStorage(...)` rebuilds without checks (tests build on it; EF Core loads through the private constructor, ADR-0050). No public constructors.
 - Domain methods as pure as possible: data and `TimeProvider` passed in.
 - A rule that can fail returns `Result<TError>` / `Result<T, TRuleError>`; a command that cannot fail returns `void`.

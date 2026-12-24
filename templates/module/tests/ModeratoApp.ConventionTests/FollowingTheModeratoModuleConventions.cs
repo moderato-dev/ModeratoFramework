@@ -33,6 +33,9 @@ public sealed class FollowingTheModeratoModuleConventions
     public void Every_handler_takes_a_CancellationToken() => Conventions.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Every_use_case_saves_through_one_repository() => Conventions.HandlersWriteThroughOneRepository();
+
+    [Fact]
     public void Endpoints_leave_resource_checks_to_the_handlers() =>
         Conventions.EndpointsLeaveResourceChecksToHandlers();
 

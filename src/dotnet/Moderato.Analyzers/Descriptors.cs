@@ -151,6 +151,18 @@ internal static class Descriptors
         + "one count, one ordered page, projected in SQL.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ManualPaging));
 
+    public static readonly DiagnosticDescriptor SavesMoreThanOnce = new(
+        DiagnosticIds.SavesMoreThanOnce,
+        "One SaveChanges per use case",
+        "'{0}' already saved: a use case has one SaveChanges",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "One use case = one SaveChanges of the module's DbContext (ADR-0021): a crash between two saves leaves half "
+        + "the work. A change of another aggregate follows from an integration event; an aggregate created together with "
+        + "the change is saved by the same repository method (AddAggregate).",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.SavesMoreThanOnce));
+
     public static readonly DiagnosticDescriptor HandSerializedJson = new(
         DiagnosticIds.HandSerializedJson,
         "Let EF Core map it",

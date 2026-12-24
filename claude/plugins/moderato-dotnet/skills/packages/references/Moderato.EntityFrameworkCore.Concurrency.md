@@ -57,6 +57,7 @@ new SaveErrors<Order, SaveOrderError>(conflict => conflict).OnUniqueIndex(...)  
 |`SaveAggregateAsync(aggregate, ct)`|Adds an untracked aggregate of version 0 (another untracked one throws), then as below|
 |`SaveAggregateAsync(aggregate, errors, ct)`|`SaveAggregateAsync(aggregate, ct)` that returns `Result<TError>`: a registered unique index or the version conflict as `TError`|
 |`SaveErrors<TAggregate, TError>`|`new(conflict => …)`, without argument for `AddAsync` only; `.OnUniqueIndex(name, aggregate => error)` per index or unique constraint|
+|`AddAggregate(aggregate)`|Adds a new aggregate (version 1) without saving; the `SaveAggregateAsync` of the changed aggregate stores both or, on a conflict, neither. Dispatch its events too|
 |`SaveAggregateAsync(row, aggregate, ct)`|`SaveChangesAsync` guarded by `aggregate.Version`; success → `AcceptStoredVersion(new)`|
 |`SaveVersionedAsync(row, loadedVersion, ct)`|Same, without an aggregate: `Result<long, ConcurrencyConflictError>` with the stored version|
 
