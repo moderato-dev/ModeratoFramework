@@ -1,6 +1,6 @@
 {
   "idempotency.key-missing": "Dit verzoek vereist een Idempotency-Key-header.",
-  "idempotency.key-invalid": "Idempotency-Key moet één waarde van 1 tot 255 zichtbare ASCII-tekens zijn.",
+  "idempotency.key-invalid": "Idempotency-Key moet één tekst tussen dubbele aanhalingstekens zijn, van 1 tot 255 afdrukbare ASCII-tekens.",
   "idempotency.key-reused": "Deze Idempotency-Key werd voor een ander verzoek gebruikt. Gebruik een nieuwe sleutel voor een nieuw verzoek.",
   "idempotency.in-flight": "Een verzoek met deze Idempotency-Key wordt nog verwerkt. Probeer het later opnieuw."
 }

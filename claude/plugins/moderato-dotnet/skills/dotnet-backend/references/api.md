@@ -54,7 +54,7 @@ Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, ([FromBo
 |PATCH (JSON Patch)|Operations `test` + `replace` only: a `test` of the original value before every `replace`; a list is one field (`test` + `replace` the whole list); `add`/`remove`/`move`/`copy` → 400. `ApplyWithTests` → failing test 409 listing fields; patched model re-validated by the domain (422); no `If-Match`: the version read with the patch model guards the save (409)|
 
 ## Idempotency
-- Create endpoints and others a client may retry: `.RequireIdempotencyKey()` (a 201 without it: MOD0804; `Idempotency-Key`, 1–255 ASCII). Key + request hash + response commit in the use case's transaction ([reliability.md](reliability.md)).
+- Create endpoints and others a client may retry: `.RequireIdempotencyKey()` (a 201 without it: MOD0804; `Idempotency-Key: "<key>"`, a quoted string of 1–255 ASCII, IETF draft 09). Key + request hash + response commit in the use case's transaction ([reliability.md](reliability.md)).
 - Stored and replayed: 2xx and the final business answers 404, 410, 422. Not stored (a retry runs again): 400, 409/412/429, 5xx. So a 409/412 never sticks to a key.
 - The module's store is picked by `MapModules()`; outside Development the host refuses to start without one.
 
