@@ -1,5 +1,7 @@
 {
   "audit.security.signed-in": "Aangemeld ({scheme})",
+  "audit.security.signed-out": "Afgemeld ({scheme})",
+  "audit.security.signed-out-everywhere": "Overal afgemeld ({scheme})",
   "audit.security.sign-in-failed": "Aanmelden mislukt ({scheme}): {reason}",
   "audit.security.roles-changed": "Rollen gewijzigd; toegevoegd: {added}; verwijderd: {removed}",
   "audit.security.key-created": "Sleutel aangemaakt",
@@ -7,6 +9,7 @@
   "audit.security.consent-given": "Een applicatie toegang gegeven",
   "audit.security.consent-withdrawn": "De toegang van een applicatie ingetrokken",
   "audit.security.tenant-suspended": "Tenant geschorst",
+  "audit.security.tenant-resumed": "Schorsing van de tenant opgeheven",
   "identity.role-not-found": "Deze rol bestaat niet.",
   "identity.role-name-invalid": "Vul een naam in van hoogstens 128 tekens.",
   "identity.permissions-unknown": "De app kent een of meer van deze rechten niet.",

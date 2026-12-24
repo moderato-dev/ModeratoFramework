@@ -23,6 +23,7 @@ internal sealed class BffCookieHandler(
 ) : CookieAuthenticationHandler(options, logger, encoder)
 {
     public const string EverywhereItem = ".moderato.bff.everywhere";
+    public const string SignedOutByUserItem = ".moderato.bff.signed-out-by-user";
     public const string SigningInItem = "Moderato.Bff.SigningIn";
 
     private bool _isSessionChanged;
@@ -45,17 +46,30 @@ internal sealed class BffCookieHandler(
     protected override async Task HandleSignOutAsync(AuthenticationProperties? properties)
     {
         _isSessionChanged = true;
-        if (!SessionTenants.IsMultiTenant(Context) || properties?.Items.ContainsKey(EverywhereItem) == true)
+        var isEverywhere = properties?.Items.Remove(EverywhereItem) == true;
+        var isByUser = properties?.Items.Remove(SignedOutByUserItem) == true;
+        if (isEverywhere || !SessionTenants.IsMultiTenant(Context))
         {
             await store.EndBrowserAsync(Context, Context.RequestAborted);
             await base.HandleSignOutAsync(properties);
+            await RecordAsync(isByUser, isEverywhere);
             return;
         }
 
         await store.EndSessionAsync(Context, Context.RequestAborted);
+        await RecordAsync(isByUser, isEverywhere: false);
         if (!string.IsNullOrEmpty(properties?.RedirectUri))
             Response.Redirect(properties.RedirectUri);
     }
+
+    // Only what the user asked for: a session that expired or was refused also ends here.
+    private Task RecordAsync(bool isByUser, bool isEverywhere) => isByUser
+        ? BffSecurityEvents.SignedOutAsync(
+            Context,
+            Context.User,
+            SessionTenants.TenantOf(Context, Context.User),
+            isEverywhere)
+        : Task.CompletedTask;
 
     protected override Task FinishResponseAsync() =>
         _isSessionChanged ? Task.CompletedTask : base.FinishResponseAsync();

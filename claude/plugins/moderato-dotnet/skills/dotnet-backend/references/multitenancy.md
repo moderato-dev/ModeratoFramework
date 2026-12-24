@@ -16,6 +16,7 @@
 |Domain events|None (same module, same tenant)|
 |Integration events|`tenant-id` header in the envelope, restored in the subscriber's scope|
 |Background jobs|Captured on schedule, restored on execute; `RecurringScope.PerTenant` runs once per catalog tenant|
+|Cross-tenant administration|`RequirePlatformUser()` + a permission: a user of a tenant gets 403|
 |Webhooks|`SkipTenantResolution()` + `TenantSelection.TrySelectAsync(payload tenant)`|
 
 Logs: every line of a request, message or job in a tenant carries `TenantId` and `TenantSlug` (log scope); do not add them by hand.

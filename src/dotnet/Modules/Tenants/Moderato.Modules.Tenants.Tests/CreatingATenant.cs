@@ -84,7 +84,7 @@ public sealed class CreatingATenant(
         using var fromTenant = await tenantAdmin.PostAsJsonAsync(TenantsApp.Url(""), body, Token);
 
         await withoutPermission.AssertStatusAsync(HttpStatusCode.Forbidden);
-        await fromTenant.AssertProblemAsync(HttpStatusCode.Forbidden, "tenants.platform-user-required");
+        await fromTenant.AssertProblemAsync(HttpStatusCode.Forbidden, "tenancy.platform-user-required");
         Assert.Null(await app.FindBySlugAsync(body.slug));
     }
 

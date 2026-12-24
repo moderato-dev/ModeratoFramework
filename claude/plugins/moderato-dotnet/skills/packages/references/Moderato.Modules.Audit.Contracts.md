@@ -20,7 +20,7 @@ For hosts and clients of the audit module (BCL-only): the query, item and permis
 |-|-|
 |`AuditRecordsQuery : PageRequest`|Filters, all optional, combined: `module`, `entityType`, `entityId`, `userId`, `application`, `channel`, `unitId`, `actingForUserId`, `sessionId`, `scopeId`, `traceId`, `occurredFrom` (inclusive), `occurredBefore` (exclusive), `category`, `action`|
 |`AuditRecordItem`|One record: IDs, scope key + typed parameters, trace, user, origin (application, channel, unit, acting-for user, session), `occurredAt`, module, entity type/ID, action, event key, changes, extensions, category, tenant|
-|`AuditPermissions.SecurityRead` · `PlatformSecurityRead`|`identity.audit.read-security` · `identity.audit.read-platform-security`; the two rights per audited module are in [Moderato.Modules.Audit](Moderato.Modules.Audit.md)|
+|`AuditPermissions.SecurityRead` · `PlatformSecurityRead`|`identity.audit.read-security` · `identity.audit.read-platform-security` (users without a tenant only); the two rights per audited module are in [Moderato.Modules.Audit](Moderato.Modules.Audit.md)|
 
 ## Configure
 |Validation|Rule|

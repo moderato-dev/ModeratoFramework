@@ -16,7 +16,7 @@
 7. Where it came from is filled in for you, over HTTP and in the messages and jobs after it: `application` (the app or a client ID), `channel` (`web`, `api`, `mobile`, `mcp`), unit, acting-for user (AI, impersonation), session. No IP or device: the session has them.
 8. Category per scope: `change` (default), `read` (`AuditedRead`), `security` (sign-ins, roles, keys, consent), `custom` (the app's own events). It decides who may read the record (below).
 9. An event without a changed entity (an export, a key revoked): the module's `IAuditRecorder` (`[FromKeyedServices("banking")]`): `audit.Record(key, parameters, category)` is saved with the use case, `RecordAndSaveAsync(...)` at once (no other change to save).
-10. Security events about an account: `ISecurityEventRecorder.RecordAsync(new SecurityEvent(SecurityEventKeys.KeyRevoked) { … })`. Sign-ins and role changes (`IAppUserStore`) are recorded for you by the BFF and the identity module; a feature with keys, consent or suspended tenants records its own. IDs only, never what somebody typed.
+10. Security events about an account: `ISecurityEventRecorder.RecordAsync(new SecurityEvent(SecurityEventKeys.KeyRevoked) { … })`. Sign-ins, sign-outs, refused sign-ins, role changes (`IAppUserStore`) and suspended tenants are recorded for you; a feature with keys or consent records its own. IDs only, never what somebody typed.
 11. App-specific data (the model of an AI call): `scopes.Current?.Extend("aiModel", model.Name)`; never a framework column, never personal data.
 
 A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Auditing` only; a reference to `Moderato.Modules.Audit*` fails (MOD0502, `ModulesReferenceOnlyContracts()`): the audit module can move to another process.
@@ -27,7 +27,7 @@ A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Au
 |Changes and custom events of a module|`<module>.audit.read-changes`|
 |Who viewed what in a module|`<module>.audit.read-views`|
 |Security events of the tenant|`identity.audit.read-security`|
-|Security events of all tenants, only with `AddAuditModule(a => a.WithPlatformSecurityEvents())`|`identity.audit.read-platform-security`|
+|Security events of all tenants, only with `AddAuditModule(a => a.WithPlatformSecurityEvents())`|`identity.audit.read-platform-security`, and no tenant|
 |A user's own security events, only with `a.WithOwnSecurityEvents()`|signed in|
 
 ## Wiring (per module)
