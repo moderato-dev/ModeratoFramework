@@ -13,7 +13,9 @@ describe('The tenant switcher', () => {
 
     await userEvent.clear(screen.getByTestId('tenant-switcher'));
     await userEvent.type(screen.getByTestId('tenant-switcher'), 'Globex');
-    await screen.findByRole('option', { name: /Globex Live/ });
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toHaveTextContent('Globex Live');
+    });
     await userEvent.keyboard('{ArrowDown}{Enter}');
 
     await waitFor(() => {
@@ -31,11 +33,13 @@ describe('The tenant switcher', () => {
       expect(screen.getByTestId('tenant-switcher')).toHaveValue('Acme Events');
     });
     await userEvent.click(screen.getByTestId('tenant-switcher'));
-    await screen.findByRole('option', { name: /Globex Live/ });
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toHaveTextContent('Globex Live');
+    });
 
     await userEvent.type(screen.getByTestId('tenant-switcher'), 'x');
 
-    expect(screen.queryByRole('option', { name: /Globex Live/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('listbox')).not.toHaveTextContent('Globex Live');
   });
 
   it('is not there for a user of a tenant', async () => {
