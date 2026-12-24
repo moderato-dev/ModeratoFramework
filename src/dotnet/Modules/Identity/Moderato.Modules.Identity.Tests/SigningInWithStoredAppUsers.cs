@@ -8,7 +8,6 @@ using Moderato.AspNetCore.Identity.Tests;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>An app without tenants: every sign-in through a provider is a login of one stored app user.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class SigningInWithStoredAppUsers(
@@ -46,8 +45,8 @@ public sealed class SigningInWithStoredAppUsers(
     {
         await using var app = await StartAsync();
         var login = new UserLoginInfo("oidc|https://idp.test/", "taken", null);
-        var first = new AppUser(AppUserId.New(TimeProvider.System), "First") { Roles = ["teller"] };
-        var second = new AppUser(AppUserId.New(TimeProvider.System), "Second") { Roles = ["teller"] };
+        var first = new AppUser(AppUserId.New(app.Time), "First") { Roles = ["teller"] };
+        var second = new AppUser(AppUserId.New(app.Time), "Second") { Roles = ["teller"] };
 
         Assert.True(await InStoreAsync(app, store => store.CreateAsync(first, login, Cancel)));
         Assert.False(await InStoreAsync(app, store => store.CreateAsync(second, login, Cancel)));
@@ -62,8 +61,8 @@ public sealed class SigningInWithStoredAppUsers(
     public async Task A_login_belongs_to_one_app_user()
     {
         await using var app = await StartAsync();
-        var one = new AppUser(AppUserId.New(TimeProvider.System), "One");
-        var two = new AppUser(AppUserId.New(TimeProvider.System), "Two");
+        var one = new AppUser(AppUserId.New(app.Time), "One");
+        var two = new AppUser(AppUserId.New(app.Time), "Two");
         var extra = new UserLoginInfo("windows", "S-1-5-21-7", "Windows");
         await InStoreAsync(app, store => store.CreateAsync(one, new("oidc", "one", null), Cancel));
         await InStoreAsync(app, store => store.CreateAsync(two, new("oidc", "two", null), Cancel));
@@ -144,7 +143,7 @@ public sealed class SigningInWithStoredAppUsers(
     [Fact]
     public async Task The_roles_are_kept_after_a_restart()
     {
-        var id = AppUserId.New(TimeProvider.System);
+        var id = AppUserId.From(Guid.CreateVersion7());
         await using (var app = await StartAsync())
         {
             var user = new AppUser(id, "Roles") { Roles = ["teller", "auditor"] };
@@ -167,7 +166,7 @@ public sealed class SigningInWithStoredAppUsers(
     public async Task Role_changes_at_the_same_moment_all_succeed_and_leave_a_disabled_user_disabled()
     {
         await using var app = await StartAsync();
-        var user = new AppUser(AppUserId.New(TimeProvider.System), "Parallel") { IsEnabled = false, Roles = ["old"] };
+        var user = new AppUser(AppUserId.New(app.Time), "Parallel") { IsEnabled = false, Roles = ["old"] };
         await InStoreAsync(app, store => store.CreateAsync(user, new("oidc", "parallel", null), Cancel));
 
         await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => InStoreAsync(app, async store =>

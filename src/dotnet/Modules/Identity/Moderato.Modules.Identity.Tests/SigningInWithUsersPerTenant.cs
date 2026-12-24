@@ -9,8 +9,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>A multi-tenant app with users per tenant (ADR-0062): a person active in two tenants is two app
-/// users.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]
 public sealed class SigningInWithUsersPerTenant(

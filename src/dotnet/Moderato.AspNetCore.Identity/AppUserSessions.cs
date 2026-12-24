@@ -22,7 +22,7 @@ internal sealed class AppUserSessions(
     IOptions<PermissionOptions> permissions
 )
 {
-    /// <summary>The session of the login's app user, or <see langword="null"/> when the sign-in is refused.</summary>
+    // Null: the sign-in is refused.
     public async Task<ClaimsPrincipal?> SignInAsync(
         ClaimsPrincipal session,
         string scheme,
@@ -52,8 +52,7 @@ internal sealed class AppUserSessions(
                 permissions.Value.ClaimType);
     }
 
-    /// <summary>The session with the roles of now, or <see langword="null"/> when the app user is gone or
-    /// disabled.</summary>
+    // Null: the app user is gone or disabled.
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();

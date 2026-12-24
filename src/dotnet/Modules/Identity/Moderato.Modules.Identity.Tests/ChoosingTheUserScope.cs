@@ -10,7 +10,6 @@ using Moderato.MultiTenancy;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>The app chooses in code whose users the tenants see (ADR-0062); there is no default.</summary>
 public sealed class ChoosingTheUserScope
 {
     private const string ConnectionString = "Server=localhost;Database=identity-tests;Integrated "

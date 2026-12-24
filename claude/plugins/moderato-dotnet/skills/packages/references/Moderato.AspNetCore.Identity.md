@@ -1,18 +1,20 @@
 # Moderato.AspNetCore.Identity
 
-Status: first slice of #83 (app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in). Not yet: database store and identity module, events, merge, `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
+Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge, `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
 
 Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Identity" />` in the host, next to `Moderato.AspNetCore.Bff`.
-2. After `builder.AddModeratoBff()`: `builder.AddModeratoIdentity(i => i.UseAppUserStore<TStore>())` (binds `Moderato:Identity`). The pipeline is the BFF's; nothing more to map.
+2. After `builder.AddModeratoBff()`: `builder.AddIdentityModule(...)` (the app user store), then `builder.AddModeratoIdentity()` (binds `Moderato:Identity`; without a store it refuses). The pipeline is the BFF's; nothing more to map.
 
 ## Use
 ```csharp
 builder.AddModeratoBff();
+builder.AddIdentityModule(identity => identity       // the store; tests: i.UseInMemoryAppUserStore()
+    .UseSqlServerConnectionString("Identity", fallbackName: "Default")
+    .UseUsersPerTenant());                           // an app with tenants must choose
 builder.AddModeratoIdentity(i => i
-    .UseAppUserStore<IdentityModuleStore>()          // required; UseInMemoryAppUserStore() in tests
     .UseAppUserResolver<StudentNumberResolver>()     // optional: unknown login → existing app user
     .AddRole("admin", BankingPermissions.All)        // Code role provider (fixed system roles)
     .AddPersonaSignIn());                            // integration tests: /bff/login?scheme=persona&persona=<id>
@@ -39,7 +41,9 @@ Every sign-in scheme goes through the app users: an additional BFF sign-in schem
 
 Resolvers match only verified claims (ADR-0036): an e-mail only with `email_verified = true`, a student number only from the issuer that owns it. An unverified claim lets anyone who can set it at their identity provider take over that app user.
 
-Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's.
+Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's. `SetRolesAsync` replaces the roles only: a sign-in never undoes a change an admin makes at the same moment. The identity module stores them in ASP.NET Core Identity (ADR-0062); an own store: `UseAppUserStore<T>()`.
+
+Tenant: sign-in and role refresh run in a scope of their own, in the tenant the session names (the store sees the scope's `ITenantContext`); an unknown tenant is refused (403 `identity.sign-in-refused`) before anything is created; without a tenant claim: the host scope.
 
 `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id`: filter "my" items on `ICurrentUser.UserId` in the handler (object-level authorization).
 
@@ -69,5 +73,5 @@ Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (de
 |`Personas:Environments` · `Personas:File`|`Development`, `Testing` · `personas.json`|Persona sign-in (Production never)|
 
 ## Rules
-- [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0036 · ADR-0039 · ADR-0026
+- [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0036 · ADR-0062 · ADR-0039 · ADR-0026
 - Modules key on the app user id (`ICurrentUser.UserId`), never on the store.

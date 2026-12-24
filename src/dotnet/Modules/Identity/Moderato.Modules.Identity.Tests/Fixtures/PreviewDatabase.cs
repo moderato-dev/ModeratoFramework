@@ -8,8 +8,6 @@ using Moderato.Modules.Identity.Migrations;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>An identity database as the previews before 0.1.0-preview.6 left it: version 1, local accounts with text
-/// ids.</summary>
 internal static class PreviewDatabase
 {
     public const string Password = "Correct-horse-1";
