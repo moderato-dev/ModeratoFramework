@@ -192,4 +192,34 @@ public sealed class StoringIds(
                 c => c.Id == after.Id || c.Id == before.Id).OrderByDescending(c => c.Id).Select(
                 c => c.Id).FirstAsync(Cancellation));
     }
+
+    [Fact]
+    public async Task Changes_and_reads_back_a_private_list_of_ids()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 20, 9, 0, 0, TimeSpan.Zero));
+        var order = new OrderRow
+        {
+            Id = OrderId.New(time),
+            CustomerId = new CustomerId(7),
+            Currency = new CurrencyCode("EUR")
+        };
+        var (first, second) = (new OrderId(Guid.NewGuid()), new OrderId(Guid.NewGuid()));
+        order.Merge(first);
+        await using (var db = database.CreateContext())
+        {
+            db.Orders.Add(order);
+            await db.SaveChangesAsync(Cancellation);
+        }
+
+        await using (var db = database.CreateContext())
+        {
+            (await db.Orders.SingleAsync(o => o.Id == order.Id, Cancellation)).Merge(second);
+            await db.SaveChangesAsync(Cancellation);
+        }
+
+        await using var reader = database.CreateContext();
+        Assert.Equal(
+            [first, second],
+            (await reader.Orders.SingleAsync(o => o.Id == order.Id, Cancellation)).MergedOrders);
+    }
 }
