@@ -3095,7 +3095,7 @@
               {
                 "description": "What to do with the tenants above the limit; required when there are any.",
                 "examples": [
-                  "nearest"
+                  "Nearest"
                 ],
                 "$ref": "#/components/schemas/OrderSettingsCorrection"
               }
@@ -4395,7 +4395,11 @@
         "description": "An order with its lines, discount and totals."
       },
       "OrderSettingsCorrection": {
-        "type": "integer"
+        "enum": [
+          "Nearest",
+          "Reset",
+          null
+        ]
       },
       "OrderSettingsResponse": {
         "required": [

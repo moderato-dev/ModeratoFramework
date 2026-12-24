@@ -5,4 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type OrderSettingsCorrection = number;
+export type OrderSettingsCorrection = typeof OrderSettingsCorrection[keyof typeof OrderSettingsCorrection] | null;
+
+
+export const OrderSettingsCorrection = {
+  Nearest: 'Nearest',
+  Reset: 'Reset',
+} as const;

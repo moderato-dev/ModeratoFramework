@@ -34,7 +34,9 @@ internal sealed class SettingsWriter(
                 return check.Error;
 
             var toCorrect = TenantsToCorrect(definition, layer, check.Value);
-            var undecided = toCorrect.Where(tenants => !check.Value.Corrections.ContainsKey(tenants.Key)).ToList();
+            var undecided = toCorrect.Where(tenants => HasNewLimit(check.Value, tenants.Key)
+                    && !check.Value.Corrections.ContainsKey(tenants.Key))
+                .ToList();
             if (undecided.Count > 0)
                 return new ChangeSettingsError(new SettingsErrors.CorrectionRequired(Count(undecided)));
 
@@ -70,6 +72,10 @@ internal sealed class SettingsWriter(
 
         return Count(TenantsToCorrect(definition, SettingLayer.Platform, check.Value));
     }
+
+    // With the limit as it was, the correction was chosen before: the job may still have to run.
+    private bool HasNewLimit(SettingsUpdate update, string key) =>
+        !string.Equals(update.Limits[key]?.Limit, store.FindPlatformLimit(key), StringComparison.Ordinal);
 
     private Dictionary<string, List<string>> TenantsToCorrect(
         SettingsDefinition definition,

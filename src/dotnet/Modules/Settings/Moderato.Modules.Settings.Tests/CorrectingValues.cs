@@ -68,6 +68,20 @@ public sealed class CorrectingValues(
     }
 
     [Fact]
+    public async Task A_lock_with_the_same_limit_needs_no_second_choice_while_the_job_has_not_run()
+    {
+        await _app.ChangeAsync(null, change => AtMost(change, 6).Correct(s => s.MaxTickets, SettingCorrection.Nearest));
+
+        await _app.ChangeAsync(null, change => AtMost(change, 6).Lock(s => s.MaxTickets));
+        await _app.ChangeAsync(null, change => AtMost(change, 6).Unlock(s => s.MaxTickets));
+        var tighter = await _app.TryChangeAsync(null, change => AtMost(change, 4));
+        await _app.RunJobsAsync();
+
+        Assert.True(tighter.Error is SettingsErrors.CorrectionRequired { Tenants: 2 });
+        Assert.Equal((6, 5), (_app.MaxTickets(ShopApp.Acme), _app.MaxTickets(ShopApp.Globex)));
+    }
+
+    [Fact]
     public async Task Reset_returns_the_values_that_do_not_fit_to_the_inherited_one()
     {
         await _app.ChangeAsync(null, change => AtMost(change, 6).Correct(s => s.MaxTickets, SettingCorrection.Reset));

@@ -91,8 +91,10 @@ public sealed class ChangeOrderSettingsOverHttp(
             (settings.MaxSeatsPerOrder, settings.IsOwnValue, settings.IsLockedByPlatform));
     }
 
-    [Fact]
-    public async Task A_lower_limit_of_the_platform_corrects_the_tenants_above_it()
+    [Theory]
+    [InlineData("Nearest", 6)]
+    [InlineData("Reset", 2)]
+    public async Task A_lower_limit_of_the_platform_corrects_the_tenants_above_it(string correction, int corrected)
     {
         using var platform = PlatformAdmin();
         using var acme = TenantAdmin();
@@ -104,7 +106,10 @@ public sealed class ChangeOrderSettingsOverHttp(
             PlatformRoute,
             request,
             TestContext.Current.CancellationToken);
-        await ChangePlatformAsync(platform, request with { Correction = OrderSettingsCorrection.Reset });
+        using var decided = await platform.PutAsJsonAsync(
+            PlatformRoute,
+            new { request.MaxSeatsPerOrder, request.HighestMaxSeatsPerOrder, Correction = correction },
+            TestContext.Current.CancellationToken);
         await api.Jobs.AdvanceAsync(
             TimeSpan.FromMinutes(5),
             api.Time.Advance,
@@ -112,7 +117,8 @@ public sealed class ChangeOrderSettingsOverHttp(
 
         Assert.Equal(1, (await count.ReadAsync<TenantsToCorrectResponse>()).Tenants);
         await undecided.AssertProblemAsync(HttpStatusCode.Conflict, "settings.correction-required");
-        Assert.Equal(2, await MaximumAsync(acme));
+        await decided.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Equal(corrected, await MaximumAsync(acme));
     }
 
     [Theory]
