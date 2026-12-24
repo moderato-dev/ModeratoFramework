@@ -81,6 +81,7 @@
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
           "Moderato.Migrations": "0.0.0-dev",
+          "Moderato.Settings.Abstractions": "0.0.0-dev",
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
@@ -441,6 +442,15 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "ZOncCPTvQGM3FTL7qpfTpINhHUjczkdCw56jSBG/mDdR4CLOGVDlTsbco13dF9GLBX3cqVF1waODseFgz6KdXw=="
+      },
+      "Moderato.Settings.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "boq6FsCxMNgDQTNi6kkFSIFdCFQErfXQPyom+rx/Wr2Ls72DnAcBRTHzw9X+T8vggeezvn+YhBIsY02X0JtcPw==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev"
+        }
       },
       "Moderato.StronglyTypedValues": {
         "type": "CentralTransitive",

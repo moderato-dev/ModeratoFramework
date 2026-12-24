@@ -1,6 +1,10 @@
 {
   "concurrency.conflict": "Iemand anders heeft deze gegevens intussen gewijzigd. Laad ze opnieuw en probeer het nog eens.",
   "concurrency.stale-version": "Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie {expected}, de huidige versie is {actual}). Laad ze opnieuw en probeer het nog eens.",
+  "settings.correction-required": "Er zijn tenants met een waarde die niet meer past: kies wat ermee gebeurt.",
   "settings.invalid": "Deze waarde is niet toegestaan voor deze instelling.",
-  "settings.not-changeable": "Deze instellingen kunnen in deze app niet worden gewijzigd."
+  "settings.limit-widened": "Deze grens staat meer toe dan een hoger niveau.",
+  "settings.locked": "Deze instelling is vergrendeld op een hoger niveau, zoals het platform.",
+  "settings.not-changeable": "Deze instellingen kunnen in deze app niet worden gewijzigd.",
+  "settings.outside-limit": "Deze waarde valt buiten de grenzen van deze instelling."
 }

@@ -18,17 +18,21 @@ public sealed class ChangePlatformOrderSettingsEndpoint : IEndpoint
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPut("/platform/settings/orders",
             (
-                [FromBody] ChangeOrderSettingsRequest request,
-                [FromServices] ChangeOrderSettingsHandler handler,
+                [FromBody] ChangePlatformOrderSettingsRequest request,
+                [FromServices] ChangePlatformOrderSettingsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(SettingLayer.Platform, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(request, cancellationToken).ToNoContent(
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxSeatsPerOrder)),
+                        SettingsErrors.OutsideLimit e => Problems.Validation(e, nameof(request.MaxSeatsPerOrder)),
+                        SettingsErrors.LimitWidened e => Problems.Validation(
+                            e,
+                            nameof(request.HighestMaxSeatsPerOrder)),
                         _ => Problems.From(error),
                     }))
            .WithName("ChangePlatformOrderSettings")
-           .WithSummary("Changes the default order settings of every tenant.")
+           .WithSummary("Changes the default order settings of every tenant, and what a tenant may set.")
            .RequireAuthorization(ReservationsPermissions.SettingsManagePlatform)
            .SkipTenantResolution()
            .Audited("audit.order-settings.changed")

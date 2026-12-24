@@ -1,15 +1,15 @@
-using Microsoft.Extensions.Options;
+using Moderato.Settings.Abstractions;
 using Reservations.Application.Contracts.Orders;
 
 namespace Reservations.Application.Orders;
 
 public sealed class GetOrderSettingsHandler(
-    IOptionsSnapshot<OrderSettings> settings
+    ISettingInspector settings
 )
 {
     public Task<OrderSettingsResponse> HandleAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(settings.Value.ToResponse());
+        return Task.FromResult(settings.Inspect((OrderSettings s) => s.MaxSeatsPerOrder).ToResponse());
     }
 }

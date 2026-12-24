@@ -20,6 +20,7 @@ public sealed class ChangingSecrets(
     {
         await database.ExecuteAsync(
             "DELETE FROM settings.SettingValues; DELETE FROM settings.SettingSecrets; "
+            + "DELETE FROM settings.SettingLimits; "
             + "DELETE FROM settings.OutboxMessages; UPDATE settings.SettingsRevision SET Revision += 1;");
         _app = await ShopApp.StartAsync(database.ConnectionString);
     }
@@ -41,6 +42,22 @@ public sealed class ChangingSecrets(
         Assert.Equal(
             ["Platform/Shop:Orders:ApiKey"],
             await database.ReadAsync("SELECT Name FROM settings.SettingSecrets"));
+    }
+
+    [Fact]
+    public async Task A_tenant_uses_the_platforms_secret_while_that_is_locked()
+    {
+        await SetAsync(null, "of the platform");
+        await SetAsync(ShopApp.Acme, "of acme");
+
+        await _app.ChangeAsync(null, change => change.Lock(s => s.ApiKey));
+        var refused = await _app.TryChangeAsync(ShopApp.Acme, change => change.SetSecret(s => s.ApiKey, "new"));
+
+        Assert.True(refused.IsFailure);
+        Assert.Equal("of the platform", await ReadAsync(ShopApp.Acme));
+
+        await _app.ChangeAsync(null, change => change.Unlock(s => s.ApiKey));
+        Assert.Equal("of acme", await ReadAsync(ShopApp.Acme));
     }
 
     [Fact]

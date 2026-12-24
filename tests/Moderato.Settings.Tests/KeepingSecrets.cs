@@ -126,6 +126,14 @@ public sealed class KeepingSecrets : IDisposable
             new SecretReference($"Platform/{Password}", "v1")));
 
     [Fact]
+    public void A_secret_has_no_limit() =>
+        Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddSettings<MailSettings>(
+            "Shop:Mail",
+            settings => settings
+                .Setting(s => s.Password)
+                .Limit(s => s.Password, SettingLimit.OneOf(new SecretReference("other", "1")))));
+
+    [Fact]
     public void Several_secrets_in_one_setting_are_refused() =>
         Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddSettings<KeysSettings>(
             "Shop:Keys",

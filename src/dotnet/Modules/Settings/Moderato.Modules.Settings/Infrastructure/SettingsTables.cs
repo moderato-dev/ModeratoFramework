@@ -10,6 +10,12 @@ public static class SettingsTables
     /// <summary>The stored values, one row per setting, layer and scope.</summary>
     public const string ValuesTableName = "SettingValues";
 
+    /// <summary>The limits and locks, one row per setting, layer and scope.</summary>
+    public const string LimitsTableName = "SettingLimits";
+
+    /// <summary>The corrections of values that no longer fit a limit, waiting or done.</summary>
+    public const string CorrectionsTableName = "SettingCorrections";
+
     /// <summary>The encrypted secrets of <c>UseDatabaseSecretStore()</c>.</summary>
     public const string SecretsTableName = "SettingSecrets";
 

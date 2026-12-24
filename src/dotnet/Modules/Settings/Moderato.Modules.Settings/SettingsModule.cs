@@ -11,6 +11,8 @@ using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Jobs;
+using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Settings.Application;
@@ -33,6 +35,9 @@ public sealed class SettingsModule : IFrameworkModule
 
     /// <summary>The entity type of a stored value in the audit records.</summary>
     public const string AuditedEntityType = "setting";
+
+    /// <summary>The entity type of a limit or lock in the audit records.</summary>
+    public const string AuditedLimitEntityType = "setting-limit";
 
     /// <inheritdoc />
     public string Name => ModuleName;
@@ -57,7 +62,8 @@ public sealed class SettingsModule : IFrameworkModule
         services.AddMessaging(ModuleName, messaging => messaging
             .UseEntityFrameworkOutbox<SettingsDbContext>()
             .UseEntityFrameworkAuditing<SettingsDbContext>(audited => audited
-                .Entity<SettingValueRow>(AuditedEntityType, row => $"{row.Layer}/{row.Key}")));
+                .Entity<SettingValueRow>(AuditedEntityType, row => $"{row.Layer}/{row.Key}")
+                .Entity<SettingLimitRow>(AuditedLimitEntityType, row => $"{row.Layer}/{row.Key}")));
 
         services.AddSingleton(provider => new SettingValues(
             provider.GetRequiredService<IServiceScopeFactory>(),
@@ -73,13 +79,27 @@ public sealed class SettingsModule : IFrameworkModule
         services.AddSingleton<IHostedService>(provider => new SettingValuesRefresher(
             provider.GetRequiredService<SettingValues>(),
             provider.GetRequiredService<IOptions<SettingsRefreshOptions>>(),
+            provider.GetRequiredService<IServiceProviderIsService>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ISettingValueStore>(provider => new SettingValueStore(
             provider.GetRequiredService<SettingsDbContext>(),
             provider.GetRequiredService<SettingValues>(),
             new SecretChanges(
                 provider.GetService<ISecretStore>,
-                provider.GetRequiredService<ILogger<SecretChanges>>())));
+                provider.GetRequiredService<ILogger<SecretChanges>>()),
+            provider.GetRequiredService<ICurrentUser>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<ISettingCorrectionStore>(provider => new SettingCorrectionStore(
+            provider.GetRequiredService<SettingsDbContext>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddJobs(ModuleName, jobs => jobs
+            .AddJob<CorrectSettingValuesJob>()
+            .AddRecurring(
+                CorrectSettingValuesJob.Name,
+                new CorrectSettingValuesArgs(),
+                JobSchedule.Every(TimeSpan.FromMinutes(5)),
+                "Etc/UTC",
+                RecurringScope.Host));
         services.Replace(ServiceDescriptor.Scoped<ISettingsWriter>(provider => new SettingsWriter(
             provider,
             provider.GetServices<SettingsDefinition>(),

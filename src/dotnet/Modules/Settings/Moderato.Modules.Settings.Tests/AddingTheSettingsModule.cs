@@ -1,7 +1,11 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Moderato.Jobs;
+using Moderato.Jobs.InMemory;
 using Moderato.Migrations;
+using Moderato.Settings.Abstractions;
 using Moderato.Modularity;
 using Moderato.Modules.Settings.Infrastructure;
 using Moderato.Testing.Integration.EntityFrameworkCore;
@@ -55,8 +59,16 @@ public sealed class AddingTheSettingsModule
     [Fact]
     public async Task Without_its_database_the_host_does_not_start_unless_loading_is_off()
     {
-        await Assert.ThrowsAnyAsync<Exception>(() => StartAsync(isRefreshEnabled: true));
+        await Assert.ThrowsAsync<SqlException>(() => StartAsync(isRefreshEnabled: true, hasJobs: true));
         await StartAsync(isRefreshEnabled: false);
+    }
+
+    [Fact]
+    public async Task Without_a_jobs_runtime_the_host_does_not_start()
+    {
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(isRefreshEnabled: true));
+
+        Assert.Contains("AddModeratoJobs", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -76,14 +88,19 @@ public sealed class AddingTheSettingsModule
     }
 
     [Fact]
-    public void Migrates_in_the_Settings_database() =>
+    public void Migrates_and_corrects_in_the_Settings_database() =>
         Assert.Equal(
-            ["Settings"],
-            new MigratorBuilder().AddSettings().Steps.Select(step => step.ConnectionStringName));
+            ["Settings", "Settings"],
+            new MigratorBuilder().AddSettings()
+                .CorrectSettings("fewer", "Shop:Orders:MaxTickets", SettingLimit.AtMost(6), SettingCorrection.Nearest)
+                .Steps.Select(step => step.ConnectionStringName));
 
-    private static async Task StartAsync(bool isRefreshEnabled)
+    private static async Task StartAsync(bool isRefreshEnabled, bool hasJobs = false)
     {
         var builder = Builder();
+        if (hasJobs)
+            builder.AddModeratoJobs(jobs => jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = false));
+
         builder.Configuration["Moderato:Settings:Refresh:IsEnabled"] = isRefreshEnabled.ToString();
         builder.AddSettingsModule(settings => settings.UseSqlServer(UnreachableDatabase));
         using var host = builder.Build();

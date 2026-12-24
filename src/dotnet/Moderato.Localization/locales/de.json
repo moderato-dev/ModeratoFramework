@@ -1,6 +1,10 @@
 {
   "concurrency.conflict": "Jemand anderes hat diese Daten inzwischen geändert. Laden Sie sie neu und versuchen Sie es erneut.",
   "concurrency.stale-version": "Diese Daten wurden geändert, seit Sie sie gelesen haben (Sie haben Version {expected} gesendet, aktuell ist Version {actual}). Laden Sie sie neu und versuchen Sie es erneut.",
+  "settings.correction-required": "Es gibt Mandanten mit einem Wert, der nicht mehr passt: Wählen Sie, was damit geschieht.",
   "settings.invalid": "Dieser Wert ist für diese Einstellung nicht zulässig.",
-  "settings.not-changeable": "Diese Einstellungen können in dieser App nicht geändert werden."
+  "settings.limit-widened": "Diese Grenze erlaubt mehr als eine höhere Ebene.",
+  "settings.locked": "Diese Einstellung ist auf einer höheren Ebene gesperrt, etwa von der Plattform.",
+  "settings.not-changeable": "Diese Einstellungen können in dieser App nicht geändert werden.",
+  "settings.outside-limit": "Dieser Wert liegt außerhalb der Grenzen dieser Einstellung."
 }

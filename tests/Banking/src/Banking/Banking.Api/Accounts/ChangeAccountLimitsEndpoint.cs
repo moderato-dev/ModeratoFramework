@@ -24,6 +24,7 @@ public sealed class ChangeAccountLimitsEndpoint : IEndpoint
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),
+                        SettingsErrors.OutsideLimit e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),
                         _ => Problems.From(error),
                     }))
            .WithName("ChangeAccountLimits")

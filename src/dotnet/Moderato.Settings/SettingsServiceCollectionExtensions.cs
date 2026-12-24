@@ -69,6 +69,10 @@ public static class SettingsServiceCollectionExtensions
             provider.GetService<ITenantContext>()));
         services.AddSingleton<IOptions<TSettings>>(_ => new UnchangingSettings<TSettings>());
         services.TryAddScoped<ISettingsWriter>(_ => new ReadOnlySettings());
+        services.TryAddScoped<ISettingInspector>(provider => new SettingInspector(
+            provider,
+            provider.GetServices<SettingsDefinition>(),
+            provider.GetService<ITenantContext>()));
         return services.AddOptions<TSettings>().ValidateOnStart();
     }
 

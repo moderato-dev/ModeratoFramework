@@ -28,6 +28,7 @@ services.AddSettings<SanctionsSettings>(SanctionsSettings.Section, settings => s
 ```
 <!-- /snippet -->
 - The type `SecretReference?` makes it a secret; always nullable, `null` = not set. One property per secret.
+- A secret has no limit; `Lock` works as for every setting.
 - `.Validate(...)` sees only whether it is set. Check the value itself in the request (`[Required]`, length).
 
 ## Set, replace, remove

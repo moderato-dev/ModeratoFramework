@@ -11,4 +11,10 @@
 export interface OrderSettingsResponse {
   /** The most seats one order can hold. */
   maxSeatsPerOrder: number;
+  /** The highest value this tenant may set. */
+  highestMaxSeatsPerOrder: number;
+  /** Whether the tenant set the value itself; otherwise it follows the platform or the app. */
+  isOwnValue: boolean;
+  /** Whether the platform locked the setting: show it read-only. */
+  isLockedByPlatform: boolean;
 }

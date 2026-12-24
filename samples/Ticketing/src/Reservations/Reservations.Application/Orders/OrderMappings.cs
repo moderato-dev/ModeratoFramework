@@ -1,3 +1,4 @@
+using Moderato.Settings.Abstractions;
 using System.Linq.Expressions;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Contracts.Orders;
@@ -28,10 +29,43 @@ public static class OrderMappings
             TotalInCents = o.TotalInCents,
         };
 
-    public static OrderSettingsResponse ToResponse(this OrderSettings settings) => new()
+    public static OrderSettingsResponse ToResponse(this SettingState<int> maxSeatsPerOrder) => new()
     {
-        MaxSeatsPerOrder = settings.MaxSeatsPerOrder,
+        MaxSeatsPerOrder = maxSeatsPerOrder.Value,
+        HighestMaxSeatsPerOrder = (int?)maxSeatsPerOrder.Limit?.Maximum ?? OrderSettings.HighestMaxSeatsPerOrder,
+        IsOwnValue = maxSeatsPerOrder.SetIn == SettingLayer.Tenant,
+        IsLockedByPlatform = maxSeatsPerOrder.LockedBy == SettingLayer.Platform,
     };
+
+    private static SettingCorrection ToSettingCorrection(this OrderSettingsCorrection correction) => correction switch
+    {
+        OrderSettingsCorrection.Nearest => SettingCorrection.Nearest,
+        OrderSettingsCorrection.Reset => SettingCorrection.Reset,
+        _ => throw new ArgumentOutOfRangeException(nameof(correction), correction, message: null),
+    };
+
+    public static void Apply(
+        this SettingChanges<OrderSettings> change,
+        ChangePlatformOrderSettingsRequest request)
+    {
+        if (request.MaxSeatsPerOrder is { } maximum)
+            change.Set(s => s.MaxSeatsPerOrder, maximum);
+        else
+            change.Reset(s => s.MaxSeatsPerOrder);
+
+        if (request.HighestMaxSeatsPerOrder is { } highest)
+            change.Limit(s => s.MaxSeatsPerOrder, SettingLimit.AtMost(highest));
+        else
+            change.RemoveLimit(s => s.MaxSeatsPerOrder);
+
+        if (request.Correction is { } correction)
+            change.Correct(s => s.MaxSeatsPerOrder, correction.ToSettingCorrection());
+
+        if (request.IsLocked)
+            change.Lock(s => s.MaxSeatsPerOrder);
+        else
+            change.Unlock(s => s.MaxSeatsPerOrder);
+    }
 
     public static OrderResponse ToResponse(this Order order) => new()
     {
