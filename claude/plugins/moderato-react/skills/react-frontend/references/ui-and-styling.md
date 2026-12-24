@@ -18,7 +18,7 @@ moderatoUi({
 - Only the components a page uses are shipped, in `ui-*.js` chunks beside the page chunk (page chunk = page code: ≤ 5 kB). Theming stays at run time: design tokens.
 - Required: every contract of `ui-contracts` and of each contract package that the app or a module depends on. Missing: an error in its place in development; the type check and the release build stop, naming the module and the contract. In Vitest: the error in its place.
 - The same name in two combined sets is an error: choose one under `replace`.
-- `src/ui.gen.ts` (written in development, committed) lets `tsc` check that every contract is filled in with the right props. Outdated: the release build rewrites it and stops once; run the type check again and commit it.
+- `src/ui.gen.ts` (written in development, committed) lets `tsc` check that every contract is filled in with the right props. Outdated (also when `tsc` fails on it): `pnpm build` rewrites it and stops once; build again and commit it. `build` runs `vite build` before `tsc`: keep that order.
 - UI module (a large special, e.g. a map; ADR-0060): contract package `ui-<topic>-contracts` + implementation package. A module depends on the contract package only: [write-a-ui-adapter.md](write-a-ui-adapter.md#ui-module).
 
 ## Styling rule

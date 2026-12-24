@@ -99,7 +99,7 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       }
       if (isBuild && isOutdated) {
         throw new Error(
-          `moderatoUi: ${options.typesFile || 'src/ui.gen.ts'} was out of date and is rewritten: run the type check again and commit the file.`,
+          `moderatoUi: ${options.typesFile || 'src/ui.gen.ts'} was out of date and is rewritten: build again and commit the file.`,
         );
       }
       for (const message of messages) {

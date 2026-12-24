@@ -53,7 +53,7 @@ Accepted · frontend · 2026-12-17
   `moderatoUi({ combine: ['@moderato-dev/ui-tailwind', '@moderato-dev/ui-map-leaflet'], replace: { Button: './src/ui/Button.tsx' } })` (this replaces `adapter` + `overrides`). The same name in two combined sets is an error. A required contract without an implementation: in development only that component shows the error, the type check and the release build stop.
 - Built (#412, 2026-12-23):
   - A contract package has `"moderato": { "uiContracts": true }` in its `package.json`; its `./components` exports are the contracts. The plugin finds them through the dependencies of the app and its modules.
-  - The type check is a written, committed file, `src/ui.gen.ts`; a release build with an outdated one rewrites it and stops.
+  - The type check is a written, committed file, `src/ui.gen.ts`; a release build with an outdated one rewrites it and stops. An app's `build` runs `vite build && tsc`: with `tsc` first, an outdated file would fail before Vite can rewrite it.
   - Components sit in `ui-*.js` chunks per group of pages, so a page chunk stays page code; `ui-tailwind` builds one file per component.
   - Measured (gzip, first load): playground 309.6 → 174.0 kB; Ticketing 178.0 kB after. Budget of the first load 320 → 200 kB.
 

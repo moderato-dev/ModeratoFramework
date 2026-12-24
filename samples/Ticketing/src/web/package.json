@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "generate": "moderato-i18n generate --namespace app",
-    "build": "moderato-i18n check --namespace app && tsc -p tsconfig.json && vite build",
+    "build": "moderato-i18n check --namespace app && vite build && tsc -p tsconfig.json",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace app --sources src",
