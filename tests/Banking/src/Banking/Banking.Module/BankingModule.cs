@@ -64,11 +64,12 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         // <snippet-hide:banking-module> services.AddSettings<T>(section, …): settings.md
         // <snippet:setting-registration>
         services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, settings => settings
-                .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
-                .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
-                .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant))
-            .Validate(settings =>
-                settings.MaxAccountsPerCustomer is >= 1 and <= AccountLimitSettings.HighestMaxAccountsPerCustomer);
+            .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
+            .Limit(
+                s => s.MaxAccountsPerCustomer,
+                SettingLimit.Range(1, AccountLimitSettings.HighestMaxAccountsPerCustomer))
+            .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
         // </snippet:setting-registration>
         // </snippet-hide:banking-module>
 

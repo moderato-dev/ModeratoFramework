@@ -67,6 +67,18 @@ public sealed class DefiningSettings
             () => Definition(settings => settings.Setting(s => s.Hold).Setting(s => s.Hold)));
 
     [Fact]
+    public void A_default_outside_its_limit_is_refused()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Definition(settings =>
+        {
+            OrderSettings.Define(settings);
+            settings.Limit(s => s.MaxTickets, SettingLimit.Range(1, 9));
+        }));
+
+        Assert.Contains("1 to 9", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_expression_that_names_no_property_is_refused() =>
         Assert.Throws<ArgumentException>(() => Definition(settings => settings.Setting(s => s.Greeting.Length)));
 

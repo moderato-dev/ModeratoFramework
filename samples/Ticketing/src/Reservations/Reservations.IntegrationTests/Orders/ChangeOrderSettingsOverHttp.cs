@@ -21,9 +21,9 @@ public sealed class ChangeOrderSettingsOverHttp(
         using var acme = TenantAdmin();
         using var globex = TenantAdmin(ReservationsApi.Globex);
         using var platform = PlatformAdmin();
-        await ChangeAsync(acme, Route, null);
-        await ChangeAsync(globex, Route, null);
-        await ChangeAsync(platform, PlatformRoute, null);
+        await ChangePlatformAsync(platform, new());
+        await ChangeAsync(acme, null);
+        await ChangeAsync(globex, null);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
@@ -36,7 +36,7 @@ public sealed class ChangeOrderSettingsOverHttp(
         using var otherAdmin = TenantAdmin(ReservationsApi.Globex);
         using var customer = api.Customer();
 
-        await ChangeAsync(admin, Route, 1);
+        await ChangeAsync(admin, 1);
 
         using var refused = await customer.HoldAsync(performanceId, "S1", "S2");
         await refused.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "seatings.too-many-seats");
@@ -50,11 +50,45 @@ public sealed class ChangeOrderSettingsOverHttp(
         using var platform = PlatformAdmin();
         using var acme = TenantAdmin();
         using var globex = TenantAdmin(ReservationsApi.Globex);
-        await ChangeAsync(acme, Route, 6);
+        await ChangeAsync(acme, 6);
 
-        await ChangeAsync(platform, PlatformRoute, 4);
+        await ChangePlatformAsync(platform, new() { MaxSeatsPerOrder = 4 });
 
         Assert.Equal((6, 4), (await MaximumAsync(acme), await MaximumAsync(globex)));
+    }
+
+    [Fact]
+    public async Task A_tenant_admin_stays_within_the_limit_of_the_platform()
+    {
+        using var platform = PlatformAdmin();
+        using var acme = TenantAdmin();
+        await ChangePlatformAsync(platform, new() { HighestMaxSeatsPerOrder = 4 });
+
+        using var refused = await PutAsync(acme, 5);
+        await ChangeAsync(acme, 3);
+
+        await refused.AssertStatusAsync(HttpStatusCode.BadRequest);
+        var settings = await SettingsAsync(acme);
+        Assert.Equal(
+            (3, 4, true, false),
+            (settings.MaxSeatsPerOrder, settings.HighestMaxSeatsPerOrder, settings.IsOwnValue,
+                settings.IsLockedByPlatform));
+    }
+
+    [Fact]
+    public async Task A_setting_the_platform_locked_is_read_only_for_a_tenant()
+    {
+        using var platform = PlatformAdmin();
+        using var acme = TenantAdmin();
+        await ChangePlatformAsync(platform, new() { MaxSeatsPerOrder = 5, IsLocked = true });
+
+        using var refused = await PutAsync(acme, 3);
+
+        await refused.AssertProblemAsync(HttpStatusCode.Conflict, "settings.locked");
+        var settings = await SettingsAsync(acme);
+        Assert.Equal(
+            (5, false, true),
+            (settings.MaxSeatsPerOrder, settings.IsOwnValue, settings.IsLockedByPlatform));
     }
 
     [Theory]
@@ -64,10 +98,7 @@ public sealed class ChangeOrderSettingsOverHttp(
     {
         using var admin = TenantAdmin();
 
-        using var response = await admin.PutAsJsonAsync(
-            Route,
-            new ChangeOrderSettingsRequest { MaxSeatsPerOrder = maximum },
-            TestContext.Current.CancellationToken);
+        using var response = await PutAsync(admin, maximum);
 
         await response.AssertStatusAsync(HttpStatusCode.BadRequest);
         Assert.Equal(SeatingConstants.MaxSeatsPerOrder, await MaximumAsync(admin));
@@ -93,20 +124,34 @@ public sealed class ChangeOrderSettingsOverHttp(
     private HttpClient PlatformAdmin() =>
         api.Client(ReservationsApi.Acme, "platform-admin", ReservationsPermissions.SettingsManagePlatform);
 
-    private static async Task ChangeAsync(HttpClient client, string route, int? maximum)
+    private static async Task ChangeAsync(HttpClient client, int? maximum)
+    {
+        using var response = await PutAsync(client, maximum);
+        await response.AssertStatusAsync(HttpStatusCode.NoContent);
+    }
+
+    private static Task<HttpResponseMessage> PutAsync(HttpClient client, int? maximum) =>
+        client.PutAsJsonAsync(
+            Route,
+            new ChangeOrderSettingsRequest { MaxSeatsPerOrder = maximum },
+            TestContext.Current.CancellationToken);
+
+    private static async Task ChangePlatformAsync(HttpClient client, ChangePlatformOrderSettingsRequest request)
     {
         using var response = await client.PutAsJsonAsync(
-            route,
-            new ChangeOrderSettingsRequest { MaxSeatsPerOrder = maximum },
+            PlatformRoute,
+            request,
             TestContext.Current.CancellationToken);
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
-    private static async Task<int> MaximumAsync(HttpClient client)
+    private static async Task<int> MaximumAsync(HttpClient client) => (await SettingsAsync(client)).MaxSeatsPerOrder;
+
+    private static async Task<OrderSettingsResponse> SettingsAsync(HttpClient client)
     {
         using var response = await client.GetAsync(
             new Uri(Route, UriKind.Relative),
             TestContext.Current.CancellationToken);
-        return (await response.ReadAsync<OrderSettingsResponse>()).MaxSeatsPerOrder;
+        return await response.ReadAsync<OrderSettingsResponse>();
     }
 }

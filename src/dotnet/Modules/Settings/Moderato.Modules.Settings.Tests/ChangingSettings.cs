@@ -20,7 +20,7 @@ public sealed class ChangingSettings(
     public async ValueTask InitializeAsync()
     {
         await database.ExecuteAsync(
-            "DELETE FROM settings.SettingValues; DELETE FROM settings.OutboxMessages; "
+            "DELETE FROM settings.SettingValues; DELETE FROM settings.SettingLimits; DELETE FROM settings.OutboxMessages; "
             + "UPDATE settings.SettingsRevision SET Revision += 1;");
         _app = await ShopApp.StartAsync(database.ConnectionString);
     }
@@ -93,12 +93,7 @@ public sealed class ChangingSettings(
         await _app.ChangeAsync(ShopApp.Acme, change => change.Set(s => s.MaxTickets, 6));
         await _app.ChangeAsync(ShopApp.Acme, change => change.Reset(s => s.MaxTickets));
 
-        var records = (await database.Database.ReadOutboxAsync(
-                SettingsModule.ModuleName,
-                cancellationToken: TestContext.Current.CancellationToken))
-            .Select(message => message.Body.Deserialize<AuditRecordedIntegrationEvent>(
-                JsonSerializerOptions.Web)!.ToAuditRecord())
-            .ToList();
+        var records = await AuditRecordsAsync();
         Assert.Equal(
             [(AuditAction.Created, null, "4"), (AuditAction.Changed, "4", "6"), (AuditAction.Deleted, "6", null)],
             records.Select(record =>
@@ -147,6 +142,47 @@ public sealed class ChangingSettings(
     }
 
     [Fact]
+    public async Task The_platform_limits_what_a_tenant_may_set()
+    {
+        await _app.ChangeAsync(null, change => change.Limit(s => s.MaxTickets, SettingLimit.Range(1, 6)));
+
+        var refused = await _app.TryChangeAsync(ShopApp.Acme, change => change.Set(s => s.MaxTickets, 7));
+        await _app.ChangeAsync(ShopApp.Acme, change => change.Set(s => s.MaxTickets, 5));
+
+        Assert.True(refused.Error is SettingsErrors.OutsideLimit);
+        Assert.Equal((5, 6), (_app.MaxTickets(ShopApp.Acme), _app.MaxTickets(ShopApp.Globex)));
+    }
+
+    [Fact]
+    public async Task A_change_on_another_instance_is_checked_against_the_newest_limit()
+    {
+        await using var other = await ShopApp.StartAsync(database.ConnectionString);
+        await _app.ChangeAsync(null, change => change.Lock(s => s.MaxTickets));
+
+        var refused = await other.TryChangeAsync(ShopApp.Acme, change => change.Set(s => s.MaxTickets, 4));
+
+        Assert.True(refused.Error is SettingsErrors.Locked { By: SettingLayer.Platform });
+    }
+
+    [Fact]
+    public async Task A_limit_and_a_lock_are_audited()
+    {
+        await _app.ChangeAsync(null, change => change.Limit(s => s.MaxTickets, SettingLimit.Range(1, 6)));
+        await _app.ChangeAsync(null, change => change.Lock(s => s.MaxTickets));
+
+        var records = await AuditRecordsAsync();
+
+        Assert.All(records, record => Assert.Equal(
+            ("setting-limit", "Platform/Shop:Orders:MaxTickets", "admin-1"),
+            (record.EntityType, record.EntityId, record.UserId)));
+        Assert.Contains(
+            records[0].Changes,
+            change => change.NewValue?.Value as string == """{"minimum":1,"maximum":6}""");
+        Assert.Equal(AuditAction.Changed, records[1].Action);
+        Assert.Equal("isLocked", Assert.Single(records[1].Changes).Field);
+    }
+
+    [Fact]
     public async Task A_user_without_the_permission_of_the_layer_is_refused()
     {
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => _app.TryChangeAsync(
@@ -180,6 +216,14 @@ public sealed class ChangingSettings(
             change => change.Set(s => s.MaxTickets, 4),
             layer: SettingLayer.User));
     }
+
+    private async Task<List<AuditRecord>> AuditRecordsAsync() =>
+        (await database.Database.ReadOutboxAsync(
+            SettingsModule.ModuleName,
+            cancellationToken: TestContext.Current.CancellationToken))
+        .Select(message => message.Body.Deserialize<AuditRecordedIntegrationEvent>(
+            JsonSerializerOptions.Web)!.ToAuditRecord())
+        .ToList();
 
     private static async Task Eventually(Func<bool> condition)
     {

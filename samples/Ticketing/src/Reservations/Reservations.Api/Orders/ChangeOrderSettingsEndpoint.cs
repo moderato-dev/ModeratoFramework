@@ -20,10 +20,11 @@ public sealed class ChangeOrderSettingsEndpoint : IEndpoint
                 [FromBody] ChangeOrderSettingsRequest request,
                 [FromServices] ChangeOrderSettingsHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(SettingLayer.Tenant, request, cancellationToken).ToNoContent(
+                handler.HandleAsync(request, cancellationToken).ToNoContent(
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxSeatsPerOrder)),
+                        SettingsErrors.OutsideLimit e => Problems.Validation(e, nameof(request.MaxSeatsPerOrder)),
                         _ => Problems.From(error),
                     }))
            .WithName("ChangeOrderSettings")

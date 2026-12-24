@@ -32,6 +32,9 @@ public sealed class SettingsModule : IFrameworkModule
     /// <summary>The entity type of a stored value in the audit records.</summary>
     public const string AuditedEntityType = "setting";
 
+    /// <summary>The entity type of a limit or lock in the audit records.</summary>
+    public const string AuditedLimitEntityType = "setting-limit";
+
     /// <inheritdoc />
     public string Name => ModuleName;
 
@@ -55,7 +58,8 @@ public sealed class SettingsModule : IFrameworkModule
         services.AddMessaging(ModuleName, messaging => messaging
             .UseEntityFrameworkOutbox<SettingsDbContext>()
             .UseEntityFrameworkAuditing<SettingsDbContext>(audited => audited
-                .Entity<SettingValueRow>(AuditedEntityType, row => $"{row.Layer}/{row.Key}")));
+                .Entity<SettingValueRow>(AuditedEntityType, row => $"{row.Layer}/{row.Key}")
+                .Entity<SettingLimitRow>(AuditedLimitEntityType, row => $"{row.Layer}/{row.Key}")));
 
         services.AddSingleton(provider => new SettingValues(
             provider.GetRequiredService<IServiceScopeFactory>(),

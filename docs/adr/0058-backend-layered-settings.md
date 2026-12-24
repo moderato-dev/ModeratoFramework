@@ -45,6 +45,13 @@ Accepted · backend · 2026-12-23
 - Permission: one per module and layer, checked by the endpoint and again by the writer.
 - Unknown key or wrong type in configuration: error at start. A stored value whose setting no longer exists: ignored and logged, so a rollback still starts.
 
+**Settled in #429**
+- A limit also holds for the layer that sets it: a layer that tightens a limit changes its own value in the same call.
+- A lock does not touch the values of later layers: they are not used, and count again after unlocking.
+- Range: numbers and durations. Choices: every type; for a list the allowed items. `null` never fits a limit.
+- A change is checked against the newest revision; when another change came in between, it is checked again.
+- Configuration outside a limit in code: error at start.
+
 **Secrets**
 - A secret setting stores a reference only. The value is resolved from the secret store when read; never returned by an API, never logged; the UI can set or replace it, not read it.
 - One secret store port with adapters: Azure Key Vault, HashiCorp Vault/OpenBao, AWS Secrets Manager, and the database encrypted with ASP.NET Core Data Protection. Built first: Key Vault and the database (#364).

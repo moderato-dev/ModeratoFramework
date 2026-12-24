@@ -1,13 +1,18 @@
+using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 
 namespace Moderato.Modules.Settings.Application;
 
 internal interface ISettingValueStore
 {
-    // A null value removes the layer's own value.
-    Task SaveAsync(
+    // The revision of the values in memory, brought up to date first: what a change is checked against.
+    Task<long> RefreshAsync(CancellationToken cancellationToken);
+
+    // False, nothing saved: another change came in after `revision`.
+    Task<bool> TrySaveAsync(
+        long revision,
         SettingLayer layer,
         string scope,
-        IReadOnlyDictionary<string, string?> values,
+        SettingsUpdate update,
         CancellationToken cancellationToken);
 }

@@ -2,8 +2,13 @@
 Moderato.Settings.Abstractions.ChangeSettingsError
 Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError() -> void
 Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.Invalid! value) -> void
+Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.LimitWidened! value) -> void
+Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.Locked! value) -> void
 Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.NotChangeable! value) -> void
+Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit! value) -> void
 Moderato.Settings.Abstractions.ChangeSettingsError.Value.get -> object?
+Moderato.Settings.Abstractions.ISettingInspector
+Moderato.Settings.Abstractions.ISettingInspector.Inspect<TSettings, TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingState<TValue>!
 Moderato.Settings.Abstractions.ISettingsWriter
 Moderato.Settings.Abstractions.ISettingsWriter.ChangeAsync<TSettings>(Moderato.Settings.Abstractions.SettingLayer layer, System.Action<Moderato.Settings.Abstractions.SettingChanges<TSettings!>!>! change, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Settings.Abstractions.ChangeSettingsError>>!
 Moderato.Settings.Abstractions.SettingChange
@@ -19,9 +24,14 @@ Moderato.Settings.Abstractions.SettingChange.Value.get -> object?
 Moderato.Settings.Abstractions.SettingChange.Value.init -> void
 Moderato.Settings.Abstractions.SettingChanges<TSettings>
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.All.get -> System.Collections.Generic.IReadOnlyCollection<Moderato.Settings.Abstractions.SettingChange!>!
+Moderato.Settings.Abstractions.SettingChanges<TSettings>.Limit<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting, Moderato.Settings.Abstractions.SettingLimit! limit) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
+Moderato.Settings.Abstractions.SettingChanges<TSettings>.Limits.get -> System.Collections.Generic.IReadOnlyCollection<Moderato.Settings.Abstractions.SettingLimitChange!>!
+Moderato.Settings.Abstractions.SettingChanges<TSettings>.Lock<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
+Moderato.Settings.Abstractions.SettingChanges<TSettings>.RemoveLimit<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.Reset<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.Set<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting, TValue value) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.SettingChanges() -> void
+Moderato.Settings.Abstractions.SettingChanges<TSettings>.Unlock<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingLayer
 Moderato.Settings.Abstractions.SettingLayer.Code = 0 -> Moderato.Settings.Abstractions.SettingLayer
 Moderato.Settings.Abstractions.SettingLayer.Configuration = 1 -> Moderato.Settings.Abstractions.SettingLayer
@@ -30,6 +40,25 @@ Moderato.Settings.Abstractions.SettingLayer.Platform = 2 -> Moderato.Settings.Ab
 Moderato.Settings.Abstractions.SettingLayer.Tenant = 4 -> Moderato.Settings.Abstractions.SettingLayer
 Moderato.Settings.Abstractions.SettingLayer.Unit = 5 -> Moderato.Settings.Abstractions.SettingLayer
 Moderato.Settings.Abstractions.SettingLayer.User = 6 -> Moderato.Settings.Abstractions.SettingLayer
+Moderato.Settings.Abstractions.SettingLimit
+Moderato.Settings.Abstractions.SettingLimit.Choices.get -> System.Collections.Generic.IReadOnlyList<object!>?
+Moderato.Settings.Abstractions.SettingLimit.Maximum.get -> object?
+Moderato.Settings.Abstractions.SettingLimit.Minimum.get -> object?
+Moderato.Settings.Abstractions.SettingLimit.SettingLimit(object? minimum, object? maximum, System.Collections.Generic.IReadOnlyList<object!>? choices) -> void
+Moderato.Settings.Abstractions.SettingLimit.ToJson() -> string!
+Moderato.Settings.Abstractions.SettingLimitChange
+Moderato.Settings.Abstractions.SettingLimitChange.<Clone>$() -> Moderato.Settings.Abstractions.SettingLimitChange!
+Moderato.Settings.Abstractions.SettingLimitChange.Deconstruct(out string! Property) -> void
+Moderato.Settings.Abstractions.SettingLimitChange.Equals(Moderato.Settings.Abstractions.SettingLimitChange? other) -> bool
+Moderato.Settings.Abstractions.SettingLimitChange.HasNewLimit.get -> bool
+Moderato.Settings.Abstractions.SettingLimitChange.HasNewLimit.init -> void
+Moderato.Settings.Abstractions.SettingLimitChange.IsLocked.get -> bool?
+Moderato.Settings.Abstractions.SettingLimitChange.IsLocked.init -> void
+Moderato.Settings.Abstractions.SettingLimitChange.Limit.get -> Moderato.Settings.Abstractions.SettingLimit?
+Moderato.Settings.Abstractions.SettingLimitChange.Limit.init -> void
+Moderato.Settings.Abstractions.SettingLimitChange.Property.get -> string!
+Moderato.Settings.Abstractions.SettingLimitChange.Property.init -> void
+Moderato.Settings.Abstractions.SettingLimitChange.SettingLimitChange(string! Property) -> void
 Moderato.Settings.Abstractions.SettingProperty
 Moderato.Settings.Abstractions.SettingsErrors
 Moderato.Settings.Abstractions.SettingsErrors.Invalid
@@ -38,26 +67,94 @@ Moderato.Settings.Abstractions.SettingsErrors.Invalid.Equals(Moderato.Settings.A
 Moderato.Settings.Abstractions.SettingsErrors.Invalid.Invalid(string! Reason) -> void
 Moderato.Settings.Abstractions.SettingsErrors.Invalid.Reason.get -> string!
 Moderato.Settings.Abstractions.SettingsErrors.Invalid.Reason.init -> void
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Allowed.get -> Moderato.Settings.Abstractions.SettingLimit!
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Allowed.init -> void
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Deconstruct(out string! Setting, out Moderato.Settings.Abstractions.SettingLimit! Allowed) -> void
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Equals(Moderato.Settings.Abstractions.SettingsErrors.LimitWidened? other) -> bool
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.LimitWidened(string! Setting, Moderato.Settings.Abstractions.SettingLimit! Allowed) -> void
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Setting.get -> string!
+Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Setting.init -> void
+Moderato.Settings.Abstractions.SettingsErrors.Locked
+Moderato.Settings.Abstractions.SettingsErrors.Locked.By.get -> Moderato.Settings.Abstractions.SettingLayer
+Moderato.Settings.Abstractions.SettingsErrors.Locked.By.init -> void
+Moderato.Settings.Abstractions.SettingsErrors.Locked.Deconstruct(out string! Setting, out Moderato.Settings.Abstractions.SettingLayer By) -> void
+Moderato.Settings.Abstractions.SettingsErrors.Locked.Equals(Moderato.Settings.Abstractions.SettingsErrors.Locked? other) -> bool
+Moderato.Settings.Abstractions.SettingsErrors.Locked.Locked(string! Setting, Moderato.Settings.Abstractions.SettingLayer By) -> void
+Moderato.Settings.Abstractions.SettingsErrors.Locked.Setting.get -> string!
+Moderato.Settings.Abstractions.SettingsErrors.Locked.Setting.init -> void
 Moderato.Settings.Abstractions.SettingsErrors.NotChangeable
 Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.Equals(Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? other) -> bool
 Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.NotChangeable() -> void
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Deconstruct(out string! Setting, out Moderato.Settings.Abstractions.SettingLimit! Limit) -> void
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Equals(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? other) -> bool
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Limit.get -> Moderato.Settings.Abstractions.SettingLimit!
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Limit.init -> void
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.OutsideLimit(string! Setting, Moderato.Settings.Abstractions.SettingLimit! Limit) -> void
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Setting.get -> string!
+Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Setting.init -> void
+Moderato.Settings.Abstractions.SettingState<TValue>
+Moderato.Settings.Abstractions.SettingState<TValue>.IsLocked.get -> bool
+Moderato.Settings.Abstractions.SettingState<TValue>.IsLocked.init -> void
+Moderato.Settings.Abstractions.SettingState<TValue>.Limit.get -> Moderato.Settings.Abstractions.SettingLimit?
+Moderato.Settings.Abstractions.SettingState<TValue>.Limit.init -> void
+Moderato.Settings.Abstractions.SettingState<TValue>.LockedBy.get -> Moderato.Settings.Abstractions.SettingLayer?
+Moderato.Settings.Abstractions.SettingState<TValue>.LockedBy.init -> void
+Moderato.Settings.Abstractions.SettingState<TValue>.SetIn.get -> Moderato.Settings.Abstractions.SettingLayer
+Moderato.Settings.Abstractions.SettingState<TValue>.SetIn.init -> void
+Moderato.Settings.Abstractions.SettingState<TValue>.SettingState() -> void
+Moderato.Settings.Abstractions.SettingState<TValue>.Value.get -> TValue
+Moderato.Settings.Abstractions.SettingState<TValue>.Value.init -> void
 override Moderato.Settings.Abstractions.SettingChange.Equals(object? obj) -> bool
 override Moderato.Settings.Abstractions.SettingChange.GetHashCode() -> int
 override Moderato.Settings.Abstractions.SettingChange.ToString() -> string!
+override Moderato.Settings.Abstractions.SettingLimit.ToString() -> string!
+override Moderato.Settings.Abstractions.SettingLimitChange.Equals(object? obj) -> bool
+override Moderato.Settings.Abstractions.SettingLimitChange.GetHashCode() -> int
+override Moderato.Settings.Abstractions.SettingLimitChange.ToString() -> string!
 override Moderato.Settings.Abstractions.SettingsErrors.Invalid.<Clone>$() -> Moderato.Settings.Abstractions.SettingsErrors.Invalid!
 override Moderato.Settings.Abstractions.SettingsErrors.Invalid.Equals(object? obj) -> bool
 override Moderato.Settings.Abstractions.SettingsErrors.Invalid.GetHashCode() -> int
 override Moderato.Settings.Abstractions.SettingsErrors.Invalid.ToString() -> string!
+override Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.<Clone>$() -> Moderato.Settings.Abstractions.SettingsErrors.LimitWidened!
+override Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Equals(object? obj) -> bool
+override Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.GetHashCode() -> int
+override Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.ToString() -> string!
+override Moderato.Settings.Abstractions.SettingsErrors.Locked.<Clone>$() -> Moderato.Settings.Abstractions.SettingsErrors.Locked!
+override Moderato.Settings.Abstractions.SettingsErrors.Locked.Equals(object? obj) -> bool
+override Moderato.Settings.Abstractions.SettingsErrors.Locked.GetHashCode() -> int
+override Moderato.Settings.Abstractions.SettingsErrors.Locked.ToString() -> string!
 override Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.<Clone>$() -> Moderato.Settings.Abstractions.SettingsErrors.NotChangeable!
 override Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.Equals(object? obj) -> bool
 override Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.GetHashCode() -> int
 override Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.ToString() -> string!
+override Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.<Clone>$() -> Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit!
+override Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Equals(object? obj) -> bool
+override Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.GetHashCode() -> int
+override Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.ToString() -> string!
 override sealed Moderato.Settings.Abstractions.SettingsErrors.Invalid.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Settings.Abstractions.SettingsErrors.Locked.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.Equals(Moderato.Results.StateConflictError? other) -> bool
+override sealed Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Equals(Moderato.Results.InvalidError? other) -> bool
 static Moderato.Settings.Abstractions.SettingChange.operator !=(Moderato.Settings.Abstractions.SettingChange? left, Moderato.Settings.Abstractions.SettingChange? right) -> bool
 static Moderato.Settings.Abstractions.SettingChange.operator ==(Moderato.Settings.Abstractions.SettingChange? left, Moderato.Settings.Abstractions.SettingChange? right) -> bool
+static Moderato.Settings.Abstractions.SettingLimit.AtLeast<TValue>(TValue minimum) -> Moderato.Settings.Abstractions.SettingLimit!
+static Moderato.Settings.Abstractions.SettingLimit.AtMost<TValue>(TValue maximum) -> Moderato.Settings.Abstractions.SettingLimit!
+static Moderato.Settings.Abstractions.SettingLimit.OneOf<TValue>(params System.Collections.Generic.IEnumerable<TValue>! choices) -> Moderato.Settings.Abstractions.SettingLimit!
+static Moderato.Settings.Abstractions.SettingLimit.Range<TValue>(TValue minimum, TValue maximum) -> Moderato.Settings.Abstractions.SettingLimit!
+static Moderato.Settings.Abstractions.SettingLimit.Range<TValue>(TValue? minimum, TValue? maximum) -> Moderato.Settings.Abstractions.SettingLimit!
+static Moderato.Settings.Abstractions.SettingLimitChange.operator !=(Moderato.Settings.Abstractions.SettingLimitChange? left, Moderato.Settings.Abstractions.SettingLimitChange? right) -> bool
+static Moderato.Settings.Abstractions.SettingLimitChange.operator ==(Moderato.Settings.Abstractions.SettingLimitChange? left, Moderato.Settings.Abstractions.SettingLimitChange? right) -> bool
 static Moderato.Settings.Abstractions.SettingProperty.NameOf<TSettings, TValue>(System.Linq.Expressions.Expression<System.Func<TSettings, TValue>!>! setting) -> string!
 static Moderato.Settings.Abstractions.SettingsErrors.Invalid.operator !=(Moderato.Settings.Abstractions.SettingsErrors.Invalid? left, Moderato.Settings.Abstractions.SettingsErrors.Invalid? right) -> bool
 static Moderato.Settings.Abstractions.SettingsErrors.Invalid.operator ==(Moderato.Settings.Abstractions.SettingsErrors.Invalid? left, Moderato.Settings.Abstractions.SettingsErrors.Invalid? right) -> bool
+static Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.operator !=(Moderato.Settings.Abstractions.SettingsErrors.LimitWidened? left, Moderato.Settings.Abstractions.SettingsErrors.LimitWidened? right) -> bool
+static Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.operator ==(Moderato.Settings.Abstractions.SettingsErrors.LimitWidened? left, Moderato.Settings.Abstractions.SettingsErrors.LimitWidened? right) -> bool
+static Moderato.Settings.Abstractions.SettingsErrors.Locked.operator !=(Moderato.Settings.Abstractions.SettingsErrors.Locked? left, Moderato.Settings.Abstractions.SettingsErrors.Locked? right) -> bool
+static Moderato.Settings.Abstractions.SettingsErrors.Locked.operator ==(Moderato.Settings.Abstractions.SettingsErrors.Locked? left, Moderato.Settings.Abstractions.SettingsErrors.Locked? right) -> bool
 static Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.operator !=(Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? left, Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? right) -> bool
 static Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.operator ==(Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? left, Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? right) -> bool
+static Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.operator !=(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? left, Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? right) -> bool
+static Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.operator ==(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? left, Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? right) -> bool

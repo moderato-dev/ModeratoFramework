@@ -23,13 +23,20 @@ internal sealed class ConfiguredSettings<TSettings>(
                 ?? throw new InvalidOperationException(
                     $"Configuration '{value.Path}' is not a setting. '{definition.Section}' has: "
                     + $"{string.Join(", ", definition.Settings.Select(s => s.Property))}.");
-            setting.SetValue(options, Read(value, setting.ValueType));
+            var configured = Read(value, setting.ValueType);
+            if (!setting.Limit.Fits(configured))
+            {
+                throw new InvalidOperationException(
+                    $"Configuration '{value.Path}' is outside its limit ({setting.Limit}).");
+            }
+
+            setting.SetValue(options, configured);
         }
     }
 
     private static object? Read(IConfigurationSection section, Type type)
     {
-        if (ElementTypeOf(type) is not { } elementType)
+        if (SettingTypes.ElementTypeOf(type) is not { } elementType)
             return Convert(section.Path, section.Value, type);
 
         var elements = section.GetChildren().ToList();
@@ -37,21 +44,6 @@ internal sealed class ConfiguredSettings<TSettings>(
         for (var i = 0; i < elements.Count; i++)
             values.SetValue(Convert(elements[i].Path, elements[i].Value, elementType), i);
         return values;
-    }
-
-    // T[] and the read-only collection interfaces an array implements.
-    private static Type? ElementTypeOf(Type type)
-    {
-        if (type == typeof(string))
-            return null;
-
-        if (type.IsArray)
-            return type.GetElementType();
-
-        return type is { IsInterface: true, IsGenericType: true, GenericTypeArguments: [var element] }
-            && type.IsAssignableFrom(element.MakeArrayType())
-                ? element
-                : null;
     }
 
     private static object? Convert(string path, string? value, Type type)
@@ -72,5 +64,23 @@ internal sealed class ConfiguredSettings<TSettings>(
                 $"Configuration '{path}' is not a {type.Name}: '{value}'.",
                 exception);
         }
+    }
+}
+
+internal static class SettingTypes
+{
+    // T[] and the read-only collection interfaces an array implements.
+    public static Type? ElementTypeOf(Type type)
+    {
+        if (type == typeof(string))
+            return null;
+
+        if (type.IsArray)
+            return type.GetElementType();
+
+        return type is { IsInterface: true, IsGenericType: true, GenericTypeArguments: [var element] }
+            && type.IsAssignableFrom(element.MakeArrayType())
+                ? element
+                : null;
     }
 }

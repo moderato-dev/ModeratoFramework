@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Results;
 using Moderato.Settings.Abstractions;
 
 namespace Moderato.Settings.Tests;
@@ -43,7 +43,7 @@ public sealed class ValidatingChanges : IDisposable
     {
         _stored.Store(layer, ScopeOf(layer), Min, "50");
 
-        Assert.True(Validate(layer, change => change.Reset(s => s.Min)).Succeeded);
+        Assert.True(Validate(layer, change => change.Reset(s => s.Min)).IsSuccess);
     }
 
     [Theory]
@@ -54,8 +54,8 @@ public sealed class ValidatingChanges : IDisposable
         _stored.Store(layer, ScopeOf(layer), Min, "15");
         _stored.Store(layer, ScopeOf(layer), Max, "20");
 
-        Assert.True(Validate(layer, change => change.Reset(s => s.Max)).Failed);
-        Assert.True(Validate(layer, change => change.Reset(s => s.Max).Reset(s => s.Min)).Succeeded);
+        Assert.True(Validate(layer, change => change.Reset(s => s.Max)).IsFailure);
+        Assert.True(Validate(layer, change => change.Reset(s => s.Max).Reset(s => s.Min)).IsSuccess);
     }
 
     [Fact]
@@ -64,21 +64,21 @@ public sealed class ValidatingChanges : IDisposable
         _stored.Store(SettingLayer.Platform, ISettingValueSource.PlatformScope, Max, "5");
         _stored.Store(SettingLayer.Tenant, Acme.ToString(), Max, "20");
 
-        Assert.True(Validate(SettingLayer.Tenant, change => change.Set(s => s.Min, 8)).Succeeded);
-        Assert.True(Validate(SettingLayer.Tenant, change => change.Set(s => s.Min, 8).Reset(s => s.Max)).Failed);
+        Assert.True(Validate(SettingLayer.Tenant, change => change.Set(s => s.Min, 8)).IsSuccess);
+        Assert.True(Validate(SettingLayer.Tenant, change => change.Set(s => s.Min, 8).Reset(s => s.Max)).IsFailure);
     }
 
     private static string ScopeOf(SettingLayer layer) =>
         layer == SettingLayer.Tenant ? Acme.ToString() : ISettingValueSource.PlatformScope;
 
-    private ValidateOptionsResult Validate(SettingLayer layer, Action<SettingChanges<SeatSettings>> change)
+    private Result<SettingsUpdate, ChangeSettingsError> Validate(SettingLayer layer, Action<SettingChanges<SeatSettings>> change)
     {
         var changes = new SettingChanges<SeatSettings>();
         change(changes);
         return _services.GetServices<SettingsDefinition>()
             .OfType<SettingsDefinition<SeatSettings>>()
             .Single()
-            .Validate(_services, ScopeOf(layer), changes);
+            .Check(_services, layer, ScopeOf(layer), changes);
     }
 
     private sealed class SeatSettings

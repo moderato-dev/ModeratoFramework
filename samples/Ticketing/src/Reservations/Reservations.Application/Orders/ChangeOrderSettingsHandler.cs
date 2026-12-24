@@ -9,11 +9,10 @@ public sealed class ChangeOrderSettingsHandler(
 )
 {
     public Task<Result<ChangeSettingsError>> HandleAsync(
-        SettingLayer layer,
         ChangeOrderSettingsRequest request,
         CancellationToken cancellationToken) =>
         settings.ChangeAsync<OrderSettings>(
-            layer,
+            SettingLayer.Tenant,
             change =>
             {
                 if (request.MaxSeatsPerOrder is { } maximum)

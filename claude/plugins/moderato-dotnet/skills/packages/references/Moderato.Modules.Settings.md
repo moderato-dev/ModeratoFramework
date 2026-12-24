@@ -1,6 +1,6 @@
 # Moderato.Modules.Settings
 
-Optional module (ADR-0058) that stores the platform and tenant values of the settings modules define with [Moderato.Settings](Moderato.Settings.md), in its own schema `settings`. No endpoints: each module has its own.
+Optional module (ADR-0058) that stores the platform and tenant values, limits and locks of the settings modules define with [Moderato.Settings](Moderato.Settings.md), in its own schema `settings`. No endpoints: each module has its own.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Settings" />` in the host; modules never reference it.
@@ -14,7 +14,7 @@ Optional module (ADR-0058) that stores the platform and tenant values of the set
 |`AddSettingsModule(Action<SettingsModuleBuilder>)`|Registers the module `settings`|
 |`UseSqlServer(connectionString, sqlServer?)`|The module's database (one of these two is required)|
 |`UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|Same, the connection string read when the DbContext is first built|
-|`SettingsModule.ModuleName` · `AuditedEntityType`|`settings` · `setting`|
+|`SettingsModule.ModuleName` · `AuditedEntityType` · `AuditedLimitEntityType`|`settings` · `setting` · `setting-limit`|
 |`SettingsTables`|Schema and table names|
 
 ## Configure
@@ -27,10 +27,10 @@ Optional module (ADR-0058) that stores the platform and tenant values of the set
 |Case|Result|
 |-|-|
 |Start|All stored values are in memory before the first request; database unreachable → the host does not start|
-|Change|Saved with its audit record and a higher revision in one transaction; this instance uses it at once|
+|Change|Checked against the newest limits and locks, saved with its audit record and a higher revision in one transaction; this instance uses it at once|
 |Other instances|Read the revision (one row) every `Interval`, load the values when it moved|
 |Refresh fails|Keeps the last known values, logs, tries again|
-|Not built|Limits and locks (#429), correcting values (#430), secrets (#364), admin screens (#365)|
+|Not built|Correcting values (#430), secrets (#364), admin screens (#365)|
 
 ## Rules
 - [Settings](../../dotnet-backend/references/settings.md)

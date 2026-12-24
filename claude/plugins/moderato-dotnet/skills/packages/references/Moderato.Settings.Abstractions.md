@@ -34,9 +34,13 @@ public sealed class ChangeAccountLimitsHandler(
 |Type|Meaning|
 |-|-|
 |`ISettingsWriter.ChangeAsync<TSettings>(layer, change, cancellationToken)`|Stores the changes in one layer, all or nothing, audited. `UnauthorizedAccessException` without the layer's permission; `InvalidOperationException` when the layer does not fit the scope (platform inside a tenant, tenant outside one)|
-|`SettingChanges<T>`: `Set(s => s.X, value)` · `Reset(s => s.X)` · `All`|New value · back to the layer below · the collected `SettingChange`s|
+|`SettingChanges<T>`: `Set(s => s.X, value)` · `Reset(s => s.X)`|New value · back to the layer below|
+|`SettingChanges<T>`: `Limit(s => s.X, limit)` · `RemoveLimit` · `Lock` · `Unlock`|What this layer and the ones after it may set|
+|`SettingChanges<T>`: `All` · `Limits`|The collected `SettingChange`s · `SettingLimitChange`s|
+|`SettingLimit`: `Range` · `AtLeast` · `AtMost` · `OneOf`|A limit, in the type of the property|
+|`ISettingInspector.Inspect((T s) => s.X)`|`SettingState<TValue>` for a screen: `Value`, `SetIn`, `LockedBy`, `IsLocked`, `Limit`|
 |`SettingLayer`|`Code`, `Configuration`, `Platform`, `Plan`, `Tenant`, `Unit`, `User`, weak to strong. Changeable now: `Platform`, `Tenant`|
-|`ChangeSettingsError`|Union of `SettingsErrors.Invalid` (`settings.invalid`, `Reason`) and `SettingsErrors.NotChangeable` (`settings.not-changeable`: the host has no settings module)|
+|`ChangeSettingsError`|Union of `SettingsErrors`: `Invalid`, `OutsideLimit`, `LimitWidened` (kind `InvalidError`), `Locked` (`By`), `NotChangeable` (no settings module; kind `StateConflictError`)|
 |`SettingProperty.NameOf(s => s.X)`|Property name of a setting expression|
 
 ## Rules

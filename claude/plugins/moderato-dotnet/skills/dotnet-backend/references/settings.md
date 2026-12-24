@@ -33,17 +33,29 @@ public sealed class AccountLimitSettings
 ```csharp
 // Banking.Module/BankingModule.cs
 services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, settings => settings
-        .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
-        .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
-        .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant))
-    .Validate(settings =>
-        settings.MaxAccountsPerCustomer is >= 1 and <= AccountLimitSettings.HighestMaxAccountsPerCustomer);
+    .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
+    .Limit(
+        s => s.MaxAccountsPerCustomer,
+        SettingLimit.Range(1, AccountLimitSettings.HighestMaxAccountsPerCustomer))
+    .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
+    .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
 ```
 <!-- /snippet -->
 - Every settable property is defined; a key in the section that is no setting, or a value of the wrong type, stops the host at start.
 - Every layer a setting lists needs its permission: one for the platform, one for the tenant, named `<module>.settings.manage-platform` / `.manage-tenant`. Only platform operators get the platform one.
 - The key is the configuration path (`Banking:AccountLimits:MaxAccountsPerCustomer`) and is stored: a renamed property or section needs a data migration, else the stored values are ignored.
-- `.Validate(...)` and data annotations hold for every layer and are checked again on a change, a reset included.
+- One value's range or choices: `.Limit(...)`, not `.Validate`. `.Validate(...)` and data annotations are for rules over more settings; both hold for every layer and are checked again on a change, a reset included.
+
+## Limits and locks
+|Who|How|
+|-|-|
+|The module, in code|`.Limit(s => s.X, SettingLimit.Range(1, 50))`; also `AtLeast`, `AtMost`, `OneOf(...)` (a list setting: its allowed items)|
+|An admin, in a layer|`change.Limit(s => s.X, limit)` · `RemoveLimit` · `Lock` · `Unlock`, in the same `ChangeAsync` as the values|
+
+- A limit holds for the layer itself and the ones after it; a layer can only narrow what is above it. A setting with a limit always has a value: `null` never fits.
+- `Lock`: later layers follow this layer's value. Their own values stay stored and count again after `Unlock`.
+- The value in use always fits, also when the stored one does not: a number or `TimeSpan` becomes the nearest allowed value, a choice or list the inherited one.
+- A tenant's limit or lock is for its users; it takes effect with the user layer (not built yet).
 
 ## Read
 Native options; a module never references `Moderato.Modules.Settings`.
@@ -51,6 +63,7 @@ Native options; a module never references `Moderato.Modules.Settings`.
 |-|-|
 |Handler, subscriber, job|`IOptionsSnapshot<T>.Value`: the values of the scope's tenant, the same for the whole scope|
 |Singleton|`IOptionsMonitor<T>.Get(tenantId.ToString())`; `.CurrentValue` is the platform's value|
+|Screen of an admin|`ISettingInspector.Inspect((MySettings s) => s.X)`: `Value`, `SetIn` (layer), `IsLocked` + `LockedBy`, `Limit`. Map it to what the screen shows (contracts do not see `SettingLayer`); locked = read-only with the reason, never hidden|
 |Never|`IOptions<T>` (would not follow a change: `.Value` throws)|
 
 The domain gets the value as an argument, never the options: `Account.Open(customer, openAccounts, limits.Value.MaxAccountsPerCustomer, …)` ([example-application-api.md](example-application-api.md)).
@@ -100,6 +113,7 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
                     error => error switch
                     {
                         SettingsErrors.Invalid e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),
+                        SettingsErrors.OutsideLimit e => Problems.Validation(e, nameof(request.MaxAccountsPerCustomer)),
                         _ => Problems.From(error),
                     }))
            .WithName("ChangePlatformAccountLimits")
@@ -115,8 +129,8 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
 <!-- /snippet -->
 - `ISettingsWriter` checks the layer's permission too and saves on its own: all changes of one call or none. Call it outside the module's own transaction.
 - Only a signed-in user changes settings; a job or message is refused.
-- Errors: `settings.invalid` (400 on the field), `settings.not-changeable` (409: the host has no settings module).
-- Audited by the settings module: entity type `setting`, ID `Tenant/<key>` or `Platform/<key>`, old and new value.
+- Errors, 400 on the field: `settings.invalid`, `settings.outside-limit`, `settings.limit-widened`; 409: `settings.locked`, `settings.not-changeable` (the host has no settings module).
+- Audited by the settings module: entity types `setting` and `setting-limit`, ID `Tenant/<key>` or `Platform/<key>`, old and new value.
 
 ## Host
 1. `builder.AddSettingsModule(s => s.UseSqlServerConnectionString("Settings", fallbackName: "Default"))` ([Moderato.Modules.Settings](../../packages/references/Moderato.Modules.Settings.md)).

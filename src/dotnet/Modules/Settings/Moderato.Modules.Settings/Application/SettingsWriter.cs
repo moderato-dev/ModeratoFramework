@@ -30,29 +30,20 @@ internal sealed class SettingsWriter(
 
         var changes = new SettingChanges<TSettings>();
         change(changes);
-        var values = changes.All.ToDictionary(
-            c => Definition(definition, c.Property, layer).Key,
-            c => c.IsReset ? null : Definition(definition, c.Property, layer).Write(c.Value),
-            StringComparer.Ordinal);
-        if (values.Count == 0)
-            return Result.Ok();
+        while (true)
+        {
+            var revision = await store.RefreshAsync(cancellationToken).ConfigureAwait(false);
+            var check = definition.Check(services, layer, scope, changes);
+            if (check.IsFailure)
+                return check.Error;
 
-        // The scope of the platform layer is the default options name, that of a tenant its ID.
-        var validation = definition.Validate(services, scope, changes);
-        if (validation.Failed)
-            return new ChangeSettingsError(new SettingsErrors.Invalid(validation.FailureMessage));
-
-        await store.SaveAsync(layer, scope, values, cancellationToken).ConfigureAwait(false);
-        return Result.Ok();
-    }
-
-    private static SettingDefinition Definition(SettingsDefinition definition, string property, SettingLayer layer)
-    {
-        var setting = definition.Settings.FirstOrDefault(s => s.Property == property)
-            ?? throw new InvalidOperationException($"'{definition.Section}' has no setting '{property}'.");
-        return setting.Layers.Contains(layer)
-            ? setting
-            : throw new InvalidOperationException($"'{setting.Key}' may not be set in the {layer} layer.");
+            if (check.Value.IsEmpty
+                || await store.TrySaveAsync(revision, layer, scope, check.Value, cancellationToken)
+                    .ConfigureAwait(false))
+            {
+                return Result.Ok();
+            }
+        }
     }
 
     private string ScopeOf(SettingLayer layer) => (layer, tenantContext?.TenantId) switch

@@ -12,6 +12,8 @@ internal sealed class SettingsDbContext(
 {
     public DbSet<SettingValueRow> Values => Set<SettingValueRow>();
 
+    public DbSet<SettingLimitRow> Limits => Set<SettingLimitRow>();
+
     public DbSet<SettingsRevisionRow> Revisions => Set<SettingsRevisionRow>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
@@ -29,6 +31,15 @@ internal sealed class SettingsDbContext(
             value.Property(v => v.Scope).HasMaxLength(128);
             value.Property(v => v.Key).HasMaxLength(SettingDefinition.KeyMaxLength);
             value.Property(v => v.Value).HasColumnType("nvarchar(max)");
+        });
+        modelBuilder.Entity<SettingLimitRow>(limit =>
+        {
+            limit.ToTable(SettingsTables.LimitsTableName);
+            limit.HasKey(l => new { l.Layer, l.Scope, l.Key }).HasName($"PK_{SettingsTables.LimitsTableName}");
+            limit.Property(l => l.Layer).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
+            limit.Property(l => l.Scope).HasMaxLength(128);
+            limit.Property(l => l.Key).HasMaxLength(SettingDefinition.KeyMaxLength);
+            limit.Property(l => l.Limit).HasColumnType("nvarchar(max)");
         });
         modelBuilder.Entity<SettingsRevisionRow>(revision =>
         {

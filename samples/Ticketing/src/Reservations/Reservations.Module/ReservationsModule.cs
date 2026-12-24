@@ -57,10 +57,10 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             .Entity("discount-code", AuditLevel.Full));
 
         services.AddSettings<OrderSettings>(OrderSettings.Section, settings => settings
-                .Setting(s => s.MaxSeatsPerOrder, SettingLayer.Platform, SettingLayer.Tenant)
-                .ChangedWith(SettingLayer.Platform, ReservationsPermissions.SettingsManagePlatform)
-                .ChangedWith(SettingLayer.Tenant, ReservationsPermissions.SettingsManageTenant))
-            .Validate(settings => settings.MaxSeatsPerOrder is >= 1 and <= OrderSettings.HighestMaxSeatsPerOrder);
+            .Setting(s => s.MaxSeatsPerOrder, SettingLayer.Platform, SettingLayer.Tenant)
+            .Limit(s => s.MaxSeatsPerOrder, SettingLimit.Range(1, OrderSettings.HighestMaxSeatsPerOrder))
+            .ChangedWith(SettingLayer.Platform, ReservationsPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, ReservationsPermissions.SettingsManageTenant));
 
         services.AddReservationsDatabase(configuration);
 
@@ -74,6 +74,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<CancelOrderHandler>();
         services.AddScoped<GetOrderSettingsHandler>();
         services.AddScoped<ChangeOrderSettingsHandler>();
+        services.AddScoped<ChangePlatformOrderSettingsHandler>();
         services.AddScoped<FindOrdersHandler>();
         services.AddScoped<CreateDiscountCodeHandler>();
         services.AddScoped<DeactivateDiscountCodeHandler>();

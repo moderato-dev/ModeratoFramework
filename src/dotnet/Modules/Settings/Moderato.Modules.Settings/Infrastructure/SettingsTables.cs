@@ -10,6 +10,9 @@ public static class SettingsTables
     /// <summary>The stored values, one row per setting, layer and scope.</summary>
     public const string ValuesTableName = "SettingValues";
 
+    /// <summary>The limits and locks, one row per setting, layer and scope.</summary>
+    public const string LimitsTableName = "SettingLimits";
+
     /// <summary>One row that every change increases: how an instance sees that another one changed a value.</summary>
     public const string RevisionTableName = "SettingsRevision";
 }

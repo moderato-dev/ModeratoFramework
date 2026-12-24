@@ -7,14 +7,18 @@ using Moderato.Settings.Abstractions;
 
 namespace Moderato.Modules.Settings.Infrastructure;
 
-// All stored values of this instance in memory: options are read synchronously, so nothing is loaded on first use.
+// All stored values and limits of this instance in memory: options are read synchronously, so nothing is loaded on
+// first use.
 internal sealed partial class SettingValues : ISettingValueSource, IDisposable
 {
     private readonly IServiceScopeFactory _scopes;
     private readonly Dictionary<string, SettingDefinition> _definitions;
     private readonly ILogger<SettingValues> _logger;
     private readonly SemaphoreSlim _refreshing = new(1, 1);
-    private volatile Loaded _loaded = new(Revision: -1, new Dictionary<ValueKey, string>());
+    private volatile Loaded _loaded = new(
+        Revision: -1,
+        new Dictionary<ValueKey, string>(),
+        new Dictionary<ValueKey, StoredSettingLimit>());
     private CancellationTokenSource _reload = new();
 
     public SettingValues(
@@ -32,9 +36,13 @@ internal sealed partial class SettingValues : ISettingValueSource, IDisposable
     public string? Find(SettingLayer layer, string scope, string key) =>
         _loaded.Values.GetValueOrDefault(new ValueKey(layer, scope, key));
 
+    public StoredSettingLimit? FindLimit(SettingLayer layer, string scope, string key) =>
+        _loaded.Limits.GetValueOrDefault(new ValueKey(layer, scope, key));
+
     public IChangeToken GetReloadToken() => new CancellationChangeToken(Volatile.Read(ref _reload).Token);
 
-    public async Task RefreshAsync(CancellationToken cancellationToken)
+    // The revision now in memory.
+    public async Task<long> RefreshAsync(CancellationToken cancellationToken)
     {
         await _refreshing.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -47,15 +55,20 @@ internal sealed partial class SettingValues : ISettingValueSource, IDisposable
             var revision = await db.Revisions.Select(r => r.Revision).SingleAsync(cancellationToken)
                 .ConfigureAwait(false);
             if (revision == _loaded.Revision)
-                return;
+                return revision;
 
             var rows = await db.Values.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+            var limits = await db.Limits.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
             _loaded = new Loaded(
                 revision,
                 rows.Where(IsUsable).ToDictionary(
                     row => new ValueKey(row.Layer, row.Scope, row.Key),
-                    row => row.Value));
+                    row => row.Value),
+                limits.Where(IsUsable).ToDictionary(
+                    row => new ValueKey(row.Layer, row.Scope, row.Key),
+                    row => new StoredSettingLimit(row.Limit, row.IsLocked)));
             SignalReload();
+            return revision;
         }
         finally
         {
@@ -98,6 +111,21 @@ internal sealed partial class SettingValues : ISettingValueSource, IDisposable
         return false;
     }
 
+    // An unreadable limit still counts for its lock.
+    private bool IsUsable(SettingLimitRow row)
+    {
+        if (!_definitions.TryGetValue(row.Key, out var setting) || !setting.Layers.Any(layer => layer >= row.Layer))
+        {
+            LogUnknown(row.Key, row.Layer);
+            return false;
+        }
+
+        if (row.Limit is not null && !setting.CanReadLimit(row.Limit))
+            LogUnreadableLimit(row.Key, row.Layer, setting.ValueType.Name);
+
+        return true;
+    }
+
     private void SignalReload()
     {
         var previous = Interlocked.Exchange(ref _reload, new CancellationTokenSource());
@@ -120,6 +148,10 @@ internal sealed partial class SettingValues : ISettingValueSource, IDisposable
         Message = "Stored setting {Key} ({Layer}) is not a {Type}: it is ignored")]
     private partial void LogUnreadable(string key, SettingLayer layer, string type);
 
+    [LoggerMessage(Level = LogLevel.Error,
+        Message = "The stored limit of setting {Key} ({Layer}) does not fit a {Type}: it is ignored")]
+    private partial void LogUnreadableLimit(string key, SettingLayer layer, string type);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "Stored settings are not valid: reading them fails")]
     private partial void LogInvalid(Exception exception);
 
@@ -128,5 +160,9 @@ internal sealed partial class SettingValues : ISettingValueSource, IDisposable
 
     private readonly record struct ValueKey(SettingLayer Layer, string Scope, string Key);
 
-    private sealed record Loaded(long Revision, IReadOnlyDictionary<ValueKey, string> Values);
+    private sealed record Loaded(
+        long Revision,
+        IReadOnlyDictionary<ValueKey, string> Values,
+        IReadOnlyDictionary<ValueKey, StoredSettingLimit> Limits
+    );
 }

@@ -12,6 +12,7 @@ public sealed class SettingsBuilder<TSettings>
     where TSettings : class, new()
 {
     private readonly Dictionary<string, IReadOnlyList<SettingLayer>> _layers = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, SettingLimit> _limits = new(StringComparer.Ordinal);
     private readonly Dictionary<SettingLayer, string> _permissions = [];
 
     internal SettingsBuilder()
@@ -49,6 +50,20 @@ public sealed class SettingsBuilder<TSettings>
             throw new ArgumentException($"'{property}' is defined twice.", nameof(setting));
 
         return this;
+    }
+
+    /// <summary>Limits a setting in every layer, configuration included. A layer can only narrow it. Tightened later:
+    /// add a correction to the app's Migrator.</summary>
+    /// <param name="setting">The property: <c>s =&gt; s.MaxTickets</c>.</param>
+    /// <param name="limit">The limit, in the type of the property.</param>
+    /// <exception cref="ArgumentException">Limited twice.</exception>
+    public SettingsBuilder<TSettings> Limit<TValue>(Expression<Func<TSettings, TValue>> setting, SettingLimit limit)
+    {
+        ArgumentNullException.ThrowIfNull(limit);
+        var property = SettingProperty.NameOf(setting);
+        return _limits.TryAdd(property, limit)
+            ? this
+            : throw new ArgumentException($"'{property}' is limited twice.", nameof(setting));
     }
 
     /// <summary>The module's permission to change these settings in <paramref name="layer"/>, declared with
@@ -89,8 +104,25 @@ public sealed class SettingsBuilder<TSettings>
         var settings = properties.ConvertAll(property => new SettingDefinition(
             KeyOf(section, property.Name),
             property,
-            _layers[property.Name]));
+            _layers[property.Name],
+            _limits.GetValueOrDefault(property.Name)));
+        foreach (var setting in settings)
+            EnsureLimit(setting);
+
         return new SettingsDefinition<TSettings>(section, settings, _permissions);
+    }
+
+    private static void EnsureLimit(SettingDefinition setting)
+    {
+        if (setting.Limit is not { } limit)
+            return;
+
+        setting.ThrowIfOtherType(limit);
+        if (setting.ProblemWith(limit) is { } problem)
+            throw new InvalidOperationException(problem);
+
+        if (!limit.Fits(setting.GetValue(new TSettings())))
+            throw new InvalidOperationException($"The default of '{setting.Key}' is outside its limit ({limit}).");
     }
 
     private static string KeyOf(string section, string property)
