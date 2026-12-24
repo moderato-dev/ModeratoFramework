@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Http.Timeouts;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 
 namespace Moderato.EntityFrameworkCore.Files.Tests;
@@ -31,6 +32,16 @@ public sealed class DownloadingAFile(
         Assert.Equal(
             ("read", "read", "reader-1", "events", "event", $"{eventId}"),
             (record.Category, record.Action, record.UserId, record.Module, record.EntityType, record.EntityId));
+    }
+
+    [Fact]
+    public async Task A_slow_download_is_not_cut_off_by_the_request_timeout()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+
+        var download = app.EndpointOf("GET", "{id:long}/floorplan");
+
+        Assert.NotNull(download.Metadata.GetMetadata<DisableRequestTimeoutAttribute>());
     }
 
     [Fact]

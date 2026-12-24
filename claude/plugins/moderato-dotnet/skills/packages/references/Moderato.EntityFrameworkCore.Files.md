@@ -65,7 +65,7 @@ Only in folders of registered definitions. Do not put other files in them.
 |Setting (`Moderato:Files:Uploads:…`)|Default|Meaning|
 |-|-|-|
 |`MaxSize`|none, required|Largest file in bytes; the ceiling of every definition|
-|`AllowedExtensions`|none, required|`["pdf", "png"]`; a definition with another one stops the start|
+|`AllowedExtensions`|none, required|`["pdf", "png"]`; narrows every definition: an upload of another type answers `files.type-not-allowed`|
 |`UploadLifetime`|`01:00:00`|How long content is accepted; 1 minute to 1 day|
 |`PickUpWindow`|`1.00:00:00`|1 hour to 30 days, longer than `UploadLifetime`|
 |`OrphanRetention`|`7.00:00:00`|1 day to 1 year; long enough to restore a backup|

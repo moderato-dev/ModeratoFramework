@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.Net.Http.Headers;
 using Moderato.Files.Abstractions;
 
@@ -31,6 +32,8 @@ public sealed class FileDownloadResult : IResult, IEndpointMetadataProvider
     static void IEndpointMetadataProvider.PopulateMetadata(MethodInfo method, EndpointBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        // The timeout would cut off a large file or a slow connection halfway.
+        builder.Metadata.Add(new DisableRequestTimeoutAttribute());
         builder.Metadata.Add(new ProducesResponseTypeMetadata(
             StatusCodes.Status200OK,
             typeof(Stream),

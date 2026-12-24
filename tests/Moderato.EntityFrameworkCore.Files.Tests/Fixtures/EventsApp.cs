@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -105,6 +106,11 @@ internal sealed class EventsApp : IAsyncDisposable
         await app.StartAsync(Token);
         return new EventsApp(app, connectionString, isCentral, store);
     }
+
+    public RouteEndpoint EndpointOf(string method, string pattern) =>
+        _app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Single(endpoint =>
+            endpoint.RoutePattern.RawText!.EndsWith($"/{pattern}", StringComparison.Ordinal)
+            && endpoint.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Contains(method));
 
     public HttpClient CreateClient(string tenantId = TestTenants.Acme, string userId = "user-1")
     {

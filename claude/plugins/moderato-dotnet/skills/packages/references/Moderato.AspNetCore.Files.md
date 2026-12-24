@@ -21,7 +21,7 @@ app.MapFileUpload("/{id}/floorplan/upload", EventFiles.Floorplan).RequireAuthori
 
 - The body limit of the content endpoint is the definition's `MaxSize`, instead of the host's 1 MiB.
 - Operation names come from the purpose: `events.floorplan` → `StartEventsFloorplanUpload`.
-- `Task<DeliveredFile?>.ToFileResult()`: streams the file as attachment, redirects to the storage link, or 404 for `null`.
+- `Task<DeliveredFile?>.ToFileResult()`: streams the file as attachment, redirects to the storage link, or 404 for `null`. No request timeout, as the upload.
 
 ## Rules
 - `RequireAuthorization` on the returned group: it has no rule of its own.
