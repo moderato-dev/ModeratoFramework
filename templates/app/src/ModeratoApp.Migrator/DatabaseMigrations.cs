@@ -12,7 +12,7 @@ public static class DatabaseMigrations
         .AddBffSessions()
 #endif
 #if (authLocal)
-        .AddIdentity()
+        .AddIdentity(hasUsersPerTenant: true)
 #endif
 #if (hangfire)
         .AddHangfire()

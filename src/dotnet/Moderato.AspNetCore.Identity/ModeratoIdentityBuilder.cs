@@ -58,6 +58,30 @@ public sealed class ModeratoIdentityBuilder
         return this;
     }
 
+    /// <summary>The identity provider manages the users and their roles (ADR-0062): each first sign-in creates an app
+    /// user, each sign-in renews its roles from the claims (<c>claimType</c>, default <c>RoleSource:ClaimType</c>)
+    /// through <paramref name="roleMap"/>: claim value → roles; other values grant nothing. A scheme listed in
+    /// <c>Schemes</c> keeps its sign-in policy; <c>UseRoleSource&lt;T&gt;()</c> wins over the claims.</summary>
+    public ModeratoIdentityBuilder UseProviderManagedUsers(
+        IReadOnlyDictionary<string, string[]> roleMap,
+        string? claimType = null,
+        string scheme = BffDefaults.OpenIdConnectScheme)
+    {
+        ArgumentNullException.ThrowIfNull(roleMap);
+        ArgumentException.ThrowIfNullOrWhiteSpace(scheme);
+        Services.Configure<ModeratoIdentityOptions>(identity =>
+        {
+            identity.RoleSource.Kind = RoleSourceKind.Claims;
+            identity.RoleSource.ClaimType = claimType ?? identity.RoleSource.ClaimType;
+            if (!identity.RoleSource.Schemes.Contains(scheme))
+                identity.RoleSource.Schemes.Add(scheme);
+            identity.Schemes.TryAdd(scheme, new SignInSchemeOptions { SignIn = SignInPolicyKind.Open });
+            foreach (var (value, roles) in roleMap)
+                identity.RoleMap[value] = [.. roles];
+        });
+        return this;
+    }
+
     /// <summary>An own sign-in policy for one sign-in scheme (keyed, scoped); wins over
     /// <c>Schemes:&lt;scheme&gt;:SignIn</c>.</summary>
     /// <typeparam name="TPolicy">The policy.</typeparam>

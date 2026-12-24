@@ -13,10 +13,13 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Operation (authorization)|What a caller does with one resource (`OrderOperations.Read`); a resource handler decides who may, the use-case handler asks `CanAsync`|`OperationAuthorizationRequirement`, `AuthorizationHandler<TRequirement, TResource>`|#211, `Moderato.Authorization`|
 |Permission category / level|Display group of permissions (like Azure DevOps PAT scopes) / optional preset of dependent permissions; storage stays explicit permissions|-|ADR-0039, #83|
 |Role source|The one origin of an app user's roles per app/environment (claims, groups, database, own)|-|ADR-0036 (`IRoleSource`)|
-|Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`)|
+|Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
+|Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
-|App user store|Where app users and their logins live (`IAppUserStore`): the identity module's database; in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0036, `Moderato.AspNetCore.Identity`|
-|Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
+|App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
+|User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
+|Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|
+|Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|

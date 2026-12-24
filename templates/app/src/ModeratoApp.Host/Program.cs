@@ -8,7 +8,6 @@ using Moderato.AspNetCore.Bff.SqlServer;
 using Moderato.AspNetCore.Endpoints;
 #endif
 #if (authLocal)
-using Microsoft.AspNetCore.Identity;
 using Moderato.Modules.Identity;
 #endif
 using Moderato.AspNetCore.MultiTenancy;
@@ -29,10 +28,12 @@ builder.AddModeratoBffSqlServerSessionStore(HostSettings.DefaultConnectionString
 builder.AddModeratoBffWindowsSignIn();
 #endif
 #if (authLocal)
-builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString(
-    HostSettings.IdentityConnectionStringName,
-    fallbackName: HostSettings.DefaultConnectionStringName));
-builder.AddModeratoBffLocalSignIn<IdentityUser>();
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString(
+        HostSettings.IdentityConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant());
+builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
 #endif
 #endif
 #if (bearer)

@@ -50,29 +50,25 @@ internal sealed class PersonaAuthenticationHandler(
             claims.Add(new Claim(tenancy.Value.ClaimType, tenantId.ToString()));
         var signIn = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, BffClaimNames.Name, ClaimTypes.Role));
 
-        var appUsers = Context.RequestServices.GetRequiredService<AppUserSignIn>();
-        var login = new UserLoginInfo(Scheme.Name, persona.Id, Scheme.DisplayName);
-        if (await appUsers.SignInAsync(
+        var sessionClaims = claims.Where(claim => claim.Type != "sub").Append(
+            new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
+            .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
+        if (await Context.RequestServices.GetRequiredService<AppUserSessions>().SignInAsync(
+            new ClaimsPrincipal(
+                new ClaimsIdentity(sessionClaims, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)),
             Scheme.Name,
-            login,
+            new UserLoginInfo(Scheme.Name, persona.Id, Scheme.DisplayName),
             persona.Name,
             signIn,
             persona.Roles ?? [],
-            Context.RequestAborted) is not { } signedIn)
+            Context.RequestAborted) is not { } session)
         {
             await IdentityProblems.RefuseAsync(Context);
             return;
         }
 
-        var session = claims.Where(claim => claim.Type != "sub").Append(
-            new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
-            .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
-        var principal = appUsers.SessionFor(
-            new ClaimsPrincipal(
-                new ClaimsIdentity(session, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)),
-            signedIn);
         AppUserSignIn.Mark(properties);
-        await Context.SignInAsync(BffDefaults.CookieScheme, principal, properties);
+        await Context.SignInAsync(BffDefaults.CookieScheme, session, properties);
         Response.Redirect(properties.RedirectUri ?? "/");
     }
 }
@@ -147,7 +143,7 @@ internal static class IdentityProblems
             context,
             StatusCodes.Status403Forbidden,
             IdentityProblemCodes.SignInRefused,
-            "The sign-in policy refused the login, or the app user is disabled.");
+            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known.");
 
     public static Task WriteAsync(HttpContext context, int status, string code, string detail) =>
         TypedResults.Problem(

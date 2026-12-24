@@ -1,12 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The identity module (ADR-0036), first slice (#161): ASP.NET Core Identity accounts on EF Core (SQL Server) in schema
-    `identity`; its migrations are in Moderato.Modules.Identity.Migrations. App users and logins follow (#123).
+    The identity module (ADR-0062): ASP.NET Core Identity on EF Core (SQL Server) in schema `identity` stores the app users of
+    every sign-in scheme; its migrations are in Moderato.Modules.Identity.Migrations.
   -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
+    <!-- Publishes the app user events; the outbox lives in the module's own DbContext. -->
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <!-- IAppUserStore, AppUserId. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <!-- The tenant of the scope: users per tenant. -->
+    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <!-- StringLengths. -->
     <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
   </ItemGroup>

@@ -70,10 +70,11 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 <!--#endif -->
 <!--#if (authLocal) -->
 - Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, connection string `Identity`, else `Default`, schema `identity`;
-  the Migrator runs `IdentityMigrations`) and `AddModeratoBffLocalSignIn<IdentityUser>()`. `/bff/login?scheme=local` serves the BFF's
+  the Migrator runs `AddIdentity(hasUsersPerTenant: true)`, the same choice as the host's `UseUsersPerTenant()`) and `AddModeratoBffLocalSignIn<IdentityModuleUser>()`.
+  The sign-in form knows no tenant yet: create local accounts outside a tenant (an account made in a tenant's request cannot sign in). `/bff/login?scheme=local` serves the BFF's
   sign-in form and signs the account into the same session cookie (`sub` = its Identity user id); `/bff/schemes` lists it. Production:
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
-  fake provider. Accounts: create them with `UserManager<IdentityUser>.CreateAsync(user, password)` (your register endpoint, a seed);
+  fake provider. Accounts: create them with `UserManager<IdentityModuleUser>.CreateAsync(user, password)` (your register endpoint, a seed);
   role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
   `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
 <!--#endif -->
