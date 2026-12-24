@@ -2,6 +2,7 @@ using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared;
 using Banking.Domain.Shared.Customers;
+using Banking.Domain.Transfers;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Auditing;
@@ -26,6 +27,7 @@ public sealed class BankingDbContext(
     // <snippet-hide> DbSets
     internal DbSet<Customer> Customers => Set<Customer>();
     internal DbSet<Account> Accounts => Set<Account>();
+    internal DbSet<Transfer> Transfers => Set<Transfer>();
     // </snippet-hide>
 
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
@@ -41,7 +43,7 @@ public sealed class BankingDbContext(
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        // <snippet-hide> Customer: the same shape, PrimaryAccount as a complex property
+        // <snippet-hide> Customer (PrimaryAccount as a complex property) and Transfer: the same shape
         modelBuilder.Entity<Customer>(customer =>
         {
             customer.ToTable("Customers");
@@ -55,6 +57,16 @@ public sealed class BankingDbContext(
             customer.HasVersion();
             customer.IsTenantOwned();
             customer.HasAuditColumns();
+        });
+        modelBuilder.Entity<Transfer>(transfer =>
+        {
+            transfer.ToTable("Transfers");
+            transfer.Property(t => t.Amount).HasPrecision(19, 2)
+                .HasConversion(amount => amount.Value, value => Amount.FromStorage(value));
+            transfer.Property(t => t.Status).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
+            transfer.HasVersion();
+            transfer.IsTenantOwned();
+            transfer.HasAuditColumns();
         });
         // </snippet-hide>
         modelBuilder.Entity<Account>(account =>

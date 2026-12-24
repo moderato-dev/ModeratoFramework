@@ -1,5 +1,6 @@
 using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
+using Banking.Domain.Transfers;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
@@ -14,6 +15,7 @@ public static class BankingMessagingBuilderExtensions
         .UseEntityFrameworkOutbox<BankingDbContext>()
         .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
             .Entity<Customer>("customer", customer => customer.Id)
-            .Entity<Account>("account", account => account.Id));
+            .Entity<Account>("account", account => account.Id)
+            .Entity<Transfer>("transfer", transfer => transfer.Id));
     // </snippet:use-banking-database>
 }

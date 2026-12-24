@@ -89,7 +89,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 |Feature|ships with the next weekly release once verified|
 |.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
 
-Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
+Versions, support window (one month for the previous major) and breaking third-party packages: ADR-0038. App versions: ADR-0046.
 
 ## Dependency updates
 - Dependency updates: Renovate (`renovate.json`, ADR-0037); dashboard issue in the repo. Dependabot only for alerts (repository setting, no `.github/dependabot.yml`; never dismissed). Never both bots.

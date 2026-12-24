@@ -24,5 +24,5 @@ public readonly record struct Amount
         return new Amount(value);
     }
 
-    internal static Amount Trusted(decimal value) => new(value);
+    public static Amount FromStorage(decimal value) => new(value);
 }
