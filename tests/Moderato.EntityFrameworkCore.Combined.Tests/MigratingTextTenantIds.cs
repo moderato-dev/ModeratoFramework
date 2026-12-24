@@ -99,6 +99,10 @@ public sealed class MigratingTextTenantIds(
         return document.RootElement.TryGetProperty(name, out var value) ? value.GetString() : null;
     }
 
+    // The first migration creates and fills the tables; the second, without globex, is refused.
+    internal static async Task FillAsync(EmptyDatabase database) =>
+        await Assert.ThrowsAnyAsync<Exception>(() => MigrateAsync(database, (TestTenants.Acme, "acme")));
+
     internal static Task MigrateAsync(EmptyDatabase database, params (string Id, string Slug)[] tenants)
     {
         if (tenants.Length == 0)
@@ -142,5 +146,64 @@ public sealed class MigratingATextTenantIdNobodyConfigured(
         Assert.Equal(
             ["acme", "acme", "globex"],
             await database.ReadAsync("SELECT TenantId FROM ticketing.Tickets ORDER BY 1"));
+    }
+}
+
+/// <summary>A double id or slug would merge tenants for good: refused before any change.</summary>
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class MigratingTextTenantIdsWithADoubleIdOrSlug(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
+{
+    [Fact]
+    public Task A_double_id_is_refused_with_its_slugs() => AssertRefusedAsync(
+        $"Moderato:MultiTenancy:Tenants: id '{TestTenants.Acme}' is used by more than one tenant ('acme', 'globex')",
+        (TestTenants.Acme, "acme"),
+        (TestTenants.Acme.ToUpperInvariant(), "globex"));
+
+    [Fact]
+    public Task A_double_slug_is_refused() => AssertRefusedAsync(
+        "Moderato:MultiTenancy:Tenants: slug 'acme' is used by more than one tenant",
+        (TestTenants.Acme, "acme"),
+        (TestTenants.Globex, "globex"),
+        ("not-a-guid", "acme"));
+
+    private async Task AssertRefusedAsync(string message, params (string Id, string Slug)[] tenants)
+    {
+        await MigratingTextTenantIds.FillAsync(database);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => MigratingTextTenantIds.MigrateAsync(database, tenants));
+
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            ["acme", "acme", "globex"],
+            await database.ReadAsync("SELECT TenantId FROM ticketing.Tickets ORDER BY 1"));
+    }
+}
+
+/// <summary>An old text can already be the GUID that another old text gets: that would merge two tenants too.</summary>
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class MigratingTwoTextTenantIdsToOneGuid(
+    EmptyDatabase database
+) : IClassFixture<EmptyDatabase>
+{
+    [Fact]
+    public async Task Names_both_texts_and_changes_nothing()
+    {
+        await MigratingTextTenantIds.FillAsync(database);
+        await database.ReadAsync($"UPDATE ticketing.Tickets SET TenantId = '{TestTenants.Globex}' WHERE Id = 1");
+        const string rows = "SELECT CONCAT(Id, ' ', TenantId) FROM ticketing.Tickets ORDER BY Id";
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => MigratingTextTenantIds.MigrateAsync(database));
+
+        Assert.Contains(
+            $"Moderato:MultiTenancy:Tenants gives id '{TestTenants.Globex}' to more than one old text "
+            + $"('{TestTenants.Globex}', 'globex')",
+            error.ToString(),
+            StringComparison.Ordinal);
+        Assert.Equal([$"1 {TestTenants.Globex}", "2 acme", "3 globex"], await database.ReadAsync(rows));
     }
 }
