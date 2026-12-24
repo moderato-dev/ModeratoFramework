@@ -6,19 +6,10 @@ import {
   type UseMutationOptions,
   type UseMutationResult,
 } from '@tanstack/react-query';
+import { useState } from 'react';
+import { createAttempts } from './attempts.js';
 import type { ApiRequestInit } from './fetch.js';
 import type { ApiProblem } from './problem.js';
-
-// One Idempotency-Key per `mutate` call: TanStack Query retries with the same variables object.
-const idempotencyKeys = new WeakMap<object, string>();
-function keyFor(variables: object): string {
-  let key = idempotencyKeys.get(variables);
-  if (!key) {
-    key = crypto.randomUUID();
-    idempotencyKeys.set(variables, key);
-  }
-  return key;
-}
 
 /**
  * The query key factory of a feature: `[scope]`, `[scope, name]`, `[scope, name, ...keyArgs]`. `queryOptions` takes a
@@ -48,7 +39,7 @@ export function queryScope<const Scope extends string>(scope: Scope) {
   };
 }
 
-/** The variables of a mutation without a request body: pass a new `{}` per intended action (it carries the Idempotency-Key). */
+/** The variables of a mutation without a request body: pass `{}`. */
 export type ApiNoBody = Record<string, never>;
 
 /** What the generated `<operation>Mutation(...)` returns: the call with its path parameters bound. */
@@ -68,9 +59,9 @@ export interface ApiMutationOptions<Data, Variables> extends Omit<
 }
 
 /**
- * A mutation on generated mutation options, or on `fn(variables, init)`, with one `Idempotency-Key` per variables
- * object (kept across retries). Pass a new variables object per intended action and never change it in place: the key
- * belongs to the object.
+ * A mutation on generated mutation options, or on `fn(variables, init)`. It chooses the `Idempotency-Key`: the same
+ * request again while its answer is unknown (network, 5xx) is the same attempt and keeps its key; another request, or
+ * an answer, starts a new attempt.
  */
 export function useApiMutation<Data, Variables extends object>(
   mutation:
@@ -81,10 +72,11 @@ export function useApiMutation<Data, Variables extends object>(
   const { invalidates, setData, onSuccess, ...rest } = options;
   const { mutationKey, mutationFn: fn } =
     typeof mutation === 'function' ? { mutationKey: undefined, mutationFn: mutation } : mutation;
+  const [attempt] = useState(createAttempts);
   return useMutation<Data, ApiProblem, Variables>({
     ...(mutationKey === undefined ? {} : { mutationKey }),
     ...rest,
-    mutationFn: (variables) => fn(variables, { idempotencyKey: keyFor(variables) }),
+    mutationFn: (variables) => attempt(variables, (init) => fn(variables, init)),
     onSuccess: async (data, variables, onMutateResult, context) => {
       const target = setData?.(data, variables);
       if (target) {
