@@ -1,0 +1,35 @@
+namespace Moderato.Files;
+
+/// <summary>The files of the current scope's tenant, in the containers the host configured. A path of another tenant
+/// throws: files of one tenant never reach another. Checks no permissions: the owning module does (ADR-0059).
+/// </summary>
+public interface IFileStorage
+{
+    /// <summary>Builds the path of a new file of the current tenant.</summary>
+    /// <param name="folder">The folder (<see cref="FilePath.FolderPattern"/>).</param>
+    /// <param name="fileId">The ID of the file.</param>
+    FilePath CreatePath(string folder, Guid fileId);
+
+    /// <summary>Writes a file, or replaces it. The file is visible only when all bytes are in.</summary>
+    /// <param name="container">The container name, as the host configures it.</param>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="content">The bytes, read from the current position to the end.</param>
+    /// <param name="cancellationToken">Cancels the write.</param>
+    Task WriteAsync(string container, FilePath path, Stream content, CancellationToken cancellationToken);
+
+    /// <summary>Opens a file for the server itself (scan, preview), whatever the delivery of the container.</summary>
+    /// <returns>The content, or <see langword="null"/> when there is no such file.</returns>
+    Task<FileContent?> OpenReadAsync(string container, FilePath path, CancellationToken cancellationToken);
+
+    /// <summary>Gives a file to the browser, as the container's <see cref="FileDelivery"/> says.</summary>
+    /// <returns>The content, a redirect or <see cref="FileMissing"/>. A redirect does not check that the file
+    /// exists.</returns>
+    Task<FileDownload> DownloadAsync(
+        string container,
+        FilePath path,
+        FileDownloadHeaders headers,
+        CancellationToken cancellationToken);
+
+    /// <summary>Deletes a file; no error when it is already gone.</summary>
+    Task DeleteAsync(string container, FilePath path, CancellationToken cancellationToken);
+}

@@ -27,6 +27,8 @@
     <Project Path="src/dotnet/Moderato.Authorization/Moderato.Authorization.csproj" />
     <Project Path="src/dotnet/Moderato.Context/Moderato.Context.csproj" />
     <Project Path="src/dotnet/Moderato.Domain/Moderato.Domain.csproj" />
+    <Project Path="src/dotnet/Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
+    <Project Path="src/dotnet/Moderato.Files/Moderato.Files.csproj" />
     <Project Path="src/dotnet/Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
@@ -43,6 +45,8 @@
     <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
     <Project Path="tests/Moderato.Domain.Tests/Moderato.Domain.Tests.csproj" />
+    <Project Path="tests/Moderato.Files.FileSystem.Tests/Moderato.Files.FileSystem.Tests.csproj" />
+    <Project Path="tests/Moderato.Files.Tests/Moderato.Files.Tests.csproj" />
     <Project Path="tests/Moderato.Idempotency.Abstractions.Tests/Moderato.Idempotency.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Abstractions.Tests/Moderato.Jobs.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.InMemory.Tests/Moderato.Jobs.InMemory.Tests.csproj" />
@@ -74,6 +78,8 @@
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
+    <Project Path="src/dotnet/Moderato.Files.AzureBlob/Moderato.Files.AzureBlob.csproj" />
+    <Project Path="src/dotnet/Moderato.Files.S3/Moderato.Files.S3.csproj" />
     <Project Path="src/dotnet/Moderato.Hosting/Moderato.Hosting.csproj" />
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
@@ -98,6 +104,8 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Querying.Tests/Moderato.EntityFrameworkCore.Querying.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.csproj" />
+    <Project Path="tests/Moderato.Files.AzureBlob.Tests/Moderato.Files.AzureBlob.Tests.csproj" />
+    <Project Path="tests/Moderato.Files.S3.Tests/Moderato.Files.S3.Tests.csproj" />
     <Project Path="tests/Moderato.Hosting.Tests/Moderato.Hosting.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Hangfire.Tests/Moderato.Jobs.Hangfire.Tests.csproj" />

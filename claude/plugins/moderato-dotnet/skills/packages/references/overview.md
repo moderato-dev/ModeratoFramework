@@ -42,6 +42,8 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Jobs.InMemory`|In-memory job adapter (tests, local)|
 |`Moderato.Messaging.Abstractions` · `Moderato.Messaging`|`IOutbox`, handlers, `MessageOutcome` · registration, relay, pump, adapter ports (`IMessageTransport`, `IOutboxStore`, `IMessagingRegistry`)|
 |`Moderato.Messaging.InProcess`|In-process transport (modular monolith, tests)|
+|`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter port `IBlobStore`; opt-in in the host (ADR-0059)|
+|`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 
 ## Level 2: integrations that bind a technology
 Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metadata, module group) and `Moderato.Localization` (translated problems).
@@ -59,6 +61,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
+|`Moderato.Files.AzureBlob` · `Moderato.Files.S3`|File storage in Azure Blob Storage · Amazon S3 and compatible|Azure.Storage.Blobs · AWSSDK.S3|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
 |`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
 |`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005)|EF Core (SQL Server)|

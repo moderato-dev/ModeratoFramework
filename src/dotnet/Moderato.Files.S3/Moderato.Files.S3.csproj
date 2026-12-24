@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: keeps files in Amazon S3 or a storage that speaks its API (UseS3; ADR-0059).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" />
+    <ProjectReference Include="../Moderato.Files/Moderato.Files.csproj" />
+  </ItemGroup>
+</Project>
