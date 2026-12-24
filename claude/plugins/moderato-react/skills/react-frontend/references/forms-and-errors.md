@@ -47,7 +47,7 @@ const form = useForm({
 |`<FormProblem error={save.error} />`|The failed save as one message (`Alert`, `live="assertive"`, `traceId` reference); nothing without an error|
 
 ## Errors
-- Error boundary per route, inside the layout (the router's `defaultErrorComponent` = `ProblemView`; its retry loads the page's data again), and a global one in the shell.
+- Error boundary per route, inside the layout (the router's `defaultErrorComponent` = `ProblemView`; its retry loads the page's data again, and coming back to a failed page asks the API again), and a global one in the shell.
 - API 404 on a page's data (loader or query): `ApiProblem.isNotFound` is also what TanStack Router recognises as `notFound()`, so the page shows `rootRoute.notFoundComponent` (the shell's not-found page) inside the layout; unknown URLs end there too (`src/web/packages/shell/test/page-errors.test.tsx`).
 - A query that fails without data goes to that boundary too, `useQuery` included (default of `createShellQueryClient`): never an empty list for a failed one. A query the page can do without: `throwOnError: false` (Ticketing `PaymentStatus`). A 401 waits for the session-expired dialog.
 - 4xx business errors: one message above the form (`FormProblem`), formatted in the frontend from `messageKey` + `parameters` (ADR-0009, ADR-0045); the backend's `detail` is only the fallback.
