@@ -14,7 +14,7 @@ public static class FilesHostApplicationBuilderExtensions
     /// <summary>Adds <see cref="IFileStorage"/> with one adapter, configured in
     /// <see cref="FileStorageOptions.SectionName"/>. Checks or creates the containers before the host starts.</summary>
     /// <param name="builder">The host builder.</param>
-    /// <param name="configure">Chooses the adapter and, for uploads, the scanner: <see cref="ModeratoFilesBuilder"/>.</param>
+    /// <param name="configure">Chooses the adapter and, for uploads, the scanner.</param>
     /// <exception cref="InvalidOperationException">No adapter, more than one, or added twice.</exception>
     public static IHostApplicationBuilder AddModeratoFiles(
         this IHostApplicationBuilder builder,
