@@ -17,9 +17,8 @@
 // "moderato-area.moderato-feature-not-allowed": "<text>".
 //#endif
 //#if (isGet)
-//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json):
-// "moderato-area.not-found": "<text>".
-//   Error: ModeratoAggregateErrors already has a NotFound? Delete the generated ModeratoAggregateErrors.NotFound.cs.
+//   Translations (Domain.Shared/locales, every language): "moderato-area.not-found": "<text>".
+//   ModeratoAggregateErrors already has a NotFound? Delete the generated ModeratoAggregateErrors.NotFound.cs.
 //#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
