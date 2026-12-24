@@ -22,8 +22,8 @@ export function BreadcrumbItem({
   const [isOpen, setIsOpen] = useState(false);
   const text = (
     <>
-      <VisuallyHidden>{level.kind}: </VisuallyHidden>
-      <span className={styles['breadcrumb__name']}>{level.label}</span>
+      <VisuallyHidden>{level.kind}:</VisuallyHidden>{' '}
+      <span className={styles['breadcrumb__name']}>{level.label}</span>{' '}
       {level.status ? <span className={styles['breadcrumb__status']}>{level.status}</span> : null}
     </>
   );

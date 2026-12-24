@@ -1,9 +1,9 @@
 import type { BreadcrumbLevel } from '@moderato-dev/ui-contracts';
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { Breadcrumb } from '@moderato-dev/ui-contracts/components';
+import { screen, waitFor, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { axe } from 'vitest-axe';
-import { Breadcrumb } from './Breadcrumb.js';
+import { renderUi } from '../../testing/render.js';
 
 const levels: readonly BreadcrumbLevel[] = [
   { id: 'tenant', kind: 'Organisation', label: 'Acme', href: '/t/acme/' },
@@ -16,7 +16,7 @@ const options = [
 ];
 
 it('names every level and marks the last one as the current', () => {
-  render(<Breadcrumb levels={levels} testId="units" />);
+  renderUi(<Breadcrumb levels={levels} testId="units" />);
 
   expect(screen.getByRole('navigation', { name: 'Where you are' })).toBe(
     screen.getByTestId('units'),
@@ -32,7 +32,9 @@ it('names every level and marks the last one as the current', () => {
 });
 
 it('says the state of a level', () => {
-  render(<Breadcrumb levels={[{ id: 'a', kind: 'Project', label: 'Old', status: 'Archived' }]} />);
+  renderUi(
+    <Breadcrumb levels={[{ id: 'a', kind: 'Project', label: 'Old', status: 'Archived' }]} />,
+  );
 
   expect(screen.getByRole('button', { name: /Project: Old\s*Archived/ })).toBeInTheDocument();
 });
@@ -41,7 +43,7 @@ it('opens the list of a level, searches it and jumps, all with the keyboard', as
   const user = userEvent.setup();
   const onSearch = vi.fn();
   const onSelect = vi.fn();
-  render(
+  renderUi(
     <Breadcrumb
       levels={levels}
       options={options}
@@ -67,7 +69,7 @@ it('opens the list of a level, searches it and jumps, all with the keyboard', as
 it('goes up to the unit that is already chosen on a higher level', async () => {
   const user = userEvent.setup();
   const onSelect = vi.fn();
-  render(
+  renderUi(
     <Breadcrumb
       levels={levels}
       options={[{ id: 'core', label: 'Core' }]}
@@ -85,19 +87,21 @@ it('goes up to the unit that is already chosen on a higher level', async () => {
 
 it('closes with Escape and gives the focus back', async () => {
   const user = userEvent.setup();
-  render(<Breadcrumb levels={levels} options={options} testId="units" />);
+  renderUi(<Breadcrumb levels={levels} options={options} testId="units" />);
   await user.click(screen.getByTestId('units-project'));
 
   await user.keyboard('{Escape}');
 
   expect(screen.queryByTestId('units-project-search')).toBeNull();
-  expect(screen.getByTestId('units-project')).toHaveFocus();
+  await waitFor(() => {
+    expect(screen.getByTestId('units-project')).toHaveFocus();
+  });
 });
 
 it('reaches the levels in between through the button with three dots', async () => {
   const user = userEvent.setup();
   const onSearch = vi.fn();
-  render(<Breadcrumb levels={levels} options={options} onSearch={onSearch} testId="units" />);
+  renderUi(<Breadcrumb levels={levels} options={options} onSearch={onSearch} testId="units" />);
 
   await user.click(screen.getByRole('button', { name: 'Show the levels in between' }));
   await user.click(screen.getByTestId('units-more-workspace'));
@@ -113,19 +117,9 @@ it.each([
   ['more than shown', { options, hasMore: true }, 'There are more: type to search'],
 ])('announces %s in the list', async (_, props, text) => {
   const user = userEvent.setup();
-  render(<Breadcrumb levels={levels} testId="units" {...props} />);
+  renderUi(<Breadcrumb levels={levels} testId="units" {...props} />);
 
   await user.click(screen.getByTestId('units-project'));
 
   expect(within(screen.getByRole('dialog')).getByRole('status')).toHaveTextContent(text);
-});
-
-it('has no accessibility violations, closed and open', async () => {
-  const user = userEvent.setup();
-  const { container } = render(<Breadcrumb levels={levels} options={options} testId="units" />);
-  expect(await axe(container)).toHaveNoViolations();
-
-  await user.click(screen.getByTestId('units-project'));
-
-  expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
 });

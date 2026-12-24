@@ -33,7 +33,8 @@ export function UnitBreadcrumb({
   const { user } = useAuth();
   const { tenantBase, unitBase } = pageAddress(config, window.location.pathname);
   const units = useCurrentUnits(unitBase !== '');
-  const { data, error, isFetching, openList } = useUnitOptions();
+  const { data, error, isFetching, openUnitType, openList } = useUnitOptions();
+  const selectedId = units.find((unit) => unit.unitType === openUnitType)?.id;
   const tenant = tenantName ?? user.tenantSlug;
 
   const levels: BreadcrumbLevel[] = units.map((unit, level) => ({
@@ -79,6 +80,7 @@ export function UnitBreadcrumb({
       hasMore={data?.hasMore ?? false}
       onSearch={openList}
       onSelect={jump}
+      {...(selectedId ? { selectedId } : {})}
       {...(error ? { error: describeError(error, messages) } : {})}
     />
   );

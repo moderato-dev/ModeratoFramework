@@ -1,6 +1,7 @@
 import { Breadcrumb } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { userEvent } from 'storybook/test';
 import type { BreadcrumbLevel, BreadcrumbProps } from './Breadcrumb.contract.js';
 
 const meta = { title: 'Navigation/Breadcrumb' } satisfies Meta;
@@ -67,11 +68,29 @@ export const LongNames: Story = {
     />
   ),
 };
-export const LoadingTheList: Story = {
-  render: () => <BreadcrumbDemo options={[]} isLoading />,
+
+// Opens the list of the project.
+const open: Story['play'] = async ({ canvas }) => {
+  await userEvent.click(canvas.getByTestId('units-project'));
 };
-export const NothingFound: Story = { render: () => <BreadcrumbDemo options={[]} /> };
-export const MoreThanShown: Story = { render: () => <BreadcrumbDemo hasMore /> };
-export const ListThatFailed: Story = {
+
+export const ListOpen: Story = { render: () => <BreadcrumbDemo />, play: open };
+export const ListLoading: Story = {
+  render: () => <BreadcrumbDemo options={[]} isLoading />,
+  play: open,
+};
+export const ListNothingFound: Story = {
+  render: () => <BreadcrumbDemo options={[]} />,
+  play: open,
+};
+export const ListMoreThanShown: Story = { render: () => <BreadcrumbDemo hasMore />, play: open };
+export const ListFailed: Story = {
   render: () => <BreadcrumbDemo options={[]} error="The server cannot be reached." />,
+  play: open,
+};
+export const PhoneHiddenLevels: Story = {
+  ...Phone,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByTestId('units-more'));
+  },
 };

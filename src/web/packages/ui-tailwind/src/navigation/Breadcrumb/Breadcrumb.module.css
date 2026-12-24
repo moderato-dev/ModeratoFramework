@@ -24,7 +24,7 @@
 .breadcrumb__level--between {
   @apply hidden;
 }
-@container (min-width: 36rem) {
+@variant @xl {
   .breadcrumb__levels:not(.breadcrumb__levels--many) .breadcrumb__level--between {
     @apply flex;
   }
@@ -32,7 +32,7 @@
     @apply hidden;
   }
 }
-@container (min-width: 56rem) {
+@variant @2xl {
   .breadcrumb__level--between {
     @apply flex;
   }

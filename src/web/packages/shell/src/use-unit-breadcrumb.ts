@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { appFetch } from './api.js';
 
-/** `GET /api/moderato/units/current` (`MapModeratoUnitBreadcrumb`). */
+// `GET /api/moderato/units/current` (`MapModeratoUnitBreadcrumb`).
 interface CurrentUnits {
   levels: readonly {
     unitType: string;
@@ -14,7 +14,7 @@ interface CurrentUnits {
   }[];
 }
 
-/** `GET /api/moderato/units/options`: only units the user may see. */
+// `GET /api/moderato/units/options`: only units the user may see.
 interface UnitOptions {
   items: readonly { id: string; slug: string; name: string }[];
   hasMore: boolean;
@@ -61,6 +61,7 @@ export function useUnitOptions() {
   });
   return {
     ...query,
+    openUnitType: open?.unitType,
     openList: (type: string, text: string) => {
       if (text === '') {
         setSearch('');

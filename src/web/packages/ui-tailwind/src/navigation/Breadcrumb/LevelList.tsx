@@ -41,6 +41,7 @@ export function LevelList({
         onSearch?.(level.id, search);
       }}
     >
+      {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the list opens to search in it */}
       <SearchField aria-label={name} autoFocus>
         <Input
           className={cx(fieldStyles['field__control'])}

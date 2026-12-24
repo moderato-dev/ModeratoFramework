@@ -3,9 +3,9 @@ import type { AnyRouter } from '@tanstack/react-router';
 const storageKey = 'moderato-unit-switch';
 
 interface UnitSwitch {
-  /** The page that was open in the previous unit, now in the chosen one. */
+  // The page that was open in the previous unit, now in the chosen one.
   page: string;
-  /** The start page of the chosen unit. */
+  // The start page of the chosen unit.
   start: string;
 }
 
