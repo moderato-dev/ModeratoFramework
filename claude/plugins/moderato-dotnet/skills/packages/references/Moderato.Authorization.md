@@ -62,6 +62,7 @@ public sealed class GetAccountHandler(
 |-|-|
 |`IAuthorizationService.CanAsync(user, resource, operation)`|`Task<bool>`: a handler succeeded `operation` on `resource`|
 |`ClaimsPrincipal.HasPermission(permission, claimType = "permission")`|The authenticated principal carries the permission claim; a system actor has every permission except `tenants.*`|
+|`ClaimsPrincipal.IsWithinPermissionLimit(permission)`|Whether the calling application may use it at all (claim `ModeratoClaimTypes.PermissionLimit`, only with an access token); for code that reads the user's rights from somewhere else|
 |`ClaimsPrincipal.FindUserId()`|First of `moderato:user-id` (= `ICurrentUser.UserId`, from `CurrentUserOptions.UserIdClaimTypes`), `NameIdentifier`, `sub` (authenticated identities); `null` when anonymous|
 |`ModeratoClaimTypes.Permission` · `CurrentUserId` · `UserId`|`permission` · `moderato:user-id` · `[NameIdentifier, sub]`|
 

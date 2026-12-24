@@ -28,6 +28,7 @@ export * from './layout/Heading/Heading.contract.js';
 export * from './layout/PageHeader/PageHeader.contract.js';
 export * from './layout/Stack/Stack.contract.js';
 export * from './layout/Text/Text.contract.js';
+export * from './navigation/Breadcrumb/Breadcrumb.contract.js';
 export * from './navigation/Pagination/Pagination.contract.js';
 export * from './navigation/Tabs/Tabs.contract.js';
 export * from './overlays/Dialog/Dialog.contract.js';

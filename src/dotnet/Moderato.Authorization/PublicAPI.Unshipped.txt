@@ -10,3 +10,5 @@ static Moderato.Authorization.ClaimsPrincipalExtensions.HasPermission(this Syste
 static Moderato.Authorization.ModeratoClaimTypes.UserId.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Authorization.AuthorizationServiceCollectionExtensions
 static Moderato.Authorization.AuthorizationServiceCollectionExtensions.AddSystemActorAuthorization(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+const Moderato.Authorization.ModeratoClaimTypes.PermissionLimit = "moderato:permission-limit" -> string!
+static Moderato.Authorization.ClaimsPrincipalExtensions.IsWithinPermissionLimit(this System.Security.Claims.ClaimsPrincipal! user, string! permission) -> bool

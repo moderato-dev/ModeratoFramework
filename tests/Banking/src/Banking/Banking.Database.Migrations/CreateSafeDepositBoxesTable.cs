@@ -14,12 +14,26 @@ public sealed class CreateSafeDepositBoxesTable : Migration
     {
         Create.Table("Regions").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Regions")
-            .WithColumn("TenantId").AsGuid().NotNullable().Indexed("IX_Regions_TenantId");
+            .WithColumn("TenantId").AsGuid().NotNullable().Indexed("IX_Regions_TenantId")
+            .WithColumn("Slug").AsAnsiString(63).NotNullable()
+            .WithColumn("Name").AsString(128).NotNullable()
+            .WithColumn("ArchivedAt").AsDateTimeOffset().Nullable()
+            .WithColumn("FormerSlugs").AsAnsiString(int.MaxValue).Nullable();
+        Create.Index("IX_Regions_TenantId_Slug").OnTable("Regions").InSchema(SchemaName)
+            .OnColumn("TenantId").Ascending().OnColumn("Slug").Ascending().WithOptions().Unique();
         Create.Table("Branches").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Branches")
             .WithColumn("TenantId").AsGuid().NotNullable().Indexed("IX_Branches_TenantId")
             .WithColumn("ParentId").AsGuid().NotNullable()
-                .ForeignKey("FK_Branches_Regions", SchemaName, "Regions", "Id");
+                .ForeignKey("FK_Branches_Regions", SchemaName, "Regions", "Id")
+            // <snippet-hide> Slug, Name, ArchivedAt, FormerSlugs: as Regions
+            .WithColumn("Slug").AsAnsiString(63).NotNullable()
+            .WithColumn("Name").AsString(128).NotNullable()
+            .WithColumn("ArchivedAt").AsDateTimeOffset().Nullable()
+            .WithColumn("FormerSlugs").AsAnsiString(int.MaxValue).Nullable();
+        // </snippet-hide>
+        Create.Index("IX_Branches_ParentId_Slug").OnTable("Branches").InSchema(SchemaName)
+            .OnColumn("ParentId").Ascending().OnColumn("Slug").Ascending().WithOptions().Unique();
         Create.UniqueConstraint("AK_Branches_Id_ParentId").OnTable("Branches").WithSchema(SchemaName)
             .Columns("Id", "ParentId");
         Create.Table("SafeDepositBoxes").InSchema(SchemaName)

@@ -4,7 +4,7 @@ Each entity declares the unit type that owns its rows; a key column, an index, a
 
 ## Install
 1. `<ModeratoUnits>true</ModeratoUnits>` (next to `Moderato.Layer.Infrastructure.EfCore`), or `<PackageReference Include="Moderato.EntityFrameworkCore.Units" />`
-2. Host: `builder.Services.AddModeratoUnits()` ([Moderato.Units](Moderato.Units.md)). Module `AddXDatabase`: `options.UseSqlServer(...).UseUnitIsolation()`.
+2. Host: `builder.AddModeratoUnits(units => ...)` ([Moderato.AspNetCore.Units](Moderato.AspNetCore.Units.md)). Module `AddXDatabase`: `options.UseSqlServer(...).UseUnitIsolation()`.
 3. The DbContext implements `IUnitIsolatedDbContext`: `public UnitIsolation UnitIsolation { get; } = new(unitContext);`
 
 ## Use
@@ -39,15 +39,15 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 |-|-|
 |`IsOwnedBy<Project>()`|`ProjectId uniqueidentifier NOT NULL` (shadow property, or the entity's own `UnitId ProjectId`), index `(TenantId, ProjectId)` or `(ProjectId)` without tenants, filter `Moderato.Unit:<entity>`|
 |`.WithHigherUnitsUpTo<Workspace>()`|Also `WorkspaceId` (and every unit in between), an index per column, a foreign key `(ProjectId, WorkspaceId)` → `(Id, ParentId)` of the project|
-|`IsUnit()`|Key `Id`, `ParentId` with a foreign key to the parent type, which is mapped in the same DbContext|
+|`IsUnit()`|Key `Id`, `ParentId` with a foreign key to the parent type, which is mapped in the same DbContext; `Slug` (unique within the parent), `Name`, `ArchivedAt`, `FormerSlugs`|
 |`IsSharedAcrossUnits()`|Nothing in the database: says that every unit sees the rows|
 |`UnitOwnership.KeyOf<Project>()`|`"ProjectId"`, for an index of the module: `(TenantId, ProjectId, <sort column>)`|
 
 ## Lists over several units
 |Call|Gives|
 |-|-|
-|`services.AddUnitTree<TDbContext>()`|`IUnitTree`: the units this DbContext maps with `IsUnit()`, in memory per tenant. A saved unit shows at once, another instance's within a second; after `ExecuteUpdate` or SQL on units: `Evict()`|
-|`db.Workspaces.WhereVisible(visible)`|The units with the permission, also through a role on a higher unit|
+|`services.AddUnitTree<TDbContext>(units => units.ReserveOldSlugs())`|`IUnits` (create, rename, archive, restore) and `IUnitTree`: the units this DbContext maps with `IsUnit()`, in memory per tenant. A saved unit shows at once, another instance's within a second; after `ExecuteUpdate` or SQL on units: `Evict()`|
+|`db.Workspaces.WhereVisible(visible)`|The units with the permission, also through a role on a higher unit; without archived ones (`hasArchived: true`: with)|
 |`db.Items.AcrossUnits(visible.Below<Workspace>())`|The rows of the visible units below the scope's workspace|
 |`db.Items.AcrossUnits(visible)`|The rows of every visible unit of the tenant; the scope is in no unit|
 
@@ -69,6 +69,8 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 |Scope in a project, query on workspace-owned rows|The rows of its workspace|
 |Insert|Own and higher units stamped; an explicit other unit throws|
 |Update or delete of a row of another or an unknown unit; changing a row's unit|`InvalidOperationException` before anything is sent|
+|Write in an archived unit, or below one: `SaveChanges`, `ExecuteUpdate`, `ExecuteDelete`|`UnitArchivedException`|
+|`RenameAsync` with another slug, without a choice for old slugs in `AddUnitTree`|`InvalidOperationException`; only the name can change|
 |`IgnoreQueryFilters()`, or names starting with `Moderato.Unit`|`InvalidOperationException`; `IgnoreQueryFilters(["SoftDelete"])` keeps the filter|
 |`TenantIsolation.BypassForHostMaintenance`|Opens the tenant filter only; the unit filter stays|
 |`IsOwnedBy` without `UseUnitIsolation()`|Every query on the row throws (fail closed)|
@@ -79,4 +81,4 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 - Raw SQL (`SqlQuery`, `ExecuteSql`) is not filtered.
 
 ## Rules
-- [Roles per unit and lists over units](../../dotnet-backend/references/units-access.md) · [Units](../../dotnet-backend/references/units.md): which level, higher units or not, the migration
+- [Roles per unit and lists over units](../../dotnet-backend/references/units-access.md) · [Units](../../dotnet-backend/references/units.md): which level, higher units or not, the migration · [Create, rename, archive](../../dotnet-backend/references/units-lifecycle.md)

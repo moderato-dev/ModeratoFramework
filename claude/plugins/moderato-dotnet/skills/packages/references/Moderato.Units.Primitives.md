@@ -11,13 +11,14 @@ For contracts of apps with units: the base the app's unit types inherit, and `Un
 public sealed class Workspace : Unit;              // highest level
 public sealed class Project : Unit<Workspace>;     // below a workspace
 
-var project = new Project { Id = UnitId.New(timeProvider), ParentId = workspace.Id };
+var project = new Project { Id = UnitId.New(timeProvider), ParentId = workspace.Id, Slug = slug, Name = "Studio" };
 ```
 
 |Type|Meaning|
 |-|-|
 |`UnitId`|`[StronglyTypedId(GuidKind.V7)]`: unique over all unit types, never changes; rows, links and messages hold it, never the name|
-|`Unit`|Base of every unit type: `Id`|
+|`UnitSlug`|The readable name in the URL, unique within the parent: lowercase letters, digits, inner hyphens, at most 63. `UnitSlug.Create(text)` → 400 `InvalidUnitSlugError`|
+|`Unit`|Base of every unit type: `Id`, `Slug`, `Name`, `ArchivedAt`|
 |`Unit<TParent>`|A unit type below another: also `ParentId`|
 
 ## Rules

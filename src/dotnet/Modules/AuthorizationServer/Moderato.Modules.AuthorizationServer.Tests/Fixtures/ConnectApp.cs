@@ -10,7 +10,10 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Context;
@@ -20,12 +23,16 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
 
-// An app that is its own authorization server, with a client `desktop` and an endpoint that takes an access token.
+// An app that is its own authorization server, with an application `desktop`, permission groups `read` and `open`, an
+// endpoint that takes an access token (Me) and one that takes a session or a token (Accounts: permission to open).
 internal sealed class ConnectApp : IAsyncDisposable
 {
     public const string ClientId = "desktop";
     public const string RedirectUri = "http://127.0.0.1:4711/callback";
     public const string Me = "/api/me";
+    public const string Accounts = "/api/accounts";
+    public const string Read = "read";
+    public const string Open = "open";
 
     private const string Verifier = "a-code-verifier-of-at-least-forty-three-characters";
 
@@ -64,24 +71,37 @@ internal sealed class ConnectApp : IAsyncDisposable
                 builder.Configuration.AddInMemoryCollection(settings ?? new Dictionary<string, string?>());
                 builder.AddAuthorizationServerModule(module =>
                 {
-                    module.UseSqlServer(database.Database.ConnectionString);
+                    module.UseSqlServer(database.Database.ConnectionString)
+                        .AddPermissionGroup(Read, IdentityApp.ReadAccounts)
+                        .AddPermissionGroup(Open, IdentityApp.OpenAccounts);
                     server?.Invoke(module);
                 });
             },
-            map: app => app.MapGet(
-                Me,
-                (ICurrentUser user, HttpContext context) => TypedResults.Ok(
-                    new MeResponse(
-                        user.UserId,
-                        context.RequestServices.GetService<ITenantContext>()?.TenantId?.ToString())))
-                .RequireAccessToken());
+            map: app =>
+            {
+                app.MapGet(Me, WhoAmI).RequireAccessToken();
+                app.MapPost(Accounts, WhoAmI).RequireBffCsrfHeader().RequireAuthorization(IdentityApp.OpenAccounts)
+                    .AcceptAccessToken();
+            });
         var client = ((TestServer)app.Services.GetRequiredService<IServer>()).CreateClient();
         client.BaseAddress = Browser.Origin;
         var started = new ConnectApp(app, client);
-        await started.RegisterClientAsync(ClientId, ConsentTypes.Implicit);
+        await started.RegisterAsync(Desktop);
         return started;
     }
 
+    public static ApplicationRegistration Desktop { get; } = new(ClientId, ApplicationKind.ApiClient)
+    {
+        RedirectUris = [new Uri(RedirectUri)],
+        PermissionGroups = [Read, Open],
+        IsTrusted = true,
+    };
+
+    public IApplications Applications => App.Services.GetRequiredService<IApplications>();
+
+    public Task RegisterAsync(ApplicationRegistration application) => Applications.RegisterAsync(application, Cancel);
+
+    // Straight in OpenIddict: a client that was not registered through IApplications.
     public async Task RegisterClientAsync(string clientId, string consentType, TimeSpan? accessTokenLifetime = null)
     {
         await using var scope = App.Services.CreateAsyncScope();
@@ -147,10 +167,12 @@ internal sealed class ConnectApp : IAsyncDisposable
     public async Task<Tokens> ConnectAsync(
         string user,
         string? tenant = TestTenants.Acme,
-        string clientId = ClientId)
+        string clientId = ClientId,
+        string scope = "offline_access")
     {
         using var browser = await SignInAsync(user, tenant);
-        using var response = await browser.NavigateAsync(AuthorizeUrl(("client_id", clientId)));
+        using var response = await browser.NavigateAsync(
+            AuthorizeUrl(("client_id", clientId), ("scope", scope)));
         return await TradeAsync(AnswerIn(response)["code"], clientId);
     }
 
@@ -204,6 +226,21 @@ internal sealed class ConnectApp : IAsyncDisposable
         return (await response.Content.ReadFromJsonAsync<MeResponse>(Cancel))!;
     }
 
+    public async Task<HttpStatusCode> StatusOfPostAsync(Tokens tokens, string path = Accounts)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
+        using var response = await Client.SendAsync(request, Cancel);
+        return response.StatusCode;
+    }
+
+    // Connects once without permission groups, so the user exists, and gives the role.
+    public async Task GiveRolesAsync(string user, params string[] roles)
+    {
+        var me = await WhoAmIAsync(await ConnectAsync(user));
+        await App.Users.SetRolesAsync(AppUserId.Parse(me.UserId!, null), roles, Cancel);
+    }
+
     public async Task SetEnabledAsync(string? userId, bool isEnabled)
     {
         var user = await App.Users.FindByIdAsync(AppUserId.Parse(userId!, null), Cancel);
@@ -222,10 +259,27 @@ internal sealed class ConnectApp : IAsyncDisposable
         await _app.DisposeAsync();
     }
 
+    private static MeResponse WhoAmI(
+        ICurrentUser user,
+        ICurrentOrigin origin,
+        IOptions<PermissionOptions> permissions,
+        HttpContext context) => new(
+            user.UserId,
+            context.RequestServices.GetService<ITenantContext>()?.TenantId?.ToString(),
+            origin.Origin.Application,
+            origin.Origin.Channel,
+            [.. user.Principal.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value)]);
+
     private Task<HttpResponseMessage> PostTokenAsync(params (string Name, string Value)[] fields) =>
         PostAsync(AuthorizationServerDefaults.TokenPath, fields);
 }
 
 internal sealed record Tokens(string AccessToken, string RefreshToken, TimeSpan ExpiresIn);
 
-internal sealed record MeResponse(string? UserId, string? TenantId);
+internal sealed record MeResponse(
+    string? UserId,
+    string? TenantId,
+    string? Application,
+    string? Channel,
+    IReadOnlyList<string> Permissions
+);

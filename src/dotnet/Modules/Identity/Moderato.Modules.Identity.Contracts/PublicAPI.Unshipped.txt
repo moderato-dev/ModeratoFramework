@@ -199,12 +199,6 @@ Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(Moderato.Modules.Id
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Maximum.get -> int
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Maximum.init -> void
 Moderato.Modules.Identity.Contracts.TooManyRolesError.TooManyRolesError(int Maximum) -> void
-Moderato.Modules.Identity.Contracts.UnitNotFoundError
-Moderato.Modules.Identity.Contracts.UnitNotFoundError.Deconstruct(out System.Guid UnitId) -> void
-Moderato.Modules.Identity.Contracts.UnitNotFoundError.Equals(Moderato.Modules.Identity.Contracts.UnitNotFoundError? other) -> bool
-Moderato.Modules.Identity.Contracts.UnitNotFoundError.UnitId.get -> System.Guid
-Moderato.Modules.Identity.Contracts.UnitNotFoundError.UnitId.init -> void
-Moderato.Modules.Identity.Contracts.UnitNotFoundError.UnitNotFoundError(System.Guid UnitId) -> void
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Equals(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? other) -> bool
@@ -315,10 +309,6 @@ override Moderato.Modules.Identity.Contracts.TooManyRolesError.<Clone>$() -> Mod
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.UnitNotFoundError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnitNotFoundError!
-override Moderato.Modules.Identity.Contracts.UnitNotFoundError.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.UnitNotFoundError.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UnitNotFoundError.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnknownPermissionsError!
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.GetHashCode() -> int
@@ -343,7 +333,6 @@ override sealed Moderato.Modules.Identity.Contracts.RoleNotFoundError.Equals(Mod
 override sealed Moderato.Modules.Identity.Contracts.RoleNotStaticError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(Moderato.Results.RuleViolationError? other) -> bool
-override sealed Moderato.Modules.Identity.Contracts.UnitNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.UserNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
 static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.MessageType.get -> string!
@@ -398,8 +387,6 @@ static Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.operator !=(M
 static Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.operator ==(Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? left, Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? right) -> bool
 static Moderato.Modules.Identity.Contracts.TooManyRolesError.operator !=(Moderato.Modules.Identity.Contracts.TooManyRolesError? left, Moderato.Modules.Identity.Contracts.TooManyRolesError? right) -> bool
 static Moderato.Modules.Identity.Contracts.TooManyRolesError.operator ==(Moderato.Modules.Identity.Contracts.TooManyRolesError? left, Moderato.Modules.Identity.Contracts.TooManyRolesError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UnitNotFoundError.operator !=(Moderato.Modules.Identity.Contracts.UnitNotFoundError? left, Moderato.Modules.Identity.Contracts.UnitNotFoundError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UnitNotFoundError.operator ==(Moderato.Modules.Identity.Contracts.UnitNotFoundError? left, Moderato.Modules.Identity.Contracts.UnitNotFoundError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UnknownPermissionsError.operator !=(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? left, Moderato.Modules.Identity.Contracts.UnknownPermissionsError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UnknownPermissionsError.operator ==(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? left, Moderato.Modules.Identity.Contracts.UnknownPermissionsError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserNotFoundError.operator !=(Moderato.Modules.Identity.Contracts.UserNotFoundError? left, Moderato.Modules.Identity.Contracts.UserNotFoundError? right) -> bool

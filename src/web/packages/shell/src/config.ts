@@ -1,5 +1,6 @@
 import { environmentTones, type AppEnvironment, type EnvironmentTone } from './environment.js';
 import { isTenantPath } from './tenant-path.js';
+import { isUnitPath } from './unit-path.js';
 
 /** The settings an app reads at startup from `/config.json`: one build, any environment. */
 export interface RuntimeConfig {
@@ -15,6 +16,8 @@ export interface RuntimeConfig {
   environment?: AppEnvironment;
   /** Where the URL names the tenant (`/t/{tenant}`, ADR-0064); the host adds it. Absent: not in the path. */
   tenantPath?: string;
+  /** Where the URL names the unit, behind the tenant (`/w/{workspace}/p/{project}`, ADR-0065); the host adds it. Absent: no units in the path. */
+  unitPaths?: readonly string[];
   /** App-specific settings, validated by the app. */
   [key: string]: unknown;
 }
@@ -39,6 +42,7 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
     telemetryEndpoint,
     environment,
     tenantPath,
+    unitPaths,
   } = raw;
   if (typeof apiBaseUrl !== 'string' || apiBaseUrl === '') {
     problems.push('apiBaseUrl must be a non-empty string');
@@ -58,6 +62,9 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
   }
   if (tenantPath !== undefined && !isTenantPath(tenantPath)) {
     problems.push('tenantPath must be a path with one {tenant} segment, such as /t/{tenant}');
+  }
+  if (unitPaths !== undefined && !(Array.isArray(unitPaths) && unitPaths.every(isUnitPath))) {
+    problems.push('unitPaths must be a list of paths such as /w/{workspace}/p/{project}');
   }
   if (environment !== undefined) {
     problems.push(...environmentProblems(environment));

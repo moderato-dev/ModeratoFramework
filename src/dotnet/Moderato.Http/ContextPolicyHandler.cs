@@ -12,6 +12,7 @@ internal sealed class ContextPolicyHandler(
     private static readonly string[] Internal =
     [
         ContextHeaders.UserId, ContextHeaders.SystemActor, ContextHeaders.TriggeredByUserId, ContextHeaders.TenantId,
+        ContextHeaders.UnitId,
         ContextHeaders.AuditScopeId, ContextHeaders.AuditScopeKey,
         ContextHeaders.AuditScopeCategory, ContextHeaders.AuditScopeExtensions,
         ContextHeaders.OriginApplication, ContextHeaders.OriginChannel,

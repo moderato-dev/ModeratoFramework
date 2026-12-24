@@ -40,6 +40,12 @@ public static class BankingPermissions
     /// <summary>Read the safe deposit boxes of the branches the user has it on.</summary>
     public const string BoxesRead = "banking.boxes.read";
 
+    /// <summary>Open a branch in the regions the user has it on.</summary>
+    public const string BranchesCreate = "banking.branches.create";
+
+    /// <summary>Rename, archive and restore the branches the user has it on.</summary>
+    public const string BranchesManage = "banking.branches.manage";
+
     /// <summary>Every permission of the module, for <c>AddPermissions</c>.</summary>
     public static IReadOnlyList<string> All { get; } =
         [
@@ -53,6 +59,8 @@ public static class BankingPermissions
             AccountsTransact,
             SettingsManageTenant,
             SettingsManagePlatform,
-            BoxesRead
+            BoxesRead,
+            BranchesCreate,
+            BranchesManage
         ];
 }

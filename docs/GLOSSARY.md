@@ -44,9 +44,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
 |Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
-|Client|A program that calls the app as a user, with an access token|OAuth client; OpenIddict application|ADR-0066|
-|Connection|One client that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
-|Access token (reference token)|The meaningless text a client sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
+|Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
+|Permission group|Permissions the app offers to applications under one name (`read`, `propose`, `decide`); a call gets those of its groups that its user has too|OAuth scope|ADR-0066 (`AddPermissionGroup`)|
+|Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
+|Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
 |Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|
 |Shared secret|A secret two processes of one app share, declared in both with `AddModeratoSharedSecret(key)`: generated in Development, required elsewhere|User secrets (`UserSecretsId`)|ADR-0017|
 |Fake OIDC provider|Local OIDC provider for tests (`FakeOidcProvider`), real code flow, reads `personas.json`; replaces Keycloak|-|ADR-0036, #95|
@@ -64,6 +65,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
 |Unit tree|Every stored unit of the tenant with its parent, in memory (`IUnitTree`, `AddUnitTree<TDbContext>()`)|-|ADR-0061|
 |Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
+|Unit slug|The readable name of a unit in the URL, unique within its parent; it can change, the `UnitId` never does (`UnitSlug`)|-|ADR-0065, `units-lifecycle.md`|
+|Archived unit|A unit that is read-only and hidden, with every unit below it, until it is restored (`IUnits.ArchiveAsync`)|-|ADR-0065, `units-lifecycle.md`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 
 ## Architecture

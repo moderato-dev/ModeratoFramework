@@ -16,49 +16,107 @@ internal sealed class DbContextUnitTree<TDbContext>(
 ) : IUnitTree
     where TDbContext : DbContext
 {
-    private static readonly MethodInfo LoadMethod = typeof(DbContextUnitTree<TDbContext>)
-        .GetMethod(nameof(LoadAsync), BindingFlags.NonPublic | BindingFlags.Static)!;
+    private static readonly MethodInfo QueryMethod = typeof(DbContextUnitTree<TDbContext>)
+        .GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!;
 
     public async ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken)
     {
-        var tenantId = (db as ITenantIsolatedDbContext)?.TenantIsolation.TenantId;
-        if (db is ITenantIsolatedDbContext && tenantId is null)
-            return UnitTree.Empty;
-
-        var key = tenantId?.Value ?? Guid.Empty;
-        if (cache.Find(key) is { } known)
+        if (FindKnown(out var key) is { } known)
             return known;
 
         var generation = cache.Generation;
         var units = new List<UnitNode>();
-        foreach (var unit in db.Model.GetEntityTypes().Where(entityType => entityType.IsUnit()))
+        foreach (var (unitType, query) in Queries())
         {
-            var load = LoadMethod.MakeGenericMethod(unit.ClrType);
-            units.AddRange(await ((Task<List<UnitNode>>)load.Invoke(null, [db, cancellationToken])!)
-                .ConfigureAwait(false));
+            await foreach (var row in query.AsAsyncEnumerable().WithCancellation(cancellationToken)
+                .ConfigureAwait(false))
+            {
+                units.Add(row.ToNode(unitType));
+            }
         }
 
+        return Keep(key, units, generation);
+    }
+
+    public UnitTree GetNow()
+    {
+        if (FindKnown(out var key) is { } known)
+            return known;
+
+        var generation = cache.Generation;
+        var units = new List<UnitNode>();
+        foreach (var (unitType, query) in Queries())
+            units.AddRange(query.AsEnumerable().Select(row => row.ToNode(unitType)));
+
+        return Keep(key, units, generation);
+    }
+
+    public void Evict() => cache.Evict();
+
+    private UnitTree? FindKnown(out Guid key)
+    {
+        var tenantId = (db as ITenantIsolatedDbContext)?.TenantIsolation.TenantId;
+        key = tenantId?.Value ?? Guid.Empty;
+        return db is ITenantIsolatedDbContext && tenantId is null ? UnitTree.Empty : cache.Find(key);
+    }
+
+    private UnitTree Keep(Guid key, List<UnitNode> units, long generation)
+    {
         var tree = new UnitTree(units);
         cache.Keep(key, tree, generation);
         return tree;
     }
 
-    public void Evict() => cache.Evict();
+    private IEnumerable<(Type UnitType, IQueryable<UnitRow> Query)> Queries() => db.Model.GetEntityTypes()
+        .Where(entityType => entityType.IsUnit())
+        .Select(unit => (
+            unit.ClrType,
+            (IQueryable<UnitRow>)QueryMethod.MakeGenericMethod(unit.ClrType).Invoke(null, [db])!));
 
-    private static async Task<List<UnitNode>> LoadAsync<TUnit>(TDbContext db, CancellationToken cancellationToken)
+    private static IQueryable<UnitRow> Query<TUnit>(TDbContext db)
         where TUnit : Unit
     {
         var units = db.Set<TUnit>().AsNoTracking();
-        if (UnitTypes.ParentOf(typeof(TUnit)) is null)
-        {
-            var ids = await units.Select(unit => unit.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
-            return [.. ids.Select(id => new UnitNode(typeof(TUnit), id, ParentId: null))];
-        }
+        return UnitTypes.ParentOf(typeof(TUnit)) is null
+            ? units.Select(unit => new UnitRow
+            {
+                Id = unit.Id,
+                Slug = unit.Slug,
+                Name = unit.Name,
+                IsArchived = unit.ArchivedAt != null,
+                FormerSlugs = EF.Property<string?>(unit, UnitOwnership.FormerSlugsProperty),
+            })
+            : units.Select(unit => new UnitRow
+            {
+                Id = unit.Id,
+                ParentId = EF.Property<UnitId>(unit, UnitOwnership.ParentIdProperty),
+                Slug = unit.Slug,
+                Name = unit.Name,
+                IsArchived = unit.ArchivedAt != null,
+                FormerSlugs = EF.Property<string?>(unit, UnitOwnership.FormerSlugsProperty),
+            });
+    }
 
-        var rows = await units
-            .Select(unit => new { unit.Id, ParentId = EF.Property<UnitId>(unit, UnitOwnership.ParentIdProperty) })
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-        return [.. rows.Select(row => new UnitNode(typeof(TUnit), row.Id, row.ParentId))];
+    private sealed class UnitRow
+    {
+        public required UnitId Id { get; init; }
+
+        public UnitId? ParentId { get; init; }
+
+        public required UnitSlug Slug { get; init; }
+
+        public required string Name { get; init; }
+
+        public required bool IsArchived { get; init; }
+
+        public required string? FormerSlugs { get; init; }
+
+        public UnitNode ToNode(Type unitType) => new(unitType, Id, ParentId)
+        {
+            Slug = Slug,
+            Name = Name,
+            IsArchived = IsArchived,
+            FormerSlugs = UnitFormerSlugs.Read(FormerSlugs),
+        };
     }
 }

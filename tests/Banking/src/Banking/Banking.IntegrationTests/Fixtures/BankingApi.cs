@@ -1,4 +1,5 @@
 using Banking.Application.Contracts;
+using Banking.Application.Contracts.Branches;
 using Banking.Database.Migrations;
 using Banking.Domain.Accounts;
 using Banking.Domain.Shared;
@@ -8,10 +9,10 @@ using Banking.Module;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moderato.AspNetCore.Units;
 using Moderato.Http;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
-using Moderato.Units;
 
 namespace Banking.IntegrationTests.Fixtures;
 
@@ -48,7 +49,10 @@ public sealed class BankingApi(
             "https://sanctions.example.com/v1/")
         .ConfigureServices(services =>
         {
-            services.AddModeratoUnits();                      // as the host; only in an app with units
+            services.AddModeratoUnitResolution(units => units // as the host; only in an app with units
+                .UsePath<Branch>("/r/{region}/b/{branch}")
+                .ListWith<Region>(BankingPermissions.BoxesRead)
+                .ListWith<Branch>(BankingPermissions.BoxesRead));
             services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(
                 () => Sanctions);
             services.AddSingleton(ConcurrentWrites);

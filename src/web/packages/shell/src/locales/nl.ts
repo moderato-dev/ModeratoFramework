@@ -33,6 +33,8 @@ export const nl: Record<ShellKey, string> = {
   'noTenant.body':
     'Vraag de beheerder van je organisatie om je toe te voegen, of open het adres van je organisatie.',
   'noTenant.signOut': 'Afmelden',
+  'units.tenant': 'Organisatie',
+  'units.archived': 'Gearchiveerd',
   'newVersion.title': 'Er is een nieuwe versie beschikbaar',
   'newVersion.body': 'Bewaar je werk en vernieuw dan de pagina.',
   'newVersion.missingPage':

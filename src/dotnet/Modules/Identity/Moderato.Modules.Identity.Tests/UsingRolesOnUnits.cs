@@ -31,6 +31,20 @@ public sealed class UsingRolesOnUnits(
         Assert.Equal(isInherited, (await admin.GetAsync(role)).IsInherited);
     }
 
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(IdentityApp.OpenAccounts, false)]
+    [InlineData(IdentityApp.ReadAccounts, true)]
+    public async Task An_application_uses_a_role_on_a_unit_within_its_own_permissions_only(string limit, bool isHeld)
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("limit-admin", roles: "admin");
+        using var user = await app.SignInAsync("limit-user");
+        using var _ = await admin.AssignAsync(user.Id, "auditor", RolesApp.Unit);
+
+        Assert.Equal(isHeld, await app.HasOnUnitWithinAsync(user.Id, limit));
+    }
+
     [Fact]
     public async Task An_admin_of_a_unit_gives_and_takes_roles_there_and_below_only()
     {
@@ -94,7 +108,7 @@ public sealed class UsingRolesOnUnits(
             branch.Items.Where(member => users.Contains(member.UserId))
                 .Select(member => (member.UserId, Assert.Single(member.Roles).UnitId!.Value)));
         await refused.AssertStatusAsync(HttpStatusCode.Forbidden);
-        await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "identity.unit-not-found");
+        await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "units.not-found");
     }
 
     [Fact]

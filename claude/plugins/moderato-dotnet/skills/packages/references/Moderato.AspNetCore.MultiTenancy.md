@@ -107,6 +107,7 @@ app.MapPost("/webhooks/payments",
 |`WorkOriginOptions.Application`|host's application name|Name of the app itself in the audit log|
 |`WorkOriginOptions.ClientIdClaimTypes`|`client_id`, `azp`, `appid`|Client ID of a token, tried in order|
 |`WorkOriginOptions.ClientChannels`|empty|`["tickets-app"] = WorkChannels.Mobile`|
+|`WorkOriginOptions.ChannelClaimType`|none; `AddAuthorizationServerModule` sets it|Channel of a token's application; `ClientChannels` goes first|
 |`WorkOriginOptions.ActingForUserIdClaimType`|`acting_for`|User the caller (an AI) acts for|
 |`WorkOriginOptions.SessionIdClaimType`|none; `AddModeratoBff` sets `bff_sid`|Session ID|
 

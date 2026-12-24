@@ -1,0 +1,39 @@
+namespace Moderato.Modules.AuthorizationServer;
+
+/// <summary>The one place to register, change and remove the applications that call the app. Each is an OAuth client;
+/// its client ID is the <c>application</c> of the audit.</summary>
+public interface IApplications
+{
+    /// <summary>Registers the application, or changes the one with this client ID. Taken away permission groups stop at
+    /// its next token; new ones count for new connections. Safe to call at every start, on several instances.</summary>
+    /// <exception cref="ArgumentException">The registration is not valid.</exception>
+    Task RegisterAsync(ApplicationRegistration application, CancellationToken ct);
+
+    /// <summary>Every registered application.</summary>
+    Task<IReadOnlyList<ApplicationRegistration>> ListAsync(CancellationToken ct);
+
+    /// <summary>Removes an application and ends all its connections.</summary>
+    /// <returns><see langword="false"/> when there is no such application.</returns>
+    Task<bool> RemoveAsync(string clientId, CancellationToken ct);
+}
+
+/// <summary>An application that may call the app as one of its users.</summary>
+/// <param name="ClientId">Its OAuth client ID, at most 100 characters. The name of the app itself is only for its own
+/// web application, which uses the session and gets no tokens: it has no redirect addresses.</param>
+/// <param name="Kind">What kind of application it is.</param>
+public sealed record ApplicationRegistration(string ClientId, ApplicationKind Kind)
+{
+    /// <summary>The name people see.</summary>
+    public string? DisplayName { get; init; }
+
+    /// <summary>Where the browser may go back to after connecting; at least one.</summary>
+    public IReadOnlyList<Uri> RedirectUris { get; init; } = [];
+
+    /// <summary>The permission groups it may ask for (<c>AddPermissionGroup</c>). A connection has only those it asked
+    /// for.</summary>
+    public IReadOnlyList<string> PermissionGroups { get; init; } = [];
+
+    /// <summary>It connects without asking the user, so only for an application of your own. There is no question to
+    /// the user yet: until then no other application can connect.</summary>
+    public bool IsTrusted { get; init; }
+}

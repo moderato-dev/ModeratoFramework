@@ -6,8 +6,8 @@ namespace Moderato.AspNetCore.MultiTenancy;
 
 /// <summary>Where the request's <see cref="WorkOrigin"/> comes from. A session or a request without a client ID is the
 /// app itself over <see cref="WorkChannels.Web"/>; a token with a client ID is that client over
-/// <see cref="WorkChannels.Api"/>, unless <see cref="ClientChannels"/> or <c>WithWorkChannel</c> says
-/// otherwise.</summary>
+/// <see cref="WorkChannels.Api"/>, unless <c>WithWorkChannel</c>, <see cref="ClientChannels"/> or
+/// <see cref="ChannelClaimType"/> says otherwise, in that order.</summary>
 public sealed class WorkOriginOptions
 {
     /// <summary>The name of the app itself; default the host's application name.</summary>
@@ -18,6 +18,9 @@ public sealed class WorkOriginOptions
 
     /// <summary>The claims with the client ID of a token, tried in order.</summary>
     public IList<string> ClientIdClaimTypes { get; } = ["client_id", "azp", "appid"];
+
+    /// <summary>The claim with the channel of a token's client; <c>AddAuthorizationServerModule</c> sets it.</summary>
+    public string? ChannelClaimType { get; set; }
 
     /// <summary>The claim with the ID of the user the caller acts for.</summary>
     public string ActingForUserIdClaimType { get; set; } = "acting_for";
@@ -37,12 +40,18 @@ public sealed class WorkOriginOptions
         {
             Application = clientId ?? ownApplication,
             Channel = context.GetEndpoint()?.Metadata.GetMetadata<WorkChannelMetadata>()?.Channel
-                ?? (clientId is null ? WorkChannels.Web : ClientChannels.TryGetValue(clientId, out var channel)
-                    ? channel
-                    : WorkChannels.Api),
+                ?? (clientId is null ? WorkChannels.Web : ChannelOf(user, clientId)),
             SessionId = sessionId,
             ActingForUserId = Value(user, ActingForUserIdClaimType),
         };
+    }
+
+    private string ChannelOf(ClaimsPrincipal user, string clientId)
+    {
+        if (ClientChannels.TryGetValue(clientId, out var channel))
+            return channel;
+
+        return (ChannelClaimType is { } type ? Value(user, type) : null) ?? WorkChannels.Api;
     }
 
     private static string? Value(ClaimsPrincipal user, string claimType) =>
