@@ -3,6 +3,7 @@
 The tenant module (ADR-0064): tenants in the database, created, renamed and suspended while the app runs. Optional: without it the tenants come from configuration ([Moderato.MultiTenancy](Moderato.MultiTenancy.md)).
 
 ## Install
+A new app: `dotnet new moderato-app … --tenant-catalog database` does all of this. An existing one:
 1. `<PackageReference Include="Moderato.Modules.Tenants" />` in every host, the worker too: jobs and messages of a suspended tenant wait there.
 2. `builder.AddTenantsModule(...)`; its catalog replaces the configured one, before or after `AddModeratoMultiTenancy`. `Moderato:MultiTenancy:Tenants` is then not read: delete it.
 3. Migration: `.AddTenants()` in the app's Migrator ([Moderato.Modules.Tenants.Migrations](Moderato.Modules.Tenants.Migrations.md)).

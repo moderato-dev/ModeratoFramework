@@ -8,6 +8,9 @@
     <PackageReference Include="Moderato.Layer.Host" />
     <PackageReference Include="Moderato.Localization" />
     <PackageReference Include="Moderato.Modules.Audit" />
+    <!--#if (tenantDb) -->
+    <PackageReference Include="Moderato.Modules.Tenants" />
+    <!--#endif -->
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />

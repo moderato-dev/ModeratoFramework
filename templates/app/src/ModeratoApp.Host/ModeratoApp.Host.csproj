@@ -38,8 +38,14 @@
     <PackageReference Include="Moderato.Layer.Host" />
     <PackageReference Include="Moderato.Hosting" />
     <PackageReference Include="Moderato.Modules.Audit" />
-    <!--#if (authLocal) -->
+    <!--#if (appUsers) -->
+    <PackageReference Include="Moderato.AspNetCore.Identity" />
+    <!--#endif -->
+    <!--#if (authLocal || appUsers) -->
     <PackageReference Include="Moderato.Modules.Identity" />
+    <!--#endif -->
+    <!--#if (tenantDb) -->
+    <PackageReference Include="Moderato.Modules.Tenants" />
     <!--#endif -->
     <!--#if (serviceBus) -->
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />

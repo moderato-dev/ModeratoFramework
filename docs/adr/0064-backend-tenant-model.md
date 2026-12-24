@@ -11,6 +11,7 @@ Accepted · backend · 2026-12-23
 **Catalog**
 - Tenants live in the database and are created at runtime. Fixed tenants in configuration stay possible; they list id and slug.
 - The tenant module is optional: users and the platform admin work without it.
+- Amendment (#273): a new app chooses without a default: `--tenant-catalog` (configuration, or the tenant module) and `--user-scope` (users per tenant, or those of the identity provider; ADR-0062).
 
 **Key**
 - `TenantId` = a time-ordered GUID, never changes, on every tenant-owned row and in headers and messages. Amends ADR-0024 (text id).

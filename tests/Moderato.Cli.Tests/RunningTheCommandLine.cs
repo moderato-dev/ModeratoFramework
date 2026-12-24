@@ -27,7 +27,10 @@ public sealed class RunningTheCommandLine : IDisposable
             throw new InvalidOperationException("The CLI read input in a non-interactive run.");
     }
 
-    private static readonly string[] Required = ["--auth", "fake", "--tenant-resolvers", "path"];
+    private static readonly string[] Required =
+    [
+        "--auth", "fake", "--tenant-resolvers", "path", "--tenant-catalog", "configuration", "--user-scope", "provider",
+    ];
 
     private int Run(
         RecordingProcesses processes,
@@ -187,7 +190,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var exit = Run(
             new RecordingProcesses(),
             ["new", "--dry-run"],
-            input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\n\npath\n\n\n"));
+            input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\n\npath\nconfiguration\nprovider\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("\"name\": \"Ticketing\"", _out.ToString(), StringComparison.Ordinal);
@@ -200,7 +203,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var exit = Run(
             new RecordingProcesses(),
             ["new", "Ticketing", "--dry-run"],
-            input: new StringReader("\n\n\n\n\n\noidc\n\n\n\npath\n\n\n"));
+            input: new StringReader("\n\n\n\n\n\noidc\n\n\n\npath\nconfiguration\nprovider\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("auth [fake | oidc | windows | local | none]: ", _out.ToString(), StringComparison.Ordinal);
@@ -258,7 +261,7 @@ public sealed class RunningTheCommandLine : IDisposable
         [
             "dotnet new install Moderato.Templates::1.4.0 --force",
             "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake "
-                + "--tenant-resolvers path",
+                + "--tenant-resolvers path --tenant-catalog configuration --user-scope provider",
             "dotnet build Ticketing.slnx",
             "pnpm install --no-frozen-lockfile",
             "pnpm api:generate",

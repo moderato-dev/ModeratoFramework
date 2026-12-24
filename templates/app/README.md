@@ -7,6 +7,9 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 dotnet build                      # also writes src/ModeratoApp.Host/openapi/ModeratoApp.Host.json: commit it
 eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server: devcontainer or Docker host; again: docker compose up -d
 dotnet run --project src/ModeratoApp.Migrator
+<!--#if (tenantDb || appUsers) -->
+dotnet run --project src/ModeratoApp.Host -- seed   # the tenants and their first admins
+<!--#endif -->
 dotnet run --project src/ModeratoApp.Host
 ```
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
@@ -47,10 +50,19 @@ Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoM
 <!--#if (byClaim) -->
 - Claim: the one tenant in the `tenant_id` claim of the token or session.
 <!--#endif -->
+
+<!--#if (tenantDb) -->
+Tenants (`--tenant-catalog database`): in the database (`AddTenantsModule` in `Program.cs`, connection string `Tenants`, else `Default`). `seed` creates those of `src/ModeratoApp.Host/Seeding/DemoData.cs`; until then no tenant exists and nobody signs in to one. The app's own code creates one with `ITenants`.
+<!--#if (bff) -->
+Platform admin: the persona `platform` has no tenant; it chooses one at `/` and manages them at `/tenants` (`@moderato-dev/module-tenants`). Tenant data stays closed.
+<!--#endif -->
+<!--#else -->
+Tenants (`--tenant-catalog configuration`): `Moderato:MultiTenancy:Tenants`, a fixed list. Tenants while the app runs: the tenant module (`Moderato.Modules.Tenants` page).
+<!--#endif -->
 <!--#else -->
 ## One organisation
 Generated with `--single-tenant`: no tenants (`ModeratoMultiTenancy` is `false` in `Directory.Build.props`). Generate each module with `dotnet new moderato-module ... --single-tenant`.
-Tenants later: `ModeratoMultiTenancy` to `true`, `AddModeratoMultiTenancy(...)` and the tenants, personas and tests of a fresh app generated with `--tenant-resolvers`; per module `.UseTenantIsolation()`, `ITenantIsolatedDbContext` and a `TenantId` column on its tables.
+Tenants later: `ModeratoMultiTenancy` to `true`, `AddModeratoMultiTenancy(...)` and the tenants, personas and tests of a fresh app generated with tenants; per module `.UseTenantIsolation()`, `ITenantIsolatedDbContext` and a `TenantId` column on its tables.
 <!--#endif -->
 
 ## Sign-in
@@ -70,8 +82,15 @@ The API takes bearer tokens only (`--api-auth bearer`: `builder.AddModeratoBeare
 The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.cs`). Bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` packages and their lines; settings `Authentication:Schemes:Bearer` (authority and audience).
 <!--#endif -->
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
+<!--#if (appUsers) -->
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`.
+- App users (`--user-scope per-tenant`): who signs in is stored per tenant (`AddIdentityModule` in `Program.cs`, connection string `Identity`, else `Default`) and gets the role `viewer`; roles are given in the app (`/api/moderato/identity`),
+  not by the identity provider. Roles: `src/ModeratoApp.Host/AppRoles.cs`; their permissions: there or in `Moderato:Identity:RolePermissions`
+  (replace the `example.*` placeholders). `seed` names `admin@<tenant>.example` the first admin of each tenant: run it before the first sign-in.
+<!--#else -->
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
+<!--#endif -->
 - Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
   only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
 <!--#if (singleTenant) -->
@@ -149,7 +168,11 @@ node scripts/e2e/run.mjs --check-host   # tools/E2eHost (the host on its product
 <!--#if (singleTenant) -->
 `dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent).
 <!--#else -->
+<!--#if (tenantDb || appUsers) -->
+`dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator, before the first sign-in) runs `Seeding/DemoData.cs`: the tenants and their first admins; add demo data through the modules' use cases (idempotent, tenant by tenant).
+<!--#else -->
 `dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
+<!--#endif -->
 <!--#endif -->
 
 ## Hosts
