@@ -16,7 +16,6 @@ builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, cu
 builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configuration
     .UseClaim()                                        // the tenant of the token
     .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts
-// …
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
 // in the host project: the XML comment generator intercepts this call

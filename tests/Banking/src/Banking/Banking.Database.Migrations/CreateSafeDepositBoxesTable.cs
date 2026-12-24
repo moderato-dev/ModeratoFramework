@@ -36,7 +36,7 @@ public sealed class CreateSafeDepositBoxesTable : Migration
             .WithColumn("CreatedBy").AsString(128).Nullable()
             .WithColumn("ChangedAt").AsDateTimeOffset().NotNullable()
             .WithColumn("ChangedBy").AsString(128).Nullable();
-            // </snippet-hide>
+        // </snippet-hide>
         // both units together; ON UPDATE CASCADE: a branch that moves to another region takes its rows along
         Create.ForeignKey("FK_SafeDepositBoxes_Branches")
             .FromTable("SafeDepositBoxes").InSchema(SchemaName).ForeignColumns("BranchId", "RegionId")

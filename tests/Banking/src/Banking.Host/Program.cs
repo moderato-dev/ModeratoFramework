@@ -21,14 +21,12 @@ builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, cu
 builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configuration
     .UseClaim()                                        // the tenant of the token
     .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts
-// <snippet-hide:host-one-line-per-capability>
-builder.Services.AddModeratoUnits();                  // units below the tenant: Region, Branch
-// </snippet-hide:host-one-line-per-capability>
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
 // in the host project: the XML comment generator intercepts this call
 builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
+builder.Services.AddModeratoUnits();   // units below the tenant: Region, Branch
 
 // <snippet:adapters-chosen-in-code>
 // The host's own settings: options with a Section constant, validated on start; read here, before the container exists.
