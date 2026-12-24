@@ -21,7 +21,7 @@ export const Alert = ({ title, children, actions, tone, testId }: AlertProps) =>
   </div>
 );
 
-// Every level is a button that opens its list; the options of the open list follow.
+// Every level is a button that opens its list; a search field and the options of the open list follow.
 export const Breadcrumb = ({
   levels,
   options = [],
@@ -52,6 +52,12 @@ export const Breadcrumb = ({
           </a>
         ),
       )}
+      {open ? (
+        <input
+          data-testid={`${testId}-${open}-search`}
+          onChange={(event) => onSearch?.(open, event.target.value)}
+        />
+      ) : null}
       {options.map((option) => (
         <button
           key={option.id}
