@@ -6,14 +6,18 @@ namespace Reservations.Application.Seatings;
 
 public static class SeatingMappings
 {
-    public static SeatMapResponse ToSeatMap(this Seating seating, CatalogPriceList? priceList, DateTimeOffset now) =>
+    public static SeatMapResponse ToSeatMap(
+        this Seating seating,
+        CatalogPriceList? priceList,
+        int maxSeatsPerOrder,
+        DateTimeOffset now) =>
         new()
     {
         PerformanceId = seating.Id,
         StartsAt = seating.StartsAt,
         PriceLevel = seating.PriceLevel,
         OccupancyPercentage = (int)Math.Floor(seating.OccupancyAt(now) * 100),
-        MaxSeatsPerOrder = SeatingConstants.MaxSeatsPerOrder,
+        MaxSeatsPerOrder = maxSeatsPerOrder,
         ClosedReason = seating.ClosedReason ?? (now >= seating.StartsAt ? SalesClosedReason.Started : null),
         Seats = [
             .. seating.Seats.Select(

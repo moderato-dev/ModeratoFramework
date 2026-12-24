@@ -28,6 +28,11 @@ public static class OrderMappings
             TotalInCents = o.TotalInCents,
         };
 
+    public static OrderSettingsResponse ToResponse(this OrderSettings settings) => new()
+    {
+        MaxSeatsPerOrder = settings.MaxSeatsPerOrder,
+    };
+
     public static OrderResponse ToResponse(this Order order) => new()
     {
         OrderId = order.Id,

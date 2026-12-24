@@ -16,6 +16,7 @@ public sealed class PlacingAnOrder
             Stored.OrderId,
             Stored.Adults("A1", "A2"),
             Stored.Prices(),
+            Stored.MaxSeats,
             Stored.Clock()).AssertSuccess();
 
         var order = Order.Place(Stored.OrderId, Stored.PerformanceId, "customer-1", held, Stored.Clock());
