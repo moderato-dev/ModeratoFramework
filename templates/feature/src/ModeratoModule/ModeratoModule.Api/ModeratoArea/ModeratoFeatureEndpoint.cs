@@ -13,8 +13,7 @@
 // ModeratoModulePermissions.All, one entry per line.
 //#endif
 //#if (isCommand)
-//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json):
-// "moderato-area.moderato-feature-not-allowed": "<text>",
+//   Translations (Domain.Shared/locales, every language): "moderato-area.moderato-feature-not-allowed": "<text>",
 // "audit.moderato-area.moderato-feature": "<what was done>".
 //#endif
 //#if (isGet)
