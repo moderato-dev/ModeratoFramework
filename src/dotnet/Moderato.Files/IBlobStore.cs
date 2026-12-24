@@ -13,6 +13,11 @@ public interface IBlobStore
     /// missing.</summary>
     Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken);
 
+    /// <summary>Writes a new blob and never replaces one, also when two writes run at once; visible only when all bytes
+    /// are in. Throws when the container is missing.</summary>
+    /// <returns><see langword="false"/> when the blob is already there; it stays as it was.</returns>
+    Task<bool> TryCreateAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken);
+
     /// <summary>Opens a blob. Throws when the container is missing.</summary>
     /// <returns>The content, or <see langword="null"/> when there is no such blob.</returns>
     Task<FileContent?> OpenReadAsync(BlobLocation blob, CancellationToken cancellationToken);
@@ -22,7 +27,7 @@ public interface IBlobStore
     /// </exception>
     Task<Uri> CreateDownloadLinkAsync(BlobLocation blob, DownloadLink link, CancellationToken cancellationToken);
 
-    /// <summary>Creates a signed link that writes one new blob, with <c>PUT</c>.</summary>
+    /// <summary>Creates a signed link that writes one new blob, with <c>PUT</c>; it never replaces one.</summary>
     /// <returns>The link and the headers the request must carry.</returns>
     /// <exception cref="NotSupportedException"><see cref="CanCreateLinks"/> is <see langword="false"/>.</exception>
     Task<SignedUpload> CreateUploadLinkAsync(

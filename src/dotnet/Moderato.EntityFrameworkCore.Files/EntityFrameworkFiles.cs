@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,6 +61,7 @@ public static class EntityFrameworkFiles
             provider.GetRequiredService<IFileStorage>(),
             provider.GetRequiredService<ICurrentUser>(),
             provider.GetRequiredService<IOptions<FileUploadOptions>>(),
+            provider.GetRequiredService<FileScanSignal>(),
             provider.GetRequiredService<TimeProvider>()));
         services.ConfigureDbContext<TDbContext>((provider, options) =>
             options.AddInterceptors(new OwnerDeletionInterceptor<TDbContext>(use, provider)));
@@ -68,7 +70,8 @@ public static class EntityFrameworkFiles
 
     /// <summary>Keeps the file records of <paramref name="usedBy"/> in this module's DbContext: map the table with
     /// <see cref="FilesModelBuilderExtensions.ApplyModeratoFiles"/> and run <see cref="IFileCleanup"/> from a recurring
-    /// job. No module listed = only its own files.</summary>
+    /// job. This host then also scans the uploads (<see cref="FileUploadOptions.IsScanningEnabled"/>). No module
+    /// listed = only its own files.</summary>
     public static ModuleMessagingBuilder HostEntityFrameworkFiles<TDbContext>(
         this ModuleMessagingBuilder builder,
         params IEnumerable<string> usedBy)
@@ -110,6 +113,19 @@ public static class EntityFrameworkFiles
             provider.GetRequiredService<IOptions<FileUploadOptions>>(),
             provider.GetRequiredService<TimeProvider>(),
             Logger<IFileCleanup>(provider)));
+        services.AddKeyedScoped(module, (provider, _) => new TenantFileScan(
+            provider.GetRequiredKeyedService<FileRecords>(module),
+            provider.GetRequiredService<IFileStorage>(),
+            provider.GetRequiredService<IFileScanner>(),
+            provider.GetRequiredService<FilesMetrics>(),
+            provider.GetRequiredService<TimeProvider>(),
+            Logger<IFileScanner>(provider)));
+        services.TryAddSingleton(provider => new FilesMetrics(provider.GetService<IMeterFactory>()));
+        services.TryAddSingleton(provider => new FileScans(
+            provider.GetServices<FilesHost>(),
+            provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddHostedService<FileScanService>();
         services.AddKeyedScoped<IFileCleanup>(module, (provider, _) => new FileCleanup(
             module,
             provider.GetRequiredService<IServiceScopeFactory>(),
@@ -121,8 +137,11 @@ public static class EntityFrameworkFiles
     {
         services.AddModeratoContext();
         services.Configure<ModeratoLocalizationOptions>(
-            options => options.AddFrameworkResources(typeof(EntityFrameworkFiles).Assembly));
+            options => options.AddFrameworkResources(
+                typeof(EntityFrameworkFiles).Assembly,
+                FileErrorMessages.GetParameters));
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<FileScanSignal>();
         services.AddOptions<FileUploadOptions>().ValidateOnStart();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IConfigureOptions<FileUploadOptions>, FileUploadOptionsSetup>(
@@ -132,7 +151,8 @@ public static class EntityFrameworkFiles
                 provider => new FileUploadOptionsValidator(
                     provider.GetServices<FilesUse>(),
                     provider.GetServices<FilesHost>(),
-                    provider.GetRequiredService<IOptions<FileStorageOptions>>())));
+                    provider.GetRequiredService<IOptions<FileStorageOptions>>(),
+                    provider.GetService<IFileScanner>())));
     }
 
     private static IAuditRecorder RecorderOf(IServiceProvider provider, string module) =>

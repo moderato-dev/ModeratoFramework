@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Moderato.Files;
 
@@ -6,9 +7,12 @@ namespace Moderato.Files;
 /// <see cref="FilesHostApplicationBuilderExtensions.AddModeratoFiles"/>.</summary>
 public sealed class ModeratoFilesBuilder
 {
-    internal ModeratoFilesBuilder(IServiceCollection services)
+    private readonly IHostEnvironment _environment;
+
+    internal ModeratoFilesBuilder(IServiceCollection services, IHostEnvironment environment)
     {
         Services = services;
+        _environment = environment;
     }
 
     /// <summary>The host's services, for adapters.</summary>
@@ -34,6 +38,40 @@ public sealed class ModeratoFilesBuilder
     {
         Services.AddScoped<ITenantFileIsolation, TIsolation>();
         HasTenantIsolation = true;
+        return this;
+    }
+
+    /// <summary>Scans no upload: every file counts as clean. A choice that stays visible in the host's code.</summary>
+    /// <exception cref="InvalidOperationException">A scanner is already chosen.</exception>
+    public ModeratoFilesBuilder UseNoScanner() => UseScanner(_ => new NoFileScanner());
+
+    /// <summary>For development and tests: only finds the EICAR test text, anywhere in a file.</summary>
+    /// <param name="duration">How long a scan seems to take, to see that state in the app; default no time.</param>
+    /// <exception cref="InvalidOperationException">The environment is not Development or Testing, or a scanner is
+    /// already chosen.</exception>
+    public ModeratoFilesBuilder UseDevScanner(TimeSpan duration = default)
+    {
+        if (!_environment.IsDevelopment() && !_environment.IsEnvironment("Testing"))
+        {
+            throw new InvalidOperationException(
+                $"UseDevScanner() finds no real malware and is for Development and Testing, not for "
+                + $"'{_environment.EnvironmentName}'. Choose a real scanner such as UseDefenderForStorage(), or "
+                + "UseNoScanner().");
+        }
+
+        return UseScanner(provider => new DevFileScanner(duration, provider.GetRequiredService<TimeProvider>()));
+    }
+
+    /// <summary>Chooses the scanner of all uploads; for scanner adapters. One per host.</summary>
+    /// <param name="create">Creates it, once.</param>
+    /// <exception cref="InvalidOperationException">A scanner is already chosen.</exception>
+    public ModeratoFilesBuilder UseScanner(Func<IServiceProvider, IFileScanner> create)
+    {
+        ArgumentNullException.ThrowIfNull(create);
+        if (Services.Any(service => service.ServiceType == typeof(IFileScanner)))
+            throw new InvalidOperationException("This host already chose a file scanner; one scanner per host.");
+
+        Services.AddSingleton(create);
         return this;
     }
 

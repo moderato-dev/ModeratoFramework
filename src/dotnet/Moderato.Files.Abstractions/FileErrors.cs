@@ -39,6 +39,10 @@ public static class FileErrors
     /// <param name="Expected">The size it said, in bytes.</param>
     public sealed record SizeMismatch(long Expected) : InvalidError("files.size-mismatch");
 
+    /// <summary>The content is not of the type its extension says: a renamed or damaged file.</summary>
+    /// <param name="Extension">The extension of the file.</param>
+    public sealed record ContentMismatch(string Extension) : InvalidError("files.content-mismatch");
+
     /// <summary>The upload is completed, but the storage has no content.</summary>
     public sealed record NotUploaded() : StateConflictError("files.not-uploaded");
 
@@ -60,5 +64,6 @@ public union FileUploadStartError(
 public union FileContentError(
     FileErrors.NotFound,
     FileErrors.SizeMismatch,
+    FileErrors.ContentMismatch,
     FileErrors.NotUploaded,
     FileErrors.AlreadyUploaded);

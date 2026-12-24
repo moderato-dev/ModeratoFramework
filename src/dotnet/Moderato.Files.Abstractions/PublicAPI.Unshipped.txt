@@ -20,6 +20,7 @@ Moderato.Files.Abstractions.FileContent.Stream.init -> void
 Moderato.Files.Abstractions.FileContentError
 Moderato.Files.Abstractions.FileContentError.FileContentError() -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.AlreadyUploaded! value) -> void
+Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.ContentMismatch! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.NotFound! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.NotUploaded! value) -> void
 Moderato.Files.Abstractions.FileContentError.FileContentError(Moderato.Files.Abstractions.FileErrors.SizeMismatch! value) -> void
@@ -34,6 +35,12 @@ Moderato.Files.Abstractions.FileErrors
 Moderato.Files.Abstractions.FileErrors.AlreadyUploaded
 Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.AlreadyUploaded() -> void
 Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.Equals(Moderato.Files.Abstractions.FileErrors.AlreadyUploaded? other) -> bool
+Moderato.Files.Abstractions.FileErrors.ContentMismatch
+Moderato.Files.Abstractions.FileErrors.ContentMismatch.ContentMismatch(string! Extension) -> void
+Moderato.Files.Abstractions.FileErrors.ContentMismatch.Deconstruct(out string! Extension) -> void
+Moderato.Files.Abstractions.FileErrors.ContentMismatch.Equals(Moderato.Files.Abstractions.FileErrors.ContentMismatch? other) -> bool
+Moderato.Files.Abstractions.FileErrors.ContentMismatch.Extension.get -> string!
+Moderato.Files.Abstractions.FileErrors.ContentMismatch.Extension.init -> void
 Moderato.Files.Abstractions.FileErrors.Empty
 Moderato.Files.Abstractions.FileErrors.Empty.Empty() -> void
 Moderato.Files.Abstractions.FileErrors.Empty.Equals(Moderato.Files.Abstractions.FileErrors.Empty? other) -> bool
@@ -133,6 +140,9 @@ Moderato.Files.Abstractions.FileType.ContentType.get -> string!
 Moderato.Files.Abstractions.FileType.Equals(Moderato.Files.Abstractions.FileType? other) -> bool
 Moderato.Files.Abstractions.FileType.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Files.Abstractions.FileType.FileType(string! contentType, params string![]! extensions) -> void
+Moderato.Files.Abstractions.FileType.Fits(System.ReadOnlySpan<byte> start) -> bool
+Moderato.Files.Abstractions.FileType.Signatures.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Files.Abstractions.FileType.Signatures.init -> void
 Moderato.Files.Abstractions.FileUpload
 Moderato.Files.Abstractions.FileUpload.<Clone>$() -> Moderato.Files.Abstractions.FileUpload!
 Moderato.Files.Abstractions.FileUpload.Container.get -> string!
@@ -146,6 +156,8 @@ Moderato.Files.Abstractions.FileUpload.MaxSize.get -> long
 Moderato.Files.Abstractions.FileUpload.MaxSize.init -> void
 Moderato.Files.Abstractions.FileUpload.Purpose.get -> string!
 Moderato.Files.Abstractions.FileUpload.Purpose.init -> void
+Moderato.Files.Abstractions.FileUpload.ScanDeadline.get -> System.TimeSpan
+Moderato.Files.Abstractions.FileUpload.ScanDeadline.init -> void
 Moderato.Files.Abstractions.FileUpload.Transfer.get -> Moderato.Files.Abstractions.FileTransfer
 Moderato.Files.Abstractions.FileUpload.Transfer.init -> void
 Moderato.Files.Abstractions.FileUpload.Types.get -> System.Collections.Generic.IReadOnlyList<Moderato.Files.Abstractions.FileType!>!
@@ -157,17 +169,17 @@ Moderato.Files.Abstractions.FileUploadStartError.FileUploadStartError(Moderato.F
 Moderato.Files.Abstractions.FileUploadStartError.FileUploadStartError(Moderato.Files.Abstractions.FileErrors.TooLarge! value) -> void
 Moderato.Files.Abstractions.FileUploadStartError.FileUploadStartError(Moderato.Files.Abstractions.FileErrors.TypeNotAllowed! value) -> void
 Moderato.Files.Abstractions.FileUploadStartError.Value.get -> object?
+Moderato.Files.Abstractions.IFileUploads
+Moderato.Files.Abstractions.IFileUploads.CompleteAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FileContentError>>!
+Moderato.Files.Abstractions.IFileUploads.FindAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.StoredFile?>!
+Moderato.Files.Abstractions.IFileUploads.StartAsync(Moderato.Files.Abstractions.FileUpload! upload, string! fileName, long size, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StartedUpload!, Moderato.Files.Abstractions.FileUploadStartError>>!
+Moderato.Files.Abstractions.IFileUploads.WriteAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FileContentError>>!
 Moderato.Files.Abstractions.IFiles
 Moderato.Files.Abstractions.IFiles.DownloadAsync(Moderato.Files.Abstractions.FileOwner! owner, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.DeliveredFile?>!
 Moderato.Files.Abstractions.IFiles.FindAsync(Moderato.Files.Abstractions.FileOwner! owner, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.StoredFile?>!
 Moderato.Files.Abstractions.IFiles.PickUpAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, Moderato.Files.Abstractions.FileOwner! owner, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FilePickUpError>>!
 Moderato.Files.Abstractions.IFiles.Remove(Moderato.Files.Abstractions.FileOwner! owner, System.Guid fileId) -> void
 Moderato.Files.Abstractions.IFiles.RemoveAll(Moderato.Files.Abstractions.FileOwner! owner) -> void
-Moderato.Files.Abstractions.IFileUploads
-Moderato.Files.Abstractions.IFileUploads.CompleteAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FileContentError>>!
-Moderato.Files.Abstractions.IFileUploads.FindAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.StoredFile?>!
-Moderato.Files.Abstractions.IFileUploads.StartAsync(Moderato.Files.Abstractions.FileUpload! upload, string! fileName, long size, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StartedUpload!, Moderato.Files.Abstractions.FileUploadStartError>>!
-Moderato.Files.Abstractions.IFileUploads.WriteAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FileContentError>>!
 Moderato.Files.Abstractions.SignedUpload
 Moderato.Files.Abstractions.SignedUpload.<Clone>$() -> Moderato.Files.Abstractions.SignedUpload!
 Moderato.Files.Abstractions.SignedUpload.Deconstruct(out System.Uri! Location, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Headers) -> void
@@ -207,6 +219,7 @@ Moderato.Files.Abstractions.StoredFile.State.init -> void
 Moderato.Files.Abstractions.StoredFile.StoredFile(System.Guid Id, string! Name, string! ContentType, long Size, string? Hash, Moderato.Files.Abstractions.FileState State, string! UploadedBy) -> void
 Moderato.Files.Abstractions.StoredFile.UploadedBy.get -> string!
 Moderato.Files.Abstractions.StoredFile.UploadedBy.init -> void
+const Moderato.Files.Abstractions.FileType.StartLength = 512 -> int
 override Moderato.Files.Abstractions.DeliveredFile.Equals(object? obj) -> bool
 override Moderato.Files.Abstractions.DeliveredFile.GetHashCode() -> int
 override Moderato.Files.Abstractions.DeliveredFile.ToString() -> string!
@@ -217,6 +230,10 @@ override Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.<Clone>$() -> Mo
 override Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.Equals(object? obj) -> bool
 override Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.GetHashCode() -> int
 override Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.ToString() -> string!
+override Moderato.Files.Abstractions.FileErrors.ContentMismatch.<Clone>$() -> Moderato.Files.Abstractions.FileErrors.ContentMismatch!
+override Moderato.Files.Abstractions.FileErrors.ContentMismatch.Equals(object? obj) -> bool
+override Moderato.Files.Abstractions.FileErrors.ContentMismatch.GetHashCode() -> int
+override Moderato.Files.Abstractions.FileErrors.ContentMismatch.ToString() -> string!
 override Moderato.Files.Abstractions.FileErrors.Empty.<Clone>$() -> Moderato.Files.Abstractions.FileErrors.Empty!
 override Moderato.Files.Abstractions.FileErrors.Empty.Equals(object? obj) -> bool
 override Moderato.Files.Abstractions.FileErrors.Empty.GetHashCode() -> int
@@ -278,6 +295,7 @@ override Moderato.Files.Abstractions.StoredFile.Equals(object? obj) -> bool
 override Moderato.Files.Abstractions.StoredFile.GetHashCode() -> int
 override Moderato.Files.Abstractions.StoredFile.ToString() -> string!
 override sealed Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.Equals(Moderato.Results.StateConflictError? other) -> bool
+override sealed Moderato.Files.Abstractions.FileErrors.ContentMismatch.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.Empty.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.InvalidName.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Files.Abstractions.FileErrors.NotClean.Equals(Moderato.Results.StateConflictError? other) -> bool
@@ -293,6 +311,8 @@ static Moderato.Files.Abstractions.FileContent.operator !=(Moderato.Files.Abstra
 static Moderato.Files.Abstractions.FileContent.operator ==(Moderato.Files.Abstractions.FileContent? left, Moderato.Files.Abstractions.FileContent? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.operator !=(Moderato.Files.Abstractions.FileErrors.AlreadyUploaded? left, Moderato.Files.Abstractions.FileErrors.AlreadyUploaded? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.AlreadyUploaded.operator ==(Moderato.Files.Abstractions.FileErrors.AlreadyUploaded? left, Moderato.Files.Abstractions.FileErrors.AlreadyUploaded? right) -> bool
+static Moderato.Files.Abstractions.FileErrors.ContentMismatch.operator !=(Moderato.Files.Abstractions.FileErrors.ContentMismatch? left, Moderato.Files.Abstractions.FileErrors.ContentMismatch? right) -> bool
+static Moderato.Files.Abstractions.FileErrors.ContentMismatch.operator ==(Moderato.Files.Abstractions.FileErrors.ContentMismatch? left, Moderato.Files.Abstractions.FileErrors.ContentMismatch? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.Empty.operator !=(Moderato.Files.Abstractions.FileErrors.Empty? left, Moderato.Files.Abstractions.FileErrors.Empty? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.Empty.operator ==(Moderato.Files.Abstractions.FileErrors.Empty? left, Moderato.Files.Abstractions.FileErrors.Empty? right) -> bool
 static Moderato.Files.Abstractions.FileErrors.InvalidName.operator !=(Moderato.Files.Abstractions.FileErrors.InvalidName? left, Moderato.Files.Abstractions.FileErrors.InvalidName? right) -> bool
@@ -324,12 +344,12 @@ static Moderato.Files.Abstractions.FileSizeExtensions.get_Megabytes(int count) -
 static Moderato.Files.Abstractions.FileType.Docx.get -> Moderato.Files.Abstractions.FileType!
 static Moderato.Files.Abstractions.FileType.ExtensionOf(string! fileName) -> string!
 static Moderato.Files.Abstractions.FileType.Jpeg.get -> Moderato.Files.Abstractions.FileType!
-static Moderato.Files.Abstractions.FileType.operator !=(Moderato.Files.Abstractions.FileType? left, Moderato.Files.Abstractions.FileType? right) -> bool
-static Moderato.Files.Abstractions.FileType.operator ==(Moderato.Files.Abstractions.FileType? left, Moderato.Files.Abstractions.FileType? right) -> bool
 static Moderato.Files.Abstractions.FileType.Pdf.get -> Moderato.Files.Abstractions.FileType!
 static Moderato.Files.Abstractions.FileType.Png.get -> Moderato.Files.Abstractions.FileType!
 static Moderato.Files.Abstractions.FileType.Webp.get -> Moderato.Files.Abstractions.FileType!
 static Moderato.Files.Abstractions.FileType.Xlsx.get -> Moderato.Files.Abstractions.FileType!
+static Moderato.Files.Abstractions.FileType.operator !=(Moderato.Files.Abstractions.FileType? left, Moderato.Files.Abstractions.FileType? right) -> bool
+static Moderato.Files.Abstractions.FileType.operator ==(Moderato.Files.Abstractions.FileType? left, Moderato.Files.Abstractions.FileType? right) -> bool
 static Moderato.Files.Abstractions.FileUpload.operator !=(Moderato.Files.Abstractions.FileUpload? left, Moderato.Files.Abstractions.FileUpload? right) -> bool
 static Moderato.Files.Abstractions.FileUpload.operator ==(Moderato.Files.Abstractions.FileUpload? left, Moderato.Files.Abstractions.FileUpload? right) -> bool
 static Moderato.Files.Abstractions.SignedUpload.operator !=(Moderato.Files.Abstractions.SignedUpload? left, Moderato.Files.Abstractions.SignedUpload? right) -> bool

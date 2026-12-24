@@ -57,11 +57,18 @@ public sealed partial class ModuleFilesBuilder
                 nameof(upload));
         }
 
-        if (upload.Container == FileUploadOptions.ZoneContainer)
+        if (upload.ScanDeadline < TimeSpan.FromMinutes(1) || upload.ScanDeadline > TimeSpan.FromHours(12))
         {
             throw new ArgumentException(
-                $"Upload '{upload.Purpose}': container '{FileUploadOptions.ZoneContainer}' is the temporary zone; "
-                + "choose another.",
+                $"Upload '{upload.Purpose}': the scan deadline must be 1 minute to 12 hours.",
+                nameof(upload));
+        }
+
+        if (upload.Container is FileUploadOptions.ZoneContainer or FileUploadOptions.QuarantineContainer)
+        {
+            throw new ArgumentException(
+                $"Upload '{upload.Purpose}': container '{upload.Container}' is kept for the upload zone or the "
+                + "quarantine; choose another.",
                 nameof(upload));
         }
 

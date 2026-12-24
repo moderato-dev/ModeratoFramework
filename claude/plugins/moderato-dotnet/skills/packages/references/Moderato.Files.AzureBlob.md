@@ -15,6 +15,20 @@ Keeps the files of [Moderato.Files](Moderato.Files.md) in Azure Blob Storage (`A
 
 `Credential` is code only. A wrong or missing setting stops the start.
 
+## Malware scan
+`files.UseAzureBlob().UseDefenderForStorage()` takes the verdict of Microsoft Defender for Storage from the blob index tags and keeps it in the file record.
+
+|Infrastructure|Why|
+|-|-|
+|Defender for Storage with on-upload malware scanning, results in blob index tags|Without the tags every upload ends as `ScanFailed`; not possible with a hierarchical namespace|
+|Exclude every container except `uploads`|Each file is scanned and paid once|
+|Built-in soft delete of malicious blobs off|The framework moves them to `quarantine`|
+|Right `Microsoft.Storage/storageAccounts/blobServices/containers/blobs/tags/read` for the app: a custom role|*Storage Blob Data Contributor* cannot read tags; *Owner* could also change them|
+|Nobody else may write tags|A tag is the answer the framework reads|
+|Monthly cap with an alert|Above the cap Defender stops scanning: uploads become `ScanFailed`, never clean|
+
+Defender tells no malware name or signature version: those stay empty in the record (details: its alert in Defender for Cloud).
+
 ## Rules
 - Role for the app identity: *Storage Blob Data Contributor* on the storage account. On a container only, `Redirect` also needs *Storage Blob Delegator* on the account: links are signed with a user delegation key, fetched once per few hours.
 - Bicep: `allowSharedKeyAccess: false`, `allowBlobPublicAccess: false`. Containers the app creates are private.

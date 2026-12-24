@@ -35,6 +35,33 @@ public abstract class BlobStoreContract
         Assert.Equal("second", await ReadAsync(blob));
     }
 
+    [Theory]
+    [InlineData(6)]
+    [InlineData(LargeSize)]
+    public async Task Creating_a_file_that_exists_keeps_the_first_one(int size)
+    {
+        var blob = await NewBlobAsync();
+
+        var created = await Store.TryCreateAsync(blob, Bytes("first"), Cancellation);
+        var createdAgain = await Store.TryCreateAsync(blob, new UploadStream(new byte[size]), Cancellation);
+
+        Assert.Equal((true, false), (created, createdAgain));
+        Assert.Equal("first", await ReadAsync(blob));
+    }
+
+    [Fact]
+    public async Task Of_two_creations_at_once_one_wins()
+    {
+        var blob = await NewBlobAsync();
+
+        var created = await Task.WhenAll(
+            Store.TryCreateAsync(blob, Bytes("one"), Cancellation),
+            Store.TryCreateAsync(blob, Bytes("two"), Cancellation));
+
+        Assert.Single(created, isCreated => isCreated);
+        Assert.Equal(created[0] ? "one" : "two", await ReadAsync(blob));
+    }
+
     [Fact]
     public async Task A_large_upload_of_unknown_length_arrives_whole()
     {

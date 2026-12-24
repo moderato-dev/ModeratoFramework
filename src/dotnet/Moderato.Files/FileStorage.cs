@@ -11,7 +11,8 @@ internal sealed class FileStorage(
     FileContainers containers,
     IOptions<FileStorageOptions> options,
     TimeProvider time,
-    ITenantContext? tenant
+    ITenantContext? tenant,
+    IFileScanner? scanner
 ) : IFileStorage
 {
     public FilePath CreatePath(string folder, Guid fileId) => new(tenant?.TenantId, folder, fileId);
@@ -24,6 +25,16 @@ internal sealed class FileStorage(
     {
         var blob = await LocateAsync(container, path, cancellationToken).ConfigureAwait(false);
         await store.WriteAsync(blob, content, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> TryCreateAsync(
+        string container,
+        FilePath path,
+        Stream content,
+        CancellationToken cancellationToken)
+    {
+        var blob = await LocateAsync(container, path, cancellationToken).ConfigureAwait(false);
+        return await store.TryCreateAsync(blob, content, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<FileContent?> OpenReadAsync(
@@ -54,6 +65,21 @@ internal sealed class FileStorage(
 
         var content = await store.OpenReadAsync(blob, cancellationToken).ConfigureAwait(false);
         return content is null ? new FileDownload(new FileMissing()) : new FileDownload(content);
+    }
+
+    public async Task<FileScanResult> ScanAsync(
+        string container,
+        FilePath path,
+        long size,
+        DateTimeOffset receivedAt,
+        CancellationToken cancellationToken)
+    {
+        if (scanner is null)
+            throw new InvalidOperationException("No file scanner: choose one in AddModeratoFiles.");
+
+        var blob = await LocateAsync(container, path, cancellationToken).ConfigureAwait(false);
+        return await scanner.ScanAsync(new ScannedFile(store, blob, size, receivedAt), cancellationToken)
+            .ConfigureAwait(false);
     }
 
     public async Task DeleteAsync(string container, FilePath path, CancellationToken cancellationToken)

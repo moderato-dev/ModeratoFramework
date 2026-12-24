@@ -30,6 +30,8 @@ namespace Moderato.ServiceDefaults;
 public static class ModeratoServiceDefaultsExtensions
 {
     private const string OtlpEndpointVariable = "OTEL_EXPORTER_OTLP_ENDPOINT";
+    // FilesTelemetry.MeterName, without a reference to that opt-in package.
+    private const string FilesMeterName = "Moderato.Files";
     private const string AppInsightsConnectionString = "APPLICATIONINSIGHTS_CONNECTION_STRING";
     private static readonly string[] HealthPathPrefix = ["/health"];
 
@@ -145,7 +147,7 @@ public static class ModeratoServiceDefaultsExtensions
                 .AddHttpClientInstrumentation()
                 .AddSqlClientInstrumentation())
             .WithMetrics(metrics => metrics
-                .AddMeter(MessagingTelemetry.MeterName, JobsTelemetry.MeterName)
+                .AddMeter(MessagingTelemetry.MeterName, JobsTelemetry.MeterName, FilesMeterName)
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation());

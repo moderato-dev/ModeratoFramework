@@ -36,7 +36,7 @@ builder.AddModeratoSharedSecret("Payments:FakePsp:WebhookSecret");
 |Container|`ValidateScopes` + `ValidateOnBuild` in every environment (a captive scoped service stops the host)|
 |Clock|`TimeProvider.System` unless the app registered one first|
 |Tracing|Sources `Moderato.Context`, `Moderato.Messaging`, `Moderato.Jobs` (constants, not strings), ASP.NET Core (health probes excluded), HttpClient, SqlClient (no statement text)|
-|Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, ASP.NET Core, HttpClient, runtime|
+|Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, `Moderato.Files`, ASP.NET Core, HttpClient, runtime|
 |Logs|OpenTelemetry logger (formatted message, scopes)|
 |Exporters|OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (standard `OTEL_*` variables); Azure Monitor when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set; both optional|
 |Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request, and while its services are disposed after the response, Trace/Debug are dropped (global buffer)|

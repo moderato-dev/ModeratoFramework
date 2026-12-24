@@ -7,6 +7,10 @@ public static class FilesModelBuilderExtensions
 {
     internal const int NameMaxLength = 255;
 
+    internal const int ScannerMaxLength = 100;
+
+    internal const int ThreatMaxLength = 200;
+
     /// <summary>Maps <see cref="FileTables.TableName"/> into the model's default schema. Call it in
     /// <c>OnModelCreating</c> of the module that keeps the records; the table comes from its migration
     /// (<c>FileTableScripts.CreateV1</c>).</summary>
@@ -32,12 +36,17 @@ public static class FilesModelBuilderExtensions
             file.Property(f => f.UploadedBy).HasMaxLength(256);
             file.Property(f => f.OwnerType).HasMaxLength(200);
             file.Property(f => f.OwnerId).HasMaxLength(200);
+            file.Property(f => f.ScannedWith).HasMaxLength(ScannerMaxLength);
+            file.Property(f => f.SignatureVersion).HasMaxLength(ScannerMaxLength);
+            file.Property(f => f.Threat).HasMaxLength(ThreatMaxLength);
             file.Property(f => f.Version).IsRowVersion();
             file.HasIndex(
                 f => new { f.TenantId, f.Module, f.OwnerType, f.OwnerId },
                 $"IX_{FileTables.TableName}_Owner");
             file.HasIndex(f => f.StartedAt, $"IX_{FileTables.TableName}_NotPickedUp")
                 .HasFilter("[PickedUpAt] IS NULL");
+            file.HasIndex(f => f.NextScanAt, $"IX_{FileTables.TableName}_NextScan")
+                .HasFilter("[NextScanAt] IS NOT NULL");
         });
         return modelBuilder;
     }

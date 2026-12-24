@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Mvc;
 using Moderato.AspNetCore.Files;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 using Moderato.Files.Abstractions;
@@ -22,7 +23,7 @@ public sealed class UploadingAFile(
         using var client = app.CreateClient();
 
         var started = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
-        using var response = await EventsApp.SendContentAsync(client, started.FileId, "floorplan");
+        using var response = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-plan");
 
         Assert.Null(started.Location);
         var file = await response.Content.ReadFromJsonAsync<FileUploadResponse>(EventsApp.Json, Token);
@@ -70,6 +71,8 @@ public sealed class UploadingAFile(
             Token);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(Token);
+        Assert.Matches("1.?000.?001 bytes, at most 1.?000.?000", problem!.Detail);
     }
 
     [Theory]
@@ -94,6 +97,57 @@ public sealed class UploadingAFile(
     }
 
     [Fact]
+    public async Task A_renamed_file_is_refused_when_its_content_arrives()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var started = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
+
+        using var response = await EventsApp.SendContentAsync(client, started.FileId, "PK\u0003\u0004-plan");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(
+            "files.content-mismatch",
+            await response.Content.ReadAsStringAsync(Token),
+            StringComparison.Ordinal);
+        Assert.Empty(app.Store.Blobs);
+    }
+
+    [Fact]
+    public async Task A_second_upload_that_was_already_running_never_replaces_the_accepted_content()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var started = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
+        var first = HttpStatusCode.Unused;
+        app.Store.OnceWhileWriting = async () =>
+        {
+            using var response = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-plan");
+            first = response.StatusCode;
+        };
+
+        using var refused = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-othr");
+
+        Assert.Equal(HttpStatusCode.OK, first);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal("%PDF-plan"u8.ToArray(), app.Store.Blobs.Values.Single());
+    }
+
+    [Fact]
+    public async Task Refused_content_ends_the_upload()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var started = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
+        using var refused = await EventsApp.SendContentAsync(client, started.FileId, "PK\u0003\u0004-plan");
+
+        using var again = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-plan");
+
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        Assert.Empty(app.Store.Blobs);
+    }
+
+    [Fact]
     public async Task Only_the_uploader_sees_and_fills_an_upload()
     {
         await using var app = await EventsApp.StartAsync(database.ConnectionString);
@@ -105,7 +159,7 @@ public sealed class UploadingAFile(
 
         foreach (var other in new[] { colleague, otherTenant })
         {
-            using var content = await EventsApp.SendContentAsync(other, started.FileId, "floorplan");
+            using var content = await EventsApp.SendContentAsync(other, started.FileId, "%PDF-plan");
             using var found = await other.GetAsync(progress, Token);
             Assert.Equal(HttpStatusCode.NotFound, content.StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, found.StatusCode);
@@ -123,9 +177,9 @@ public sealed class UploadingAFile(
         var fileId = await EventsApp.UploadAsync(client);
         var late = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
 
-        using var again = await EventsApp.SendContentAsync(client, fileId, "otherplan");
+        using var again = await EventsApp.SendContentAsync(client, fileId, "%PDF-othr");
         app.Time.Advance(TimeSpan.FromHours(1));
-        using var expired = await EventsApp.SendContentAsync(client, late.FileId, "floorplan");
+        using var expired = await EventsApp.SendContentAsync(client, late.FileId, "%PDF-plan");
 
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, expired.StatusCode);

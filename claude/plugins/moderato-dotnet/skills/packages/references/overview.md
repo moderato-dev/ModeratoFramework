@@ -43,7 +43,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Messaging.Abstractions` · `Moderato.Messaging`|`IOutbox`, handlers, `MessageOutcome` · registration, relay, pump, adapter ports (`IMessageTransport`, `IOutboxStore`, `IMessagingRegistry`)|
 |`Moderato.Messaging.InProcess`|In-process transport (modular monolith, tests)|
 |`Moderato.Files.Abstractions`|`FileUpload`, `IFiles`, `IFileUploads`, file errors: what a module's Application sees; opt-in|
-|`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter port `IBlobStore`; opt-in in the host (ADR-0059)|
+|`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 
 ## Level 2: integrations that bind a technology
@@ -57,13 +57,13 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
-|`Moderato.EntityFrameworkCore.Files` · `Moderato.AspNetCore.Files`|File records, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
+|`Moderato.EntityFrameworkCore.Files` · `Moderato.AspNetCore.Files`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
-|`Moderato.Files.AzureBlob` · `Moderato.Files.S3`|File storage in Azure Blob Storage · Amazon S3 and compatible|Azure.Storage.Blobs · AWSSDK.S3|
+|`Moderato.Files.AzureBlob` · `Moderato.Files.S3`|File storage in Azure Blob Storage, scanned by Defender · Amazon S3 and compatible|Azure.Storage.Blobs · AWSSDK.S3|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
 |`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
 |`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005)|EF Core (SQL Server)|

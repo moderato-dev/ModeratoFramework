@@ -1,5 +1,4 @@
 #nullable enable
-const Moderato.Files.AzureBlob.AzureBlobOptions.SectionName = "Moderato:Files:AzureBlob" -> string!
 Moderato.Files.AzureBlob.AzureBlobFilesBuilderExtensions
 Moderato.Files.AzureBlob.AzureBlobOptions
 Moderato.Files.AzureBlob.AzureBlobOptions.AzureBlobOptions() -> void
@@ -9,4 +8,6 @@ Moderato.Files.AzureBlob.AzureBlobOptions.Credential.get -> Azure.Core.TokenCred
 Moderato.Files.AzureBlob.AzureBlobOptions.Credential.set -> void
 Moderato.Files.AzureBlob.AzureBlobOptions.ServiceUri.get -> System.Uri?
 Moderato.Files.AzureBlob.AzureBlobOptions.ServiceUri.set -> void
+const Moderato.Files.AzureBlob.AzureBlobOptions.SectionName = "Moderato:Files:AzureBlob" -> string!
 static Moderato.Files.AzureBlob.AzureBlobFilesBuilderExtensions.UseAzureBlob(this Moderato.Files.ModeratoFilesBuilder! files, System.Action<Moderato.Files.AzureBlob.AzureBlobOptions!>? configure = null) -> Moderato.Files.ModeratoFilesBuilder!
+static Moderato.Files.AzureBlob.AzureBlobFilesBuilderExtensions.UseDefenderForStorage(this Moderato.Files.ModeratoFilesBuilder! files) -> Moderato.Files.ModeratoFilesBuilder!

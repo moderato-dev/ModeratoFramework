@@ -16,6 +16,26 @@ internal static class FileAudit
 
     public const string Downloaded = "audit.files.downloaded";
 
+    public const string Infected = "audit.files.infected";
+
+    public const string ScanFailed = "audit.files.scan-failed";
+
+    // The scan runs without a user: the uploader is a parameter.
+    public static void RecordVerdict(this IAuditRecorder audit, string key, FileRow file)
+    {
+        var parameters = ParametersOf(file);
+        parameters["uploadedBy"] = file.UploadedBy;
+        parameters["scanner"] = file.ScannedWith!;
+        if (file.Hash is { } hash)
+            parameters["hash"] = hash;
+        if (file.Threat is { } threat)
+            parameters["threat"] = threat;
+        if (file.SignatureVersion is { } version)
+            parameters["signatureVersion"] = version;
+
+        audit.Record(key, parameters, AuditCategory.Security, new AuditSubject(EntityType, $"{file.Id}"));
+    }
+
     public static void Record(this IAuditRecorder audit, string key, FileRow file) =>
         audit.Record(key, ParametersOf(file), AuditCategory.Change, new AuditSubject(EntityType, $"{file.Id}"));
 

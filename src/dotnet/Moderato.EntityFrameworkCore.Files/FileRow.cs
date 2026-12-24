@@ -44,6 +44,25 @@ internal sealed class FileRow
     // When the cleanup first found no content; the record goes after the retention.
     public DateTimeOffset? MissingSince { get; set; }
 
+    // From here on: the scan. When the content arrived.
+    public DateTimeOffset? ReceivedAt { get; set; }
+
+    public DateTimeOffset? ScanDeadline { get; set; }
+
+    // When the scan goes on; while one attempt runs, when another may start. Null: nothing left to do.
+    public DateTimeOffset? NextScanAt { get; set; }
+
+    public DateTimeOffset? ScannedAt { get; set; }
+
+    public string? ScannedWith { get; set; }
+
+    public string? SignatureVersion { get; set; }
+
+    public string? Threat { get; set; }
+
+    // Set when infected content left the upload zone for the quarantine.
+    public DateTimeOffset? QuarantinedAt { get; set; }
+
     public byte[] Version { get; set; } = [];
 
     public bool IsOwnedBy(FileOwner owner) => OwnerType == owner.EntityType && OwnerId == owner.EntityId;

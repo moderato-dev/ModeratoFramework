@@ -9,7 +9,8 @@ namespace Moderato.EntityFrameworkCore.Files;
 internal sealed class FileUploadOptionsValidator(
     IEnumerable<FilesUse> uses,
     IEnumerable<FilesHost> hosts,
-    IOptions<FileStorageOptions> storage
+    IOptions<FileStorageOptions> storage,
+    IFileScanner? scanner
 ) : IValidateOptions<FileUploadOptions>
 {
     private const string Section = FileUploadOptions.SectionName;
@@ -21,8 +22,10 @@ internal sealed class FileUploadOptionsValidator(
         string[] failures = [
             .. ProblemsOf(options),
             .. _uses.SelectMany(ProblemsOf),
+            .. LateScans(options),
             .. SharedFolders(),
             .. MissingContainers(),
+            .. MissingScanner(),
         ];
         return failures.Length == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
@@ -50,6 +53,9 @@ internal sealed class FileUploadOptionsValidator(
                 + $"{nameof(options.UploadLifetime)}.";
         }
 
+        if (options.EvidenceRetention < TimeSpan.FromDays(1) || options.EvidenceRetention > TimeSpan.FromDays(365))
+            yield return $"{Section}:{nameof(options.EvidenceRetention)} must be 1 day to 1 year.";
+
         if (options.OrphanRetention < TimeSpan.FromDays(1) || options.OrphanRetention > TimeSpan.FromDays(365))
             yield return $"{Section}:{nameof(options.OrphanRetention)} must be 1 day to 1 year.";
     }
@@ -69,6 +75,22 @@ internal sealed class FileUploadOptionsValidator(
         }
     }
 
+    // The cleanup would delete a file that may still be scanned.
+    private IEnumerable<string> LateScans(FileUploadOptions options) =>
+        _uses.SelectMany(use => use.Uploads)
+            .Where(upload => options.UploadLifetime + upload.ScanDeadline >= options.PickUpWindow)
+            .Select(upload => $"Upload '{upload.Purpose}': its {nameof(FileUpload.ScanDeadline)} plus "
+                + $"{nameof(options.UploadLifetime)} must be shorter than {Section}:{nameof(options.PickUpWindow)}.");
+
+    // Skipping the scan is a choice too, and stays visible in the host's code.
+    private IEnumerable<string> MissingScanner() => scanner is null
+        ?
+        [
+            "No file scanner is chosen: call UseDefenderForStorage(), UseDevScanner() (Development and Testing) or "
+            + "UseNoScanner() in AddModeratoFiles.",
+        ]
+        : [];
+
     // The cleanup deletes what has no record in a folder: a folder of two modules would lose files.
     private IEnumerable<string> SharedFolders() =>
         from use in _uses
@@ -83,6 +105,7 @@ internal sealed class FileUploadOptionsValidator(
         _uses.SelectMany(use => use.Uploads)
             .Select(upload => upload.Container)
             .Append(FileUploadOptions.ZoneContainer)
+            .Append(FileUploadOptions.QuarantineContainer)
             .Distinct()
             .Where(container => !storage.Value.Containers.ContainsKey(container))
             .Select(container => $"Container '{container}' is not configured; add "

@@ -25,7 +25,7 @@ public sealed class PickingUpAFile(
         Assert.Single(app.BlobsIn("documents"));
         Assert.Contains(app.Audit, record => record.ScopeKey == "audit.files.picked-up" && record.EntityType == "file");
         using var response = await client.GetAsync(EventsApp.Url($"{eventId}/floorplan"), Token);
-        Assert.Equal("floorplan", await response.Content.ReadAsStringAsync(Token));
+        Assert.Equal("%PDF-plan", await response.Content.ReadAsStringAsync(Token));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class PickingUpAFile(
         await using var app = await EventsApp.StartAsync(database.ConnectionString);
         using var client = app.CreateClient();
         var fileId = await EventsApp.UploadAsync(client);
-        await app.MarkCleanAsync(fileId);
+        await app.ScanAsync();
         using var colleague = app.CreateClient(userId: "user-2");
         using var otherTenant = app.CreateClient(TestTenants.Globex);
 
@@ -68,9 +68,9 @@ public sealed class PickingUpAFile(
         await using var app = await EventsApp.StartAsync(database.ConnectionString);
         using var client = app.CreateClient();
         var fileId = await EventsApp.UploadAsync(client);
-        await app.MarkCleanAsync(fileId);
+        await app.ScanAsync();
         var zone = app.Store.Blobs.Keys.Single();
-        app.Store.Blobs[zone] = "malware!!"u8.ToArray();
+        app.Store.Blobs[zone] = "%PDF-evil"u8.ToArray();
 
         using var response = await client.PostAsync(EventsApp.Url($"?floorplanId={fileId}"), null, Token);
         await app.RelayAsync();

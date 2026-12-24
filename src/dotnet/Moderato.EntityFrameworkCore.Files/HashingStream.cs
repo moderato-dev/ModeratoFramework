@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Moderato.Files.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Files;
 
@@ -9,6 +10,10 @@ internal sealed class HashingStream(
 ) : Stream
 {
     private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+
+    private readonly byte[] _start = new byte[FileType.StartLength];
+
+    public ReadOnlySpan<byte> Start => _start.AsSpan(0, (int)Math.Min(Count, _start.Length));
 
     public long Count { get; private set; }
 
@@ -69,6 +74,12 @@ internal sealed class HashingStream(
     private void Add(ReadOnlySpan<byte> bytes)
     {
         _hash.AppendData(bytes);
+        if (Count < _start.Length)
+        {
+            var missing = _start.AsSpan((int)Count);
+            bytes[..Math.Min(bytes.Length, missing.Length)].CopyTo(missing);
+        }
+
         Count += bytes.Length;
         if (IsTooLong)
             throw new IOException($"The file is larger than {maximum} bytes.");

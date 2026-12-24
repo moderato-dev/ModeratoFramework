@@ -19,6 +19,8 @@ public sealed class RegisteringFiles
         Assert.Contains("Moderato:Files:Uploads:MaxSize is not set", message, StringComparison.Ordinal);
         Assert.Contains("Moderato:Files:Uploads:AllowedExtensions", message, StringComparison.Ordinal);
         Assert.Contains("Container 'uploads' is not configured", message, StringComparison.Ordinal);
+        Assert.Contains("Container 'quarantine' is not configured", message, StringComparison.Ordinal);
+        Assert.Contains("No file scanner is chosen", message, StringComparison.Ordinal);
         Assert.Contains("Container 'documents' is not configured", message, StringComparison.Ordinal);
     }
 
@@ -47,7 +49,8 @@ public sealed class RegisteringFiles
     [Theory]
     [InlineData("products.floorplan", "documents", "is not 'events.")]
     [InlineData("events.Floorplan", "documents", "is not 'events.")]
-    [InlineData("events.floorplan", "uploads", "temporary zone")]
+    [InlineData("events.floorplan", "uploads", "kept for the upload zone")]
+    [InlineData("events.floorplan", "quarantine", "kept for the upload zone")]
     public void A_wrong_definition_is_refused_when_the_module_registers(
         string purpose,
         string container,
@@ -69,10 +72,36 @@ public sealed class RegisteringFiles
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
     }
 
-    private static string StartupErrorOf(string[] otherModules, Action<ModuleMessagingBuilder> configure)
+    [Fact]
+    public void The_cleanup_cannot_overtake_a_scan()
+    {
+        var upload = EventFiles.Floorplan with { ScanDeadline = TimeSpan.FromHours(12) };
+
+        var message = StartupErrorOf([], m => m
+            .UseEntityFrameworkFiles<EventsDbContext>(files => files.Upload(upload))
+            .HostEntityFrameworkFiles<EventsDbContext>(), ("Moderato:Files:Uploads:PickUpWindow", "12:00:00"));
+
+        Assert.Contains("its ScanDeadline plus UploadLifetime must be shorter", message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(59)]
+    [InlineData(43_201)]
+    public void A_scan_deadline_is_one_minute_to_twelve_hours(int seconds) =>
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddMessaging(
+            "events",
+            m => m.UseEntityFrameworkFiles<EventsDbContext>(files => files.Upload(
+                EventFiles.Floorplan with { ScanDeadline = TimeSpan.FromSeconds(seconds) }))));
+
+    private static string StartupErrorOf(
+        string[] otherModules,
+        Action<ModuleMessagingBuilder> configure,
+        params (string Key, string Value)[] settings)
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
+            .AddInMemoryCollection(settings.Select(setting => KeyValuePair.Create(setting.Key, (string?)setting.Value)))
+            .Build());
         services.AddMessaging("events", configure);
         foreach (var module in otherModules)
         {

@@ -21,6 +21,22 @@ internal sealed class AzureBlobStore(
     public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken) =>
         await ClientOf(blob).UploadAsync(content, new BlobUploadOptions(), cancellationToken).ConfigureAwait(false);
 
+    public async Task<bool> TryCreateAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
+    {
+        var options = new BlobUploadOptions { Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All } };
+        try
+        {
+            await ClientOf(blob).UploadAsync(content, options, cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (RequestFailedException exception) when (
+            exception.ErrorCode == BlobErrorCode.BlobAlreadyExists
+            || exception.ErrorCode == BlobErrorCode.ConditionNotMet)
+        {
+            return false;
+        }
+    }
+
     public async Task<FileContent?> OpenReadAsync(BlobLocation blob, CancellationToken cancellationToken)
     {
         try

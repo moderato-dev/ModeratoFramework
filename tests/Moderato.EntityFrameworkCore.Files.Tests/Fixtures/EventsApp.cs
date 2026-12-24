@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
@@ -14,7 +13,9 @@ using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Auditing.Primitives;
 using Moderato.Files;
+using Moderato.Files.Abstractions;
 using Moderato.Files.Tests.Fixtures;
+using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
@@ -29,8 +30,7 @@ namespace Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 /// module.</summary>
 internal sealed class EventsApp : IAsyncDisposable
 {
-    public static readonly JsonSerializerOptions Json =
-        new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+    public static readonly JsonSerializerOptions Json = JsonSerializerOptions.Web;
 
     private readonly WebApplication _app;
     private readonly string _connectionString;
@@ -46,6 +46,8 @@ internal sealed class EventsApp : IAsyncDisposable
 
     public InMemoryBlobStore Store { get; }
 
+    public StubScanner Scanner => (StubScanner)_app.Services.GetRequiredService<IFileScanner>();
+
     public FakeTimeProvider Time => (FakeTimeProvider)Store.Time;
 
     public IReadOnlyCollection<AuditRecordedIntegrationEvent> Audit =>
@@ -57,6 +59,7 @@ internal sealed class EventsApp : IAsyncDisposable
         string connectionString,
         bool isCentral = false,
         bool hasLinks = true,
+        bool isScanning = false,
         params (string Key, string Value)[] settings)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero));
@@ -70,6 +73,7 @@ internal sealed class EventsApp : IAsyncDisposable
             ["Moderato:Files:ContainerCreation"] = "Create",
             ["Moderato:Files:Containers:uploads:Delivery"] = "Stream",
             ["Moderato:Files:Containers:documents:Delivery"] = "Stream",
+            ["Moderato:Files:Containers:quarantine:Delivery"] = "Stream",
             ["Moderato:Files:Uploads:MaxSize"] = "1000000",
             ["Moderato:Files:Uploads:AllowedExtensions:0"] = "pdf",
             ["Moderato:Files:Uploads:AllowedExtensions:1"] = "mp4",
@@ -79,8 +83,7 @@ internal sealed class EventsApp : IAsyncDisposable
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddSingleton<AuditTrail>();
         builder.Services.AddSingleton<BrokenSaves>();
-        builder.Services.ConfigureHttpJsonOptions(
-            options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        builder.Services.AddModeratoLocalization(_ => { });
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddAuthorization();
@@ -88,13 +91,17 @@ internal sealed class EventsApp : IAsyncDisposable
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddModeratoTenantResolution();
         builder.Services.AddModeratoEndpoints();
-        builder.AddModeratoFiles(files => files.UseAdapter(
-            "InMemory",
-            services => services.AddSingleton<IBlobStore>(store)));
+        builder.AddModeratoFiles(files => files
+            .UseAdapter("InMemory", services => services.AddSingleton<IBlobStore>(store))
+            .UseScanner(_ => new StubScanner()));
         builder.AddModule<EventsModule>();
         if (isCentral)
             builder.AddModule<FilesModule>();
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
+
+        // The other tests scan when they say so (ScanAsync).
+        if (!isScanning)
+            builder.Services.Remove(builder.Services.Single(d => d.ImplementationType == typeof(FileScanService)));
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
@@ -134,7 +141,7 @@ internal sealed class EventsApp : IAsyncDisposable
         return (await response.Content.ReadFromJsonAsync<StartedFileUploadResponse>(Json, Token))!;
     }
 
-    public static async Task<Guid> UploadAsync(HttpClient client, string text = "floorplan")
+    public static async Task<Guid> UploadAsync(HttpClient client, string text = "%PDF-plan")
     {
         var started = await StartUploadAsync(client, "plan.pdf", text.Length);
         using var response = await SendContentAsync(client, started.FileId, text);
@@ -149,19 +156,26 @@ internal sealed class EventsApp : IAsyncDisposable
         return await client.PutAsync(Url($"floorplan/upload/{fileId}/content"), content, Token);
     }
 
-    public async Task<long> CreateEventWithFileAsync(HttpClient client, string text = "floorplan")
+    public async Task<long> CreateEventWithFileAsync(HttpClient client, string text = "%PDF-plan")
     {
         var fileId = await UploadAsync(client, text);
-        await MarkCleanAsync(fileId);
+        await ScanAsync();
         using var response = await client.PostAsync(Url($"?floorplanId={fileId}"), null, Token);
         response.EnsureSuccessStatusCode();
         await RelayAsync();
         return await response.Content.ReadFromJsonAsync<long>(Token);
     }
 
-    // The verdict of the scan, which is not part of these tests.
-    public Task MarkCleanAsync(Guid fileId) =>
-        ExecuteAsync($"UPDATE {_host}.Files SET State = 'Clean' WHERE Id = '{fileId}'");
+    // One pass over the files that are due now.
+    public async Task ScanAsync()
+    {
+        var scans = _app.Services.GetRequiredService<FileScans>();
+        foreach (var scan in await scans.ClaimAsync(_host, 100, Token))
+            await scans.ScanAsync(scan, Token);
+    }
+
+    public static async Task<FileState> StateOfAsync(HttpClient client, Guid fileId) =>
+        (await client.GetFromJsonAsync<FileUploadResponse>(Url($"floorplan/upload/{fileId}"), Json, Token))!.State;
 
     public Task ExecuteAsync(string statement) => FilesDatabase.ExecuteAsync(_connectionString, statement, Token);
 

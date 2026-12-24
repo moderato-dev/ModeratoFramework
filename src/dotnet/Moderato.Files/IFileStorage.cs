@@ -19,6 +19,14 @@ public interface IFileStorage
     /// <param name="cancellationToken">Cancels the write.</param>
     Task WriteAsync(string container, FilePath path, Stream content, CancellationToken cancellationToken);
 
+    /// <summary>Writes a new file and never replaces one. The file is visible only when all bytes are in.</summary>
+    /// <param name="container">The container name, as the host configures it.</param>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="content">The bytes, read from the current position to the end.</param>
+    /// <param name="cancellationToken">Cancels the write.</param>
+    /// <returns><see langword="false"/> when the file is already there; it stays as it was.</returns>
+    Task<bool> TryCreateAsync(string container, FilePath path, Stream content, CancellationToken cancellationToken);
+
     /// <summary>Opens a file for the server itself (scan, preview), whatever the delivery of the container.</summary>
     /// <returns>The content, or <see langword="null"/> when there is no such file.</returns>
     Task<FileContent?> OpenReadAsync(string container, FilePath path, CancellationToken cancellationToken);
@@ -30,6 +38,16 @@ public interface IFileStorage
         string container,
         FilePath path,
         FileDownloadHeaders headers,
+        CancellationToken cancellationToken);
+
+    /// <summary>Asks the scanner of the host once about a file of <paramref name="size"/> bytes, whose content arrived
+    /// at <paramref name="receivedAt"/>.</summary>
+    /// <exception cref="InvalidOperationException">The host chose no scanner.</exception>
+    Task<FileScanResult> ScanAsync(
+        string container,
+        FilePath path,
+        long size,
+        DateTimeOffset receivedAt,
         CancellationToken cancellationToken);
 
     /// <summary>Deletes a file; no error when it is already gone.</summary>

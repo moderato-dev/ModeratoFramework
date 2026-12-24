@@ -51,11 +51,12 @@ public sealed class RunningTheFilesModule(
             ["ConnectionStrings:Default"] = database.Database.ConnectionString,
             ["Moderato:Files:ContainerCreation"] = "Create",
             ["Moderato:Files:Containers:uploads:Delivery"] = "Stream",
+            ["Moderato:Files:Containers:quarantine:Delivery"] = "Stream",
             ["Moderato:Files:FileSystem:RootPath"] = _root.FullName,
             ["Moderato:Files:Uploads:MaxSize"] = "1000",
             ["Moderato:Files:Uploads:AllowedExtensions:0"] = "pdf",
         });
-        builder.AddModeratoFiles(files => files.UseFileSystem());
+        builder.AddModeratoFiles(files => files.UseFileSystem().UseNoScanner());
         builder.AddFilesModule(files => files
             .UsedBy("events")
             .UseSqlServerConnectionString("Files", fallbackName: "Default"));
@@ -70,7 +71,7 @@ public sealed class RunningTheFilesModule(
         await SchemaAssert.MatchesModelAsync(scope.ServiceProvider.GetRequiredService<FilesDbContext>());
         var cleaned = await scope.ServiceProvider.GetRequiredKeyedService<IFileCleanup>(FilesModule.ModuleName)
             .CleanUpAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(new FileCleanupResult(0, 0, 0), cleaned);
+        Assert.Equal(new FileCleanupResult(0, 0, 0, 0), cleaned);
         Assert.Equal(["files.clean-up"], host.Services.GetRequiredService<IJobRegistry>().JobNames);
     }
 

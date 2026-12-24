@@ -22,7 +22,7 @@ public sealed class DeletingFiles(
         await using var app = await EventsApp.StartAsync(database.ConnectionString, isCentral);
         using var client = app.CreateClient();
         var eventId = await app.CreateEventWithFileAsync(client);
-        var kept = await app.CreateEventWithFileAsync(client, "kept");
+        var kept = await app.CreateEventWithFileAsync(client, "%PDF-kept");
         var count = await app.CountRecordsAsync();
 
         using var response = await client.DeleteAsync(EventsApp.Url($"{eventId}"), Token);
@@ -33,7 +33,7 @@ public sealed class DeletingFiles(
         Assert.Single(app.BlobsIn("documents"));
         Assert.Contains(app.Audit, record => record.ScopeKey == "audit.files.deleted");
         using var other = await client.GetAsync(EventsApp.Url($"{kept}/floorplan"), Token);
-        Assert.Equal("kept", await other.Content.ReadAsStringAsync(Token));
+        Assert.Equal("%PDF-kept", await other.Content.ReadAsStringAsync(Token));
     }
 
     [Fact]
@@ -82,6 +82,33 @@ public sealed class DeletingFiles(
         Assert.Equal(0, early.NotPickedUp);
         Assert.Equal(2, inTime.NotPickedUp);
         Assert.Empty(app.Store.Blobs);
+    }
+
+    [Fact]
+    public async Task Evidence_of_malware_stays_for_its_retention()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        await app.ExecuteAsync("DELETE FROM events.Files");
+        await EventsApp.UploadAsync(client);
+        app.Scanner.Answer(new ScanThreat("Eicar"));
+        await app.ScanAsync();
+        await app.Store.WriteAsync(
+            new(new(null, "quarantine"), $"{TestTenants.Acme}/floorplans/{Guid.NewGuid()}"),
+            Stream.Null,
+            Token);
+
+        app.Time.Advance(TimeSpan.FromDays(29));
+        var early = await app.CleanUpAsync();
+        var kept = app.BlobsIn("quarantine").Count();
+        app.Time.Advance(TimeSpan.FromDays(1));
+        var late = await app.CleanUpAsync();
+
+        Assert.Equal(new FileCleanupResult(0, 1, 0, 0), early);
+        Assert.Equal(1, kept);
+        Assert.Equal(new FileCleanupResult(0, 0, 0, 1), late);
+        Assert.Empty(app.Store.Blobs);
+        Assert.Equal(0, await app.CountRecordsAsync());
     }
 
     [Fact]

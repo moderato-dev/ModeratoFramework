@@ -11,6 +11,10 @@ public sealed class FileUploadOptions
     /// any other container.</summary>
     public const string ZoneContainer = "uploads";
 
+    /// <summary>The container infected files are moved to, as evidence: no endpoint reads it. The host configures it as
+    /// any other container.</summary>
+    public const string QuarantineContainer = "quarantine";
+
     /// <summary>The largest file, in bytes. Required: the app does not start without a choice.</summary>
     public long? MaxSize { get; set; }
 
@@ -24,6 +28,14 @@ public sealed class FileUploadOptions
     /// <summary>How long a file waits for its action before the cleanup deletes it; 1 hour to 30 days, and longer than
     /// <see cref="UploadLifetime"/>.</summary>
     public TimeSpan PickUpWindow { get; set; } = TimeSpan.FromHours(24);
+
+    /// <summary>How long an infected file and its record stay in the quarantine before the cleanup deletes them; 1 day
+    /// to 1 year.</summary>
+    public TimeSpan EvidenceRetention { get; set; } = TimeSpan.FromDays(30);
+
+    /// <summary>Runs the scans of new uploads in this host. Off: another host with the same modules, such as the
+    /// worker, must run them, or no file ever becomes clean.</summary>
+    public bool IsScanningEnabled { get; set; } = true;
 
     /// <summary>How long the cleanup leaves content without a record, or a record without content, before it deletes
     /// it; 1 day to 1 year. Long enough to restore a backup.</summary>
