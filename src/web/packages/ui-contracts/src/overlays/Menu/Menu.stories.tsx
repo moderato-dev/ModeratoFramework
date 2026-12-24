@@ -1,6 +1,6 @@
 import { Menu } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { fn, userEvent } from 'storybook/test';
 
 const meta = { title: 'Overlays/Menu' } satisfies Meta;
 export default meta;
@@ -19,4 +19,11 @@ export const MenuStory: Story = {
       ]}
     />
   ),
+};
+export const MenuOpen: Story = {
+  ...MenuStory,
+  name: 'Menu open',
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button'));
+  },
 };

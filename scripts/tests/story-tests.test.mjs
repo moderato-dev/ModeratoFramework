@@ -12,7 +12,7 @@ const read = (path) => readFileSync(join(root, path), 'utf8');
 const contracts = { folder: 'ui-map-contracts', name: '@moderato-dev/ui-map-contracts', stories: 2, scripts: {}, storybook: '' };
 const implementation = {
   folder: 'ui-map', name: '@moderato-dev/ui-map', stories: 0, scripts: { 'test:stories': 'vitest run' },
-  storybook: "stories: [contractStories(import.meta.resolve('@moderato-dev/ui-map-contracts/components'))]",
+  storybook: "stories: [contractStories({ relativeTo: import.meta.dirname, components: import.meta.resolve('@moderato-dev/ui-map-contracts/components') })]",
 };
 
 describe('storyGaps names every package whose stories no browser check runs', () => {

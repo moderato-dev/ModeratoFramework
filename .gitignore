@@ -20,6 +20,7 @@ coverage/
 storybook-static/
 playwright-report/
 test-results/
+.vitest/
 
 # Pack smoke test: lock file pins the content hash of the last local pack (scripts/pack-smoke.mjs recreates it)
 tests/PackSmoke/**/packages.lock.json

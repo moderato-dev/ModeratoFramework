@@ -27,7 +27,8 @@ render(testApp({ features: [ordersFeature], fetch: backend, path, i18n, user: { 
 - Little logic in the frontend; where present (hooks, formatting): Vitest.
 
 ## UI components (`@moderato-dev/ui-tailwind`)
-- Stories for every state (loading, error, disabled, long text), next to the contract in `ui-contracts` (`src/<family>/<Name>/<Name>.stories.tsx`): every adapter renders them via `contractStories()`. `stories.test.tsx` renders every story in jsdom and runs axe over it (no violations); Storybook has `addon-a11y`. CI also builds Storybook (`pnpm storybook:build`).
+- Stories for every state (loading, error, disabled, long text), next to the contract in `ui-contracts` (`src/<family>/<Name>/<Name>.stories.tsx`): every adapter renders them via `contractStories()`. `stories.test.tsx` renders every story in jsdom and runs axe over it (no violations); Storybook has `addon-a11y`. CI runs every story in Chromium, light and dark: axe with contrast, and the approved screenshot (`node scripts/story-tests.mjs`, ADR-0060).
+- A state the user must open or focus is a story with a `play` (`MenuOpen`, `Focused`): jsdom shows no focus ring, the screenshot does. Fixed data only (no today's date, no random value).
 - Conformance tests: every contract implemented; CSS modules use tokens and BEM only.
 
 ## Playwright: a folder per feature, three typed layers

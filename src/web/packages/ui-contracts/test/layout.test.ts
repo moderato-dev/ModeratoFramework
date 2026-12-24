@@ -57,9 +57,13 @@ describe('contractStories()', () => {
   });
 
   it('points at another contract package from its components entry', () => {
-    expect(contractStories('file:///repo/ui-map-contracts/dist/components.js').directory).toBe(
-      '/repo/ui-map-contracts/dist',
-    );
+    const components = 'file:///repo/ui-map-contracts/dist/components.js';
+    expect(contractStories({ components }).directory).toBe('/repo/ui-map-contracts/dist');
+  });
+
+  it('gives a folder relative to .storybook, for the Vitest add-on', () => {
+    const { directory } = contractStories({ relativeTo: `${src}/../../ui-map/.storybook` });
+    expect(directory).toBe('../../ui-contracts/src');
   });
 
   it('finds the stories next to their contracts', () => {

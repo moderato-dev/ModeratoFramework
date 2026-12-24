@@ -1,6 +1,6 @@
 import { Button } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
+import { fn, userEvent } from 'storybook/test';
 
 const meta = {
   title: 'Actions/Button',
@@ -19,4 +19,9 @@ export const Disabled: Story = { args: { variant: 'primary', isDisabled: true } 
 export const Pending: Story = { args: { variant: 'primary', isPending: true } };
 export const IconOnly: Story = {
   args: { 'aria-label': 'Close', children: <span aria-hidden="true">×</span> },
+};
+export const Focused: Story = {
+  play: async () => {
+    await userEvent.tab();
+  },
 };

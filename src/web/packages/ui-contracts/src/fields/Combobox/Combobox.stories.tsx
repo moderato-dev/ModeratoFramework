@@ -1,6 +1,7 @@
 import { Combobox, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { userEvent } from 'storybook/test';
 
 const meta = { title: 'Fields/Combobox' } satisfies Meta;
 export default meta;
@@ -40,4 +41,11 @@ export const ComboboxStates: Story = {
       <SearchingCombobox isLoading />
     </Stack>
   ),
+};
+
+export const ComboboxOpen: Story = {
+  render: () => <SearchingCombobox />,
+  play: async ({ canvas }) => {
+    await userEvent.type(canvas.getByRole('combobox'), 'a');
+  },
 };
