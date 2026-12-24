@@ -25,7 +25,6 @@ public static class UnitOwnership
 
     private const int SlugMaxLength = 63;
     private const int NameMaxLength = 128;
-    private const int Unlimited = -1;
 
     private static readonly Expression<Func<bool>> NotConfigured = () => ThrowNotConfigured();
 
@@ -80,7 +79,7 @@ public static class UnitOwnership
             .IsUnicode(false).IsConcurrencyToken();
         builder.Property(unit => unit.Name).HasMaxLength(NameMaxLength);
         builder.Property(unit => unit.ArchivedAt).IsConcurrencyToken();
-        builder.Property<string?>(FormerSlugsProperty).HasMaxLength(Unlimited).IsUnicode(false);
+        builder.Property<string?>(FormerSlugsProperty).HasColumnType("varchar(max)").IsUnicode(false);
         builder.HasAnnotation(UnitAnnotation, true);
         if (UnitTypes.ParentOf(typeof(TUnit)) is { } parent)
         {
