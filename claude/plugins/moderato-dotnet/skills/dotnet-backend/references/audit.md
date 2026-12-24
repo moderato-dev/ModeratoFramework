@@ -5,7 +5,7 @@
 - Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`).
 
 ## Audit scopes
-1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit)) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).
+1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit), MOD0803) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).
 2. Changes = children: the `SaveChanges` interceptor diffs registered rows (snapshot) into records.
 3. Scope ID, parent ID, OTel trace ID.
 4. Sync calls inherit as child scope; events and jobs carry the scope ID.
@@ -13,7 +13,7 @@
 6. Level per module/entity (`AddAuditPolicy(module, level, audit => audit.Entity("customer", AuditLevel.Full, c => c.ExcludeValue("name")))`) and per field.
 
 ## Wiring (per module)
-`modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
+`modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`); every aggregate, checked by `AuditingEvery<Module>Aggregate`. Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
 
 ## Storage
 - Records go to the module's outbox in the same transaction → relay → wire contract `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`) → central audit module (at least once, stored once by `RecordId`). Broker later, same outbox.

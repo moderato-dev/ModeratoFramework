@@ -1,0 +1,138 @@
+using System.Collections.Immutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
+
+namespace Moderato.Analyzers.Messaging;
+
+/// <summary>
+/// MOD0602: an <c>IIntegrationEventHandler&lt;T&gt;</c> or <c>IJob&lt;T&gt;</c> starts an effect outside its save that
+/// a second run cannot recognise: a job scheduled without a deduplication key, or an idempotency or deduplication key
+/// that is new on every run.
+/// </summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class RepeatedEffectAnalyzer : DiagnosticAnalyzer
+{
+    private const string Jobs = "Moderato.Jobs.Abstractions.";
+    private const string KeyParameter = "idempotencyKey";
+
+    private static readonly string[] RepeatedTypes =
+        ["Moderato.Messaging.Abstractions.IIntegrationEventHandler`1", Jobs + "IJob`1"];
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
+        ImmutableArray.Create(Descriptors.RepeatedEffect);
+
+    public override void Initialize(AnalysisContext context)
+    {
+        context.EnableConcurrentExecution();
+        context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        context.RegisterCompilationStartAction(start =>
+        {
+            ImmutableArray<INamedTypeSymbol> repeated =
+                [.. RepeatedTypes.Select(start.Compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()];
+            if (repeated.IsEmpty || CompilationKinds.IsTestProject(start.Compilation))
+                return;
+
+            var types = new KnownTypes(start.Compilation);
+            start.RegisterOperationAction(c => Analyze(c, repeated, types), OperationKind.Invocation);
+        });
+    }
+
+    private static void Analyze(
+        OperationAnalysisContext context, ImmutableArray<INamedTypeSymbol> repeated, KnownTypes types)
+    {
+        if (context.ContainingSymbol.ContainingType is not { } type || !type.AllInterfaces.Any(
+            contract => repeated.Contains(contract.OriginalDefinition, SymbolEqualityComparer.Default)))
+            return;
+
+        var call = (IInvocationOperation)context.Operation;
+        if (types.ProblemOf(call) is { } problem)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                Descriptors.RepeatedEffect,
+                call.Syntax is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access }
+                    ? access.Name.GetLocation()
+                    : call.Syntax.GetLocation(),
+                type.Name,
+                problem));
+        }
+    }
+
+    private sealed class KnownTypes(
+        Compilation compilation
+    )
+    {
+        private readonly INamedTypeSymbol? _scheduler = compilation.GetTypeByMetadataName(Jobs + "IJobScheduler");
+
+        private readonly INamedTypeSymbol? _schedulerExtensions = compilation.GetTypeByMetadataName(
+            Jobs + "JobSchedulerExtensions");
+
+        private readonly INamedTypeSymbol? _jobOptions = compilation.GetTypeByMetadataName(Jobs + "JobOptions");
+
+        private readonly INamedTypeSymbol? _outbound = compilation.GetTypeByMetadataName(
+            "Moderato.Http.HttpRequestMessageExtensions");
+
+        private readonly INamedTypeSymbol? _guid = compilation.GetTypeByMetadataName("System.Guid");
+
+        public string? ProblemOf(IInvocationOperation call)
+        {
+            var method = call.TargetMethod;
+            if (method.Name is "ScheduleAsync" or "EnqueueAsync"
+                && (Is(method.ContainingType, _scheduler) || Is(method.ContainingType, _schedulerExtensions)))
+                return HasDeduplicationKey(call) ? null : "schedules a job without a deduplication key";
+
+            if (method.Name == "Deduplicate" && Is(method.ContainingType, _jobOptions))
+                return call.Arguments.Any(argument => IsNew(argument.Value))
+                    ? "makes a new deduplication key on every run"
+                    : null;
+
+            var isOutbound = method.Name == "WithIdempotencyKey" && Is(method.ContainingType, _outbound);
+            return call.Arguments.Any(argument =>
+                (isOutbound && argument.Parameter?.Name == "key" && IsMissing(argument))
+                || (IsKey(argument.Parameter, isOutbound) && IsNew(argument.Value)))
+                    ? "makes a new idempotency key on every run"
+                    : null;
+        }
+
+        private static bool IsKey(IParameterSymbol? parameter, bool isOutbound) =>
+            (isOutbound && parameter?.Name == "key")
+            || string.Equals(parameter?.Name, KeyParameter, StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsMissing(IArgumentOperation argument) =>
+            argument.ArgumentKind == ArgumentKind.DefaultValue
+            || argument.Value.ConstantValue is { HasValue: true, Value: null };
+
+        private bool HasDeduplicationKey(IInvocationOperation call) =>
+            call.Arguments.Any(argument => Is(argument.Parameter?.Type, _jobOptions)
+                && argument.Value is not IPropertyReferenceOperation { Property.Name: "Default" });
+
+        // A Guid.NewGuid() or <Id>.New() in the value, or in the initializer of a local it reads.
+        private bool IsNew(IOperation value) =>
+            value.DescendantsAndSelf().Any(operation => operation switch
+            {
+                IInvocationOperation call => IsNewId(call.TargetMethod),
+                ILocalReferenceOperation local => InitializerOf(local) is { } initializer
+                    && initializer.DescendantsAndSelf().OfType<IInvocationOperation>().Any(
+                        call => IsNewId(call.TargetMethod)),
+                _ => false,
+            });
+
+        private bool IsNewId(IMethodSymbol method) =>
+            method.IsStatic
+            && (Is(method.ContainingType, _guid)
+                ? method.Name is "NewGuid" or "CreateVersion7"
+                : method.Name == "New" && Is(method.ReturnType, method.ContainingType));
+
+        private static IOperation? InitializerOf(ILocalReferenceOperation local) =>
+            local.Local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is VariableDeclaratorSyntax
+            {
+                Initializer.Value: { } value
+            }
+                ? local.SemanticModel?.GetOperation(value)
+                : null;
+
+        private static bool Is(ITypeSymbol? type, INamedTypeSymbol? expected) =>
+            expected is not null && SymbolEqualityComparer.Default.Equals(type, expected);
+    }
+}

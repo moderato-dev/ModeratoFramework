@@ -13,8 +13,6 @@ namespace Moderato.Analyzers.Api;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
 {
-    private const string EndpointInterface = "Moderato.AspNetCore.Endpoints.IEndpoint";
-
     private static readonly string[] BindingAttributes =
     [
         "Microsoft.AspNetCore.Mvc.FromRouteAttribute",
@@ -50,7 +48,7 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.RegisterCompilationStartAction(start =>
         {
-            var endpoint = start.Compilation.GetTypeByMetadataName(EndpointInterface);
+            var endpoint = start.Compilation.GetTypeByMetadataName(EndpointTypes.Endpoint);
             var handlerType = start.Compilation.GetSpecialType(SpecialType.System_Delegate);
             if (endpoint is null || CompilationKinds.IsTestProject(start.Compilation))
                 return;
@@ -68,7 +66,7 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> attributes, ImmutableArray<INamedTypeSymbol> selfBound)
     {
         var invocation = (IInvocationOperation)context.Operation;
-        if (!invocation.TargetMethod.Name.StartsWith("Map", StringComparison.Ordinal) || !IsInEndpoint(
+        if (!invocation.TargetMethod.Name.StartsWith("Map", StringComparison.Ordinal) || !EndpointTypes.IsInEndpoint(
             context.ContainingSymbol,
             endpoint))
             return;
@@ -104,17 +102,6 @@ public sealed class EndpointHandlerAnalyzer : DiagnosticAnalyzer
                     invocation.TargetMethod.Name));
             }
         }
-    }
-
-    private static bool IsInEndpoint(ISymbol? symbol, INamedTypeSymbol endpoint)
-    {
-        for (var type = symbol?.ContainingType; type is not null; type = type.ContainingType)
-        {
-            if (type.AllInterfaces.Any(item => SymbolEqualityComparer.Default.Equals(item, endpoint)))
-                return true;
-        }
-
-        return false;
     }
 
     private static bool HasBindingSource(IParameterSymbol parameter, ImmutableArray<INamedTypeSymbol> attributes) =>
