@@ -19,6 +19,12 @@ Accepted · security · 2026-12-23
 - One connection = one user in one tenant, picked while connecting; the token carries the tenant id. A second tenant is a second connection. More tenants per connection is added when a client app needs it.
 - Lifetimes are chosen per app, no default (#257). The maximum is a layered setting (ADR-0058): app → platform → tenant, each level only shorter.
 
+**Applications and permissions** (#255)
+- What calls the app is an *application*: web application, MCP client or API client; each is registered as an OAuth client, in one place. Personal keys come later (#258).
+- The app declares permission groups in code; a group is an OAuth scope over the permissions of ADR-0039. One permission can be a group, so access can go down to one tool.
+- A call gets the permissions that its groups and its user share, worked out at each token check, not stored in the token.
+- An endpoint takes a token only when it says so; next to the session or instead of it.
+
 **Keys**
 - Signing and encryption certificates come from Key Vault or from another certificate or secret store that the host supplies. In production the app does not start without that choice; local development uses development certificates.
 - Several certificates can be active side by side: OpenIddict uses the one that expires last for new tokens, the others still read existing ones. Rotating = add the new one on all instances, remove the old one when the longest token made with it has ended.

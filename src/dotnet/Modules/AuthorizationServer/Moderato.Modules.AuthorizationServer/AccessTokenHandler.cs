@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Authorization;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -20,12 +22,13 @@ internal sealed class AccessTokenHandler(
     ILoggerFactory logger,
     UrlEncoder encoder,
     ConnectedUsers users,
+    PermissionGroups groups,
+    IOptions<PermissionOptions> permissions,
     RememberedTokenChecks remembered,
     TimeProvider time
 ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder),
     IAuthenticationRequestHandler
 {
-    private const string Prefix = "Bearer ";
     private static readonly string[] BearerMethods = ["header"];
 
     public async Task<bool> HandleRequestAsync()
@@ -43,6 +46,7 @@ internal sealed class AccessTokenHandler(
                 ["resource"] = resource.HasValue ? UrlOf(resource) : issuer.AbsoluteUri,
                 ["authorization_servers"] = new[] { issuer.AbsoluteUri },
                 ["bearer_methods_supported"] = BearerMethods,
+                ["scopes_supported"] = groups.Names,
             },
             Context.RequestAborted);
         return true;
@@ -50,7 +54,7 @@ internal sealed class AccessTokenHandler(
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (Token() is not { } token || SharedAddress.Of(Request).Base is not { } issuer)
+        if (AccessTokenScheme.TokenIn(Request) is not { } token || SharedAddress.Of(Request).Base is not { } issuer)
             return AuthenticateResult.NoResult();
 
         if (remembered.Find(token, issuer) is { } known)
@@ -61,10 +65,10 @@ internal sealed class AccessTokenHandler(
         if (result.Principal is not { } accepted)
             return AuthenticateResult.Fail("The access token is not valid.");
 
-        if (await users.FindAsync(accepted, Context.RequestAborted) is null)
+        if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)
             return AuthenticateResult.Fail("The user of the access token can no longer use the app.");
 
-        var principal = PrincipalOf(accepted);
+        var principal = PrincipalOf(accepted, user.Permissions);
         remembered.Add(token, issuer, principal, checkedAt, accepted.GetExpirationDate() ?? checkedAt);
         return Success(principal);
     }
@@ -80,22 +84,18 @@ internal sealed class AccessTokenHandler(
             $"Bearer {(isRefused ? "error=\"invalid_token\", " : "")}resource_metadata=\"{metadata}\"";
     }
 
-    private string? Token() =>
-        Request.Headers.Authorization is [{ } header] && header.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)
-            ? header[Prefix.Length..].Trim()
-            : null;
-
-    // Without the token's own bookkeeping claims.
-    private ClaimsPrincipal PrincipalOf(ClaimsPrincipal accepted)
+    // Without the token's own bookkeeping claims. The permissions: what the user may do now, within the token's groups.
+    private ClaimsPrincipal PrincipalOf(ClaimsPrincipal accepted, IReadOnlyList<string> userPermissions)
     {
-        string[] kept = [Claims.Subject, Claims.Name, users.TenantClaimType];
-        return new ClaimsPrincipal(
-            new ClaimsIdentity(
-                accepted.Claims.Where(claim => kept.Contains(claim.Type)).Select(
-                    claim => new Claim(claim.Type, claim.Value)),
-                Scheme.Name,
-                Claims.Name,
-                Claims.Role));
+        string[] kept =
+            [Claims.Subject, Claims.Name, Claims.ClientId, ApplicationKinds.ChannelClaimType, users.TenantClaimType];
+        var allowed = groups.PermissionsOf(accepted.GetScopes());
+        var claims = accepted.Claims.Where(claim => kept.Contains(claim.Type))
+            .Select(claim => new Claim(claim.Type, claim.Value))
+            .Append(new Claim(ModeratoClaimTypes.PermissionLimit, string.Join(' ', allowed)))
+            .Concat(userPermissions.Where(allowed.Contains).Select(
+                permission => new Claim(permissions.Value.ClaimType, permission)));
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, Claims.Name, Claims.Role));
     }
 
     private AuthenticateResult Success(ClaimsPrincipal principal)

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.MultiTenancy;
 using OpenIddict.Server;
 using OpenIddict.Validation;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -38,6 +39,8 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         var services = builder.Services;
         var hasTestKeys = settings.Certificates is null
             && (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(TestingEnvironment));
+        services.AddSingleton(settings.Groups);
+        services.Configure<WorkOriginOptions>(origins => origins.ChannelClaimType = ApplicationKinds.ChannelClaimType);
         services.AddOptions<AuthorizationServerOptions>()
             .BindConfiguration(AuthorizationServerDefaults.SectionName)
             .Configure(options => options.HasCertificates = hasTestKeys || settings.Certificates is not null);
@@ -52,7 +55,11 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
             .AddCore(core => core.UseEntityFrameworkCore()
                 .UseDbContext<AuthorizationServerDbContext>()
                 .ReplaceDefaultEntities<Guid>())
-            .AddServer(server => ConfigureServer(server, builder.Environment, hasTestKeys))
+            .AddServer(server =>
+            {
+                ConfigureServer(server, builder.Environment, hasTestKeys);
+                server.RegisterScopes([.. settings.Groups.Names]);
+            })
             .AddValidation(ConfigureValidation);
         services.PostConfigure<OpenIddictServerOptions>(CertificateCredentials.PutOnlyReadingLast);
 
@@ -61,6 +68,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddSingleton<TokenLifetimes>();
         services.AddSingleton<RememberedTokenChecks>();
         services.AddScoped<IUserConnections, UserConnections>();
+        services.AddSingleton<IApplications, Applications>();
         services.AddSingleton<TokenCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<TokenCleanup>());
         AccessTokenScheme.AddTo(services);

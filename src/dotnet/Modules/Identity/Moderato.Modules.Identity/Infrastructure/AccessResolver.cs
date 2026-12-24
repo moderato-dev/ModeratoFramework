@@ -49,7 +49,9 @@ internal sealed class AccessResolver(
         var grants = new List<RoleGrant>();
         foreach (var role in rows.GroupBy(row => row.Role, StringComparer.Ordinal))
         {
-            var given = await permissions.GetAsync([role.Key], ct);
+            // An application with an access token never gets more than its own permissions.
+            string[] given = [.. (await permissions.GetAsync([role.Key], ct))
+                .Where(permission => currentUser.Principal.IsWithinPermissionLimit(permission))];
             var isInherited = inheritance.IsInherited(role.Key);
             grants.AddRange(role.Select(row => new RoleGrant(
                 given,

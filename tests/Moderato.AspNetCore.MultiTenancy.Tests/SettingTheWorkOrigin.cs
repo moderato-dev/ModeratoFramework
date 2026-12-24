@@ -57,6 +57,18 @@ public sealed class SettingTheWorkOrigin
         Assert.Equal(WorkChannels.Mobile, origin.Channel);
     }
 
+    [Theory]
+    [InlineData("assistant", WorkChannels.Mcp)]
+    [InlineData("tickets-app", WorkChannels.Mobile)]
+    public async Task A_token_that_names_its_channel_comes_in_over_it_unless_the_app_knows_better(
+        string clientId,
+        string channel)
+    {
+        var origin = await OriginOfAsync(new Claim("client_id", clientId), new Claim("channel", WorkChannels.Mcp));
+
+        Assert.Equal(channel, origin.Channel);
+    }
+
     [Fact]
     public async Task An_endpoint_of_one_channel_decides_the_channel()
     {
@@ -81,6 +93,7 @@ public sealed class SettingTheWorkOrigin
             {
                 options.Application = "tickets";
                 options.SessionIdClaimType = "sid";
+                options.ChannelClaimType = "channel";
                 options.ClientChannels["tickets-app"] = WorkChannels.Mobile;
             });
         });

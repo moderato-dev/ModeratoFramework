@@ -15,6 +15,18 @@ public sealed class ReadingThePrincipal
         Assert.False(
             Principal(new Claim(ModeratoClaimTypes.Permission, "documents.read")).HasPermission("documents.delete"));
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", false)]
+    [InlineData("documents.read-own", false)]
+    [InlineData("documents.create documents.read", true)]
+    public void The_limit_of_an_application_leaves_out_every_other_permission(string? limit, bool isWithin)
+    {
+        var principal = limit is null ? Principal() : Principal(new Claim(ModeratoClaimTypes.PermissionLimit, limit));
+
+        Assert.Equal(isWithin, principal.IsWithinPermissionLimit("documents.read"));
+    }
+
     [Fact]
     public void Lacks_every_permission_when_anonymous() =>
         Assert.False(

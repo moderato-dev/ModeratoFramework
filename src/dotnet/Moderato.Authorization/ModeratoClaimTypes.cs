@@ -14,6 +14,10 @@ public static class ModeratoClaimTypes
     /// </summary>
     public const string CurrentUserId = "moderato:user-id";
 
+    /// <summary>What the calling application may do at most, whatever the user may do: permissions, separated by
+    /// spaces. Only on the principal of an access token; without the claim there is no limit.</summary>
+    public const string PermissionLimit = "moderato:permission-limit";
+
     /// <summary>
     /// The user ID claims, first match wins: <see cref="ClaimTypes.NameIdentifier"/>, then <c>sub</c>; the default of
     /// <c>CurrentUserOptions.UserIdClaimTypes</c>.

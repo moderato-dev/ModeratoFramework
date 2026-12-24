@@ -91,3 +91,7 @@ static Moderato.AspNetCore.Endpoints.NoSignInServiceCollectionExtensions.AddMode
 Moderato.AspNetCore.Endpoints.ISignInPipeline
 Moderato.AspNetCore.Endpoints.ISignInPipeline.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
 Moderato.AspNetCore.Endpoints.ISignInPipeline.UseAfterAuthentication(Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> void
+Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata
+static Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions.AcceptAccessToken<TBuilder>(this TBuilder builder) -> TBuilder
+static Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata.Instance.get -> Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata!
