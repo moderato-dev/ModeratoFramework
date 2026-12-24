@@ -85,6 +85,18 @@ it('goes up to the unit that is already chosen on a higher level', async () => {
   expect(onSelect).toHaveBeenCalledWith('workspace', 'core');
 });
 
+it('marks the current unit in the list', async () => {
+  const user = userEvent.setup();
+  renderUi(<Breadcrumb levels={levels} options={options} selectedId="studio" testId="units" />);
+
+  await user.click(screen.getByTestId('units-project'));
+
+  expect(screen.getByTestId('units-project-option-studio')).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+});
+
 it('closes with Escape and gives the focus back', async () => {
   const user = userEvent.setup();
   renderUi(<Breadcrumb levels={levels} options={options} testId="units" />);

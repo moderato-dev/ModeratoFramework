@@ -61,11 +61,6 @@ export function LevelList({
             onSelect?.(level.id, String(chosen));
           }
         }}
-        renderEmptyState={() => (
-          <div className={styles['list__text']} data-testid={testId && `${testId}-empty`}>
-            {emptyText}
-          </div>
-        )}
       >
         {(option) => (
           <ListBoxItem
@@ -75,6 +70,7 @@ export function LevelList({
             data-testid={testId && `${testId}-option-${option.id}`}
           >
             {option.label}
+            {option.id === selectedId ? <span aria-hidden="true">✓</span> : null}
           </ListBoxItem>
         )}
       </ListBox>

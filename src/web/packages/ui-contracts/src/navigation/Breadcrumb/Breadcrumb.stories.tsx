@@ -60,12 +60,14 @@ export const Phone: Story = {
 };
 export const LongNames: Story = {
   render: () => (
-    <BreadcrumbDemo
-      levels={levels.map((level) => ({
-        ...level,
-        label: `${level.label} for the whole of the northern region and its islands`,
-      }))}
-    />
+    <div style={{ width: '40rem' }}>
+      <BreadcrumbDemo
+        levels={levels.map((level) => ({
+          ...level,
+          label: `${level.label} for the whole of the northern region and its islands`,
+        }))}
+      />
+    </div>
   ),
 };
 
