@@ -7,11 +7,14 @@
 import type {
   ApplyDiscountCodeRequest,
   ChangeOrderSettingsRequest,
+  ChangePlatformOrderSettingsRequest,
+  CountTenantsToCorrectParams,
   CreateDiscountCodeRequest,
   CreateDiscountCodeResponse,
   DiscountCodeResponse,
   FindDiscountCodesQuery,
   FindOrdersQuery,
+  HeadCountTenantsToCorrectParams,
   OrderResponse,
   OrderSettingsResponse,
   PagedResultOfDiscountCodeListItem,
@@ -19,7 +22,8 @@ import type {
   PlaceOrderRequest,
   PlaceOrderResponse,
   RequestCheckoutRequest,
-  SeatMapResponse
+  SeatMapResponse,
+  TenantsToCorrectResponse
 } from '../model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -350,14 +354,74 @@ export const getChangePlatformOrderSettingsUrl = () => {
 }
 
 /**
- * @summary Changes the default order settings of every tenant.
+ * @summary Changes the default order settings of every tenant, and what a tenant may set.
  */
-export const changePlatformOrderSettings = async (changeOrderSettingsRequest: ChangeOrderSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+export const changePlatformOrderSettings = async (changePlatformOrderSettingsRequest: ChangePlatformOrderSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
   return apiFetch<void>(getChangePlatformOrderSettingsUrl(),
   {
     ...options,
-    ...jsonRequestOptions('PUT', changeOrderSettingsRequest, options?.headers)
+    ...jsonRequestOptions('PUT', changePlatformOrderSettingsRequest, options?.headers)
+  }
+);}
+
+
+export const getCountTenantsToCorrectUrl = (params: CountTenantsToCorrectParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reservations/platform/settings/orders/tenants-to-correct?${stringifiedParams}` : `/api/reservations/platform/settings/orders/tenants-to-correct`
+}
+
+/**
+ * @summary Counts the tenants whose value would be above a new limit.
+ */
+export const countTenantsToCorrect = async (params: CountTenantsToCorrectParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantsToCorrectResponse> => {
+
+  return apiFetch<TenantsToCorrectResponse>(getCountTenantsToCorrectUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadCountTenantsToCorrectUrl = (params: HeadCountTenantsToCorrectParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reservations/platform/settings/orders/tenants-to-correct?${stringifiedParams}` : `/api/reservations/platform/settings/orders/tenants-to-correct`
+}
+
+/**
+ * @summary Counts the tenants whose value would be above a new limit.
+ */
+export const headCountTenantsToCorrect = async (params: HeadCountTenantsToCorrectParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantsToCorrectResponse> => {
+
+  return apiFetch<TenantsToCorrectResponse>(getHeadCountTenantsToCorrectUrl(params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
   }
 );}
 

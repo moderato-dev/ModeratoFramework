@@ -1,5 +1,6 @@
 #nullable enable
 const Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.SectionName = "Moderato:Settings:Refresh" -> string!
+const Moderato.Modules.Settings.Infrastructure.SettingsTables.CorrectionsTableName = "SettingCorrections" -> string!
 const Moderato.Modules.Settings.Infrastructure.SettingsTables.LimitsTableName = "SettingLimits" -> string!
 const Moderato.Modules.Settings.Infrastructure.SettingsTables.RevisionTableName = "SettingsRevision" -> string!
 const Moderato.Modules.Settings.Infrastructure.SettingsTables.Schema = "settings" -> string!

@@ -1,4 +1,5 @@
 #nullable enable
+abstract Moderato.Settings.SettingsDefinition.IsValidAfter(System.IServiceProvider! services, Moderato.Settings.Abstractions.SettingLayer layer, string! scope, Moderato.Settings.SettingsUpdate! update) -> bool
 abstract Moderato.Settings.SettingsDefinition.SettingsType.get -> System.Type!
 const Moderato.Settings.ISettingValueSource.PlatformScope = "" -> string!
 const Moderato.Settings.SettingDefinition.KeyMaxLength = 190 -> int
@@ -9,9 +10,11 @@ Moderato.Settings.ISettingValueSource.GetReloadToken() -> Microsoft.Extensions.P
 Moderato.Settings.SettingDefinition
 Moderato.Settings.SettingDefinition.CanRead(string! json) -> bool
 Moderato.Settings.SettingDefinition.CanReadLimit(string! json) -> bool
+Moderato.Settings.SettingDefinition.Fits(string! json, params System.Collections.Generic.IEnumerable<string?>! limits) -> bool
 Moderato.Settings.SettingDefinition.Key.get -> string!
 Moderato.Settings.SettingDefinition.Layers.get -> System.Collections.Generic.IReadOnlyList<Moderato.Settings.Abstractions.SettingLayer>!
 Moderato.Settings.SettingDefinition.Limit.get -> Moderato.Settings.Abstractions.SettingLimit?
+Moderato.Settings.SettingDefinition.NearestTo(string! json, params System.Collections.Generic.IEnumerable<string?>! limits) -> string?
 Moderato.Settings.SettingDefinition.Property.get -> string!
 Moderato.Settings.SettingDefinition.ValueType.get -> System.Type!
 Moderato.Settings.SettingDefinition.Write(object? value) -> string!
@@ -28,12 +31,14 @@ Moderato.Settings.SettingsDefinition<TSettings>.Check(System.IServiceProvider! s
 Moderato.Settings.SettingsServiceCollectionExtensions
 Moderato.Settings.SettingsUpdate
 Moderato.Settings.SettingsUpdate.<Clone>$() -> Moderato.Settings.SettingsUpdate!
-Moderato.Settings.SettingsUpdate.Deconstruct(out System.Collections.Generic.IReadOnlyDictionary<string!, string?>! Values, out System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.StoredSettingLimit?>! Limits) -> void
+Moderato.Settings.SettingsUpdate.Corrections.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.Abstractions.SettingCorrection>!
+Moderato.Settings.SettingsUpdate.Corrections.init -> void
+Moderato.Settings.SettingsUpdate.Deconstruct(out System.Collections.Generic.IReadOnlyDictionary<string!, string?>! Values, out System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.StoredSettingLimit?>! Limits, out System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.Abstractions.SettingCorrection>! Corrections) -> void
 Moderato.Settings.SettingsUpdate.Equals(Moderato.Settings.SettingsUpdate? other) -> bool
 Moderato.Settings.SettingsUpdate.IsEmpty.get -> bool
 Moderato.Settings.SettingsUpdate.Limits.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.StoredSettingLimit?>!
 Moderato.Settings.SettingsUpdate.Limits.init -> void
-Moderato.Settings.SettingsUpdate.SettingsUpdate(System.Collections.Generic.IReadOnlyDictionary<string!, string?>! Values, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.StoredSettingLimit?>! Limits) -> void
+Moderato.Settings.SettingsUpdate.SettingsUpdate(System.Collections.Generic.IReadOnlyDictionary<string!, string?>! Values, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.StoredSettingLimit?>! Limits, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Settings.Abstractions.SettingCorrection>! Corrections) -> void
 Moderato.Settings.SettingsUpdate.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>!
 Moderato.Settings.SettingsUpdate.Values.init -> void
 Moderato.Settings.StoredSettingLimit
@@ -45,6 +50,7 @@ Moderato.Settings.StoredSettingLimit.IsLocked.init -> void
 Moderato.Settings.StoredSettingLimit.Limit.get -> string?
 Moderato.Settings.StoredSettingLimit.Limit.init -> void
 Moderato.Settings.StoredSettingLimit.StoredSettingLimit(string? Limit, bool IsLocked) -> void
+override Moderato.Settings.SettingsDefinition<TSettings>.IsValidAfter(System.IServiceProvider! services, Moderato.Settings.Abstractions.SettingLayer layer, string! scope, Moderato.Settings.SettingsUpdate! update) -> bool
 override Moderato.Settings.SettingsDefinition<TSettings>.SettingsType.get -> System.Type!
 override Moderato.Settings.SettingsUpdate.Equals(object? obj) -> bool
 override Moderato.Settings.SettingsUpdate.GetHashCode() -> int

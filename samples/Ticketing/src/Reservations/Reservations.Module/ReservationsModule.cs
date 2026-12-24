@@ -75,6 +75,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<GetOrderSettingsHandler>();
         services.AddScoped<ChangeOrderSettingsHandler>();
         services.AddScoped<ChangePlatformOrderSettingsHandler>();
+        services.AddScoped<CountTenantsToCorrectHandler>();
         services.AddScoped<FindOrdersHandler>();
         services.AddScoped<CreateDiscountCodeHandler>();
         services.AddScoped<DeactivateDiscountCodeHandler>();
@@ -139,6 +140,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         .Map<GetOrderSettingsEndpoint>()
         .Map<ChangeOrderSettingsEndpoint>()
         .Map<ChangePlatformOrderSettingsEndpoint>()
+        .Map<CountTenantsToCorrectEndpoint>()
         .Map<CreateDiscountCodeEndpoint>()
         .Map<DeactivateDiscountCodeEndpoint>()
         .Map<FindDiscountCodesEndpoint>()

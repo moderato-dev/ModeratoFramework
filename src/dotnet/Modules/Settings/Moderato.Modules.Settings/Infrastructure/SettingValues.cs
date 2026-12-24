@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
+using Moderato.Modules.Settings.Application;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 
@@ -35,6 +36,10 @@ internal sealed partial class SettingValues : ISettingValueSource, IDisposable
 
     public string? Find(SettingLayer layer, string scope, string key) =>
         _loaded.Values.GetValueOrDefault(new ValueKey(layer, scope, key));
+
+    public IReadOnlyList<StoredSettingValue> FindAll(string key) =>
+        [.. _loaded.Values.Where(value => value.Key.Key == key)
+            .Select(value => new StoredSettingValue(value.Key.Layer, value.Key.Scope, value.Value))];
 
     public StoredSettingLimit? FindLimit(SettingLayer layer, string scope, string key) =>
         _loaded.Limits.GetValueOrDefault(new ValueKey(layer, scope, key));

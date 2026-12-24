@@ -22,12 +22,8 @@ internal sealed class SettingsWriter(
         where TSettings : class, new()
     {
         ArgumentNullException.ThrowIfNull(change);
-        var definition = definitions.OfType<SettingsDefinition<TSettings>>().SingleOrDefault()
-            ?? throw new InvalidOperationException(
-                $"{typeof(TSettings).Name} is not a settings class: define it with AddSettings in its module.");
         var scope = ScopeOf(layer);
-        await AuthorizeAsync(definition.PermissionFor(layer)).ConfigureAwait(false);
-
+        var definition = await AuthorizedAsync<TSettings>(layer).ConfigureAwait(false);
         var changes = new SettingChanges<TSettings>();
         change(changes);
         while (true)
@@ -37,13 +33,73 @@ internal sealed class SettingsWriter(
             if (check.IsFailure)
                 return check.Error;
 
-            if (check.Value.IsEmpty
-                || await store.TrySaveAsync(revision, layer, scope, check.Value, cancellationToken)
-                    .ConfigureAwait(false))
+            var toCorrect = TenantsToCorrect(definition, layer, check.Value);
+            var undecided = toCorrect.Where(tenants => !check.Value.Corrections.ContainsKey(tenants.Key)).ToList();
+            if (undecided.Count > 0)
+                return new ChangeSettingsError(new SettingsErrors.CorrectionRequired(Count(undecided)));
+
+            var update = check.Value with
             {
+                Corrections = check.Value.Corrections.Where(correction => toCorrect.ContainsKey(correction.Key))
+                    .ToDictionary(StringComparer.Ordinal),
+            };
+            if (update.IsEmpty)
+                return Result.Ok();
+
+            if (await store.TrySaveAsync(revision, layer, scope, update, cancellationToken).ConfigureAwait(false))
+            {
+                await store.TryRefreshAsync(cancellationToken).ConfigureAwait(false);
                 return Result.Ok();
             }
         }
+    }
+
+    public async Task<Result<int, ChangeSettingsError>> CountTenantsToCorrectAsync<TSettings>(
+        Action<SettingChanges<TSettings>> change,
+        CancellationToken cancellationToken)
+        where TSettings : class, new()
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var definition = await AuthorizedAsync<TSettings>(SettingLayer.Platform).ConfigureAwait(false);
+        var changes = new SettingChanges<TSettings>();
+        change(changes);
+        await store.RefreshAsync(cancellationToken).ConfigureAwait(false);
+        var check = definition.Check(services, SettingLayer.Platform, ScopeOf(SettingLayer.Platform), changes);
+        if (check.IsFailure)
+            return check.Error;
+
+        return Count(TenantsToCorrect(definition, SettingLayer.Platform, check.Value));
+    }
+
+    private Dictionary<string, List<string>> TenantsToCorrect(
+        SettingsDefinition definition,
+        SettingLayer layer,
+        SettingsUpdate update)
+    {
+        if (layer != SettingLayer.Platform)
+            return [];
+
+        return definition.Settings.Where(setting => update.Limits.ContainsKey(setting.Key))
+            .Select(setting => (setting.Key, Tenants: store.FindAll(setting.Key)
+                .Where(value => value.Layer == SettingLayer.Tenant
+                    && !setting.Fits(value.Json, update.Limits[setting.Key]?.Limit))
+                .Select(value => value.Scope)
+                .ToList()))
+            .Where(setting => setting.Tenants.Count > 0)
+            .ToDictionary(setting => setting.Key, setting => setting.Tenants, StringComparer.Ordinal);
+    }
+
+    private static int Count(IEnumerable<KeyValuePair<string, List<string>>> tenants) =>
+        tenants.SelectMany(setting => setting.Value).Distinct(StringComparer.Ordinal).Count();
+
+    private async Task<SettingsDefinition<TSettings>> AuthorizedAsync<TSettings>(SettingLayer layer)
+        where TSettings : class, new()
+    {
+        var definition = definitions.OfType<SettingsDefinition<TSettings>>().SingleOrDefault()
+            ?? throw new InvalidOperationException(
+                $"{typeof(TSettings).Name} is not a settings class: define it with AddSettings in its module.");
+        await AuthorizeAsync(definition.PermissionFor(layer)).ConfigureAwait(false);
+        return definition;
     }
 
     private string ScopeOf(SettingLayer layer) => (layer, tenantContext?.TenantId) switch

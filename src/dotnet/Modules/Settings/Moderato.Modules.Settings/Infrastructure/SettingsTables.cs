@@ -13,6 +13,9 @@ public static class SettingsTables
     /// <summary>The limits and locks, one row per setting, layer and scope.</summary>
     public const string LimitsTableName = "SettingLimits";
 
+    /// <summary>The corrections of values that no longer fit a limit, waiting or done.</summary>
+    public const string CorrectionsTableName = "SettingCorrections";
+
     /// <summary>One row that every change increases: how an instance sees that another one changed a value.</summary>
     public const string RevisionTableName = "SettingsRevision";
 }

@@ -26,6 +26,23 @@ internal sealed class SettingLimitRow
     public bool IsLocked { get; set; }
 }
 
+internal sealed class SettingCorrectionRow
+{
+    public required string Id { get; init; }
+
+    public required string Key { get; init; }
+
+    public required SettingCorrection Correction { get; init; }
+
+    public string? Limit { get; init; }
+
+    public string? RequestedBy { get; init; }
+
+    public required DateTimeOffset RequestedAt { get; init; }
+
+    public DateTimeOffset? CompletedAt { get; init; }
+}
+
 internal sealed class SettingsRevisionRow
 {
     public const byte SingleId = 1;

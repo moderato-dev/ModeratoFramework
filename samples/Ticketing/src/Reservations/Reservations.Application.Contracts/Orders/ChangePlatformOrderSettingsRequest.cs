@@ -14,4 +14,8 @@ public sealed record ChangePlatformOrderSettingsRequest
     /// <summary>Whether every tenant follows the platform and cannot change the setting.</summary>
     /// <example>false</example>
     public bool IsLocked { get; init; }
+
+    /// <summary>What to do with the tenants above the limit; required when there are any.</summary>
+    /// <example>nearest</example>
+    public OrderSettingsCorrection? Correction { get; init; }
 }

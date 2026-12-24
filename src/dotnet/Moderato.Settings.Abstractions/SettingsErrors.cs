@@ -24,6 +24,11 @@ public static class SettingsErrors
     /// <param name="Allowed">What the layers above allow.</param>
     public sealed record LimitWidened(string Setting, SettingLimit Allowed) : InvalidError("settings.limit-widened");
 
+    /// <summary>Tenants have a value the new limit does not allow, and the change does not say what to do with
+    /// it.</summary>
+    /// <param name="Tenants">How many tenants.</param>
+    public sealed record CorrectionRequired(int Tenants) : StateConflictError("settings.correction-required");
+
     /// <summary>This app has no settings module: the values come from code and configuration only.</summary>
     public sealed record NotChangeable() : StateConflictError("settings.not-changeable");
 }
@@ -34,5 +39,6 @@ public union ChangeSettingsError(
     SettingsErrors.Locked,
     SettingsErrors.OutsideLimit,
     SettingsErrors.LimitWidened,
+    SettingsErrors.CorrectionRequired,
     SettingsErrors.NotChangeable
 );

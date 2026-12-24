@@ -60,6 +60,21 @@ public sealed class SettingDefinition
     /// changed since it was stored.</summary>
     public bool CanReadLimit(string json) => ReadLimit(json) is not null;
 
+    /// <summary>Whether a stored value fits the limit in code and <paramref name="limits"/>.</summary>
+    /// <param name="json">The stored value; one that cannot be read never fits.</param>
+    /// <param name="limits">Stored limits, <c>SettingLimit.ToJson()</c>.</param>
+    public bool Fits(string json, params IEnumerable<string?> limits) =>
+        TryRead(json, out var value) && Combined(limits).Fits(value);
+
+    /// <summary>The allowed value nearest to a stored one; <see langword="null"/>: it has none (choices, lists).
+    /// </summary>
+    /// <param name="json">The stored value.</param>
+    /// <param name="limits">Stored limits, <c>SettingLimit.ToJson()</c>.</param>
+    public string? NearestTo(string json, params IEnumerable<string?> limits) =>
+        IsAmount && TryRead(json, out var value) && Combined(limits)?.NearestTo(value) is { } nearest
+            ? Write(nearest)
+            : null;
+
     // The type of a choice: the item of a list, else the value without its Nullable<>.
     internal Type ItemType =>
         SettingTypes.ElementTypeOf(ValueType)
@@ -78,6 +93,8 @@ public sealed class SettingDefinition
                     i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(INumber<>)) && type != typeof(char);
         }
     }
+
+    internal bool HasNearest(SettingLimit? limit) => IsAmount && limit is not { Choices: not null };
 
     internal object? GetValue(object settings) => _property.GetValue(settings);
 
@@ -160,6 +177,9 @@ public sealed class SettingDefinition
             return false;
         }
     }
+
+    private SettingLimit? Combined(IEnumerable<string?> limits) =>
+        limits.Aggregate(Limit, (limit, json) => limit.Narrow(ReadLimit(json)));
 
     private bool IsRequired =>
         new NullabilityInfoContext().Create(_property).WriteState == NullabilityState.NotNull;

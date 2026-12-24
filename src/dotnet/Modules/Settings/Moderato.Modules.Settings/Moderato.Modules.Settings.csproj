@@ -10,9 +10,11 @@
     <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <!-- The job that corrects values after a limit got tighter, in the scope of each tenant. -->
+    <ProjectReference Include="../../../Moderato.Jobs/Moderato.Jobs.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <!-- BuildTimeDocument: the build has no database to load from. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
-    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Settings.Tests" />

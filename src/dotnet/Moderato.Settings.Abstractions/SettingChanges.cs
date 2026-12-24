@@ -42,6 +42,15 @@ public sealed class SettingChanges<TSettings>
     public SettingChanges<TSettings> RemoveLimit<TValue>(Expression<Func<TSettings, TValue>> setting) =>
         ChangeLimit(setting, change => change with { HasNewLimit = true, Limit = null });
 
+    /// <summary>What to do with the tenants' values that the new limit of the platform no longer allows; needed when
+    /// there are any (<see cref="ISettingsWriter.CountTenantsToCorrectAsync"/>).</summary>
+    /// <param name="setting">The property: <c>s =&gt; s.MaxTickets</c>.</param>
+    /// <param name="correction">The choice of the platform admin.</param>
+    public SettingChanges<TSettings> Correct<TValue>(
+        Expression<Func<TSettings, TValue>> setting,
+        SettingCorrection correction) =>
+        ChangeLimit(setting, change => change with { Correction = correction });
+
     /// <summary>The layers after this one follow its value and can no longer change it. Their own values are kept
     /// and count again after <see cref="Unlock"/>.</summary>
     /// <param name="setting">The property: <c>s =&gt; s.MaxTickets</c>.</param>
@@ -87,4 +96,7 @@ public sealed record SettingLimitChange(string Property)
 
     /// <summary>Locks or unlocks; <see langword="null"/>: as it was.</summary>
     public bool? IsLocked { get; init; }
+
+    /// <summary>What to do with stored values that no longer fit.</summary>
+    public SettingCorrection? Correction { get; init; }
 }

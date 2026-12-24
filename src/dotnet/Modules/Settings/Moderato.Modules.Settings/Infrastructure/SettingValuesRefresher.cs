@@ -1,6 +1,8 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.OpenApi;
+using Moderato.Jobs;
 
 namespace Moderato.Modules.Settings.Infrastructure;
 
@@ -9,6 +11,7 @@ namespace Moderato.Modules.Settings.Infrastructure;
 internal sealed class SettingValuesRefresher(
     SettingValues values,
     IOptions<SettingsRefreshOptions> options,
+    IServiceProviderIsService services,
     TimeProvider time
 ) : BackgroundService,
     IHostedLifecycleService
@@ -16,8 +19,19 @@ internal sealed class SettingValuesRefresher(
     private bool IsRunning => options.Value.IsEnabled && !BuildTimeDocument.IsGenerating;
 
     // Fails the start: running on defaults could silently weaken a policy an admin set.
-    public Task StartingAsync(CancellationToken cancellationToken) =>
-        IsRunning ? values.RefreshAsync(cancellationToken) : Task.CompletedTask;
+    public Task StartingAsync(CancellationToken cancellationToken)
+    {
+        if (!IsRunning)
+            return Task.CompletedTask;
+
+        if (!services.IsService(typeof(IRecurringJobs)))
+        {
+            throw new InvalidOperationException(
+                "The settings module corrects values with a job: add the jobs runtime (AddModeratoJobs) to the host.");
+        }
+
+        return values.RefreshAsync(cancellationToken);
+    }
 
     public Task StartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 

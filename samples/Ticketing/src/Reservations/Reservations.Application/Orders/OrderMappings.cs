@@ -37,6 +37,13 @@ public static class OrderMappings
         IsLockedByPlatform = maxSeatsPerOrder.LockedBy == SettingLayer.Platform,
     };
 
+    private static SettingCorrection ToSettingCorrection(this OrderSettingsCorrection correction) => correction switch
+    {
+        OrderSettingsCorrection.Nearest => SettingCorrection.Nearest,
+        OrderSettingsCorrection.Reset => SettingCorrection.Reset,
+        _ => throw new ArgumentOutOfRangeException(nameof(correction), correction, message: null),
+    };
+
     public static void Apply(
         this SettingChanges<OrderSettings> change,
         ChangePlatformOrderSettingsRequest request)
@@ -50,6 +57,9 @@ public static class OrderMappings
             change.Limit(s => s.MaxSeatsPerOrder, SettingLimit.AtMost(highest));
         else
             change.RemoveLimit(s => s.MaxSeatsPerOrder);
+
+        if (request.Correction is { } correction)
+            change.Correct(s => s.MaxSeatsPerOrder, correction.ToSettingCorrection());
 
         if (request.IsLocked)
             change.Lock(s => s.MaxSeatsPerOrder);

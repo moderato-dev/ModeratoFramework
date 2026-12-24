@@ -55,6 +55,8 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 - A limit holds for the layer itself and the ones after it; a layer can only narrow what is above it. A setting with a limit always has a value: `null` never fits.
 - `Lock`: later layers follow this layer's value. Their own values stay stored and count again after `Unlock`.
 - The value in use always fits, also when the stored one does not: a number or `TimeSpan` becomes the nearest allowed value, a choice or list the inherited one.
+- Tightened by the platform: first ask `ISettingsWriter.CountTenantsToCorrectAsync(change)`; tenants above it need `change.Correct(s => s.X, SettingCorrection.Nearest)` (number or duration with a range) or `.Reset`, else `settings.correction-required`. A job corrects them within 5 minutes, audited.
+- Tightened in code: add the same choice, once, to the app's Migrator, after `.AddSettings()`: `.CorrectSettings("2026-12-24 fewer seats", "Reservations:Orders:MaxSeatsPerOrder", SettingLimit.AtMost(6), SettingCorrection.Nearest)`. Never rename or reuse the name.
 - A tenant's limit or lock is for its users; it takes effect with the user layer (not built yet).
 
 ## Read
@@ -129,13 +131,14 @@ public sealed class ChangePlatformAccountLimitsEndpoint : IEndpoint
 <!-- /snippet -->
 - `ISettingsWriter` checks the layer's permission too and saves on its own: all changes of one call or none. Call it outside the module's own transaction.
 - Only a signed-in user changes settings; a job or message is refused.
-- Errors, 400 on the field: `settings.invalid`, `settings.outside-limit`, `settings.limit-widened`; 409: `settings.locked`, `settings.not-changeable` (the host has no settings module).
+- Errors, 400 on the field: `settings.invalid`, `settings.outside-limit`, `settings.limit-widened`; 409: `settings.locked`, `settings.correction-required`, `settings.not-changeable` (the host has no settings module).
 - Audited by the settings module: entity types `setting` and `setting-limit`, ID `Tenant/<key>` or `Platform/<key>`, old and new value.
 
 ## Host
 1. `builder.AddSettingsModule(s => s.UseSqlServerConnectionString("Settings", fallbackName: "Default"))` ([Moderato.Modules.Settings](../../packages/references/Moderato.Modules.Settings.md)).
 2. `.AddSettings()` in the Migrator, before the host starts: it loads the stored values first.
 3. List `SettingsModule.ModuleName` in `AuditedModules(...)`, else the audit records are not stored.
-4. Tests that start the host without a database: `Moderato:Settings:Refresh:IsEnabled` = `false`.
+4. The host has a jobs runtime (`AddModeratoJobs`), else it does not start.
+5. Tests that start the host without a database: `Moderato:Settings:Refresh:IsEnabled` = `false`.
 
 The instance that makes a change uses it at once, the others within `Moderato:Settings:Refresh:Interval` (5 s). Do not cache a setting yourself.

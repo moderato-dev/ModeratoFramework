@@ -37,6 +37,14 @@ public abstract class SettingsDefinition
         _permissions.TryGetValue(layer, out var permission)
             ? permission
             : throw new InvalidOperationException($"No setting of '{Section}' may be set in the {layer} layer.");
+
+    /// <summary>Whether the settings class accepts the values of a scope (<see cref="ISettingValueSource"/>) after
+    /// <paramref name="update"/> of one layer: reading them fails otherwise.</summary>
+    public abstract bool IsValidAfter(
+        IServiceProvider services,
+        SettingLayer layer,
+        string scope,
+        SettingsUpdate update);
 }
 
 /// <summary>The definition of <typeparamref name="TSettings"/>.</summary>
@@ -54,6 +62,20 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
 
     /// <inheritdoc />
     public override Type SettingsType => typeof(TSettings);
+
+    /// <inheritdoc />
+    public override bool IsValidAfter(
+        IServiceProvider services,
+        SettingLayer layer,
+        string scope,
+        SettingsUpdate update)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(update);
+        var updated = new UpdatedValues(services.GetService<ISettingValueSource>(), layer, scope, update);
+        return !Validate(services, scope, updated).Failed;
+    }
 
     /// <summary>Checks a change of one layer against the limits and locks above it and the validation of the class.
     /// Throws when the layer may not change the setting, or a limit has another type.</summary>
@@ -77,6 +99,10 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
             changes.Limits.ToDictionary(
                 change => SettingToLimit(change.Property, layer).Key,
                 change => Merge(current?.FindLimit(layer, scope, KeyOf(change.Property)), change),
+                StringComparer.Ordinal),
+            changes.Limits.Where(change => change.Correction is not null).ToDictionary(
+                change => KeyOf(change.Property),
+                change => change.Correction!.Value,
                 StringComparer.Ordinal));
         var updated = new UpdatedValues(current, layer, scope, update);
 
@@ -86,6 +112,14 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
             var limit = changes.Limits.FirstOrDefault(change => change.Property == property)?.Limit;
             if (Refusal(Setting(property), limit, layer, scope, updated) is { } error)
                 return error;
+        }
+
+        if (changes.Limits.FirstOrDefault(change => change.Correction == SettingCorrection.Nearest
+            && !Setting(change.Property).HasNearest(
+                ResolvedSetting.LimitOf(Setting(change.Property), updated, scope).Limit)) is { } unordered)
+        {
+            return new ChangeSettingsError(new SettingsErrors.Invalid(
+                $"'{unordered.Property}' has no nearest value: only a number or duration with a range has."));
         }
 
         return Validate(services, scope, updated) is { Failed: true } validation

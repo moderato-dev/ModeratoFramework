@@ -176,6 +176,20 @@ public sealed class LimitingSettings : IDisposable
     }
 
     [Fact]
+    public void Only_a_number_with_a_range_is_corrected_to_the_nearest_value()
+    {
+        Assert.True(Check(SettingLayer.Platform, change => change
+            .Limit(s => s.Seats, SettingLimit.AtMost(6))
+            .Correct(s => s.Seats, SettingCorrection.Nearest)).IsSuccess);
+        Assert.True(Check(SettingLayer.Platform, change => change
+            .Limit(s => s.Seats, SettingLimit.OneOf(2, 4))
+            .Correct(s => s.Seats, SettingCorrection.Nearest)).Error is SettingsErrors.Invalid);
+        Assert.True(Check(SettingLayer.Platform, change => change
+            .Limit(s => s.Delivery, SettingLimit.OneOf(Shipping.Post))
+            .Correct(s => s.Delivery, SettingCorrection.Nearest)).Error is SettingsErrors.Invalid);
+    }
+
+    [Fact]
     public void A_lock_keeps_the_limit_of_its_layer_and_the_other_way_round()
     {
         StorePlatformLimit(Seats, SettingLimit.Range(1, 6));

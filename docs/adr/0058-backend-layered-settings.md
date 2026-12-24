@@ -52,6 +52,12 @@ Accepted · backend · 2026-12-23
 - A change is checked against the newest revision; when another change came in between, it is checked again.
 - Configuration outside a limit in code: error at start.
 
+**Settled in #430**
+- A platform change that leaves tenants with a value that no longer fits is refused until it names the correction.
+- One path for both: the change, or the app's Migrator, stores a correction; a job of the settings module (every 5 minutes) does it. So a correction from code is audited too, shortly after the deploy instead of during it.
+- A correction from code carries its limit: a host of the previous version may pick it up. It runs once per name.
+- A correction the settings class refuses (a rule over more settings) is skipped and logged; the value in use stays within the limit.
+
 **Secrets**
 - A secret setting stores a reference only. The value is resolved from the secret store when read; never returned by an API, never logged; the UI can set or replace it, not read it.
 - One secret store port with adapters: Azure Key Vault, HashiCorp Vault/OpenBao, AWS Secrets Manager, and the database encrypted with ASP.NET Core Data Protection. Built first: Key Vault and the database (#364).

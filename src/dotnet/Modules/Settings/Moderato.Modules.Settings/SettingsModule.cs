@@ -9,6 +9,8 @@ using Moderato.Auditing.Primitives;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Jobs;
+using Moderato.Jobs.Abstractions;
 using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Settings.Application;
@@ -73,10 +75,24 @@ public sealed class SettingsModule : IFrameworkModule
         services.AddSingleton<IHostedService>(provider => new SettingValuesRefresher(
             provider.GetRequiredService<SettingValues>(),
             provider.GetRequiredService<IOptions<SettingsRefreshOptions>>(),
+            provider.GetRequiredService<IServiceProviderIsService>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ISettingValueStore>(provider => new SettingValueStore(
             provider.GetRequiredService<SettingsDbContext>(),
-            provider.GetRequiredService<SettingValues>()));
+            provider.GetRequiredService<SettingValues>(),
+            provider.GetRequiredService<ICurrentUser>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<ISettingCorrectionStore>(provider => new SettingCorrectionStore(
+            provider.GetRequiredService<SettingsDbContext>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.AddJobs(ModuleName, jobs => jobs
+            .AddJob<CorrectSettingValuesJob>()
+            .AddRecurring(
+                CorrectSettingValuesJob.Name,
+                new CorrectSettingValuesArgs(),
+                JobSchedule.Every(TimeSpan.FromMinutes(5)),
+                "Etc/UTC",
+                RecurringScope.Host));
         services.Replace(ServiceDescriptor.Scoped<ISettingsWriter>(provider => new SettingsWriter(
             provider,
             provider.GetServices<SettingsDefinition>(),

@@ -4,7 +4,7 @@ Optional module (ADR-0058) that stores the platform and tenant values, limits an
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Settings" />` in the host; modules never reference it.
-2. `builder.AddSettingsModule(s => s.UseSqlServerConnectionString("Settings", fallbackName: "Default"))`; the host needs messaging and authentication.
+2. `builder.AddSettingsModule(s => s.UseSqlServerConnectionString("Settings", fallbackName: "Default"))`; the host needs messaging, jobs and authentication.
 3. `SettingsModule.ModuleName` in the audit module's `AuditedModules(...)`.
 4. Migration: `.AddSettings()` in the app's Migrator ([Moderato.Modules.Settings.Migrations](Moderato.Modules.Settings.Migrations.md)).
 
@@ -30,7 +30,9 @@ Optional module (ADR-0058) that stores the platform and tenant values, limits an
 |Change|Checked against the newest limits and locks, saved with its audit record and a higher revision in one transaction; this instance uses it at once|
 |Other instances|Read the revision (one row) every `Interval`, load the values when it moved|
 |Refresh fails|Keeps the last known values, logs, tries again|
-|Not built|Correcting values (#430), secrets (#364), admin screens (#365)|
+|Correction after a tighter limit|Job `settings.correct-values`, every 5 minutes: changes only values that do not fit, in the scope of their tenant, audited with the admin who asked. A result the settings class refuses is logged and skipped; the value in use stays within the limit|
+|No jobs runtime|The host does not start|
+|Not built|Secrets (#364), admin screens (#365)|
 
 ## Rules
 - [Settings](../../dotnet-backend/references/settings.md)

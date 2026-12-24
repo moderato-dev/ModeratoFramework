@@ -16,4 +16,11 @@ public interface ISettingsWriter
         Action<SettingChanges<TSettings>> change,
         CancellationToken cancellationToken)
         where TSettings : class, new();
+
+    /// <summary>How many tenants have a stored value that would no longer fit after this change of the platform.
+    /// Stores nothing; needs the same permission as the change.</summary>
+    Task<Result<int, ChangeSettingsError>> CountTenantsToCorrectAsync<TSettings>(
+        Action<SettingChanges<TSettings>> change,
+        CancellationToken cancellationToken)
+        where TSettings : class, new();
 }

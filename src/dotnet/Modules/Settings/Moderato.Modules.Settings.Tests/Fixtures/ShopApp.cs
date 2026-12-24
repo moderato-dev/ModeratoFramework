@@ -5,6 +5,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Context;
+using Moderato.Jobs;
+using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.MultiTenancy;
@@ -22,6 +24,8 @@ public sealed class ShopSettings
     public const string ManageTenant = "shop.settings.manage-tenant";
 
     public int MaxTickets { get; set; } = 10;
+
+    public int MinTickets { get; set; }
 
     public string Greeting { get; set; } = "Hello";
 }
@@ -54,13 +58,16 @@ public sealed class ShopApp : IAsyncDisposable
         builder.Services.AddPermissions(ShopSettings.ManagePlatform, ShopSettings.ManageTenant);
         builder.Services.AddSettings<ShopSettings>(ShopSettings.Section, settings => settings
                 .Setting(s => s.MaxTickets, SettingLayer.Platform, SettingLayer.Tenant)
+                .Setting(s => s.MinTickets, SettingLayer.Tenant)
                 .Setting(s => s.Greeting, SettingLayer.Tenant)
                 .ChangedWith(SettingLayer.Platform, ShopSettings.ManagePlatform)
                 .ChangedWith(SettingLayer.Tenant, ShopSettings.ManageTenant))
-            .Validate(settings => settings.MaxTickets > 0, "MaxTickets must be positive.");
+            .Validate(settings => settings.MaxTickets > 0, "MaxTickets must be positive.")
+            .Validate(settings => settings.MinTickets <= settings.MaxTickets, "MinTickets is above MaxTickets.");
         builder.AddSettingsModule(settings => settings.UseSqlServer(
             connectionString,
             sql => sql.EnableRetryOnFailure()));
+        builder.AddModeratoJobs(jobs => jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = false));
         builder.AddModeratoMessaging(
             messaging => messaging.UseInProcess().ConfigureRelay(relay => relay.IsEnabled = false));
         var host = builder.Build();
@@ -76,6 +83,20 @@ public sealed class ShopApp : IAsyncDisposable
         return scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<ShopSettings>>().Value;
     }
 
+    public Task RunJobsAsync() => Services.GetRequiredService<InMemoryJobs>().AdvanceAsync(
+        TimeSpan.FromMinutes(5),
+        Time.Advance,
+        TestContext.Current.CancellationToken);
+
+    public async Task<Result<int, ChangeSettingsError>> CountTenantsToCorrectAsync(
+        Action<SettingChanges<ShopSettings>> change)
+    {
+        using var scope = AdminScope(tenantId: null, ShopSettings.ManagePlatform);
+        return await scope.ServiceProvider.GetRequiredService<ISettingsWriter>().CountTenantsToCorrectAsync(
+            change,
+            TestContext.Current.CancellationToken);
+    }
+
     public async Task ChangeAsync(TenantId? tenantId, Action<SettingChanges<ShopSettings>> change) =>
         Assert.True((await TryChangeAsync(tenantId, change)).IsSuccess);
 
@@ -85,11 +106,9 @@ public sealed class ShopApp : IAsyncDisposable
         string? permission = null,
         SettingLayer? layer = null)
     {
-        using var scope = Scope(tenantId);
-        permission ??= tenantId is null ? ShopSettings.ManagePlatform : ShopSettings.ManageTenant;
-        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(
-            "admin-1",
-            new ClaimsPrincipal(new ClaimsIdentity([new Claim("permission", permission)], "Test")));
+        using var scope = AdminScope(
+            tenantId,
+            permission ?? (tenantId is null ? ShopSettings.ManagePlatform : ShopSettings.ManageTenant));
         return await scope.ServiceProvider.GetRequiredService<ISettingsWriter>().ChangeAsync(
             layer ?? (tenantId is null ? SettingLayer.Platform : SettingLayer.Tenant),
             change,
@@ -100,6 +119,15 @@ public sealed class ShopApp : IAsyncDisposable
     {
         await _host.StopAsync(CancellationToken.None);
         _host.Dispose();
+    }
+
+    private IServiceScope AdminScope(TenantId? tenantId, string permission)
+    {
+        var scope = Scope(tenantId);
+        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(
+            "admin-1",
+            new ClaimsPrincipal(new ClaimsIdentity([new Claim("permission", permission)], "Test")));
+        return scope;
     }
 
     private IServiceScope Scope(TenantId? tenantId)

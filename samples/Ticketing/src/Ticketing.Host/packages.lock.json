@@ -212,9 +212,10 @@
           "Moderato.AspNetCore.OpenApi": "0.0.0-dev",
           "Moderato.EntityFrameworkCore.Auditing": "0.0.0-dev",
           "Moderato.EntityFrameworkCore.Outbox": "0.0.0-dev",
+          "Moderato.Jobs": "0.0.0-dev",
           "Moderato.Messaging": "0.0.0-dev",
           "Moderato.Modularity": "0.0.0-dev",
-          "Moderato.MultiTenancy.Abstractions": "0.0.0-dev",
+          "Moderato.MultiTenancy": "0.0.0-dev",
           "Moderato.Settings": "0.0.0-dev",
           "Scalar.AspNetCore": "3.5.0"
         }

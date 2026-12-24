@@ -1,15 +1,22 @@
 #nullable enable
 const Moderato.Migrations.SettingsMigratorBuilderExtensions.ConnectionStringName = "Settings" -> string!
+const Moderato.Modules.Settings.Migrations.SettingsMigrations.NameMaxLength = 128 -> int
 const Moderato.Modules.Settings.Migrations.SettingsMigrations.Schema = "settings" -> string!
 Moderato.Migrations.SettingsMigratorBuilderExtensions
+Moderato.Modules.Settings.Migrations.CreateSettingCorrections
+Moderato.Modules.Settings.Migrations.CreateSettingCorrections.CreateSettingCorrections() -> void
 Moderato.Modules.Settings.Migrations.CreateSettingLimits
 Moderato.Modules.Settings.Migrations.CreateSettingLimits.CreateSettingLimits() -> void
 Moderato.Modules.Settings.Migrations.CreateSettingValues
 Moderato.Modules.Settings.Migrations.CreateSettingValues.CreateSettingValues() -> void
 Moderato.Modules.Settings.Migrations.SettingsMigrations
+override Moderato.Modules.Settings.Migrations.CreateSettingCorrections.Down() -> void
+override Moderato.Modules.Settings.Migrations.CreateSettingCorrections.Up() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingLimits.Down() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingLimits.Up() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingValues.Down() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingValues.Up() -> void
 static Moderato.Migrations.SettingsMigratorBuilderExtensions.AddSettings(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Settings") -> Moderato.Migrations.MigratorBuilder!
+static Moderato.Migrations.SettingsMigratorBuilderExtensions.CorrectSettings(this Moderato.Migrations.MigratorBuilder! migrator, string! name, string! key, Moderato.Settings.Abstractions.SettingLimit! limit, Moderato.Settings.Abstractions.SettingCorrection correction, string! connectionStringName = "Settings") -> Moderato.Migrations.MigratorBuilder!
+static Moderato.Modules.Settings.Migrations.SettingsMigrations.CorrectValues(string! connectionString, string! name, string! key, Moderato.Settings.Abstractions.SettingLimit! limit, Moderato.Settings.Abstractions.SettingCorrection correction) -> bool
 static Moderato.Modules.Settings.Migrations.SettingsMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

@@ -71,7 +71,9 @@ public sealed class ValidatingChanges : IDisposable
     private static string ScopeOf(SettingLayer layer) =>
         layer == SettingLayer.Tenant ? Acme.ToString() : ISettingValueSource.PlatformScope;
 
-    private Result<SettingsUpdate, ChangeSettingsError> Validate(SettingLayer layer, Action<SettingChanges<SeatSettings>> change)
+    private Result<SettingsUpdate, ChangeSettingsError> Validate(
+        SettingLayer layer,
+        Action<SettingChanges<SeatSettings>> change)
     {
         var changes = new SettingChanges<SeatSettings>();
         change(changes);

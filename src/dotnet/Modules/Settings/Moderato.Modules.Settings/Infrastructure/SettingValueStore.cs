@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.Context;
 using Moderato.Modules.Settings.Application;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
@@ -7,26 +8,29 @@ namespace Moderato.Modules.Settings.Infrastructure;
 
 internal sealed class SettingValueStore(
     SettingsDbContext db,
-    SettingValues cache
+    SettingValues cache,
+    ICurrentUser currentUser,
+    TimeProvider time
 ) : ISettingValueStore
 {
     public Task<long> RefreshAsync(CancellationToken cancellationToken) => cache.RefreshAsync(cancellationToken);
 
-    public async Task<bool> TrySaveAsync(
+    public Task TryRefreshAsync(CancellationToken cancellationToken) => cache.TryRefreshAsync(cancellationToken);
+
+    public IReadOnlyList<StoredSettingValue> FindAll(string key) => cache.FindAll(key);
+
+    public string? FindPlatformLimit(string key) =>
+        cache.FindLimit(SettingLayer.Platform, ISettingValueSource.PlatformScope, key)?.Limit;
+
+    public Task<bool> TrySaveAsync(
         long revision,
         SettingLayer layer,
         string scope,
         SettingsUpdate update,
-        CancellationToken cancellationToken)
-    {
-        var isSaved = await db.Database.CreateExecutionStrategy().ExecuteAsync(
+        CancellationToken cancellationToken) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(
             ct => TrySaveOnceAsync(revision, layer, scope, update, ct),
-            cancellationToken).ConfigureAwait(false);
-        if (isSaved)
-            await cache.TryRefreshAsync(cancellationToken).ConfigureAwait(false);
-
-        return isSaved;
-    }
+            cancellationToken);
 
     private async Task<bool> TrySaveOnceAsync(
         long revision,
@@ -48,6 +52,14 @@ internal sealed class SettingValueStore(
 
         await ApplyValuesAsync(layer, scope, update.Values, cancellationToken).ConfigureAwait(false);
         await ApplyLimitsAsync(layer, scope, update.Limits, cancellationToken).ConfigureAwait(false);
+        db.Corrections.AddRange(update.Corrections.Select(correction => new SettingCorrectionRow
+        {
+            Id = Guid.CreateVersion7().ToString(),
+            Key = correction.Key,
+            Correction = correction.Value,
+            RequestedBy = currentUser.UserId,
+            RequestedAt = time.GetUtcNow(),
+        }));
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return true;

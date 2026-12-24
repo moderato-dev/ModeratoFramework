@@ -1,9 +1,7 @@
-using System.Text.Json;
 using Moderato.Auditing.Primitives;
 using Moderato.Modules.Settings.Infrastructure;
 using Moderato.Modules.Settings.Tests.Fixtures;
 using Moderato.Settings.Abstractions;
-using Moderato.Testing.Integration;
 using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Settings.Tests;
@@ -19,9 +17,7 @@ public sealed class ChangingSettings(
 
     public async ValueTask InitializeAsync()
     {
-        await database.ExecuteAsync(
-            "DELETE FROM settings.SettingValues; DELETE FROM settings.SettingLimits; DELETE FROM settings.OutboxMessages; "
-            + "UPDATE settings.SettingsRevision SET Revision += 1;");
+        await database.ClearAsync();
         _app = await ShopApp.StartAsync(database.ConnectionString);
     }
 
@@ -93,7 +89,7 @@ public sealed class ChangingSettings(
         await _app.ChangeAsync(ShopApp.Acme, change => change.Set(s => s.MaxTickets, 6));
         await _app.ChangeAsync(ShopApp.Acme, change => change.Reset(s => s.MaxTickets));
 
-        var records = await AuditRecordsAsync();
+        var records = await database.AuditRecordsAsync();
         Assert.Equal(
             [(AuditAction.Created, null, "4"), (AuditAction.Changed, "4", "6"), (AuditAction.Deleted, "6", null)],
             records.Select(record =>
@@ -170,7 +166,7 @@ public sealed class ChangingSettings(
         await _app.ChangeAsync(null, change => change.Limit(s => s.MaxTickets, SettingLimit.Range(1, 6)));
         await _app.ChangeAsync(null, change => change.Lock(s => s.MaxTickets));
 
-        var records = await AuditRecordsAsync();
+        var records = await database.AuditRecordsAsync();
 
         Assert.All(records, record => Assert.Equal(
             ("setting-limit", "Platform/Shop:Orders:MaxTickets", "admin-1"),
@@ -216,14 +212,6 @@ public sealed class ChangingSettings(
             change => change.Set(s => s.MaxTickets, 4),
             layer: SettingLayer.User));
     }
-
-    private async Task<List<AuditRecord>> AuditRecordsAsync() =>
-        (await database.Database.ReadOutboxAsync(
-            SettingsModule.ModuleName,
-            cancellationToken: TestContext.Current.CancellationToken))
-        .Select(message => message.Body.Deserialize<AuditRecordedIntegrationEvent>(
-            JsonSerializerOptions.Web)!.ToAuditRecord())
-        .ToList();
 
     private static async Task Eventually(Func<bool> condition)
     {

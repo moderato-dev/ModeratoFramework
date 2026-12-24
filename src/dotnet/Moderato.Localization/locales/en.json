@@ -3,6 +3,7 @@
   "@concurrency.conflict": { "description": "ConcurrencyConflictError (Moderato.Results): optimistic concurrency, HTTP 409." },
   "concurrency.stale-version": "This data changed since you read it (you sent version {expected}, the current version is {actual}). Reload it and try again.",
   "@concurrency.stale-version": { "description": "StaleVersionError (Moderato.Results): If-Match names another version, HTTP 412." },
+  "settings.correction-required": "Tenants have a value that no longer fits: choose what happens to it.",
   "settings.invalid": "This value is not allowed for this setting.",
   "settings.limit-widened": "This limit allows more than a higher level does.",
   "settings.locked": "This setting is locked at a higher level, such as the platform.",
