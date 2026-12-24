@@ -7,7 +7,14 @@ import {
   FormProblem,
   schemaValidation,
 } from '@moderato-dev/shell';
-import { Button, Card, Form, NumberField, Stack, TextField } from '@moderato-dev/ui-contracts/components';
+import {
+  Button,
+  Card,
+  Form,
+  NumberField,
+  Stack,
+  TextField,
+} from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { catalogQueries, createHallMutation } from '@ticketing/api/catalog';
