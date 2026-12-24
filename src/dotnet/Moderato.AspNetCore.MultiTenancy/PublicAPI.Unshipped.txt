@@ -63,3 +63,15 @@ static Moderato.AspNetCore.MultiTenancy.RequestContextApplicationBuilderExtensio
 static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions.AddModeratoTenantResolution(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.AspNetCore.MultiTenancy.TenantReference.ById(string! id) -> Moderato.AspNetCore.MultiTenancy.TenantReference!
 static Moderato.AspNetCore.MultiTenancy.TenantReference.BySlug(string! slug, System.Func<Moderato.MultiTenancy.Primitives.TenantSlug, string!>? renamedUrl = null) -> Moderato.AspNetCore.MultiTenancy.TenantReference!
+Moderato.AspNetCore.MultiTenancy.WorkChannelEndpointConventionBuilderExtensions
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ActingForUserIdClaimType.get -> string!
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ActingForUserIdClaimType.set -> void
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.Application.get -> string?
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.Application.set -> void
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ClientChannels.get -> System.Collections.Generic.IDictionary<string!, string!>!
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ClientIdClaimTypes.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.SessionIdClaimType.get -> string?
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.SessionIdClaimType.set -> void
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.WorkOriginOptions() -> void
+static Moderato.AspNetCore.MultiTenancy.WorkChannelEndpointConventionBuilderExtensions.WithWorkChannel<TBuilder>(this TBuilder builder, string! channel) -> TBuilder

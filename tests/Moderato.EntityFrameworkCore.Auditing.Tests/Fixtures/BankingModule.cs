@@ -40,6 +40,33 @@ public sealed class CustomerRow
     /// A small value on the customer's own table (EF Core <c>OwnsOne</c>, ADR-0050); none until it is given.
     /// </summary>
     public Address? Address { get; set; }
+
+    public IList<Card> Cards { get; } = new List<Card>();
+}
+
+/// <summary>A child row in its own table (EF Core <c>OwnsMany</c>), with a key the database generates.</summary>
+public sealed class Card
+{
+    public long Id { get; set; }
+
+    public string Label { get; set; } = string.Empty;
+
+    /// <summary>Personal data: audited without its value.</summary>
+    public string Number { get; set; } = string.Empty;
+
+    public decimal Limit { get; set; }
+
+    public int Uses { get; set; }
+
+    public IList<CardAlert> Alerts { get; } = new List<CardAlert>();
+}
+
+/// <summary>A child row of a child row, with a key the code chooses.</summary>
+public sealed class CardAlert
+{
+    public int Id { get; set; }
+
+    public decimal Above { get; set; }
 }
 
 /// <summary>A postal address: an owned value mapped to columns of its owner's table.</summary>
@@ -90,6 +117,25 @@ public sealed class BankingDbContext(
             {
                 address.Property(a => a.Street).HasColumnName("AddressStreet").HasMaxLength(100);
                 address.Property(a => a.City).HasColumnName("AddressCity").HasMaxLength(100);
+            });
+            customer.OwnsMany(c => c.Cards, card =>
+            {
+                card.ToTable("CustomerCards");
+                card.WithOwner().HasForeignKey("CustomerId");
+                card.HasKey("CustomerId", nameof(Card.Id));
+                card.Property(c => c.Id).ValueGeneratedOnAdd();
+                card.Property(c => c.Label).HasMaxLength(100);
+                card.Property(c => c.Number).HasMaxLength(30);
+                card.Property(c => c.Limit).HasPrecision(18, 2);
+                card.HasAuditColumns();
+                card.OwnsMany(c => c.Alerts, alert =>
+                {
+                    alert.ToTable("CustomerCardAlerts");
+                    alert.WithOwner().HasForeignKey("CustomerId", "CardId");
+                    alert.HasKey("CustomerId", "CardId", nameof(CardAlert.Id));
+                    alert.Property(a => a.Id).ValueGeneratedNever();
+                    alert.Property(a => a.Above).HasPrecision(18, 2);
+                });
             });
             customer.HasAuditColumns();
         });
@@ -143,6 +189,14 @@ public sealed class BankingDatabase(
                 Id bigint IDENTITY NOT NULL PRIMARY KEY, Name nvarchar(100) NOT NULL, Iban nvarchar(34) NULL, LastSeenAt datetimeoffset NULL,
                 CreditLimit decimal(18, 2) NOT NULL, IsVip bit NOT NULL, Status int NOT NULL,
                 AddressStreet nvarchar(100) NULL, AddressCity nvarchar(100) NULL, {AuditColumns});
+            CREATE TABLE banking.CustomerCards (
+                CustomerId bigint NOT NULL REFERENCES banking.Customers (Id) ON DELETE CASCADE, Id bigint IDENTITY NOT NULL,
+                Label nvarchar(100) NOT NULL, Number nvarchar(30) NOT NULL, Limit decimal(18, 2) NOT NULL, Uses int NOT NULL,
+                {AuditColumns}, PRIMARY KEY (CustomerId, Id));
+            CREATE TABLE banking.CustomerCardAlerts (
+                CustomerId bigint NOT NULL, CardId bigint NOT NULL, Id int NOT NULL, Above decimal(18, 2) NOT NULL,
+                PRIMARY KEY (CustomerId, CardId, Id),
+                FOREIGN KEY (CustomerId, CardId) REFERENCES banking.CustomerCards (CustomerId, Id) ON DELETE CASCADE);
             CREATE TABLE banking.Notes (Id uniqueidentifier NOT NULL PRIMARY KEY, Text nvarchar(200) NOT NULL, {AuditColumns});
             CREATE TABLE banking.Drafts (Id uniqueidentifier NOT NULL PRIMARY KEY, Text nvarchar(200) NOT NULL, {AuditColumns});
             """, cancellationToken);
@@ -155,7 +209,8 @@ public sealed class BankingDatabase(
         FakeTimeProvider time,
         AuditLevel customerLevel = AuditLevel.Full,
         string? tenantId = TestTenants.Acme,
-        Action<IServiceCollection>? configure = null)
+        Action<IServiceCollection>? configure = null,
+        Action<AuditEntityBuilder>? customerFields = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton<TimeProvider>(time);
@@ -165,7 +220,12 @@ public sealed class BankingDatabase(
             .Entity(
                 "customer",
                 customerLevel,
-                customer => customer.ExcludeValue("iban").ExcludeValue("addressStreet").Ignore("lastSeenAt"))
+                customer =>
+                {
+                    customer.ExcludeValue("iban").ExcludeValue("addressStreet").Ignore("lastSeenAt")
+                        .ExcludeValue("cards.number").Ignore("cards.uses");
+                    customerFields?.Invoke(customer);
+                })
             .Entity("draft", AuditLevel.Off));
         services.AddMessaging("banking", m => m
             .UseEntityFrameworkOutbox<BankingDbContext>()

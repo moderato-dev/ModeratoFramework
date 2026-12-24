@@ -1,6 +1,6 @@
 # Reservations
 
-The Reservations module (`reservations`): seatings (one per performance on sale), orders (hold → checkout → paid) and discount codes. Generated with `dotnet new moderato-module`; reaches Catalog only through `Catalog.Application.Contracts`.
+The Reservations module (`reservations`): seatings (one per performance on sale), orders (hold → checkout → paid) and discount codes. Generated with `dotnet new moderato-module`; reaches other modules only through their contracts.
 
 ## Endpoints (`/api/reservations`)
 |Route|Use case|Permission|
@@ -30,6 +30,7 @@ Endpoints that accept several permissions use `RequireAnyPermission`.
 |In (Catalog)|`catalog.performance-put-on-sale.v1`|`OpenSeatingForPerformance` (idempotent: the seating's ID is the performance's)|
 |In (Catalog)|`catalog.performance-cancelled.v1`|`CloseSalesForCancelledPerformance` (one `reservations.cancel-order` job per open order)|
 |In (Catalog)|`catalog.performance-completed.v1`|`CloseSalesForCompletedPerformance`|
+|In (Identity)|`identity.app-user-roles-changed.v1`|`CancelOrdersOfCustomerWithoutRoles`: no role left → one `reservations.cancel-order` job per unpaid order (`AccessLost`); paid orders stay|
 |Out|`reservations.order-checkout-requested.v1`, `order-cancelled.v1`, `order-expired.v1`, `order-paid.v1`, `order-payment-rejected.v1`|`ReservationsMessageTypes`, records in `Reservations.Application.Contracts/Orders`|
 |Out + in (own)|`reservations.order-placed.v1`, `reservations.discount-code-used.v1`|Internal follow-ups (above)|
 

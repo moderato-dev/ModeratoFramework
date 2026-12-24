@@ -105,4 +105,26 @@ it('renders', () => {
     const { status, output } = runVitest(app.root);
     expect(status, output).toBe(0);
   }, 60_000);
+
+  it('gives the components of an installed set the environment of the provider', () => {
+    const app = bindingApp(
+      {
+        'vitest.config.js': vitestConfig(['@acme/ui-base', '@acme/ui-map-leaflet']),
+        'node_modules/@acme/ui-base/index.js': `import { useUiEnvironment } from '@moderato-dev/ui-contracts';
+export const Button = () => 'environment: ' + typeof useUiEnvironment().navigate;`,
+        'src/environment.test.js': `import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { expect, it } from 'vitest';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { Button } from '@moderato-dev/ui-contracts/components';
+it('has one context', () => {
+  const page = createElement(UiProvider, { navigate: () => {} }, createElement(Button));
+  expect(renderToString(page)).toContain('environment: function');
+});`,
+      },
+      installContracts,
+    );
+    const { status, output } = runVitest(app.root);
+    expect(status, output).toBe(0);
+  }, 60_000);
 });

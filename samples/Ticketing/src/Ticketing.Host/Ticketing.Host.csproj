@@ -29,7 +29,9 @@
     <PackageReference Include="Moderato.Hosting" />
     <PackageReference Include="Moderato.Layer.Api" />
     <PackageReference Include="Moderato.AspNetCore.Bff" />
+    <PackageReference Include="Moderato.AspNetCore.Identity" />
     <PackageReference Include="Moderato.Modules.Audit" />
+    <PackageReference Include="Moderato.Modules.Identity" />
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />

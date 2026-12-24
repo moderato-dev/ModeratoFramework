@@ -77,6 +77,25 @@ public sealed class ModulesReferencingOtherModules : IDisposable
     }
 
     [Fact]
+    public void Of_a_framework_module_only_the_contracts_and_of_the_audit_module_nothing_may_be_used()
+    {
+        _sample.Add("Moderato.Modules.Identity", "namespace Identity { public sealed class Accounts { } }");
+        _sample.Add("Moderato.Modules.Identity.Contracts", "namespace Identity { public sealed class Account { } }");
+        _sample.Add("Moderato.Modules.Audit.Contracts", "namespace Audit { public sealed class AuditItem { } }");
+        var application = _sample.Add(
+            "Banking.Application",
+            "namespace Banking { public sealed class Uses { public Identity.Accounts? A { get; set; } public "
+            + "Identity.Account? B { get; set; } public Audit.AuditItem? C { get; set; } } }");
+
+        var message = Violations.Of(
+            () => ModuleConventions.For(module => module.Application(application)).ModulesReferenceOnlyContracts());
+
+        Assert.Contains("Moderato.Modules.Audit.Contracts", message, StringComparison.Ordinal);
+        Assert.Contains("Moderato.Modules.Identity", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Moderato.Modules.Identity.Contracts", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_module_may_use_its_own_layers()
     {
         var domain = _sample.Add("Banking.Domain", "namespace Banking.Domain { public sealed class Account { } }");

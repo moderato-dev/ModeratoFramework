@@ -14,7 +14,11 @@ internal sealed record LocalAccount(
     IReadOnlyList<string> Roles
 );
 
-internal sealed record LocalSignInOutcome(LocalAccount? Account, string? FailureReason);
+internal sealed record LocalSignInOutcome(LocalAccount? Account, string? FailureReason)
+{
+    // The user of the refused account; null for a success or an unknown user.
+    public string? UserId { get; init; }
+}
 
 internal abstract class LocalSignIn
 {
@@ -57,14 +61,14 @@ internal sealed class LocalSignIn<TUser>(
 
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
         if (!result.Succeeded)
-            return new LocalSignInOutcome(null, result.IsLockedOut
-                ? "locked-out"
-                : result.IsNotAllowed ? "not-allowed" : "wrong-password");
+            return await RefusedAsync(
+                user,
+                result.IsLockedOut ? "locked-out" : result.IsNotAllowed ? "not-allowed" : "wrong-password");
 
         // Two-factor is Identity's second step (TwoFactorSignInAsync), which this form does not have: refuse rather
         // than skip it.
         if (signIn.UserManager.SupportsUserTwoFactor && await signIn.UserManager.GetTwoFactorEnabledAsync(user))
-            return new LocalSignInOutcome(null, "two-factor-unsupported");
+            return await RefusedAsync(user, "two-factor-unsupported");
 
         var principal = await signIn.CreateUserPrincipalAsync(user);
         var claimTypes = signIn.Options.ClaimsIdentity;
@@ -75,6 +79,9 @@ internal sealed class LocalSignIn<TUser>(
             principal.FindFirst(claimTypes.EmailClaimType)?.Value,
             [.. principal.FindAll(claimTypes.RoleClaimType).Select(claim => claim.Value)]), null);
     }
+
+    private async Task<LocalSignInOutcome> RefusedAsync(TUser user, string reason) =>
+        new(null, reason) { UserId = await signIn.UserManager.GetUserIdAsync(user) };
 }
 
 // Authenticates nothing (the session cookie does): only its challenge redirects to the sign-in form.

@@ -193,12 +193,13 @@ internal static class Descriptors
     public static readonly DiagnosticDescriptor ModuleReference = new(
         DiagnosticIds.ModuleReference,
         "Forbidden module reference",
-        "'{0}' must not reference '{1}' of module '{2}': reference only its Application.Contracts",
+        "'{0}' must not reference '{1}' of module '{2}': reference only its contracts, of the audit module nothing",
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         "Modules talk through contracts. Another module's Domain.Shared is allowed only as a dependency of its "
-        + "Application.Contracts.",
+        + "Application.Contracts. A framework module (Moderato.Modules.*) is used through its .Contracts, the audit "
+        + "module never: a module audits through Moderato.Auditing (ADR-0004).",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ModuleReference),
         WellKnownDiagnosticTags.CompilationEnd);
 

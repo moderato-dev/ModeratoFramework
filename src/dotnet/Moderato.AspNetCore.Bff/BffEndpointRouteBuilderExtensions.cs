@@ -241,6 +241,7 @@ public static class BffEndpointRouteBuilderExtensions
             localSignIn.NormalizeUserName(userName),
             out var retryAfter))
         {
+            // Only logged: an audit record per refused attempt would let an attacker fill the audit log.
             BffLog.LocalSignInFailed(log, "rate-limited");
             context.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(
                 CultureInfo.InvariantCulture);
@@ -257,6 +258,7 @@ public static class BffEndpointRouteBuilderExtensions
         if (outcome.Account is not { } account)
         {
             BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
+            await BffSecurityEvents.LocalSignInFailedAsync(context, outcome);
             return TypedResults.LocalRedirect(
                 $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}"
                 + $"&returnUrl={Uri.EscapeDataString(target)}");

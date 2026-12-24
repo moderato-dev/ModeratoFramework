@@ -1,6 +1,6 @@
 # Moderato.Context
 
-Carries the ambient context (trace, culture, user, tenant, audit scope) across a hop where the DI scope ends: an outbox message, a job, an outbound call. Used by Messaging, Jobs and Http; host-neutral.
+Carries the ambient context (trace, culture, user, origin, tenant, audit scope) across a hop where the DI scope ends: an outbox message, a job, an outbound call. Used by Messaging, Jobs and Http; host-neutral.
 
 ## Install
 1. `<PackageReference Include="Moderato.Context" />` (or via `Moderato.Layer.Application`)
@@ -34,6 +34,9 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`, or `Set(userId, principal)` (the ASP.NET Core adapter, from the request's principal)|
 |`IContextGate`|`IsOpenAsync(headers, ct)`: may this work run now? `false` = the outbox relay and the job runtime keep it and ask again after a minute, without counting an attempt; `services.AddContextGate(factory)`|
 |`ContextGates`|For such runtimes: `scope.AreContextGatesOpenAsync(headers, ct)`, `RecheckDelay` (1 minute)|
+|`ICurrentOrigin` · `WorkOrigin`|Where the work comes from: `Application` (the app itself or a client ID), `Channel`, `SessionId`, `UnitId`, `ActingForUserId`; `WorkOrigin.None` = system work|
+|`CurrentOriginAccessor`|Scoped, settable `ICurrentOrigin`: `Set(accessor.Origin with { UnitId = unitId })`. The ASP.NET Core adapter fills it ([Moderato.AspNetCore.MultiTenancy](Moderato.AspNetCore.MultiTenancy.md))|
+|`WorkChannels`|`Web`, `Api`, `Mobile`, `Mcp`|
 
 ## Headers
 |Constant|Header|Carrier|
@@ -41,13 +44,14 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`TraceParent` · `TraceState`|`traceparent` · `tracestate`|Built in: W3C, from `Activity.Current`; never baggage|
 |`Culture` · `UICulture`|`culture` · `ui-culture`|Built in: `CultureInfo.CurrentCulture` / `CurrentUICulture`|
 |`UserId`|`user-id`|Built in: `ICurrentUser.UserId`, never a token|
+|`OriginApplication` · `OriginChannel` · `OriginSessionId` · `OriginUnitId` · `OriginActingForUserId`|`origin-application` · `origin-channel` · `origin-session-id` · `origin-unit-id` · `origin-acting-for-user-id`|Built in: `ICurrentOrigin.Origin`, only the parts that are set|
 |`TenantId`|`tenant-id`|`Moderato.MultiTenancy`: the GUID, never the slug|
-|`AuditScopeId` · `AuditScopeKey`|`audit-scope-id` · `audit-scope-key`|`Moderato.Auditing`|
+|`AuditScopeId` · `AuditScopeKey` · `AuditScopeExtensions`|`audit-scope-id` · `audit-scope-key` · `audit-scope-extensions`|`Moderato.Auditing`|
 
 ## Behaviour
 |Case|Result|
 |-|-|
-|Carrier order|Registration order: trace, culture, user (`AddModeratoContext`), then tenant, audit scope|
+|Carrier order|Registration order: trace, culture, user, origin (`AddModeratoContext`), then tenant, audit scope|
 |A carrier's `Restore` throws|Carriers restored before it are undone, exception rethrown|
 |Restore disposed twice|Undone once|
 |Trace restored|New `Consumer` activity `context.restore`, remote parent = captured span; stopped on dispose. No activity when no listener samples `Moderato.Context`|

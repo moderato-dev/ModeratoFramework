@@ -1444,13 +1444,13 @@
           "recordId",
           "scopeId",
           "scopeKey",
+          "category",
           "scopeParameters",
           "occurredAt",
           "module",
-          "entityType",
-          "entityId",
           "action",
-          "changes"
+          "changes",
+          "extensions"
         ],
         "type": "object",
         "properties": {
@@ -1488,6 +1488,13 @@
             "type": "string",
             "description": "The scope's key; `audit.unscoped` for changes outside a scope."
           },
+          "category": {
+            "examples": [
+              "change"
+            ],
+            "type": "string",
+            "description": "The category: `change`, `read`, `security` or `custom`."
+          },
           "scopeParameters": {
             "type": "object",
             "additionalProperties": {
@@ -1515,6 +1522,68 @@
             ],
             "description": "The user ID; `null` for system work."
           },
+          "tenantId": {
+            "examples": [
+              "0193f000-0000-7000-8000-00000000000a"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The tenant ID; `null` without a tenant.",
+            "format": "uuid"
+          },
+          "application": {
+            "examples": [
+              "Ticketing.Host"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The calling application: the app itself or an API or MCP client ID; `null` on records from before this column."
+          },
+          "channel": {
+            "examples": [
+              "web"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The channel: `web`, `api`, `mobile` or `mcp`; `null` for system work."
+          },
+          "unitId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the unit the work belongs to, if any.",
+            "format": "uuid"
+          },
+          "actingForUserId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any."
+          },
+          "sessionId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the sign-in session, if any; the session keeps the IP address and the device."
+          },
           "occurredAt": {
             "examples": [
               "2026-12-10T09:00:00+00:00"
@@ -1534,14 +1603,20 @@
             "examples": [
               "customer"
             ],
-            "type": "string",
-            "description": "The entity type key."
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity type key; `null` for an event that is not about one entity."
           },
           "entityId": {
             "examples": [
               "17"
             ],
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The entity ID as invariant text."
           },
           "action": {
@@ -1549,7 +1624,7 @@
               "created"
             ],
             "type": "string",
-            "description": "`created`, `changed`, `deleted` or `read`."
+            "description": "`created`, `changed`, `deleted`, `read` or `recorded`."
           },
           "eventKey": {
             "examples": [
@@ -1567,9 +1642,16 @@
               "$ref": "#/components/schemas/AuditWireFieldChange"
             },
             "description": "The field changes (keys, typed old and new values); empty below level `Full`."
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AuditWireValue"
+            },
+            "description": "App-specific data (the model of an AI call); empty when the app adds none."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name)."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -1622,6 +1704,65 @@
             ],
             "description": "The user who made the changes (user ID, never a name)."
           },
+          "application": {
+            "examples": [
+              "Ticketing.Host"
+            ],
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The calling application: the app itself or an API or MCP client ID."
+          },
+          "channel": {
+            "examples": [
+              "web"
+            ],
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The channel: `web`, `api`, `mobile` or `mcp`."
+          },
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit the work belongs to.",
+            "format": "uuid"
+          },
+          "actingForUserId": {
+            "examples": [
+              "user-7"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user someone else, or an AI, acted for (user ID)."
+          },
+          "sessionId": {
+            "examples": [
+              "q8Zk1vXl0R2mWc7TnB5yQA"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The sign-in session."
+          },
           "scopeId": {
             "examples": [
               "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
@@ -1666,16 +1807,27 @@
             "description": "Records before this moment (exclusive), so consecutive ranges never overlap.",
             "format": "date-time"
           },
-          "action": {
+          "category": {
             "examples": [
-              "changed"
+              "change"
             ],
-            "pattern": "^(created|changed|deleted|read)$",
+            "pattern": "^(change|read|security|custom)$",
             "type": [
               "null",
               "string"
             ],
-            "description": "`created`, `changed`, `deleted` or `read`."
+            "description": "The category: `change`, `read`, `security` or `custom`."
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "pattern": "^(created|changed|deleted|read|recorded)$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`created`, `changed`, `deleted`, `read` or `recorded`."
           },
           "page": {
             "examples": [
@@ -1698,7 +1850,34 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+        "description": "The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+      },
+      "AuditWireChildRow": {
+        "required": [
+          "id",
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "3"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the row within its aggregate; `null` when left out."
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "type": "string",
+            "description": "`created`, `changed` or `deleted`."
+          }
+        },
+        "description": "The child row of an aggregate a field change is about, on the wire."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -1744,6 +1923,17 @@
             ],
             "type": "boolean",
             "description": "Personal data: only the field is recorded, never its values."
+          },
+          "row": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The child row the field belongs to (an order line); `null` for a field of the entity\n            itself.",
+                "$ref": "#/components/schemas/AuditWireChildRow"
+              }
+            ]
           }
         },
         "description": "A field change on the wire."

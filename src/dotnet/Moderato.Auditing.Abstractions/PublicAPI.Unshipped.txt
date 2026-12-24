@@ -1,9 +1,51 @@
 #nullable enable
+Moderato.Auditing.Abstractions.IAuditRecorder
+Moderato.Auditing.Abstractions.IAuditRecorder.Record(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>? parameters = null, Moderato.Auditing.Primitives.AuditCategory category = Moderato.Auditing.Primitives.AuditCategory.Custom, Moderato.Auditing.Primitives.AuditSubject? subject = null) -> void
+Moderato.Auditing.Abstractions.IAuditRecorder.RecordAndSaveAsync(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>? parameters = null, Moderato.Auditing.Primitives.AuditCategory category = Moderato.Auditing.Primitives.AuditCategory.Custom, Moderato.Auditing.Primitives.AuditSubject? subject = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Moderato.Auditing.Abstractions.IAuditScope
+Moderato.Auditing.Abstractions.IAuditScope.Category.get -> Moderato.Auditing.Primitives.AuditCategory
+Moderato.Auditing.Abstractions.IAuditScope.Extend(string! name, Moderato.Auditing.Primitives.AuditValue value) -> void
+Moderato.Auditing.Abstractions.IAuditScope.Extensions.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>!
 Moderato.Auditing.Abstractions.IAuditScope.Id.get -> Moderato.Auditing.Primitives.AuditScopeId
 Moderato.Auditing.Abstractions.IAuditScope.Key.get -> string!
 Moderato.Auditing.Abstractions.IAuditScope.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>!
 Moderato.Auditing.Abstractions.IAuditScope.ParentId.get -> Moderato.Auditing.Primitives.AuditScopeId?
 Moderato.Auditing.Abstractions.IAuditScope.TraceId.get -> string?
 Moderato.Auditing.Abstractions.IAuditScopeFactory
-Moderato.Auditing.Abstractions.IAuditScopeFactory.Begin(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>? parameters = null) -> Moderato.Auditing.Abstractions.IAuditScope!
+Moderato.Auditing.Abstractions.IAuditScopeFactory.Begin(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>? parameters = null, Moderato.Auditing.Primitives.AuditCategory category = Moderato.Auditing.Primitives.AuditCategory.Change) -> Moderato.Auditing.Abstractions.IAuditScope!
+Moderato.Auditing.Abstractions.IAuditScopeFactory.Current.get -> Moderato.Auditing.Abstractions.IAuditScope?
+Moderato.Auditing.Abstractions.ISecurityEventRecorder
+Moderato.Auditing.Abstractions.ISecurityEventRecorder.RecordAsync(Moderato.Auditing.Abstractions.SecurityEvent! securityEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Auditing.Abstractions.SecurityEvent
+Moderato.Auditing.Abstractions.SecurityEvent.<Clone>$() -> Moderato.Auditing.Abstractions.SecurityEvent!
+Moderato.Auditing.Abstractions.SecurityEvent.AccountUserId.get -> string?
+Moderato.Auditing.Abstractions.SecurityEvent.AccountUserId.init -> void
+Moderato.Auditing.Abstractions.SecurityEvent.Channel.get -> string?
+Moderato.Auditing.Abstractions.SecurityEvent.Channel.init -> void
+Moderato.Auditing.Abstractions.SecurityEvent.Deconstruct(out string! Key) -> void
+Moderato.Auditing.Abstractions.SecurityEvent.Equals(Moderato.Auditing.Abstractions.SecurityEvent? other) -> bool
+Moderato.Auditing.Abstractions.SecurityEvent.Key.get -> string!
+Moderato.Auditing.Abstractions.SecurityEvent.Key.init -> void
+Moderato.Auditing.Abstractions.SecurityEvent.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>!
+Moderato.Auditing.Abstractions.SecurityEvent.Parameters.init -> void
+Moderato.Auditing.Abstractions.SecurityEvent.SecurityEvent(string! Key) -> void
+Moderato.Auditing.Abstractions.SecurityEvent.SessionId.get -> string?
+Moderato.Auditing.Abstractions.SecurityEvent.SessionId.init -> void
+Moderato.Auditing.Abstractions.SecurityEvent.TenantId.get -> System.Guid?
+Moderato.Auditing.Abstractions.SecurityEvent.TenantId.init -> void
+Moderato.Auditing.Abstractions.SecurityEvent.UserId.get -> string?
+Moderato.Auditing.Abstractions.SecurityEvent.UserId.init -> void
+Moderato.Auditing.Abstractions.SecurityEventKeys
+const Moderato.Auditing.Abstractions.SecurityEventKeys.ConsentGiven = "audit.security.consent-given" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.ConsentWithdrawn = "audit.security.consent-withdrawn" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.KeyCreated = "audit.security.key-created" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.KeyRevoked = "audit.security.key-revoked" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.RolesChanged = "audit.security.roles-changed" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.SignInFailed = "audit.security.sign-in-failed" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.SignedIn = "audit.security.signed-in" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.TenantSuspended = "audit.security.tenant-suspended" -> string!
+override Moderato.Auditing.Abstractions.SecurityEvent.Equals(object? obj) -> bool
+override Moderato.Auditing.Abstractions.SecurityEvent.GetHashCode() -> int
+override Moderato.Auditing.Abstractions.SecurityEvent.ToString() -> string!
+static Moderato.Auditing.Abstractions.SecurityEvent.operator !=(Moderato.Auditing.Abstractions.SecurityEvent? left, Moderato.Auditing.Abstractions.SecurityEvent? right) -> bool
+static Moderato.Auditing.Abstractions.SecurityEvent.operator ==(Moderato.Auditing.Abstractions.SecurityEvent? left, Moderato.Auditing.Abstractions.SecurityEvent? right) -> bool

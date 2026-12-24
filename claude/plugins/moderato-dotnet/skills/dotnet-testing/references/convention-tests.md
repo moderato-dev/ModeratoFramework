@@ -35,7 +35,7 @@ public sealed class BoundingEveryStringColumn(
 
 |Rule|Check|Also|
 |-|-|-|
-|Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|MOD0502|
+|Modules reference only other modules' `Application.Contracts`, a framework module's `.Contracts`, nothing of the audit module|`ModulesReferenceOnlyContracts()`|MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
 |Handlers take `CancellationToken` (not an `AuthorizationHandler<,>`)|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |A use-case handler writes through one repository (ADR-0021); on purpose more: pass the type|`HandlersWriteThroughOneRepository(params exceptions)`|MOD0405 (two saves on one path)|

@@ -9,17 +9,24 @@ Accepted · backend · 2026-12-07
 ## Decision
 - Audit scope = business action (key + typed parameters), like an OTel activity; declarative `.Audited(...)` or explicit; ambient context.
 - Field changes: repository snapshot diff + domain event meaning, children of the scope.
+- An aggregate has one record per save: its child rows are in it with old and new values (#226), as deep and as closed as the policy of the aggregate says. A record per row would lose the business meaning and flood the log.
 - Each module writes audit records to **its own outbox in the same transaction**.
 - Relay → central audit module: at least once, idempotent on record ID. In-process now, broker later; only the transport adapter changes.
 - Wire contract: `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent`, BCL-only, keys and typed values only; amended by ADR-0042: in `Moderato.Auditing.Primitives`, no longer in `Moderato.Modules.Audit.Contracts`); the host subscribes the audit module to the modules it lists (`AddAuditModule(a => a.AuditedModules(...))`).
 - The audit module is not tenant-isolated: records of host work have no tenant, so it has its own nullable tenant column, checks the tenant on write and filters on read. Own schema, DbContext, outbox/inbox like any module.
 - Indexed on scope/trace, user, object. Levels per module/entity/field; read auditing configurable.
+- Every record says where it came from (#314): application, channel, unit, acting-for user, session. IP address and device stay on the session. App-specific data goes in the record's extensions, never in a framework column.
+- One model for everything recorded (#315): a category (`change`, `read`, `security`, `custom`) on scope and record, for entity changes and for events without an entity (`IAuditRecorder`).
+- Rights are per module: one for its changes and custom events, one for who read what. Security events belong to the identity module with their own right, within the tenant. A view for the platform and one for the user's own events exist only when the app adds them.
+- A failed sign-in stores a known user by ID; for an unknown name only that it failed: people type passwords in the name field.
+- A module depends on `Moderato.Auditing` and its `.Primitives`, never on the audit module, not even its contracts (MOD0502): it can move to another process.
 - Privacy: restricted access, configurable retention, per-field value exclusion.
 
 ## Rejected
 |Alternative|Why|
 |-|-|
 |Central audit table in same transaction|Breaks with separate databases|
+|One right for all records|Whoever may see changes of one module would also see who read a file and every sign-in|
 |Log-based audit|No transactional guarantee|
 
 ## Consequences

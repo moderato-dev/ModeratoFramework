@@ -5,7 +5,7 @@ namespace Moderato.Modules.Identity;
 /// </summary>
 public static class IdentityModuleTables
 {
-    /// <summary>The module's schema.</summary>
+    /// <summary>The module's schema, and its name for the audit module: <c>AuditedModules(...)</c>.</summary>
     public const string Schema = "identity";
 
     /// <summary>

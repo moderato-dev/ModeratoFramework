@@ -12,7 +12,7 @@ The request's user and tenant: fills `ICurrentUser` from the signed-in principal
 app.UseExceptionHandler();          // problems for everything below
 app.UseModeratoTenantAddress();     // /t/acme -> path base, 404, redirect after a rename; starts routing
 app.UseAuthentication();
-app.UseModeratoCurrentUser();       // ICurrentUser = user ID claim
+app.UseModeratoCurrentUser();       // ICurrentUser = user ID claim; ICurrentOrigin = caller
 app.UseModeratoTenantResolution();  // tenant context, 400/403/404
 app.UseAuthorization();             // policies may read user and tenant
 app.UseModeratoIdempotency();       // keys scoped per tenant + user; only authorized requests claim
@@ -90,6 +90,9 @@ app.MapPost("/webhooks/payments",
 |Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; tenant management and cross-tenant administration use it too|
 |`TrySelectAsync` with an invalid or unknown ID, or a suspended tenant|`false`, tenant not set: answer 404|
 |Signed in|`ICurrentUser.UserId` = first of `UserIdClaimTypes` the principal has|
+|No client ID, or a BFF session|`ICurrentOrigin`: the app itself over `web`, with the session ID|
+|Token with a client ID|`ICurrentOrigin`: that client over `api`; over `mobile` when `ClientChannels` says so|
+|Endpoint or group with `.WithWorkChannel(WorkChannels.Mcp)`|That channel, whoever calls|
 
 - The user lives here, not in its own package: every API host that resolves the request context references this package (`Moderato.Layer.Api`); `Moderato.Context` stays host-neutral.
 
@@ -99,6 +102,11 @@ app.MapPost("/webhooks/payments",
 |`TenantResolutionOptions.ClaimType`|`tenant_id`|Claim with the tenant ids of the user (test sign-in: `TestAuthenticationOptions.TenantIdClaimType`)|
 |`TenantResolutionOptions.ReservedNames`|`api`, `assets`, `bff`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
 |`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
+|`WorkOriginOptions.Application`|host's application name|Name of the app itself in the audit log|
+|`WorkOriginOptions.ClientIdClaimTypes`|`client_id`, `azp`, `appid`|Client ID of a token, tried in order|
+|`WorkOriginOptions.ClientChannels`|empty|`["tickets-app"] = WorkChannels.Mobile`|
+|`WorkOriginOptions.ActingForUserIdClaimType`|`acting_for`|User the caller (an AI) acts for|
+|`WorkOriginOptions.SessionIdClaimType`|none; `AddModeratoBff` sets `bff_sid`|Session ID|
 
 Problem codes: `TenancyProblemCodes`; written through `IProblemDetailsService`; translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered, in the culture known at that point (run `UseRequestLocalization` before tenant resolution for `Accept-Language`). Also translated: `tenancy.tenant-slug-invalid` (`InvalidTenantSlugError` from `TenantSlug.Create`, 400).
 

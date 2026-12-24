@@ -162,9 +162,9 @@ internal sealed class IdentityApp : IAsyncDisposable
     /// The whole OpenID Connect sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's
     /// response.
     /// </summary>
-    public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user)
+    public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user, string? tenant = null)
     {
-        using var login = await browser.NavigateAsync("/bff/login");
+        using var login = await browser.NavigateAsync("/bff/login" + (tenant is null ? "" : $"?tenant={tenant}"));
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
         return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields, isCrossSite: true);
     }

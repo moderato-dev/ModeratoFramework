@@ -149,6 +149,9 @@ internal sealed class BffApp : IAsyncDisposable
             await gate.Release.Task;
             return TypedResults.Ok();
         }).RequireAuthorization();
+        modules.MapGet(
+            "/origin",
+            (ICurrentOrigin origin) => TypedResults.Ok(origin.Origin.SessionId)).RequireAuthorization();
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();
         app.MapGet("/not-an-api", () => TypedResults.Ok("page")).AllowAnonymous();
 

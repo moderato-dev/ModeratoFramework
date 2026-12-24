@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Auditing.Abstractions;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -23,6 +24,25 @@ public sealed class OpeningTwoTenants
         Assert.Equal(TestTenants.Globex, await TenantOfAccountsAsync(browser, TestTenants.Globex));
         Assert.Equal(TestTenants.Acme, await TenantOfUserAsync(browser, TestTenants.Acme));
         Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task Each_tenant_session_has_its_own_sign_in_event_and_session_id_in_the_audit_log()
+    {
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(events: events);
+        using var browser = await SignedInToBothAsync(app);
+
+        var acme = await SessionIdAsync(browser, TestTenants.Acme);
+        var globex = await SessionIdAsync(browser, TestTenants.Globex);
+
+        Assert.NotEqual(acme, globex);
+        Assert.Equal(
+            [
+                (SecurityEventKeys.SignedIn, Guid.Parse(TestTenants.Acme), acme),
+                (SecurityEventKeys.SignedIn, Guid.Parse(TestTenants.Globex), globex),
+            ],
+            events.All.Select(e => (e.Key, e.TenantId!.Value, e.SessionId!)));
     }
 
     [Fact]
@@ -176,12 +196,16 @@ public sealed class OpeningTwoTenants
         Assert.Equal(TestTenants.Acme, await TenantOfUserAsync(browser, null));
     }
 
-    private static Task<BffApp> StartAsync(Action<BffOptions>? configure = null) => BffApp.StartAsync(
+    private static Task<BffApp> StartAsync(
+        Action<BffOptions>? configure = null,
+        RecordedSecurityEvents? events = null) => BffApp.StartAsync(
         configure: configure,
         arrange: builder =>
         {
             AddInitech(builder);
             builder.Services.AddSingleton(new Gate());
+            if (events is not null)
+                builder.Services.AddSingleton<ISecurityEventRecorder>(events);
         },
         tenants: tenants => tenants.UseResolver<QueryTenantResolver>());
 
@@ -226,6 +250,13 @@ public sealed class OpeningTwoTenants
         var accounts = await response.Content.ReadFromJsonAsync<BffApp.AccountsResponse>(
             TestContext.Current.CancellationToken);
         return accounts!.TenantId;
+    }
+
+    private static async Task<string> SessionIdAsync(Browser browser, string tenant)
+    {
+        using var response = await browser.FetchAsync($"/origin?in={tenant}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<string>(TestContext.Current.CancellationToken))!;
     }
 
     private static async Task<string?> TenantOfUserAsync(Browser browser, string? tenant) =>

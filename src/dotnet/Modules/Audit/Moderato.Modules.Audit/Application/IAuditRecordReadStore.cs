@@ -5,5 +5,17 @@ namespace Moderato.Modules.Audit.Application;
 
 internal interface IAuditRecordReadStore
 {
-    Task<PagedResult<AuditRecordItem>> SearchAsync(AuditRecordsQuery query, CancellationToken cancellationToken);
+    Task<PagedResult<AuditRecordItem>> SearchAsync(
+        AuditRecordsQuery query,
+        AuditRights rights,
+        CancellationToken cancellationToken);
+
+    Task<PagedResult<AuditRecordItem>> SearchPlatformSecurityAsync(
+        AuditRecordsQuery query,
+        CancellationToken cancellationToken);
+
+    Task<PagedResult<AuditRecordItem>> SearchOwnSecurityAsync(
+        AuditRecordsQuery query,
+        string userId,
+        CancellationToken cancellationToken);
 }

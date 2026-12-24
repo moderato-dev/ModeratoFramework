@@ -45,6 +45,9 @@ public static class TicketingCalls
             body,
             request => request.WithIdempotencyKey(Guid.NewGuid().ToString()));
 
+    public static Task<HttpResponseMessage> QueryAsync(this HttpClient client, string route, object query) =>
+        client.SendAsync(new HttpMethod(HttpMethods.Query), route, query);
+
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<T>(
             TicketingJson.Options,
