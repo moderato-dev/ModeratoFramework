@@ -16,8 +16,10 @@ public sealed class ModeratoModuleApi(
     TestSqlServer sqlServer
 ) : ModuleFixture<ModeratoModuleModule>(sqlServer)
 {
+//#if (!singleTenant)
     public const string Tenant = "0193f000-0000-7000-8000-000000000001";
 
+//#endif
     protected override string ConnectionStringName => ModeratoModuleNames.ConnectionStringName;
 
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
@@ -36,8 +38,17 @@ public sealed class ModeratoModuleApi(
                 nameof(ModeratoHttpClientOptions.BaseAddress)),
             "https://integration.example.com/v1/")
 //#endif
+//#if (singleTenant)
+        .WithoutMultiTenancy();
+
+    public HttpClient UserClient(string userId, params string[] permissions) =>
+        CreateClientAs(user => user.WithId(userId).WithPermissions(permissions));
+//#else
         .WithTenants(Tenant);
+
+    public HttpClient UserClient(string userId, params string[] permissions) => Client(Tenant, userId, permissions);
 
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));
+//#endif
 }

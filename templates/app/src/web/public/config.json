@@ -1,7 +1,7 @@
 {
   "apiBaseUrl": "/",
   "bffBaseUrl": "",
-  //#if (byPath)
+  //#if (byPath && !singleTenant)
   "tenantPath": "/t/{tenant}",
   //#endif
   "idleTimeoutMinutes": 0

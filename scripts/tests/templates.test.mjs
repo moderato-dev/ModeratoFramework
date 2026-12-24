@@ -168,8 +168,8 @@ describe('moderato-app --tenant-resolvers (ADR-0064)', () => {
   const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
   const chosen = (value) =>
     Object.keys(symbols).filter((symbol) => symbols[symbol].generator === 'regexMatch' && new RegExp(symbols[symbol].parameters.pattern).test(value));
-  test('is required without a default', () => {
-    assert.equal(symbols.tenantResolvers.isRequired, true);
+  test('is required without a default, unless --single-tenant', () => {
+    assert.equal(symbols.tenantResolvers.isRequired, '(!singleTenant)');
     assert.equal(symbols.tenantResolvers.defaultValue, undefined);
   });
   test('each name in the list switches on its line in Program.cs', () => {

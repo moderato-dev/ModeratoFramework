@@ -9,6 +9,13 @@ import { defineConfig } from 'vitest/config';
 const proxy: ProxyOptions = {
   target: 'https://localhost:7180',
   secure: false, // the development certificate
+//#if (singleTenant)
+  configure: (server) => {
+    server.on('proxyReq', (request) => {
+      request.setHeader('host', 'localhost:7180'); // gives the OIDC redirect uri, registered for this port
+    });
+  },
+//#else
   configure: (server) => {
     server.on('proxyReq', (request, incoming) => {
       // The Host header names the tenant (acme.localhost) and gives the OIDC redirect uri, registered for port 7180.
@@ -16,6 +23,7 @@ const proxy: ProxyOptions = {
       request.setHeader('host', `${hostname.endsWith('.localhost') ? hostname : 'localhost'}:7180`);
     });
   },
+//#endif
 };
 
 export default defineConfig({
@@ -33,7 +41,7 @@ export default defineConfig({
     proxy: {
       '/api': proxy,
       '/bff': proxy,
-//#if (byPath)
+//#if (byPath && !singleTenant)
       '^/t/[^/]+/(api|bff)/': proxy, // tenants.UsePath("/t/{tenant}") in Program.cs
 //#endif
     },

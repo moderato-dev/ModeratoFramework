@@ -11,7 +11,9 @@ public static class DatabaseMigrations
 #if (signIn)
         .AddBffSessions()
 #endif
-#if (authLocal)
+#if (authLocal && singleTenant)
+        .AddIdentity(hasUsersPerTenant: false)
+#elseif (authLocal)
         .AddIdentity(hasUsersPerTenant: true)
 #endif
 #if (hangfire)

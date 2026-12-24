@@ -34,6 +34,9 @@ internal sealed class AppSchema
         Properties.FirstOrDefault(
             p => p.Name == topic || (p.Flag is not null && (p.Flag == topic || p.Flag[2..] == topic)));
 
+    public bool IsRequired(SchemaProperty property) =>
+        Required.Contains(property.Name) || (property.Unless is not null && property.Default is null);
+
     public IReadOnlyList<string> Validate(JsonObject answers, bool isComplete)
     {
         var problems = new List<string>();
@@ -57,8 +60,17 @@ internal sealed class AppSchema
             && ((string?)answers["auth"] == "none" || (string?)answers["apiAuth"] == "bearer"))
             problems.Add("tenantResolvers: 'session' needs the cookie BFF (not --auth none or --api-auth bearer)");
 
+        problems.AddRange(Properties
+            .Where(p => !p.AppliesTo(answers) && answers[p.Name] is { } value && !JsonNode.DeepEquals(value, p.Default))
+            .Select(p => $"{p.Name}: leave it out, {p.Unless} is true"));
+
         if (isComplete)
-            problems.AddRange(Required.Where(r => answers[r] is null).Select(r => $"{r}: required{Find(r)!.Pass()}"));
+        {
+            problems.AddRange(Properties
+                .Where(p => answers[p.Name] is null && IsRequired(p) && p.AppliesTo(answers))
+                .Select(p => $"{p.Name}: required{p.Pass()}"));
+        }
+
         return problems;
     }
 }
@@ -74,7 +86,8 @@ internal sealed record SchemaProperty(
     string? Ask,
     string? TemplateParameter,
     bool IsUniqueList,
-    IReadOnlyList<string> Examples
+    IReadOnlyList<string> Examples,
+    string? Unless
 )
 {
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
@@ -92,7 +105,11 @@ internal sealed record SchemaProperty(
         (string?)node["x-ask"],
         (string?)node["x-template-parameter"],
         (bool?)node["x-unique-list"] ?? false,
-        node["examples"]?.AsArray().Select(v => (string)v!).ToArray() ?? []);
+        node["examples"]?.AsArray().Select(v => (string)v!).ToArray() ?? [],
+        (string?)node["x-unless"]);
+
+    public bool AppliesTo(JsonObject answers) =>
+        Unless is null || answers[Unless] is not JsonValue value || !value.TryGetValue<bool>(out var isOff) || !isOff;
 
     public string? Problem(JsonNode? value)
     {
@@ -119,11 +136,19 @@ internal sealed record SchemaProperty(
         return null;
     }
 
-    public string Pass() => Flag is null
-        ? ""
-        : Enum.Count > 0
-            ? $"; pass {Flag} {string.Join('|', Enum)}"
-            : Examples.Count > 0 ? $"; pass {Flag}, such as {string.Join(" or ", Examples)}" : "";
+    public string Pass()
+    {
+        if (Flag is null)
+            return "";
+
+        var alternative = Unless is null ? "" : $", or --{Kebab(Unless)}";
+        if (Enum.Count > 0)
+            return $"; pass {Flag} {string.Join('|', Enum)}{alternative}";
+
+        return Examples.Count > 0
+            ? $"; pass {Flag}, such as {string.Join(" or ", Examples)}{alternative}"
+            : "";
+    }
 
     public string? Title(string value) => EnumTitles.GetValueOrDefault(value);
 

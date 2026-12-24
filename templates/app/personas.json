@@ -1,3 +1,7 @@
 [
+//#if (singleTenant)
+  { "id": "admin", "name": "admin", "roles": ["admin"], "email": "admin@example.com" }, { "id": "viewer", "name": "viewer", "roles": ["viewer"], "email": "viewer@example.com" }
+//#else
   { "id": "acme-admin", "name": "acme admin", "tenant": "acme", "tenantId": "0193f000-0000-7000-8000-000000000001", "roles": ["admin"], "email": "admin@acme.example" }, { "id": "acme-viewer", "name": "acme viewer", "tenant": "acme", "tenantId": "0193f000-0000-7000-8000-000000000001", "roles": ["viewer"], "email": "viewer@acme.example" }, { "id": "globex-admin", "name": "globex admin", "tenant": "globex", "tenantId": "0193f000-0000-7000-8000-000000000002", "roles": ["admin"], "email": "admin@globex.example" }, { "id": "globex-viewer", "name": "globex viewer", "tenant": "globex", "tenantId": "0193f000-0000-7000-8000-000000000002", "roles": ["viewer"], "email": "viewer@globex.example" }
+//#endif
 ]

@@ -187,7 +187,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var exit = Run(
             new RecordingProcesses(),
             ["new", "--dry-run"],
-            input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\npath\n\n\n"));
+            input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\n\npath\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("\"name\": \"Ticketing\"", _out.ToString(), StringComparison.Ordinal);
@@ -200,7 +200,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var exit = Run(
             new RecordingProcesses(),
             ["new", "Ticketing", "--dry-run"],
-            input: new StringReader("\n\n\n\n\n\noidc\n\n\npath\n\n\n"));
+            input: new StringReader("\n\n\n\n\n\noidc\n\n\n\npath\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("auth [fake | oidc | windows | local | none]: ", _out.ToString(), StringComparison.Ordinal);

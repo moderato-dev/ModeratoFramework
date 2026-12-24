@@ -29,6 +29,7 @@ pnpm gen:feature --args <name> <Module>    # new feature package; register it in
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
+<!--#if (!singleTenant) -->
 ## Tenant of a request
 Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoMultiTenancy` of `src/ModeratoApp.Host/Program.cs`. Change them there; two that disagree in one request are refused (400).
 <!--#if (byPath) -->
@@ -45,6 +46,11 @@ Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoM
 <!--#endif -->
 <!--#if (byClaim) -->
 - Claim: the one tenant in the `tenant_id` claim of the token or session.
+<!--#endif -->
+<!--#else -->
+## One organisation
+Generated with `--single-tenant`: no tenants (`ModeratoMultiTenancy` is `false` in `Directory.Build.props`). Generate each module with `dotnet new moderato-module ... --single-tenant`.
+Tenants later: `ModeratoMultiTenancy` to `true`, `AddModeratoMultiTenancy(...)` and the tenants, personas and tests of a fresh app generated with `--tenant-resolvers`; per module `.UseTenantIsolation()`, `ITenantIsolatedDbContext` and a `TenantId` column on its tables.
 <!--#endif -->
 
 ## Sign-in
@@ -68,8 +74,13 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 - Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
   only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
+<!--#if (singleTenant) -->
+  Personas: `personas.json` (`admin` and `viewer`); a convention test keeps their
+  roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
+<!--#else -->
   Personas: `personas.json` (`<tenant>-admin` (`admin`) and `<tenant>-viewer` (`viewer`) per tenant; the tenants come from `--tenants` (slugs, default `acme,globex`); their ids are generated GUIDs, replace them with `Guid.CreateVersion7()` values before the first real tenant); a convention test keeps their tenants
   and roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
+<!--#endif -->
   `appsettings.Testing.json` points the Testing environment (integration, flow and E2E tests) at the same fake provider.
   `tools/FakeOidc` is a dev tool (it references `Moderato.Testing.Integration`), never deployed.
 <!--#if (authFake) -->
@@ -88,8 +99,13 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 <!--#endif -->
 <!--#if (authLocal) -->
 - Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, connection string `Identity`, else `Default`, schema `identity`;
+<!--#if (singleTenant) -->
+  the Migrator runs `AddIdentity(hasUsersPerTenant: false)`) and `AddModeratoBffLocalSignIn<IdentityModuleUser>()`.
+  `/bff/login?scheme=local` serves the BFF's
+<!--#else -->
   the Migrator runs `AddIdentity(hasUsersPerTenant: true)`, the same choice as the host's `UseUsersPerTenant()`) and `AddModeratoBffLocalSignIn<IdentityModuleUser>()`.
   The sign-in form knows no tenant yet: create local accounts outside a tenant (an account made in a tenant's request cannot sign in). `/bff/login?scheme=local` serves the BFF's
+<!--#endif -->
   sign-in form and signs the account into the same session cookie (`sub` = its Identity user id); `/bff/schemes` lists it. Production:
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
   fake provider. Accounts: create them with `UserManager<IdentityModuleUser>.CreateAsync(user, password)` (your register endpoint, a seed);
@@ -130,7 +146,11 @@ node scripts/e2e/run.mjs --check-host   # tools/E2eHost (the host on its product
 ## Migrate
 `src/ModeratoApp.Migrator` migrates every database before the new version of the host starts, with an identity that may run DDL (the host needs data rights only). Each module has its own version table. In Development (`dotnet run --project src/ModeratoApp.Migrator`) it creates a database that is missing; elsewhere the database is the infrastructure's. Any runner that starts a process or a container runs it: a pipeline step (`dotnet ModeratoApp.Migrator.dll`) or a container job (e.g. an Azure Container Apps job) before the host's new revision. Schema changes go expand → contract: add first, drop or rename only in a later release than the code that stops using it. `Program.cs` is one line (`ModeratoMigrator.RunAsync`); `DatabaseMigrations.Configure` lists the steps. Schema only: no app services, so no demo data (that is the host's `seed`, below). Connection strings (`ConnectionStrings:<Module>`, else `Default`; authentication inside the connection string; the runner's identity needs DDL rights): the `Moderato.Migrations` package doc.
 
+<!--#if (singleTenant) -->
+`dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent).
+<!--#else -->
 `dotnet run --project src/ModeratoApp.Host -- seed` (after the Migrator) runs `Seeding/DemoData.cs`: empty, fill it with demo data through the modules' use cases (idempotent, tenant by tenant).
+<!--#endif -->
 
 ## Hosts
 Each host registers its own modules and adapters in its `AppModules.cs` (`Program.cs` calls `builder.AddAppModules()`).
@@ -146,7 +166,11 @@ those packages). A flow test on the production adapters replaces them in its fix
 
 ## Add
 ```bash
+<!--#if (singleTenant) -->
+dotnet new moderato-module -n Catalog --app ModeratoApp --single-tenant   # in this folder; the hosts and the Migrator pick it up
+<!--#else -->
 dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder; the hosts and the Migrator pick it up
+<!--#endif -->
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Export it in your shell profile: without it every `pnpm` call warns `Failed to replace env in config: ${MODERATO_PACKAGES_TOKEN}` (the GitHub Packages `.npmrc` reads it). Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
