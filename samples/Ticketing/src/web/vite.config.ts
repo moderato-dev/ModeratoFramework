@@ -15,11 +15,11 @@ export default defineConfig({
     react(),
     moderatoUi({ combine: ['@moderato-dev/ui-tailwind'] }), // the components behind the UI contracts (ADR-0040)
     moderatoI18n({ namespace: 'app' }), // typed message keys from src/locales/en.json; <noscript> per language
-    moderatoBrowserSupport(), // blocks a browser outside package.json "browserslist" (ADR-0052)
+    moderatoBrowserSupport(), // blocks a browser outside .browserslistrc (ADR-0052)
   ],
   build: {
     sourcemap: true,
-    target: browserslistToEsbuild(), // the same browserslist
+    target: browserslistToEsbuild(), // the same list
   },
   server: {
     proxy: { '/api': proxy, '/bff': proxy },

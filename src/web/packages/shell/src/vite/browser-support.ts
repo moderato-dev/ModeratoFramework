@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 import { shellLocales, type ShellKey } from '../locales/index.js';
 
 export interface BrowserSupportOptions {
-  /** A browserslist query. Default: the app's `browserslist` (package.json or `.browserslistrc`), else `defaults`. */
+  /** A browserslist query. Default: the app's `.browserslistrc` (or `browserslist` in package.json), else `defaults`. */
   browsers?: string | readonly string[];
 }
 
@@ -83,7 +83,7 @@ function unsupportedPage(languages: readonly string[], browsers: readonly string
 }
 
 /**
- * Blocks a browser outside the app's `browserslist` (ADR-0052): emits `/browser-check.js`, `/unsupported.js` and
+ * Blocks a browser outside the app's `.browserslistrc` (ADR-0052): emits `/browser-check.js`, `/unsupported.js` and
  * `/unsupported.html`, and puts both scripts first in `<head>`. Files, not inline scripts: the host's CSP allows
  * `script-src 'self'` only.
  */
