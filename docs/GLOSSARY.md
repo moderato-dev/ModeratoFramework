@@ -20,12 +20,13 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
 |Tenant admin|A user with the one static role every tenant keeps at least once; manages the users and roles of the own tenant|-|ADR-0062 (`UseTenantAdminRole`, `ITenantAdmins`)|
 |First tenant admin|Added by the app when it creates the tenant, or named by e-mail address: the first sign-in with that verified address|-|ADR-0062, ADR-0064 (`NameFirstAsync`)|
-|Role level|Where a role is given: the app, a tenant or a unit; code says which fit|-|ADR-0061 (`RoleLevels`)|
+|Role level|Where a role is given: the app, a tenant or a unit; code says which fit. It also counts for the units below, unless "this level only"|-|ADR-0061 (`RoleLevels`, `ThisLevelOnly`)|
+|Unit member|A user with a role on a unit, or on a higher unit that counts there|-|ADR-0061 (`GET /units/{unitId}/members`)|
 |Default role|A role every user of the tenant gets: existing users when it becomes default, new users when they join|-|ADR-0062|
 |Access resolver|Loads what the current user may do on every level, once per request|-|ADR-0061 (`IAccessResolver`)|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
-|Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|
+|Platform user|An app user in no tenant: the sign-in named none; with an app-wide role a platform admin (`tenants.read`: tenant list, chooser, switcher), without one the no-tenant page|-|ADR-0062|
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
@@ -56,6 +57,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
 |Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
 |Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
+|Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
+|Unit tree|Every stored unit of the tenant with its parent, in memory (`IUnitTree`, `AddUnitTree<TDbContext>()`)|-|ADR-0061|
 |Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 

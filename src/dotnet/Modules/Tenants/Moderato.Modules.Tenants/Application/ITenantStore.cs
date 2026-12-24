@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
+using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
@@ -9,6 +11,8 @@ namespace Moderato.Modules.Tenants.Application;
 internal interface ITenantStore
 {
     Task<Tenant?> GetAsync(TenantId tenantId, CancellationToken cancellationToken);
+
+    Task<PagedResult<TenantListItem>> SearchAsync(TenantsQuery query, CancellationToken cancellationToken);
 
     Task<SlugClaim?> GetClaimAsync(TenantSlug slug, CancellationToken cancellationToken);
 

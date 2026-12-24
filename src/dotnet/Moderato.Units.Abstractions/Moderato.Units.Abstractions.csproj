@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Units.Primitives/Moderato.Units.Primitives.csproj" />
+  </ItemGroup>
+</Project>

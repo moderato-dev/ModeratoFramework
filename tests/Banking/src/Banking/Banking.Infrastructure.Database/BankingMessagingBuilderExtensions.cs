@@ -16,8 +16,10 @@ public static class BankingMessagingBuilderExtensions
         .UseEntityFrameworkOutbox<BankingDbContext>()
         .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
             .Entity<Customer>("customer", customer => customer.Id)
+            // <snippet-hide> Account, Transfer: the same
             .Entity<Account>("account", account => account.Id)
             .Entity<Transfer>("transfer", transfer => transfer.Id)
+            // </snippet-hide>
             .Entity<SafeDepositBox>("safe-deposit-box", box => box.Id));
     // </snippet:use-banking-database>
 }

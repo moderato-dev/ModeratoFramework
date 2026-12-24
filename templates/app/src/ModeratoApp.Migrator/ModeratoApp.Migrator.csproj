@@ -13,8 +13,11 @@
   <ItemGroup>
     <PackageReference Include="Moderato.Migrations" />
     <PackageReference Include="Moderato.Modules.Audit.Migrations" />
-    <!--#if (authLocal) -->
+    <!--#if (authLocal || appUsers) -->
     <PackageReference Include="Moderato.Modules.Identity.Migrations" />
+    <!--#endif -->
+    <!--#if (tenantDb) -->
+    <PackageReference Include="Moderato.Modules.Tenants.Migrations" />
     <!--#endif -->
     <!-- Hangfire's own schema, when Hangfire runs the jobs: migrator.AddHangfire() is generated when this is referenced. -->
     <!--#if (hangfire) -->

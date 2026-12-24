@@ -47,7 +47,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
   the address named at the creation of a tenant is its `admin`. No screens yet (#99, #442). Reservations cancels the unpaid orders of a user without any role left.
-- Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo.
+- Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo and the platform administrator (`petra`). Screens: `@moderato-dev/module-tenants`.
 - Locally: the fake OpenID Connect provider (`tools/FakeOidc`, ADR-0036; no Keycloak): the real code flow + PKCE, no passwords,
   a button per persona of `personas.json` (`{ id, name, tenant, tenantId, email }`; `id` → `sub`, `tenantId` → `tenant_id`).
 
@@ -55,7 +55,8 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 |-|-|
 |`alice` · `grace`|`admin` (back office), `acme-events` · `globex-live`|
 |`bob`, `carol`|`viewer` (buyers), `globex-live`|
-|`nora`|None: the first admin of the organisation you sign up below|
+|`petra`|`platform`, no tenant: chooses an organisation at `/`, manages its users at `/tenants/<id>`; its data stays closed|
+|`nora`|None: the first admin of the organisation you sign up below. Signed in without it: "You do not belong to an organisation yet"|
 
 ### Sign up an organisation
 `src/Ticketing.Host/SigningUp/` (request and response in `Catalog.Application.Contracts`): the app's own process, on the blocks of the framework. Tenant, first hall and first admin are one transaction: one part fails, nothing is left behind.

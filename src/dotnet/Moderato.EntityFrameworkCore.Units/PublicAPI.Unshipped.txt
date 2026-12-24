@@ -17,3 +17,9 @@ static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsUnit<TUnit>(this Micro
 static Moderato.EntityFrameworkCore.Units.UnitOwnership.KeyOf<TUnit>() -> string!
 Moderato.EntityFrameworkCore.Units.UnitIdConverter
 Moderato.EntityFrameworkCore.Units.UnitIdConverter.UnitIdConverter() -> void
+Moderato.EntityFrameworkCore.Units.UnitQueries
+Moderato.EntityFrameworkCore.Units.UnitTreeServiceCollectionExtensions
+static Moderato.EntityFrameworkCore.Units.UnitQueries.AcrossUnits<TRow, THigher>(this Microsoft.EntityFrameworkCore.DbSet<TRow!>! rows, Moderato.Units.Abstractions.VisibleUnitsBelow<THigher!>! visible) -> System.Linq.IQueryable<TRow!>!
+static Moderato.EntityFrameworkCore.Units.UnitQueries.AcrossUnits<TRow>(this Microsoft.EntityFrameworkCore.DbSet<TRow!>! rows, Moderato.Units.Abstractions.VisibleUnits! visible) -> System.Linq.IQueryable<TRow!>!
+static Moderato.EntityFrameworkCore.Units.UnitQueries.WhereVisible<TUnit>(this System.Linq.IQueryable<TUnit!>! units, Moderato.Units.Abstractions.VisibleUnits! visible) -> System.Linq.IQueryable<TUnit!>!
+static Moderato.EntityFrameworkCore.Units.UnitTreeServiceCollectionExtensions.AddUnitTree<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

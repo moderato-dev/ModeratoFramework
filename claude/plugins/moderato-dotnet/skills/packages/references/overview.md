@@ -37,7 +37,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Modularity.Generators`|`builder.AddReferencedModules()`: one `AddModule<T>()` per referenced module, generated in a host project (`AppModules.g.cs`)|
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
-|`Moderato.Units`|`UnitPath`, `IUnitContext`: the unit of the scope; opt-in|
+|`Moderato.Units.Abstractions` · `Moderato.Units`|`IUnitAccess`, `VisibleUnits`, `IUnitTree`: where the user has a permission · `UnitPath`, `IUnitContext`: the unit of the scope; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
 |`Moderato.Settings.Abstractions` · `Moderato.Settings`|`ISettingsWriter`, `ISettingInspector`, `SettingLimit`, `SettingLayer`, `SecretReference`, `ISecretReader` · `AddSettings<T>`: a module's settings as layered options with limits and locks, ports `ISettingValueSource`, `ISecretStore` (ADR-0058)|
 |`Moderato.Idempotency.Abstractions`|`IIdempotencyStore` port and its key, request, response, claim (a store exists without ASP.NET Core)|
@@ -57,7 +57,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
-|`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
+|`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
@@ -104,5 +104,6 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
 |`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|
 |`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
+|`@moderato-dev/module-tenants`|Screens of the tenant module for the platform administrator ([page](Moderato.Modules.Tenants.md#screens))|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

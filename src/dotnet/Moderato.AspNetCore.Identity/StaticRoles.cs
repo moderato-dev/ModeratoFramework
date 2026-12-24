@@ -17,6 +17,10 @@ public enum RoleLevels
 
     /// <summary>One unit.</summary>
     Unit = 4,
+
+    /// <summary>Together with a level: the role counts on the level it is given on, not for the units below. Without
+    /// it a role also counts for every unit below.</summary>
+    ThisLevelOnly = 8,
 }
 
 /// <summary>A role the app declares in code (<c>AddRole</c>) or configuration (<c>RolePermissions</c>).</summary>

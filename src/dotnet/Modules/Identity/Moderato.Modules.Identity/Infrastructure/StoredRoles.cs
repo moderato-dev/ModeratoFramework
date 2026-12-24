@@ -7,7 +7,7 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
-// The role provider of the database: own roles and their permissions, and the static roles that are switched off.
+// The role provider of the database: own roles and their permissions, and the static roles that grant nothing here.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -16,6 +16,7 @@ internal sealed class StoredRoles(
     IdentityModuleDbContext db,
     StoredRolesCache cache,
     ManagedRoles settings,
+    IStaticRoles staticRoles,
     IServiceProvider services
 ) : IRoleProvider
 {
@@ -25,9 +26,20 @@ internal sealed class StoredRoles(
         (await SnapshotAsync(ct)).Permissions.TryGetValue(role, out var permissions) ? permissions : [];
 
     public async ValueTask<bool> IsRoleDisabledAsync(string role, CancellationToken ct) =>
-        (await SnapshotAsync(ct)).Disabled.Contains(role);
+        !FitsHere(role) || (await SnapshotAsync(ct)).Disabled.Contains(role);
 
     public void Evict() => cache.Evict(TenantId);
+
+    // A role for a tenant grants nothing to a user of the platform, such as the default role of a first sign-in.
+    private bool FitsHere(string role)
+    {
+        if (services.GetService<ITenantContext>() is not { } tenant
+            || staticRoles.All.FirstOrDefault(entry => entry.Name == role) is not { } known)
+            return true;
+
+        var here = tenant.TenantId is null ? RoleLevels.App : RoleLevels.Tenant | RoleLevels.Unit;
+        return (known.Levels & here) != RoleLevels.None;
+    }
 
     private async ValueTask<RolesSnapshot> SnapshotAsync(CancellationToken ct)
     {

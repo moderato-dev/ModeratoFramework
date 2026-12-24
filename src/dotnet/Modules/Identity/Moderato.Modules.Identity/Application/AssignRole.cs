@@ -2,6 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
+using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.Identity.Application;
 
@@ -37,11 +39,18 @@ internal sealed class AssignRole(
         if (!role.Levels.HasFlag(unitId is null ? catalog.Level : RoleLevels.Unit))
             return (AssignRoleError)new RoleLevelError(key);
 
-        if (catalog.NotHeld(role.Permissions) is { Count: > 0 } missing)
+        var missing = await NotHeldAsync(
+            IdentityPermissions.RoleAssignmentsAssign,
+            role.Permissions,
+            role.IsInherited,
+            unitId,
+            cancellationToken);
+        if (missing.Count > 0)
             return (AssignRoleError)new PermissionsNotHeldError(missing);
 
         if (unitId is { } unit
-            && !await services.GetRequiredService<IRoleUnits>().ExistsAsync(unit, cancellationToken))
+            && (await services.GetRequiredService<IUnitTree>().GetAsync(cancellationToken))
+                .Find(UnitId.From(unit)) is null)
         {
             return (AssignRoleError)new UnitNotFoundError(unit);
         }
@@ -58,10 +67,27 @@ internal sealed class AssignRole(
         CancellationToken cancellationToken)
     {
         var role = await catalog.FindAsync(key, cancellationToken);
-        if (role is not null && catalog.NotHeld(role.Permissions) is { Count: > 0 } missing)
+        var missing = await NotHeldAsync(
+            IdentityPermissions.RoleAssignmentsRemove,
+            role?.Permissions ?? [],
+            role?.IsInherited ?? true,
+            unitId,
+            cancellationToken);
+        if (missing.Count > 0)
             return (AssignRoleError)new PermissionsNotHeldError(missing);
 
         var saved = await assignments.RemoveAsync(userId.Value, key, unitId, cancellationToken);
         return saved.IsFailure ? (AssignRoleError)saved.Error : new Success();
     }
+
+    // On a unit also the permission itself: the endpoint asked it for the unit, not for the units below.
+    private Task<IReadOnlyList<string>> NotHeldAsync(
+        string permission,
+        IReadOnlyList<string> given,
+        bool isInherited,
+        Guid? unitId,
+        CancellationToken cancellationToken) =>
+        unitId is { } unit
+            ? catalog.NotHeldOnUnitAsync([permission, .. given], isInherited, UnitId.From(unit), cancellationToken)
+            : catalog.NotHeldAsync(given, isInherited, cancellationToken);
 }

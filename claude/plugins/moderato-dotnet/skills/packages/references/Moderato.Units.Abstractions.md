@@ -1,0 +1,37 @@
+# Moderato.Units.Abstractions
+
+Where the current user has a permission, for handlers: the filter of a list over units and the check on one unit (ADR-0061).
+
+## Install
+1. `<ModeratoUnits>true</ModeratoUnits>` (next to `Moderato.Layer.Application`), or `<PackageReference Include="Moderato.Units.Abstractions" />`
+2. Host: `builder.Services.AddModeratoUnits()` ([Moderato.Units](Moderato.Units.md)). The module that stores the units: `services.AddUnitTree<TDbContext>()` ([Moderato.EntityFrameworkCore.Units](Moderato.EntityFrameworkCore.Units.md)).
+
+## Use
+<!-- snippet: units-visible -->
+```csharp
+// Banking.Application/SafeDepositBoxes/BoxesInRegionHandler.cs
+public sealed class BoxesInRegionHandler(
+    IUnitAccess access,
+    IBoxesInRegionReadStore store
+)
+{
+    public async Task<PagedResult<BoxListItem>> HandleAsync(PageRequest page, CancellationToken cancellationToken)
+    {
+        // The branches where a role gives this permission: on the branch, on its region, or for the whole tenant.
+        var visible = await access.GetAsync(BankingPermissions.BoxesRead, cancellationToken);
+        return await store.ListAsync(visible, page, cancellationToken);
+    }
+}
+```
+
+|Type|What|
+|-|-|
+|`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user|
+|`VisibleUnits`|`Contains(unit)`, `ContainsWithBelow(unit)`, `IsEverywhere`, `IsNone`, `Below<TUnit>()`. A unit that does not exist in the tenant is never visible|
+|`IUnitTree.GetAsync(ct)`|`UnitTree`: `Find`, `WithAbove`, `Below`, `IsAtOrBelow`; empty in the host scope of an app with tenants|
+|`VisibleUnits.Everywhere(tree)` · `VisibleUnits.Of(tree, withBelow, thisLevelOnly)`|For an own `IUnitAccess` and tests; application and infrastructure code never call them (`QueriesKeepTheIsolationFilters`)|
+
+- Who implements `IUnitAccess`: by default (`AddPermissions`) a permission counts for every unit: the claim `PermissionOptions.ClaimType` of the signed-in user, and a system actor (job, message handler) as in `HasPermission`; the identity module with `ManageRoles` uses the roles per unit; an app with its own roles registers its own (`AddScoped`, in the host after the modules).
+
+## Rules
+- [Roles per unit and lists over units](../../dotnet-backend/references/units-access.md) · [Units](../../dotnet-backend/references/units.md)

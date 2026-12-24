@@ -18,8 +18,8 @@ public sealed class ChoosingToManageRoles
         StringComparison.Ordinal);
 
     [Fact]
-    public async Task A_role_for_units_needs_the_units_of_the_app() => Assert.Contains(
-        "UseUnits<T>",
+    public async Task A_role_for_units_needs_to_know_where_the_units_are() => Assert.Contains(
+        "AddUnitTree<TDbContext>()",
         await StartErrorAsync(identity => identity.AddRole("teller", RoleLevels.Unit)),
         StringComparison.Ordinal);
 
@@ -46,6 +46,7 @@ public sealed class ChoosingToManageRoles
 
         Assert.Throws<ArgumentOutOfRangeException>(() => roles.LimitRolesPerUser(1001));
         Assert.Throws<ArgumentOutOfRangeException>(() => roles.AllowOwnRoles(RoleLevels.None));
+        Assert.Throws<ArgumentOutOfRangeException>(() => roles.AllowOwnRoles(RoleLevels.ThisLevelOnly));
     }
 
     private static async Task<string> StartErrorAsync(

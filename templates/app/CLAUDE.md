@@ -13,7 +13,17 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 <!--#if (singleTenant) -->
 |Multitenancy|none: one organisation (`--single-tenant`)|
 <!--#else -->
-|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
+<!--#if (tenantDb) -->
+|Tenants|tenant module, in the database (id = GUID key, slug = readable name): `ITenants`, screens and API for the platform admin; `seed` creates the first ones|
+<!--#else -->
+|Tenants|`Moderato:MultiTenancy:Tenants` (id = GUID key, slug = readable name)|
+<!--#endif -->
+<!--#if (appUsers || authLocal) -->
+|User scope|users per tenant, stored by the identity module (`UseUsersPerTenant()`)|
+<!--#else -->
+|User scope|the identity provider's users: the app stores none|
+<!--#endif -->
+|Multitenancy|tenant column; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
 <!--#endif -->
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|

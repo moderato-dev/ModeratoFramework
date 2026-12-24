@@ -28,7 +28,8 @@ var signedUp = await tenants.CreateAsync<SignUpError>(
 |`NewTenant(Slug, Name)` · `Id`|The new tenant · an ID it has already (moved from configuration, demo data)|
 |`CreateTenantError`|`InvalidTenantNameError`, `TenantExistsError`, `TenantSlugTakenError`|
 |`CreateTenantRequest` · `RenameTenantRequest` · `TenantResponse` · `FormerSlugItem`|Bodies of the endpoints; `FreeFrom` empty = held until released|
-|`TenantsPermissions`|`tenants.read`, `.create`, `.rename`, `.suspend`, `.resume`, `.release-slug`; `All` for a platform role|
+|`TenantsQuery` · `TenantListItem`|The list: `Search`, `IsSuspended`, page · one tenant in it|
+|`TenantsPermissions`|`tenants.read`, `.create`, `.rename`, `.suspend`, `.resume`, `.release-slug`, `.users.read`, `.users.disable`, `.users.enable`; `All` for a platform role|
 
 ## Rules
 - [Multi-tenancy](../../dotnet-backend/references/multitenancy.md)

@@ -20,7 +20,10 @@ public static class UnitIsolationDbContextOptionsBuilderExtensions
         {
             ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(
                 new UnitIsolationOptionsExtension());
-            optionsBuilder.AddInterceptors(UnitWriteGuard.Instance, IgnoreUnitFilterGuard.Instance);
+            optionsBuilder.AddInterceptors(
+                UnitWriteGuard.Instance,
+                IgnoreUnitFilterGuard.Instance,
+                UnitTreeEvictor.Instance);
         }
 
         return optionsBuilder;

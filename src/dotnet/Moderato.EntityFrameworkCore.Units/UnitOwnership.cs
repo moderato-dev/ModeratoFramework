@@ -11,7 +11,8 @@ namespace Moderato.EntityFrameworkCore.Units;
 public static class UnitOwnership
 {
     /// <summary>
-    /// The name of the unit query filter. <c>IgnoreQueryFilters</c> may name other filters, never this one.
+    /// The name of the unit query filter; the filter of one entity is <c>Moderato.Unit:&lt;entity&gt;</c>.
+    /// <c>IgnoreQueryFilters</c> may name other filters, never this one.
     /// </summary>
     public const string QueryFilterName = "Moderato.Unit";
 
@@ -43,7 +44,7 @@ public static class UnitOwnership
 
         // Fail closed: a placeholder filter (convention level) that UseUnitIsolation's convention replaces.
         ((IConventionEntityType)builder.Metadata).Builder.HasQueryFilter(
-            QueryFilterName,
+            FilterNameOf(builder.Metadata.Name),
             Expression.Lambda(NotConfigured.Body, Expression.Parameter(builder.Metadata.ClrType, "row")),
             fromDataAnnotation: false);
         return new UnitOwnedBuilder(builder, typeof(TUnit));
@@ -96,6 +97,9 @@ public static class UnitOwnership
             || root.FindAnnotation(SharedAnnotation) is not null
             || root.IsUnit();
     }
+
+    // One name per entity: a list over units widens its own rows, never those of another entity in the query.
+    internal static string FilterNameOf(string entityName) => $"{QueryFilterName}:{entityName}";
 
     internal static string KeyOf(Type unitType) => $"{unitType.Name}Id";
 

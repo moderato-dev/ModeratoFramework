@@ -41,6 +41,21 @@ internal union ChangeTenantStatusError(
     TenantNotFoundError,
     ConcurrencyConflictError);
 
+internal union TenantUsersError(
+    TenantNotFoundError,
+    TenantUsersNotSupportedError,
+    UserNotFoundError,
+    LastTenantAdminError,
+    ConcurrencyConflictError)
+{
+    public static implicit operator TenantUsersError(SwitchTenantUserError error) => error switch
+    {
+        UserNotFoundError e => e,
+        LastTenantAdminError e => e,
+        ConcurrencyConflictError e => e,
+    };
+}
+
 internal union ReleaseSlugError(
     TenantSlugNotFoundError,
     TenantSlugInUseError,

@@ -20,7 +20,7 @@ internal sealed class AssignRoleEndpoint : IEndpoint
                 handler.AssignAsync(userId, role, unitId, cancellationToken).ToNoContent())
            .WithName("AssignRole")
            .WithSummary("Gives a role to a user: on a unit, or for the whole tenant (the whole app outside a tenant).")
-           .RequireAuthorization(IdentityPermissions.RoleAssignmentsAssign)
+           .RequirePermissionOnUnit(IdentityPermissions.RoleAssignmentsAssign)
            .Audited("audit.identity.role-assigned")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

@@ -121,9 +121,9 @@ try {
   // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
   // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
   step('moderato-app without --auth fails; --auth none, windows, local and --api-auth bearer generate and build');
-  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--tenant-resolvers', 'path', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
+  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--tenant-resolvers', 'path', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
-  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--tenant-resolvers', 'header', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--tenant-resolvers', 'header', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
   if (/Bff|Bearer|"Authentication"|AddAuthentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
@@ -132,11 +132,11 @@ try {
   if (/Moderato\.Jobs\.Hangfire|Moderato\.Messaging\.AzureServiceBus/.test(noSignInPackages)) throw new Error('the default adapters still reference Hangfire or Service Bus');
   if (existsSync(noSignIn('tools', 'E2eHost'))) throw new Error('the default adapters still generate tools/E2eHost (E2E-full on the production adapters)');
   if (/framework #210|not available/.test(readFileSync(noSignIn('scripts', 'e2e', 'run.mjs'), 'utf8'))) throw new Error('scripts/e2e/run.mjs still disables --full');
-  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--tenant-resolvers', 'subdomain', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--tenant-resolvers', 'subdomain', '--tenant-catalog', 'database', '--user-scope', 'provider', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
-  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--tenant-resolvers', 'session', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--tenant-resolvers', 'session', '--tenant-catalog', 'configuration', '--user-scope', 'per-tenant', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityModuleUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
   if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity(hasUsersPerTenant: true)')) throw new Error('--auth local does not migrate the identity module');
@@ -144,9 +144,19 @@ try {
   if (localTopics.map((topic) => topic.Name).join() !== 'identity') throw new Error('--auth local: the emulator config lacks the topic of the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
-  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
   if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
+  // --tenant-catalog database --user-scope per-tenant (#273): the tenant and identity modules, the platform admin and its screens.
+  dotnetNew(['moderato-app', '-n', 'TenantModule', '--auth', 'oidc', '--tenant-resolvers', 'session', '--tenant-catalog', 'database', '--user-scope', 'per-tenant', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const tenantModule = (...path) => readFileSync(join(work, 'TenantModule', ...path), 'utf8');
+  for (const [file, text] of [
+    ['src/TenantModule.Host/Program.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Program.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
+    ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddTenants()'], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddIdentity(hasUsersPerTenant: true)'],
+    ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/src/home.tsx', '<TenantChooser>'], ['src/web/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/src/features.ts', 'tenantsFeature,'],
+  ]) if (!tenantModule(...file.split('/')).includes(text)) throw new Error(`--tenant-catalog database: ${file} lacks ${text}`);
+  if (!JSON.parse(tenantModule('personas.json')).some((persona) => persona.id === 'platform' && !persona.tenantId)) throw new Error('--tenant-catalog database: personas.json has no platform admin');
+  for (const host of ['Host', 'Worker']) if (tenantModule('src', `TenantModule.${host}`, 'appsettings.json').includes('"Tenants"')) throw new Error(`--tenant-catalog database: the ${host} still lists tenants`);
   // --single-tenant (#265): no tenant code in the app or its module.
   dotnetNew(['moderato-app', '-n', 'OneTenant', '--auth', 'local', '--single-tenant', '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const oneTenant = join(work, 'OneTenant');
@@ -154,19 +164,21 @@ try {
   for (const file of walk(oneTenant).filter((f) => /\.(cs|json|ts|tsx)$/.test(f)))
     if (/AddModeratoMultiTenancy|ITenantContext|TenantIsolation|UsersPerTenant\(|"Tenants"|"tenantId"|tenantPath/.test(readFileSync(join(oneTenant, file), 'utf8'))) throw new Error(`--single-tenant leaves tenant code in ${file}`);
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'OneTenant']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'TenantModule', 'OneTenant']) {
     const locales = join(work, generated, 'src', 'web', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
   }
   // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'OneTenant']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'TenantModule', 'OneTenant']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }
   rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
   rmSync(join(work, 'BearerApi'), { recursive: true, force: true });
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', 'TenantModule.ConventionTests')], { cwd: join(work, 'TenantModule') });
+  rmSync(join(work, 'TenantModule'), { recursive: true, force: true });
   const oneTenantConventions = ['test', ...lockFree, built, '--project', join('tests', 'OneTenant.ConventionTests')];
   run('dotnet', oneTenantConventions, { cwd: oneTenant, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   run('dotnet', oneTenantConventions.filter((arg) => arg !== built), { cwd: oneTenant });   // the emulator config is copied at build
@@ -236,7 +248,7 @@ try {
   rmSync(noSignIn(), { recursive: true, force: true });
 
   step(`moderato-app -n ${APP} --auth fake --worker --tenants "contoso, fabrikam" --languages en,fr`);
-  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--tenant-resolvers', 'path', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--tenant-resolvers', 'path', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   step('security workflow and triage files (#102)');
   for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
     if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);

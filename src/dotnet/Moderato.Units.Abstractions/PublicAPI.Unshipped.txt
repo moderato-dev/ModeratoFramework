@@ -1,0 +1,42 @@
+#nullable enable
+Moderato.Units.Abstractions.IUnitAccess
+Moderato.Units.Abstractions.IUnitAccess.GetAsync(string! permission, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Units.Abstractions.VisibleUnits!>
+Moderato.Units.Abstractions.IUnitTree
+Moderato.Units.Abstractions.IUnitTree.Evict() -> void
+Moderato.Units.Abstractions.IUnitTree.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Units.Abstractions.UnitTree!>
+Moderato.Units.Abstractions.UnitNode
+Moderato.Units.Abstractions.UnitNode.<Clone>$() -> Moderato.Units.Abstractions.UnitNode!
+Moderato.Units.Abstractions.UnitNode.Deconstruct(out System.Type! UnitType, out Moderato.Units.Primitives.UnitId Id, out Moderato.Units.Primitives.UnitId? ParentId) -> void
+Moderato.Units.Abstractions.UnitNode.Equals(Moderato.Units.Abstractions.UnitNode? other) -> bool
+Moderato.Units.Abstractions.UnitNode.Id.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Abstractions.UnitNode.Id.init -> void
+Moderato.Units.Abstractions.UnitNode.ParentId.get -> Moderato.Units.Primitives.UnitId?
+Moderato.Units.Abstractions.UnitNode.ParentId.init -> void
+Moderato.Units.Abstractions.UnitNode.UnitNode(System.Type! UnitType, Moderato.Units.Primitives.UnitId Id, Moderato.Units.Primitives.UnitId? ParentId) -> void
+Moderato.Units.Abstractions.UnitNode.UnitType.get -> System.Type!
+Moderato.Units.Abstractions.UnitNode.UnitType.init -> void
+Moderato.Units.Abstractions.UnitTree
+Moderato.Units.Abstractions.UnitTree.Below(Moderato.Units.Primitives.UnitId id) -> System.Collections.Generic.IEnumerable<Moderato.Units.Abstractions.UnitNode!>!
+Moderato.Units.Abstractions.UnitTree.Find(Moderato.Units.Primitives.UnitId id) -> Moderato.Units.Abstractions.UnitNode?
+Moderato.Units.Abstractions.UnitTree.IsAtOrBelow(Moderato.Units.Primitives.UnitId id, Moderato.Units.Primitives.UnitId higher) -> bool
+Moderato.Units.Abstractions.UnitTree.UnitTree(System.Collections.Generic.IEnumerable<Moderato.Units.Abstractions.UnitNode!>! units) -> void
+Moderato.Units.Abstractions.UnitTree.WithAbove(Moderato.Units.Primitives.UnitId id) -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Abstractions.UnitNode!>!
+Moderato.Units.Abstractions.VisibleUnits
+Moderato.Units.Abstractions.VisibleUnits.Below<THigher>() -> Moderato.Units.Abstractions.VisibleUnitsBelow<THigher!>!
+Moderato.Units.Abstractions.VisibleUnits.Contains(Moderato.Units.Primitives.UnitId id) -> bool
+Moderato.Units.Abstractions.VisibleUnits.ContainsWithBelow(Moderato.Units.Primitives.UnitId id) -> bool
+Moderato.Units.Abstractions.VisibleUnits.IsEverywhere.get -> bool
+Moderato.Units.Abstractions.VisibleUnits.IsNone.get -> bool
+Moderato.Units.Abstractions.VisibleUnits.ThisLevelOnly.get -> System.Collections.Generic.IReadOnlySet<Moderato.Units.Primitives.UnitId>!
+Moderato.Units.Abstractions.VisibleUnits.Tree.get -> Moderato.Units.Abstractions.UnitTree!
+Moderato.Units.Abstractions.VisibleUnits.WithBelow.get -> System.Collections.Generic.IReadOnlySet<Moderato.Units.Primitives.UnitId>!
+Moderato.Units.Abstractions.VisibleUnitsBelow<THigher>
+Moderato.Units.Abstractions.VisibleUnitsBelow<THigher>.Visible.get -> Moderato.Units.Abstractions.VisibleUnits!
+override Moderato.Units.Abstractions.UnitNode.Equals(object? obj) -> bool
+override Moderato.Units.Abstractions.UnitNode.GetHashCode() -> int
+override Moderato.Units.Abstractions.UnitNode.ToString() -> string!
+static Moderato.Units.Abstractions.UnitNode.operator !=(Moderato.Units.Abstractions.UnitNode? left, Moderato.Units.Abstractions.UnitNode? right) -> bool
+static Moderato.Units.Abstractions.UnitNode.operator ==(Moderato.Units.Abstractions.UnitNode? left, Moderato.Units.Abstractions.UnitNode? right) -> bool
+static Moderato.Units.Abstractions.UnitTree.Empty.get -> Moderato.Units.Abstractions.UnitTree!
+static Moderato.Units.Abstractions.VisibleUnits.Everywhere(Moderato.Units.Abstractions.UnitTree! tree) -> Moderato.Units.Abstractions.VisibleUnits!
+static Moderato.Units.Abstractions.VisibleUnits.Of(Moderato.Units.Abstractions.UnitTree! tree, System.Collections.Generic.IEnumerable<Moderato.Units.Primitives.UnitId>! withBelow, params System.Collections.Generic.IEnumerable<Moderato.Units.Primitives.UnitId>! thisLevelOnly) -> Moderato.Units.Abstractions.VisibleUnits!

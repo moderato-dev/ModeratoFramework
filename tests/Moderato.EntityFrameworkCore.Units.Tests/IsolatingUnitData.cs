@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Units.Tests.Fixtures;
 using Moderato.Units;
+using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Units.Tests;
@@ -96,5 +97,28 @@ public sealed class IsolatingUnitData(
         (await db.Items.SingleAsync(i => i.Id == item.Id, Cancellation)).Text = "After";
 
         Assert.Equal(1, await db.SaveChangesAsync(Cancellation));
+    }
+
+    [Fact]
+    public async Task A_list_over_a_workspace_holds_the_rows_of_the_visible_projects_only()
+    {
+        var studio = await AddAsync(TestUnits.InStudio, new Item { Text = "Studio" });
+        var website = await AddAsync(TestUnits.InWebsite, new Item { Text = "Website" });
+        long[] both = [studio.Id, website.Id];
+
+        Assert.Equal(both, await ReadAsync(VisibleUnits.Everywhere(TestUnits.Tree)));
+        Assert.Equal(both, await ReadAsync(VisibleUnits.Of(TestUnits.Tree, [TestUnits.Core])));
+        Assert.Equal([website.Id], await ReadAsync(VisibleUnits.Of(TestUnits.Tree, [TestUnits.Website])));
+        Assert.Empty(await ReadAsync(VisibleUnits.Of(TestUnits.Tree, [], TestUnits.Core)));
+
+        async Task<List<long>> ReadAsync(VisibleUnits visible)
+        {
+            await using var core = In(TestUnits.InCore);
+            return await core.Items.AcrossUnits(visible.Below<Workspace>())
+                .Where(item => both.Contains(item.Id))
+                .OrderBy(item => item.Id)
+                .Select(item => item.Id)
+                .ToListAsync(Cancellation);
+        }
     }
 }

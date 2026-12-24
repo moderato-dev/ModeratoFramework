@@ -9,6 +9,7 @@
 |`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
 |`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
 |`@moderato-dev/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
+|`@moderato-dev/module-<module>`|The screens of a framework module, such as `module-tenants`: its feature, messages and blocks for the layout ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.md#screens))|
 |`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
 |`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
 |`src/web`|Thin app: adapter, shell, features list, layout|

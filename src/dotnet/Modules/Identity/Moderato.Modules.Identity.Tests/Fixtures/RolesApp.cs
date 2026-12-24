@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
-using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Contracts;
@@ -14,18 +14,33 @@ using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Units;
+using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.Identity.Tests;
 
-// Static roles: admin (everything), helper (manages roles, reads accounts only), teller and auditor. One unit.
+// Static roles: admin (everything), helper (manages roles, reads accounts only), teller and auditor. Units: a
+// district with a branch below it.
 internal sealed class RolesApp(
     IdentityApp app
 ) : IAsyncDisposable
 {
     public static readonly Guid Unit = Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47");
 
+    public static readonly Guid Branch = Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48");
+
     private const string Roles = "/api/moderato/identity/roles";
     private const string Users = "/api/moderato/identity/users";
+    private const string Units = "/api/moderato/identity/units";
+
+    private static readonly string[] UnitAdminPermissions =
+    [
+        IdentityPermissions.RoleAssignmentsRead,
+        IdentityPermissions.RoleAssignmentsAssign,
+        IdentityPermissions.RoleAssignmentsRemove,
+        IdentityApp.ReadAccounts,
+    ];
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
@@ -48,17 +63,22 @@ internal sealed class RolesApp(
                 .AddRole("helper", level, [.. IdentityPermissions.All, IdentityApp.ReadAccounts])
                 .AddRole("teller", level)
                 .AddRole("auditor", level | RoleLevels.Unit)
+                .AddRole("unit-admin", RoleLevels.Unit, UnitAdminPermissions)
+                .AddRole("local-admin", RoleLevels.Unit | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
+                .AddRole("tenant-only", level | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
+                .AddRole("guest", RoleLevels.Unit | RoleLevels.ThisLevelOnly, IdentityApp.ReadAccounts)
                 .AddRole("operator", RoleLevels.App, IdentityApp.ReadAccounts),
             IdentityApp.OpenSignIn,
             store: builder =>
             {
                 builder.AddMessagingWithoutRelay();
                 builder.Services.AddModeratoETags();
+                builder.Services.AddModeratoUnits();
+                builder.Services.AddSingleton<IUnitTree, DistrictAndBranch>();
                 builder.AddIdentityModule(identity =>
                 {
                     identity.UseSqlServer(connectionString).ManageRoles(managed =>
                     {
-                        managed.UseUnits<OneUnit>();
                         if (hasTenants)
                             managed.UseTenantAdminRole("admin");
                         if (hasOwnRoles)
@@ -79,9 +99,14 @@ internal sealed class RolesApp(
                     var access = await resolver.GetAsync(Cancel);
                     return TypedResults.Ok(new Access(
                         access.Has(IdentityApp.ReadAccounts),
-                        access.Has(IdentityApp.ReadAccounts, unit),
-                        access.HasOnAnyLevel(IdentityApp.ReadAccounts),
-                        access.UnitsWith(IdentityApp.ReadAccounts)));
+                        access.Has(IdentityApp.ReadAccounts, UnitId.From(unit)),
+                        access.HasOnAnyLevel(IdentityApp.ReadAccounts)));
+                });
+                web.MapGet("/visible", async (IUnitAccess units) =>
+                {
+                    var visible = await units.GetAsync(IdentityApp.ReadAccounts, Cancel);
+                    return TypedResults.Ok(
+                        new[] { Unit, Branch }.Where(unit => visible.Contains(UnitId.From(unit))).ToArray());
                 });
             },
             isMultiTenant: hasTenants));
@@ -114,8 +139,7 @@ internal sealed class RolesApp(
     public sealed record Access(
         bool IsEverywhere,
         bool IsOnUnit,
-        bool IsOnAnyLevel,
-        IReadOnlyList<Guid> Units
+        bool IsOnAnyLevel
     );
 
     public sealed class RolesUser(
@@ -170,6 +194,14 @@ internal sealed class RolesApp(
                 role => role.UnitId is null ? role.Name : $"{role.Name}@unit"),
         ];
 
+        public Task<PagedResult<UnitMemberItem>> MembersAsync(Guid unit) =>
+            ReadAsync<PagedResult<UnitMemberItem>>(HttpMethod.Get, $"{Units}/{unit}/members");
+
+        public Task<HttpResponseMessage> TryMembersAsync(Guid unit) =>
+            browser.SendJsonAsync(HttpMethod.Get, $"{Units}/{unit}/members");
+
+        public Task<Guid[]> VisibleUnitsAsync() => ReadAsync<Guid[]>(HttpMethod.Get, "/visible");
+
         public async Task<string[]> UsersAsync(string? search = null, bool? isEnabled = null) =>
         [
             .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, new { search, isEnabled }))
@@ -210,8 +242,21 @@ internal sealed class RolesApp(
     }
 }
 
-public sealed class OneUnit : IRoleUnits
+public sealed class District : Unit;
+
+public sealed class Branch : Unit<District>;
+
+public sealed class DistrictAndBranch : IUnitTree
 {
-    public ValueTask<bool> ExistsAsync(Guid unitId, CancellationToken cancellationToken) =>
-        ValueTask.FromResult(unitId == RolesApp.Unit);
+    private static readonly UnitTree Tree = new(
+    [
+        new UnitNode(typeof(District), UnitId.From(RolesApp.Unit), ParentId: null),
+        new UnitNode(typeof(Branch), UnitId.From(RolesApp.Branch), UnitId.From(RolesApp.Unit)),
+    ]);
+
+    public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);
+
+    public void Evict()
+    {
+    }
 }

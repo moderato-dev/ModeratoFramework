@@ -123,5 +123,6 @@
     <PackageVersion Include="Moderato.Settings.AzureKeyVault" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Units.Primitives" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Units" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Units.Abstractions" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

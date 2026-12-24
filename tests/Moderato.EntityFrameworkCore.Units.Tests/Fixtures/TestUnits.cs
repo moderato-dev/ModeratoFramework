@@ -1,5 +1,6 @@
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Units;
+using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Units.Tests.Fixtures;
@@ -16,4 +17,11 @@ public static class TestUnits
     public static readonly UnitPath InCore = UnitPath.Of<Workspace>(Core);
     public static readonly UnitPath InStudio = UnitPath.Of<Workspace>(Core).Then<Project>(Studio);
     public static readonly UnitPath InWebsite = UnitPath.Of<Workspace>(Core).Then<Project>(Website);
+
+    public static readonly UnitTree Tree = new(
+    [
+        new UnitNode(typeof(Workspace), Core, ParentId: null),
+        new UnitNode(typeof(Project), Studio, Core),
+        new UnitNode(typeof(Project), Website, Core),
+    ]);
 }

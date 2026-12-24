@@ -4,8 +4,11 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.Authorization;
 using Moderato.Context;
+using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.Identity.Application;
 
@@ -21,6 +24,8 @@ internal sealed record RoleEntry(
     public bool IsStatic => Stored?.Name is null;
 
     public bool IsDisabled => Stored is { IsDisabled: true };
+
+    public bool IsInherited => !Levels.HasFlag(RoleLevels.ThisLevelOnly);
 }
 
 internal sealed class RoleCatalog(
@@ -29,6 +34,7 @@ internal sealed class RoleCatalog(
     ManagedRoles settings,
     IServiceProvider services,
     ICurrentUser currentUser,
+    IAccessResolver access,
     IOptions<PermissionOptions> permissions
 )
 {
@@ -68,7 +74,33 @@ internal sealed class RoleCatalog(
     public bool IsHeld(string permission) =>
         currentUser.Principal.HasPermission(permission, permissions.Value.ClaimType);
 
-    public IReadOnlyList<string> NotHeld(IEnumerable<string> wanted) => [.. wanted.Where(p => !IsHeld(p))];
+    public bool HasInheritedOwnRoles => !settings.OwnRoleLevels.HasFlag(RoleLevels.ThisLevelOnly);
+
+    // Nobody gives more than they have. A role that counts below needs the permission below too.
+    public async Task<IReadOnlyList<string>> NotHeldAsync(
+        IEnumerable<string> wanted,
+        bool isInherited,
+        CancellationToken cancellationToken)
+    {
+        if (!isInherited || services.GetService<IUnitTree>() is null)
+            return [.. wanted.Where(permission => !IsHeld(permission))];
+
+        var mine = await access.GetAsync(cancellationToken);
+        return [.. wanted.Where(p => !IsHeld(p) || !mine.UnitsWith(p).IsEverywhere)];
+    }
+
+    public async Task<IReadOnlyList<string>> NotHeldOnUnitAsync(
+        IEnumerable<string> wanted,
+        bool isInherited,
+        UnitId unit,
+        CancellationToken cancellationToken)
+    {
+        var mine = await access.GetAsync(cancellationToken);
+        return [.. wanted.Where(permission => !IsHeldOnUnit(mine.UnitsWith(permission)))];
+
+        bool IsHeldOnUnit(VisibleUnits units) =>
+            units.IsEverywhere || (isInherited ? units.ContainsWithBelow(unit) : units.Contains(unit));
+    }
 
     // A tenant never sees the roles of the platform.
     private bool IsVisible(StaticRole role) => (role.Levels & (Level | RoleLevels.Unit)) != RoleLevels.None;

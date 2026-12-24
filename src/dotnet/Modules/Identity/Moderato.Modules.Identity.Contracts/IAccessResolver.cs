@@ -1,3 +1,6 @@
+using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
+
 namespace Moderato.Modules.Identity.Contracts;
 
 /// <summary>What the current user may do, on every level (ADR-0061). Loaded once per request from the roles in the
@@ -8,36 +11,43 @@ public interface IAccessResolver
     ValueTask<UserAccess> GetAsync(CancellationToken cancellationToken);
 }
 
-/// <summary>The units an app can give roles on; the app implements it (<c>ManageRoles(r => r.UseUnits&lt;T&gt;())</c>).
-/// </summary>
-public interface IRoleUnits
-{
-    /// <summary>Whether the unit exists, in the tenant of the current scope.</summary>
-    ValueTask<bool> ExistsAsync(Guid unitId, CancellationToken cancellationToken);
-}
+/// <summary>One role a user has.</summary>
+/// <param name="Permissions">What it gives.</param>
+/// <param name="UnitId">The unit it is given on; <see langword="null"/>: the whole tenant, or the whole app.</param>
+/// <param name="IsInherited">Whether it also counts for the units below.</param>
+public sealed record RoleGrant(IReadOnlyList<string> Permissions, UnitId? UnitId, bool IsInherited = true);
 
 /// <summary>The permissions of one user: for the whole tenant (or app) and per unit.</summary>
-/// <param name="permissions">Those for the whole tenant, or the whole app.</param>
-/// <param name="unitPermissions">Those given on one unit, by unit.</param>
+/// <param name="grants">The roles of the user.</param>
+/// <param name="units">The units of the tenant (or app).</param>
 public sealed class UserAccess(
-    IEnumerable<string> permissions,
-    IReadOnlyDictionary<Guid, IReadOnlyList<string>> unitPermissions
+    IReadOnlyCollection<RoleGrant> grants,
+    UnitTree units
 )
 {
-    private readonly HashSet<string> _permissions = new(permissions, StringComparer.Ordinal);
+    /// <summary>Whether the user has the permission for the tenant itself, or the app.</summary>
+    public bool Has(string permission) => GrantsOf(permission).Any(grant => grant.UnitId is null);
 
-    /// <summary>Whether the user has the permission for the whole tenant, or the whole app.</summary>
-    public bool Has(string permission) => _permissions.Contains(permission);
-
-    /// <summary>Whether the user has the permission on this unit, or for the whole tenant.</summary>
-    public bool Has(string permission, Guid unitId) =>
-        Has(permission) || (unitPermissions.TryGetValue(unitId, out var unit) && unit.Contains(permission));
+    /// <summary>Whether the user has the permission on this unit: given there, on a unit above it, or for the whole
+    /// tenant. Creating a unit is a permission on the unit above it: ask it here with that unit.</summary>
+    public bool Has(string permission, UnitId unitId) => UnitsWith(permission).Contains(unitId);
 
     /// <summary>Whether the user has the permission on any level: a menu item shows.</summary>
-    public bool HasOnAnyLevel(string permission) => Has(permission) || UnitsWith(permission).Count > 0;
+    public bool HasOnAnyLevel(string permission) => Has(permission) || !UnitsWith(permission).IsNone;
 
-    /// <summary>The units on which a role gives the permission. Ask <see cref="Has(string)"/> first: with the
-    /// permission for the whole tenant a list needs no unit filter.</summary>
-    public IReadOnlyList<Guid> UnitsWith(string permission) =>
-        [.. unitPermissions.Where(unit => unit.Value.Contains(permission)).Select(unit => unit.Key).Order()];
+    /// <summary>Where the user has the permission: the filter of a list over units.</summary>
+    public VisibleUnits UnitsWith(string permission)
+    {
+        var found = GrantsOf(permission).ToList();
+        return found.Any(grant => grant is { UnitId: null, IsInherited: true })
+            ? VisibleUnits.Everywhere(units)
+            : VisibleUnits.Of(units, UnitsOf(found, isInherited: true), UnitsOf(found, isInherited: false));
+    }
+
+    private static IEnumerable<UnitId> UnitsOf(List<RoleGrant> found, bool isInherited) =>
+        found.Where(grant => grant.UnitId is not null && grant.IsInherited == isInherited)
+            .Select(grant => grant.UnitId!.Value);
+
+    private IEnumerable<RoleGrant> GrantsOf(string permission) =>
+        grants.Where(grant => grant.Permissions.Contains(permission, StringComparer.Ordinal));
 }

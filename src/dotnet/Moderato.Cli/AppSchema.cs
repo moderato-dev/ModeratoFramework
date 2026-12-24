@@ -60,6 +60,8 @@ internal sealed class AppSchema
             && ((string?)answers["auth"] == "none" || (string?)answers["apiAuth"] == "bearer"))
             problems.Add("tenantResolvers: 'session' needs the cookie BFF (not --auth none or --api-auth bearer)");
 
+        problems.AddRange(UserScopeProblems(answers));
+
         problems.AddRange(Properties
             .Where(p => !p.AppliesTo(answers) && answers[p.Name] is { } value && !JsonNode.DeepEquals(value, p.Default))
             .Select(p => $"{p.Name}: leave it out, {p.Unless} is true"));
@@ -72,6 +74,16 @@ internal sealed class AppSchema
         }
 
         return problems;
+    }
+
+    private static IEnumerable<string> UserScopeProblems(JsonObject answers)
+    {
+        var (scope, auth) = ((string?)answers["userScope"], (string?)answers["auth"]);
+        if (scope == "per-tenant" && (auth is "none" or "windows" || (string?)answers["apiAuth"] == "bearer"))
+            yield return "userScope: 'per-tenant' needs the cookie BFF with --auth fake, oidc or local";
+
+        if (scope == "provider" && auth == "local")
+            yield return "userScope: 'provider' does not go with --auth local, whose accounts are in the app";
     }
 }
 
