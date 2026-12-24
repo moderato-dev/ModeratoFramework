@@ -71,13 +71,34 @@ public sealed class ServingTheFrontend : IDisposable
         await using var app = await TestHost.StartAsync(builder =>
         {
             builder.Services.AddModeratoTestAuthentication();
-            builder.AddModeratoMultiTenancy();
+            builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
             builder.AddModeratoFrontend();
         }, settings: new Dictionary<string, string?> { [PathKey] = _folder });
 
         using var response = await GetAsync(app.Client(userId: "u-1"), "/config.json");
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task With_the_tenant_in_the_path_the_config_has_its_format_and_pages_are_served_under_it()
+    {
+        await using var app = await TestHost.StartAsync(builder =>
+        {
+            builder.Services.AddModeratoTestAuthentication();
+            builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/org/{tenant}"));
+            builder.AddModeratoFrontend();
+        }, settings: new Dictionary<string, string?> { [PathKey] = _folder });
+
+        using var page = await GetAsync(app.Client(), "/org/acme/orders/1");
+        using var api = await GetAsync(app.Client(userId: "ann", tenantId: TestTenants.Acme), "/org/acme/api/shop/me");
+        using var unknown = await GetAsync(app.Client(), "/org/nowhere/orders/1");
+
+        Assert.Equal("/org/{tenant}", (await ConfigOf(app))["tenantPath"]!.GetValue<string>());
+        await page.AssertStatusAsync(HttpStatusCode.OK);
+        Assert.Equal("text/html", page.Content.Headers.ContentType!.MediaType);
+        await api.AssertStatusAsync(HttpStatusCode.OK);
+        await unknown.AssertStatusAsync(HttpStatusCode.NotFound);
     }
 
     [Fact]

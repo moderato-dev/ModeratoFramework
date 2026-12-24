@@ -41,14 +41,16 @@ public sealed class UsingTheFakeIdentityProvider(
             "Properties",
             "launchSettings.json")["profiles"]![
                 "ModeratoApp.Host"]!["applicationUrl"]!.GetValue<string>().Split(';')[0];
+        // A tenant's subdomain signs in at its own host name.
+        string[] hosts = [hostUrl, hostUrl.Replace("//localhost", "//*.localhost", StringComparison.Ordinal)];
 
         Assert.Equal(FakeProvider["Issuer"]!.GetValue<string>(), DevelopmentBff["Authority"]!.GetValue<string>());
         Assert.Equal(FakeProvider["ClientId"]!.GetValue<string>(), DevelopmentBff["ClientId"]!.GetValue<string>());
         Assert.Equal(
-            [$"{hostUrl}/bff/signin-oidc"],
+            hosts.Select(host => $"{host}/bff/signin-oidc"),
             FakeProvider["RedirectUris"]!.AsArray().Select(uri => uri!.GetValue<string>()));
         Assert.Equal(
-            [$"{hostUrl}/bff/signout-callback-oidc"],
+            hosts.Select(host => $"{host}/bff/signout-callback-oidc"),
             FakeProvider["PostLogoutRedirectUris"]!.AsArray().Select(uri => uri!.GetValue<string>()));
     }
 

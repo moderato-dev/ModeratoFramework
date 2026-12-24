@@ -29,6 +29,24 @@ pnpm gen:feature --args <name> <Module>    # new feature package; register it in
 ```
 The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` that matched no endpoint with `index.html` (a client-side route); those paths keep their 404.
 
+## Tenant of a request
+Generated with `--tenant-resolvers TENANT_RESOLVERS`: the lines in `AddModeratoMultiTenancy` of `src/ModeratoApp.Host/Program.cs`. Change them there; two that disagree in one request are refused (400).
+<!--#if (byPath) -->
+- Path: `https://localhost:7180/t/<tenant>/...`. Another format (`/org/{tenant}`): `Program.cs`, `tenantPath` in `src/web/public/config.json` and the proxy in `src/web/vite.config.ts` (the last two for the dev server).
+<!--#endif -->
+<!--#if (bySubdomain) -->
+- Subdomain: `https://<tenant>.localhost:7180` (accept the certificate warning once: the development certificate is for `localhost`). Replace `example.com` in `Program.cs` by your domain; DNS, certificate and redirect URIs: `Moderato.AspNetCore.MultiTenancy` page, Subdomain.
+<!--#endif -->
+<!--#if (byHeader) -->
+- Header: `tenant-id: <tenant id>`, for API and service calls.
+<!--#endif -->
+<!--#if (bySession && bff) -->
+- Session: the tenant this browser signed in to last; `/bff/login?tenant=<tenant id>` chooses another.
+<!--#endif -->
+<!--#if (byClaim) -->
+- Claim: the one tenant in the `tenant_id` claim of the token or session.
+<!--#endif -->
+
 ## Sign-in
 <!--#if (signIn) -->
 <!--#if (authFake) -->

@@ -11,6 +11,12 @@ public static class BffDefaults
     /// </summary>
     public const string SessionStoreKey = "Moderato.Bff.Session";
 
+    /// <summary>
+    /// The item of the sign-in's <c>AuthenticationProperties</c> with the tenant id the user asked for, absent when
+    /// none: a sign-in handler refuses a user who does not belong to it.
+    /// </summary>
+    public const string RequestedTenantItem = ".moderato.bff.requested-tenant";
+
     /// <summary>The configuration section of <see cref="BffOptions"/>.</summary>
     public const string SectionName = "Moderato:Bff";
 
@@ -63,10 +69,12 @@ public static class BffDefaults
 
     /// <summary>
     /// <c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.
+    /// <c>&amp;tenant=&lt;tenant id&gt;</c> asks for that tenant.
     /// </summary>
     public const string LoginPath = "/bff/login";
 
-    /// <summary><c>GET /bff/logout?sid=&lt;session id&gt;&amp;returnUrl=&lt;local path&gt;</c>.</summary>
+    /// <summary><c>GET /bff/logout?sid=&lt;session id&gt;&amp;returnUrl=&lt;local path&gt;</c>: ends the session of
+    /// this tenant; with <c>&amp;everywhere=true</c> every session of the browser (ADR-0064).</summary>
     public const string LogoutPath = "/bff/logout";
 
     /// <summary><c>GET /bff/user</c> with <c>X-CSRF: 1</c>: the signed-in user, or 401.</summary>
@@ -84,6 +92,9 @@ public static class BffDefaults
 
     /// <summary>The page a sign-in to a suspended tenant ends on.</summary>
     public const string TenantSuspendedPath = "/bff/tenant-suspended";
+
+    /// <summary>The page a sign-in ends on when the user does not belong to the requested tenant.</summary>
+    public const string TenantNoAccessPath = "/bff/tenant-no-access";
 
     /// <summary>
     /// Where the identity provider returns the code (<c>redirect_uri</c>; register it at the identity provider).

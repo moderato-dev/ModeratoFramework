@@ -58,7 +58,7 @@ try {
   writeFileSync(join(app, 'README.md'), '# Ticketing (mine)\n');
   writeFileSync(join(app, '.gitignore'), '.idea/\n');
   writeFileSync(join(work, 'answers.json'), JSON.stringify({
-    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', modules: 'Catalog', languages: 'en,de',
+    name: 'Ticketing', description: 'Support tickets for the help desk.', hosting: 'container-apps', auth: 'fake', tenantResolvers: 'path,header', modules: 'Catalog', languages: 'en,de',
     localFeed: toPosix(feed), localJs: toPosix(jsFeed),
   }, null, 2));
 

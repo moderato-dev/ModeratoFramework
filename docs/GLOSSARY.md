@@ -23,7 +23,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
-|Sign out everywhere|Ends every session of the app user (per-user revocation marker)|`IBffSessionRevoker.RevokeAllAsync`|ADR-0047|
+|Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
+|Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
 |IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
 |Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
 |Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
@@ -37,6 +38,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |`IAppUserResolver`|Extension point that resolves (finds or creates) the app user for an unknown login|-|ADR-0036|
 |Tenant / tenant id|Customer partition of data / its key (`TenantId`): a time-ordered GUID that never changes, on every tenant-owned row, in headers, messages and jobs; null = host scope|-|ADR-0064, ADR-0024 (`ITenantContext`)|
 |Tenant slug|The readable name of a tenant (`TenantSlug`, a DNS label such as `acme`): for people, URLs and logs; never a key|-|ADR-0064|
+|Tenant resolver|One way a request names its tenant (`ITenantResolver`): path, subdomain, header, session choice, claim or the app's own; the app chooses one or more in code|-|ADR-0064|
+|Session choice|The tenant resolver that takes the tenant the browser signed in to last (`UseSessionChoice()`); every tab is in the same one|-|ADR-0064|
 |Former slug|A slug a tenant had before a rename and still holds: it redirects until it is free or released (`FormerSlugs`)|-|ADR-0064|
 |Suspended tenant|A tenant nobody gets into; the data stays, jobs and outgoing messages wait (`TenantStatus.Suspended`); lifted with `resume`|-|ADR-0064|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
@@ -107,7 +110,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Runtime package|The family package without suffix (`Moderato.Messaging`, `Moderato.Auditing`, `Moderato.Jobs`): default implementation plus the ports only adapters and the runtime use (`IOutboxStore`, `IMessageTransport`, `IAuditRecordSink`, `IRecurringJobs`); for `Module`, host and adapters|-|ADR-0042, ADR-0020|
 |Opt-in family|A package family an app switches on as a whole with one MSBuild property read by `Moderato.Sdk` (`<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`): the SDK adds the family package next to each layer package; default off, the app template sets it|`UseWPF` (property adds references)|ADR-0042, `Moderato.Sdk.md`|
 |Bundle (layer package)|`Moderato.Layer.<ProjectLayer>` meta-package: no code, bundles the packages a module project layer may use (`Layer.Domain.Shared`/`Layer.Contracts`: level 0 incl. `.Primitives`; `Layer.Application`: `.Abstractions`); one per project. Opt-in families come through an SDK property (`ModeratoMultiTenancy`)|NuGet meta-package|ADR-0012, ADR-0042|
-|Capability line|One line in the web host's `Program.cs` that switches a capability on (`AddModeratoMultiTenancy()`, `AddModeratoBff()`, `AddModeratoBearer()`); `UseModerato()` builds the pipeline for what was registered|Builder extension (`builder.AddX()`)|ADR-0051, `Moderato.Hosting.md`|
+|Capability line|One line in the web host's `Program.cs` that switches a capability on (`AddModeratoMultiTenancy(...)`, `AddModeratoBff()`, `AddModeratoBearer()`); `UseModerato()` builds the pipeline for what was registered|Builder extension (`builder.AddX()`)|ADR-0051, `Moderato.Hosting.md`|
 |Eject (pipeline)|Replace `UseModerato()` by the exact list of public calls it makes (`Moderato.Hosting.md`, What UseModerato does) to change the order|-|ADR-0051|
 |Sign-in pipeline|What a sign-in package adds to `UseModerato()`: middleware after authentication, its endpoints, the module group (`ISignInPipeline`)|Middleware + endpoint conventions|ADR-0051|
 |Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|

@@ -1,7 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Http;
-using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -78,10 +76,9 @@ public sealed class ReadingTheUser
     }
 
     [Fact]
-    public async Task With_a_tenant_strategy_of_the_app_the_user_says_nothing_about_a_missing_tenant()
+    public async Task When_the_request_names_the_tenant_the_user_says_nothing_about_a_missing_tenant()
     {
-        await using var app = await BffApp.StartAsync(arrange: builder =>
-            builder.Services.AddModeratoTenantResolution<HeaderTenantResolver>());
+        await using var app = await BffApp.StartAsync(tenants: tenants => tenants.UseHeader());
 
         Assert.False(await IsTenantMissingAsync(app));
     }
@@ -108,13 +105,5 @@ public sealed class ReadingTheUser
         using var response = await browser.FetchAsync("/bff/user", hasCsrfHeader: false);
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, BffProblemCodes.CsrfHeaderRequired);
-    }
-
-#pragma warning disable CA1812 // Created by dependency injection.
-    private sealed class HeaderTenantResolver : ITenantResolver
-#pragma warning restore CA1812
-    {
-        public ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
-            ValueTask.FromResult<string?>(context.Request.Headers["Tenant"]);
     }
 }

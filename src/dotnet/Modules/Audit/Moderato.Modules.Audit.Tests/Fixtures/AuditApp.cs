@@ -48,7 +48,7 @@ public sealed class AuditApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddSingleton<ITenantCatalog>(new TenantCatalog());
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        builder.Services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
         builder.Services.AddModeratoEndpoints();
         builder.AddModule<NotesModule>();
         builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));

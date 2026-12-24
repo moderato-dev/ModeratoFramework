@@ -10,7 +10,7 @@ A new app: `dnx Moderato.Cli new <App>` does install + `moderato-app` + Claude C
 
 ## Use
 ```bash
-dotnet new moderato-app -n Ticketing --auth fake                    # --auth fake|oidc|windows|local|none (required); [--tenants acme,globex] [--languages en,nl] [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
+dotnet new moderato-app -n Ticketing --auth fake --tenant-resolvers path   # --auth fake|oidc|windows|local|none (required); --tenant-resolvers path,subdomain,header,session,claim (required: one or more, comma separated); [--tenants acme,globex] [--languages en,nl] [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
 cd Ticketing
 dotnet new moderato-module -n Catalog --app Ticketing               # [--integration Sanctions]
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command   # or query (list), get (one by ID), lookup (QUERY); [--area Products]

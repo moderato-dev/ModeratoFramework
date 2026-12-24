@@ -7,6 +7,7 @@
 - [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
+- [ ] The app chose its tenant resolvers in `Program.cs`; no app code reads a tenant from a URL, header or body (webhook: `TenantSelection`); an own `ITenantResolver` only reads the request.
 - [ ] With app users: one role source; `UseProviderManagedUsers` only when the provider restricts who gets in; a resolver matches verified claims only.
 - [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.
 - [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.

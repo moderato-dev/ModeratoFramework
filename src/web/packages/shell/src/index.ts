@@ -52,14 +52,8 @@ export {
   type FieldConstraints,
   type SchemaValidationOptions,
 } from './form.js';
-export {
-  createSessionWatch,
-  sessionChannelName,
-  type SessionChannel,
-  type SessionMessage,
-  type SessionWatch,
-  type SessionWatchOptions,
-} from './session.js';
+export { createSessionWatch, type SessionWatch, type SessionWatchOptions } from './session.js';
+export { sessionChannelName, type SessionChannel, type SessionMessage } from './session-channel.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
 export { useIdleTimeout, type IdleTimeoutOptions } from './idle.js';
 export {

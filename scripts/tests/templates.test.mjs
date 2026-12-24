@@ -164,6 +164,24 @@ describe('moderato-app --tenants (#197)', () => {
     assert.deepEqual(generated('tenantsJson', 'acme corp').map((tenant) => tenant.Slug), ['acme corp']));
 });
 
+describe('moderato-app --tenant-resolvers (ADR-0064)', () => {
+  const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
+  const chosen = (value) =>
+    Object.keys(symbols).filter((symbol) => symbols[symbol].generator === 'regexMatch' && new RegExp(symbols[symbol].parameters.pattern).test(value));
+  test('is required without a default', () => {
+    assert.equal(symbols.tenantResolvers.isRequired, true);
+    assert.equal(symbols.tenantResolvers.defaultValue, undefined);
+  });
+  test('each name in the list switches on its line in Program.cs', () => {
+    const program = readFileSync(new URL('../../templates/app/src/ModeratoApp.Host/Program.cs', import.meta.url), 'utf8');
+    assert.deepEqual(chosen('path'), ['byPath']);
+    assert.deepEqual(chosen('subdomain, header'), ['bySubdomain', 'byHeader']);
+    assert.deepEqual(chosen('path,subdomain,header,session,claim'), ['byPath', 'bySubdomain', 'byHeader', 'bySession', 'byClaim']);
+    for (const symbol of chosen('path,subdomain,header,session,claim')) assert.match(program, new RegExp(`#if \\(${symbol}\\b`));
+  });
+  test('another word switches on nothing: the app says so when it starts', () => assert.deepEqual(chosen('paths,none'), []));
+});
+
 describe('local tools in the solution (#197)', () => {
   test('publishing the solution skips them: they are never deployed', () => {
     for (const app of ['templates/app', 'samples/Ticketing']) {
