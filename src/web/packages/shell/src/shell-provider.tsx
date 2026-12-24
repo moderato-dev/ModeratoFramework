@@ -13,7 +13,7 @@ import { defaultShellMessages, mergeShellMessages, type ShellMessages } from './
 import { shellMessagesOf } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
-import { NoTenantBanner } from './no-tenant-banner.js';
+import { TenantGate } from './tenant-gate.js';
 import { EnvironmentBanner } from './environment-banner.js';
 import {
   createEnvironmentWatch,
@@ -41,6 +41,11 @@ export interface ShellProviderProps {
   /** Overrides; the shell texts come from its own i18n namespace `shell` (en, nl), else English. */
   messages?: { ui?: DeepPartial<UiMessages>; shell?: DeepPartial<ShellMessages> };
   layout?: LayoutComponent;
+  /**
+   * Shown instead of the app to a signed-in user who belongs to no organisation, e.g. the app's own page to create one.
+   * `false`: the app's routes handle it. Default: a page that says so, with a sign-out button.
+   */
+  noTenantPage?: ReactNode;
   /** Rendered while the user loads (and while redirecting to login). */
   loading?: ReactNode;
   /** Compares the server's version with the build's (ADR-0046): the new version banner, failed calls, the check. Default: never compares. */
@@ -66,6 +71,7 @@ export function ShellProvider({
   i18n,
   messages,
   layout,
+  noTenantPage,
   loading = null,
   versionWatch,
   refreshApp = reloadPage,
@@ -111,12 +117,12 @@ export function ShellProvider({
       }
     });
   }, [queryClient, telemetry]);
+  const page = <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>;
   const framed = (
     <>
       <EnvironmentBanner watch={environment} options={environmentBanner} />
-      {auth && <NoTenantBanner />}
       <NewVersionBanner />
-      <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
+      {auth ? <TenantGate noTenantPage={noTenantPage}>{page}</TenantGate> : page}
     </>
   );
   const content = (

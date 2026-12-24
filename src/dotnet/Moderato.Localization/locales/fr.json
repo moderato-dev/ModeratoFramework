@@ -1,4 +1,10 @@
 {
   "concurrency.conflict": "Quelqu'un d'autre a modifié ces données entre-temps. Rechargez-les et réessayez.",
-  "concurrency.stale-version": "Ces données ont changé depuis votre lecture (vous avez envoyé la version {expected, number}, la version actuelle est {actual, number}). Rechargez-les et réessayez."
+  "concurrency.stale-version": "Ces données ont changé depuis votre lecture (vous avez envoyé la version {expected, number}, la version actuelle est {actual, number}). Rechargez-les et réessayez.",
+  "settings.correction-required": "Des locataires ont une valeur qui ne convient plus : choisissez ce qu'il faut en faire.",
+  "settings.invalid": "Cette valeur n'est pas autorisée pour ce paramètre.",
+  "settings.limit-widened": "Cette limite autorise plus qu'un niveau supérieur.",
+  "settings.locked": "Ce paramètre est verrouillé à un niveau supérieur, comme la plateforme.",
+  "settings.not-changeable": "Ces paramètres ne peuvent pas être modifiés dans cette application.",
+  "settings.outside-limit": "Cette valeur est en dehors des limites de ce paramètre."
 }

@@ -52,3 +52,6 @@ static Moderato.MultiTenancy.Primitives.TenantSlug.TryParse(string? s, System.IF
 static Moderato.MultiTenancy.Primitives.TenantSlug.operator !=(Moderato.MultiTenancy.Primitives.TenantSlug left, Moderato.MultiTenancy.Primitives.TenantSlug right) -> bool
 static Moderato.MultiTenancy.Primitives.TenantSlug.operator ==(Moderato.MultiTenancy.Primitives.TenantSlug left, Moderato.MultiTenancy.Primitives.TenantSlug right) -> bool
 ~override Moderato.MultiTenancy.Primitives.TenantSlug.Equals(object obj) -> bool
+Moderato.MultiTenancy.Primitives.TenantStatus
+Moderato.MultiTenancy.Primitives.TenantStatus.Active = 0 -> Moderato.MultiTenancy.Primitives.TenantStatus
+Moderato.MultiTenancy.Primitives.TenantStatus.Suspended = 1 -> Moderato.MultiTenancy.Primitives.TenantStatus

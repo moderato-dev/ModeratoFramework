@@ -33,10 +33,20 @@ export interface AuditRecordItem {
      */
   traceId?: string | null;
   /**
-     * The user ID; `null` for system work.
+     * The user ID; `null` for system work and an anonymous caller.
      * @nullable
      */
   userId?: string | null;
+  /**
+     * What did it without a user: a job, a message handler, an integration; `null` for a user.
+     * @nullable
+     */
+  systemActor?: string | null;
+  /**
+     * The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if any.
+     * @nullable
+     */
+  triggeredByUserId?: string | null;
   /**
      * The tenant ID; `null` without a tenant.
      * @nullable

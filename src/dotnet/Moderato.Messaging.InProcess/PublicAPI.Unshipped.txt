@@ -39,3 +39,4 @@ static Moderato.Messaging.InProcess.InMemoryOutboxEntry.operator !=(Moderato.Mes
 static Moderato.Messaging.InProcess.InMemoryOutboxEntry.operator ==(Moderato.Messaging.InProcess.InMemoryOutboxEntry? left, Moderato.Messaging.InProcess.InMemoryOutboxEntry? right) -> bool
 static Moderato.Messaging.InProcess.InProcessMessagingExtensions.UseInMemoryStores(this Moderato.Messaging.ModuleMessagingBuilder! builder) -> Moderato.Messaging.ModuleMessagingBuilder!
 static Moderato.Messaging.InProcess.InProcessMessagingExtensions.UseInProcess(this Moderato.Messaging.ModeratoMessagingBuilder! builder) -> Moderato.Messaging.ModeratoMessagingBuilder!
+Moderato.Messaging.InProcess.InMemoryOutboxStore.PostponeAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! messageIds, System.DateTimeOffset until, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

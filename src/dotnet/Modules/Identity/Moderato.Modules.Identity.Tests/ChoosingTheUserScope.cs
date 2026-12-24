@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 
 namespace Moderato.Modules.Identity.Tests;
@@ -69,7 +70,7 @@ public sealed class ChoosingTheUserScope
         await using var app = Build(isMultiTenant: true, identity => identity.UseUsersPerTenant());
         var model = Model(app);
 
-        Assert.Equal(["AppUserRoles", "AspNetUserLogins", "AspNetUsers"],
+        Assert.Equal(["AppUserRoles", "AspNetUserLogins", "AspNetUsers", "NamedTenantAdmins", "Roles"],
             model.GetEntityTypes().Where(entity => entity.FindProperty("TenantId") is not null)
                 .Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
         Assert.Equal(

@@ -10,6 +10,7 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.AspNetCore.Units;
 using Moderato.Auditing;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
@@ -18,14 +19,15 @@ using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
+using Moderato.Settings;
 
 namespace Moderato.Testing.Integration;
 
 /// <summary>Builds a host for one module without an app (ADR-0044): the module, the platform the app's <c>Program</c>
 /// gives every module (service defaults with container validation, tenants, auditing, in-process messaging, in-memory
-/// jobs, problem details, ETags, idempotency, current user, tenant resolution), the test authentication scheme, a fake
-/// clock, and an in-memory test server. Another module's events come in as messages, so the other module is not
-/// installed. Configure before <see cref="StartAsync"/>.</summary>
+/// jobs and secrets, problem details, ETags, idempotency, current user, tenant resolution), the test authentication
+/// scheme, a fake clock, and an in-memory test server. Another module's events come in as messages, so the other module
+/// is not installed. Configure before <see cref="StartAsync"/>.</summary>
 public sealed class ModuleHostBuilder
 {
     private readonly Dictionary<string, string?> _settings = new(StringComparer.OrdinalIgnoreCase)
@@ -39,6 +41,7 @@ public sealed class ModuleHostBuilder
     private readonly List<Action<IHostApplicationBuilder>> _hostConfigurations = [];
     private string[] _tenants = [];
     private string[] _cultures = ["en"];
+    private bool _isMultiTenant = true;
     private bool _isStarted;
 
     private ModuleHostBuilder()
@@ -98,6 +101,16 @@ public sealed class ModuleHostBuilder
         ArgumentNullException.ThrowIfNull(tenantIds);
         EnsureNotStarted();
         _tenants = tenantIds;
+        return this;
+    }
+
+    /// <summary>For a module of a single-tenant app: the host registers no multi-tenancy, so there is no
+    /// <c>ITenantContext</c> and a signed-in user needs no tenant.</summary>
+    /// <returns>This builder.</returns>
+    public ModuleHostBuilder WithoutMultiTenancy()
+    {
+        EnsureNotStarted();
+        _isMultiTenant = false;
         return this;
     }
 
@@ -162,6 +175,9 @@ public sealed class ModuleHostBuilder
     public async Task<ModuleHost> StartAsync(CancellationToken cancellationToken)
     {
         EnsureNotStarted();
+        if (!_isMultiTenant && _tenants.Length > 0)
+            throw new InvalidOperationException("WithTenants and WithoutMultiTenancy exclude each other.");
+
         _isStarted = true;
 
         var time = new FakeTimeProvider();
@@ -171,7 +187,8 @@ public sealed class ModuleHostBuilder
 
         // The order of the app's Program.cs.
         builder.AddModeratoServiceDefaults();
-        builder.Services.AddModeratoMultiTenancy(builder.Configuration);
+        if (_isMultiTenant)
+            builder.Services.AddModeratoMultiTenancy(builder.Configuration);
         builder.Services.AddModeratoAuditing();
         builder.AddModeratoMessaging(messaging => messaging.UseInProcess());
         builder.AddModeratoJobs(jobs => jobs.UseInMemory(options => options.IsWorkerEnabled = false));
@@ -179,13 +196,15 @@ public sealed class ModuleHostBuilder
             addModule(builder);
         foreach (var configure in _hostConfigurations)
             configure(builder);
+        builder.Services.TryAddSingleton<ISecretStore>(new InMemorySecretStore());
 
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddModeratoETags();
         builder.Services.AddModeratoIdempotency();
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        if (_isMultiTenant)
+            builder.Services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.RemoveAll<TimeProvider>();
         builder.Services.AddSingleton<TimeProvider>(time);
@@ -200,9 +219,15 @@ public sealed class ModuleHostBuilder
             .AddSupportedCultures(_cultures)
             .AddSupportedUICultures(_cultures));
         app.UseModeratoProblemDetails();
+        var hasUnits = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(UnitLinks));
+        if (hasUnits)
+            app.UseModeratoUnitAddress();
         app.UseAuthentication();
         app.UseModeratoCurrentUser();
-        app.UseModeratoTenantResolution();
+        if (_isMultiTenant)
+            app.UseModeratoTenantResolution();
+        if (hasUnits)
+            app.UseModeratoUnitResolution();
         app.UseAuthorization();
         app.UseModeratoIdempotency();
         app.MapModules();

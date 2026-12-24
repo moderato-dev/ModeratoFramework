@@ -21,5 +21,5 @@ internal sealed class SearchPlatformSecurityEventsEndpoint : IEndpoint
                     await records.SearchPlatformSecurityAsync(query, cancellationToken).ConfigureAwait(false)))
            .WithName("SearchPlatformSecurityEvents")
            .RequireAuthorization(AuditPermissions.PlatformSecurityRead)
-           .SkipTenantResolution();
+           .RequirePlatformUser();
 }

@@ -9,6 +9,10 @@ import { createBffAuth } from './auth.js';
 import { loadRuntimeConfig } from './config.js';
 import { followDocumentLanguage } from './shell-i18n.js';
 import { createSessionWatch } from './session.js';
+import { inTenant } from './tenant-path.js';
+import { pageAddress } from './unit-path.js';
+import { withUnitRename } from './unit-rename.js';
+import { arriveInUnit } from './unit-switch.js';
 import { createEnvironmentWatch, withEnvironment } from './environment.js';
 import { createAppVersionWatch, fetchAppVersion, withAppVersion } from './version.js';
 import {
@@ -21,7 +25,7 @@ import { ShellProvider, type ShellProviderProps } from './shell-provider.js';
 
 export interface StartAppOptions extends Pick<
   ShellProviderProps,
-  'i18n' | 'messages' | 'layout' | 'loading' | 'refreshApp' | 'environmentBanner'
+  'i18n' | 'messages' | 'layout' | 'noTenantPage' | 'loading' | 'refreshApp' | 'environmentBanner'
 > {
   /** The app's router (`createAppRouter(routeTree, queryClient)`), registered for type-safe links. */
   router: AnyRouter;
@@ -45,7 +49,8 @@ export interface StartAppOptions extends Pick<
 
 /**
  * Boots an app: loads `/config.json`, wires the API client, colour scheme, language, telemetry and banners, and renders
- * the providers and router. `signIn: false`: without the BFF.
+ * the providers and router; at the path of a tenant or a unit (`tenantPath`, `unitPaths`) all of it works under that
+ * path. `signIn: false`: without the BFF.
  */
 export async function startApp({
   router,
@@ -61,21 +66,33 @@ export async function startApp({
   if (rest.i18n) {
     followDocumentLanguage(rest.i18n);
   }
-  const config = await loadRuntimeConfig(configUrl);
+  const settings = await loadRuntimeConfig(configUrl);
+  const { tenantBase, unitBase } = pageAddress(settings, window.location.pathname);
+  const config = inTenant(settings, tenantBase, unitBase);
+  const basepath = tenantBase + unitBase;
+  if (basepath !== '') {
+    router.update({ ...router.options, basepath });
+  }
+  arriveInUnit(router);
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
-  const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
+  const auth = signIn
+    ? createBffAuth({ bffBaseUrl: config.bffBaseUrl, homeUrl: `${tenantBase}/` })
+    : false;
   const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
   const versionWatch = createAppVersionWatch(appVersion, {
     request: () => fetchAppVersion(config.apiBaseUrl),
     checkIntervalMinutes: versionCheckIntervalMinutes,
   });
-  const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl });
+  const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl, tenantBase });
   const environmentWatch = createEnvironmentWatch(config.environment);
   configureApi({
     baseUrl: config.apiBaseUrl,
     fetch: withEnvironment(
       environmentWatch,
-      withAppVersion(versionWatch, withTraceparent(fetchWithProgress)),
+      withAppVersion(
+        versionWatch,
+        withTraceparent(withUnitRename(basepath, unitBase !== '', fetchWithProgress)),
+      ),
     ),
     onProblem: (problem) => {
       logProblem(problem);

@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
 
 namespace Moderato.AspNetCore.Identity.Tests;
@@ -68,9 +70,77 @@ public sealed class RefreshingTheRoles
         await response.AssertProblemAsync(HttpStatusCode.Unauthorized);
     }
 
+    [Theory]
+    [InlineData("Database")]
+    [InlineData("Claims")]
+    public async Task Stored_roles_an_admin_changes_during_a_refresh_are_not_written_back(string roleSource)
+    {
+        var users = new UsersAnAdminChanges();
+        await using var app = await IdentityApp.StartAsync(
+            settings: new Dictionary<string, string?>
+            {
+                ["Moderato:Identity:RoleRefresh"] = "EveryRequest",
+                ["Moderato:Identity:RoleSource:Kind"] = roleSource,
+                ["Moderato:Identity:RoleSource:Schemes:0"] = "another-scheme",
+            },
+            store: builder => builder.Services.AddSingleton<IAppUserStore>(users));
+        await SigningInWithOpenIdConnect.AddUserAsync(app, "r-5", roles: ["auditor", "teller"]);
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("r-5", "Changed meanwhile"));
+
+        users.IsTakingARoleAwayAfterEachRead = true;
+        using var response = await browser.FetchAsync(BffDefaults.UserPath);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(users.RolesTakenAway > 0);
+        Assert.Equal(0, users.RolesWritten);
+    }
+
     private static async Task<IReadOnlyList<string?>> PermissionsAsync(Browser browser) =>
         [
             .. (await SigningInAsAPersona.UserAsync(browser)).GetProperty("permissions").EnumerateArray().Select(
                 permission => permission.GetString())
         ];
+
+    private sealed class UsersAnAdminChanges : IAppUserStore
+    {
+        private readonly InMemoryAppUserStore _users = new();
+
+        public bool IsTakingARoleAwayAfterEachRead { get; set; }
+
+        public int RolesTakenAway { get; private set; }
+
+        public int RolesWritten { get; private set; }
+
+        public async ValueTask<AppUser?> FindByIdAsync(AppUserId id, CancellationToken ct)
+        {
+            var user = await _users.FindByIdAsync(id, ct);
+            if (IsTakingARoleAwayAfterEachRead && user is { Roles.Count: > 0 })
+            {
+                await _users.SetRolesAsync(id, [.. user.Roles.Skip(1)], ct);
+                RolesTakenAway++;
+            }
+
+            return user;
+        }
+
+        public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct)
+        {
+            RolesWritten++;
+            return _users.SetRolesAsync(user, roles, ct);
+        }
+
+        public ValueTask<AppUser?> FindByLoginAsync(string loginProvider, string providerKey, CancellationToken ct) =>
+            _users.FindByLoginAsync(loginProvider, providerKey, ct);
+
+        public ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct) =>
+            _users.CreateAsync(user, login, ct);
+
+        public ValueTask UpdateAsync(AppUser user, CancellationToken ct) => _users.UpdateAsync(user, ct);
+
+        public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct) =>
+            _users.AddLoginAsync(user, login, ct);
+
+        public ValueTask<IReadOnlyList<UserLoginInfo>> GetLoginsAsync(AppUserId user, CancellationToken ct) =>
+            _users.GetLoginsAsync(user, ct);
+    }
 }

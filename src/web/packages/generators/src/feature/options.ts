@@ -9,7 +9,7 @@ export interface FeatureOptions {
   app: string;
   /** Version range of the `@moderato-dev/*` packages: the framework version, or `workspace:*` inside the framework. */
   moderatoVersion: string;
-  /** Permission that guards the feature's navigation entry; default `<name>.read`. */
+  /** Permission that guards the feature's navigation entry; default `<module>.<name>.list`, as the backend template names it. */
   permission?: string;
   /**
    * Languages of the feature's locale files, base first: the app's `languages.json` (base + extra). Default `['en', 'nl']`.

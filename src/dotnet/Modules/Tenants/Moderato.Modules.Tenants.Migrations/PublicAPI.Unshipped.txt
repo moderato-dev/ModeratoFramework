@@ -1,0 +1,11 @@
+#nullable enable
+Moderato.Migrations.TenantsMigratorBuilderExtensions
+Moderato.Modules.Tenants.Migrations.CreateTenants
+Moderato.Modules.Tenants.Migrations.CreateTenants.CreateTenants() -> void
+Moderato.Modules.Tenants.Migrations.TenantsMigrations
+const Moderato.Migrations.TenantsMigratorBuilderExtensions.ConnectionStringName = "Tenants" -> string!
+const Moderato.Modules.Tenants.Migrations.TenantsMigrations.Schema = "tenants" -> string!
+override Moderato.Modules.Tenants.Migrations.CreateTenants.Down() -> void
+override Moderato.Modules.Tenants.Migrations.CreateTenants.Up() -> void
+static Moderato.Migrations.TenantsMigratorBuilderExtensions.AddTenants(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Tenants") -> Moderato.Migrations.MigratorBuilder!
+static Moderato.Modules.Tenants.Migrations.TenantsMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

@@ -1,9 +1,9 @@
-import { kebabOf, type FeatureNames } from '../names.js';
+import type { FeatureNames } from '../names.js';
 
 export function listPage(n: FeatureNames) {
   return `import { useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
-import { PageHeader, Pagination, Stack, Table, Text, EmptyState } from '@moderato-dev/ui-contracts/components';
+import { Link, PageHeader, Pagination, Stack, Table, Text, TextField, EmptyState } from '@moderato-dev/ui-contracts/components';
 import { useListSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { list${n.pascal} } from '../../queries.js';
@@ -20,11 +20,22 @@ export function ${n.pascal}ListPage() {
   const { data } = useQuery({ ...list${n.pascal}(list.query), placeholderData: keepPreviousData });
   const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
-    { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => item.name },
+    { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => <Link to={\`/${n.kebab}/\${item.id}\`} testId={\`${n.item.kebab}-\${item.id}\`}>{item.name}</Link> },
   ];
   return (
     <Stack gap="lg">
       <PageHeader title={t('title')} description={t('description')} />
+      <TextField
+        name="q"
+        type="search"
+        testId="${n.kebab}-search"
+        label={t('search')}
+        maxLength={128}
+        value={list.filters.q}
+        onChange={(q) => {
+          list.setFilters({ q });
+        }}
+      />
       {data ? <Text tone="muted" testId="item-count">{t('count', { count: data.totalItems })}</Text> : null}
       <Table
         {...list.table}
@@ -39,42 +50,5 @@ export function ${n.pascal}ListPage() {
     </Stack>
   );
 }
-`;
-}
-
-export function pageTest(n: FeatureNames, module: string) {
-  return `import { defaultPageSize } from '@moderato-dev/api';
-import { createI18n } from '@moderato-dev/i18n';
-import { testApp } from '@moderato-dev/shell/testing';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { ${n.camel}Feature, ${n.camel}Messages } from '../../index.js';
-
-const items = [
-  { id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', name: 'Ada' },
-  { id: '9b2e1c55-0d6f-4a8e-b0a4-2f3c1d9e8a10', name: 'Grace' },
-];
-
-function backend(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  if (url.pathname === '/api/${kebabOf(module)}/${n.kebab}') {
-    return Promise.resolve(Response.json({ items, page: 1, pageSize: defaultPageSize, totalItems: items.length, totalPages: 1 }));
-  }
-  return Promise.resolve(Response.json({ status: 404, title: 'Not Found' }, { status: 404 }));
-}
-
-async function renderAt(path: string) {
-  const i18n = await createI18n({ language: 'en', namespaces: [${n.camel}Messages] });
-  return testApp({ features: [${n.camel}Feature], fetch: backend, path, i18n, user: { permissions: ['${n.kebab}.read'] } });
-}
-
-describe('${n.title}', () => {
-  it('lists the items with their count', async () => {
-    render((await renderAt('/${n.kebab}')).element);
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('${n.title}');
-    expect(await screen.findByTestId('item-count')).toHaveTextContent('2');
-    expect(screen.getByRole('rowheader', { name: 'Grace' })).toBeInTheDocument();
-  });
-});
 `;
 }

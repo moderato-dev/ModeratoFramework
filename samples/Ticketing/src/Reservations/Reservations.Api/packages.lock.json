@@ -141,8 +141,11 @@
         "resolved": "0.0.0-dev",
         "contentHash": "MOY+g05wWq2VAA0gX3MzCTZfpqD4ZWxs9JkISiOPVRCTeqaYfRtbXYwxW0Wp5XS/ocgRvc5HdtqRlpQw70FThA==",
         "dependencies": {
+          "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
-          "Moderato.Modularity": "0.0.0-dev"
+          "Moderato.Modularity": "0.0.0-dev",
+          "Moderato.Units": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev"
         }
       },
       "Moderato.AspNetCore.ETags": {
@@ -226,7 +229,10 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ=="
+        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev"
+        }
       },
       "Moderato.Context": {
         "type": "CentralTransitive",
@@ -273,7 +279,8 @@
           "Moderato.Jobs.Abstractions": "0.0.0-dev",
           "Moderato.Localization": "0.0.0-dev",
           "Moderato.Messaging.Abstractions": "0.0.0-dev",
-          "Moderato.Results": "0.0.0-dev"
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.Settings.Abstractions": "0.0.0-dev"
         }
       },
       "Moderato.Layer.Contracts": {
@@ -349,7 +356,9 @@
         "resolved": "0.0.0-dev",
         "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
         "dependencies": {
-          "Moderato.Contracts": "0.0.0-dev"
+          "Moderato.Contracts": "0.0.0-dev",
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev"
         }
       },
       "Moderato.MultiTenancy": {
@@ -387,6 +396,15 @@
         "resolved": "0.0.0-dev",
         "contentHash": "cF5jR4fzQbj5BVPnQMG8UxQs2kHEmcOyPgUpIXHgC7ZUSw5WPLp5jnqCxOV752Juk+FuhO+QzMEc+5SAhHgurg=="
       },
+      "Moderato.Settings.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "RlWhyO/7sbV0B5sdBuQVvoghVPq3AG6WErJOuUc5/L0BedS+gx5mmZzg5OnDdakDl0bcNfwRJx7Q2lYlS7Lppg==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev"
+        }
+      },
       "Moderato.StronglyTypedValues": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
@@ -401,6 +419,36 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "MnGIOh1mZRDOMo/ixcFtlQQ5lvEH4l1Za1/8JG4HqqXvX/djCr48LN1bhRiqAlaXOZWXu229tjoThc7leClxQg=="
+      },
+      "Moderato.Units": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "Wu8ymzyQ2xnB3+2F6Wom+fZV/GAJ+7GeAdUlszDO9RHS48+zl6nlRDUu4M5amTLegCtvFZW43KYinS2gl0nK9w==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev",
+          "Moderato.Units.Primitives": "0.0.0-dev"
+        }
+      },
+      "Moderato.Units.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "aViOqvhoEdIL4fvbJol0xoqKLJXsWInzmVCv0art9bTYCMVWVsZ6KlGjzOdSOhONy8sScmSZyvCjFJ3s5NDIVA==",
+        "dependencies": {
+          "Moderato.Units.Primitives": "0.0.0-dev"
+        }
+      },
+      "Moderato.Units.Primitives": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "7AkcZXB0xmeko/rwwDwRrB97LHGFns1eEpfpF5K51YGxVEh0qN/Com6ODzH51B7N+a51ozT3VjUYPjf+ZHb2Ug==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.StronglyTypedValues": "0.0.0-dev"
+        }
       }
     }
   }

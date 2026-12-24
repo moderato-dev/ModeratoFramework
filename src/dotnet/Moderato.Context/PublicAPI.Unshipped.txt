@@ -1,41 +1,37 @@
 #nullable enable
-const Moderato.Context.ContextHeaders.AuditScopeId = "audit-scope-id" -> string!
-const Moderato.Context.ContextHeaders.AuditScopeKey = "audit-scope-key" -> string!
-const Moderato.Context.ContextHeaders.Culture = "culture" -> string!
-const Moderato.Context.ContextHeaders.TenantId = "tenant-id" -> string!
-const Moderato.Context.ContextHeaders.TraceParent = "traceparent" -> string!
-const Moderato.Context.ContextHeaders.TraceState = "tracestate" -> string!
-const Moderato.Context.ContextHeaders.UICulture = "ui-culture" -> string!
-const Moderato.Context.ContextHeaders.UserId = "user-id" -> string!
-const Moderato.Context.ContextTelemetry.ActivitySourceName = "Moderato.Context" -> string!
-const Moderato.Context.ContextTelemetry.RestoreActivityName = "context.restore" -> string!
+Moderato.Context.ContextGates
 Moderato.Context.ContextHeaders
 Moderato.Context.ContextServiceCollectionExtensions
 Moderato.Context.ContextTelemetry
-Moderato.Context.CurrentUserAccessor
-Moderato.Context.CurrentUserAccessor.CurrentUserAccessor() -> void
-Moderato.Context.CurrentUserAccessor.Set(string! userId) -> void
-Moderato.Context.CurrentUserAccessor.UserId.get -> string?
-Moderato.Context.IContextCarrier
-Moderato.Context.IContextCarrier.Capture(System.Collections.Generic.IDictionary<string!, string!>! headers) -> void
-Moderato.Context.IContextCarrier.Restore(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.IServiceProvider! scope) -> System.IDisposable!
-Moderato.Context.IContextPropagator
-Moderato.Context.IContextPropagator.Capture() -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
-Moderato.Context.IContextPropagator.Restore(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.IServiceProvider! scope) -> System.IDisposable!
-Moderato.Context.ICurrentUser
-Moderato.Context.ICurrentUser.UserId.get -> string?
-static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TCarrier!>! factory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static Moderato.Context.ContextServiceCollectionExtensions.AddModeratoContext(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-Moderato.Context.CurrentUserAccessor.Principal.get -> System.Security.Claims.ClaimsPrincipal!
-Moderato.Context.CurrentUserAccessor.Set(string! userId, System.Security.Claims.ClaimsPrincipal! principal) -> void
-Moderato.Context.ICurrentUser.Principal.get -> System.Security.Claims.ClaimsPrincipal!
 Moderato.Context.CurrentOriginAccessor
 Moderato.Context.CurrentOriginAccessor.CurrentOriginAccessor() -> void
 Moderato.Context.CurrentOriginAccessor.Origin.get -> Moderato.Context.WorkOrigin!
 Moderato.Context.CurrentOriginAccessor.Set(Moderato.Context.WorkOrigin! origin) -> void
+Moderato.Context.CurrentUserAccessor
+Moderato.Context.CurrentUserAccessor.CurrentUserAccessor() -> void
+Moderato.Context.CurrentUserAccessor.Principal.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.Context.CurrentUserAccessor.RunAsSystem(string! actor) -> void
+Moderato.Context.CurrentUserAccessor.Set(string! userId) -> void
+Moderato.Context.CurrentUserAccessor.Set(string! userId, System.Security.Claims.ClaimsPrincipal! principal) -> void
+Moderato.Context.CurrentUserAccessor.SystemActor.get -> string?
+Moderato.Context.CurrentUserAccessor.TriggeredByUserId.get -> string?
+Moderato.Context.CurrentUserAccessor.UserId.get -> string?
+Moderato.Context.IContextCarrier
+Moderato.Context.IContextCarrier.Capture(System.Collections.Generic.IDictionary<string!, string!>! headers) -> void
+Moderato.Context.IContextCarrier.Restore(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.IServiceProvider! scope) -> System.IDisposable!
+Moderato.Context.IContextGate
+Moderato.Context.IContextGate.IsOpenAsync(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.Context.IContextPropagator
+Moderato.Context.IContextPropagator.Capture() -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Context.IContextPropagator.Restore(System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.IServiceProvider! scope) -> System.IDisposable!
 Moderato.Context.ICurrentOrigin
 Moderato.Context.ICurrentOrigin.Origin.get -> Moderato.Context.WorkOrigin!
+Moderato.Context.ICurrentUser
+Moderato.Context.ICurrentUser.Principal.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.Context.ICurrentUser.SystemActor.get -> string?
+Moderato.Context.ICurrentUser.TriggeredByUserId.get -> string?
+Moderato.Context.ICurrentUser.UserId.get -> string?
+Moderato.Context.SystemActors
 Moderato.Context.WorkChannels
 Moderato.Context.WorkOrigin
 Moderato.Context.WorkOrigin.<Clone>$() -> Moderato.Context.WorkOrigin!
@@ -53,11 +49,26 @@ Moderato.Context.WorkOrigin.UnitId.init -> void
 Moderato.Context.WorkOrigin.WorkOrigin() -> void
 const Moderato.Context.ContextHeaders.AuditScopeCategory = "audit-scope-category" -> string!
 const Moderato.Context.ContextHeaders.AuditScopeExtensions = "audit-scope-extensions" -> string!
+const Moderato.Context.ContextHeaders.AuditScopeId = "audit-scope-id" -> string!
+const Moderato.Context.ContextHeaders.AuditScopeKey = "audit-scope-key" -> string!
+const Moderato.Context.ContextHeaders.Culture = "culture" -> string!
 const Moderato.Context.ContextHeaders.OriginActingForUserId = "origin-acting-for-user-id" -> string!
 const Moderato.Context.ContextHeaders.OriginApplication = "origin-application" -> string!
 const Moderato.Context.ContextHeaders.OriginChannel = "origin-channel" -> string!
 const Moderato.Context.ContextHeaders.OriginSessionId = "origin-session-id" -> string!
 const Moderato.Context.ContextHeaders.OriginUnitId = "origin-unit-id" -> string!
+const Moderato.Context.ContextHeaders.SystemActor = "system-actor" -> string!
+const Moderato.Context.ContextHeaders.TenantId = "tenant-id" -> string!
+const Moderato.Context.ContextHeaders.TraceParent = "traceparent" -> string!
+const Moderato.Context.ContextHeaders.TraceState = "tracestate" -> string!
+const Moderato.Context.ContextHeaders.TriggeredByUserId = "triggered-by-user-id" -> string!
+const Moderato.Context.ContextHeaders.UICulture = "ui-culture" -> string!
+const Moderato.Context.ContextHeaders.UnitId = "unit-id" -> string!
+const Moderato.Context.ContextHeaders.UserId = "user-id" -> string!
+const Moderato.Context.ContextTelemetry.ActivitySourceName = "Moderato.Context" -> string!
+const Moderato.Context.ContextTelemetry.RestoreActivityName = "context.restore" -> string!
+const Moderato.Context.SystemActors.MaxLength = 128 -> int
+const Moderato.Context.SystemActors.Migrator = "system:migrator" -> string!
 const Moderato.Context.WorkChannels.Api = "api" -> string!
 const Moderato.Context.WorkChannels.Mcp = "mcp" -> string!
 const Moderato.Context.WorkChannels.Mobile = "mobile" -> string!
@@ -65,6 +76,16 @@ const Moderato.Context.WorkChannels.Web = "web" -> string!
 override Moderato.Context.WorkOrigin.Equals(object? obj) -> bool
 override Moderato.Context.WorkOrigin.GetHashCode() -> int
 override Moderato.Context.WorkOrigin.ToString() -> string!
+static Moderato.Context.ContextGates.AreContextGatesOpenAsync(this System.IServiceProvider! scope, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! headers, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+static Moderato.Context.ContextGates.RecheckDelay.get -> System.TimeSpan
+static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Context.ContextServiceCollectionExtensions.AddContextCarrier<TCarrier>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TCarrier!>! factory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Context.ContextServiceCollectionExtensions.AddContextGate<TGate>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, TGate!>! factory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Context.ContextServiceCollectionExtensions.AddModeratoContext(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Context.SystemActors.Find(System.Security.Claims.ClaimsPrincipal! principal) -> string?
+static Moderato.Context.SystemActors.Handler(string! subscription) -> string!
+static Moderato.Context.SystemActors.Integration(string! name) -> string!
+static Moderato.Context.SystemActors.Job(string! jobName) -> string!
 static Moderato.Context.WorkOrigin.None.get -> Moderato.Context.WorkOrigin!
 static Moderato.Context.WorkOrigin.operator !=(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool
 static Moderato.Context.WorkOrigin.operator ==(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool

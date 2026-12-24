@@ -27,6 +27,16 @@ export interface UiMessages {
   };
   toast: { region: string; dismiss: string };
   breadcrumbs: { label: string };
+  /** `Breadcrumb`; `breadcrumbs` is the trail above a page title (`PageHeader`). */
+  breadcrumb: {
+    label: string;
+    more: string;
+    /** Accessible name of the search field and the list of a level. */
+    search: (kind: string) => string;
+    loading: string;
+    empty: string;
+    hasMore: string;
+  };
 }
 
 export const defaultUiMessages: UiMessages = {
@@ -61,6 +71,14 @@ export const defaultUiMessages: UiMessages = {
   },
   toast: { region: 'Notifications', dismiss: 'Dismiss' },
   breadcrumbs: { label: 'Breadcrumbs' },
+  breadcrumb: {
+    label: 'Where you are',
+    more: 'Show the levels in between',
+    search: (kind) => `${kind}: search`,
+    loading: 'Loading…',
+    empty: 'Nothing found',
+    hasMore: 'There are more: type to search',
+  },
 };
 
 export type DeepPartial<T> = {

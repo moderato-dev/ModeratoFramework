@@ -1,8 +1,11 @@
+using Banking.Application.Contracts;
+using Banking.Application.Contracts.Branches;
 using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
+using Moderato.AspNetCore.Units;
 using Moderato.Hosting;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
@@ -12,15 +15,24 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.Settings.AzureKeyVault;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // <snippet:host-one-line-per-capability>
 builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, current user (Moderato.Hosting)
-builder.AddModeratoMultiTenancy();                     // tenants from configuration, tenant from the token
+builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configuration
+    .UseClaim()                                        // the tenant of the token
+    .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
 // </snippet:host-one-line-per-capability>
+// <snippet:host-units>
+builder.AddModeratoUnits(units => units
+    .UsePath<Branch>("/r/{region}/b/{branch}")               // behind the tenant path: /t/acme/r/flanders/b/ghent
+    .ListWith<Region>(BankingPermissions.BoxesRead)           // the lists of the breadcrumb: who sees which units
+    .ListWith<Branch>(BankingPermissions.BoxesRead));
+// </snippet:host-units>
 
 // <snippet:adapters-chosen-in-code>
 // The host's own settings: options with a Section constant, validated on start; read here, before the container exists.
@@ -47,6 +59,11 @@ builder.AddModeratoJobs(jobs =>
             fallbackName: BankingNames.DefaultConnectionStringName);
 });
 // </snippet:adapters-chosen-in-code>
+
+// <snippet:secret-store-chosen-in-code>
+// The values of secret settings. The vault is first called for a key an admin set: one in user secrets needs none.
+builder.Services.AddAzureKeyVaultSecretStore();
+// </snippet:secret-store-chosen-in-code>
 
 // Modules.
 builder.AddModule<BankingModule>();

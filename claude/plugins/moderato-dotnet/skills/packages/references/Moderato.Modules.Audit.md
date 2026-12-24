@@ -33,7 +33,7 @@ Content-Type: application/json
 |`AuditModuleBuilder.AuditedModules(params IEnumerable<string>)`|Modules to subscribe to; not `audit`, no duplicates; none (a host without modules yet) = audits nothing|
 |`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database (one of these two is required)|
 |`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|Same, the connection string `name` (else `fallbackName`, by convention `"Default"`, as every module) read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build); missing at use → `InvalidOperationException` naming it|
-|`AuditModuleBuilder.WithPlatformSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/platform`: security events of every tenant and of none (permission `identity.audit.read-platform-security`). Off by default|
+|`AuditModuleBuilder.WithPlatformSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/platform`: security events of every tenant and of none (permission `identity.audit.read-platform-security`, users without a tenant only: else 403 `tenancy.platform-user-required`). Off by default|
 |`AuditModuleBuilder.WithOwnSecurityEvents()`|Adds `QUERY /api/moderato/audit/security-events/own`: any signed-in user, only events about the own account. Off by default|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
 |`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
@@ -61,7 +61,8 @@ Texts come from the app's i18n namespaces; without one the key is shown: the sco
 |`Category`|`varchar(16)`|no|`change`, `read`, `security`, `custom`|
 |`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes, those of child rows with their `row`|
 |`TraceId`|`varchar(32)`|yes|W3C trace ID|
-|`UserId`|`nvarchar(128)`|yes|`NULL` = system work|
+|`UserId`|`nvarchar(128)`|yes|`NULL` = system work or nobody|
+|`SystemActor` · `TriggeredByUserId`|`nvarchar(128)`|yes|What did it without a user (`system:job:…`, `integration:github`) · the user who started it|
 |`Application`|`nvarchar(200)`|yes|The app itself or an API or MCP client ID; `NULL` = stored before this column|
 |`Channel`|`varchar(32)`|yes|`web`, `api`, `mobile`, `mcp`; `NULL` = system work|
 |`UnitId` · `ActingForUserId` · `SessionId`|`uniqueidentifier` · `nvarchar(128)` · `nvarchar(128)`|yes|Unit · user acted for · sign-in session (which keeps IP and device)|
@@ -72,7 +73,7 @@ Texts come from the app's i18n namespaces; without one the key is shown: the sco
 |`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`, `recorded`|
 |`EventKey`|`nvarchar(200)`|yes|Business event key|
 
-Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: parent scope, trace, unit, acting-for user, session. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: parent scope, trace, unit, acting-for user, session, system actor, triggered-by user. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
 
 ## Behaviour
 |Case|Result|

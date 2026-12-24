@@ -1,10 +1,15 @@
 using System.Reflection;
+using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Testing.Architecture;
 
 public sealed partial class ModuleConventions
 {
     private const string HandlersRule = "Handlers take a CancellationToken.";
+    private const string OneRepositoryRule = "A use-case handler writes through one repository: one SaveChanges per "
+        + "use case (ADR-0021). Change another aggregate from an integration event.";
+
+    private static readonly string[] WritePrefixes = ["Save", "Add", "Update", "Delete", "Remove"];
 
     // By name: this package stays free of ASP.NET Core.
     private const string AuthorizationHandler = "Microsoft.AspNetCore.Authorization.IAuthorizationHandler";
@@ -34,4 +39,39 @@ public sealed partial class ModuleConventions
         Convention.Require(HandlersRule, offenders);
         return this;
     }
+
+    /// <summary>Rule: a use-case handler (<c>*Handler</c> or <c>IIntegrationEventHandler&lt;T&gt;</c> in the
+    /// Application assembly) writes through one repository, so one <c>SaveChanges</c> (ADR-0021). Private methods and
+    /// lambdas count; two saves in one method: analyzer MOD0405. <paramref name="exceptions"/> save more on
+    /// purpose.</summary>
+    /// <returns>This object, to chain.</returns>
+    public ModuleConventions HandlersWriteThroughOneRepository(params Type[] exceptions)
+    {
+        ArgumentNullException.ThrowIfNull(exceptions);
+        var offenders = TypesOf(Need(_assemblies.ApplicationAssemblies, "Application", OneRepositoryRule))
+            .Where(type => type is { IsClass: true, IsAbstract: false } && !exceptions.Contains(type))
+            .Where(IsUseCaseHandler)
+            .Select(type => (Type: type, Repositories: WrittenRepositories(type)))
+            .Where(handler => handler.Repositories.Count > 1)
+            .Select(handler => $"{Describe(handler.Type)} writes through {string.Join(", ", handler.Repositories)}");
+
+        Convention.Require(OneRepositoryRule, offenders);
+        return this;
+    }
+
+    private static bool IsUseCaseHandler(Type type) =>
+        type.Name.EndsWith("Handler", StringComparison.Ordinal)
+        || type.GetInterfaces().Any(contract => contract.IsGenericType
+            && contract.GetGenericTypeDefinition() == typeof(IIntegrationEventHandler<>));
+
+    private static List<string> WrittenRepositories(Type handler) =>
+    [
+        .. TypeUsage.Calls(handler)
+            .Where(call => call.DeclaringType?.Name.EndsWith("Repository", StringComparison.Ordinal) == true)
+            .Where(call => call.Name.EndsWith("Async", StringComparison.Ordinal)
+                && WritePrefixes.Any(prefix => call.Name.StartsWith(prefix, StringComparison.Ordinal)))
+            .Select(call => call.DeclaringType!.Name)
+            .Distinct()
+            .Order(StringComparer.Ordinal),
+    ];
 }

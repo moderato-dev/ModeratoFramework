@@ -68,11 +68,12 @@ Index `IX_OutboxMessages_Pending` on (`OccurredAt`, `Sequence`) include (`RetryA
 |-|-|
 |`Append`|Row added to the caller's DbContext; visible to relays only after the commit|
 |Save fails|Neither the aggregate nor the message is stored; no nudge|
-|Save that appended succeeds|`IOutboxSignal.Notify()`; inside the caller's transaction: after its commit, never after a rollback|
+|Save that appended succeeds|`IOutboxSignal.Notify()`; inside the caller's transaction (an ambient `TransactionScope` too): after its commit, never after a rollback|
 |`LeaseBatchAsync`|One `UPDATE ... OUTPUT` over a `TOP (n) ... WITH (UPDLOCK, READPAST, ROWLOCK)` CTE: oldest `OccurredAt`, then `Sequence`; skips sent, dead, not yet due, leased|
 |Two relays|A row another relay is leasing is skipped, never handed out twice; lease expiry = takeover|
 |`MarkSentAsync`|Deletes the rows (see retention); twice = no-op; a late `MarkFailedAsync` finds nothing: stays sent|
 |`MarkFailedAsync(id, error, retryAt)`|`FailedAttempts + 1`, `LastError`, `RetryAt` (`null` = dead letter), lease released|
+|`PostponeAsync(ids, until)`|`RetryAt = until`, lease released; no failed attempt|
 |Time|Only from `TimeProvider` (never `SYSUTCDATETIME()`): relays and tests share one clock|
 |`TryBeginAsync`|`false` when a committed row exists; else stages the row in the handler's DbContext|
 |Handler saves|Inbox row commits with the effect; a concurrent duplicate fails that save on the PK, is redelivered and then is `Duplicate`|

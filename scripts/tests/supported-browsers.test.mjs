@@ -11,6 +11,6 @@ for (const web of ['templates/app/src/web', 'samples/Ticketing/src/web']) {
     const lines = read(`${web}/.browserslistrc`).trim().split('\n');
     assert.ok(lines.some((line) => line.startsWith('#')), 'a comment says what the list decides');
     assert.deepEqual(lines.filter((line) => !line.startsWith('#')), ['baseline widely available']);
-    assert.equal(JSON.parse(read(`${web}/package.json`)).browserslist, undefined);
+    assert.equal(JSON.parse(read(`${web}/package.json`).replace(/^\/\/#.*$/gm, '')).browserslist, undefined);
   });
 }

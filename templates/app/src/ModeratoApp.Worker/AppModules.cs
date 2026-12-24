@@ -4,6 +4,9 @@ using Moderato.Messaging;
 using Moderato.Messaging.AzureServiceBus;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+#if (tenantDb)
+using Moderato.Modules.Tenants;
+#endif
 
 namespace ModeratoApp.Worker;
 
@@ -13,7 +16,10 @@ public static class AppModules
     private const string AuditConnectionStringName = "Audit";
     private const string DefaultConnectionStringName = "Default";
     private const string JobsConnectionStringName = "Jobs";
-#if (authLocal)
+#if (tenantDb)
+    private const string TenantsConnectionStringName = "Tenants";
+#endif
+#if (authLocal || appUsers)
     private const string IdentityModuleName = "identity";
 #endif
 
@@ -27,9 +33,17 @@ public static class AppModules
         // Generated: every referenced module (AppModules.g.cs). A subset: paste the generated lines and delete the ones
         // this host does not run (the convention tests check every subscription and job still has a host).
         builder.AddReferencedModules();
+#if (tenantDb)
+
+        // The tenants of the web host: the jobs and messages of a suspended one wait here.
+        builder.AddTenantsModule(tenants => tenants
+            .UseSqlServerConnectionString(TenantsConnectionStringName, fallbackName: DefaultConnectionStringName)
+            .CreatedByPlatformAdmins()
+            .ReserveOldSlugs());
+#endif
 
         // The audit module records the changes of the modules; it refuses to run without one.
-#if (authLocal)
+#if (authLocal || appUsers)
         // The identity module is not an app module: it adds the sign-ins and other security events.
         string[] audited =
         [

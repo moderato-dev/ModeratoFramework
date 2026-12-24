@@ -12,6 +12,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -43,10 +45,26 @@ internal sealed class PersonaAuthenticationHandler(
             return;
         }
 
+        if (properties.Items.TryGetValue(BffDefaults.RequestedTenantItem, out var requested)
+            && requested != persona.TenantId?.ToString())
+        {
+            await RecordRefusedAsync("other-tenant", TenantId.TryParse(requested, null, out var other) ? other : null);
+            await IdentityProblems.RefuseAsync(Context);
+            return;
+        }
+
+        var tenant = persona.TenantId is { } id ? TenantId.From(id) : (TenantId?)null;
+        if (await IsSuspendedAsync(tenant))
+        {
+            await RecordRefusedAsync("tenant-suspended", tenant);
+            Response.Redirect(await UrlInTenantAsync(tenant, BffDefaults.TenantSuspendedPath));
+            return;
+        }
+
         var claims = new List<Claim> { new("sub", persona.Id), new(BffClaimNames.Name, persona.Name) };
         if (persona.Email is { Length: > 0 } email)
             claims.Add(new Claim(BffClaimNames.Email, email));
-        if (persona.TenantId is { } tenantId)
+        if (tenant is { } tenantId)
             claims.Add(new Claim(tenancy.Value.ClaimType, tenantId.ToString()));
         var signIn = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, BffClaimNames.Name, ClaimTypes.Role));
 
@@ -69,8 +87,27 @@ internal sealed class PersonaAuthenticationHandler(
 
         AppUserSignIn.Mark(properties);
         await Context.SignInAsync(BffDefaults.CookieScheme, session, properties);
-        Response.Redirect(properties.RedirectUri ?? "/");
+        Response.Redirect(await UrlInTenantAsync(tenant, properties.RedirectUri ?? "/"));
     }
+
+    private async Task<bool> IsSuspendedAsync(TenantId? tenant) =>
+        tenant is { } id
+        && Context.RequestServices.GetService<ITenantCatalog>() is { } catalog
+        && await catalog.FindAsync(id, Context.RequestAborted) is { IsSuspended: true };
+
+    private ValueTask<string> UrlInTenantAsync(TenantId? tenant, string localUrl) =>
+        tenant is { } id && Context.RequestServices.GetService<TenantLinks>() is { } links
+            ? links.PathOfAsync(id, localUrl, Context.RequestAborted)
+            : ValueTask.FromResult(localUrl);
+
+    private Task RecordRefusedAsync(string reason, TenantId? tenant) =>
+        IdentitySecurityEvents.SignInFailedAsync(
+            Context.RequestServices,
+            Scheme.Name,
+            reason,
+            tenant,
+            user: null,
+            Context.RequestAborted);
 }
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -143,7 +180,8 @@ internal static class IdentityProblems
             context,
             StatusCodes.Status403Forbidden,
             IdentityProblemCodes.SignInRefused,
-            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known.");
+            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known or not the "
+            + "user's.");
 
     public static Task WriteAsync(HttpContext context, int status, string code, string detail) =>
         TypedResults.Problem(

@@ -33,8 +33,24 @@
       "longName": "api-auth",
       "shortName": ""
     },
+    "singleTenant": {
+      "longName": "single-tenant",
+      "shortName": ""
+    },
     "tenants": {
       "longName": "tenants",
+      "shortName": ""
+    },
+    "tenantResolvers": {
+      "longName": "tenant-resolvers",
+      "shortName": ""
+    },
+    "tenantCatalog": {
+      "longName": "tenant-catalog",
+      "shortName": ""
+    },
+    "userScope": {
+      "longName": "user-scope",
       "shortName": ""
     },
     "languages": {

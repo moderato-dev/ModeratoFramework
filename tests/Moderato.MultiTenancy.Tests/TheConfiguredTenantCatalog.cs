@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
@@ -150,10 +151,30 @@ public sealed class TheConfiguredTenantCatalog
             StringComparison.Ordinal);
 
     [Fact]
+    public async Task Needs_no_tenants_once_another_catalog_replaces_it()
+    {
+        var services = new ServiceCollection()
+            .AddModeratoMultiTenancy(new ConfigurationBuilder().Build())
+            .Replace(ServiceDescriptor.Singleton<ITenantCatalog>(new EmptyCatalog()));
+        await using var provider = services.BuildServiceProvider();
+
+        await StartAsync(provider);
+    }
+
+    [Fact]
     public void Is_not_registered_without_configuration()
     {
         using var provider = new ServiceCollection().AddModeratoMultiTenancy().BuildServiceProvider();
 
         Assert.Null(provider.GetService<ITenantCatalog>());
+    }
+
+    private sealed class EmptyCatalog : ITenantCatalog
+    {
+        public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TenantInfo>>([]);
+
+        public Task<TenantInfo?> FindAsync(TenantId tenantId, CancellationToken cancellationToken) =>
+            Task.FromResult<TenantInfo?>(null);
     }
 }

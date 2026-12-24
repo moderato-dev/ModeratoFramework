@@ -136,6 +136,8 @@ internal sealed class AuditRecordReadStore(
             .WhereIf(query.EntityType is not null, r => r.EntityType == query.EntityType)
             .WhereIf(query.EntityId is not null, r => r.EntityId == query.EntityId)
             .WhereIf(query.UserId is not null, r => r.UserId == query.UserId)
+            .WhereIf(query.SystemActor is not null, r => r.SystemActor == query.SystemActor)
+            .WhereIf(query.TriggeredByUserId is not null, r => r.TriggeredByUserId == query.TriggeredByUserId)
             .WhereIf(query.ScopeId is not null, r => r.ScopeId == query.ScopeId)
             .WhereIf(query.TraceId is not null, r => r.TraceId == query.TraceId)
             .WhereIf(query.Application is not null, r => r.Application == query.Application)
@@ -164,6 +166,8 @@ internal sealed class AuditRecordReadStore(
         ScopeParameters = Values(row.ScopeParameters),
         TraceId = row.TraceId,
         UserId = row.UserId,
+        SystemActor = row.SystemActor,
+        TriggeredByUserId = row.TriggeredByUserId,
         TenantId = row.TenantId,
         Application = row.Application,
         Channel = row.Channel,

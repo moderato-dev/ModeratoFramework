@@ -63,4 +63,13 @@ public sealed class CarryingOutAnOutcome
     {
         Assert.Equal(Now.AddSeconds(5).UtcDateTime, HangfireSchedule.NotBefore(Now.AddSeconds(5)));
     }
+
+    [Fact]
+    public void Schedules_a_postponed_job_again_as_the_same_attempt()
+    {
+        var elected = JobOutcomeStates.Elect(JobAttemptOutcome.Postponed(TimeSpan.FromSeconds(60)), attempt: 2, Now);
+
+        var scheduled = Assert.IsType<ScheduledState>(elected!.Value.State);
+        Assert.Equal((Now.AddSeconds(60).UtcDateTime, 2), (scheduled.EnqueueAt, elected.Value.NextAttempt));
+    }
 }

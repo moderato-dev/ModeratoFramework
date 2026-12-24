@@ -16,6 +16,7 @@ export function featureE2e(options: { name: string }): Record<string, string> {
     [`${folder}/${n.kebab}.spec.ts`]: spec(n),
     [`${folder}/actions.ts`]: actions(n),
     [`${folder}/pages/${n.pascal}ListPage.ts`]: listPageObject(n),
+    [`${folder}/pages/${n.pascal}DetailPage.ts`]: detailPageObject(n),
   };
 }
 
@@ -47,6 +48,7 @@ test.describe('${n.title}', { tag: '@${n.kebab}' }, () => {
 
 const actions = (n: FeatureNames) => `import type { Page } from '@playwright/test';
 import { openTheApp } from '../shared/sign-in.js';
+import { ${n.pascal}DetailPage } from './pages/${n.pascal}DetailPage.js';
 import { ${n.pascal}ListPage } from './pages/${n.pascal}ListPage.js';
 
 /** Layers 2 and 3: the actions and flows of ${n.title.toLowerCase()}, built from its page objects. */
@@ -55,6 +57,11 @@ export async function open${n.pascal}(page: Page): Promise<${n.pascal}ListPage> 
   await openTheApp(page, '/${n.kebab}');
   return new ${n.pascal}ListPage(page);
 }
+
+export async function open${n.item.pascal}(page: Page, id: string): Promise<${n.pascal}DetailPage> {
+  await openTheApp(page, \`/${n.kebab}/\${id}\`);
+  return new ${n.pascal}DetailPage(page);
+}
 `;
 
 const listPageObject = (n: FeatureNames) => `import type { Locator, Page } from '@playwright/test';
@@ -62,9 +69,25 @@ const listPageObject = (n: FeatureNames) => `import type { Locator, Page } from 
 /** Layer 1: the list page of ${n.title.toLowerCase()} (src/web-features/${n.kebab}, ${n.pascal}ListPage). */
 export class ${n.pascal}ListPage {
   readonly items: Locator;
+  readonly search: Locator;
 
   constructor(page: Page) {
     this.items = page.getByRole('grid');
+    this.search = page.getByTestId('${n.kebab}-search');
+  }
+}
+`;
+
+const detailPageObject = (
+  n: FeatureNames,
+) => `import type { Locator, Page } from '@playwright/test';
+
+/** Layer 1: the page of one of ${n.title.toLowerCase()} (src/web-features/${n.kebab}, ${n.pascal}DetailPage). */
+export class ${n.pascal}DetailPage {
+  readonly title: Locator;
+
+  constructor(page: Page) {
+    this.title = page.getByRole('heading', { level: 1 });
   }
 }
 `;

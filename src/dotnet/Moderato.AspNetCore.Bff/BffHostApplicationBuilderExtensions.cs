@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -48,7 +49,7 @@ public static class BffHostApplicationBuilderExtensions
                     provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
         services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType ??= BffDefaults.SessionIdClaimType);
-        services.AddAuthentication(BffDefaults.CookieScheme).AddCookie(BffDefaults.CookieScheme);
+        AddCookie(services);
         services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);
         services.TryAddSingleton(_ => new InMemorySessionCache());
@@ -71,6 +72,7 @@ public static class BffHostApplicationBuilderExtensions
             cookie.Events.OnSignedIn = context =>
                 BffSecurityEvents.SignedInAsync(context.HttpContext, context.Principal!, tenancy.Value.ClaimType);
             cookie.SessionStore = store;
+            cookie.CookieManager = new BffCookieManager();
         });
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)
             .Configure<IOptions<BffOptions>, IOptions<TenantResolutionOptions>, IOptions<PermissionOptions>>((
@@ -130,6 +132,17 @@ public static class BffHostApplicationBuilderExtensions
         return builder;
     }
 
+    // AddCookie() with the handler of the BFF.
+    private static void AddCookie(IServiceCollection services)
+    {
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<
+                IPostConfigureOptions<CookieAuthenticationOptions>,
+                PostConfigureCookieAuthenticationOptions>());
+        services.AddAuthentication(BffDefaults.CookieScheme)
+            .AddScheme<CookieAuthenticationOptions, BffCookieHandler>(BffDefaults.CookieScheme, _ => { });
+    }
+
     // The scheme is added only with an Authority: the middleware creates every remote handler on every request, and an
     // unconfigured one throws. Reads unvalidated settings: the build-time OpenAPI run skips validation.
     private static void AddOpenIdConnectWhenOn(IServiceCollection services)
@@ -187,7 +200,8 @@ public static class BffHostApplicationBuilderExtensions
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind,
                     out var expiry)
-                && context.Options.TimeProvider!.GetUtcNow() < expiry)
+                && context.Options.TimeProvider!.GetUtcNow() < expiry
+                && !await TenantPages.IsSuspendedAsync(context.HttpContext, context.Principal))
                 return;
 
             context.RejectPrincipal();
@@ -223,18 +237,48 @@ public static class BffHostApplicationBuilderExtensions
             oidc.Scope.Add(scope);
         oidc.TokenValidationParameters.NameClaimType = BffClaims.Name;
 
-        oidc.Events.OnTokenValidated = context =>
+        oidc.Events.OnTokenValidated = async context =>
         {
+            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
+            var requested = SessionTenants.RequestedIn(context.Properties);
+            if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant)
+                && idTokenTenants.Count == 0   // a provider that names tenants decides alone
+                && await SessionTenants.IsMemberAsync(
+                    context.HttpContext,
+                    context.Principal!,
+                    context.Scheme.Name,
+                    requested))
+                tenant = requested.ToString();
+            if (requested is not null && tenant is null)
+            {
+                // Without who: the subject of an ID token is not the ID of an app user.
+                await BffSecurityEvents.TenantRefusedAsync(
+                    context.HttpContext,
+                    context.Scheme.Name,
+                    BffSecurityEvents.OtherTenant,
+                    requested,
+                    userId: null);
+                context.Response.Redirect(
+                    await SessionTenants.UrlInTenantAsync(
+                        context.HttpContext,
+                        requested,
+                        BffDefaults.TenantNoAccessPath));
+                context.HandleResponse();
+                return;
+            }
+
+            context.Properties!.Items[BffTicketStore.SignInItem] = SignInOf(context.Principal!, context.Scheme.Name);
             var principal = BffClaims.ToSessionPrincipal(
                 context.Principal!,
                 context.Scheme.Name,
                 bff,
+                tenant,
                 tenantClaimType,
                 permissionClaimType);
             if (principal is null)
             {
                 context.Fail("The ID token has no 'sub' claim.");
-                return Task.CompletedTask;
+                return;
             }
 
             context.Principal = principal;
@@ -243,7 +287,28 @@ public static class BffHostApplicationBuilderExtensions
             var idToken = context.TokenEndpointResponse?.IdToken ?? context.ProtocolMessage.IdToken;
             if (!string.IsNullOrEmpty(idToken))
                 context.Properties!.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
-            return Task.CompletedTask;
+        };
+        oidc.Events.OnTicketReceived = async context =>
+        {
+            var tenant = SessionTenants.TenantOf(context.HttpContext, context.Principal);
+            if (!await TenantPages.IsSuspendedAsync(context.HttpContext, context.Principal))
+            {
+                context.ReturnUri = await SessionTenants.UrlInTenantAsync(
+                    context.HttpContext,
+                    tenant,
+                    context.ReturnUri ?? "/");
+                return;
+            }
+
+            await BffSecurityEvents.TenantRefusedAsync(
+                context.HttpContext,
+                context.Scheme.Name,
+                BffSecurityEvents.TenantSuspended,
+                tenant,
+                context.Principal?.FindFirst(BffClaims.Subject)?.Value);
+            context.Response.Redirect(
+                await SessionTenants.UrlInTenantAsync(context.HttpContext, tenant, BffDefaults.TenantSuspendedPath));
+            context.HandleResponse();
         };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>
         {
@@ -252,6 +317,9 @@ public static class BffHostApplicationBuilderExtensions
             return Task.CompletedTask;
         };
     }
+
+    private static string SignInOf(ClaimsPrincipal idToken, string scheme) =>
+        $"{scheme}|{idToken.FindFirst("iss")?.Value}|{idToken.FindFirst(BffClaims.Subject)?.Value}";
 
     private static Task Status(HttpResponse response, int statusCode)
     {

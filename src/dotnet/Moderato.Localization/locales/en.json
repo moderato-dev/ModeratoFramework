@@ -2,5 +2,11 @@
   "concurrency.conflict": "Someone else changed this data in the meantime. Reload it and try again.",
   "@concurrency.conflict": { "description": "ConcurrencyConflictError (Moderato.Results): optimistic concurrency, HTTP 409." },
   "concurrency.stale-version": "This data changed since you read it (you sent version {expected, number}, the current version is {actual, number}). Reload it and try again.",
-  "@concurrency.stale-version": { "description": "StaleVersionError (Moderato.Results): If-Match names another version, HTTP 412." }
+  "@concurrency.stale-version": { "description": "StaleVersionError (Moderato.Results): If-Match names another version, HTTP 412." },
+  "settings.correction-required": "Tenants have a value that no longer fits: choose what happens to it.",
+  "settings.invalid": "This value is not allowed for this setting.",
+  "settings.limit-widened": "This limit allows more than a higher level does.",
+  "settings.locked": "This setting is locked at a higher level, such as the platform.",
+  "settings.not-changeable": "These settings cannot be changed in this app.",
+  "settings.outside-limit": "This value is outside the limits set for this setting."
 }

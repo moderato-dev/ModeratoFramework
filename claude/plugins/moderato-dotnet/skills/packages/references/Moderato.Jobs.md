@@ -49,6 +49,7 @@ builder.AddModeratoJobs(j =>
 |Returns `JobOutcome.Reject(error)` (`From` of any other kind, `StaleVersionError`), unknown job name, unreadable args or context|`Dead` at once|
 |Returns `default(JobOutcome)`|A bug: retried like an exception|
 |Shutdown token cancelled during the attempt|`Interrupted`: runs again, same attempt|
+|A context gate is closed (suspended tenant), or its check fails|`Postponed(delay)`: runs again after a minute, same attempt|
 |Other `OperationCanceledException` (HTTP timeout)|Retried|
 |Recurring occurrence|Enqueues the job once (host) or per tenant (catalog read each time), key `<tenant or ->/recurring/<id>`: no overlap; one tenant's enqueue failure is logged, the others continue|
 |Occurrence of a job no longer registered|Warning, nothing enqueued|
@@ -68,10 +69,10 @@ builder.AddModeratoJobs(j =>
 |-|-|
 |`IJobBackend.EnqueueAsync(envelope, runAt?, key?)`|Store; same key pending → return that ID; job ID stable over attempts|
 |`IJobBackend.CancelAsync(jobId)`|Remove a pending, not running job → `true`; else `false`|
-|`IRecurringJobs`|Runtime port (namespace `Moderato.Jobs`): `AddOrUpdateAsync(id, args, schedule, ianaZone, scope)`, `RemoveAsync(id)`; the runtime applies declarations through it at host start; app code never calls it|
+|`IRecurringJobs`|Runtime port (namespace `Moderato.Jobs`): `AddOrUpdateAsync(id, args, schedule, ianaZone, scope)`, `RemoveAsync(id)`; the runtime applies declarations through it at host start; app code never calls it. Scoped: a schedule added in the scope of a user keeps that user (`RecurringJobDefinition.TriggeredByUserId`)|
 |`IRecurringJobBackend`|`AddOrUpdateAsync` (unchanged schedule keeps its next occurrence), `RemoveAsync`, `GetIdsAsync`|
 |`JobProcessing`|Registered by the adapter: `IsEnabled` = this host runs the jobs (in-memory `IsWorkerEnabled`, Hangfire `IsServerEnabled`); `IsCrossProcess`: the store is shared between hosts (Hangfire: yes; in-memory: no)|
-|Run a job|`await executor.ExecuteAsync(envelope, jobId, attempt, shutdownToken)`, then carry out the `JobAttemptOutcome` (`Succeeded`, `Retry(delay, error)`, `Dead(error)`, `Interrupted`); native retry off|
+|Run a job|`await executor.ExecuteAsync(envelope, jobId, attempt, shutdownToken)` (runs it as `system:job:<name>`), then carry out the `JobAttemptOutcome` (`Succeeded`, `Retry(delay, error)`, `Dead(error)`, `Postponed(delay)`, `Interrupted`); native retry off|
 |Run an occurrence|`executor.TriggerRecurringAsync(definition, occurrence)` once per due occurrence; after downtime once|
 |Register|`public static ModeratoJobsBuilder UseX(this ModeratoJobsBuilder j)` → `j.UseAdapter("X", services => …)`|
 |Prove|Link `tests/Shared/JobsContract` and implement `IJobsContractHost` ([in-memory](Moderato.Jobs.InMemory.md))|

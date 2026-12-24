@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
+using Reservations.Domain.Orders;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
@@ -22,16 +23,29 @@ public sealed class InterleavingSeatingRepository(
 
     public async Task<Result<ConcurrencyConflictError>> SaveAsync(Seating seating, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(seating);
-        if (holds.Take(seating.Id) is { } seat)
-            await HoldForAnotherBuyerAsync(seating.Id, seat, cancellationToken);
+        await HoldPendingSeatAsync(seating, cancellationToken);
         return await inner.SaveAsync(seating, cancellationToken);
+    }
+
+    public async Task<Result<ConcurrencyConflictError>> SaveWithOrderAsync(
+        Seating seating,
+        Order placed,
+        CancellationToken cancellationToken)
+    {
+        await HoldPendingSeatAsync(seating, cancellationToken);
+        return await inner.SaveWithOrderAsync(seating, placed, cancellationToken);
     }
 
     public Task<IReadOnlyList<PerformanceId>> ListSellingAsync(
         DateTimeOffset now,
         CancellationToken cancellationToken) =>
         inner.ListSellingAsync(now, cancellationToken);
+
+    private async Task HoldPendingSeatAsync(Seating seating, CancellationToken cancellationToken)
+    {
+        if (holds.Take(seating.Id) is { } seat)
+            await HoldForAnotherBuyerAsync(seating.Id, seat, cancellationToken);
+    }
 
     private async Task HoldForAnotherBuyerAsync(
         PerformanceId performanceId,
@@ -49,6 +63,7 @@ public sealed class InterleavingSeatingRepository(
             OrderId.New(time),
             [new SeatRequest(seat, TicketType.Adult)],
             BasePrices.From([new BasePrice(zone, TicketType.Adult, 1000)]),
+            SeatingConstants.MaxSeatsPerOrder,
             time);
         Assert.True(held.IsSuccess, held.ToString());
         var saved = await repository.SaveAsync(other, cancellationToken);

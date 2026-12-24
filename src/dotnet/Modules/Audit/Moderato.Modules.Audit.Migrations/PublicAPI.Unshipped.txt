@@ -23,3 +23,7 @@ Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex
 Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex.AddAuditRecordParentScopeIndex() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex.Down() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordParentScopeIndex.Up() -> void
+Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor
+Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.AddAuditRecordSystemActor() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Down() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Up() -> void

@@ -110,3 +110,11 @@ override Moderato.Modules.Audit.Contracts.AuditScopeTree.GetHashCode() -> int
 override Moderato.Modules.Audit.Contracts.AuditScopeTree.ToString() -> string!
 static Moderato.Modules.Audit.Contracts.AuditScopeTree.operator !=(Moderato.Modules.Audit.Contracts.AuditScopeTree? left, Moderato.Modules.Audit.Contracts.AuditScopeTree? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditScopeTree.operator ==(Moderato.Modules.Audit.Contracts.AuditScopeTree? left, Moderato.Modules.Audit.Contracts.AuditScopeTree? right) -> bool
+Moderato.Modules.Audit.Contracts.AuditRecordItem.SystemActor.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.SystemActor.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.TriggeredByUserId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.TriggeredByUserId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.SystemActor.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.SystemActor.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TriggeredByUserId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TriggeredByUserId.init -> void

@@ -25,9 +25,10 @@ public sealed class AccountRepository(
 <!-- snippet: banking-db-context -->
 ```csharp
 // Banking.Infrastructure.Database/BankingDbContext.cs
-public sealed class BankingDbContext(
+public sealed partial class BankingDbContext(
     DbContextOptions<BankingDbContext> options,
     ITenantContext tenantContext,
+    IUnitContext unitContext,                   // only in an app with units (units.md)
     IEnumerable<IStronglyTypedValueCatalog> idCatalogs
 ) : DbContext(options),
     ITenantIsolatedDbContext
@@ -47,7 +48,7 @@ public sealed class BankingDbContext(
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        // … Customer (PrimaryAccount as a complex property) and Transfer: the same shape
+        // … units (units.md); Customer (PrimaryAccount as a complex property), Transfer: the same shape
         modelBuilder.Entity<Account>(account =>
         {
             account.ToTable("Accounts");
@@ -80,7 +81,7 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
             ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
             ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
                 + $"or {BankingNames.DefaultConnectionStringName}."))
-        .UseTenantIsolation());
+        .UseTenantIsolation().UseUnitIsolation());   // units: only in an app that has them
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
     // … the transfer repository and the read stores: the same shape

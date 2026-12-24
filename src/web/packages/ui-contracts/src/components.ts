@@ -23,6 +23,7 @@ export const Dialog: UiComponents['Dialog'] = unboundComponent('Dialog');
 export const Popover: UiComponents['Popover'] = unboundComponent('Popover');
 export const Menu: UiComponents['Menu'] = unboundComponent('Menu');
 export const Tabs: UiComponents['Tabs'] = unboundComponent('Tabs');
+export const Breadcrumb: UiComponents['Breadcrumb'] = unboundComponent('Breadcrumb');
 export const Pagination: UiComponents['Pagination'] = unboundComponent('Pagination');
 export const DescriptionList: UiComponents['DescriptionList'] = unboundComponent('DescriptionList');
 export const FileList: UiComponents['FileList'] = unboundComponent('FileList');

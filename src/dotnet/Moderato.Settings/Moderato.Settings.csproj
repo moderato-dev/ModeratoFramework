@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- ISettingsWriter, SettingLayer. -->
+    <ProjectReference Include="../Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
+    <!-- The tenant whose values a scope reads; optional at run time. -->
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

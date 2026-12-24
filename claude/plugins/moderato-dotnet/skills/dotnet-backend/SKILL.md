@@ -42,7 +42,12 @@ paths:
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Files: upload, use in an action, download, cleanup|[files.md](references/files.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
+|Units below the tenant (workspace, branch): own data per unit|[units.md](references/units.md)|
+|Create, rename, archive units; the unit in the path|[units-lifecycle.md](references/units-lifecycle.md)|
+|Roles per unit, lists over several units|[units-access.md](references/units-access.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
+|Settings a platform or tenant admin changes at runtime|[settings.md](references/settings.md)|
+|Passwords and keys an admin sets at runtime|[settings-secrets.md](references/settings-secrets.md)|
 |Build, packages, code layout, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
 |Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|
 |Example: contracts, handler, endpoint, lookup|[example-application-api.md](references/example-application-api.md)|

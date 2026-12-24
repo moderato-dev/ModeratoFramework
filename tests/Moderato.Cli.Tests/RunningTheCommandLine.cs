@@ -27,6 +27,11 @@ public sealed class RunningTheCommandLine : IDisposable
             throw new InvalidOperationException("The CLI read input in a non-interactive run.");
     }
 
+    private static readonly string[] Required =
+    [
+        "--auth", "fake", "--tenant-resolvers", "path", "--tenant-catalog", "configuration", "--user-scope", "provider",
+    ];
+
     private int Run(
         RecordingProcesses processes,
         string[] args,
@@ -71,7 +76,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var processes = new RecordingProcesses();
 
-        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--worker", "--dry-run", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", .. Required, "--worker", "--dry-run", "--yes"]);
 
         Assert.Equal(0, exit);
         Assert.Empty(processes.Commands);
@@ -88,7 +93,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var exit = Run(
             new RecordingProcesses(),
-            ["new", "Ticketing", "--auth", "fake", "--modules", "Catalog,Orders", "--dry-run", "--yes"]);
+            ["new", "Ticketing", .. Required, "--modules", "Catalog,Orders", "--dry-run", "--yes"]);
 
         Assert.Equal(0, exit);
         Assert.Contains(
@@ -102,7 +107,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var exit = Run(
             new RecordingProcesses { OnRun = GenerateApp },
-            ["new", "Ticketing", "--auth", "fake", "--modules", "Catalog", "--yes", "--no-build"]);
+            ["new", "Ticketing", .. Required, "--modules", "Catalog", "--yes", "--no-build"]);
 
         Assert.Equal(0, exit);
         Assert.Contains(
@@ -121,7 +126,7 @@ public sealed class RunningTheCommandLine : IDisposable
 
         var exit = Run(
             new RecordingProcesses(),
-            ["new", "--from", file, "--auth", "fake", "--hosting", "functions", "--dry-run", "-o", "app"]);
+            ["new", "--from", file, .. Required, "--hosting", "functions", "--dry-run", "-o", "app"]);
 
         Assert.Equal(0, exit);
         var answers = JsonNode.Parse(_out.ToString()[.._out.ToString().IndexOf("\nPlan", StringComparison.Ordinal)])!;
@@ -152,7 +157,7 @@ public sealed class RunningTheCommandLine : IDisposable
     {
         var exit = Run(
             new RecordingProcesses(),
-            ["new", "Ticketing", "--auth", "fake", "--dry-run"],
+            ["new", "Ticketing", .. Required, "--dry-run"],
             variables: new() { [variable] = "true" });
 
         Assert.Equal(0, exit);
@@ -166,7 +171,7 @@ public sealed class RunningTheCommandLine : IDisposable
             0,
             Run(
                 new RecordingProcesses(),
-                ["new", "Ticketing", "--auth", "fake", "--dry-run"],
+                ["new", "Ticketing", .. Required, "--dry-run"],
                 isInputRedirected: true));
     }
 
@@ -185,7 +190,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var exit = Run(
             new RecordingProcesses(),
             ["new", "--dry-run"],
-            input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\n\n"));
+            input: new StringReader("Ticketing\n\n\n\n\nfunctions\nfake\n\n\n\npath\nconfiguration\nprovider\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("\"name\": \"Ticketing\"", _out.ToString(), StringComparison.Ordinal);
@@ -198,7 +203,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var exit = Run(
             new RecordingProcesses(),
             ["new", "Ticketing", "--dry-run"],
-            input: new StringReader("\n\n\n\n\n\noidc\n\n\n\n"));
+            input: new StringReader("\n\n\n\n\n\noidc\n\n\n\npath\nconfiguration\nprovider\n\n\n"));
 
         Assert.Equal(0, exit);
         Assert.Contains("auth [fake | oidc | windows | local | none]: ", _out.ToString(), StringComparison.Ordinal);
@@ -236,7 +241,7 @@ public sealed class RunningTheCommandLine : IDisposable
         _folder.Write("src/Program.cs");
         var processes = new RecordingProcesses();
 
-        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", .. Required, "--yes"]);
 
         Assert.Equal(1, exit);
         Assert.Empty(processes.Commands);
@@ -249,13 +254,14 @@ public sealed class RunningTheCommandLine : IDisposable
         _folder.Write("README.md", "# mine");
         var processes = new RecordingProcesses { OnRun = GenerateApp };
 
-        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes", "--hosting", "container-apps"]);
+        var exit = Run(processes, ["new", "Ticketing", .. Required, "--yes", "--hosting", "container-apps"]);
 
         Assert.Equal(0, exit);
         Assert.Equal(
         [
             "dotnet new install Moderato.Templates::1.4.0 --force",
-            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake",
+            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake "
+                + "--tenant-resolvers path --tenant-catalog configuration --user-scope provider",
             "dotnet build Ticketing.slnx",
             "pnpm install --no-frozen-lockfile",
             "pnpm api:generate",
@@ -283,7 +289,7 @@ public sealed class RunningTheCommandLine : IDisposable
             : GenerateApp(command, arguments, dir)
         };
 
-        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", .. Required, "--yes"]);
 
         Assert.Equal(3, exit);
         Assert.Equal("dotnet build Ticketing.slnx", processes.Commands[^1]);
@@ -303,7 +309,7 @@ public sealed class RunningTheCommandLine : IDisposable
             : GenerateApp(command, arguments, dir)
         };
 
-        Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
+        Run(processes, ["new", "Ticketing", .. Required, "--yes"]);
 
         Assert.Contains(
             "finish the first build by hand: dotnet build Ticketing.slnx && pnpm install --no-frozen-lockfile && pnpm "
@@ -324,7 +330,7 @@ public sealed class RunningTheCommandLine : IDisposable
             },
         };
 
-        var exit = Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes"]);
+        var exit = Run(processes, ["new", "Ticketing", .. Required, "--yes"]);
 
         Assert.Equal(5, exit);
         Assert.False(Directory.Exists(Path.Combine(_folder.Path, ".moderato-new")));
@@ -349,7 +355,7 @@ public sealed class RunningTheCommandLine : IDisposable
             },
         };
 
-        Assert.Equal(0, Run(processes, ["new", "Ticketing", "--auth", "fake", "--yes", "--no-build"]));
+        Assert.Equal(0, Run(processes, ["new", "Ticketing", .. Required, "--yes", "--no-build"]));
         Assert.False(stalePresentAtGenerate);
         Assert.False(File.Exists(Path.Combine(_folder.Path, "stale.txt")));
     }
@@ -360,7 +366,7 @@ public sealed class RunningTheCommandLine : IDisposable
         var processes = new RecordingProcesses();
 
         var exit = CliApp.Run(
-            ["new", "Ticketing", "--auth", "fake", "--yes"],
+            ["new", "Ticketing", .. Required, "--yes"],
             new CliEnvironment(new NoInput(), _out, _error, false, _ => null, _folder.Path, processes, "0.0.0-dev"));
 
         Assert.Equal(1, exit);

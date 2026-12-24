@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Options;
 using Moderato.Results;
 using Reservations.Application.Contracts.Seatings;
+using Reservations.Application.Orders;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.Domain.Shared.Seatings.Errors;
@@ -9,6 +11,7 @@ namespace Reservations.Application.Seatings;
 public sealed class GetSeatMapHandler(
     ISeatingRepository seatings,
     CatalogPriceLists priceLists,
+    IOptionsSnapshot<OrderSettings> settings,
     TimeProvider time
 )
 {
@@ -22,6 +25,6 @@ public sealed class GetSeatMapHandler(
 
         var priceList = await priceLists.GetAsync(performanceId, cancellationToken);
         var now = time.GetUtcNow();
-        return seating.ToSeatMap(priceList, now);
+        return seating.ToSeatMap(priceList, settings.Value.MaxSeatsPerOrder, now);
     }
 }

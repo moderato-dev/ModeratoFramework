@@ -1,3 +1,4 @@
+using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs;
@@ -5,7 +6,8 @@ namespace Moderato.Jobs;
 internal sealed class RecurringJobs(
     JobRegistry registry,
     JobSerializer serializer,
-    IRecurringJobBackend backend
+    IRecurringJobBackend backend,
+    ICurrentUser? user
 ) : IRecurringJobs
 {
     public Task AddOrUpdateAsync<TArgs>(
@@ -32,7 +34,10 @@ internal sealed class RecurringJobs(
             serializer.Serialize(args),
             schedule.Expression,
             ianaTimeZone,
-            scope);
+            scope)
+        {
+            TriggeredByUserId = user?.UserId ?? user?.TriggeredByUserId,
+        };
         return backend.AddOrUpdateAsync(definition, cancellationToken);
     }
 

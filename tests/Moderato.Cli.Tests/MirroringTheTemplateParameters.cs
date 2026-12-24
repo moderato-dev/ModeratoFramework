@@ -47,14 +47,28 @@ public sealed class MirroringTheTemplateParameters
     public void A_required_template_parameter_is_required_in_the_schema()
     {
         var schema = AppSchema.Load();
-        var required = Symbols().Where(s => (bool?)s.Value!["isRequired"] == true).Select(s => s.Key).ToArray();
+        var required = Symbols().Where(s => s.Value!["isRequired"] is not null).Select(s => s.Key).ToArray();
 
         Assert.NotEmpty(required);
         Assert.All(
             required,
-            parameter => Assert.Contains(
-                schema.Properties.Single(p => p.TemplateParameter == parameter).Name,
-                schema.Required));
+            parameter => Assert.True(
+                schema.IsRequired(schema.Properties.Single(p => p.TemplateParameter == parameter)),
+                parameter));
+    }
+
+    [Fact]
+    public void A_template_parameter_required_on_a_condition_is_required_unless_that_parameter_is_set()
+    {
+        var conditions = AppSchema.Load().Properties
+            .Where(p => p.TemplateParameter is not null && p.Unless is not null && p.Default is null)
+            .ToDictionary(p => p.TemplateParameter!, p => $"(!{p.Unless})");
+
+        Assert.Equal(
+            conditions,
+            Symbols()
+                .Where(s => s.Value!["isRequired"]?.GetValueKind() == System.Text.Json.JsonValueKind.String)
+                .ToDictionary(s => s.Key, s => (string)s.Value!["isRequired"]!));
     }
 
     [Fact]
@@ -74,7 +88,7 @@ public sealed class MirroringTheTemplateParameters
         {
             Assert.False(string.IsNullOrWhiteSpace(property.Description), property.Name);
             if (property.Ask is not null)
-                Assert.True(property.Default is not null || schema.Required.Contains(property.Name), property.Name);
+                Assert.True(property.Default is not null || schema.IsRequired(property), property.Name);
         }
     }
 }

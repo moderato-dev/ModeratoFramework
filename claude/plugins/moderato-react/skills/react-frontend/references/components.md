@@ -25,6 +25,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Popover](components/Popover.md): Extra information or a small panel behind a button, without blocking the page. A decision: `Dialog`; actions: `Menu`.
 - [Menu](components/Menu.md): A button that opens a list of actions, for example per record. To choose a value: `Select`.
 - [Tabs](components/Tabs.md): Parts of one page of which the user sees one at a time. Other pages: `Link`.
+- [Breadcrumb](components/Breadcrumb.md): Shows where the user is, highest level first, and jumps to a sibling on any level: an organisation, a project. The app decides the levels.
 - [Pagination](components/Pagination.md): Walks through the pages of a list that the server returns in parts, below its `Table`.
 - [DescriptionList](components/DescriptionList.md): Facts about one thing as term and value: the read-only details of a record. Many records: `Table`.
 - [FileList](components/FileList.md): Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.

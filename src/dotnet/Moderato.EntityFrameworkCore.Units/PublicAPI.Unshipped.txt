@@ -1,0 +1,31 @@
+#nullable enable
+Moderato.EntityFrameworkCore.Units.IUnitIsolatedDbContext
+Moderato.EntityFrameworkCore.Units.IUnitIsolatedDbContext.UnitIsolation.get -> Moderato.EntityFrameworkCore.Units.UnitIsolation!
+Moderato.EntityFrameworkCore.Units.UnitIdConverter
+Moderato.EntityFrameworkCore.Units.UnitIdConverter.UnitIdConverter() -> void
+Moderato.EntityFrameworkCore.Units.UnitIsolation
+Moderato.EntityFrameworkCore.Units.UnitIsolation.UnitIsolation(Moderato.Units.IUnitContext! unitContext) -> void
+Moderato.EntityFrameworkCore.Units.UnitIsolationDbContextOptionsBuilderExtensions
+Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder
+Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder.WithHigherUnitsUpTo<THigher>() -> Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder!
+Moderato.EntityFrameworkCore.Units.UnitOwnership
+Moderato.EntityFrameworkCore.Units.UnitQueries
+Moderato.EntityFrameworkCore.Units.UnitSlugConverter
+Moderato.EntityFrameworkCore.Units.UnitSlugConverter.UnitSlugConverter() -> void
+Moderato.EntityFrameworkCore.Units.UnitTreeBuilder
+Moderato.EntityFrameworkCore.Units.UnitTreeBuilder.FreeOldSlugsAfter(System.TimeSpan period) -> Moderato.EntityFrameworkCore.Units.UnitTreeBuilder!
+Moderato.EntityFrameworkCore.Units.UnitTreeBuilder.FreeOldSlugsAtOnce() -> Moderato.EntityFrameworkCore.Units.UnitTreeBuilder!
+Moderato.EntityFrameworkCore.Units.UnitTreeBuilder.ReserveOldSlugs() -> Moderato.EntityFrameworkCore.Units.UnitTreeBuilder!
+Moderato.EntityFrameworkCore.Units.UnitTreeServiceCollectionExtensions
+const Moderato.EntityFrameworkCore.Units.UnitOwnership.QueryFilterName = "Moderato.Unit" -> string!
+static Moderato.EntityFrameworkCore.Units.UnitIsolationDbContextOptionsBuilderExtensions.UseUnitIsolation(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
+static Moderato.EntityFrameworkCore.Units.UnitIsolationDbContextOptionsBuilderExtensions.UseUnitIsolation<TContext>(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.DeclaresUnit(this Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType! entityType) -> bool
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsOwnedBy<TUnit>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder! builder) -> Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsSharedAcrossUnits(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsUnit<TUnit>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TUnit!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TUnit!>!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.KeyOf<TUnit>() -> string!
+static Moderato.EntityFrameworkCore.Units.UnitQueries.AcrossUnits<TRow, THigher>(this Microsoft.EntityFrameworkCore.DbSet<TRow!>! rows, Moderato.Units.Abstractions.VisibleUnitsBelow<THigher!>! visible) -> System.Linq.IQueryable<TRow!>!
+static Moderato.EntityFrameworkCore.Units.UnitQueries.AcrossUnits<TRow>(this Microsoft.EntityFrameworkCore.DbSet<TRow!>! rows, Moderato.Units.Abstractions.VisibleUnits! visible) -> System.Linq.IQueryable<TRow!>!
+static Moderato.EntityFrameworkCore.Units.UnitQueries.WhereVisible<TUnit>(this System.Linq.IQueryable<TUnit!>! units, Moderato.Units.Abstractions.VisibleUnits! visible, bool hasArchived = false) -> System.Linq.IQueryable<TUnit!>!
+static Moderato.EntityFrameworkCore.Units.UnitTreeServiceCollectionExtensions.AddUnitTree<TDbContext>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.EntityFrameworkCore.Units.UnitTreeBuilder!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

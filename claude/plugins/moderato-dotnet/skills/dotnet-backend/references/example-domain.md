@@ -101,14 +101,13 @@ public sealed class Account : AggregateRoot
     // … private constructor (EF Core binds it), properties with private setters
 
     public static Result<Account, OpenAccountRuleError> Open(
-        Customer customer, int openAccounts, AccountName name, TimeProvider time)
+        Customer customer, int openAccounts, int maxAccounts, AccountName name, TimeProvider time)
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
 
-        if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new AccountErrors.MaxReached(
-                openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+        if (openAccounts >= maxAccounts)
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, maxAccounts);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(

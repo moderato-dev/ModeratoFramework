@@ -273,3 +273,11 @@ static Moderato.Auditing.Primitives.AuditSubject.operator !=(Moderato.Auditing.P
 static Moderato.Auditing.Primitives.AuditSubject.operator ==(Moderato.Auditing.Primitives.AuditSubject? left, Moderato.Auditing.Primitives.AuditSubject? right) -> bool
 static Moderato.Auditing.Primitives.AuditWireChildRow.operator !=(Moderato.Auditing.Primitives.AuditWireChildRow? left, Moderato.Auditing.Primitives.AuditWireChildRow? right) -> bool
 static Moderato.Auditing.Primitives.AuditWireChildRow.operator ==(Moderato.Auditing.Primitives.AuditWireChildRow? left, Moderato.Auditing.Primitives.AuditWireChildRow? right) -> bool
+Moderato.Auditing.Primitives.AuditRecord.SystemActor.get -> string?
+Moderato.Auditing.Primitives.AuditRecord.SystemActor.init -> void
+Moderato.Auditing.Primitives.AuditRecord.TriggeredByUserId.get -> string?
+Moderato.Auditing.Primitives.AuditRecord.TriggeredByUserId.init -> void
+Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.SystemActor.get -> string?
+Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.SystemActor.init -> void
+Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.TriggeredByUserId.get -> string?
+Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.TriggeredByUserId.init -> void

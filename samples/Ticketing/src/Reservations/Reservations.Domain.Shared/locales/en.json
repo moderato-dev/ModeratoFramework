@@ -36,5 +36,6 @@
   "audit.orders.checkout-requested": "Requested checkout of an order",
   "audit.orders.cancelled": "Cancelled an order",
   "audit.discount-codes.created": "Created discount code {code}",
-  "audit.discount-codes.deactivated": "Deactivated a discount code"
+  "audit.discount-codes.deactivated": "Deactivated a discount code",
+  "audit.order-settings.changed": "Changed the order settings"
 }

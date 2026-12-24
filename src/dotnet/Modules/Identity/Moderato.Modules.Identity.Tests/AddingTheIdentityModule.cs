@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Testing.Integration.EntityFrameworkCore;
 
 namespace Moderato.Modules.Identity.Tests;
@@ -47,6 +48,7 @@ public sealed class AddingTheIdentityModule
                 "AspNetUsers",
                 "InboxMessages",
                 "OutboxMessages",
+                "Roles",
             ],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
     }

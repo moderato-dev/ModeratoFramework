@@ -10,7 +10,21 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Hosting|<App Service / Container Apps / Functions>; background work in the web host (`Host:BackgroundWork`) or the worker host|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
-|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`|
+<!--#if (singleTenant) -->
+|Multitenancy|none: one organisation (`--single-tenant`)|
+<!--#else -->
+<!--#if (tenantDb) -->
+|Tenants|tenant module, in the database (id = GUID key, slug = readable name): `ITenants`, screens and API for the platform admin; `seed` creates the first ones|
+<!--#else -->
+|Tenants|`Moderato:MultiTenancy:Tenants` (id = GUID key, slug = readable name)|
+<!--#endif -->
+<!--#if (appUsers || authLocal) -->
+|User scope|users per tenant, stored by the identity module (`UseUsersPerTenant()`)|
+<!--#else -->
+|User scope|the identity provider's users: the app stores none|
+<!--#endif -->
+|Multitenancy|tenant column; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
+<!--#endif -->
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|
@@ -30,11 +44,15 @@ dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every da
 <!--#if (signIn) -->
 dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect provider on http://localhost:5290 (personas.json)
 <!--#endif -->
-dotnet new moderato-module -n <Module> --app ModeratoApp
-<!--#if (signIn) -->
-dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+<!--#if (singleTenant) -->
+dotnet new moderato-module -n <Module> --app ModeratoApp --single-tenant
 <!--#else -->
-dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query --allow-anonymous   # no sign-in (--auth none)
+dotnet new moderato-module -n <Module> --app ModeratoApp
+<!--#endif -->
+<!--#if (signIn) -->
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query|get|lookup
+<!--#else -->
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query|get|lookup --allow-anonymous   # no sign-in (--auth none)
 <!--#endif -->
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/<module>.json
 pnpm format | format:check                 # Prettier (printWidth 100) over src/web*, src/e2e

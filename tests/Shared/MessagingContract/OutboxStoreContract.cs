@@ -263,6 +263,25 @@ public abstract class OutboxStoreContract
     }
 
     [Fact]
+    public async Task Keeps_a_postponed_message_until_its_time_without_counting_an_attempt()
+    {
+        await using var fixture = await CreateFixtureAsync(_time);
+        var postponed = Envelope(Start);
+        var dead = Envelope(Start);
+        await AppendAsync(fixture, postponed, dead);
+        await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token);
+        await fixture.OpenStore().MarkFailedAsync(dead.MessageId, "poison", retryAt: null, Token);
+
+        await fixture.OpenStore().PostponeAsync([postponed.MessageId, dead.MessageId], Start.AddMinutes(1), Token);
+
+        _time.Advance(TimeSpan.FromSeconds(59));
+        Assert.Empty(await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token));
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var leased = Assert.Single(await fixture.OpenStore().LeaseBatchAsync(10, Lease, Token));
+        Assert.Equal((postponed.MessageId, 0), (leased.Envelope.MessageId, leased.FailedAttempts));
+    }
+
+    [Fact]
     public async Task Reports_an_empty_backlog()
     {
         await using var fixture = await CreateFixtureAsync(_time);

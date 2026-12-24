@@ -37,6 +37,13 @@ public interface IOutboxStore
         DateTimeOffset? retryAt,
         CancellationToken cancellationToken);
 
+    /// <summary>Releases the lease without counting an attempt; the messages are leased again from
+    /// <paramref name="until"/> on. A message that is already sent or dead-lettered stays so.</summary>
+    Task PostponeAsync(
+        IReadOnlyCollection<Guid> messageIds,
+        DateTimeOffset until,
+        CancellationToken cancellationToken);
+
     /// <summary>The size of the outbox, for the backlog metrics and alert.</summary>
     /// <param name="cancellationToken">Cancels the query.</param>
     /// <returns>Pending (not sent, not dead-lettered) and dead-lettered counts, and the oldest pending message's

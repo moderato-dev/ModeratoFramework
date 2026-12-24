@@ -1,22 +1,13 @@
 import type { BffAuth, User } from './auth.js';
+import { defaultChannel, type SessionChannel } from './session-channel.js';
 import { isSameUser } from './user-query.js';
-
-/** The channel the tabs of an app share about the session; `/bff/signed-in` posts `signed-in` on it (ADR-0047). */
-export const sessionChannelName = 'moderato-session';
-
-export type SessionMessage = 'signed-in' | 'signed-out';
-
-/** The part of `BroadcastChannel` the watch uses (tests pass a fake). */
-export interface SessionChannel {
-  postMessage(message: SessionMessage): void;
-  addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void;
-  close(): void;
-}
 
 export interface SessionWatchOptions {
   /** The BFF client, or `false` (no sign-in): the watch then does nothing. */
   auth: BffAuth | false;
   bffBaseUrl?: string;
+  /** The tenant's path (`/t/acme`): a sign-out there says nothing about the tabs of another tenant. */
+  tenantBase?: string;
   /** Default `new BroadcastChannel('moderato-session')`; absent in old browsers: tabs then find out on their next check. */
   createChannel?: () => SessionChannel | undefined;
   /** Opens the sign-in in a new tab; default `window.open`. */
@@ -46,19 +37,18 @@ export interface SessionWatch {
   start: (getShownUser?: () => User | null | undefined) => () => void;
 }
 
-const defaultChannel = (): SessionChannel | undefined =>
-  typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(sessionChannelName);
-
 const defaultIsStandaloneIos = (): boolean =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function createSessionWatch({
   auth,
   bffBaseUrl = '',
+  tenantBase = '',
   createChannel = defaultChannel,
   open = (url) => void window.open(url, '_blank'),
   isStandaloneIos = defaultIsStandaloneIos,
 }: SessionWatchOptions): SessionWatch {
+  const signedOut = `signed-out${tenantBase}` as const;
   const listeners = new Set<() => void>();
   const signedInListeners = new Set<(user: User) => void>();
   let expired = false;
@@ -142,7 +132,7 @@ export function createSessionWatch({
       }
     },
     announceSignOut() {
-      channel?.postMessage('signed-out');
+      channel?.postMessage(signedOut);
     },
     start(getShownUser = () => undefined) {
       if (!auth) {
@@ -163,7 +153,7 @@ export function createSessionWatch({
         if (event.data === 'signed-in') {
           reloadUser = true;
           void check();
-        } else if (event.data === 'signed-out') {
+        } else if (event.data === signedOut) {
           latestCheck++;
           set(true);
         }

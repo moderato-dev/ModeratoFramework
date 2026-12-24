@@ -41,7 +41,7 @@ public sealed class PayWelcomeBonusJob(
 - The name is a static member of the job (`<module>.<kebab-name>`, stored with pending jobs: never rename); `AddJob<TJob>()` reads it and the args type. One job class, one `IJob<TArgs>`: implementing two does not compile (CS8705).
 - Business errors are returned, never thrown: `JobOutcome.From(error)` by kind (`ConcurrencyError` → retry after the backoff, every other kind → dead at once), as `MessageOutcome.From`. Never discard a `JobOutcome` (MOD0101).
 - Always idempotent. An exception is transient: retried with exponential backoff and jitter (default policy, `JobRetryPolicy`), then dead; unknown job or unreadable args → dead at once.
-- The executor runs it in a new scope with tenant, user, culture, trace and audit scope restored.
+- The executor runs it in a new scope with tenant, culture, trace and audit scope restored, as system actor `system:job:<name>` with full rights within the tenant (ADR-0068). `ICurrentUser.UserId` is `null`, `TriggeredByUserId` is who planned it. So check the user's permission before planning the job. A job of a suspended tenant waits, without losing an attempt.
 - A job that only queries and publishes may live in `Infrastructure.Database` next to the DbContext (`PublishDailyBalanceSummaryJob`).
 
 ## Schedule from an integration event, not from the use case

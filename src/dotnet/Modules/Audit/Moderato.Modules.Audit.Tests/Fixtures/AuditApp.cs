@@ -62,7 +62,7 @@ public sealed class AuditApp : IAsyncDisposable
         builder.Services.AddSingleton<ITenantCatalog>(new TenantCatalog());
         builder.Services.AddModeratoCurrentUser();
         builder.Services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType = "sid");
-        builder.Services.AddModeratoTenantResolution();
+        builder.Services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
         builder.Services.AddModeratoEndpoints();
         builder.AddModule<NotesModule>();
         builder.AddAuditModule(audit =>
@@ -87,11 +87,12 @@ public sealed class AuditApp : IAsyncDisposable
         return new AuditApp(app, time);
     }
 
-    public HttpClient CreateClient(string tenantId, string userId = "auditor-1", params string[] permissions)
+    public HttpClient CreateClient(string? tenantId, string userId = "auditor-1", params string[] permissions)
     {
         var client = _app.GetTestClient();
         client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
-        client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
+        if (tenantId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
         if (permissions.Length > 0)
             client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.Permissions, string.Join(',', permissions));
         return client;
@@ -153,7 +154,7 @@ public sealed class AuditApp : IAsyncDisposable
         return next(context);
     }
 
-    // Stands in for the unit of the request until the framework resolves it (ADR-0065).
+    // Stands in for the unit resolution of Moderato.AspNetCore.Units.
     private static Task SetUnit(HttpContext context, RequestDelegate next)
     {
         if (Guid.TryParse(context.Request.Headers[UnitHeader], out var unitId))

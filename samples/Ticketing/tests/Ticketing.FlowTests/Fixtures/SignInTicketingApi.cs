@@ -59,10 +59,21 @@ public sealed class SignInTicketingApi(
 
     public async Task<string> SignInAsync(FakeOidcUser user, WebApplicationFactory<Program>? host = null)
     {
+        var session = await SessionAsync(user, "/bff/login", host);
+        Assert.NotNull(session);
+        return session.Value.GetProperty("sub").GetString()!;
+    }
+
+    // /bff/user after the sign-in; null when it was refused.
+    public async Task<JsonElement?> SessionAsync(
+        FakeOidcUser user,
+        string signInPath,
+        WebApplicationFactory<Program>? host = null)
+    {
         var cancellation = TestContext.Current.CancellationToken;
         using var browser = (host ?? Factory).CreateClient(
             new WebApplicationFactoryClientOptions { BaseAddress = Origin, AllowAutoRedirect = false });
-        using var login = await browser.GetAsync(new Uri("/bff/login", UriKind.Relative), cancellation);
+        using var login = await browser.GetAsync(new Uri(signInPath, UriKind.Relative), cancellation);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
         using var form = new FormUrlEncodedContent(authorization.Fields);
@@ -70,10 +81,10 @@ public sealed class SignInTicketingApi(
         Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
 
         browser.DefaultRequestHeaders.Add("X-CSRF", "1");
-        var session = await browser.GetFromJsonAsync<JsonElement>(
-            new Uri("/bff/user", UriKind.Relative),
-            cancellation);
-        return session.GetProperty("sub").GetString()!;
+        using var session = await browser.GetAsync(new Uri("/bff/user", UriKind.Relative), cancellation);
+        return session.StatusCode == HttpStatusCode.Unauthorized
+            ? null
+            : await session.Content.ReadFromJsonAsync<JsonElement>(cancellation);
     }
 
     protected override async ValueTask DisposeAsyncCore()
