@@ -55,6 +55,15 @@ public sealed class UsingHangfire
         Assert.Equal(ConnectionString, provider.GetRequiredService<HangfireJobsStorage>().ConnectionString);
     }
 
+    // As the Migrator: a blank value is a mistake, not a missing one. Falling back would run on another database.
+    [Fact]
+    public void A_blank_connection_string_does_not_fall_back()
+    {
+        using var provider = Build(j => j.UseHangfire("Scheduler", fallbackName: "Jobs"), ("Scheduler", ""));
+
+        Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IJobBackend>());
+    }
+
     [Fact]
     public void Names_both_connection_strings_when_the_fallback_is_missing_too()
     {
