@@ -7,5 +7,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Api/Moderato.Layer.Api.csproj" />
+    <!-- App: comes with ModeratoMultiTenancy=true. -->
+    <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
   </ItemGroup>
 </Project>

@@ -37,6 +37,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
+|`Moderato.Settings.Abstractions` · `Moderato.Settings`|`ISettingsWriter`, `SettingLayer` · `AddSettings<T>`: a module's settings as layered options, port `ISettingValueSource` (ADR-0058)|
 |`Moderato.Idempotency.Abstractions`|`IIdempotencyStore` port and its key, request, response, claim (a store exists without ASP.NET Core)|
 |`Moderato.Jobs.Abstractions` · `Moderato.Jobs`|`IJob<TArgs>`, `IJobScheduler`, schedules · job runtime, adapter ports (`IJobBackend`, `IRecurringJobs`)|
 |`Moderato.Jobs.InMemory`|In-memory job adapter (tests, local)|
@@ -68,6 +69,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|
 |-|-|
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
+|`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
@@ -78,10 +80,10 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`….Domain.Shared`|Results, StronglyTypedValues (+generator), Localization.Generators|
 |`….Domain`|`Layer.Domain.Shared` + Domain|
 |`….Contracts`|Results, StronglyTypedValues (+generator), Contracts|
-|`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging.Abstractions`, Localization|
+|`….Application`|Results, Context, Authorization, `Auditing`/`Jobs`/`Messaging`/`Settings.Abstractions`, Localization|
 |`….Api`|`AspNetCore.*` except `.Bff` and `.MultiTenancy` (Endpoints, ProblemDetails, OpenApi, ETags, Idempotency, Auditing)|
 |`….Infrastructure.EfCore`|`EntityFrameworkCore.*` except `.MultiTenancy` (StronglyTypedValues, Concurrency, Outbox, Auditing, Idempotency, Querying) + Messaging|
-|`….Module`|Modularity, Messaging, Jobs, Auditing, Localization|
+|`….Module`|Modularity, Messaging, Jobs, Auditing, Settings, Localization|
 |`….Host`|Modularity (+generator), ServiceDefaults, Context, Auditing, Messaging + InProcess, Jobs + InMemory|
 |`….Testing`|all `Testing.*` + xunit.v3|
 

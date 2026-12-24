@@ -35,8 +35,15 @@ Accepted · backend · 2026-12-23
 - No generic settings endpoint: each module's API returns what its screens need.
 
 **Storage**
-- Own small `Moderato.Settings` on native blocks (options, `HybridCache`, audit, outbox). One `SettingValue` table with layer and scope.
-- Every change is audited: layer, old and new value (#323). A message through the outbox evicts the cache on every instance.
+- Own small `Moderato.Settings` on native blocks (options, audit, outbox). One `SettingValues` table with layer and scope.
+- Every change is audited: layer, old and new value (#323). Every instance sees it within the refresh interval (Settled in #363).
+
+**Settled in #363**
+- Synchronous reads: every instance loads all stored values in memory before the host starts; a host that cannot load them does not start.
+- Cache per tenant: the options name is the tenant ID, so the native per-name cache is per tenant; the default name is the platform.
+- Other instances: a change raises a one-row revision in its own transaction; each instance polls it (5 s, configurable) and reloads. The instance that made the change reloads at once.
+- Permission: one per module and layer, checked by the endpoint and again by the writer.
+- Unknown key or wrong type in configuration: error at start. A stored value whose setting no longer exists: ignored and logged, so a rollback still starts.
 
 **Secrets**
 - A secret setting stores a reference only. The value is resolved from the secret store when read; never returned by an API, never logged; the UI can set or replace it, not read it.
@@ -57,10 +64,12 @@ Accepted · backend · 2026-12-23
 |Configuration wins over, or can pin against, the admin screen|A value that cannot be changed in the screen, or an extra concept to explain|
 |Leave values that no longer fit stored but ignored|Owner: a tightened limit corrects them|
 |Hide locked settings|The tenant admin does not know why something behaves as it does|
+|A message through the outbox to evict the cache (first plan)|A message reaches one instance (competing consumers), not each; a topic subscription per instance is infrastructure for one number|
+|`HybridCache` for the values (first plan)|Asynchronous, and it does not invalidate the local cache of other instances|
 |Secret values in the settings table|One leak of the table leaks every secret|
 
 ## Consequences
 - #363 builds the core, #364 the secret store, #365 the screens.
-- To settle in #363, test first: options are read synchronously and the store is asynchronous, so values must be loaded before the first read; `IOptionsMonitor<T>` caches per name, not per tenant.
+- All values are in memory on every instance: fine for settings, not a store for data that grows with use.
 - An admin screen that tightens bounds needs a count of affected tenants before saving.
 - A higher number of layers makes "why this value" harder to see: the UI shows the origin layer of each value (#365).

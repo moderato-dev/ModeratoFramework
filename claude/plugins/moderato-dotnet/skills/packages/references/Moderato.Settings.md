@@ -1,21 +1,40 @@
 # Moderato.Settings
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+A module's settings as layered native options: code → configuration → platform → tenant (ADR-0058). Works without the settings module: then code and configuration only.
 
 ## Install
-1. `<PackageReference Include="Moderato.Settings" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+`<PackageReference Include="Moderato.Settings" />` (or via `Moderato.Layer.Module`), then `services.AddSettings<T>(section, …)` in the module's `Install`.
 
 ## Use
+<!-- snippet: setting-registration -->
 ```csharp
-// minimal example; Banking code: a region + `<!-- snippet: name -->` (docs/MAINTAINING.md, Snippets)
+// Banking.Module/BankingModule.cs
+services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, settings => settings
+        .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
+        .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
+        .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant))
+    .Validate(settings =>
+        settings.MaxAccountsPerCustomer is >= 1 and <= AccountLimitSettings.HighestMaxAccountsPerCustomer);
 ```
+<!-- /snippet -->
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|API|Meaning|
+|-|-|
+|`AddSettings<T>(section, define)`|Binds the section, registers the definitions, validates on start; returns the native `OptionsBuilder<T>` (`.Validate`, `.ValidateDataAnnotations`)|
+|`SettingsBuilder<T>.Setting(s => s.X, layers)`|A setting: type and default come from the property; `layers` = who may change it|
+|`SettingsBuilder<T>.ChangedWith(layer, permission)`|The permission of a layer; required for every layer in use|
+|`SettingsDefinition(<T>)` · `SettingDefinition`|The definitions in the container: key, type, layers, permissions; for the store and admin screens|
+|`ISettingValueSource`|Port of the runtime layers: synchronous `Find(layer, scope, key)` + `GetReloadToken()`. Implemented by [Moderato.Modules.Settings](Moderato.Modules.Settings.md)|
+
+## Behaviour
+|Case|Result|
+|-|-|
+|`IOptionsSnapshot<T>.Value`|The scope's tenant; the same instance during the scope|
+|`IOptionsMonitor<T>.Get(tenantId.ToString())` · `.CurrentValue`|That tenant · the platform. The options name is the tenant ID, so the native cache is per tenant; another name throws|
+|`IOptions<T>.Value`|Throws: it would never change|
+|Key in the section that is no setting, wrong type, invalid value|The host does not start|
+|Property without definition, layer without permission, key over 190 characters, layer that is only modelled|Exception at registration|
+|Stored value of a removed setting, a changed type or a layer no longer allowed|Ignored, logged|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- [Settings](../../dotnet-backend/references/settings.md)
