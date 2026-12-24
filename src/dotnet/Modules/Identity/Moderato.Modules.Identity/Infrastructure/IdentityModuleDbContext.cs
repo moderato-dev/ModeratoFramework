@@ -7,7 +7,7 @@ using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Modules.Identity.Domain;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 // ADR-0036: no Identity roles, roles come from the app's one role source. Login keys fit a SQL Server index key.
 internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser, Guid>

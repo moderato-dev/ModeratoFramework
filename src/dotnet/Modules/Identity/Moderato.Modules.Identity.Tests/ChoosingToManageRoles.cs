@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.Tests;
 

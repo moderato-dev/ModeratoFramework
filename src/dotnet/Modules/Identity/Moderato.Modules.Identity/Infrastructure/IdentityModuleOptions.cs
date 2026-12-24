@@ -2,10 +2,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
 using Moderato.Messaging;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 internal sealed class IdentityModuleOptions
 {

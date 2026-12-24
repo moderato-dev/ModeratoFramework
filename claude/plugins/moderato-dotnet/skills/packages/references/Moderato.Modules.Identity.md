@@ -2,7 +2,7 @@
 
 Status: stores the app users of `oidc` and `persona` sign-ins and the in-app accounts of `local`. Not yet: `windows` and `local` accounts as logins of an app user (#165), one user across tenants, passkeys (Identity schema version 3), register/reset endpoints.
 
-The identity module (ADR-0062): ASP.NET Core Identity on EF Core, in the module's own schema `identity`, is the app user store of [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md). One record per app user (`IdentityModuleUser : IdentityUser<Guid>`); its `Id` is the app user id, kept over restarts. No Identity roles: roles come from the role source, or are managed in the app with `ManageRoles` (ADR-0061). The tables come from [`.Migrations`](Moderato.Modules.Identity.Migrations.md). Terms: `docs/GLOSSARY.md`.
+The identity module (ADR-0062): ASP.NET Core Identity on EF Core, in the module's own schema `identity`, is the app user store of [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md). One record per app user (`IdentityModuleUser : IdentityUser<Guid>`, namespace `Moderato.Modules.Identity.Infrastructure`); its `Id` is the app user id, kept over restarts. No Identity roles: roles come from the role source, or are managed in the app with `ManageRoles` (ADR-0061). The tables come from [`.Migrations`](Moderato.Modules.Identity.Migrations.md). Terms: `docs/GLOSSARY.md`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity" />` in the host; `Moderato.Modules.Identity.Migrations` in the Migrator.

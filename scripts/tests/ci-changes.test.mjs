@@ -22,7 +22,7 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
   test('a package the templates reference directly also runs template-smoke', () => {
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj']), only('dotnet', 'pack', 'template'));
     assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/Moderato.Modules.Audit/AuditModule.cs']), only('dotnet', 'pack', 'template'));
-    assert.deepEqual(affectedJobs(['src/dotnet/Modules/Identity/Moderato.Modules.Identity/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
+    assert.deepEqual(affectedJobs(['src/dotnet/Modules/Identity/Moderato.Modules.Identity/Infrastructure/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
   });
   test('the tests of a framework module, beside its code, run only the .NET job', () =>
     assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/AddingTheAuditModule.cs']), only('dotnet')));

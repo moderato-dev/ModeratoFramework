@@ -9,7 +9,7 @@ using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modules.Identity.Contracts;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 // On the DbContext, not in the app user store: a change through UserManager publishes too, in the same transaction.
 // One instance per DbContext.

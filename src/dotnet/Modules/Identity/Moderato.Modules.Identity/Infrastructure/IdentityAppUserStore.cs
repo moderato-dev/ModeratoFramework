@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 // On the DbContext, not UserManager: a user and its first login are one transaction, which UserManager has no call for.
 internal sealed class IdentityAppUserStore(

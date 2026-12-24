@@ -9,6 +9,7 @@ using Moderato.AspNetCore.Endpoints;
 #endif
 #if (authLocal)
 using Moderato.Modules.Identity;
+using Moderato.Modules.Identity.Infrastructure;
 #endif
 #if (!singleTenant)
 using Moderato.AspNetCore.MultiTenancy;
