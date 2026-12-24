@@ -24,13 +24,13 @@ public sealed class MigratingTheAuditModule(
 
     [Fact]
     public async Task The_module_keeps_its_own_history() =>
-        Assert.Equal(5, await database.ScalarAsync<int>("SELECT COUNT(*) FROM audit.VersionInfo"));
+        Assert.Equal(6, await database.ScalarAsync<int>("SELECT COUNT(*) FROM audit.VersionInfo"));
 
     [Fact]
     public async Task A_second_run_applies_nothing()
     {
         AuditMigrations.MigrateUp(database.ConnectionString);
 
-        Assert.Equal(5, await database.ScalarAsync<int>("SELECT COUNT(*) FROM audit.VersionInfo"));
+        Assert.Equal(6, await database.ScalarAsync<int>("SELECT COUNT(*) FROM audit.VersionInfo"));
     }
 }

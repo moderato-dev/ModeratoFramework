@@ -21,7 +21,7 @@ dotnet run --project src/Ticketing.Host           # terminal 4: https://localhos
 ```
 Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live`): hold seats (`POST /api/reservations/orders`),
 check out, open `redirectUrl` of `GET /api/payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
-back office of `acme-events` (`QUERY /api/payments`, refunds, `QUERY /api/moderato/audit/records`). Stop: `docker compose down`.
+back office of `acme-events` (`QUERY /api/payments`, refunds, the audit log at `/audit`). Stop: `docker compose down`.
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
 user secrets `dotnet-Ticketing` (shared by all projects, written by `start-sql.sh`): `Default` for every database, jobs included, that has no connection string of its own.
 No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?

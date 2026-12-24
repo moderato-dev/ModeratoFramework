@@ -19,7 +19,15 @@ const user: BffUserResponse = {
   logoutUrl: '/bff/logout?sid=test',
 };
 
-export const server = setupServer(http.get('*/bff/user', () => HttpResponse.json(user)));
+export const server = setupServer(
+  http.get('*/bff/user', () => HttpResponse.json(user)),
+  //#if (bff)
+  // Whether the navigation has the audit log.
+  http.get('*/api/moderato/audit/access', () =>
+    HttpResponse.json({ modules: [], hasUnits: false, hasUserNames: false }),
+  ),
+  //#endif
+);
 //#else
 export const server = setupServer();
 //#endif

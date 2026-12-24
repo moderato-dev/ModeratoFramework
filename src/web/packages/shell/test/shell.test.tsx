@@ -95,6 +95,20 @@ const accounts = defineFeature({
   navigation: [
     { label: 'Accounts', to: '/accounts', permission: 'accounts.read' },
     { label: 'Audit', to: '/audit', permission: 'audit.read' },
+    { label: 'Reports', to: '/reports', permission: (granted) => granted.has('accounts.read') },
+    { label: 'Exports', to: '/exports', permission: (granted) => granted.has('exports.read') },
+    {
+      label: 'Stock',
+      to: '/stock',
+      permission: 'stock.read',
+      isAllowed: () => Promise.resolve(true),
+    },
+    {
+      label: 'Prices',
+      to: '/prices',
+      permission: 'prices.read',
+      isAllowed: () => Promise.reject(new Error('No unit')),
+    },
   ],
 });
 
@@ -211,7 +225,18 @@ describe('The shell', () => {
     renderApp('/accounts');
     const nav = await screen.findByRole('navigation', { name: 'Main' });
     expect(nav).toHaveTextContent('Accounts');
+    expect(nav).toHaveTextContent('Reports');
     expect(nav).not.toHaveTextContent('Audit');
+    expect(nav).not.toHaveTextContent('Exports');
+  });
+
+  it('asks the app about an entry the permissions of the user do not settle', async () => {
+    renderApp('/accounts');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    await waitFor(() => {
+      expect(nav).toHaveTextContent('Stock');
+    });
+    expect(nav).not.toHaveTextContent('Prices');
   });
 
   it('hides actions without permission', async () => {

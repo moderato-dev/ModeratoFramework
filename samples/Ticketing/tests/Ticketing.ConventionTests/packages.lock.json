@@ -1640,7 +1640,8 @@
           "Moderato.Messaging": "0.0.0-dev",
           "Moderato.Modularity": "0.0.0-dev",
           "Moderato.Modules.Audit.Contracts": "0.0.0-dev",
-          "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
+          "Moderato.MultiTenancy.Abstractions": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev"
         }
       },
       "Moderato.Modules.Audit.Contracts": {

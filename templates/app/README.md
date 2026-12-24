@@ -91,6 +91,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 <!--#endif -->
+- Audit log: `/audit` (`@moderato-dev/module-audit`), for roles with `<module>.audit.read-changes` or `<module>.audit.read-views`; sign-ins: `identity.audit.read-security`.
 - Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
   only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
 <!--#if (singleTenant) -->

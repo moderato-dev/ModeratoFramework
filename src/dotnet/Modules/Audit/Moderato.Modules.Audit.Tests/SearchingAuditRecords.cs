@@ -196,7 +196,7 @@ public sealed class SearchingAuditRecords(
 
         var page = await hostScope.ServiceProvider.GetRequiredService<IAuditRecordReadStore>().SearchAsync(
             new AuditRecordsQuery { ScopeId = scope },
-            new AuditRights(["notes"], [], CanReadSecurity: false),
+            new AuditRights(AuditRights.All(["notes"])),
             Token);
 
         Assert.Equal([host.RecordId], page.Items.Select(r => r.RecordId));

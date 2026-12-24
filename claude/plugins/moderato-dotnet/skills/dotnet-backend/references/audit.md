@@ -11,7 +11,7 @@
    `{ "field": "lines.quantity", "oldValue": 1, "newValue": 2, "row": { "id": "3", "action": "changed" } }` (values shortened). Never register a child row as an entity.
 3. Scope ID, parent ID, OTel trace ID.
 4. Sync calls inherit as child scope; events and jobs carry the scope ID.
-5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`).
+5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`); the [screen](../../packages/references/Moderato.Modules.Audit.md#screen) also reads `audit.entity.<type>` and `audit.field.<type>.<field>`.
 6. Level per module/entity (`AddAuditPolicy(module, level, audit => audit.Entity("customer", AuditLevel.Full, c => c.ExcludeValue("name")))`) and per field; child rows follow their aggregate: `ExcludeValue("lines.price")`, `Ignore("lines")` (all of them; do so for collections of many rows).
 7. Where it came from is filled in for you, over HTTP and in the messages and jobs after it: `application` (the app or a client ID), `channel` (`web`, `api`, `mobile`, `mcp`), unit, acting-for user (AI, impersonation), session. No IP or device: the session has them.
    Who did it: a user (`userId`), or a system actor (`systemActor`: `system:job:…`, `system:handler:…`, `integration:github`) with the user who started it (`triggeredByUserId`). `CreatedBy`/`ChangedBy` hold the user or the system actor; data a migration inserts: `system:migrator`.
@@ -30,6 +30,8 @@ A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Au
 |Security events of the tenant|`identity.audit.read-security`|
 |Security events of all tenants, only with `AddAuditModule(a => a.WithPlatformSecurityEvents())`|`identity.audit.read-platform-security`, and no tenant|
 |A user's own security events, only with `a.WithOwnSecurityEvents()`|signed in|
+
+A role on a unit shows only the records of that unit and those below it; records without a unit need the right for the whole tenant.
 
 ## Wiring (per module)
 `modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; with the identity module also list `IdentityModule.ModuleName`, else security events are never stored; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.

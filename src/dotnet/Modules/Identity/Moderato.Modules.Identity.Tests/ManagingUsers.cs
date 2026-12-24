@@ -1,4 +1,8 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
+using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -21,6 +25,26 @@ public sealed class ManagingUsers(
         Assert.Equal(["list-member"], await admin.UsersAsync("list-", isEnabled: false));
         using var elsewhere = await admin.SwitchUserAsync(stranger.Id, "disable");
         await elsewhere.AssertProblemAsync(HttpStatusCode.NotFound, "identity.user-not-found");
+    }
+
+    [Fact]
+    public async Task Other_screens_get_the_names_of_the_users_of_the_tenant()
+    {
+        await using var app = await StartAsync();
+        using var jos = await app.SignInAsync("names-jos");
+        using var mia = await app.SignInAsync("names-mia");
+        using var stranger = await app.SignInAsync("names-stranger", TestTenants.Globex);
+        await using var scope = app.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(TestTenants.Acme, null));
+        var names = scope.ServiceProvider.GetRequiredService<IUserNames>();
+
+        var found = await names.FindAsync(
+            [jos.Id.ToString(), stranger.Id.ToString(), "system"],
+            TestContext.Current.CancellationToken);
+        var searched = await names.SearchAsync("names-", 1, TestContext.Current.CancellationToken);
+
+        Assert.Equal([new(jos.Id.ToString(), "names-jos")], found);
+        Assert.Equal([new UserName(jos.Id.ToString(), "names-jos")], searched);
     }
 
     [Fact]

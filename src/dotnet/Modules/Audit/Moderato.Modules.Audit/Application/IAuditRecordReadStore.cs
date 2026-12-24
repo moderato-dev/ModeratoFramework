@@ -10,6 +10,8 @@ internal interface IAuditRecordReadStore
         AuditRights rights,
         CancellationToken cancellationToken);
 
+    Task<AuditScopeTree> GetScopeTreeAsync(Guid scopeId, AuditRights rights, CancellationToken cancellationToken);
+
     Task<PagedResult<AuditRecordItem>> SearchPlatformSecurityAsync(
         AuditRecordsQuery query,
         CancellationToken cancellationToken);

@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Auditing.Primitives;
+using Moderato.Context;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Messaging;
 using Moderato.Modularity;
@@ -12,6 +15,7 @@ using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Infrastructure;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.Audit;
 
@@ -52,6 +56,15 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
             provider => new AuditRecordReadStore(
                 provider.GetRequiredService<AuditDbContext>(),
                 provider.GetService<ITenantContext>()));
+        services.TryAddScoped(
+            provider => new AuditRightsReader(
+                provider.GetRequiredService<AuditedModules>(),
+                provider.GetRequiredService<IOptions<PermissionOptions>>(),
+                provider.GetRequiredService<IUnitAccess>(),
+                provider.GetService<IUnitTree>()));
+        services.TryAddScoped(
+            provider => new AuditNames(provider.GetService<IUserNames>(), provider.GetService<IUnitTree>()));
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IAuthorizationHandler, AuditRightHandler>());
         services.AddMessaging(ModuleName, m =>
         {
             foreach (var module in settings.Modules)
@@ -74,6 +87,10 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
         ArgumentNullException.ThrowIfNull(app);
         var settings = app.ServiceProvider.GetRequiredService<AuditModuleBuilder>();
         app.Map<SearchAuditRecordsEndpoint>();
+        app.Map<GetAuditScopeTreeEndpoint>();
+        app.Map<GetAuditAccessEndpoint>();
+        app.Map<SearchAuditUnitsEndpoint>();
+        app.Map<SearchAuditUsersEndpoint>();
         if (settings.HasPlatformSecurityEvents)
             app.Map<SearchPlatformSecurityEventsEndpoint>();
         if (settings.HasOwnSecurityEvents)

@@ -5,11 +5,17 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './auditAccess.js';
+export * from './auditFilterOption.js';
+export * from './auditFilterOptions.js';
 export * from './auditRecordItem.js';
 export * from './auditRecordItemExtensions.js';
 export * from './auditRecordItemScopeParameters.js';
 export * from './auditRecordsQuery.js';
+export * from './auditScopeTree.js';
 export * from './auditWireChildRow.js';
 export * from './auditWireFieldChange.js';
 export * from './auditWireValue.js';
 export * from './pagedResultOfAuditRecordItem.js';
+export * from './searchAuditUnitsParams.js';
+export * from './searchAuditUsersParams.js';
