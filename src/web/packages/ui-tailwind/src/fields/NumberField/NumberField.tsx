@@ -9,7 +9,7 @@ import {
 import { LabelText } from '../../shared/LabelText.js';
 import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
-/** React Aria NumberField: locale-aware parsing and formatting (`1.234,5` in nl), increment keys. */
+/** React Aria NumberField: locale-aware parsing and formatting (`1.234,5` in nl), increment keys; a number outside the limits stays. */
 export function NumberField({
   name,
   label,
@@ -45,6 +45,7 @@ export function NumberField({
       isDisabled={isDisabled ?? false}
       isReadOnly={isReadOnly ?? false}
       isInvalid={Boolean(error)}
+      commitBehavior="validate"
       validationBehavior="aria"
     >
       <Label className={f['field__label']}>

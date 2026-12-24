@@ -35,6 +35,7 @@ export default {
 ## 3. Tests: conformance + a11y
 - Conformance: `adapter satisfies UiComponents` and every name of `contractNames` is exported (copy `ui-tailwind/src/conformance.test.tsx`; drop its token checks if you style differently).
 - A11y: copy `ui-tailwind/src/stories.test.tsx`: it loads `contractStories()` plus your own stories, renders each through `.storybook/preview` and runs axe (WCAG 2.2 AA, no violations).
+- `NumberField` never moves a typed number to its limits or step (React Aria: `commitBehavior="validate"`): the schema must see it.
 - Per component: behaviour the contract promises (keyboard, focus, `aria-invalid`, `onChange` values) in `<Name>.test.tsx`.
 
 ## 4. Size budget

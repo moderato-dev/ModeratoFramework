@@ -48,6 +48,7 @@
   "performance.cancel.keep": "Voorstelling behouden",
   "prices.title": "Prijslijst",
   "prices.cell": "{zone} · {type}",
+  "prices.priceInvalid": "Geef een prijs in van € 0,00 tot € 10.000,00, of laat het veld leeg.",
   "prices.save": "Prijslijst opslaan",
   "prices.readOnly": "De prijslijst kan enkel worden gewijzigd zolang de voorstelling een concept is.",
   "state.Draft": "Concept",

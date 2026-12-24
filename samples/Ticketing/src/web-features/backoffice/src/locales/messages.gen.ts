@@ -100,6 +100,8 @@ export interface BackofficeMessages {
   'prices.title': NoParameters;
   /** {zone} · {type} */
   'prices.cell': { zone: string | number | boolean | null; type: string | number | boolean | null };
+  /** Enter a price from €0.00 to €10,000.00, or leave it empty. */
+  'prices.priceInvalid': NoParameters;
   /** Save price list */
   'prices.save': NoParameters;
   /** The price list can only be changed while the performance is a draft. */
