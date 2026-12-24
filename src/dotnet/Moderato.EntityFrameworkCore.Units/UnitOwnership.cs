@@ -21,6 +21,11 @@ public static class UnitOwnership
     internal const string SharedAnnotation = "Moderato:SharedAcrossUnits";
     internal const string UnitAnnotation = "Moderato:Unit";
     internal const string ParentIdProperty = "ParentId";
+    internal const string FormerSlugsProperty = "FormerSlugs";
+
+    private const int SlugMaxLength = 63;
+    private const int NameMaxLength = 128;
+    private const int Unlimited = -1;
 
     private static readonly Expression<Func<bool>> NotConfigured = () => ThrowNotConfigured();
 
@@ -59,7 +64,8 @@ public static class UnitOwnership
         return builder.HasAnnotation(SharedAnnotation, true);
     }
 
-    /// <summary>Maps a unit type: its key and, below another unit type, a foreign key to the parent, which is mapped in
+    /// <summary>Maps a unit type: its key, slug (unique within the parent, or the tenant), name, <c>ArchivedAt</c>,
+    /// <c>FormerSlugs</c> and, below another unit type, a foreign key to the parent, which is mapped in
     /// the same DbContext. With tenants also call <c>IsTenantOwned()</c>.</summary>
     /// <typeparam name="TUnit">The unit type.</typeparam>
     /// <param name="builder">The unit's builder.</param>
@@ -70,6 +76,11 @@ public static class UnitOwnership
 
         builder.Property(unit => unit.Id).HasConversion<UnitIdConverter>().ValueGeneratedNever();
         builder.HasKey(unit => unit.Id);
+        builder.Property(unit => unit.Slug).HasConversion<UnitSlugConverter>().HasMaxLength(SlugMaxLength)
+            .IsUnicode(false).IsConcurrencyToken();
+        builder.Property(unit => unit.Name).HasMaxLength(NameMaxLength);
+        builder.Property(unit => unit.ArchivedAt).IsConcurrencyToken();
+        builder.Property<string?>(FormerSlugsProperty).HasMaxLength(Unlimited).IsUnicode(false);
         builder.HasAnnotation(UnitAnnotation, true);
         if (UnitTypes.ParentOf(typeof(TUnit)) is { } parent)
         {
@@ -100,6 +111,9 @@ public static class UnitOwnership
 
     // One name per entity: a list over units widens its own rows, never those of another entity in the query.
     internal static string FilterNameOf(string entityName) => $"{QueryFilterName}:{entityName}";
+
+    internal static bool IsValidName(string? name) =>
+        !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= NameMaxLength;
 
     internal static string KeyOf(Type unitType) => $"{unitType.Name}Id";
 

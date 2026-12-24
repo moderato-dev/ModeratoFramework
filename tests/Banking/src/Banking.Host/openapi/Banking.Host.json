@@ -1356,6 +1356,268 @@
         }
       }
     },
+    "/api/banking/regions/{regionId}/branches": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Opens a branch in a region.",
+        "operationId": "CreateBranch",
+        "parameters": [
+          {
+            "name": "regionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBranchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBranchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/branches/{branchId}": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Changes the name and the slug of a branch.",
+        "operationId": "RenameBranch",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameBranchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/branches/{branchId}/archive": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Archives a branch: read-only and hidden, until it is restored.",
+        "operationId": "ArchiveBranch",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/branches/{branchId}/restore": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Brings an archived branch back.",
+        "operationId": "RestoreBranch",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/banking/accounts/{accountId}/close": {
       "post": {
         "tags": [
@@ -2190,6 +2452,48 @@
         },
         "description": "New account limits."
       },
+      "CreateBranchRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "ghent"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs; unique in the region."
+          },
+          "name": {
+            "examples": [
+              "Ghent Korenmarkt"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The name people read."
+          }
+        },
+        "description": "Opens a branch in a region."
+      },
+      "CreateBranchResponse": {
+        "required": [
+          "branchId"
+        ],
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "examples": [
+              "0193c000-0000-7000-8000-000000000001"
+            ],
+            "type": "string",
+            "description": "Its ID: links and references store this, never the slug.",
+            "format": "uuid"
+          }
+        },
+        "description": "The new branch."
+      },
       "CustomerLookupItem": {
         "required": [
           "customerId",
@@ -2827,6 +3131,31 @@
           }
         },
         "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "RenameBranchRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "ghent-centre"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs; the old one keeps redirecting."
+          },
+          "name": {
+            "examples": [
+              "Ghent Centre"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The name people read."
+          }
+        },
+        "description": "Changes the name and the slug of a branch."
       },
       "SetSanctionsApiKeyRequest": {
         "required": [

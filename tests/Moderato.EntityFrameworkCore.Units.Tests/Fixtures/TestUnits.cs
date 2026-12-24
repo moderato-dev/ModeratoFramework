@@ -24,4 +24,11 @@ public static class TestUnits
         new UnitNode(typeof(Project), Studio, Core),
         new UnitNode(typeof(Project), Website, Core),
     ]);
+
+    public static Workspace Workspace(UnitId id) => new() { Id = id, Slug = SlugOf(id), Name = "Workspace" };
+
+    public static Project Project(UnitId id, UnitId workspace) =>
+        new() { Id = id, ParentId = workspace, Slug = SlugOf(id), Name = "Project" };
+
+    private static UnitSlug SlugOf(UnitId id) => UnitSlug.From(id.ToString());
 }

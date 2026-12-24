@@ -25,5 +25,9 @@
   "audit.accounts.welcome-bonus-paid": "Welkomstbonus uitbetaald",
   "audit.account-limits.changed": "Rekeninglimieten gewijzigd",
   "audit.sanctions.api-key-set": "Sleutel van de sanctiescreening ingesteld",
-  "audit.transfers.started": "Overschrijving van {amount, number} EUR gestart"
+  "audit.transfers.started": "Overschrijving van {amount, number} EUR gestart",
+  "audit.branches.created": "Opende een kantoor",
+  "audit.branches.renamed": "Hernoemde een kantoor",
+  "audit.branches.archived": "Archiveerde een kantoor",
+  "audit.branches.restored": "Herstelde een kantoor"
 }

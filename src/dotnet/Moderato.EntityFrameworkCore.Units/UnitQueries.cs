@@ -12,12 +12,17 @@ public static partial class UnitQueries
     /// <typeparam name="TUnit">The unit type.</typeparam>
     /// <param name="units">The units.</param>
     /// <param name="visible">Where the user has the permission.</param>
-    public static IQueryable<TUnit> WhereVisible<TUnit>(this IQueryable<TUnit> units, VisibleUnits visible)
+    /// <param name="includeArchived">Also the archived units, for the screen that restores them; they are hidden
+    /// otherwise.</param>
+    public static IQueryable<TUnit> WhereVisible<TUnit>(
+        this IQueryable<TUnit> units,
+        VisibleUnits visible,
+        bool includeArchived = false)
         where TUnit : Unit
     {
         ArgumentNullException.ThrowIfNull(units);
         ArgumentNullException.ThrowIfNull(visible);
-        var filter = new UnitListFilter<TUnit>(StoredUnitsOf(typeof(TUnit)), visible).Build();
+        var filter = new UnitListFilter<TUnit>(StoredUnitsOf(typeof(TUnit)), visible, includeArchived).Build();
         return filter is null ? units : units.Where(filter);
     }
 

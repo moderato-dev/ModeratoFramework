@@ -8,6 +8,10 @@ public interface IUnitTree
     /// second.</summary>
     ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken);
 
+    /// <inheritdoc cref="GetAsync"/>
+    /// <remarks>For code that cannot wait, such as a synchronous save.</remarks>
+    UnitTree Get();
+
     /// <summary>Forgets what is in memory: after a change of units that did not go through <c>SaveChanges</c>
     /// (<c>ExecuteUpdate</c>, SQL).</summary>
     void Evict();

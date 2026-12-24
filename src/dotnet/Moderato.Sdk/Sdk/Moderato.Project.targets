@@ -45,6 +45,8 @@
                       Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units.Primitives'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain.Shared'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Domain'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Contracts'))' == 'true')" />
     <PackageReference Include="Moderato.Units.Abstractions"
                       Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Units.Abstractions'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Application'))' == 'true')" />
+    <PackageReference Include="Moderato.AspNetCore.Units"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.AspNetCore.Units'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Api'))' == 'true' or '@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Host'))' == 'true')" />
     <PackageReference Include="Moderato.EntityFrameworkCore.Units"
                       Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.EntityFrameworkCore.Units'))' != 'true' and ('@(PackageReference->AnyHaveMetadataValue('Identity', 'Moderato.Layer.Infrastructure.EfCore'))' == 'true')" />
     <PackageReference Include="Moderato.Units"

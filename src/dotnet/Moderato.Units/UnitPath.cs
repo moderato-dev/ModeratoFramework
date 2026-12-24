@@ -1,3 +1,4 @@
+using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Moderato.Units;
@@ -32,6 +33,17 @@ public abstract class UnitPath
                 nameof(id))
             : new UnitPath<TUnit>([new(typeof(TUnit), id)]);
 
+    /// <summary>The path of a stored unit; <see langword="null"/> when it does not exist here.</summary>
+    /// <param name="tree">The units of the tenant (or app).</param>
+    /// <param name="id">The unit.</param>
+    public static UnitPath? Find(UnitTree tree, UnitId id)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        return tree.WithAbove(id) is { Count: > 0 } units
+            ? new StoredUnitPath(units.Reverse().Select(unit => KeyValuePair.Create(unit.UnitType, unit.Id)))
+            : null;
+    }
+
     /// <summary>The unit of this type on the path; <see langword="null"/> when the path has none.</summary>
     /// <param name="unitType">The unit type.</param>
     public UnitId? Find(Type unitType)
@@ -52,6 +64,10 @@ public abstract class UnitPath
 
     /// <summary>The path as text, for logs: <c>Workspace 0193…/Project 0193…</c>.</summary>
     public override string ToString() => string.Join('/', _units.Select(unit => $"{unit.Key.Name} {unit.Value}"));
+
+    private sealed class StoredUnitPath(
+        IEnumerable<KeyValuePair<Type, UnitId>> units
+    ) : UnitPath(units);
 }
 
 /// <summary>A path that ends at a <typeparamref name="TUnit"/>.</summary>

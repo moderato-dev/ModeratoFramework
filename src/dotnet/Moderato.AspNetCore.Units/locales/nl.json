@@ -1,0 +1,10 @@
+{
+  "units.unknown": "Dit onderdeel van de organisatie bestaat niet.",
+  "units.required": "Deze pagina bestaat alleen binnen een onderdeel van de organisatie.",
+  "units.conflict": "Dit verzoek noemt twee verschillende onderdelen van de organisatie.",
+  "units.archived": "Dit onderdeel van de organisatie is gearchiveerd. Je kunt de gegevens lezen, niet wijzigen.",
+  "units.not-found": "Dit onderdeel van de organisatie bestaat niet.",
+  "units.slug-taken": "Deze naam in het adres is hier al in gebruik.",
+  "units.slug-invalid": "Dit is geen geldige naam voor het adres: gebruik kleine letters, cijfers en koppeltekens.",
+  "units.name-invalid": "Vul een naam van maximaal 128 tekens in."
+}
