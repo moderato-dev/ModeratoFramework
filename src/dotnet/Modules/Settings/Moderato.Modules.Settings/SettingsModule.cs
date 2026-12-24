@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
@@ -61,9 +62,13 @@ public sealed class SettingsModule : IFrameworkModule
             provider.GetServices<SettingsDefinition>(),
             provider.GetRequiredService<ILogger<SettingValues>>()));
         services.AddSingleton<ISettingValueSource>(provider => provider.GetRequiredService<SettingValues>());
+        services.AddOptions<SettingsRefreshOptions>()
+            .BindConfiguration(SettingsRefreshOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddSingleton<IHostedService>(provider => new SettingValuesRefresher(
             provider.GetRequiredService<SettingValues>(),
-            settings.RefreshInterval,
+            provider.GetRequiredService<IOptions<SettingsRefreshOptions>>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ISettingValueStore>(provider => new SettingValueStore(
             provider.GetRequiredService<SettingsDbContext>(),

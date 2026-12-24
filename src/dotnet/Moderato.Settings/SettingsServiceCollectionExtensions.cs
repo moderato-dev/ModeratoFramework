@@ -10,12 +10,10 @@ namespace Moderato.Settings;
 /// <summary>Registers a module's settings.</summary>
 public static class SettingsServiceCollectionExtensions
 {
-    /// <summary>Adds a settings class, in the module's <c>Install</c>: code → configuration → platform → tenant. Read
-    /// it with <c>IOptionsSnapshot&lt;T&gt;</c> (the tenant of the scope); a singleton uses
-    /// <c>IOptionsMonitor&lt;T&gt;.Get(tenantId.ToString())</c>. Configuration is checked on start.</summary>
+    /// <summary>Adds a settings class: code → configuration → platform → tenant. Read it with
+    /// <c>IOptionsSnapshot&lt;T&gt;</c>, in a singleton <c>IOptionsMonitor&lt;T&gt;.Get(tenant ID)</c>.</summary>
     /// <param name="services">The services.</param>
-    /// <param name="section">The configuration section, <c>&lt;Module&gt;:&lt;Name&gt;</c>; also the prefix of the
-    /// stored keys.</param>
+    /// <param name="section">The configuration section, <c>&lt;Module&gt;:&lt;Name&gt;</c>; prefix of the keys.</param>
     /// <param name="define">Defines each setting, its layers and the permissions.</param>
     public static OptionsBuilder<TSettings> AddSettings<TSettings>(
         this IServiceCollection services,

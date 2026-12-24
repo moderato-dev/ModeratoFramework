@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Modules.Settings.Infrastructure;
 
-/// <summary>The host's settings of the settings module: its database and how fast other instances follow.</summary>
+/// <summary>The host's settings of the settings module: its database.</summary>
 public sealed class SettingsModuleBuilder
 {
     internal SettingsModuleBuilder()
@@ -13,17 +13,6 @@ public sealed class SettingsModuleBuilder
     }
 
     internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
-
-    internal TimeSpan RefreshInterval { get; private set; } = TimeSpan.FromSeconds(5);
-
-    /// <summary>How often each instance asks the database whether another instance changed a value; default 5 seconds.
-    /// The instance that makes a change uses it at once.</summary>
-    public SettingsModuleBuilder RefreshEvery(TimeSpan interval)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
-        RefreshInterval = interval;
-        return this;
-    }
 
     /// <summary>The settings module's database: SQL Server (schema <c>settings</c>).</summary>
     /// <param name="connectionString">The connection string; often the application's database (one schema per

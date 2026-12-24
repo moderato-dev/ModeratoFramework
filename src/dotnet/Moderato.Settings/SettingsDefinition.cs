@@ -53,8 +53,7 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
     /// <inheritdoc />
     public override Type SettingsType => typeof(TSettings);
 
-    /// <summary>Runs the validations of the settings class on its current values with <paramref name="changes"/>
-    /// applied.</summary>
+    /// <summary>Validates the current values with <paramref name="changes"/> applied.</summary>
     /// <param name="services">The service provider of the scope.</param>
     /// <param name="optionsName">The tenant ID, or <see cref="Options.DefaultName"/> for the platform.</param>
     /// <param name="changes">The new values; a reset is not applied: the value it falls back to was checked

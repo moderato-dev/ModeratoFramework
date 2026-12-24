@@ -7,13 +7,10 @@ namespace Moderato.Settings.Abstractions;
 /// </summary>
 public interface ISettingsWriter
 {
-    /// <summary>Stores the changes in one layer, all or nothing: the whole installation
-    /// (<see cref="SettingLayer.Platform"/>) or the tenant of this scope (<see cref="SettingLayer.Tenant"/>). Audited;
-    /// the next request on this instance reads the new values.</summary>
-    /// <exception cref="UnauthorizedAccessException">The current user lacks the module's permission for this
-    /// layer.</exception>
+    /// <summary>Stores the changes in one layer, all or nothing, audited; the next request here reads them.</summary>
+    /// <exception cref="UnauthorizedAccessException">The user lacks the module's permission for the layer.</exception>
     /// <exception cref="InvalidOperationException">The layer may not set one of the settings, or does not fit the
-    /// scope: a tenant layer without a tenant, the platform layer inside a tenant.</exception>
+    /// scope: the tenant layer without a tenant, the platform layer inside one.</exception>
     Task<Result<ChangeSettingsError>> ChangeAsync<TSettings>(
         SettingLayer layer,
         Action<SettingChanges<TSettings>> change,

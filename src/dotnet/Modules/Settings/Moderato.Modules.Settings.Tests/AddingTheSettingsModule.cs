@@ -49,10 +49,28 @@ public sealed class AddingTheSettingsModule
     }
 
     [Fact]
+    public async Task Without_its_database_the_host_does_not_start_unless_loading_is_off()
+    {
+        await Assert.ThrowsAnyAsync<Exception>(() => StartAsync(isRefreshEnabled: true));
+        await StartAsync(isRefreshEnabled: false);
+    }
+
+    [Fact]
     public void Migrates_in_the_Settings_database() =>
         Assert.Equal(
             ["Settings"],
             new MigratorBuilder().AddSettings().Steps.Select(step => step.ConnectionStringName));
+
+    private static async Task StartAsync(bool isRefreshEnabled)
+    {
+        var builder = Builder();
+        builder.Configuration["Moderato:Settings:Refresh:IsEnabled"] = isRefreshEnabled.ToString();
+        builder.AddSettingsModule(settings => settings.UseSqlServer(
+            "Server=tcp:127.0.0.1,1;Database=none;Connect Timeout=1;Encrypt=false;User ID=x;Password=x"));
+        using var host = builder.Build();
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.StopAsync(TestContext.Current.CancellationToken);
+    }
 
     private static HostApplicationBuilder Builder() =>
         Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());

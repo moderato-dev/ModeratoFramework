@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.OpenApi;
 
 namespace Moderato.Modules.Settings.Infrastructure;
@@ -7,14 +8,16 @@ namespace Moderato.Modules.Settings.Infrastructure;
 // message reaches one instance of the app, not all.
 internal sealed class SettingValuesRefresher(
     SettingValues values,
-    TimeSpan interval,
+    IOptions<SettingsRefreshOptions> options,
     TimeProvider time
 ) : BackgroundService,
     IHostedLifecycleService
 {
+    private bool IsRunning => options.Value.IsEnabled && !BuildTimeDocument.IsGenerating;
+
     // Fails the start: running on defaults could silently weaken a policy an admin set.
     public Task StartingAsync(CancellationToken cancellationToken) =>
-        BuildTimeDocument.IsGenerating ? Task.CompletedTask : values.RefreshAsync(cancellationToken);
+        IsRunning ? values.RefreshAsync(cancellationToken) : Task.CompletedTask;
 
     public Task StartedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -24,10 +27,10 @@ internal sealed class SettingValuesRefresher(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (BuildTimeDocument.IsGenerating)
+        if (!IsRunning)
             return;
 
-        using var timer = new PeriodicTimer(interval, time);
+        using var timer = new PeriodicTimer(options.Value.Interval, time);
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
             await values.TryRefreshAsync(stoppingToken).ConfigureAwait(false);
     }

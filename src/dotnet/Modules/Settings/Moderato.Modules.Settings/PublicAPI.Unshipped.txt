@@ -1,13 +1,19 @@
 #nullable enable
+const Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.SectionName = "Moderato:Settings:Refresh" -> string!
 const Moderato.Modules.Settings.Infrastructure.SettingsTables.RevisionTableName = "SettingsRevision" -> string!
 const Moderato.Modules.Settings.Infrastructure.SettingsTables.Schema = "settings" -> string!
 const Moderato.Modules.Settings.Infrastructure.SettingsTables.ValuesTableName = "SettingValues" -> string!
 const Moderato.Modules.Settings.SettingsModule.AuditedEntityType = "setting" -> string!
 const Moderato.Modules.Settings.SettingsModule.ModuleName = "settings" -> string!
 Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder
-Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder.RefreshEvery(System.TimeSpan interval) -> Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!
 Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!
 Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!
+Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions
+Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.Interval.get -> System.TimeSpan
+Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.Interval.set -> void
+Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.IsEnabled.get -> bool
+Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.IsEnabled.set -> void
+Moderato.Modules.Settings.Infrastructure.SettingsRefreshOptions.SettingsRefreshOptions() -> void
 Moderato.Modules.Settings.Infrastructure.SettingsTables
 Moderato.Modules.Settings.SettingsModule
 Moderato.Modules.Settings.SettingsModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
