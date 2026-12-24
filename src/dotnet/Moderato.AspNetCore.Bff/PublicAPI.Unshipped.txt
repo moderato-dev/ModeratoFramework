@@ -97,7 +97,6 @@ const Moderato.AspNetCore.Bff.BffDefaults.UserPath = "/bff/user" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.WindowsScheme = "windows" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.CsrfHeaderRequired = "bff.csrf-header-required" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.LogoutSessionMismatch = "bff.logout-session-mismatch" -> string!
-const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFailed = "bff.sign-in-failed" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInRateLimited = "bff.sign-in-rate-limited" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.UnknownSignInScheme = "bff.unknown-sign-in-scheme" -> string!
 override Moderato.AspNetCore.Bff.BffSchemesResponse.Equals(object? obj) -> bool

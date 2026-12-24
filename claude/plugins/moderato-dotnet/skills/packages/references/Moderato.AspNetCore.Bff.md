@@ -32,7 +32,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |-|-|
 |`GET /bff/login?returnUrl=/x`|302 to the authorize endpoint (`response_type=code`, S256 `code_challenge`, `state`, `nonce`); signed in: 302 to `/x`|
 |`GET /bff/login?scheme=<name>&returnUrl=/x`|Challenges that sign-in scheme (one of `/bff/schemes`); other names 400 `bff.unknown-sign-in-scheme`|
-|`GET /bff/login?scheme=windows&returnUrl=/x`|401 `WWW-Authenticate: Negotiate`; the browser repeats the request with its token: session cookie (only the mapped claims, `sub` = SID), 302 to `/x`. No SID: 403 `bff.sign-in-failed`, a warning log, no session. Negotiate only here, never per request|
+|`GET /bff/login?scheme=windows&returnUrl=/x`|401 `WWW-Authenticate: Negotiate`; the browser repeats the request with its token: session cookie (only the mapped claims, `sub` = SID), 302 to `/x`. No SID: 302 to `/sign-in-refused`, a warning log, no session. Negotiate only here, never per request|
 |`GET /bff/login?scheme=local&returnUrl=/x`, and `/bff/login` when there is a choice (more schemes with a display name, or `local`)|302 to the sign-in page `/account?returnUrl=/x`. One provider only: straight to it|
 |`/bff/sign-in…`|The sign-in page's own API ([below](#sign-in-flow))|
 |`GET /sign-in-refused`|Where a sign-in ends that the provider or the app refused (access denied, sign-in policy); a page of the web app|

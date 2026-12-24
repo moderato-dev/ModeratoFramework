@@ -12,11 +12,6 @@ public static class BffProblemCodes
     /// <summary>400: <c>/bff/login?scheme=</c> names no sign-in scheme of the app.</summary>
     public const string UnknownSignInScheme = "bff.unknown-sign-in-scheme";
 
-    /// <summary>
-    /// 403: the sign-in scheme authenticated a user the session cannot hold (a Windows user without a SID).
-    /// </summary>
-    public const string SignInFailed = "bff.sign-in-failed";
-
     /// <summary>400: the sign-in page sent no user name, or a longer one than 256 characters.</summary>
     public const string SignInUserNameRequired = "bff.sign-in-user-name-required";
 

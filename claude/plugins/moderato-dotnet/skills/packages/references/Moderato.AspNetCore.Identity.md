@@ -34,7 +34,7 @@ builder.AddModeratoIdentity(i => i
 |Login|OpenID Connect: provider `<scheme>\|<iss>`, key `oid` (Entra ID) else `sub`. Persona: provider `persona`, key = persona id|
 |Known login|Its app user|
 |Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
-|Disabled app user / refused|403 `identity.sign-in-refused`, no session|
+|Disabled app user / refused|No session. OpenID Connect: 302 to `/sign-in-refused` (of the requested tenant). Persona: 403 `identity.sign-in-refused`|
 |Roles|Role source at each sign-in; claims and an own source are copied onto the app user, stored roles are never written back; personas take the roles of `personas.json`|
 |Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
 
@@ -44,7 +44,7 @@ Resolvers match only verified claims (ADR-0036): an e-mail only with `email_veri
 
 Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's. `SetRolesAsync` replaces the roles only: a sign-in never undoes a change an admin makes at the same moment. The identity module stores them in ASP.NET Core Identity (ADR-0062); an own store: `UseAppUserStore<T>()`.
 
-Tenant: sign-in and role refresh run in a scope of their own, in the tenant the session names (the store sees the scope's `ITenantContext`); an unknown tenant is refused (403 `identity.sign-in-refused`) before anything is created; without a tenant claim: the host scope.
+Tenant: sign-in and role refresh run in a scope of their own, in the tenant the session names (the store sees the scope's `ITenantContext`); an unknown tenant is refused (see the table) before anything is created; without a tenant claim: the host scope.
 
 Member of a tenant: the identity provider's tenant claim, or, when the ID token names no tenant and the store has users per tenant (`IAppUserStore.HasUsersPerTenant`), a known login in the tenant the sign-in asks for (`/bff/login?tenant=<id>`, tenant path) or its named first admin (`IFirstTenantAdmin`, the identity module). Anyone else ends on `/bff/tenant-no-access`, also with the policy `Open`: the visitor chooses that tenant, not the provider.
 

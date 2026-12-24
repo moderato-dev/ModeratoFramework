@@ -119,10 +119,8 @@ public static class BffEndpointRouteBuilderExtensions
                 BffLog.WindowsUserWithoutSid(
                     logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions)),
                     result.Principal.Identity?.AuthenticationType);
-                return Problems.Create(
-                    StatusCodes.Status403Forbidden,
-                    BffProblemCodes.SignInFailed,
-                    "The Windows user has no SID, the session's subject.");
+                return TypedResults.LocalRedirect(
+                    await SessionTenants.UrlInTenantAsync(context, requested, BffDefaults.SignInRefusedPath));
             }
 
             return TypedResults.LocalRedirect(await TenantSignIn.SignInAsync(context, session, requested, target));
