@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
@@ -34,7 +35,8 @@ internal sealed class RolesApp(
         string connectionString,
         bool hasTenants = true,
         bool hasOwnRoles = true,
-        Action<ManagedRolesBuilder>? roles = null)
+        Action<ManagedRolesBuilder>? roles = null,
+        Action<DbContextOptionsBuilder>? database = null)
     {
         var level = hasTenants ? RoleLevels.Tenant : RoleLevels.App;
         return new RolesApp(await IdentityApp.StartAsync(
@@ -66,6 +68,8 @@ internal sealed class RolesApp(
                     if (hasTenants)
                         identity.UseUsersPerTenant();
                 });
+                if (database is not null)
+                    builder.Services.ConfigureDbContext<PerTenantIdentityModuleDbContext>(database);
             },
             map: web =>
             {

@@ -1,6 +1,7 @@
 using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
@@ -44,16 +45,38 @@ internal static class TenantAdminGuard
             return await save(cancellationToken);
         }
 
-        return await db.Database.CreateExecutionStrategy().ExecuteAsync(
+        // EnableRetryOnFailure may repeat the lock and the count, never the save: the tracker has accepted it by then.
+        // So the strategy gets the save as a task, and its failure surfaces here.
+        return await await db.Database.CreateExecutionStrategy().ExecuteAsync(
             async token =>
             {
                 await using var transaction = await db.Database.BeginTransactionAsync(token);
                 await CheckAsync(db, tenantId, adminRole, leaving, token);
-                var saved = await save(token);
-                await transaction.CommitAsync(token);
-                return saved;
+                var saving = SaveAndCommitAsync(db, transaction, save, token);
+                await ((Task)saving).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                return saving;
             },
             cancellationToken);
+    }
+
+    private static async Task<int> SaveAndCommitAsync(
+        IdentityModuleDbContext db,
+        IDbContextTransaction transaction,
+        Func<CancellationToken, Task<int>> save,
+        CancellationToken cancellationToken)
+    {
+        var saved = await save(cancellationToken);
+        try
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return saved;
+        }
+        catch
+        {
+            // What was not committed must not look saved to the rest of this scope.
+            db.ChangeTracker.Clear();
+            throw;
+        }
     }
 
     private static async Task CheckAsync(
