@@ -13,13 +13,15 @@ using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.EntityFrameworkCore.StronglyTypedValues;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.StronglyTypedValues;
+using Moderato.Units;
 
 namespace Banking.Infrastructure.Database;
 
 // <snippet:banking-db-context>
-public sealed class BankingDbContext(
+public sealed partial class BankingDbContext(
     DbContextOptions<BankingDbContext> options,
     ITenantContext tenantContext,
+    IUnitContext unitContext,                   // only in an app with units (units.md)
     IEnumerable<IStronglyTypedValueCatalog> idCatalogs
 ) : DbContext(options),
     ITenantIsolatedDbContext
@@ -43,7 +45,8 @@ public sealed class BankingDbContext(
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        // <snippet-hide> Customer (PrimaryAccount as a complex property) and Transfer: the same shape
+        // <snippet-hide> units (units.md); Customer (PrimaryAccount as a complex property), Transfer: the same shape
+        MapUnits(modelBuilder);
         modelBuilder.Entity<Customer>(customer =>
         {
             customer.ToTable("Customers");

@@ -35,6 +35,7 @@ builder.AddModeratoSharedSecret("Payments:FakePsp:WebhookSecret");
 |-|-|
 |Container|`ValidateScopes` + `ValidateOnBuild` in every environment (a captive scoped service stops the host)|
 |Clock|`TimeProvider.System` unless the app registered one first|
+|Package without its line (ADR-0063)|A `Moderato.*` package marked as opening a door is in the app, but its `Add…()` line was not called: one warning at start names the package and the line. The feature stays off. Add the line or remove the package. How a package is marked: `src/README.md`, New package|
 |Tracing|Sources `Moderato.Context`, `Moderato.Messaging`, `Moderato.Jobs` (constants, not strings), ASP.NET Core (health probes excluded), HttpClient, SqlClient (no statement text)|
 |Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, `Moderato.Files`, ASP.NET Core, HttpClient, runtime|
 |Logs|OpenTelemetry logger (formatted message, scopes)|

@@ -110,6 +110,49 @@ public sealed class MappingTheAggregateDirectly(
     }
 
     [Fact]
+    public async Task An_aggregate_created_with_a_change_of_another_is_stored_in_the_same_save()
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString);
+        var (basketId, _) = await OpenAsync(app, "Karen", lines: 1);
+
+        var created = await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
+        {
+            var basket = await db.Baskets.SingleAsync(b => b.Id == basketId, Token);
+            basket.Rename("Karen Jones");
+            var second = Basket.Open("Karen");
+            second.Add("Product 1", 1);
+            db.AddAggregate(second);
+            (await db.SaveAggregateAsync(basket, Token)).AssertSuccess();
+            return second;
+        });
+
+        Assert.Equal((1L, 1L), (created.Version, await RootAsync<long>("Version", created.Id)));
+        Assert.Equal(1, await LinesAsync("1 = 1", created.Id));
+        Assert.Equal(2L, (await ChangeAsync(app, created.Id, basket => basket.Rename("Karen S."))).Version);
+    }
+
+    [Fact]
+    public async Task An_aggregate_created_with_a_change_that_conflicts_is_not_stored()
+    {
+        await using var app = await OrdersApp.StartAsync(database.ConnectionString);
+        var (basketId, _) = await OpenAsync(app, "Margaret", lines: 1);
+
+        var saved = await app.InTenantAsync(TestTenants.Acme, async (db, _) =>
+        {
+            var basket = await db.Baskets.SingleAsync(b => b.Id == basketId, Token);
+            (await ChangeAsync(app, basketId, other => other.Rename("Margaret H."))).Result.AssertSuccess();
+            basket.Rename("Margaret Hamilton");
+            db.AddAggregate(Basket.Open("Not stored"));
+            return await db.SaveAggregateAsync(basket, Token);
+        });
+
+        saved.AssertFailure().Is<ConcurrencyConflictError>();
+        Assert.Equal(
+            0,
+            await database.ScalarAsync<int>("SELECT COUNT(*) FROM orders.Baskets WHERE Customer = 'Not stored'"));
+    }
+
+    [Fact]
     public async Task Another_tenant_does_not_see_the_aggregate()
     {
         await using var app = await OrdersApp.StartAsync(database.ConnectionString);

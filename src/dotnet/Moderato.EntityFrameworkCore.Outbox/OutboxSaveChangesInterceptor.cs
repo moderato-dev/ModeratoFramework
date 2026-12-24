@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Runtime.CompilerServices;
+using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Moderato.Messaging;
@@ -58,14 +59,18 @@ internal sealed class OutboxSaveChangesInterceptor(
         if (context is null || !DetachSavedRows(context))
             return;
 
-        if (context.Database.CurrentTransaction is null)
-        {
-            signal.Notify();
-        }
-        else
-        {
+        if (context.Database.CurrentTransaction is not null)
             _awaitingCommit.AddOrUpdate(context, this);
-        }
+        else if (Transaction.Current is { } ambient)
+            ambient.TransactionCompleted += NotifyWhenCommitted;
+        else
+            signal.Notify();
+    }
+
+    private void NotifyWhenCommitted(object? sender, TransactionEventArgs completed)
+    {
+        if (completed.Transaction?.TransactionInformation.Status == TransactionStatus.Committed)
+            signal.Notify();
     }
 
     private void AfterCommit(DbContext? context)

@@ -22,6 +22,9 @@
     <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <!-- The app that signs in through the app users, as the identity building blocks test it. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <!-- A tenant with its first admin in one go. -->
+    <ProjectReference Include="../../Tenants/Moderato.Modules.Tenants/Moderato.Modules.Tenants.csproj" />
+    <ProjectReference Include="../../Tenants/Moderato.Modules.Tenants.Migrations/Moderato.Modules.Tenants.Migrations.csproj" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
     <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />

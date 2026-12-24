@@ -3,12 +3,17 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy;
 
-internal sealed class MultiTenancyOptionsValidator : IValidateOptions<MultiTenancyOptions>
+internal sealed class MultiTenancyOptionsValidator(
+    Func<bool> isConfigurationUsed
+) : IValidateOptions<MultiTenancyOptions>
 {
     private const string Tenants = $"{MultiTenancyOptions.SectionName}:{nameof(MultiTenancyOptions.Tenants)}";
 
     public ValidateOptionsResult Validate(string? name, MultiTenancyOptions options)
     {
+        if (!isConfigurationUsed())
+            return ValidateOptionsResult.Skip;
+
         if (options.Tenants.Count == 0)
             return ValidateOptionsResult.Fail($"{Tenants} is empty; list at least one tenant.");
 

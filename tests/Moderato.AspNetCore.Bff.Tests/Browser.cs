@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.TestHost;
+using Moderato.Context;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -11,6 +12,8 @@ namespace Moderato.AspNetCore.Bff.Tests;
 internal sealed class Browser : IDisposable
 {
     public static readonly Uri Origin = new("https://app.test/");
+
+    private static readonly HttpRequestOptionsKey<bool> IsCrossSite = new("cross-site");
 
     private readonly HttpClient _client;
 
@@ -43,18 +46,47 @@ internal sealed class Browser : IDisposable
         SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false, authorization);
 
     /// <summary>A fetch of the shell: <c>X-CSRF: 1</c> unless <paramref name="hasCsrfHeader"/> is false.</summary>
-    public Task<HttpResponseMessage> FetchAsync(string path, HttpMethod? method = null, bool hasCsrfHeader = true) =>
-        SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader);
+    public Task<HttpResponseMessage> FetchAsync(
+        string path,
+        HttpMethod? method = null,
+        bool hasCsrfHeader = true,
+        string? tenantHeader = null) =>
+        SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader, tenantHeader: tenantHeader);
 
-    /// <summary>The identity provider's auto-submitted form post back to the app.</summary>
-    public async Task<HttpResponseMessage> PostFormAsync(Uri url, IReadOnlyDictionary<string, string> fields)
+    /// <summary>A fetch of the shell with a JSON body and, for a change, the version it read
+    /// (<c>If-Match</c>).</summary>
+    public async Task<HttpResponseMessage> SendJsonAsync(
+        HttpMethod method,
+        string path,
+        object? body = null,
+        long? version = null)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        request.Headers.Add("X-CSRF", "1");
+        if (body is not null)
+            request.Content = JsonContent.Create(body);
+        if (version is not null)
+            request.Headers.IfMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue($"\"{version}\""));
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A form post; <paramref name="isCrossSite"/>: the identity provider's auto-submitted one back to the
+    /// app, without the <c>SameSite=Strict</c> cookies.</summary>
+    public async Task<HttpResponseMessage> PostFormAsync(
+        Uri url,
+        IReadOnlyDictionary<string, string> fields,
+        bool isCrossSite = false)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = new FormUrlEncodedContent(fields)
         };
+        request.Options.Set(IsCrossSite, isCrossSite);
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
+
+    /// <summary>Puts a cookie back, as someone who copied it would.</summary>
+    public void SetCookie(BrowserCookie cookie) => _cookies[cookie.Name] = cookie;
 
     public void Dispose() => _client.Dispose();
 
@@ -62,21 +94,25 @@ internal sealed class Browser : IDisposable
         HttpMethod method,
         string pathOrUrl,
         bool hasCsrfHeader,
-        System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null)
+        System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null,
+        string? tenantHeader = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(pathOrUrl, UriKind.RelativeOrAbsolute));
         request.Headers.Authorization = authorization;
         if (hasCsrfHeader)
             request.Headers.Add("X-CSRF", "1");
+        if (tenantHeader is not null)
+            request.Headers.Add(ContextHeaders.TenantId, tenantHeader);
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
     private bool IsExpired(BrowserCookie cookie) => cookie.Expires is { } expires && expires <= _time.GetUtcNow();
 
-    private string CookieHeader(Uri uri) => string.Join(
+    private string CookieHeader(Uri uri, bool isCrossSite) => string.Join(
         "; ",
-        Cookies.Where(cookie => uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal)).Select(
-            cookie => $"{cookie.Name}={cookie.Value}"));
+        Cookies.Where(cookie => !(isCrossSite && cookie.IsStrict)
+            && uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal))
+            .Select(cookie => $"{cookie.Name}={cookie.Value}"));
 
     // Name=value; Path=…; Expires=…; Max-Age=…; other attributes are kept by the server's rules (Secure, HttpOnly,
     // SameSite).
@@ -87,6 +123,7 @@ internal sealed class Browser : IDisposable
         var name = parts[0][..separator];
         var value = parts[0][(separator + 1)..];
         var path = "/";
+        var isStrict = false;
         DateTimeOffset? expires = null;
         foreach (var attribute in parts.Skip(1))
         {
@@ -95,6 +132,8 @@ internal sealed class Browser : IDisposable
                 : (attribute, "");
             if (key.Equals("path", StringComparison.OrdinalIgnoreCase))
                 path = attributeValue;
+            else if (key.Equals("samesite", StringComparison.OrdinalIgnoreCase))
+                isStrict = attributeValue.Equals("strict", StringComparison.OrdinalIgnoreCase);
             else if (key.Equals("max-age", StringComparison.OrdinalIgnoreCase))
                 expires = _time.GetUtcNow().AddSeconds(int.Parse(attributeValue, CultureInfo.InvariantCulture));
             else if (key.Equals("expires", StringComparison.OrdinalIgnoreCase) && expires is null)
@@ -104,7 +143,7 @@ internal sealed class Browser : IDisposable
                     DateTimeStyles.AssumeUniversal);
         }
 
-        _cookies[name] = new BrowserCookie(name, value, path, expires);
+        _cookies[name] = new BrowserCookie(name, value, path, expires, isStrict);
         if (IsExpired(_cookies[name]))
             _cookies.Remove(name);
     }
@@ -117,7 +156,9 @@ internal sealed class Browser : IDisposable
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
-            var header = browser.CookieHeader(request.RequestUri!);
+            var header = browser.CookieHeader(
+                request.RequestUri!,
+                request.Options.TryGetValue(IsCrossSite, out var isCrossSite) && isCrossSite);
             if (header.Length > 0)
                 request.Headers.Add("Cookie", header);
             var response = await base.SendAsync(request, cancellationToken);
@@ -137,5 +178,6 @@ internal sealed record BrowserCookie(
     string Name,
     string Value,
     string Path,
-    DateTimeOffset? Expires
+    DateTimeOffset? Expires,
+    bool IsStrict
 );

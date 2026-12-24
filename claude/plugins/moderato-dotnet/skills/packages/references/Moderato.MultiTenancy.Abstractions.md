@@ -21,8 +21,8 @@ var tenant = await catalog.FindAsync(tenantId, cancellationToken);   // null = u
 |-|-|
 |`ITenantContext`|`TenantId? TenantId`: the scope's tenant; `null` = host scope|
 |`IsHostScope` · `RequiredTenantId`|Extension members on `ITenantContext`|
-|`ITenantCatalog`|`GetAllAsync` (ordered by ID), `FindAsync`; asked per request, message and job: answer from memory|
-|`TenantInfo(TenantId Id, TenantSlug Slug, string Name)`|A catalog entry|
+|`ITenantCatalog`|`GetAllAsync` (ordered by ID), `FindAsync`, `FindBySlugAsync` (also a former slug that still redirects: redirect when `tenant.Slug` differs); asked per request, message and job: answer from memory|
+|`TenantInfo(TenantId Id, TenantSlug Slug, string Name)`|A catalog entry; `Status`, `IsSuspended`|
 
 ## Behaviour
 |Case|Result|

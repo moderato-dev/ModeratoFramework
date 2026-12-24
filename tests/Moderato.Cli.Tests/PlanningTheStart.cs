@@ -8,7 +8,15 @@ public sealed class PlanningTheStart
 
     private static string[] Plan(string answers, string version = "1.4.0", bool isBuildIncluded = true)
     {
-        var resolved = Answers.Resolve(AppSchema.Load(), JsonNode.Parse(answers)!.AsObject(), prompter: null);
+        var given = JsonNode.Parse(answers)!.AsObject();
+        if (!given.ContainsKey("singleTenant"))
+        {
+            given.TryAdd("tenantResolvers", "path");
+            given.TryAdd("tenantCatalog", "configuration");
+            given.TryAdd("userScope", "provider");
+        }
+
+        var resolved = Answers.Resolve(AppSchema.Load(), given, prompter: null);
         return [
             .. StartPlan.Create(resolved, new StartSettings(Output, version, isBuildIncluded)).Select(
                 step => step.Describe(Output))
@@ -21,7 +29,8 @@ public sealed class PlanningTheStart
         Assert.Equal(
         [
             "dotnet new install Moderato.Templates::1.4.0 --force",
-            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake",
+            "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --auth fake "
+            + "--tenant-resolvers path --tenant-catalog configuration --user-scope provider",
             "move the generated files from .moderato-new into . (an existing README or LICENSE is kept)",
             "write .claude/settings.json: marketplace github moderato-dev/ModeratoFramework at v1.4.0, plugin moderato",
             "fill the choices in CLAUDE.md",
@@ -43,6 +52,7 @@ public sealed class PlanningTheStart
         Assert.Equal("dotnet new install Moderato.Templates::1.4.0 --force --add-source /packs/nuget", plan[0]);
         Assert.Equal(
             "dotnet new moderato-app -n Ticketing -o .moderato-new --moderato-version 1.4.0 --worker --auth none "
+            + "--tenant-resolvers path --tenant-catalog configuration --user-scope provider "
             + "--local-feed /packs/nuget --local-js /packs/npm",
             plan[1]);
     }
@@ -62,6 +72,15 @@ public sealed class PlanningTheStart
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam" }""");
 
         Assert.Contains("--tenants contoso,fabrikam", plan[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_single_tenant_app_gets_single_tenant_modules()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true, "modules": "Catalog" }""");
+
+        Assert.EndsWith("--auth fake --single-tenant", plan[1], StringComparison.Ordinal);
+        Assert.Equal("dotnet new moderato-module -n Catalog --app Ticketing --single-tenant", plan[3]);
     }
 
     [Fact]
@@ -147,8 +166,8 @@ public sealed class PlanningTheStart
     [InlineData("windows")]
     public void The_generate_step_passes_auth_to_the_template(string auth)
     {
-        Assert.EndsWith(
-            $" --auth {auth}",
+        Assert.Contains(
+            $" --auth {auth} ",
             Plan($$"""{ "name": "Ticketing", "auth": "{{auth}}" }""")[1],
             StringComparison.Ordinal);
     }

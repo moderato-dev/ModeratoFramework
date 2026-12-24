@@ -33,6 +33,7 @@ export { Heading } from './layout/Heading/Heading.js';
 export { PageHeader } from './layout/PageHeader/PageHeader.js';
 export { Stack } from './layout/Stack/Stack.js';
 export { Text } from './layout/Text/Text.js';
+export { Breadcrumb } from './navigation/Breadcrumb/Breadcrumb.js';
 export { Tabs } from './navigation/Tabs/Tabs.js';
 export { Dialog } from './overlays/Dialog/Dialog.js';
 export { Menu } from './overlays/Menu/Menu.js';

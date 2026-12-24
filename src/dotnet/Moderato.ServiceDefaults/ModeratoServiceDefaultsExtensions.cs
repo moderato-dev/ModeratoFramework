@@ -80,6 +80,7 @@ public static class ModeratoServiceDefaultsExtensions
         AddRequestLimits(services, settings);
         AddCors(services, settings);
         AddRateLimiting(services, settings);
+        AddOptInPackageCheck(services);
         return builder;
     }
 
@@ -120,6 +121,16 @@ public static class ModeratoServiceDefaultsExtensions
             new HealthCheckOptions { Predicate = check => check.Tags.Contains(ModeratoHealth.ReadyTag) })
             .AllowAnonymous().DisableRateLimiting().DisableRequestTimeout();
         return endpoints;
+    }
+
+    private static void AddOptInPackageCheck(IServiceCollection services)
+    {
+        services.TryAddSingleton(_ => new OptInPackages(OptInPackages.FrameworkAssembliesInTheApp()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, OptInPackageCheck>(
+            provider => new OptInPackageCheck(
+                services,
+                provider.GetRequiredService<OptInPackages>(),
+                provider.GetRequiredService<ILogger<OptInPackageCheck>>())));
     }
 
     private static void AddTelemetry(IHostApplicationBuilder builder, ModeratoServiceDefaultsOptions settings)

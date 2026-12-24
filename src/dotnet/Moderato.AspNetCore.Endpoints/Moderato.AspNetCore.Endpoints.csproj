@@ -1,8 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Authorization/Moderato.Authorization.csproj" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
     <!-- Paging defaults (PageRequest). -->
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- The default IUnitAccess: it follows the claim type of PermissionOptions. -->
+    <ProjectReference Include="../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <!-- The unit of the request: a permission policy asks the roles on it. -->
+    <ProjectReference Include="../Moderato.Units/Moderato.Units.csproj" />
   </ItemGroup>
 </Project>

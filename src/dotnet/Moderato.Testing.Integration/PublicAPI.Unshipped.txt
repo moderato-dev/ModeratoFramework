@@ -96,6 +96,11 @@ Moderato.Testing.Integration.FakeOidcUser.TenantId.get -> System.Guid?
 Moderato.Testing.Integration.FakeOidcUser.TenantId.init -> void
 Moderato.Testing.Integration.HttpRequestExtensions
 Moderato.Testing.Integration.HttpResponseAssertions
+Moderato.Testing.Integration.InMemorySecretStore
+Moderato.Testing.Integration.InMemorySecretStore.DeleteAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Testing.Integration.InMemorySecretStore.FindAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+Moderato.Testing.Integration.InMemorySecretStore.InMemorySecretStore() -> void
+Moderato.Testing.Integration.InMemorySecretStore.SetAsync(string! name, string! value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.ConfigureServices(System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! configure) -> Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint!>!
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.Jobs.get -> Moderato.Jobs.InMemory.InMemoryJobs!
@@ -271,3 +276,8 @@ virtual Moderato.Testing.Integration.DatabaseFixture.InitializeAsync() -> System
 virtual Moderato.Testing.Integration.DatabaseFixture.MigrateAsync(string! connectionString, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual Moderato.Testing.Integration.ModuleFixture<TModule>.ConfigureHost(Moderato.Testing.Integration.ModuleHostBuilder! builder) -> void
 virtual Moderato.Testing.Integration.ModuleFixture<TModule>.OtherConnectionStringNames.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
+Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
+Moderato.Testing.Integration.ModuleHostBuilder.WithoutMultiTenancy() -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.get -> bool
+Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.init -> void

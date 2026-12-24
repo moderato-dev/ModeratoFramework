@@ -52,6 +52,9 @@ public static class DiagnosticIds
     /// <summary>An optional filter on a query without <c>WhereIf</c>.</summary>
     public const string OptionalFilter = "MOD0404";
 
+    /// <summary>A use-case handler that can save more than once in one run (ADR-0021).</summary>
+    public const string SavesMoreThanOnce = "MOD0405";
+
     /// <summary>A project references a layer of its own module it must not see.</summary>
     public const string LayerReference = "MOD0501";
 

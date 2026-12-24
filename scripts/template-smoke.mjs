@@ -6,7 +6,7 @@
 //   (default)  pack .nuget-local/ and .npm-local/ unless their stamp matches the pack inputs (scripts/lib/pack-inputs.mjs, #128)
 //   --pack     always pack
 //   --no-pack  reuse the current .nuget-local/, repack the templates only
-//   --write-fixture  write the generators' fixture of the ListProducts operation instead of comparing it (after a change of the query template)
+//   --write-fixture  write the generators' fixtures of the ListProducts and GetProduct operations instead of comparing them (after a change of the query or get template)
 //   --keep     keep the generated folder (its path is printed)
 // Frontend: the generated app's pnpm workspace resolves @moderato-dev/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
 // installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
@@ -44,6 +44,8 @@ const WORDS_MODULE = 'HROrders2Go';   // an acronym, more words and a digit: its
 const features = [
   { name: 'AddProduct', aggregate: 'Product', area: 'Products', kind: 'command', action: 'add' },
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
+  { name: 'GetProduct', aggregate: 'Product', area: 'Products', kind: 'get', action: 'get' },
+  { name: 'FindProducts', aggregate: 'Product', area: 'Products', kind: 'lookup', action: 'find' },
 ];
 
 const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
@@ -119,9 +121,9 @@ try {
   // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
   // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
   step('moderato-app without --auth fails; --auth none, windows, local and --api-auth bearer generate and build');
-  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
+  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--tenant-resolvers', 'path', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
-  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--tenant-resolvers', 'header', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
   if (/Bff|Bearer|"Authentication"|AddAuthentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
@@ -130,11 +132,11 @@ try {
   if (/Moderato\.Jobs\.Hangfire|Moderato\.Messaging\.AzureServiceBus/.test(noSignInPackages)) throw new Error('the default adapters still reference Hangfire or Service Bus');
   if (existsSync(noSignIn('tools', 'E2eHost'))) throw new Error('the default adapters still generate tools/E2eHost (E2E-full on the production adapters)');
   if (/framework #210|not available/.test(readFileSync(noSignIn('scripts', 'e2e', 'run.mjs'), 'utf8'))) throw new Error('scripts/e2e/run.mjs still disables --full');
-  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--tenant-resolvers', 'subdomain', '--tenant-catalog', 'database', '--user-scope', 'provider', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
-  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--tenant-resolvers', 'session', '--tenant-catalog', 'configuration', '--user-scope', 'per-tenant', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityModuleUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
   if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity(hasUsersPerTenant: true)')) throw new Error('--auth local does not migrate the identity module');
@@ -142,23 +144,45 @@ try {
   if (localTopics.map((topic) => topic.Name).join() !== 'identity') throw new Error('--auth local: the emulator config lacks the topic of the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
-  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
   if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
+  // --tenant-catalog database --user-scope per-tenant (#273): the tenant and identity modules, the platform admin and its screens.
+  dotnetNew(['moderato-app', '-n', 'TenantModule', '--auth', 'oidc', '--tenant-resolvers', 'session', '--tenant-catalog', 'database', '--user-scope', 'per-tenant', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const tenantModule = (...path) => readFileSync(join(work, 'TenantModule', ...path), 'utf8');
+  for (const [file, text] of [
+    ['src/TenantModule.Host/Program.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Program.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
+    ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddTenants()'], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddIdentity(hasUsersPerTenant: true)'],
+    ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/src/home.tsx', '<TenantChooser>'], ['src/web/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/src/features.ts', 'tenantsFeature,'],
+  ]) if (!tenantModule(...file.split('/')).includes(text)) throw new Error(`--tenant-catalog database: ${file} lacks ${text}`);
+  if (!JSON.parse(tenantModule('personas.json')).some((persona) => persona.id === 'platform' && !persona.tenantId)) throw new Error('--tenant-catalog database: personas.json has no platform admin');
+  for (const host of ['Host', 'Worker']) if (tenantModule('src', `TenantModule.${host}`, 'appsettings.json').includes('"Tenants"')) throw new Error(`--tenant-catalog database: the ${host} still lists tenants`);
+  // --single-tenant (#265): no tenant code in the app or its module.
+  dotnetNew(['moderato-app', '-n', 'OneTenant', '--auth', 'local', '--single-tenant', '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const oneTenant = join(work, 'OneTenant');
+  dotnetNew(['moderato-module', '-n', MODULE, '--app', 'OneTenant', '--single-tenant'], oneTenant);
+  for (const file of walk(oneTenant).filter((f) => /\.(cs|json|ts|tsx)$/.test(f)))
+    if (/AddModeratoMultiTenancy|ITenantContext|TenantIsolation|UsersPerTenant\(|"Tenants"|"tenantId"|tenantPath/.test(readFileSync(join(oneTenant, file), 'utf8'))) throw new Error(`--single-tenant leaves tenant code in ${file}`);
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'TenantModule', 'OneTenant']) {
     const locales = join(work, generated, 'src', 'web', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
   }
   // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'TenantModule', 'OneTenant']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }
   rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
   rmSync(join(work, 'BearerApi'), { recursive: true, force: true });
+  run('dotnet', ['test', ...lockFree, built, '--project', join('tests', 'TenantModule.ConventionTests')], { cwd: join(work, 'TenantModule') });
+  rmSync(join(work, 'TenantModule'), { recursive: true, force: true });
+  const oneTenantConventions = ['test', ...lockFree, built, '--project', join('tests', 'OneTenant.ConventionTests')];
+  run('dotnet', oneTenantConventions, { cwd: oneTenant, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  run('dotnet', oneTenantConventions.filter((arg) => arg !== built), { cwd: oneTenant });   // the emulator config is copied at build
+  rmSync(oneTenant, { recursive: true, force: true });
 
   // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
   // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.
@@ -182,15 +206,18 @@ try {
     const wired = wireFeatureIntoModule({ module: WORDS_MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
     writeFileSync(noSignInModuleFile, wired.module);
     writeFileSync(noSignInPermissionsFile, wired.permissions);
-    if (kind === 'command') {   // its domain error needs a text in each of the app's languages (default en,nl)
-      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+    if (kind === 'command' || kind === 'get') {   // its domain error needs a text in each of the app's languages (default en,nl)
+      const code = kind === 'get' ? 'not-found' : `${kebab(feature)}-not-allowed`;
+      for (const [locale, text] of [['en', 'No.'], ['nl', 'Nee.']]) {
         const file = noSignInModule(`${WORDS_MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
-        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${kebab(feature)}-not-allowed`, text));
+        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${code}`, text));
       }
     }
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
+  addNoSignInFeature('GetProduct', 'Product', true, 'get');
+  addNoSignInFeature('FindProducts', 'Product', true, 'lookup');
   const anonymousEndpoint = readFileSync(noSignInModule(`${WORDS_MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
   if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${WORDS_MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
@@ -221,7 +248,7 @@ try {
   rmSync(noSignIn(), { recursive: true, force: true });
 
   step(`moderato-app -n ${APP} --auth fake --worker --tenants "contoso, fabrikam" --languages en,fr`);
-  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--tenant-resolvers', 'path', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   step('security workflow and triage files (#102)');
   for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
     if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);
@@ -285,9 +312,11 @@ try {
     });
     write([...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`], wired.module);
     write([...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`], wired.permissions);
-    if (feature.kind === 'command') {
-      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;   // the app's languages: en,fr (languages.json)
-      for (const [locale, text] of [['en', 'Not allowed.'], ['fr', 'Non autorisé.']]) {
+    if (feature.kind === 'command' || feature.kind === 'get') {
+      const [key, en, fr] = feature.kind === 'get'
+        ? [`${kebab(feature.area)}.not-found`, 'Not found.', 'Introuvable.']
+        : [`${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`, 'Not allowed.', 'Non autorisé.'];
+      for (const [locale, text] of [['en', en], ['fr', fr]]) {   // the app's languages: en,fr (languages.json)
         const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
         write(file, addTranslation(read(...file), key, text));
       }
@@ -295,22 +324,27 @@ try {
   }
   buildHasNoWarnings('app + module + features', ['--no-restore']);   // features add sources only: the module's restore still holds
   passes('conventions with the features mapped', [built, '--project', join('tests', `${APP}.ConventionTests`)]);
-  isRed('domain tests', [built, '--project', join('src', MODULE, `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
+  isRed('domain tests', [built, '--project', join('src', MODULE, `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet']);
+  for (const { name } of features.filter(({ kind }) => kind !== 'command')) {
+    if (existsSync(join(app, 'src', MODULE, `${MODULE}.Domain.Tests`, 'Products', `${name}Rules.cs`))) throw new Error(`${name}: a read has no domain test (#57)`);
+  }
 
   step('frontend: install, generate the API client from the module documents of the host');
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
   const apiFile = ['src', `${APP}.Host`, 'openapi', `${kebab(MODULE)}.json`];
   const apiDocument = read(...apiFile);
   if (!apiDocument.includes('"paths"')) throw new Error('The host did not write the OpenAPI document of the module at build.');
-  // The generators' tests check the generated list page against this operation: a changed query template must reach them (#188).
-  const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', 'moderato-feature-query.openapi.json');
-  const queryOperation = JSON.stringify(operationOf(JSON.parse(apiDocument), 'ListProducts'), null, 2) + '\n';
-  if (process.argv.includes('--write-fixture')) {
-    mkdirSync(dirname(fixtureFile), { recursive: true });
-    writeFileSync(fixtureFile, queryOperation);
-    console.log(`   fixture written: ${fixtureFile}`);
+  // The generators' tests check the generated pages against these operations: a changed feature template must reach them (#188).
+  for (const [kind, operationId] of [['query', 'ListProducts'], ['get', 'GetProduct']]) {
+    const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', `moderato-feature-${kind}.openapi.json`);
+    const operation = JSON.stringify(operationOf(JSON.parse(apiDocument), operationId), null, 2) + '\n';
+    if (process.argv.includes('--write-fixture')) {
+      mkdirSync(dirname(fixtureFile), { recursive: true });
+      writeFileSync(fixtureFile, operation);
+      console.log(`   fixture written: ${fixtureFile}`);
+    }
+    else if (readFileSync(fixtureFile, 'utf8').replace(/\r\n/g, '\n') !== operation) throw new Error(`The ${kind} template documents another ${operationId} operation than the fixture of @moderato-dev/generators: run node scripts/template-smoke.mjs --write-fixture, then the generators' tests.`);
   }
-  else if (readFileSync(fixtureFile, 'utf8').replace(/\r\n/g, '\n') !== queryOperation) throw new Error('The query template documents another ListProducts operation than the fixture of @moderato-dev/generators: run node scripts/template-smoke.mjs --write-fixture, then the generators\' tests.');
   pnpm(['api:generate']);
   pnpm(['api:check']);
   console.log('   api: client generated, no drift');
@@ -363,7 +397,7 @@ try {
     passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
     passes('the placeholder flow of the app (a missing database: Moderato.Migrations.Tests)', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 4);   // + the settings check, the tenant names 2
-    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
+    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`)], ['AddProductOverHttp', 'ListProductsOverHttp', 'GetProductOverHttp', 'FindProductsOverHttp']);
     step('the host of E2E-full (tools/E2eHost) starts');
     run(process.execPath, [join('scripts', 'e2e', 'run.mjs'), '--check-host'], { cwd: app });
     console.log('   e2e: tools/E2eHost starts with the host project as content root and is ready');

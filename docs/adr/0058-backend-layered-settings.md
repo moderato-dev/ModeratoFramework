@@ -35,13 +35,41 @@ Accepted · backend · 2026-12-23
 - No generic settings endpoint: each module's API returns what its screens need.
 
 **Storage**
-- Own small `Moderato.Settings` on native blocks (options, `HybridCache`, audit, outbox). One `SettingValue` table with layer and scope.
-- Every change is audited: layer, old and new value (#323). A message through the outbox evicts the cache on every instance.
+- Own small `Moderato.Settings` on native blocks (options, audit, outbox). One `SettingValues` table with layer and scope.
+- Every change is audited: layer, old and new value (#323). Every instance sees it within the refresh interval (Settled in #363).
+
+**Settled in #363**
+- Synchronous reads: every instance loads all stored values in memory before the host starts; a host that cannot load them does not start.
+- Cache per tenant: the options name is the tenant ID, so the native per-name cache is per tenant; the default name is the platform.
+- Other instances: a change raises a one-row revision in its own transaction; each instance polls it (5 s, configurable) and reloads. The instance that made the change reloads at once.
+- Permission: one per module and layer, checked by the endpoint and again by the writer.
+- Unknown key or wrong type in configuration: error at start. A stored value whose setting no longer exists: ignored and logged, so a rollback still starts.
+
+**Settled in #429**
+- A limit also holds for the layer that sets it: a layer that tightens a limit changes its own value in the same call.
+- A lock does not touch the values of later layers: they are not used, and count again after unlocking.
+- Range: numbers and durations. Choices: every type; for a list the allowed items. `null` never fits a limit.
+- A change is checked against the newest revision; when another change came in between, it is checked again.
+- Configuration outside a limit in code: error at start.
+
+**Settled in #430**
+- A platform change that leaves tenants with a value that no longer fits is refused until it names the correction. A change that keeps the limit (a lock) is not: the choice was made before.
+- One path for both: the change, or the app's Migrator, stores a correction; a job of the settings module (every 5 minutes) does it. So a correction from code is audited too, shortly after the deploy instead of during it.
+- A correction from code carries its limit: a host of the previous version may pick it up. It runs once per name.
+- A correction the settings class refuses (a rule over more settings) is skipped and logged; the value in use stays within the limit.
 
 **Secrets**
 - A secret setting stores a reference only. The value is resolved from the secret store when read; never returned by an API, never logged; the UI can set or replace it, not read it.
 - One secret store port with adapters: Azure Key Vault, HashiCorp Vault/OpenBao, AWS Secrets Manager, and the database encrypted with ASP.NET Core Data Protection. Built first: Key Vault and the database (#364).
 - The database adapter is a real option (on-premises without a vault), safe only when the key ring lives outside the database and is protected by a certificate or DPAPI; it refuses an unprotected key ring.
+
+**Settled in #364**
+- The host chooses the store, no default; a host with a secret setting and no store does not start.
+- Reading is asynchronous, so not part of the options: the options give the reference, `ISecretReader` the value.
+- Name in the store = layer, tenant and key. A replaced secret keeps its name, so other instances read the new value at once; the reference gets a new version, so the change is audited.
+- The store is called inside the database transaction, before the commit: when it fails or the request is cancelled, the settings roll back and the secrets already written get their previous value back. A new value without its audit record can remain only when the commit itself fails, the process stops in between, or the store also refuses the restore (logged as an error with the name).
+- A secret in the configuration is a starting default like any other; the options then refer to its configuration key.
+- The database adapter also refuses a key ring in a database and a leftover unprotected key.
 
 **Editions: modelled only, built later (#366, #367)**
 - Feature kinds: toggle, value/limit, quota (limit + usage counter + period), metered (pay as you go, fed by a usage meter).
@@ -57,10 +85,13 @@ Accepted · backend · 2026-12-23
 |Configuration wins over, or can pin against, the admin screen|A value that cannot be changed in the screen, or an extra concept to explain|
 |Leave values that no longer fit stored but ignored|Owner: a tightened limit corrects them|
 |Hide locked settings|The tenant admin does not know why something behaves as it does|
+|A message through the outbox to evict the cache (first plan)|A message reaches one instance (competing consumers), not each; a topic subscription per instance is infrastructure for one number|
+|`HybridCache` for the values (first plan)|Asynchronous, and it does not invalidate the local cache of other instances|
 |Secret values in the settings table|One leak of the table leaks every secret|
+|A new name in the store for every change (#364)|Instances still holding the old reference find nothing until they refresh; the old values need a clean-up job|
 
 ## Consequences
 - #363 builds the core, #364 the secret store, #365 the screens.
-- To settle in #363, test first: options are read synchronously and the store is asynchronous, so values must be loaded before the first read; `IOptionsMonitor<T>` caches per name, not per tenant.
+- All values are in memory on every instance: fine for settings, not a store for data that grows with use.
 - An admin screen that tightens bounds needs a count of affected tenants before saving.
 - A higher number of layers makes "why this value" harder to see: the UI shows the origin layer of each value (#365).

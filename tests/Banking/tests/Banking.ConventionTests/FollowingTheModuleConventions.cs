@@ -32,6 +32,9 @@ public sealed class FollowingTheModuleConventions
     public void Every_handler_takes_a_CancellationToken() => Banking.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Every_use_case_saves_through_one_repository() => Banking.HandlersWriteThroughOneRepository();
+
+    [Fact]
     public void Endpoints_leave_resource_checks_to_the_handlers() => Banking.EndpointsLeaveResourceChecksToHandlers();
 
     [Fact]
@@ -39,6 +42,10 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
+
+    // <snippet-hide> also QueriesKeepTheIsolationFilters, MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, …
+    [Fact]
+    public void No_query_goes_past_the_tenant_and_unit_filter() => Banking.QueriesKeepTheIsolationFilters();
 
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
@@ -48,6 +55,7 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
+    // </snippet-hide>
 
     [Fact]
     public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);

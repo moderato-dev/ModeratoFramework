@@ -24,6 +24,7 @@ Accepted · security · 2026-12-23
 **Joining a tenant, and the platform**
 - Roles always belong to a user *in a tenant* (or in a unit, ADR-0061), in both scopes. Joining a tenant = a membership there; every role marked as default is assigned automatically at that moment. With users per tenant that is the sign-up. They are stored as normal roles: visible on the user's detail page and removable.
 - A tenant admin can create default roles too, for the own tenant. A role that becomes default is also assigned to the existing users of that tenant, after a confirmation that shows how many. Making it not default takes it away from nobody.
+- Amendment (#270): the first admin is a user the app adds, or an e-mail address named when the tenant is created; the first sign-in with that verified address gets the role. A tenant keeps at least one enabled admin. When the identity provider names no tenant, the stored users decide who is a member; an open sign-in policy never does.
 - With one user across tenants only the profile is shared; all other data stays inside its tenant.
 - Multi-tenant app: the platform is not a tenant and there is no "admin tenant". Platform users are their own users with platform roles; a person active in both has two users. The client app chooses whether both use the same sign-in or an own one.
 - App without tenants: one pool of users; the platform admin is a user with an app-wide role.

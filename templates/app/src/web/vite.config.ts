@@ -2,13 +2,28 @@ import { moderatoI18n } from '@moderato-dev/i18n/vite';
 import { browserslistToEsbuild, moderatoBrowserSupport } from '@moderato-dev/shell/vite';
 import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
 import react from '@vitejs/plugin-react';
+import type { ProxyOptions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 /** The .NET host (launchSettings.json): sign-in (/bff) and the API (/api, every module is mounted under it) are proxied to it in development. */
-const proxy = {
+const proxy: ProxyOptions = {
   target: 'https://localhost:7180',
   secure: false, // the development certificate
-  changeOrigin: true, // the host builds the OIDC redirect uri from the Host header: it must be the registered https://localhost:7180
+//#if (singleTenant)
+  configure: (server) => {
+    server.on('proxyReq', (request) => {
+      request.setHeader('host', 'localhost:7180'); // gives the OIDC redirect uri, registered for this port
+    });
+  },
+//#else
+  configure: (server) => {
+    server.on('proxyReq', (request, incoming) => {
+      // The Host header names the tenant (acme.localhost) and gives the OIDC redirect uri, registered for port 7180.
+      const { hostname } = new URL(`http://${incoming.headers.host}`);
+      request.setHeader('host', `${hostname.endsWith('.localhost') ? hostname : 'localhost'}:7180`);
+    });
+  },
+//#endif
 };
 
 export default defineConfig({
@@ -23,7 +38,13 @@ export default defineConfig({
     target: browserslistToEsbuild(), // the same list
   },
   server: {
-    proxy: { '/api': proxy, '/bff': proxy },
+    proxy: {
+      '/api': proxy,
+      '/bff': proxy,
+//#if (byPath && !singleTenant)
+      '^/t/[^/]+/(api|bff)/': proxy, // tenants.UsePath("/t/{tenant}") in Program.cs
+//#endif
+    },
   },
   test: { environment: 'jsdom', setupFiles: ['./test/setup.ts'], css: false },
 });

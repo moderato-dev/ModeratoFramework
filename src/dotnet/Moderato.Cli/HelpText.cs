@@ -33,7 +33,7 @@ internal static class HelpText
                 text.AppendLine(property.Title(value) is { } title ? $"  {value}: {title}" : $"  {value}");
         }
 
-        text.AppendLine(property.Default is null ? "Default: none (required)" : $"Default: {Show(property.Default)}");
+        text.AppendLine(property.Default is null ? Required(property) : $"Default: {Show(property.Default)}");
         text.AppendLine(
             CultureInfo.InvariantCulture,
             $"Ask: {property.Ask ?? "never: the default fits unless the user names a value"}");
@@ -55,6 +55,10 @@ internal static class HelpText
         text.AppendLine("Commands: new <App> (start an app; moderato new --help), schema, help [topic].");
         return text.ToString();
     }
+
+    private static string Required(SchemaProperty property) => property.Unless is null
+        ? "Default: none (required)"
+        : $"Default: none (required unless {property.Unless})";
 
     private static string Show(JsonNode value) => value switch
     {

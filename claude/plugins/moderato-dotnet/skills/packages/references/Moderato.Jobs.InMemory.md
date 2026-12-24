@@ -45,6 +45,7 @@ Assert.Empty(jobs.Dead);                           // Id, Name, Attempts, Error,
 |Recurring after a clock jump (downtime)|One occurrence (the first missed); next one computed from now|
 |Same declaration applied again|Next occurrence kept; a changed cron or zone recomputes it|
 |Shutdown token cancelled|Running attempts interrupted; they stay pending with the same attempt|
+|Suspended tenant|Its job stays pending, due again after a minute, same attempt|
 |Worker run fails (tenant catalog down)|Logged; next poll tries again|
 
 ## Contract tests

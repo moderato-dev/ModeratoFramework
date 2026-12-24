@@ -16,6 +16,7 @@ public sealed class FakeOidcProvider : IDisposable
     private static readonly HashSet<string> IssuedClaims = new(StringComparer.Ordinal)
     {
         "iss", "aud", "sub", "name", "preferred_username", "nonce", "sid", "iat", "nbf", "exp", "email",
+        "email_verified",
     };
 
     private readonly FakeOidcProviderOptions _options;
@@ -203,7 +204,7 @@ public sealed class FakeOidcProvider : IDisposable
             throw new FakeOidcException($"Unknown client_id '{request.GetValueOrDefault("client_id")}'.");
 
         var redirectUri = request.GetValueOrDefault("redirect_uri") ?? "";
-        if (!_options.RedirectUris.Contains(redirectUri, StringComparer.Ordinal))
+        if (!IsRegistered(redirectUri, _options.RedirectUris))
             throw new FakeOidcException(
                 $"redirect_uri '{redirectUri}' is not registered "
                 + $"({FakeOidcProviderOptions.SectionName}:RedirectUris).");
@@ -260,7 +261,7 @@ public sealed class FakeOidcProvider : IDisposable
         if (request.GetValueOrDefault("post_logout_redirect_uri") is not { Length: > 0 } back)
             return new Uri(_issuer + "/");
 
-        if (!_options.PostLogoutRedirectUris.Contains(back, StringComparer.Ordinal))
+        if (!IsRegistered(back, _options.PostLogoutRedirectUris))
             throw new FakeOidcException(
                 $"post_logout_redirect_uri '{back}' is not registered "
                 + $"({FakeOidcProviderOptions.SectionName}:PostLogoutRedirectUris).");
@@ -290,6 +291,15 @@ public sealed class FakeOidcProvider : IDisposable
     private static FakeOidcTokenResponse Error(HttpStatusCode status, string error) =>
         new(status, new JsonObject { ["error"] = error });
 
+    // https://*.localhost:7180/x: one label more, nothing else.
+    private static bool IsRegistered(string uri, IEnumerable<string> registered) => registered.Any(allowed =>
+        allowed == uri
+        || (allowed.Split("//*.", 2) is [var scheme, var rest]
+            && uri.StartsWith($"{scheme}//", StringComparison.Ordinal)
+            && uri.EndsWith($".{rest}", StringComparison.Ordinal)
+            && uri.Length > scheme.Length + rest.Length + 3
+            && uri[(scheme.Length + 2)..^(rest.Length + 1)].All(c => char.IsAsciiLetterOrDigit(c) || c == '-')));
+
     private static string Challenge(string verifier) =>
         WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
@@ -312,7 +322,11 @@ public sealed class FakeOidcProvider : IDisposable
         if (pending.Nonce is { Length: > 0 } nonce)
             payload["nonce"] = nonce;
         if (user.Email is not null)
+        {
             payload["email"] = user.Email;
+            payload["email_verified"] = user.IsEmailVerified;
+        }
+
         if (user.TenantId is { } tenantId)
             payload[_options.TenantClaimType] = tenantId.ToString();
         SetPath(payload, _options.RoleClaimType, new JsonArray([.. user.Roles.Select(role => JsonValue.Create(role))]));

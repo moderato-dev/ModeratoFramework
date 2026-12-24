@@ -37,6 +37,7 @@
       "@moderato-dev/eslint-config": "file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz",
       "@moderato-dev/generators": "file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz",
       "@moderato-dev/i18n": "file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz",
+      "@moderato-dev/module-tenants": "file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz",
       "@moderato-dev/shell": "file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz",
       "@moderato-dev/size-budget": "file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz",
       "@moderato-dev/tsconfig": "file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz",

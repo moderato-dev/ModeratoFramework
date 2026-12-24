@@ -44,7 +44,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Column|Type|Null|Stamped|
 |-|-|-|-|
 |`CreatedAt`|`datetimeoffset`|no|Insert; never changed afterwards (an overwrite is reverted)|
-|`CreatedBy`|`nvarchar(128)`|yes|Insert; `ICurrentUser.UserId`, `NULL` = system work|
+|`CreatedBy`|`nvarchar(128)`|yes|Insert; `ICurrentUser.UserId`, else its `SystemActor` (`system:job:…`); `NULL` = nobody|
 |`ChangedAt`|`datetimeoffset`|no|Insert and every update|
 |`ChangedBy`|`nvarchar(128)`|yes|Insert and every update|
 
@@ -59,7 +59,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Child rows (`OwnsMany`, also rows of rows)|Part of the aggregate's record, never one of their own; a change in a row alone makes the aggregate `changed`. Field = `<collection>.<property>` (`lines.quantity`), `row` = the row's ID within the aggregate (`3`, a row of a row `3/1`) and what happened to it: `created`, `changed`, `deleted`. An added or removed row without a recorded value shows as the collection alone (`lines`). A new row with the key of a removed one is `changed`|
 |Policy for child rows|As the aggregate; per field `ExcludeValue("lines.price")` or `Ignore("lines.price")`, all of them `ExcludeValue("lines")` or `Ignore("lines")`. Ignore a collection of many rows (the seats of a hall): every value is in the message|
 |Category|That of the scope; a change saved in a `Read` scope is a `change`|
-|Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction or one the interceptor begins and commits|
+|Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction (an ambient `TransactionScope` too) or one the interceptor begins and commits|
 |Save fails (either save)|Nothing stored: neither the change nor its records|
 |Another interceptor throws in `SavingChanges` (e.g. the tenant write guard registered after this one)|Nothing stored; the next save on that DbContext rolls back the transaction begun for it and forgets its records|
 |Who, tenant, scope, time|`ICurrentUser`, the row's stamped tenant (tenant-owned rows; also in host maintenance) else `ITenantContext`, `IAuditContext.Current` (or `audit.unscoped`), `TimeProvider`; trace from the scope or `Activity.Current`|
@@ -77,7 +77,7 @@ Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAud
 { "recordId": "guid", "scopeId": "guid", "parentScopeId": "guid|null", "scopeKey": "audit.customers.registered",
   "category": "change|read|security|custom",
   "scopeParameters": { "customerName": { "kind": "text", "value": "Ada" } },
-  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "0193f000-…|null",
+  "traceId": "32 hex|null", "userId": "user-42|null", "systemActor": "system:job:…|null", "triggeredByUserId": "user-42|null", "tenantId": "0193f000-…|null",
   "application": "assistant", "channel": "web|api|mobile|mcp|null", "unitId": "guid|null", "actingForUserId": "user-7|null", "sessionId": "…|null", "occurredAt": "2026-12-10T09:00:00+00:00",
   "module": "banking", "entityType": "customer", "entityId": "17", "action": "created|changed|deleted|read|recorded", "eventKey": null,
   "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false, "row": null },

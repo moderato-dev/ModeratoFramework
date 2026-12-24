@@ -8,7 +8,7 @@ using Moderato.Testing.Integration;
 namespace Moderato.AspNetCore.MultiTenancy.Tests;
 
 /// <summary>
-/// Each request runs in its tenant (default: claim <c>tenant_id</c>), checked against the catalog. Anonymous requests
+/// Each request runs in the tenant it names, checked against the catalog and the user (ADR-0064). Anonymous requests
 /// stay in host scope for authorization to answer; opted-out endpoints (webhooks) select the tenant of their payload
 /// themselves.
 /// </summary>
@@ -54,24 +54,10 @@ public sealed class ResolvingTheTenant
     [Theory]
     [InlineData(TestTenants.Initech)]
     [InlineData("acme")]
-    public async Task Answers_403_for_a_tenant_the_catalog_does_not_know(string tenantId)
+    public async Task Answers_404_for_a_tenant_the_catalog_does_not_know(string tenantId)
     {
         await using var app = await TestApp.StartAsync(MapTenantEcho);
         using var client = app.CreateClient(tenantId: tenantId);
-
-        using var response = await GetAsync(client, "/tenant");
-
-        await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantUnknown);
-    }
-
-    [Fact]
-    public async Task Answers_404_for_an_unknown_tenant_when_the_strategy_lets_clients_choose_it()
-    {
-        await using var app = await TestApp.StartAsync(
-            MapTenantEcho,
-            services => services.Configure<TenantResolutionOptions>(
-                options => options.UnknownTenantStatusCode = StatusCodes.Status404NotFound));
-        using var client = app.CreateClient(tenantId: TestTenants.Initech);
 
         using var response = await GetAsync(client, "/tenant");
 
@@ -85,22 +71,6 @@ public sealed class ResolvingTheTenant
             services => services.Configure<TenantResolutionOptions>(options => options.ClaimType = "tid"),
             authentication => authentication.TenantIdClaimType = "tid");
         using var client = app.CreateClient(tenantId: TestTenants.Globex);
-
-        using var response = await GetAsync(client, "/tenant");
-
-        Assert.Equal(
-            TestTenants.Globex,
-            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-    }
-
-    [Fact]
-    public async Task Uses_the_resolver_of_the_project_strategy()
-    {
-        await using var app = await TestApp.StartAsync(
-            MapTenantEcho,
-            services => services.AddModeratoTenantResolution<HeaderTenantResolver>());
-        using var client = app.CreateClient(tenantId: null);
-        client.DefaultRequestHeaders.Add("X-Tenant", TestTenants.Globex);
 
         using var response = await GetAsync(client, "/tenant");
 
@@ -169,4 +139,32 @@ public sealed class ResolvingTheTenant
         await client.GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
 
     private sealed record PaymentNotification(string? TenantId);
+
+    [Fact]
+    public async Task Refuses_every_request_of_a_suspended_tenant_also_to_read()
+    {
+        await using var app = await TestApp.StartAsync(MapTenantEcho);
+        using var client = app.CreateClient(tenantId: TestApp.Suspended);
+
+        using var response = await GetAsync(client, "/tenant");
+
+        await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantSuspended);
+    }
+
+    [Fact]
+    public async Task Selects_no_suspended_tenant_for_a_webhook()
+    {
+        await using var app = await TestApp.StartAsync(web => web
+            .MapPost("/webhook", async (TenantSelection tenants, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await tenants.TrySelectAsync(TestApp.Suspended, cancellationToken)))
+            .SkipTenantResolution());
+        using var client = app.CreateClient(userId: null, tenantId: null);
+
+        using var response = await client.PostAsync(
+            new Uri("/webhook", UriKind.Relative),
+            content: null,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("false", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
 }

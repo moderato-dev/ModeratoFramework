@@ -7,7 +7,7 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
-using Moderato.Modules.Identity;
+using Moderato.Modules.Settings;
 
 namespace Ticketing.Host;
 
@@ -41,13 +41,13 @@ public static class AppModules
         // Every module this project references (src/*/*.Module), generated at compile time: AppModules.g.cs.
         builder.AddReferencedModules();
 
-        // The audit module records the changes of the app's modules; it refuses to run without one.
-        // The identity module is not an app module: it adds the sign-ins and other security events.
-        string[] audited =
-        [
-            .. builder.GetModuleRegistry().Modules.Select(module => module.Name),
-            IdentityModuleTables.Schema,
-        ];
+        // The values admins give to the modules' settings while the app runs.
+        builder.AddSettingsModule(settings => settings.UseSqlServerConnectionString(
+            HostSettings.SettingsConnectionStringName,
+            fallbackName: HostSettings.DefaultConnectionStringName));
+
+        // The audit module records the changes of the modules, tenants and identity (Program.cs) included.
+        string[] audited = [.. builder.GetModuleRegistry().Modules.Select(module => module.Name)];
         if (audited.Length > 0)
             builder.AddAuditModule(audit => audit
                 .AuditedModules(audited)

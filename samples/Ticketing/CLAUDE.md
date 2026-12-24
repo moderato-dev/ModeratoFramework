@@ -10,9 +10,9 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 |Hosting|<App Service / Container Apps / Functions>|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
-|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`|
+|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in the tenant module; an organiser creates one with `POST /api/sign-up` (`src/Ticketing.Host/SigningUp/`)|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
-|App users|identity module, one per tenant; users and roles managed by the provider (`UseProviderManagedUsers`), role map in `HostSettings.RoleMap`|
+|App users|identity module, one per tenant; roles managed in the app (`ManageRoles`), defined in `AppRoles.cs`|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature|
 |Default time zone|Europe/Brussels|
 |Tickets|<Azure Boards>, key <1234>|
@@ -37,7 +37,7 @@ dotnet run --project tools/FakeOidc                  # the local identity provid
 node scripts/e2e/run.mjs --affected                  # E2E-fast for the areas a change touches (after every ticket); all: no option
 SQL_PORT=14333 bash scripts/dev/start-sql.sh   # Docker host: SQL Server on another host port when 1433 is taken
 dotnet new moderato-module -n <Module> --app Ticketing
-dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query|get|lookup
 pnpm install && pnpm api:generate && pnpm -r run generate   # API client (src/web-api) + message types: after `dotnet build` wrote src/Ticketing.Host/openapi/<module>.json
 pnpm format | format:check                 # Prettier (printWidth 100) over src/web*, src/e2e
 pnpm build | lint | typecheck | test | size      # turbo over src/web, src/web-api, src/e2e, src/web-features; `pnpm api:check` fails on a drifted API client

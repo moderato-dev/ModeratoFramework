@@ -38,6 +38,7 @@ export {
 } from './environment.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary } from './error-boundary.js';
+export { UnitBreadcrumb, type UnitBreadcrumbProps } from './unit-breadcrumb.js';
 export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
 export { lazyPage } from './lazy-page.js';
@@ -52,14 +53,8 @@ export {
   type FieldConstraints,
   type SchemaValidationOptions,
 } from './form.js';
-export {
-  createSessionWatch,
-  sessionChannelName,
-  type SessionChannel,
-  type SessionMessage,
-  type SessionWatch,
-  type SessionWatchOptions,
-} from './session.js';
+export { createSessionWatch, type SessionWatch, type SessionWatchOptions } from './session.js';
+export { sessionChannelName, type SessionChannel, type SessionMessage } from './session-channel.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
 export { useIdleTimeout, type IdleTimeoutOptions } from './idle.js';
 export {

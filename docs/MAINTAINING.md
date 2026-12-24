@@ -18,6 +18,8 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |Analyzers and generators|rule ids named in skills and docs; convention checks named in `convention-tests.md`|docs-check; help-link tests (each diagnostic → its doc row)|
 |OpenAPI documents of a host (per module and combined)|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
 
+New package, and how to mark one that opens a door (ADR-0063): `src/README.md`, New package.
+
 ## Snippets
 Code in skills comes from `tests/Banking`, never typed by hand. Banking holds only what a skill shows and the tests that prove it.
 - Banking: `// <snippet:name>` … `// </snippet:name>` around the code (`<!-- … -->` in project files). Inside: `// <snippet-hide> text` … `// </snippet-hide>` shows one `// … text` line (`<snippet-hide:name>`: only in region `name`). XML doc comments are left out unless the start marker says `keep-docs`; a first `//` line becomes the caption after the file path.

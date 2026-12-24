@@ -31,6 +31,21 @@ public static class BankingPermissions
     /// <summary>Deposit and withdraw.</summary>
     public const string AccountsTransact = "banking.accounts.transact";
 
+    /// <summary>Change the banking settings of the own tenant.</summary>
+    public const string SettingsManageTenant = "banking.settings.manage-tenant";
+
+    /// <summary>Change the banking settings every tenant starts from.</summary>
+    public const string SettingsManagePlatform = "banking.settings.manage-platform";
+
+    /// <summary>Read the safe deposit boxes of the branches the user has it on.</summary>
+    public const string BoxesRead = "banking.boxes.read";
+
+    /// <summary>Open a branch in the regions the user has it on.</summary>
+    public const string BranchesCreate = "banking.branches.create";
+
+    /// <summary>Rename, archive and restore the branches the user has it on.</summary>
+    public const string BranchesManage = "banking.branches.manage";
+
     /// <summary>Every permission of the module, for <c>AddPermissions</c>.</summary>
     public static IReadOnlyList<string> All { get; } =
         [
@@ -41,6 +56,11 @@ public static class BankingPermissions
             AccountsRead,
             AccountsReadOwn,
             AccountsManage,
-            AccountsTransact
+            AccountsTransact,
+            SettingsManageTenant,
+            SettingsManagePlatform,
+            BoxesRead,
+            BranchesCreate,
+            BranchesManage
         ];
 }

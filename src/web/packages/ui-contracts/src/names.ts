@@ -32,6 +32,7 @@ import type { HeadingProps } from './layout/Heading/Heading.contract.js';
 import type { PageHeaderProps } from './layout/PageHeader/PageHeader.contract.js';
 import type { StackProps } from './layout/Stack/Stack.contract.js';
 import type { TextProps } from './layout/Text/Text.contract.js';
+import type { BreadcrumbProps } from './navigation/Breadcrumb/Breadcrumb.contract.js';
 import type { PaginationProps } from './navigation/Pagination/Pagination.contract.js';
 import type { TabsProps } from './navigation/Tabs/Tabs.contract.js';
 import type { DialogProps } from './overlays/Dialog/Dialog.contract.js';
@@ -62,6 +63,7 @@ export interface UiComponents {
   Popover: ComponentType<PopoverProps>;
   Menu: ComponentType<MenuProps>;
   Tabs: ComponentType<TabsProps>;
+  Breadcrumb: ComponentType<BreadcrumbProps>;
   Pagination: ComponentType<PaginationProps>;
   Table: <T>(props: TableProps<T>) => ReactElement | null;
   Tree: ComponentType<TreeProps>;
@@ -107,6 +109,7 @@ export const contractNames = [
   'Popover',
   'Menu',
   'Tabs',
+  'Breadcrumb',
   'Pagination',
   'Table',
   'DescriptionList',

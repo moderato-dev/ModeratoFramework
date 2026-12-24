@@ -22,6 +22,9 @@ public sealed record FakeOidcUser(string Id, string Name)
     /// <summary>The email address (<c>email</c>); none: no claim.</summary>
     public string? Email { get; init; }
 
+    /// <summary>Whether the provider confirmed <see cref="Email"/> (<c>email_verified</c>).</summary>
+    public bool IsEmailVerified { get; init; } = true;
+
     /// <summary>
     /// More ID token claims (e.g. a <c>groups</c> array); a claim the provider already issues is not overridden.
     /// </summary>

@@ -33,7 +33,7 @@ request.WithContext(contextPropagator);
 |Total timeout exceeded|`TimeoutException`|
 |Caller cancels|`OperationCanceledException`, not retried|
 |Request carries `Authorization` and a token handler is added|Replaced: the incoming user's token is never forwarded|
-|Third-party client (default)|Sends W3C `traceparent`/`tracestate` only; `baggage`, `user-id`, `tenant-id`, `origin-*`, `audit-scope-*`, `culture`, `ui-culture` are removed|
+|Third-party client (default)|Sends W3C `traceparent`/`tracestate` only; `baggage`, `user-id`, `system-actor`, `triggered-by-user-id`, `tenant-id`, `origin-*`, `audit-scope-*`, `culture`, `ui-culture` are removed|
 |`IsContextPropagated = true`|Those headers and baggage pass; `WithContext` adds them (trace headers come from HttpClient)|
 |Token handler|Asks `IOutboundTokenProvider` on every attempt (an expired token is replaced); `OutboundToken` prints without its value|
 

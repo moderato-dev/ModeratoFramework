@@ -26,6 +26,7 @@ export const Dialog: Story = { render: () => <ContractDocs name="Dialog" /> };
 export const Popover: Story = { render: () => <ContractDocs name="Popover" /> };
 export const Menu: Story = { render: () => <ContractDocs name="Menu" /> };
 export const Tabs: Story = { render: () => <ContractDocs name="Tabs" /> };
+export const Breadcrumb: Story = { render: () => <ContractDocs name="Breadcrumb" /> };
 export const Pagination: Story = { render: () => <ContractDocs name="Pagination" /> };
 export const DescriptionList: Story = { render: () => <ContractDocs name="DescriptionList" /> };
 export const Spinner: Story = { render: () => <ContractDocs name="Spinner" /> };

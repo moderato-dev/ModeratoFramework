@@ -1,5 +1,7 @@
 #nullable enable
 Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert
+Moderato.Testing.Integration.EntityFrameworkCore.UnitAssert
 static Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert.MatchesModelAsync(Microsoft.EntityFrameworkCore.DbContext! context) -> System.Threading.Tasks.Task!
 static Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert.MatchesModelAsync<TDbContext>(System.IServiceProvider! services) -> System.Threading.Tasks.Task!
 static Moderato.Testing.Integration.EntityFrameworkCore.SchemaAssert.EveryStringColumnHasALength<TDbContext>(System.IServiceProvider! services) -> void
+static Moderato.Testing.Integration.EntityFrameworkCore.UnitAssert.EveryEntityDeclaresItsUnit<TDbContext>(System.IServiceProvider! services) -> void

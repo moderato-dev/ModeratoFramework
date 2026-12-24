@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Azure.Security.KeyVault.Secrets" />
+    <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
+    <InternalsVisibleTo Include="Moderato.Settings.AzureKeyVault.Tests" />
+  </ItemGroup>
+</Project>

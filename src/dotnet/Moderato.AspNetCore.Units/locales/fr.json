@@ -1,0 +1,10 @@
+{
+  "units.unknown": "Cette partie de l'organisation n'existe pas.",
+  "units.required": "Cette page n'existe que dans une partie de l'organisation.",
+  "units.conflict": "Cette requête désigne deux parties différentes de l'organisation.",
+  "units.archived": "Cette partie de l'organisation est archivée. Vous pouvez lire ses données, pas les modifier.",
+  "units.not-found": "Cette partie de l'organisation n'existe pas.",
+  "units.slug-taken": "Ce nom dans l'adresse est déjà utilisé ici.",
+  "units.slug-invalid": "Ce n'est pas un nom valide pour l'adresse : lettres minuscules, chiffres et tirets.",
+  "units.name-invalid": "Entrez un nom de 128 caractères au maximum."
+}

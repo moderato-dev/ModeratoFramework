@@ -65,24 +65,20 @@ public sealed class ReadingAnAccount(
     }
 
     [Fact]
-    public async Task A_holder_reads_their_own_account_in_a_message_or_job_as_over_http()
+    public async Task A_message_or_job_reads_every_account_of_its_tenant_only()
     {
         using var teller = api.Teller();
-        var own = await teller.OpenAccountAsync(
+        var accountId = await teller.OpenAccountAsync(
             await teller.RegisterCustomerAsync("Mary Kenneth Keller", onlineBankingUserId: "mary"));
-        var other = await teller.OpenAccountAsync(
-            await teller.RegisterCustomerAsync("John Backus", onlineBankingUserId: "john"));
 
-        var found = await api.InTenantAsync(BankingApi.Acme, async scope =>
+        Assert.True(await CanReadAsync(BankingApi.Acme));
+        Assert.False(await CanReadAsync(BankingApi.Globex));
+
+        Task<bool> CanReadAsync(string tenant) => api.InTenantAsync(tenant, async scope =>
         {
-            using var restored = scope.GetRequiredService<IContextPropagator>()
-                .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = "mary" }, scope);
-            var handler = scope.GetRequiredService<GetAccountHandler>();
-            return (Mine: (await handler.HandleAsync(own, Cancellation)).IsSuccess,
-                Theirs: (await handler.HandleAsync(other, Cancellation)).IsSuccess);
+            scope.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("banking.export"));
+            return (await scope.GetRequiredService<GetAccountHandler>().HandleAsync(accountId, Cancellation)).IsSuccess;
         });
-
-        Assert.Equal((true, false), found);
     }
 
     [Fact]

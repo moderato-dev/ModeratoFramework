@@ -22,6 +22,10 @@ internal sealed class AuditRecordRow
 
     public string? UserId { get; set; }
 
+    public string? SystemActor { get; set; }
+
+    public string? TriggeredByUserId { get; set; }
+
     public string? Application { get; set; }
 
     public string? Channel { get; set; }

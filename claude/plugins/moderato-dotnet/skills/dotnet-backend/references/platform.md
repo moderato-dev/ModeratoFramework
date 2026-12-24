@@ -67,6 +67,7 @@ public sealed class SellOrderSeats(
 
 ## Configuration and DI
 - Options pattern + data annotations: one class per section, `public const string Section = "<Module>:<Name>"`, `services.AddOptions<X>().BindConfiguration(X.Section).ValidateOnStart()`. App Configuration per environment, Key Vault, user secrets locally.
+- A value a platform or tenant admin changes while the app runs: a setting ([settings.md](settings.md)), not an own table.
 - No magic strings: a choice is an enum (bound case-insensitively; an unknown value fails at start), a key is `ConfigurationPath.Combine(X.Section, nameof(X.Property))` (tests' `WithSetting` too). Needed while the host is built (adapter choice): `GetSection(X.Section).Get<X>()`, e.g. the host's `WebHostOptions.Read`.
 - Connection strings are read lazily (when the DbContext is built): build-time OpenAPI generation starts `Program` without them.
 - Handlers, repositories scoped; singleton only if stateless and thread-safe. `ValidateScopes` + `ValidateOnBuild` always (`AddModeratoServiceDefaults`).

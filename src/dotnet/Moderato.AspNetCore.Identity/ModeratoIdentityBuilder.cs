@@ -109,13 +109,19 @@ public sealed class ModeratoIdentityBuilder
     /// <param name="role">The role.</param>
     /// <param name="permissions">Its permissions, e.g. <c>BankingPermissions.AccountsOpen</c>.</param>
     /// <returns>This builder.</returns>
-    public ModeratoIdentityBuilder AddRole(string role, params IEnumerable<string> permissions)
+    public ModeratoIdentityBuilder AddRole(string role, params IEnumerable<string> permissions) =>
+        AddRole(role, RoleLevels.None, permissions);
+
+    /// <summary>A role, the levels on which it can be assigned and its permissions, for an app that manages its roles
+    /// (<c>ManageRoles</c> of the identity module). For a role of <c>RolePermissions</c>: only the levels.</summary>
+    public ModeratoIdentityBuilder AddRole(string role, RoleLevels levels, params IEnumerable<string> permissions)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(role);
         ArgumentNullException.ThrowIfNull(permissions);
-        _codeRoles.Add(role, permissions);
+        _codeRoles.Add(role, levels, permissions);
         if (!_hasCodeRoles)
         {
+            Services.AddSingleton(_codeRoles);
             Services.AddSingleton<IRoleProvider>(_codeRoles);
             _hasCodeRoles = true;
         }

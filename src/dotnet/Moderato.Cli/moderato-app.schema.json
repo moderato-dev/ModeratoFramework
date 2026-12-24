@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:moderato:cli:moderato-app",
   "title": "moderato new",
-  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
+  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A property with x-unless applies unless that boolean is true, and is then required when it has no default. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
   "type": "object",
   "additionalProperties": false,
   "required": ["name", "auth"],
@@ -73,14 +73,50 @@
       "x-template-parameter": "apiAuth",
       "x-ask": "When the frontend is hosted elsewhere or other clients call the API with tokens; otherwise bff."
     },
+    "singleTenant": {
+      "type": "boolean",
+      "description": "One organisation uses the app: no tenants anywhere, also not in the modules generated with it. Otherwise the app keeps the data of several customers or organisations apart (tenants, tenantResolvers). Changing it later touches every table.",
+      "default": false,
+      "x-template-parameter": "singleTenant",
+      "x-ask": "Always: does one organisation use the app, or several that must not see each other's data? Never guess it."
+    },
     "tenants": {
       "type": "string",
       "description": "Tenant slugs of the app, comma separated, at most 10, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, each with a generated GUID as id; one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",
       "pattern": "^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*){0,9}$",
       "default": "acme,globex",
       "x-template-parameter": "tenants",
+      "x-unless": "singleTenant",
       "x-unique-list": true,
       "x-ask": "When the tenants are known (customers, organisations); otherwise the example tenants stay."
+    },
+    "tenantResolvers": {
+      "type": "string",
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless singleTenant, no default. path: /t/acme, one URL per tenant without DNS work, a tab per tenant. subdomain: acme.app.com (acme.localhost locally), needs wildcard DNS and a wildcard certificate. header: tenant-id, for API and service calls. session: the last tenant signed in to in this browser, clean URLs but every tab the same tenant; with the cookie BFF only. claim: the one tenant in the identity provider's token. Two that disagree in one request are refused. Lines in the host's Program.cs: switch later by changing them.",
+      "pattern": "^(path|subdomain|header|session|claim)(,(path|subdomain|header|session|claim))*$",
+      "examples": ["path", "path,header", "session"],
+      "x-template-parameter": "tenantResolvers",
+      "x-unless": "singleTenant",
+      "x-unique-list": true,
+      "x-ask": "Always: it decides the URLs users see and share; never guess it."
+    },
+    "tenantCatalog": {
+      "type": "string",
+      "description": "Where the tenants live (ADR-0064); required unless singleTenant, no default. configuration: the list tenants in Moderato:MultiTenancy:Tenants; a new tenant is a deployment. database: the tenant module (Moderato.Modules.Tenants): tenants are created, renamed and suspended while the app runs, with the cookie BFF also screens for a platform administrator; the seed command creates the list tenants. Later: add the module to the host and the Migrator.",
+      "enum": ["configuration", "database"],
+      "x-enum-titles": { "configuration": "Configuration (fixed list)", "database": "Database (tenant module)" },
+      "x-template-parameter": "tenantCatalog",
+      "x-unless": "singleTenant",
+      "x-ask": "Always: do new customers or organisations join while the app runs? Then database; never guess it."
+    },
+    "userScope": {
+      "type": "string",
+      "description": "Who keeps the users (ADR-0062); required unless singleTenant, no default. per-tenant: the app stores them per tenant (identity module, UseUsersPerTenant()): one person in two tenants is two users, each with own roles, given in the app; with the cookie BFF and auth fake, oidc or local. provider: the identity provider: the app stores no users, their roles come with the sign-in; not with auth local, whose accounts are in the app. Changing it later concerns every user reference.",
+      "enum": ["per-tenant", "provider"],
+      "x-enum-titles": { "per-tenant": "Users per tenant, stored in the app", "provider": "The identity provider's users" },
+      "x-template-parameter": "userScope",
+      "x-unless": "singleTenant",
+      "x-ask": "Always: who gives people access and roles, an administrator in the app or the identity provider? Never guess it."
     },
     "languages": {
       "type": "string",

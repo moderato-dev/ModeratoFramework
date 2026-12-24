@@ -66,7 +66,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         Action<WebApplicationBuilder>? arrange = null,
         Action<WebApplication>? map = null,
         Action<WebApplicationBuilder>? store = null,
-        bool isMultiTenant = true)
+        bool isMultiTenant = true,
+        Action<TenantResolutionBuilder>? tenants = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
@@ -127,7 +128,7 @@ internal sealed class IdentityApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         if (isMultiTenant)
-            builder.Services.AddModeratoTenantResolution();
+            builder.Services.AddModeratoTenantResolution(tenants ?? (chosen => chosen.UseClaim()));
         arrange?.Invoke(builder);
 
         var app = builder.Build();
@@ -161,11 +162,11 @@ internal sealed class IdentityApp : IAsyncDisposable
     /// The whole OpenID Connect sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's
     /// response.
     /// </summary>
-    public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user)
+    public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user, string? tenant = null)
     {
-        using var login = await browser.NavigateAsync("/bff/login");
+        using var login = await browser.NavigateAsync("/bff/login" + (tenant is null ? "" : $"?tenant={tenant}"));
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
-        return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields);
+        return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields, isCrossSite: true);
     }
 
     /// <summary>A browser signed in through OpenID Connect.</summary>

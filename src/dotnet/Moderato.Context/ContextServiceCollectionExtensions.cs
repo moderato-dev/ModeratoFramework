@@ -59,4 +59,21 @@ public static class ContextServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IContextCarrier, TCarrier>(factory));
         return services;
     }
+
+    /// <summary>Adds a gate (scoped) created by <paramref name="factory"/>; adding the same gate type again changes
+    /// nothing.</summary>
+    /// <typeparam name="TGate">The gate.</typeparam>
+    /// <param name="services">The services.</param>
+    /// <param name="factory">Creates the gate from the scope's services.</param>
+    public static IServiceCollection AddContextGate<TGate>(
+        this IServiceCollection services,
+        Func<IServiceProvider, TGate> factory)
+        where TGate : class, IContextGate
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(factory);
+
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IContextGate, TGate>(factory));
+        return services;
+    }
 }

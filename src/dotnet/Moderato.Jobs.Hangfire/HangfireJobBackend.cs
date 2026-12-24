@@ -150,7 +150,13 @@ internal sealed record StoredRecurringJob(RecurringJobDefinition Definition, Dat
         }
 
         return new StoredRecurringJob(
-            new RecurringJobDefinition(id, jobName, argsJson, cron, timeZoneId, Enum.Parse<RecurringScope>(scope)),
+            new RecurringJobDefinition(id, jobName, argsJson, cron, timeZoneId, Enum.Parse<RecurringScope>(scope))
+            {
+                TriggeredByUserId = hash.GetValueOrDefault(nameof(RecurringJobDefinition.TriggeredByUserId)) is
+                { Length: > 0 } userId
+                    ? userId
+                    : null,
+            },
             DateTimeOffset.ParseExact(nextRunAt, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
     }
 
@@ -162,6 +168,7 @@ internal sealed record StoredRecurringJob(RecurringJobDefinition Definition, Dat
         new(nameof(RecurringJobDefinition.Cron), Definition.Cron),
         new(nameof(RecurringJobDefinition.TimeZoneId), Definition.TimeZoneId),
         new(nameof(RecurringJobDefinition.Scope), Definition.Scope.ToString()),
+        new(nameof(RecurringJobDefinition.TriggeredByUserId), Definition.TriggeredByUserId ?? ""),
         new(nameof(NextRunAt), NextRunAt.ToString("O", CultureInfo.InvariantCulture)),
     ];
 }

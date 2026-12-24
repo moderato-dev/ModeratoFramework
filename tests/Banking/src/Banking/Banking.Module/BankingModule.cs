@@ -1,14 +1,17 @@
 using Banking.Api;
 using Banking.Api.Accounts;
+using Banking.Api.Branches;
 using Banking.Api.Customers;
 using Banking.Api.Transfers;
 using Banking.Application.Accounts;
 using Banking.Application.Accounts.EventHandlers;
 using Banking.Application.Accounts.Jobs;
+using Banking.Application.Branches;
 using Banking.Application.Contracts;
 using Banking.Application.Contracts.Accounts;
 using Banking.Application.Contracts.Transfers;
 using Banking.Application.Customers;
+using Banking.Application.SafeDepositBoxes;
 using Banking.Application.Customers.EventHandlers;
 using Banking.Application.Transfers;
 using Banking.Application.Transfers.EventHandlers;
@@ -32,6 +35,8 @@ using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 using Moderato.StronglyTypedValues;
 
 namespace Banking.Module;
@@ -58,6 +63,23 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
                 "customer",
                 AuditLevel.Full,
                 customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId")));
+
+        // <snippet-hide:banking-module> services.AddSettings<T>(section, …): settings.md
+        // <snippet:setting-registration>
+        services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, settings => settings
+            .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
+            .Limit(
+                s => s.MaxAccountsPerCustomer,
+                SettingLimit.Range(1, AccountLimitSettings.HighestMaxAccountsPerCustomer))
+            .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
+        // </snippet:setting-registration>
+        // <snippet:secret-setting-registration>
+        services.AddSettings<SanctionsSettings>(SanctionsSettings.Section, settings => settings
+            .Setting(s => s.ApiKey, SettingLayer.Tenant)
+            .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
+        // </snippet:secret-setting-registration>
+        // </snippet-hide:banking-module>
 
         services.AddBankingDatabase(configuration);
         services.AddSanctionsScreening(); // outbound integration adapter
@@ -125,10 +147,17 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<GetAccountEndpoint>()
         .Map<RenameAccountEndpoint>()
         .Map<ChangeAccountSettingsEndpoint>()
+        .Map<ChangeAccountLimitsEndpoint>()
+        .Map<ChangePlatformAccountLimitsEndpoint>()
+        .Map<SetSanctionsApiKeyEndpoint>()
         .Map<DepositEndpoint>()
         .Map<WithdrawEndpoint>()
         .Map<StartTransferEndpoint>()
         .Map<GetTransferEndpoint>()
+        .Map<CreateBranchEndpoint>()
+        .Map<RenameBranchEndpoint>()
+        .Map<ArchiveBranchEndpoint>()
+        .Map<RestoreBranchEndpoint>()
         // </snippet-hide>
         .Map<CloseAccountEndpoint>();
 
@@ -143,10 +172,17 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<CustomerAccountsHandler>()
         .AddScoped<RenameAccountHandler>()
         .AddScoped<ChangeAccountSettingsHandler>()
+        .AddScoped<ChangeAccountLimitsHandler>()
+        .AddScoped<SetSanctionsApiKeyHandler>()
         .AddScoped<DepositHandler>()
         .AddScoped<WithdrawHandler>()
         .AddScoped<StartTransferHandler>()
         .AddScoped<GetTransferHandler>()
+        .AddScoped<BoxesInRegionHandler>()
+        .AddScoped<CreateBranchHandler>()
+        .AddScoped<RenameBranchHandler>()
+        .AddScoped<ArchiveBranchHandler>()
+        .AddScoped<RestoreBranchHandler>()
         // </snippet-hide>
         .AddScoped<CloseAccountHandler>();
 }

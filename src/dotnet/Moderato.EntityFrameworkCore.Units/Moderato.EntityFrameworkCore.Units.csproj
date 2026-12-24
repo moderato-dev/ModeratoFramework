@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <!-- The commands of ExecuteUpdate and ExecuteDelete: refused in an archived unit. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <ProjectReference Include="../Moderato.Units/Moderato.Units.csproj" />
+    <ProjectReference Include="../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <!-- A DbContext with tenants: a unit-owned row must be tenant-owned too. An app without tenants uses nothing of it. -->
+    <ProjectReference Include="../Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
+  </ItemGroup>
+</Project>

@@ -7,5 +7,7 @@
     <!-- Reads the design-time relational model and SQL Server value generation (identity); SchemaAssert is SQL Server only. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <ProjectReference Include="../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- UnitAssert: the unit level of every entity. -->
+    <ProjectReference Include="../Moderato.EntityFrameworkCore.Units/Moderato.EntityFrameworkCore.Units.csproj" />
   </ItemGroup>
 </Project>

@@ -14,6 +14,12 @@ public sealed class CurrentUserAccessor : ICurrentUser
     public string? UserId { get; private set; }
 
     /// <inheritdoc/>
+    public string? SystemActor { get; private set; }
+
+    /// <inheritdoc/>
+    public string? TriggeredByUserId { get; private set; }
+
+    /// <inheritdoc/>
     public ClaimsPrincipal Principal => _principal ?? CurrentUserPrincipal.Of(UserId);
 
     /// <summary>Sets the user of this scope. Setting the same user again is allowed; another user is an
@@ -29,8 +35,43 @@ public sealed class CurrentUserAccessor : ICurrentUser
             throw new InvalidOperationException("This scope already has another user; a scope belongs to one user.");
         }
 
+        if (SystemActor is not null)
+        {
+            throw new InvalidOperationException(
+                $"This scope runs as '{SystemActor}'; do the work of a user in a scope of its own.");
+        }
+
         UserId = userId;
     }
+
+    /// <summary>Makes a system actor do the work of this scope, with full rights within the tenant of the
+    /// scope; the user the scope had becomes <see cref="TriggeredByUserId"/>. Jobs and message handlers run this way
+    /// already; call it for other work without a user: a hosted service, a webhook.</summary>
+    /// <param name="actor">The name: <see cref="SystemActors"/>.</param>
+    public void RunAsSystem(string actor)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(actor);
+        if (actor.Length > SystemActors.MaxLength)
+        {
+            throw new ArgumentException(
+                $"The name of a system actor has at most {SystemActors.MaxLength} characters.",
+                nameof(actor));
+        }
+
+        TriggeredByUserId = UserId ?? TriggeredByUserId;
+        UserId = null;
+        SystemActor = actor;
+        _signedIn = null;
+        _principal = CurrentUserPrincipal.OfSystem(actor);
+    }
+
+    internal void Restore(string actor, string? triggeredByUserId)
+    {
+        RunAsSystem(actor);
+        TriggeredByUserId = triggeredByUserId;
+    }
+
+    internal void TriggeredBy(string userId) => TriggeredByUserId = userId;
 
     /// <summary>Sets the user of this scope with the principal the edge signed in. <see cref="Principal"/> is a copy
     /// with <paramref name="userId"/> added, so an owner rule reads the same user ID on every edge.</summary>

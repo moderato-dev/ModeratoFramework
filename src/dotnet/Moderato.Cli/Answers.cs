@@ -10,7 +10,8 @@ internal static class Answers
         foreach (var property in schema.Properties.Where(p => !p.IsSchemaKeyword))
         {
             var value = given[property.Name]?.DeepClone();
-            if (value is null && prompter is not null && property.Ask is not null)
+            if (value is null && prompter is not null && property.Ask is not null
+                && property.AppliesTo(resolved))
                 value = prompter.Ask(property);
             value ??= property.Default?.DeepClone();
             if (value is not null)

@@ -12,5 +12,6 @@
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs/Moderato.Jobs.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Auditing/Moderato.Auditing.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Settings/Moderato.Settings.csproj" />
   </ItemGroup>
 </Project>

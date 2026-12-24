@@ -289,6 +289,9 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
                     break;
                 case JobAttemptOutcomeKind.Interrupted:
                     break;
+                case JobAttemptOutcomeKind.Postponed:
+                    job.DueAt = _time.GetUtcNow() + outcome.RetryAfter;
+                    break;
                 case JobAttemptOutcomeKind.None:
                 default:
                     throw new InvalidOperationException($"Unexpected job outcome {outcome}.");

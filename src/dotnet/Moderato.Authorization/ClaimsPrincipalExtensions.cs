@@ -1,12 +1,17 @@
 using System.Security.Claims;
+using Moderato.Context;
 
 namespace Moderato.Authorization;
 
 /// <summary>What an authorization handler reads from the principal: its permissions and its user ID.</summary>
 public static class ClaimsPrincipalExtensions
 {
+    // Managing tenants is work of the platform, not of a tenant (ADR-0068).
+    private const string TenantManagement = "tenants.";
+
     /// <summary>Whether the signed-in <paramref name="user"/> holds <paramref name="permission"/> (a claim of
-    /// <paramref name="claimType"/>).</summary>
+    /// <paramref name="claimType"/>). A system actor holds every permission, except to manage tenants
+    /// (<c>tenants.…</c>).</summary>
     /// <returns><see langword="false"/> for an anonymous principal.</returns>
     public static bool HasPermission(
         this ClaimsPrincipal user,
@@ -16,6 +21,9 @@ public static class ClaimsPrincipalExtensions
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(permission);
         ArgumentException.ThrowIfNullOrWhiteSpace(claimType);
+        if (SystemActors.Find(user) is not null)
+            return !permission.StartsWith(TenantManagement, StringComparison.Ordinal);
+
         return user.Identities.Any(identity => identity.IsAuthenticated && identity.HasClaim(claimType, permission));
     }
 
@@ -23,7 +31,7 @@ public static class ClaimsPrincipalExtensions
     /// (the configured user ID of <c>ICurrentUser.Principal</c>), else <see cref="ModeratoClaimTypes.UserId"/>, first
     /// match.</summary>
     /// <param name="user">The principal.</param>
-    /// <returns>The user ID, or <see langword="null"/> when anonymous.</returns>
+    /// <returns>The user ID, or <see langword="null"/> when anonymous or a system actor.</returns>
     public static string? FindUserId(this ClaimsPrincipal user)
     {
         ArgumentNullException.ThrowIfNull(user);

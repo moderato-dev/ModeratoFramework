@@ -19,3 +19,7 @@ override Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.Down() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordCategory.Up() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.Down() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordOrigin.Up() -> void
+Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor
+Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.AddAuditRecordSystemActor() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Down() -> void
+override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Up() -> void

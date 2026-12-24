@@ -13,6 +13,10 @@ namespace Moderato.AspNetCore.MultiTenancy.Tests;
 /// </summary>
 internal sealed class TestApp : IAsyncDisposable
 {
+    public const string Suspended = "0193f000-0000-7000-8000-0000000000ff";
+
+    public const string FormerAcme = "acme-old";
+
     private readonly WebApplication _app;
 
     private TestApp(WebApplication app) => _app = app;
@@ -20,7 +24,8 @@ internal sealed class TestApp : IAsyncDisposable
     public static async Task<TestApp> StartAsync(
         Action<WebApplication> map,
         Action<IServiceCollection>? services = null,
-        Action<TestAuthenticationOptions>? authentication = null)
+        Action<TestAuthenticationOptions>? authentication = null,
+        Action<TenantResolutionBuilder>? tenants = null)
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
@@ -29,10 +34,11 @@ internal sealed class TestApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddSingleton<ITenantCatalog>(new TwoTenants());
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        builder.Services.AddModeratoTenantResolution(tenants ?? (chosen => chosen.UseClaim()));
         services?.Invoke(builder.Services);
 
         var app = builder.Build();
+        app.UseModeratoTenantAddress();
         app.UseAuthentication();
         app.UseModeratoCurrentUser();
         app.UseModeratoTenantResolution();
@@ -58,7 +64,11 @@ internal sealed class TestApp : IAsyncDisposable
     {
         private static readonly TenantInfo[] Tenants = [
             new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From("acme"), "Acme"),
-            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex")
+            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex"),
+            new(TenantId.Parse(Suspended, null), TenantSlug.From("suspended"), "Suspended")
+            {
+                Status = TenantStatus.Suspended,
+            }
         ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>
@@ -66,5 +76,11 @@ internal sealed class TestApp : IAsyncDisposable
 
         public Task<TenantInfo?> FindAsync(TenantId tenantId, CancellationToken cancellationToken) =>
             Task.FromResult(Tenants.FirstOrDefault(tenant => tenant.Id == tenantId));
+
+        // Acme was called acme-old.
+        public Task<TenantInfo?> FindBySlugAsync(TenantSlug slug, CancellationToken cancellationToken) =>
+            Task.FromResult(
+                Tenants.FirstOrDefault(
+                    tenant => tenant.Slug == slug || (slug.Value == FormerAcme && tenant == Tenants[0])));
     }
 }

@@ -20,8 +20,8 @@ public sealed record BffUserResponse(
     Uri LogoutUrl
 )
 {
-    /// <summary>The app finds the tenant in the session and this user has none: the shell says so. Left out when
-    /// false.</summary>
+    /// <summary>The app finds the tenant in the session or the URL, and there is none: a user of the platform, or one
+    /// who belongs to no tenant yet. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsTenantMissing { get; init; }
 }

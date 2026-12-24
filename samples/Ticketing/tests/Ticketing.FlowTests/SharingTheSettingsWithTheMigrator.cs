@@ -24,6 +24,8 @@ public sealed class SharingTheSettingsWithTheMigrator
                 PaymentsNames.ConnectionStringName,
                 ReservationsNames.ConnectionStringName,
                 HostSettings.AuditConnectionStringName,
+                HostSettings.SettingsConnectionStringName,
+                HostSettings.TenantsConnectionStringName,
                 HostSettings.IdentityConnectionStringName,
                 HostSettings.JobsConnectionStringName,
             ],

@@ -102,7 +102,7 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         Assert.All(Probe(services).Calls, call =>
         {
             Assert.Equal(new OrderPaidIntegrationEvent(1, 25m), call.Message);
-            Assert.Equal("user-42", call.UserId);
+            Assert.Equal("user-42", call.TriggeredByUserId);
         });
         Assert.Equal(OutboxEntryState.Sent, Entry.State);
     }
@@ -264,6 +264,12 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
             DateTimeOffset? retryAt,
             CancellationToken cancellationToken) =>
             inner.MarkFailedAsync(messageId, lastError, retryAt, cancellationToken);
+
+        public Task PostponeAsync(
+            IReadOnlyCollection<Guid> messageIds,
+            DateTimeOffset until,
+            CancellationToken cancellationToken) =>
+            inner.PostponeAsync(messageIds, until, cancellationToken);
 
         public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
             inner.GetBacklogAsync(cancellationToken);
