@@ -15,6 +15,8 @@ overrides:
   '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
   '@moderato-dev/ui-tailwind': file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz
 
+pnpmfileChecksum: ej747t6rd7hkbjzzrxkequqpxa
+
 importers:
 
   .:
@@ -1004,9 +1006,9 @@ packages:
     resolution: {integrity: sha512-a/ycKabKln+moIVLG1Z6IkDnBuO4va6d1s5P7q9yxEA0Rav5qPoGJ+OdKJYOGq2ofntUUF6F0SajIM12/NWUSw==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato-dev/api': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-api-0.0.0-dev.tgz
-      '@moderato-dev/i18n': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
-      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       '@tanstack/react-query': ^5.108.0
       '@tanstack/react-router': ^1.171.0
       react: ^19.0.0
@@ -1042,7 +1044,7 @@ packages:
     resolution: {integrity: sha512-1QH6FEEgsFSwv77BeNM9+ET7cYa/U7n8O7OX+mxKezBNcouJYV2i+wMmAQXkB7OS7PIKJGeg5zQ0NbBU+uBzMg==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       react: ^19.0.0
       react-dom: ^19.0.0
 
