@@ -72,7 +72,7 @@ public sealed class SigningInWithStoredAppUsers(
         Assert.True(await InStoreAsync(app, store => store.AddLoginAsync(one.Id, extra, Cancel)));
         Assert.False(await InStoreAsync(app, store => store.AddLoginAsync(two.Id, extra, Cancel)));
 
-        Assert.Equal(["one", "S-1-5-21-7"],
+        Assert.Equal(["S-1-5-21-7", "one"],
             (await InStoreAsync(app, store => store.GetLoginsAsync(one.Id, Cancel)))
                 .Select(login => login.ProviderKey).Order(StringComparer.Ordinal));
     }
@@ -161,6 +161,24 @@ public sealed class SigningInWithStoredAppUsers(
         Assert.Equal(
             ["admin", "teller"],
             (await InStoreAsync(restarted, store => store.FindByIdAsync(id, Cancel)))!.Roles);
+    }
+
+    [Fact]
+    public async Task Role_changes_at_the_same_moment_all_succeed_and_leave_a_disabled_user_disabled()
+    {
+        await using var app = await StartAsync();
+        var user = new AppUser(AppUserId.New(TimeProvider.System), "Parallel") { IsEnabled = false, Roles = ["old"] };
+        await InStoreAsync(app, store => store.CreateAsync(user, new("oidc", "parallel", null), Cancel));
+
+        await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => InStoreAsync(app, async store =>
+        {
+            await store.SetRolesAsync(user.Id, ["new", "teller"], Cancel);
+            return true;
+        })));
+
+        var changed = (await InStoreAsync(app, store => store.FindByIdAsync(user.Id, Cancel)))!;
+        Assert.Equal(["new", "teller"], changed.Roles);
+        Assert.False(changed.IsEnabled);
     }
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;

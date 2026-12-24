@@ -18,28 +18,28 @@ public sealed class MigratingTheIdentityModule(
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task On_an_empty_database_the_schema_matches_the_model(bool usersPerTenant)
+    public async Task On_an_empty_database_the_schema_matches_the_model(bool hasUsersPerTenant)
     {
         await using var database = await CreateAsync("empty", _ => { });
 
-        IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant);
+        IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant);
 
-        await using var services = Build(database, usersPerTenant);
+        await using var services = Build(database, hasUsersPerTenant);
         await SchemaAssert.MatchesModelAsync<IdentityModuleDbContext>(services);
     }
 
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Preview_accounts_keep_their_id_password_and_logins(bool usersPerTenant)
+    public async Task Preview_accounts_keep_their_id_password_and_logins(bool hasUsersPerTenant)
     {
         var id = Guid.NewGuid();
         await using var database = await CreateAsync("preview", PreviewDatabase.MigrateUp);
         await PreviewDatabase.AddAccountAsync(database.ConnectionString, id.ToString(), "bob@contoso.test");
 
-        IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant);
+        IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant);
 
-        await using var services = Build(database, usersPerTenant);
+        await using var services = Build(database, hasUsersPerTenant);
         await SchemaAssert.MatchesModelAsync<IdentityModuleDbContext>(services);
         await using var scope = services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
@@ -57,33 +57,33 @@ public sealed class MigratingTheIdentityModule(
         await PreviewDatabase.AddAccountAsync(database.ConnectionString, "bob", "bob@contoso.test");
 
         var exception = Assert.ThrowsAny<Exception>(
-            () => IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant: false));
+            () => IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant: false));
 
         Assert.Contains("is not a GUID", exception.ToString(), StringComparison.Ordinal);
-        Assert.Equal(1, await RowsAsync(database, "identity.AspNetUsers WHERE [Id] = 'bob'"));
+        Assert.Equal(1, await RowsAsync(database, "[identity].AspNetUsers WHERE [Id] = 'bob'"));
     }
 
     [Fact]
     public async Task A_second_run_applies_nothing()
     {
         await using var database = await CreateAsync("second", _ => { });
-        IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant: true);
-        var before = await RowsAsync(database, "identity.VersionInfo");
+        IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant: true);
+        var before = await RowsAsync(database, "[identity].VersionInfo");
 
-        IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant: true);
+        IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant: true);
 
-        Assert.Equal(before, await RowsAsync(database, "identity.VersionInfo"));
+        Assert.Equal(before, await RowsAsync(database, "[identity].VersionInfo"));
     }
 
     [Fact]
     public async Task An_app_that_gets_tenants_later_adds_the_tenant_columns_then()
     {
         await using var database = await CreateAsync("later", _ => { });
-        IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant: false);
+        IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant: false);
 
-        IdentityMigrations.MigrateUp(database.ConnectionString, usersPerTenant: true);
+        IdentityMigrations.MigrateUp(database.ConnectionString, hasUsersPerTenant: true);
 
-        await using var services = Build(database, usersPerTenant: true);
+        await using var services = Build(database, hasUsersPerTenant: true);
         await SchemaAssert.MatchesModelAsync<IdentityModuleDbContext>(services);
     }
 
@@ -108,16 +108,16 @@ public sealed class MigratingTheIdentityModule(
         return (int)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 
-    private static ServiceProvider Build(TestDatabase database, bool usersPerTenant)
+    private static ServiceProvider Build(TestDatabase database, bool hasUsersPerTenant)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Services.AddAuthentication();   // the host's, as AddModeratoBff adds it
-        if (usersPerTenant)
+        if (hasUsersPerTenant)
             builder.Services.AddModeratoMultiTenancy();
         builder.AddIdentityModule(identity =>
         {
             identity.UseSqlServer(database.ConnectionString);
-            if (usersPerTenant)
+            if (hasUsersPerTenant)
                 identity.UseUsersPerTenant();
         });
         return builder.Services.BuildServiceProvider();

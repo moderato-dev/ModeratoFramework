@@ -136,8 +136,8 @@ try {
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
   dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
-  if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
-  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity()')) throw new Error('--auth local does not migrate the identity module');
+  if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityModuleUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
+  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity(hasUsersPerTenant: true)')) throw new Error('--auth local does not migrate the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);

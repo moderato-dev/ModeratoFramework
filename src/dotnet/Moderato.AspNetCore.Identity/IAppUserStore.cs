@@ -4,8 +4,8 @@ namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
 /// App users and their logins, in ASP.NET Core Identity's login vocabulary (<see cref="UserLoginInfo"/>,
-/// <c>IUserLoginStore</c>). The identity module stores them in its database; <see cref="InMemoryAppUserStore"/> serves
-/// tests and prototypes.
+/// <c>IUserLoginStore</c>). The identity module stores them in ASP.NET Core Identity's tables (ADR-0062), in the tenant
+/// of the scope; <see cref="InMemoryAppUserStore"/> serves tests and prototypes.
 /// </summary>
 public interface IAppUserStore
 {
@@ -33,6 +33,10 @@ public interface IAppUserStore
     /// <param name="ct">The cancellation token.</param>
     /// <returns>A task.</returns>
     ValueTask UpdateAsync(AppUser user, CancellationToken ct);
+
+    /// <summary>Replaces an app user's roles and nothing else: a sign-in copies them while an admin may disable the
+    /// user. Unchanged roles change nothing.</summary>
+    ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct);
 
     /// <summary>Adds a login to an app user. A login (provider + key) belongs to one app user: the store keeps it
     /// unique.</summary>

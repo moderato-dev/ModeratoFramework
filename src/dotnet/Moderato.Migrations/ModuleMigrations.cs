@@ -20,21 +20,24 @@ public static partial class ModuleMigrations
     /// <summary>How long a run waits for another run of the same module before it fails.</summary>
     public static readonly TimeSpan LockTimeout = TimeSpan.FromMinutes(10);
 
-    /// <summary>Applies the pending migrations of <paramref name="migrationsAssembly"/> to the module's
-    /// schema.</summary>
+    /// <summary>Applies the pending migrations of <paramref name="migrationsAssembly"/> to the module's schema. An
+    /// optional migration, for columns only some apps need, is marked <c>[Tags("…")]</c> and runs only with that tag in
+    /// <paramref name="tags"/>; without it, it stays pending and a later run with the tag still applies it.</summary>
     public static void MigrateUp(
         string connectionString,
         string schema,
         Assembly migrationsAssembly,
-        ILoggerFactory? loggerFactory = null) =>
-        MigrateUp(connectionString, schema, migrationsAssembly, migrationsNamespace: null, loggerFactory);
+        ILoggerFactory? loggerFactory = null,
+        IReadOnlyCollection<string>? tags = null) =>
+        MigrateUp(connectionString, schema, migrationsAssembly, migrationsNamespace: null, loggerFactory, tags);
 
     internal static void MigrateUp(
         string connectionString,
         string schema,
         Assembly migrationsAssembly,
         string? migrationsNamespace,
-        ILoggerFactory? loggerFactory)
+        ILoggerFactory? loggerFactory,
+        IReadOnlyCollection<string>? tags)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         SchemaName.ThrowIfNotPlain(schema, nameof(schema));
@@ -59,6 +62,7 @@ public static partial class ModuleMigrations
                 options.Namespace = migrationsNamespace;
                 options.NestedNamespaces = migrationsNamespace is not null;
             })
+            .Configure<RunnerOptions>(options => options.Tags = [.. tags ?? []])
             .AddScoped<IVersionTableMetaData>(_ => new ModuleVersionTable(schema))
             .BuildServiceProvider(validateScopes: false);
         using (var scope = services.CreateScope())

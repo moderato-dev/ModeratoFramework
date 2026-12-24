@@ -69,9 +69,6 @@ internal sealed class AppUserSignIn(
             permissions.Value.ClaimType);
     }
 
-    public ClaimsPrincipal SessionFor(ClaimsPrincipal session, SignedIn signedIn) =>
-        SessionClaims.ForAppUser(session, signedIn.User.Id, signedIn.Permissions, permissions.Value.ClaimType);
-
     private async Task<AppUser?> ResolveOrCreateAsync(
         string scheme,
         UserLoginInfo login,
@@ -109,9 +106,8 @@ internal sealed class AppUserSignIn(
         if (normalized.SequenceEqual(user.Roles, StringComparer.Ordinal))
             return user;
 
-        var changed = user with { Roles = normalized };
-        await store.UpdateAsync(changed, ct);
-        return changed;
+        await store.SetRolesAsync(user.Id, normalized, ct);
+        return user with { Roles = normalized };
     }
 
     private async Task<IReadOnlyList<string>> PermissionsAsync(IReadOnlyList<string> roles, CancellationToken ct)

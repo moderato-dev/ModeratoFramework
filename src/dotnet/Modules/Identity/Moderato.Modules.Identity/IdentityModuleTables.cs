@@ -1,0 +1,24 @@
+namespace Moderato.Modules.Identity;
+
+/// <summary>
+/// The identity module's schema and key sizes, shared by the DbContext and (as literals) its frozen migrations.
+/// </summary>
+public static class IdentityModuleTables
+{
+    /// <summary>The module's schema.</summary>
+    public const string Schema = "identity";
+
+    /// <summary>
+    /// Login provider and token name length (ASP.NET Core's <c>MaxLengthForKeys</c> of its templates).
+    /// </summary>
+    public const int LoginProviderMaxLength = 128;
+
+    /// <summary>Provider key length: an OpenID Connect <c>sub</c> is at most 255 ASCII characters.</summary>
+    public const int ProviderKeyMaxLength = 256;
+
+    internal const string RolesTableName = "AppUserRoles";
+    internal const string TenantIdColumn = "TenantId";
+
+    // An OpenID Connect sub is case sensitive: two subjects that differ in case only are two people.
+    internal const string KeyCollation = "Latin1_General_100_BIN2";
+}

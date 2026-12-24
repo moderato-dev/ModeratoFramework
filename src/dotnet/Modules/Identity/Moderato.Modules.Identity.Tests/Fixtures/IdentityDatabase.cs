@@ -15,7 +15,7 @@ public sealed class IdentityDatabase(
 {
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
-        IdentityMigrations.MigrateUp(connectionString, usersPerTenant: false);
+        IdentityMigrations.MigrateUp(connectionString, hasUsersPerTenant: false);
         return Task.CompletedTask;
     }
 }
@@ -26,7 +26,7 @@ public sealed class PerTenantIdentityDatabase(
 {
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
-        IdentityMigrations.MigrateUp(connectionString, usersPerTenant: true);
+        IdentityMigrations.MigrateUp(connectionString, hasUsersPerTenant: true);
         return Task.CompletedTask;
     }
 }
