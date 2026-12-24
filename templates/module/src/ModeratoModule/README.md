@@ -12,4 +12,4 @@ The hosts, the Migrator and the convention tests reference the module projects b
 The host mounts the module's endpoints under `/api/<module-name>` (the module maps only relative routes); `Moderato:Modules:<moduleName>:RoutePrefix` overrides it.
 
 ## Add a use case
-`dotnet new moderato-feature -n <UseCase> --module ModeratoModule --aggregate <Aggregate> --kind command|query`
+`dotnet new moderato-feature -n <UseCase> --module ModeratoModule --aggregate <Aggregate> --kind command|query|get|lookup`

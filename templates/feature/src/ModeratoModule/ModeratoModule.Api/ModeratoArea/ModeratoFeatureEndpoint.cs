@@ -3,8 +3,8 @@
 // ModeratoAggregateId(Guid Value); (once per aggregate; the contracts use it), and the module's Install registers the
 // catalog: uncomment services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog) (using
 // Moderato.StronglyTypedValues).
-//   Route: the generated route is the resource route of the area; a second command or query on the same area needs its
-// own (api.md).
+//   Route: the generated route is the resource route of the area; a second feature of the same kind on the area
+// needs its own (api.md).
 //   Module (src/ModeratoModule/ModeratoModule.Module/ModeratoModuleModule.cs):
 //     Install:       services.AddScoped<ModeratoFeatureHandler>();
 //     MapEndpoints:  app.Map<ModeratoFeatureEndpoint>();            (plus the two usings)
@@ -16,17 +16,28 @@
 //   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json):
 // "moderato-area.moderato-feature-not-allowed": "<text>".
 //#endif
+//#if (isGet)
+//   Translations (ModeratoModule.Domain.Shared/locales/<language>.json, every language of languages.json):
+// "moderato-area.not-found": "<text>".
+//   Error: ModeratoAggregateErrors already has a NotFound? Delete the generated ModeratoAggregateErrors.NotFound.cs.
+//#endif
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
-//#if (isCommand)
+//#if (isGet)
+using Moderato.AspNetCore.ETags;
+//#endif
+//#if (isCommand || isGet)
 using Moderato.AspNetCore.ProblemDetails;
 //#endif
 using ModeratoModule.Application.Contracts.ModeratoArea;
 using ModeratoModule.Application.ModeratoArea;
-//#if (isQuery)
+//#if (isGet)
+using ModeratoModule.Domain.Shared;
+//#endif
+//#if (isPage)
 using Moderato.Contracts;
 //#endif
 
@@ -54,13 +65,44 @@ public sealed class ModeratoFeatureEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }
+//#elseif (isGet)
+public sealed class ModeratoFeatureEndpoint : IEndpoint
+{
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapGetAndHead("/moderato-area/{moderatoAggregateId}",
+            (
+                [FromRoute] ModeratoAggregateId moderatoAggregateId,
+                [FromServices] ModeratoFeatureHandler handler,
+                HttpContext context,
+                CancellationToken cancellationToken) =>
+                handler.HandleAsync(moderatoAggregateId, cancellationToken).ToResult(
+                    ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
+           .WithName("ModeratoFeature")
+           .WithSummary("ModeratoFeature.")
+//#if (requiresPermission)
+           .RequireAuthorization(ModeratoFeaturePermissions.Required)
+//#else
+           .AllowAnonymous()   // no sign-in (ADR-0036): anyone may call it
+//#endif
+           .Produces<ModeratoFeatureResponse>()
+           .ProducesETag()
+           .ProducesProblem(StatusCodes.Status404NotFound);
+}
 //#else
 public sealed class ModeratoFeatureEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
+//#if (isLookup)
+        app.MapQuery("/moderato-area",
+//#else
         app.MapGet("/moderato-area",
+//#endif
             async (
+//#if (isLookup)
+                [FromBody] ModeratoFeatureQuery query,
+//#else
                 [AsParameters] ModeratoFeatureQuery query,
+//#endif
                 [FromServices] ModeratoFeatureHandler handler,
                 CancellationToken cancellationToken) =>
                 TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))

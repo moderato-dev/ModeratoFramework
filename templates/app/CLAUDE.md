@@ -32,9 +32,9 @@ dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect p
 <!--#endif -->
 dotnet new moderato-module -n <Module> --app ModeratoApp
 <!--#if (signIn) -->
-dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query|get|lookup
 <!--#else -->
-dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query --allow-anonymous   # no sign-in (--auth none)
+dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query|get|lookup --allow-anonymous   # no sign-in (--auth none)
 <!--#endif -->
 pnpm install && pnpm api:generate     # frontend: after `dotnet build` wrote src/ModeratoApp.Host/openapi/ModeratoApp.Host.json
 pnpm format | format:check                 # Prettier (printWidth 100) over src/web*, src/e2e
