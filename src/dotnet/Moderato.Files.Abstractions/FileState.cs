@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace Moderato.Files.Abstractions;
 
 /// <summary>How far a file is. Only a <see cref="Clean"/> file can be used.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<FileState>))]
 public enum FileState
 {
     /// <summary>Waits for its content.</summary>

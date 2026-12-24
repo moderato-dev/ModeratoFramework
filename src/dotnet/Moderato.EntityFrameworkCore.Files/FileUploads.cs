@@ -14,6 +14,7 @@ internal sealed class FileUploads(
     IFileStorage storage,
     ICurrentUser user,
     IOptions<FileUploadOptions> options,
+    FileScanSignal scans,
     TimeProvider time
 ) : IFileUploads
 {
@@ -96,7 +97,7 @@ internal sealed class FileUploads(
                 return (FileContentError)new FileErrors.SizeMismatch(file.Size);
             }
 
-            return await AcceptAsync(file, path, hashing, cancellationToken).ConfigureAwait(false);
+            return await AcceptAsync(upload, file, path, hashing, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -125,7 +126,7 @@ internal sealed class FileUploads(
             if (content.Length == file.Size)
                 await hashing.CopyToAsync(Stream.Null, cancellationToken).ConfigureAwait(false);
 
-            return await AcceptAsync(file, path, hashing, cancellationToken).ConfigureAwait(false);
+            return await AcceptAsync(upload, file, path, hashing, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -133,6 +134,7 @@ internal sealed class FileUploads(
         (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false))?.ToStoredFile();
 
     private async Task<Result<StoredFile, FileContentError>> AcceptAsync(
+        FileUpload upload,
         FileRow file,
         FilePath path,
         HashingStream read,
@@ -144,8 +146,18 @@ internal sealed class FileUploads(
             return (FileContentError)new FileErrors.SizeMismatch(file.Size);
         }
 
+        var extension = FileType.ExtensionOf(file.Name);
+        var type = upload.Types.FirstOrDefault(type => type.Extensions.Contains(extension));
+        if (type?.Fits(read.Start) is not true)
+        {
+            await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);
+            return (FileContentError)new FileErrors.ContentMismatch(extension);
+        }
+
+        var now = time.GetUtcNow();
         file.Hash = read.Hash();
         file.State = FileState.Scanning;
+        (file.ReceivedAt, file.NextScanAt, file.ScanDeadline) = (now, now, now + upload.ScanDeadline);
         records.Audit.Record(FileAudit.Uploaded, file);
         try
         {
@@ -157,6 +169,7 @@ internal sealed class FileUploads(
             return (FileContentError)new FileErrors.AlreadyUploaded();
         }
 
+        scans.Notify();
         return file.ToStoredFile();
     }
 

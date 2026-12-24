@@ -23,7 +23,7 @@ internal sealed class FileCleanup(
             scopesToClean.AddRange(all.Select(tenant => (TenantId?)tenant.Id));
         }
 
-        var total = new FileCleanupResult(0, 0, 0);
+        var total = new FileCleanupResult(0, 0, 0, 0);
         var failures = new List<Exception>();
         foreach (var tenantId in scopesToClean)
         {
@@ -33,7 +33,8 @@ internal sealed class FileCleanup(
                 total = new FileCleanupResult(
                     total.NotPickedUp + cleaned.NotPickedUp,
                     total.ContentWithoutRecord + cleaned.ContentWithoutRecord,
-                    total.RecordsWithoutContent + cleaned.RecordsWithoutContent);
+                    total.RecordsWithoutContent + cleaned.RecordsWithoutContent,
+                    total.Evidence + cleaned.Evidence);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

@@ -1,13 +1,13 @@
 # Moderato.Modules.Files
 
-The central files module (ADR-0059): keeps the file records of the modules you list in its own `files` schema and cleans up every night (02:23 UTC, job `files.clean-up`). It has no endpoints: uploads and downloads stay in the owning modules.
+The central files module (ADR-0059): keeps the file records of the modules you list in its own `files` schema, scans their uploads and cleans up every night (02:23 UTC, job `files.clean-up`). It has no endpoints: uploads and downloads stay in the owning modules.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Files" />` in the host.
 2. `builder.AddFilesModule(files => files.UsedBy("events").UseSqlServerConnectionString("Files", fallbackName: "Default"))`.
 3. Each listed module: `files.StoredIn("files")` ([Moderato.EntityFrameworkCore.Files](Moderato.EntityFrameworkCore.Files.md)).
 4. Migration: `.AddFiles()` in the app's Migrator ([Moderato.Modules.Files.Migrations](Moderato.Modules.Files.Migrations.md)).
-5. The host has messaging, jobs, auditing and a storage adapter. List `files` in `AuditedModules(...)`: uploads, pick-ups and deletions are its records.
+5. The host has messaging, jobs, auditing, a storage adapter and a scanner. List `files` in `AuditedModules(...)`: uploads, pick-ups and deletions are its records.
 
 ## Use
 |API|Meaning|

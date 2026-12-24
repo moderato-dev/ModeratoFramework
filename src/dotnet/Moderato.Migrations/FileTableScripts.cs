@@ -34,11 +34,20 @@ public static class FileTableScripts
                 [OwnerId] nvarchar(200) NULL,
                 [PickedUpAt] datetimeoffset NULL,
                 [MissingSince] datetimeoffset NULL,
+                [ReceivedAt] datetimeoffset NULL,
+                [ScanDeadline] datetimeoffset NULL,
+                [NextScanAt] datetimeoffset NULL,
+                [ScannedAt] datetimeoffset NULL,
+                [ScannedWith] nvarchar(100) NULL,
+                [SignatureVersion] nvarchar(100) NULL,
+                [Threat] nvarchar(200) NULL,
+                [QuarantinedAt] datetimeoffset NULL,
                 [Version] rowversion NOT NULL,
                 CONSTRAINT [PK_Files] PRIMARY KEY CLUSTERED ([Id])
             );
             CREATE INDEX [IX_Files_Owner] ON [{schema}].[Files] ([TenantId], [Module], [OwnerType], [OwnerId]);
             CREATE INDEX [IX_Files_NotPickedUp] ON [{schema}].[Files] ([StartedAt]) WHERE [PickedUpAt] IS NULL;
+            CREATE INDEX [IX_Files_NextScan] ON [{schema}].[Files] ([NextScanAt]) WHERE [NextScanAt] IS NOT NULL;
             """;
     }
 }

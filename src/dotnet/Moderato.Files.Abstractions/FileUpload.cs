@@ -19,6 +19,10 @@ public sealed record FileUpload(string Purpose)
     /// <summary>The file types it accepts; everything else is refused.</summary>
     public required IReadOnlyList<FileType> Types { get; init; }
 
+    /// <summary>How long the scan may take; then the file is <see cref="FileState.ScanFailed"/> and has to be uploaded
+    /// again. 1 minute to 12 hours; default 15 minutes.</summary>
+    public TimeSpan ScanDeadline { get; init; } = TimeSpan.FromMinutes(15);
+
     /// <summary>How the browser sends the file.</summary>
     public FileTransfer Transfer { get; init; } = FileTransfer.ThroughApp;
 }

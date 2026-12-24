@@ -56,6 +56,7 @@ public sealed class CollectingTelemetry
     [Theory]
     [InlineData(MessagingTelemetry.MeterName)]
     [InlineData(JobsTelemetry.MeterName)]
+    [InlineData("Moderato.Files")]
     public async Task Metrics_of_the_Moderato_meters_are_collected(string meterName)
     {
         var (host, telemetry) = await StartAsync();

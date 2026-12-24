@@ -19,6 +19,9 @@ internal sealed class FileUploadOptionsSetup(
 
         options.UploadLifetime = Read(section, nameof(options.UploadLifetime)) ?? options.UploadLifetime;
         options.PickUpWindow = Read(section, nameof(options.PickUpWindow)) ?? options.PickUpWindow;
+        options.EvidenceRetention = Read(section, nameof(options.EvidenceRetention)) ?? options.EvidenceRetention;
+        if (section[nameof(options.IsScanningEnabled)] is { Length: > 0 } isEnabled)
+            options.IsScanningEnabled = bool.Parse(isEnabled);
         options.OrphanRetention = Read(section, nameof(options.OrphanRetention)) ?? options.OrphanRetention;
     }
 

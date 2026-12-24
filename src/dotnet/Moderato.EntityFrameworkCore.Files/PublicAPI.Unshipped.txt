@@ -1,24 +1,26 @@
 #nullable enable
-const Moderato.EntityFrameworkCore.Files.FileTables.TableName = "Files" -> string!
-const Moderato.EntityFrameworkCore.Files.FileUploadOptions.SectionName = "Moderato:Files:Uploads" -> string!
-const Moderato.EntityFrameworkCore.Files.FileUploadOptions.ZoneContainer = "uploads" -> string!
 Moderato.EntityFrameworkCore.Files.EntityFrameworkFiles
 Moderato.EntityFrameworkCore.Files.FileCleanupResult
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.<Clone>$() -> Moderato.EntityFrameworkCore.Files.FileCleanupResult!
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.ContentWithoutRecord.get -> int
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.ContentWithoutRecord.init -> void
-Moderato.EntityFrameworkCore.Files.FileCleanupResult.Deconstruct(out int NotPickedUp, out int ContentWithoutRecord, out int RecordsWithoutContent) -> void
+Moderato.EntityFrameworkCore.Files.FileCleanupResult.Deconstruct(out int NotPickedUp, out int ContentWithoutRecord, out int RecordsWithoutContent, out int Evidence) -> void
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.Equals(Moderato.EntityFrameworkCore.Files.FileCleanupResult? other) -> bool
-Moderato.EntityFrameworkCore.Files.FileCleanupResult.FileCleanupResult(int NotPickedUp, int ContentWithoutRecord, int RecordsWithoutContent) -> void
+Moderato.EntityFrameworkCore.Files.FileCleanupResult.Evidence.get -> int
+Moderato.EntityFrameworkCore.Files.FileCleanupResult.Evidence.init -> void
+Moderato.EntityFrameworkCore.Files.FileCleanupResult.FileCleanupResult(int NotPickedUp, int ContentWithoutRecord, int RecordsWithoutContent, int Evidence) -> void
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.NotPickedUp.get -> int
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.NotPickedUp.init -> void
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.RecordsWithoutContent.get -> int
 Moderato.EntityFrameworkCore.Files.FileCleanupResult.RecordsWithoutContent.init -> void
-Moderato.EntityFrameworkCore.Files.FilesModelBuilderExtensions
 Moderato.EntityFrameworkCore.Files.FileTables
 Moderato.EntityFrameworkCore.Files.FileUploadOptions
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.AllowedExtensions.get -> System.Collections.Generic.IList<string!>!
+Moderato.EntityFrameworkCore.Files.FileUploadOptions.EvidenceRetention.get -> System.TimeSpan
+Moderato.EntityFrameworkCore.Files.FileUploadOptions.EvidenceRetention.set -> void
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.FileUploadOptions() -> void
+Moderato.EntityFrameworkCore.Files.FileUploadOptions.IsScanningEnabled.get -> bool
+Moderato.EntityFrameworkCore.Files.FileUploadOptions.IsScanningEnabled.set -> void
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.MaxSize.get -> long?
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.MaxSize.set -> void
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.OrphanRetention.get -> System.TimeSpan
@@ -27,6 +29,8 @@ Moderato.EntityFrameworkCore.Files.FileUploadOptions.PickUpWindow.get -> System.
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.PickUpWindow.set -> void
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.UploadLifetime.get -> System.TimeSpan
 Moderato.EntityFrameworkCore.Files.FileUploadOptions.UploadLifetime.set -> void
+Moderato.EntityFrameworkCore.Files.FilesModelBuilderExtensions
+Moderato.EntityFrameworkCore.Files.FilesTelemetry
 Moderato.EntityFrameworkCore.Files.IFileCleanup
 Moderato.EntityFrameworkCore.Files.IFileCleanup.CleanUpAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.EntityFrameworkCore.Files.FileCleanupResult!>!
 Moderato.EntityFrameworkCore.Files.ModuleFilesBuilder
@@ -36,6 +40,15 @@ Moderato.EntityFrameworkCore.Files.ModuleFilesBuilder.Upload(Moderato.Files.Abst
 Moderato.EntityFrameworkCore.Files.OwnerDeletion
 Moderato.EntityFrameworkCore.Files.OwnerDeletion.DeleteFiles = 0 -> Moderato.EntityFrameworkCore.Files.OwnerDeletion
 Moderato.EntityFrameworkCore.Files.OwnerDeletion.KeepFiles = 1 -> Moderato.EntityFrameworkCore.Files.OwnerDeletion
+const Moderato.EntityFrameworkCore.Files.FileTables.TableName = "Files" -> string!
+const Moderato.EntityFrameworkCore.Files.FileUploadOptions.QuarantineContainer = "quarantine" -> string!
+const Moderato.EntityFrameworkCore.Files.FileUploadOptions.SectionName = "Moderato:Files:Uploads" -> string!
+const Moderato.EntityFrameworkCore.Files.FileUploadOptions.ZoneContainer = "uploads" -> string!
+const Moderato.EntityFrameworkCore.Files.FilesTelemetry.InfectedInstrument = "moderato.files.infected" -> string!
+const Moderato.EntityFrameworkCore.Files.FilesTelemetry.MeterName = "Moderato.Files" -> string!
+const Moderato.EntityFrameworkCore.Files.FilesTelemetry.ModuleTag = "moderato.module" -> string!
+const Moderato.EntityFrameworkCore.Files.FilesTelemetry.PurposeTag = "moderato.files.purpose" -> string!
+const Moderato.EntityFrameworkCore.Files.FilesTelemetry.ScanFailedInstrument = "moderato.files.scan_failed" -> string!
 override Moderato.EntityFrameworkCore.Files.FileCleanupResult.Equals(object? obj) -> bool
 override Moderato.EntityFrameworkCore.Files.FileCleanupResult.GetHashCode() -> int
 override Moderato.EntityFrameworkCore.Files.FileCleanupResult.ToString() -> string!

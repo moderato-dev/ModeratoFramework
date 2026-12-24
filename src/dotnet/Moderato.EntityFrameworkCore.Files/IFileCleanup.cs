@@ -1,6 +1,7 @@
 namespace Moderato.EntityFrameworkCore.Files;
 
-/// <summary>Removes leftovers of the host and of every tenant: files no action picked up, content without a record and
+/// <summary>Removes leftovers of the host and of every tenant: files no action picked up, evidence of
+/// infected files after its retention, content without a record and
 /// records without content. Call it from a daily recurring job (<c>RecurringScope.Host</c>) of the module that keeps
 /// the records, resolved keyed by that module's name.</summary>
 public interface IFileCleanup
@@ -14,4 +15,10 @@ public interface IFileCleanup
 /// <param name="NotPickedUp">Files no action picked up in time.</param>
 /// <param name="ContentWithoutRecord">Stored content without a record.</param>
 /// <param name="RecordsWithoutContent">Records without content.</param>
-public sealed record FileCleanupResult(int NotPickedUp, int ContentWithoutRecord, int RecordsWithoutContent);
+/// <param name="Evidence">Infected files whose retention is over.</param>
+public sealed record FileCleanupResult(
+    int NotPickedUp,
+    int ContentWithoutRecord,
+    int RecordsWithoutContent,
+    int Evidence
+);

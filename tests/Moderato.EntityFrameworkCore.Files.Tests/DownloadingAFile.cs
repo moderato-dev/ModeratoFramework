@@ -22,7 +22,7 @@ public sealed class DownloadingAFile(
 
         using var response = await reader.GetAsync(EventsApp.Url($"{eventId}/floorplan"), Token);
 
-        Assert.Equal("floorplan", await response.Content.ReadAsStringAsync(Token));
+        Assert.Equal("%PDF-plan", await response.Content.ReadAsStringAsync(Token));
         Assert.Equal("application/pdf", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("attachment", response.Content.Headers.ContentDisposition?.DispositionType);
         Assert.Equal("plan.pdf", response.Content.Headers.ContentDisposition?.FileNameStar);

@@ -15,10 +15,15 @@ internal sealed class InMemoryBlobStore : IBlobStore
 
     public DownloadLink? LastLink { get; private set; }
 
+    public bool IsReadOnly { get; set; }
+
     public bool CanCreateLinks { get; init; } = true;
 
     public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
     {
+        if (IsReadOnly)
+            throw new IOException("The storage is read only.");
+
         using var bytes = new MemoryStream();
         await content.CopyToAsync(bytes, cancellationToken);
         Blobs[blob] = bytes.ToArray();

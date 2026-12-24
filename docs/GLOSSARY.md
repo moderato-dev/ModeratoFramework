@@ -97,6 +97,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |ID owned elsewhere|A module's own ID type for an ID another module or external system assigns, marked `[StronglyTypedId(Owner = "reservations")]`: no `New`, no `GuidKind`, never value-generated; the catalog passes the owner; converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043|
 |File container|A named place for files (`documents`) that the host maps to real storage: Azure container, S3 bucket or directory. Not a Docker container|-|ADR-0059, `Moderato.Files`|
 |Upload zone|The container `uploads`: every upload goes there first, until an action picks the file up|-|ADR-0059, `files.md`|
+|File scanner|Judges an upload before it can be used (`IFileScanner`): clean, malware or no verdict; the host chooses one, or none on purpose|-|ADR-0059, `Moderato.Files.md`|
+|Quarantine|The container `quarantine`: infected uploads stay there as evidence for a set time, no endpoint reads it|-|ADR-0059|
 |Pick-up|An action takes an uploaded, clean file for its entity; after the save the file moves to its own container|-|ADR-0059, `files.md`|
 |Upload definition|What one upload action accepts and where its files end up (`FileUpload`), in code|-|ADR-0059, `files.md`|
 |File owner|The entity a file belongs to (`FileOwner`); its module checks who may see the file. Not the uploader|-|ADR-0059, `files.md`|

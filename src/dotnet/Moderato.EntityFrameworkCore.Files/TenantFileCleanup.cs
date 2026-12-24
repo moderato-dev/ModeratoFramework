@@ -1,7 +1,9 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.Files;
+using Moderato.Files.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Files;
 
@@ -21,7 +23,15 @@ internal sealed partial class TenantFileCleanup(
 
     public async Task<FileCleanupResult> CleanUpAsync(CancellationToken cancellationToken)
     {
-        var notPickedUp = await DeleteNotPickedUpAsync(cancellationToken).ConfigureAwait(false);
+        var now = time.GetUtcNow();
+        var startedBefore = now - _options.PickUpWindow;
+        var notPickedUp = await DeleteAsync(
+            file => file.PickedUpAt == null && file.State != FileState.Infected && file.StartedAt <= startedBefore,
+            cancellationToken).ConfigureAwait(false);
+        var scannedBefore = now - _options.EvidenceRetention;
+        var evidence = await DeleteAsync(
+            file => file.State == FileState.Infected && file.ScannedAt <= scannedBefore,
+            cancellationToken).ConfigureAwait(false);
         var folders = await FoldersAsync(cancellationToken).ConfigureAwait(false);
         var (content, rows) = (0, 0);
         foreach (var folder in folders)
@@ -37,26 +47,41 @@ internal sealed partial class TenantFileCleanup(
                     old.Add(file.Path);
             }
 
-            content += await DeleteWithoutRecordAsync(folder.Container, old, isZone: false, cancellationToken)
+            content += await DeleteWithoutRecordAsync(folder.Container, old, _ => true, cancellationToken)
                 .ConfigureAwait(false);
             rows += await DeleteWithoutContentAsync(folder, stored, startedAt, cancellationToken)
                 .ConfigureAwait(false);
         }
 
         foreach (var name in folders.Where(folder => folder.IsInUse).Select(folder => folder.Name).Distinct())
-            content += await CleanZoneAsync(name, cancellationToken).ConfigureAwait(false);
+        {
+            content += await CleanFolderAsync(
+                FileUploadOptions.ZoneContainer,
+                name,
+                _options.PickUpWindow,
+                file => file.PickedUpAt == null && file.QuarantinedAt == null,
+                cancellationToken).ConfigureAwait(false);
+            content += await CleanFolderAsync(
+                FileUploadOptions.QuarantineContainer,
+                name,
+                _options.OrphanRetention,
+                file => file.State == FileState.Infected,
+                cancellationToken).ConfigureAwait(false);
+        }
 
-        return new FileCleanupResult(notPickedUp, content, rows);
+        return new FileCleanupResult(notPickedUp, content, rows, evidence);
     }
 
-    private async Task<int> DeleteNotPickedUpAsync(CancellationToken cancellationToken)
+    // Files that never reached their final container: the content lies in the upload zone or the quarantine.
+    private async Task<int> DeleteAsync(
+        Expression<Func<FileRow, bool>> isOver,
+        CancellationToken cancellationToken)
     {
-        var startedBefore = time.GetUtcNow() - _options.PickUpWindow;
         var deleted = 0;
         while (true)
         {
             var files = await records.Rows
-                .Where(file => file.PickedUpAt == null && file.StartedAt <= startedBefore)
+                .Where(isOver)
                 .OrderBy(file => file.StartedAt)
                 .Take(BatchSize)
                 .ToListAsync(cancellationToken).ConfigureAwait(false);
@@ -68,10 +93,14 @@ internal sealed partial class TenantFileCleanup(
                     continue;
 
                 deletedNow++;
-                await storage.DeleteAsync(
-                    FileUploadOptions.ZoneContainer,
-                    FilePath.Parse(file.Path, null),
-                    cancellationToken).ConfigureAwait(false);
+                var path = FilePath.Parse(file.Path, null);
+                await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken)
+                    .ConfigureAwait(false);
+                if (file.State is FileState.Infected)
+                {
+                    await storage.DeleteAsync(FileUploadOptions.QuarantineContainer, path, cancellationToken)
+                        .ConfigureAwait(false);
+                }
             }
 
             deleted += deletedNow;
@@ -101,25 +130,30 @@ internal sealed partial class TenantFileCleanup(
         ];
     }
 
-    private async Task<int> CleanZoneAsync(string folder, CancellationToken cancellationToken)
+    private async Task<int> CleanFolderAsync(
+        string container,
+        string folder,
+        TimeSpan retention,
+        Expression<Func<FileRow, bool>> isKept,
+        CancellationToken cancellationToken)
     {
-        var writtenBefore = time.GetUtcNow() - _options.PickUpWindow;
+        var writtenBefore = time.GetUtcNow() - retention;
         var old = new List<FilePath>();
-        await foreach (var file in storage.ListAsync(FileUploadOptions.ZoneContainer, folder, cancellationToken)
+        await foreach (var file in storage.ListAsync(container, folder, cancellationToken)
             .ConfigureAwait(false))
         {
             if (file.LastModified <= writtenBefore)
                 old.Add(file.Path);
         }
 
-        return await DeleteWithoutRecordAsync(FileUploadOptions.ZoneContainer, old, isZone: true, cancellationToken)
+        return await DeleteWithoutRecordAsync(container, old, isKept, cancellationToken)
             .ConfigureAwait(false);
     }
 
     private async Task<int> DeleteWithoutRecordAsync(
         string container,
         List<FilePath> paths,
-        bool isZone,
+        Expression<Func<FileRow, bool>> isKept,
         CancellationToken cancellationToken)
     {
         var deleted = 0;
@@ -127,7 +161,8 @@ internal sealed partial class TenantFileCleanup(
         {
             var ids = batch.Select(path => path.FileId).ToList();
             var known = await records.Rows
-                .Where(file => ids.Contains(file.Id) && (!isZone || file.PickedUpAt == null))
+                .Where(file => ids.Contains(file.Id))
+                .Where(isKept)
                 .Select(file => file.Id)
                 .ToHashSetAsync(cancellationToken).ConfigureAwait(false);
             foreach (var path in batch.Where(path => !known.Contains(path.FileId)))

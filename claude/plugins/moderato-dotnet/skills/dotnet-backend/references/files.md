@@ -6,8 +6,8 @@ Upload first, then the action uses the file; every download goes through the own
 |Step|Who|What|
 |-|-|-|
 |1. Start|Browser → module's upload endpoint|Name and size checked; a record with the limits is made|
-|2. Send|Browser → app, or straight to the storage|Into the `uploads` container (the upload zone); size and SHA-256 recorded|
-|3. Scan|Framework|The file becomes `Clean` or not; until a scanner is configured no file becomes clean, so nothing can be picked up|
+|2. Send|Browser → app, or straight to the storage|Into the `uploads` container (the upload zone); size and real format checked (renamed file: 400 `files.content-mismatch`), SHA-256 recorded|
+|3. Scan|Framework, with the scanner the host chose|`Scanning` → `Clean`, `Infected` or `ScanFailed` (no verdict in 15 minutes); the uploader follows it with `GET {fileId}`. Only `Clean` is usable|
 |4. Use|The action's handler|`PickUpAsync`: checked now, moved to its container moments after `SaveChanges`, through the outbox|
 |5. Download|Module's own `GET`|Access rule on every click, audited, streamed or redirected|
 
@@ -31,6 +31,7 @@ public static class EventFiles
 }
 ```
 - Large files: `Transfer = FileTransfer.DirectToStorage` (signed link, valid `UploadLifetime`).
+- `ScanDeadline`: 1 minute to 12 hours, for files that take longer to scan. A type of your own: `new FileType("video/mp4", "mp4") { Signatures = ["?? ?? ?? ?? 66 74 79 70"] }`.
 - The host sets the ceiling (`Moderato:Files:Uploads`); a definition can only be stricter.
 
 ## 2. Registration (Infrastructure.Database)
@@ -44,6 +45,18 @@ messaging
     .HostEntityFrameworkFiles<EventsDbContext>();   // records in this module
 ```
 Records in the central module instead: `files.StoredIn("files")`, no `HostEntityFrameworkFiles`, and the host adds [Moderato.Modules.Files](../../packages/references/Moderato.Modules.Files.md). Handlers and endpoints stay the same.
+
+The host chooses the scanner too, without a default:
+```csharp
+builder.AddModeratoFiles(files =>
+{
+    files.UseAzureBlob();
+    if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+        files.UseDevScanner();
+    else
+        files.UseDefenderForStorage();   // or UseNoScanner(): every file counts as clean
+});
+```
 
 ## 3. Use the file in the action
 ```csharp
@@ -98,4 +111,5 @@ The handler loads the event, asks `CanAsync`, then returns `files.DownloadAsync(
 - Deleting the owner through the DbContext deletes its files; keep them with `OwnerDeletion.KeepFiles`. `ExecuteDelete` needs `files.RemoveAll(owner)`.
 - Every upload has its own folder or shares one within its module: the start fails when two modules use one folder.
 - Never remove a definition while files wait for their action: the cleanup works in the registered folders.
-- Tests without a scanner: set the record's `State` to `Clean` in the test database.
+- Malware: moved to the `quarantine` container, kept 30 days, audited (`audit.files.infected`, category `security`); the uploader sees the state, the administrators get the metric alert ([scan](../../packages/references/Moderato.EntityFrameworkCore.Files.md#scan)).
+- Tests: `UseDevScanner()` finds the EICAR test text anywhere in a file; poll `GET {fileId}` until `Clean`.

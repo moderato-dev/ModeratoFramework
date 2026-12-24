@@ -4,7 +4,7 @@ File storage: bytes in and out by key, in containers the host configures, with t
 
 ## Install
 1. `<PackageReference Include="Moderato.Files.AzureBlob" />` in the host: one adapter, it brings this package.
-2. Host: `builder.AddModeratoFiles(files => files.UseAzureBlob())`.
+2. Host: `builder.AddModeratoFiles(files => files.UseAzureBlob())`; with uploads also a scanner (below).
 3. Configure the containers (below). The app does not start without a choice for `ContainerCreation` and every `Delivery`.
 
 |Adapter|Choose for|Links (download, upload)|
@@ -36,6 +36,7 @@ return download switch
 |`DownloadAsync`|Union: content or redirect, by the container's `Delivery`, or `FileMissing` (a redirect does not check)|
 |`CreateUploadLinkAsync`|A signed link for one new file; `null` = this storage has no links|
 |`ListAsync`|The files in a folder of the tenant, with the time they were written|
+|`ScanAsync`|Asks the scanner once; for file packages|
 |`DeleteAsync`|No error when already gone|
 |Path of another tenant, or a tenant's path in host scope|`InvalidOperationException`|
 |Missing container|Throws; never "no such file"|
@@ -60,7 +61,19 @@ return download switch
 |`Containers:<name>:Account`|default account|A named account of the adapter (`Accounts:<name>`)|
 |`DownloadLinkLifetime`|`00:01:00`|1 second to 1 hour|
 
-Uploads through `Moderato.EntityFrameworkCore.Files` need the container `uploads` (the upload zone).
+Uploads through `Moderato.EntityFrameworkCore.Files` need the containers `uploads` (the upload zone) and `quarantine` (infected files).
+
+## Scanner
+An app with uploads does not start without one of these in `AddModeratoFiles`:
+
+|Choice|For|
+|-|-|
+|`UseDefenderForStorage()`|Azure ([Moderato.Files.AzureBlob](Moderato.Files.AzureBlob.md))|
+|`UseDevScanner(duration)`|Only Development and Testing, elsewhere the app does not start. Finds the EICAR test text; `duration` shows the scanning state for a while|
+|`UseNoScanner()`|No scan, every file counts as clean: on purpose, visible in code|
+|`UseScanner(provider => …)`|Your own `IFileScanner`|
+
+`IFileScanner.ScanAsync(file)` answers `ScanClean`, `ScanThreat`, `ScanWaiting` or `ScanFailure`. Read the bytes with `file.OpenReadAsync` (ClamAV), or look up the verdict of the storage by `file.Blob` and answer `ScanWaiting` until it is there (Defender, GuardDuty). No verdict is never clean.
 
 ## Tenants
 |Database|Files|How|

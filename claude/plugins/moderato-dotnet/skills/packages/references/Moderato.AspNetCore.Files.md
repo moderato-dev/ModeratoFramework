@@ -17,7 +17,7 @@ app.MapFileUpload("/{id}/floorplan/upload", EventFiles.Floorplan).RequireAuthori
 |`PUT <pattern>/{fileId}/content`|The raw bytes, any content type; streamed, no request timeout|
 |`PUT <location>` with `headers`|`DirectToStorage`: straight to the storage, without cookies|
 |`POST <pattern>/{fileId}/complete`|Only after a direct upload: checks the content|
-|`GET <pattern>/{fileId}`|`{ fileId, name, size, state }`, for the uploader only|
+|`GET <pattern>/{fileId}`|`{ fileId, name, size, state }`, for the uploader only: `Pending` → `Scanning` → `Clean`, `Infected` or `ScanFailed`; poll until the last three|
 
 - The body limit of the content endpoint is the definition's `MaxSize`, instead of the host's 1 MiB.
 - Operation names come from the purpose: `events.floorplan` → `StartEventsFloorplanUpload`.

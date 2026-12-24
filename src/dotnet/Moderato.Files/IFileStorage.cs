@@ -32,6 +32,16 @@ public interface IFileStorage
         FileDownloadHeaders headers,
         CancellationToken cancellationToken);
 
+    /// <summary>Asks the scanner of the host once about a file of <paramref name="size"/> bytes, whose content arrived
+    /// at <paramref name="receivedAt"/>.</summary>
+    /// <exception cref="InvalidOperationException">The host chose no scanner.</exception>
+    Task<FileScanResult> ScanAsync(
+        string container,
+        FilePath path,
+        long size,
+        DateTimeOffset receivedAt,
+        CancellationToken cancellationToken);
+
     /// <summary>Deletes a file; no error when it is already gone.</summary>
     Task DeleteAsync(string container, FilePath path, CancellationToken cancellationToken);
 
