@@ -12,6 +12,12 @@ internal static class UnitResolutionMiddleware
     public static RequestDelegate CreateForAddress(RequestDelegate next, UnitResolutionOptions options) => context =>
     {
         var request = context.Request;
+        // An app with only its own resolvers has no format: its paths stay as they are.
+        if (options.Formats.Count == 0)
+        {
+            return next(context);
+        }
+
         var match = options.Formats
             .Select(format => (Format: format, Units: format.Match(request.Path, out var rest), Path: rest))
             .MaxBy(found => found.Units.Count);

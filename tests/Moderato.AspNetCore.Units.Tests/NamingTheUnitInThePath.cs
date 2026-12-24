@@ -141,6 +141,18 @@ public sealed class NamingTheUnitInThePath
         Assert.Equal(UnitProblemCodes.UnitConflict, await CodeAsync(response));
     }
 
+    [Fact]
+    public async Task An_app_can_name_the_unit_without_a_path_format()
+    {
+        await using var app = await TestApp.StartAsync(units => units.UseResolver<QueryResolver>());
+        var client = app.CreateClient();
+
+        Assert.Equal(
+            (" /where studio", " /where none"),
+            (await client.GetStringAsync(TestApp.At($"/where?unit={TestApp.Studio}"), Cancellation),
+                await client.GetStringAsync(TestApp.At("/where"), Cancellation)));
+    }
+
     [Theory]
     [InlineData("w/{workspace}/p/{project}")]
     [InlineData("/w/{workspace}")]
