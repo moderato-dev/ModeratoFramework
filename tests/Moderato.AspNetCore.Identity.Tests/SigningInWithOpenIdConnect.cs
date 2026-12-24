@@ -80,6 +80,24 @@ public sealed class SigningInWithOpenIdConnect
     }
 
     [Fact]
+    public async Task A_sign_in_for_an_unknown_tenant_is_refused_without_creating_an_app_user()
+    {
+        await using var app = await IdentityApp.StartAsync(settings: IdentityApp.OpenSignIn);
+        using var browser = app.CreateBrowser();
+
+        using var callback = await app.SignInAsync(
+            browser,
+            new FakeOidcUser("s-11", "Lost") { Tenant = "gone", TenantId = Guid.CreateVersion7() });
+
+        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Null(
+            await app.Users.FindByLoginAsync(
+                IdentityApp.OidcLoginProvider(app),
+                "s-11",
+                TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task An_Entra_ID_login_is_keyed_on_the_object_id_not_the_pairwise_subject()
     {
         await using var app = await IdentityApp.StartAsync(settings: IdentityApp.OpenSignIn);

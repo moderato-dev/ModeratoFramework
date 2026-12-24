@@ -14,11 +14,18 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
     <!-- The module's migrations, as the app's Migrator runs them. -->
     <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <!-- The app that signs in through the app users, as the identity building blocks test it. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
     <Using Include="Xunit" />
+    <Using Include="Moderato.Testing.Integration" />
+    <Using Include="Moderato.AspNetCore.Bff.Tests" />
   </ItemGroup>
 </Project>
