@@ -11,10 +11,11 @@ Moderato.Units.UnitPath.Find<TUnit>() -> Moderato.Units.Primitives.UnitId?
 Moderato.Units.UnitPath.Units.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<System.Type!, Moderato.Units.Primitives.UnitId>>!
 Moderato.Units.UnitPath<TUnit>
 Moderato.Units.UnitPath<TUnit>.Then<TChild>(Moderato.Units.Primitives.UnitId id) -> Moderato.Units.UnitPath<TChild!>!
-Moderato.Units.UnitsServiceCollectionExtensions
 Moderato.Units.UnitTypes
+Moderato.Units.UnitsServiceCollectionExtensions
 override Moderato.Units.UnitPath.ToString() -> string!
+static Moderato.Units.UnitPath.Find(Moderato.Units.Abstractions.UnitTree! tree, Moderato.Units.Primitives.UnitId id) -> Moderato.Units.UnitPath?
 static Moderato.Units.UnitPath.Of<TUnit>(Moderato.Units.Primitives.UnitId id) -> Moderato.Units.UnitPath<TUnit!>!
-static Moderato.Units.UnitsServiceCollectionExtensions.AddModeratoUnits(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Units.UnitTypes.Above(System.Type! unitType) -> System.Collections.Generic.IReadOnlyList<System.Type!>!
 static Moderato.Units.UnitTypes.ParentOf(System.Type! unitType) -> System.Type?
+static Moderato.Units.UnitsServiceCollectionExtensions.AddModeratoUnits(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

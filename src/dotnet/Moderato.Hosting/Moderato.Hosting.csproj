@@ -15,5 +15,7 @@
     <ProjectReference Include="../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <!-- The current user (every host) and the tenant resolution UseModerato adds after AddModeratoMultiTenancy. -->
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- The unit resolution UseModerato adds after AddModeratoUnits. -->
+    <ProjectReference Include="../Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
   </ItemGroup>
 </Project>

@@ -39,7 +39,7 @@ public static class BankingDatabaseServiceCollectionExtensions
         services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
         services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
         services.AddScoped<IBoxesInRegionReadStore, BoxesInRegionReadStore>();
-        services.AddUnitTree<BankingDbContext>();
+        services.AddUnitTree<BankingDbContext>(units => units.ReserveOldSlugs());   // an old slug keeps redirecting
         // </snippet-hide>
         services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
         return services;

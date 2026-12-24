@@ -52,7 +52,7 @@ internal sealed class AssignRole(
             && (await services.GetRequiredService<IUnitTree>().GetAsync(cancellationToken))
                 .Find(UnitId.From(unit)) is null)
         {
-            return (AssignRoleError)new UnitNotFoundError(unit);
+            return (AssignRoleError)new UnitNotFoundError(UnitId.From(unit));
         }
 
         var saved = await assignments.AssignAsync(userId.Value, key, unitId, cancellationToken);

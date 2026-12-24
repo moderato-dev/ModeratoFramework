@@ -1425,6 +1425,91 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "/** One tab with its content. */\nexport interface TabItem {\n  /** Unique in the tabs; `selectedId` refers to it. */\n  id: string;\n  /** Text on the tab. */\n  label: string;\n  /** Shown while the tab is chosen. */\n  content: ReactNode;\n  /** Visible, but cannot be chosen. @defaultValue `false` */\n  isDisabled?: boolean;\n}"
     ]
   },
+  "Breadcrumb": {
+    "text": "Shows where the user is, highest level first, and jumps to a sibling on any level: an organisation, a project. The app decides the levels.",
+    "keyboard": [
+      "Enter or Space opens the list of a level; typing searches; Up and Down move; Enter jumps; Escape closes it."
+    ],
+    "a11y": [
+      "A named navigation with a list; the last level has `aria-current`. Each button says its kind and name; the active choice is announced while the focus stays in the search field."
+    ],
+    "behaviour": [
+      "The first and the last level always show; the ones in between when there is room, else behind a button with three dots.",
+      "One list is open at a time. `onSearch` runs when it opens (with an empty text) and while the user types: load `options` on the server.",
+      "The parts get the test id with `-<level>`, `-<level>-search`, `-<level>-option-<option>` and `-more` behind it."
+    ],
+    "props": [
+      {
+        "name": "levels",
+        "isRequired": true,
+        "type": "readonly BreadcrumbLevel[]",
+        "text": "The levels, highest first.",
+        "defaultValue": ""
+      },
+      {
+        "name": "options",
+        "isRequired": false,
+        "type": "readonly BreadcrumbOption[]",
+        "text": "The choices of the open list.",
+        "defaultValue": ""
+      },
+      {
+        "name": "selectedId",
+        "isRequired": false,
+        "type": "string",
+        "text": "`id` of the option that is the current one of the open level.",
+        "defaultValue": ""
+      },
+      {
+        "name": "isLoading",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "The choices are being loaded.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "hasMore",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "There are more choices than shown: the list asks to search.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "error",
+        "isRequired": false,
+        "type": "string",
+        "text": "Why the choices could not be loaded; shown in the list.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onSearch",
+        "isRequired": false,
+        "type": "(levelId: string, search: string) => void",
+        "text": "A list opened, or its search text changed.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onSelect",
+        "isRequired": false,
+        "type": "(levelId: string, optionId: string) => void",
+        "text": "The user chose an option; gets the level and the `id` of the option.",
+        "defaultValue": ""
+      }
+    ],
+    "types": [
+      "/** One level of the breadcrumb. */\nexport interface BreadcrumbLevel {\n  /** Unique in the breadcrumb; given to `onSearch` and `onSelect`. */\n  id: string;\n  /** Name of the thing on this level: \"Studio\". */\n  label: string;\n  /** What the level is: \"Project\". Screen readers hear it; it also names the list. */\n  kind: string;\n  /** A short state after the name: \"Archived\". */\n  status?: string;\n  /** Opens this page instead of a list. Leave out for a level with a list. */\n  href?: string;\n}",
+      "/** One place to jump to. */\nexport interface BreadcrumbOption {\n  /** Unique in the list; given to `onSelect`. */\n  id: string;\n  /** Text in the list. */\n  label: string;\n}"
+    ]
+  },
   "Pagination": {
     "text": "Walks through the pages of a list that the server returns in parts, below its `Table`.",
     "keyboard": [

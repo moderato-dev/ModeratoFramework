@@ -1,0 +1,94 @@
+@reference '../../styles/theme.css';
+
+.breadcrumb {
+  @apply min-w-0 flex-1;
+  container-type: inline-size;
+}
+.breadcrumb__levels {
+  @apply flex min-w-0 items-center gap-1 text-sm;
+}
+.breadcrumb__level {
+  @apply flex min-w-0 items-center gap-1;
+}
+.breadcrumb__level:not(:first-child)::before {
+  @apply text-text-muted;
+  content: '/' / '';
+}
+/* The button of the hidden levels stands last in the markup, so nothing moves when there is room; shown second. */
+.breadcrumb__level:first-child {
+  order: -2;
+}
+.breadcrumb__level--more {
+  order: -1;
+}
+.breadcrumb__level--between {
+  @apply hidden;
+}
+@variant @xl {
+  .breadcrumb__levels:not(.breadcrumb__levels--many) .breadcrumb__level--between {
+    @apply flex;
+  }
+  .breadcrumb__levels:not(.breadcrumb__levels--many) .breadcrumb__level--more {
+    @apply hidden;
+  }
+}
+@variant @2xl {
+  .breadcrumb__level--between {
+    @apply flex;
+  }
+  .breadcrumb__level--more {
+    @apply hidden;
+  }
+}
+.breadcrumb__link {
+  @apply inline-flex min-w-0;
+}
+.breadcrumb__link > a {
+  @apply inline-flex min-w-0 items-center;
+}
+.breadcrumb__name {
+  @apply truncate;
+}
+.breadcrumb__status {
+  @apply ml-1 shrink-0 rounded-sm bg-surface-muted px-1 text-text-muted;
+}
+.breadcrumb__button {
+  @apply inline-flex min-h-10 min-w-0 cursor-pointer items-center gap-1 rounded-md px-2 text-text outline-none;
+}
+.breadcrumb__button[aria-current] {
+  @apply font-medium;
+}
+.breadcrumb__button[data-hovered] {
+  @apply bg-surface-muted;
+}
+.breadcrumb__button[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+
+.list {
+  @apply w-72 max-w-full rounded-md border border-border-subtle bg-surface-raised shadow-overlay;
+}
+.list__dialog {
+  @apply flex flex-col gap-2 p-2 outline-none;
+}
+.list__levels {
+  @apply flex flex-col;
+}
+.list__options {
+  @apply max-h-72 overflow-auto outline-none;
+}
+.list__option {
+  @apply flex cursor-pointer justify-between gap-2 rounded-sm px-3 py-2 outline-none;
+}
+.list__option[data-focused] {
+  @apply bg-primary-subtle;
+}
+.list__option[data-selected] {
+  @apply font-bold;
+}
+.list__status {
+  @apply px-3 py-2 text-sm text-text-muted;
+}
+.list__status:empty {
+  @apply hidden;
+}

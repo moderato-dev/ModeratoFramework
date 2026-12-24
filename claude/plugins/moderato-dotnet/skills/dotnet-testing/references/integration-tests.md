@@ -59,7 +59,10 @@ protected override void ConfigureHost(ModuleHostBuilder builder) => builder
         "https://sanctions.example.com/v1/")
     .ConfigureServices(services =>
     {
-        services.AddModeratoUnits();                      // as the host; only in an app with units
+        services.AddModeratoUnitResolution(units => units // as the host; only in an app with units
+            .UsePath<Branch>("/r/{region}/b/{branch}")
+            .ListWith<Region>(BankingPermissions.BoxesRead)
+            .ListWith<Branch>(BankingPermissions.BoxesRead));
         services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(
             () => Sanctions);
         services.AddSingleton(ConcurrentWrites);

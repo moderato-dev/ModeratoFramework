@@ -45,8 +45,6 @@
   "@identity.too-many-roles": { "description": "TooManyRolesError." },
   "identity.user-not-found": "This user does not exist.",
   "@identity.user-not-found": { "description": "UserNotFoundError." },
-  "identity.unit-not-found": "This unit does not exist.",
-  "@identity.unit-not-found": { "description": "UnitNotFoundError." },
   "identity.admin-email-invalid": "Enter a valid e-mail address.",
   "@identity.admin-email-invalid": { "description": "InvalidAdminEmailError." },
   "identity.last-tenant-admin": "This is the last tenant admin. Make somebody else tenant admin first.",
