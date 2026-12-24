@@ -15,7 +15,7 @@ internal sealed class ChangeOwnRole(
         SaveRoleRequest request,
         CancellationToken cancellationToken)
     {
-        if (Refusal(request.Name, request.Permissions) is { } refusal)
+        if (await RefusalAsync(request.Name, request.Permissions, cancellationToken) is { } refusal)
             return refusal;
 
         var role = Role.Own(request.Name, request.Description, request.Permissions, time);
@@ -30,7 +30,7 @@ internal sealed class ChangeOwnRole(
         if (await catalog.FindAsync(key, cancellationToken) is not { } source)
             return (RoleError)new RoleNotFoundError(key);
 
-        if (Refusal(request.Name, source.Permissions) is { } refusal)
+        if (await RefusalAsync(request.Name, source.Permissions, cancellationToken) is { } refusal)
             return refusal;
 
         var role = Role.Own(request.Name, source.Stored?.Description, source.Permissions, time);
@@ -53,7 +53,7 @@ internal sealed class ChangeOwnRole(
             return (RoleError)new StaleVersionError(expectedVersion, role.Version);
 
         string[] added = [.. request.Permissions.Except(role.Permissions, StringComparer.Ordinal)];
-        if (Refusal(request.Name, added) is { } refusal)
+        if (await RefusalAsync(request.Name, added, cancellationToken) is { } refusal)
             return refusal;
 
         role.Edit(request.Name, request.Description, request.Permissions);
@@ -72,7 +72,10 @@ internal sealed class ChangeOwnRole(
         return deleted.IsFailure ? (RoleError)deleted.Error : new Success();
     }
 
-    private RoleError? Refusal(string name, IReadOnlyList<string> newPermissions)
+    private async Task<RoleError?> RefusalAsync(
+        string name,
+        IReadOnlyList<string> newPermissions,
+        CancellationToken cancellationToken)
     {
         if (!Role.IsValidName(name))
             return new InvalidRoleNameError();
@@ -83,7 +86,8 @@ internal sealed class ChangeOwnRole(
         if (catalog.Unknown(newPermissions) is { Count: > 0 } unknown)
             return new UnknownPermissionsError(unknown);
 
-        return catalog.NotHeld(newPermissions) is { Count: > 0 } missing
+        return await catalog.NotHeldAsync(newPermissions, catalog.HasInheritedOwnRoles, cancellationToken)
+            is { Count: > 0 } missing
             ? (RoleError?)new PermissionsNotHeldError(missing)
             : null;
     }

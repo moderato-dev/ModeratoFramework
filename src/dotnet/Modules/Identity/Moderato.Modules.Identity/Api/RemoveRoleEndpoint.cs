@@ -20,7 +20,7 @@ internal sealed class RemoveRoleEndpoint : IEndpoint
                 handler.RemoveAsync(userId, role, unitId, cancellationToken).ToNoContent())
            .WithName("RemoveRole")
            .WithSummary("Takes a role from a user.")
-           .RequireAuthorization(IdentityPermissions.RoleAssignmentsRemove)
+           .RequirePermissionOnUnit(IdentityPermissions.RoleAssignmentsRemove)
            .Audited("audit.identity.role-removed")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);

@@ -13,7 +13,7 @@ public sealed class AssigningRoles(
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task A_role_on_a_unit_counts_on_that_unit_only()
+    public async Task A_role_on_a_unit_counts_there_and_not_elsewhere()
     {
         await using var app = await StartAsync();
         using var admin = await app.SignInAsync("unit-admin", roles: "admin");
@@ -27,7 +27,6 @@ public sealed class AssigningRoles(
 
         await assigned.AssertStatusAsync(HttpStatusCode.NoContent);
         Assert.Equal((false, true, true), (here.IsEverywhere, here.IsOnUnit, here.IsOnAnyLevel));
-        Assert.Equal([RolesApp.Unit], here.Units);
         Assert.False(elsewhere.IsOnUnit);
         Assert.False(after.IsOnAnyLevel);
     }
@@ -41,7 +40,6 @@ public sealed class AssigningRoles(
         var access = await user.AccessAsync(RolesApp.Unit);
 
         Assert.Equal((true, true), (access.IsEverywhere, access.IsOnUnit));
-        Assert.Empty(access.Units);
     }
 
     [Fact]

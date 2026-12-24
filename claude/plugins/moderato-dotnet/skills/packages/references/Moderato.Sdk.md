@@ -52,6 +52,7 @@ Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</Mode
 |-|-|
 |`Moderato.Layer.Domain.Shared` · `.Domain` · `.Contracts`|`Moderato.Units.Primitives`|
 |`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.Units`|
+|`Moderato.Layer.Application`|`Moderato.Units.Abstractions`|
 |`Moderato.Layer.Host`|`Moderato.Units`|
 
 ## Lock files

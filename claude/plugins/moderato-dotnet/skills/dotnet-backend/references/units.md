@@ -44,7 +44,7 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 }
 ```
 - `IsOwnedBy` does not replace `IsTenantOwned()`: with tenants an entity has both (the model fails without). The DbContext implements `IUnitIsolatedDbContext` (`UnitIsolation UnitIsolation { get; } = new(unitContext)`) and is registered with `.UseUnitIsolation()`.
-- The filter works on read and write and has no off switch, also not during host maintenance. No unit where one is needed throws. Several units → a scope per unit. Another unit's row does not exist → 404.
+- The filter works on read and write and has no off switch, also not during host maintenance. No unit where one is needed throws. A list over several units → [units-access.md](units-access.md); other work → a scope per unit. Another unit's row does not exist → 404.
 - Domain and application code never see the unit; `EF.Property<UnitId>(row, UnitOwnership.KeyOf<Branch>())` in a read store that needs it.
 - Raw SQL is not filtered: name the tenant and the unit in it, and pass the type to `QueriesKeepTheIsolationFilters(typeof(...))`.
 
@@ -85,7 +85,9 @@ public override void Up()
 }
 ```
 
-Moving a unit is the app's rule. Own unit only: one row changes (the unit's `ParentId`). With higher units: `ON UPDATE CASCADE` as above changes the rows below in the same statement (`ExecuteUpdateAsync` on the unit; EF Core cannot change `ParentId` on a tracked unit then). SQL Server refuses two cascade paths to one table: with more than one higher unit stored, update the rows yourself.
+Moving a unit is the app's rule. Own unit only: one row changes (the unit's `ParentId`). With higher units: `ON UPDATE CASCADE` as above changes the rows below in the same statement (`ExecuteUpdateAsync` on the unit; EF Core cannot change `ParentId` on a tracked unit then). After it: `IUnitTree.Evict()`, so rights follow at once. SQL Server refuses two cascade paths to one table: with more than one higher unit stored, update the rows yourself.
+
+Roles per unit, who sees which unit, lists over several units: [units-access.md](units-access.md).
 
 ## The unit of a scope
 The edge sets it once, with every unit above it:
@@ -104,4 +106,4 @@ Jobs and messages do not carry the unit: put its id in the arguments or the even
 
 ## Tests
 - `UnitAssert.EveryEntityDeclaresItsUnit<TDbContext>` and `QueriesKeepTheIsolationFilters()` ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)); both are generated per module.
-- Each scenario on unit-owned data asserts that another unit does not see it.
+- Each scenario on unit-owned data asserts that another unit does not see it; a list over units also that a unit without the permission is left out.

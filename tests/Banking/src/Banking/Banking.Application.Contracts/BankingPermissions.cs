@@ -37,6 +37,9 @@ public static class BankingPermissions
     /// <summary>Change the banking settings every tenant starts from.</summary>
     public const string SettingsManagePlatform = "banking.settings.manage-platform";
 
+    /// <summary>Read the safe deposit boxes of the branches the user has it on.</summary>
+    public const string BoxesRead = "banking.boxes.read";
+
     /// <summary>Every permission of the module, for <c>AddPermissions</c>.</summary>
     public static IReadOnlyList<string> All { get; } =
         [
@@ -49,6 +52,7 @@ public static class BankingPermissions
             AccountsManage,
             AccountsTransact,
             SettingsManageTenant,
-            SettingsManagePlatform
+            SettingsManagePlatform,
+            BoxesRead
         ];
 }

@@ -3,8 +3,8 @@ using Moderato.Units.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Units;
 
-/// <summary>The unit isolation state of one DbContext, read by the unit query filter and the save guard. There is no
-/// way around it: work over several units runs in a scope per unit.</summary>
+/// <summary>The unit isolation state of one DbContext, read by the unit query filter and the save guard. No way
+/// around it: a list over several units is <c>AcrossUnits</c>, other work runs in a scope per unit.</summary>
 public sealed class UnitIsolation
 {
     private readonly IUnitContext _unitContext;
@@ -16,6 +16,8 @@ public sealed class UnitIsolation
         ArgumentNullException.ThrowIfNull(unitContext);
         _unitContext = unitContext;
     }
+
+    internal UnitPath? Path => _unitContext.Path;
 
     // No unit where one is needed is a bug: it throws instead of returning nothing, or everything.
     internal UnitId Required(Type unitType) =>

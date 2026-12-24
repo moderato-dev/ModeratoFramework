@@ -7030,6 +7030,7 @@
           "isDefault",
           "isAssignable",
           "isAssignableToUnits",
+          "isInherited",
           "users",
           "version"
         ],
@@ -7105,6 +7106,13 @@
             ],
             "type": "boolean",
             "description": "Whether it can be given on one unit."
+          },
+          "isInherited": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether it also counts for the units below the level it is given on."
           },
           "users": {
             "examples": [

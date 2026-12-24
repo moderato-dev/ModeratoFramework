@@ -37,11 +37,29 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 ## Model
 |Call|Gives|
 |-|-|
-|`IsOwnedBy<Project>()`|`ProjectId uniqueidentifier NOT NULL` (shadow property, or the entity's own `UnitId ProjectId`), index `(TenantId, ProjectId)` or `(ProjectId)` without tenants, filter `Moderato.Unit`|
+|`IsOwnedBy<Project>()`|`ProjectId uniqueidentifier NOT NULL` (shadow property, or the entity's own `UnitId ProjectId`), index `(TenantId, ProjectId)` or `(ProjectId)` without tenants, filter `Moderato.Unit:<entity>`|
 |`.WithHigherUnitsUpTo<Workspace>()`|Also `WorkspaceId` (and every unit in between), an index per column, a foreign key `(ProjectId, WorkspaceId)` → `(Id, ParentId)` of the project|
 |`IsUnit()`|Key `Id`, `ParentId` with a foreign key to the parent type, which is mapped in the same DbContext|
 |`IsSharedAcrossUnits()`|Nothing in the database: says that every unit sees the rows|
 |`UnitOwnership.KeyOf<Project>()`|`"ProjectId"`, for an index of the module: `(TenantId, ProjectId, <sort column>)`|
+
+## Lists over several units
+|Call|Gives|
+|-|-|
+|`services.AddUnitTree<TDbContext>()`|`IUnitTree`: the units this DbContext maps with `IsUnit()`, in memory per tenant. A saved unit shows at once, another instance's within a second; after `ExecuteUpdate` or SQL on units: `Evict()`|
+|`db.Workspaces.WhereVisible(visible)`|The units with the permission, also through a role on a higher unit|
+|`db.Items.AcrossUnits(visible.Below<Workspace>())`|The rows of the visible units below the scope's workspace|
+|`db.Items.AcrossUnits(visible)`|The rows of every visible unit of the tenant; the scope is in no unit|
+
+`visible` = `VisibleUnits` from `IUnitAccess` ([Moderato.Units.Abstractions](Moderato.Units.Abstractions.md)). `AcrossUnits` starts at the `DbSet`, is untracked and keeps the tenant filter.
+
+|Case|Result|
+|-|-|
+|Permission on the whole tenant, or on the higher unit of the list|No unit list in the SQL; the higher key alone when the row stores it|
+|A higher unit the row does not store|`IN` over the units below it, at most 1,000; more: `InvalidOperationException`, store it with `WithHigherUnitsUpTo`|
+|No unit with the permission|No rows|
+|`AcrossUnits(visible)` in a scope with a unit; `Below<T>()` without a `T` in the scope, or `T` not above the owner|`InvalidOperationException`|
+|The same entity a second time in the query; `ExecuteUpdate`, `ExecuteDelete`, `Include("text")`|`InvalidOperationException`|
 
 ## Behaviour
 |Case|Result|
@@ -51,7 +69,7 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 |Scope in a project, query on workspace-owned rows|The rows of its workspace|
 |Insert|Own and higher units stamped; an explicit other unit throws|
 |Update or delete of a row of another or an unknown unit; changing a row's unit|`InvalidOperationException` before anything is sent|
-|`IgnoreQueryFilters()`, or names including `Moderato.Unit`|`InvalidOperationException`; `IgnoreQueryFilters(["SoftDelete"])` keeps the filter|
+|`IgnoreQueryFilters()`, or names starting with `Moderato.Unit`|`InvalidOperationException`; `IgnoreQueryFilters(["SoftDelete"])` keeps the filter|
 |`TenantIsolation.BypassForHostMaintenance`|Opens the tenant filter only; the unit filter stays|
 |`IsOwnedBy` without `UseUnitIsolation()`|Every query on the row throws (fail closed)|
 |`IsOwnedBy` or `IsUnit` without `IsTenantOwned()` on an `ITenantIsolatedDbContext`|`InvalidOperationException` when the model is built|
@@ -61,4 +79,4 @@ public sealed partial class BankingDbContext : IUnitIsolatedDbContext
 - Raw SQL (`SqlQuery`, `ExecuteSql`) is not filtered.
 
 ## Rules
-- [Units](../../dotnet-backend/references/units.md): which level, higher units or not, the migration
+- [Roles per unit and lists over units](../../dotnet-backend/references/units-access.md) · [Units](../../dotnet-backend/references/units.md): which level, higher units or not, the migration

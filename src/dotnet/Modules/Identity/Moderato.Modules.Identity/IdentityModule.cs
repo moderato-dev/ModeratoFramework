@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.Identity;
 
@@ -46,11 +48,15 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddSingleton<IValidateOptions<IdentityModuleOptions>, ManagedRolesValidator>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(settings.Roles!.Settings);
-        settings.Roles.Units?.Invoke(services);
         services.AddSingleton(provider => new StoredRolesCache(provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<StoredRoles>();
         services.AddScoped<IRoleProvider>(provider => provider.GetRequiredService<StoredRoles>());
         services.AddScoped<IAccessResolver, AccessResolver>();
+        services.Replace(ServiceDescriptor.Scoped<IUnitAccess, RolesUnitAccess>());
+        services.AddScoped<IAuthorizationHandler, PermissionOnUnitHandler>();
+        services.AddScoped<RoleInheritance>();
+        services.AddScoped<IUnitMemberReadStore, UnitMemberReadStore>();
+        services.AddScoped<ReadUnitMembers>();
         services.AddScoped<IRoleStore, RoleStore>();
         services.AddScoped<IRoleAssignmentStore, RoleAssignmentStore>();
         services.AddScoped<IUserStore, UserStore>();
@@ -104,6 +110,9 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Map<SearchUsersEndpoint>()
             .Map<DisableUserEndpoint>()
             .Map<EnableUserEndpoint>();
+        if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IUnitTree)))
+            app.Map<ListUnitMembersEndpoint>();
+
         if (!app.ServiceProvider.GetRequiredService<ManagedRoles>().HasOwnRoles)
             return;
 

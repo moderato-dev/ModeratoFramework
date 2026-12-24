@@ -30,6 +30,8 @@ export interface RoleResponse {
   isAssignable: boolean;
   /** Whether it can be given on one unit. */
   isAssignableToUnits: boolean;
+  /** Whether it also counts for the units below the level it is given on. */
+  isInherited: boolean;
   /** How many users have it, on any level. */
   users: number;
   /** The version: the `ETag`, and the `If-Match` of a change. */

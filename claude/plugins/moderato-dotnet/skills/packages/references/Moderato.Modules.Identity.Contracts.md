@@ -4,7 +4,7 @@ The integration events, permissions and API types of the [identity module](Moder
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity.Contracts" />` in the subscribing module's project; arrives in the host with `Moderato.Modules.Identity`.
-2. Nothing to register: types only. References `Moderato.Contracts` and `Moderato.Results`.
+2. Nothing to register: types only. References `Moderato.Contracts`, `Moderato.Results` and `Moderato.Units.Abstractions`.
 
 ## Use
 ```csharp
@@ -22,9 +22,8 @@ services.AddMessaging(LessonsNames.Module, m => m
 |Type|What|
 |-|-|
 |`IdentityPermissions`|One permission per action on users, roles and assignments (`identity.users.…`, `identity.roles.…`, `identity.role-assignments.…`)|
-|`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)`, `HasOnAnyLevel(p)`, `UnitsWith(p)`; needs `ManageRoles`. A system actor has every declared permission|
+|`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)` with roles on higher units, `HasOnAnyLevel(p)`, `UnitsWith(p)` → `VisibleUnits`; needs `ManageRoles`. A system actor has every declared permission|
 |`ITenantAdmins`|`AddAsync(appUserId)` · `NameFirstAsync(email)`: the first admin of a tenant, for a sign-up of the app; checks no permission|
-|`IRoleUnits`|The app says which units exist|
 |Requests, responses and errors of the role and user endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
 
 ## Rules
