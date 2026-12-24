@@ -7,7 +7,7 @@ namespace Moderato.Modules.Identity.Contracts;
 public interface ITenantAdmins
 {
     /// <summary>Makes a user of the tenant tenant admin; a user who is one already stays one.</summary>
-    /// <param name="appUserId">The user, such as one just created with <c>UserManager</c>.</param>
+    /// <param name="appUserId">The stored app user, in this tenant.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="InvalidOperationException">The scope is in no tenant.</exception>
     Task<Result<AddTenantAdminError>> AddAsync(Guid appUserId, CancellationToken cancellationToken);
