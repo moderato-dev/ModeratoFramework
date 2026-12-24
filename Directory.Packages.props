@@ -41,6 +41,10 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Identity.Web" Version="4.19.0" />
+    <!-- Moderato.Modules.AuthorizationServer: OAuth 2.1 (ADR-0066); its Key Vault certificates in a package of their own. -->
+    <PackageVersion Include="OpenIddict.AspNetCore" Version="7.5.0" />
+    <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="7.5.0" />
+    <PackageVersion Include="Azure.Security.KeyVault.Certificates" Version="4.10.0" />
     <!-- Transitive pin (via Microsoft.IdentityModel.Tokens 8.23.0): 10.0.2 has GHSA-jhxf-6qff-p2jg (NU1903). -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />

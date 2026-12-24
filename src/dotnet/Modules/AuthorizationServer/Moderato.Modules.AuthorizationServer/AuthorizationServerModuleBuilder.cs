@@ -1,0 +1,70 @@
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Moderato.Modules.AuthorizationServer;
+
+/// <summary>The host's choices for the authorization server: its database and its certificates.</summary>
+public sealed class AuthorizationServerModuleBuilder
+{
+    internal AuthorizationServerModuleBuilder()
+    {
+    }
+
+    internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
+
+    internal Func<IServiceProvider, AuthorizationServerCertificates>? Certificates { get; private set; }
+
+    /// <summary>The module's database: SQL Server (schema <c>oauth</c>).</summary>
+    /// <param name="connectionString">The connection string; often the application's database.</param>
+    /// <param name="sqlServer">SQL Server options, e.g. <c>sql => sql.EnableRetryOnFailure()</c>.</param>
+    public AuthorizationServerModuleBuilder UseSqlServer(
+        string connectionString,
+        Action<SqlServerDbContextOptionsBuilder>? sqlServer = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        Database = (_, options) => options.UseSqlServer(connectionString, sqlServer);
+        return this;
+    }
+
+    /// <summary>The module's database by connection string name (<c>ConnectionStrings:&lt;name&gt;</c>), read when the
+    /// first <c>DbContext</c> is built.</summary>
+    public AuthorizationServerModuleBuilder UseSqlServerConnectionString(
+        string name,
+        Action<SqlServerDbContextOptionsBuilder>? sqlServer = null,
+        string? fallbackName = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Database = (provider, options) => options.UseSqlServer(
+            ConnectionString(provider.GetRequiredService<IConfiguration>(), name, fallbackName)
+                ?? throw new InvalidOperationException(fallbackName is null
+                    ? $"The authorization server's connection string '{name}' is missing."
+                    : $"The authorization server's connection string '{name}' (or '{fallbackName}') is missing."),
+            sqlServer);
+        return this;
+    }
+
+    /// <summary>The certificates for the tokens, from a store of the host's choice; read once, at start. Several may be
+    /// active: the one that expires last makes new tokens, the others still read existing ones.</summary>
+    public AuthorizationServerModuleBuilder UseCertificates(
+        Func<IServiceProvider, AuthorizationServerCertificates> certificates)
+    {
+        ArgumentNullException.ThrowIfNull(certificates);
+        Certificates = certificates;
+        return this;
+    }
+
+    private static string? ConnectionString(IConfiguration configuration, string name, string? fallbackName) =>
+        configuration.GetConnectionString(name) ?? (fallbackName is null
+            ? null
+            : configuration.GetConnectionString(fallbackName));
+}
+
+/// <summary>The certificates of the authorization server: RSA, with their private key.</summary>
+/// <param name="Signing">Prove that a token comes from this app; at least one that is valid now.</param>
+/// <param name="Encryption">Keep the content of a token unreadable; at least one that is valid now.</param>
+public sealed record AuthorizationServerCertificates(
+    IReadOnlyList<X509Certificate2> Signing,
+    IReadOnlyList<X509Certificate2> Encryption);

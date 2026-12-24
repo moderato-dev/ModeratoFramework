@@ -23,7 +23,7 @@ public static class ModeratoFrontendExtensions
     public const string EnvironmentHeaderName = "Moderato-Environment";
 
     private static readonly string[] NotTheApp =
-        ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
+        ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/connect/authorize", "/.well-known"];
 
     /// <summary>Registers <see cref="ModeratoFrontendOptions"/> (section <c>Moderato:Frontend</c>; the environment
     /// defaults to the host's), so <c>UseModerato()</c> serves the built web app, its <c>/config.json</c> and the

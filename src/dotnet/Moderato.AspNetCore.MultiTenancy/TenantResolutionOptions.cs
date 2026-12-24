@@ -14,7 +14,7 @@ public sealed class TenantResolutionOptions
     /// <c>/{tenant}</c>.</summary>
     public ISet<string> ReservedNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "api", "assets", "bff", "health", "mcp", "openapi", "scalar", "www",
+        ".well-known", "api", "assets", "bff", "connect", "health", "mcp", "openapi", "scalar", "www",
     };
 
     /// <summary>The format of <see cref="TenantResolutionBuilder.UsePath"/>; <see langword="null"/> without

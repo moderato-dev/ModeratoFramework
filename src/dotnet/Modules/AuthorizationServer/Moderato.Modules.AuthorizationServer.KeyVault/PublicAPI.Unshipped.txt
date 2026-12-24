@@ -1,0 +1,3 @@
+#nullable enable
+Moderato.Modules.AuthorizationServer.KeyVaultCertificatesExtensions
+static Moderato.Modules.AuthorizationServer.KeyVaultCertificatesExtensions.UseKeyVaultCertificates(this Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder! server, System.Uri! vault, Azure.Core.TokenCredential! credential, string! signingCertificate, string! encryptionCertificate, Azure.Security.KeyVault.Certificates.CertificateClientOptions? options = null) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!

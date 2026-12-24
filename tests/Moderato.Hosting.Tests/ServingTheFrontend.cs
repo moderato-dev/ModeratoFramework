@@ -149,9 +149,11 @@ public sealed class ServingTheFrontend : IDisposable
 
         using var route = await GetAsync(client, "/orders/42");
         using var api = await GetAsync(client, "/api/orders/42");
+        using var connect = await GetAsync(client, "/connect/authorize");
 
         Assert.Equal(Index, await route.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(HttpStatusCode.NotFound, api.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, connect.StatusCode);
     }
 
     [Fact]

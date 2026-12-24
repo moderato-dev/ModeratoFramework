@@ -97,7 +97,7 @@ app.MapPost("/webhooks/payments",
 |Setting|Default|Meaning|
 |-|-|-|
 |`TenantResolutionOptions.ClaimType`|`tenant_id`|Claim with the tenant ids of the user (test sign-in: `TestAuthenticationOptions.TenantIdClaimType`)|
-|`TenantResolutionOptions.ReservedNames`|`api`, `assets`, `bff`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
+|`TenantResolutionOptions.ReservedNames`|`.well-known`, `api`, `assets`, `bff`, `connect`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
 |`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
 
 Problem codes: `TenancyProblemCodes`; written through `IProblemDetailsService`; translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered, in the culture known at that point (run `UseRequestLocalization` before tenant resolution for `Accept-Language`). Also translated: `tenancy.tenant-slug-invalid` (`InvalidTenantSlugError` from `TenantSlug.Create`, 400).

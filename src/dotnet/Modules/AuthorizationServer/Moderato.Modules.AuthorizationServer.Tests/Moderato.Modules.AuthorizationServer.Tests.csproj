@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    Tests that need SQL Server (MODERATO_TEST_SQL or Docker) carry [Trait("Category", "slow")] and are left out by default.
+    Include them: dotnet test -p:ModeratoSlowTests=true
+  -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../Moderato.Modules.AuthorizationServer/Moderato.Modules.AuthorizationServer.csproj" />
+    <!-- The module's migrations, as the app's Migrator runs them. -->
+    <ProjectReference Include="../Moderato.Modules.AuthorizationServer.Migrations/Moderato.Modules.AuthorizationServer.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <!-- The app that signs in through the app users, as the identity building blocks test it. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
+    <Using Include="Xunit" />
+    <Using Include="Moderato.Testing.Integration" />
+    <Using Include="Moderato.AspNetCore.Bff.Tests" />
+    <Using Include="Moderato.AspNetCore.Identity.Tests" />
+  </ItemGroup>
+</Project>

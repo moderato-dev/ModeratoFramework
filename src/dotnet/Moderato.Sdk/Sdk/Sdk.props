@@ -94,6 +94,9 @@
     <PackageVersion Include="Moderato.Modules.Tenants.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Tenants.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Tenants" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.AuthorizationServer" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.AuthorizationServer.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.AuthorizationServer.KeyVault" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
