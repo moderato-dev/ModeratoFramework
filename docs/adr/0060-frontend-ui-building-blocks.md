@@ -60,6 +60,11 @@ Accepted · frontend · 2026-12-23
 - [ ] Screenshot per story compared with the approved image (Vitest `toMatchScreenshot`). Images are committed and made only in the CI container, because machines render differently; approving a change = committing the new image.
 - Packages approved by the owner, development only (ADR-0006): `@storybook/addon-vitest`, `@vitest/browser-playwright`, `playwright`.
 
+**Layout is right by construction** (#48)
+- The app frame is a contract too (`AppFrame`): landmarks, "skip to content", side margins and largest page width come from the adapter, not from each app.
+- The adapter limits the length of a line of text and the width of a field; features have no prop for it.
+- Checks: contrast of the token pairs in a unit test; the lint rule refuses styling and component libraries in a feature.
+
 ## Rejected
 |Alternative|Why|
 |-|-|

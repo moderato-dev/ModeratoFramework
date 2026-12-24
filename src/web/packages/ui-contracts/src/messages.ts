@@ -1,5 +1,6 @@
 /** Texts the adapter's components render themselves. The shell supplies translations; English is the default. */
 export interface UiMessages {
+  appFrame: { skipToContent: string };
   button: { pending: string };
   dialog: { close: string };
   pagination: {
@@ -18,6 +19,7 @@ export interface UiMessages {
 }
 
 export const defaultUiMessages: UiMessages = {
+  appFrame: { skipToContent: 'Skip to content' },
   button: { pending: 'Working…' },
   dialog: { close: 'Close' },
   pagination: {

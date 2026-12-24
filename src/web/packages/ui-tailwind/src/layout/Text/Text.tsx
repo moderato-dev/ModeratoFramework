@@ -12,6 +12,7 @@ export function Text({
   return (
     <p
       className={cx(
+        styles.text,
         tone !== 'default' && styles[`text--${tone}`],
         size !== 'md' && styles[`text--${size}`],
         weight === 'bold' && styles['text--bold'],

@@ -64,6 +64,13 @@ describe('a feature package', () => {
     expect(rules).toContain('moderato/no-ui-plumbing');
   });
 
+  it('styles nothing in its .ts files either', async () => {
+    const code = "export { default as styles } from './accounts.module.css';\n";
+    expect(await lint('feature', 'features-accounts', 'src/lib/styles.ts', code)).toContain(
+      'moderato/no-ui-plumbing',
+    );
+  });
+
   it('may use HTML in stories and tests', async () => {
     const code = 'export const Wrapper = () => <section aria-label="story">x</section>;\n';
     const rules = await lint(

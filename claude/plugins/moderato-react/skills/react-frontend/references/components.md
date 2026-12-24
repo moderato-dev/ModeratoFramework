@@ -32,6 +32,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Badge](components/Badge.md): A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.
 - [StatusBadge](components/StatusBadge.md): The status of a record (order, user, document), with the same colour and icon for the same meaning in the whole app. A category or a count: `Badge`.
 - [ToastProvider](components/ToastProvider.md): The place where toasts appear, once around the app (the shell renders it). Show one: `useToast().show(…)` from `@moderato-dev/ui-contracts`.
+- [AppFrame](components/AppFrame.md): The frame around every page, once per app in its `Layout`: header with navigation, and the page below it. Inside a page: `PageHeader`, `Stack`, `Card`.
 - [Stack](components/Stack.md): Puts things below or next to each other with equal space: the default for layout. Equal columns: `Grid`.
 - [Grid](components/Grid.md): Equal columns, as many as fit: cards, tiles. One row or column: `Stack`; records: `Table`.
 - [Card](components/Card.md): A framed block of content that belongs together, for example in a `Grid`.

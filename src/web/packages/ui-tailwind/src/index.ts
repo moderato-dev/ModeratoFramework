@@ -25,6 +25,7 @@ export { TextField } from './fields/TextField/TextField.js';
 export { ErrorSummary } from './form/ErrorSummary/ErrorSummary.js';
 export { Field } from './form/Field/Field.js';
 export { Form } from './form/Form/Form.js';
+export { AppFrame } from './layout/AppFrame/AppFrame.js';
 export { Card } from './layout/Card/Card.js';
 export { EmptyState } from './layout/EmptyState/EmptyState.js';
 export { Grid } from './layout/Grid/Grid.js';

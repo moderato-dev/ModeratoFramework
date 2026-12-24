@@ -3,6 +3,7 @@ import { contractNames, type UiComponents } from '@moderato-dev/ui-contracts';
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as adapter from './index.js';
+import { contrast, valuesOf } from './testing/contrast.js';
 
 const srcDir = new URL('./', import.meta.url);
 const stylesheets = globSync('**/*.module.css', { cwd: srcDir });
@@ -49,6 +50,33 @@ describe('The Tailwind adapter', () => {
         expect(value).toMatch(/^light-dark\(/);
       }
     });
+
+    // WCAG 1.4.3 (text, 4.5) and 1.4.11 (borders and focus, 3), for each background a component puts them on.
+    const tones = ['primary', 'danger', 'success', 'warning', 'info'];
+    const surfaces = ['surface', 'surface-muted', 'surface-raised'];
+    const subtle = tones.map((tone) => `${tone}-subtle`);
+    const pairs: readonly (readonly [string, string, number])[] = [
+      ...['text', 'text-muted', ...tones].flatMap((colour) =>
+        surfaces.map((background) => [colour, background, 4.5] as const),
+      ),
+      ...tones.map((tone) => [tone, `${tone}-subtle`, 4.5] as const),
+      ...[...subtle, 'neutral-subtle'].map((background) => ['text', background, 4.5] as const),
+      ...['primary', 'primary-hover', 'danger', 'danger-hover'].map(
+        (background) => ['text-inverse', background, 4.5] as const,
+      ),
+      ...surfaces.map((background) => ['border', background, 3] as const),
+      ...[...surfaces, ...subtle].map((background) => ['focus', background, 3] as const),
+    ];
+
+    it.each(pairs)(
+      '%s is readable on %s, light and dark (at least %d)',
+      (colour, background, min) => {
+        const [light, dark] = valuesOf(theme, colour);
+        const [onLight, onDark] = valuesOf(theme, background);
+        expect(contrast(light, onLight)).toBeGreaterThanOrEqual(min);
+        expect(contrast(dark, onDark)).toBeGreaterThanOrEqual(min);
+      },
+    );
 
     it('follow the system colour scheme unless the shell picked light or dark', () => {
       const flat = theme.replace(/\s+/g, ' ');

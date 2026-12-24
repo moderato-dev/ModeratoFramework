@@ -1990,6 +1990,58 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "/** Meaning of a message or status; the adapter gives it a colour. */\nexport type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';"
     ]
   },
+  "AppFrame": {
+    "text": "The frame around every page, once per app in its `Layout`: header with navigation, and the page below it. Inside a page: `PageHeader`, `Stack`, `Card`.",
+    "keyboard": [
+      "The first Tab shows a \"skip to content\" link; Enter moves the focus to the page."
+    ],
+    "a11y": [
+      "The landmarks `<header>`, a named `<nav>` and the only `<main>`: pages render none of them."
+    ],
+    "behaviour": [
+      "Gives the page its side margins and largest width, so pages set neither. On a narrow screen the header wraps.",
+      "The `<nav>` has the test id `navigation`."
+    ],
+    "props": [
+      {
+        "name": "navigation",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "`Link`s with `variant=\"standalone\"`, from the features the user may use.",
+        "defaultValue": ""
+      },
+      {
+        "name": "navigationLabel",
+        "isRequired": true,
+        "type": "string",
+        "text": "Name of the navigation for a screen reader, e.g. \"Main\".",
+        "defaultValue": ""
+      },
+      {
+        "name": "actions",
+        "isRequired": false,
+        "type": "ReactNode",
+        "text": "On the other side of the header: who is signed in, sign out, colour scheme.",
+        "defaultValue": ""
+      },
+      {
+        "name": "children",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "The page.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [],
+    "types": []
+  },
   "Stack": {
     "text": "Puts things below or next to each other with equal space: the default for layout. Equal columns: `Grid`.",
     "keyboard": [

@@ -30,6 +30,7 @@ export const Alert: UiComponents['Alert'] = unboundComponent('Alert');
 export const Badge: UiComponents['Badge'] = unboundComponent('Badge');
 export const StatusBadge: UiComponents['StatusBadge'] = unboundComponent('StatusBadge');
 export const ToastProvider: UiComponents['ToastProvider'] = unboundComponent('ToastProvider');
+export const AppFrame: UiComponents['AppFrame'] = unboundComponent('AppFrame');
 export const Stack: UiComponents['Stack'] = unboundComponent('Stack');
 export const Grid: UiComponents['Grid'] = unboundComponent('Grid');
 export const Card: UiComponents['Card'] = unboundComponent('Card');

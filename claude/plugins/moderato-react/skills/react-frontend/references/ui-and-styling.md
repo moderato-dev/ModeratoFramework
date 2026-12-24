@@ -47,7 +47,20 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ```
 - Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
 - Enforced by tests in `ui-tailwind/src/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
-- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
+- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles, and imports no styling or component library (lint `moderato/no-ui-plumbing`, `.ts` files too).
+- Colours that belong together keep their contrast, light and dark (text 4.5, borders and focus 3): tested in the same file; a new pair goes in its list.
+- A state that is only a background (pressed, selected) also gets a `forced-colors` rule: a high contrast theme drops backgrounds.
+
+## Layout of a screen
+|Part|Component|Brings|
+|-|-|-|
+|Around every page, once in the app's `Layout.tsx`|`AppFrame`|Header, navigation, `<main>`, "skip to content", side margins, largest width|
+|Top of the page|`PageHeader`|The only `h1`, breadcrumbs, actions for the page|
+|Space between parts|`Stack` (`lg` between sections, `md` in one, `sm` between buttons)|The only source of space|
+|Equal blocks|`Grid` of `Card`s|Columns that wrap on a narrow screen|
+
+- Right by itself, so never set it: line length of `Text` (70 characters), width of a field (32 rem), space inside a `Card` or `Form`.
+- A row that may not fit: `Stack direction="row" wrap`.
 
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.

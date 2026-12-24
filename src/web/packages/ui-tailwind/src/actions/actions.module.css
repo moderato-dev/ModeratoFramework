@@ -64,6 +64,14 @@
   @apply underline;
 }
 
+@media (forced-colors: active) {
+  .button--toggle[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

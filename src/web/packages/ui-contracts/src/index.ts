@@ -26,6 +26,7 @@ export * from './fields/option.contract.js';
 export * from './form/ErrorSummary/ErrorSummary.contract.js';
 export * from './form/Field/Field.contract.js';
 export * from './form/Form/Form.contract.js';
+export * from './layout/AppFrame/AppFrame.contract.js';
 export * from './layout/Card/Card.contract.js';
 export * from './layout/EmptyState/EmptyState.contract.js';
 export * from './layout/Grid/Grid.contract.js';

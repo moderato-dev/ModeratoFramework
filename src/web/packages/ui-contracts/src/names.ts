@@ -24,6 +24,7 @@ import type { TextFieldProps } from './fields/TextField/TextField.contract.js';
 import type { ErrorSummaryProps } from './form/ErrorSummary/ErrorSummary.contract.js';
 import type { FieldProps } from './form/Field/Field.contract.js';
 import type { FormProps } from './form/Form/Form.contract.js';
+import type { AppFrameProps } from './layout/AppFrame/AppFrame.contract.js';
 import type { CardProps } from './layout/Card/Card.contract.js';
 import type { EmptyStateProps } from './layout/EmptyState/EmptyState.contract.js';
 import type { GridProps } from './layout/Grid/Grid.contract.js';
@@ -72,6 +73,7 @@ export interface UiComponents {
   StatusBadge: ComponentType<StatusBadgeProps>;
   /** Hosts the toast region and provides `useToast` (via `ToastContext`). */
   ToastProvider: ComponentType<ToastProviderProps>;
+  AppFrame: ComponentType<AppFrameProps>;
   Stack: ComponentType<StackProps>;
   Grid: ComponentType<GridProps>;
   Card: ComponentType<CardProps>;
@@ -114,6 +116,7 @@ export const contractNames = [
   'Badge',
   'StatusBadge',
   'ToastProvider',
+  'AppFrame',
   'Stack',
   'Grid',
   'Card',
