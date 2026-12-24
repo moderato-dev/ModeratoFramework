@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 
 namespace Moderato.Modules.Identity.Infrastructure;
@@ -6,7 +7,7 @@ namespace Moderato.Modules.Identity.Infrastructure;
 /// <summary>An app user as ASP.NET Core Identity stores it, for every sign-in scheme (ADR-0062). Its <c>Id</c> is the
 /// app user id (<see cref="AppUserId"/>, the session's <c>sub</c>). Manage local accounts with
 /// <c>UserManager&lt;IdentityModuleUser&gt;</c>.</summary>
-public class IdentityModuleUser : IdentityUser<Guid>
+public class IdentityModuleUser : IdentityUser<Guid>, IOneTimePasswordAccount
 {
     /// <summary>A user with a new id.</summary>
     public IdentityModuleUser()
@@ -29,4 +30,8 @@ public class IdentityModuleUser : IdentityUser<Guid>
 
     /// <summary>A disabled user cannot sign in, and loses the session at the next role refresh.</summary>
     public bool IsEnabled { get; set; } = true;
+
+    /// <summary>The password is a one-time password: the sign-in asks for an own one before there is a session. Set it
+    /// for a user the app adds with a password it chose.</summary>
+    public bool HasOneTimePassword { get; set; }
 }

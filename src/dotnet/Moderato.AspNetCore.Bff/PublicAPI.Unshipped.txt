@@ -75,6 +75,9 @@ Moderato.AspNetCore.Bff.BffUserResponse.TenantId.get -> string?
 Moderato.AspNetCore.Bff.BffUserResponse.TenantId.init -> void
 Moderato.AspNetCore.Bff.BffUserResponse.TenantSlug.get -> string?
 Moderato.AspNetCore.Bff.BffUserResponse.TenantSlug.init -> void
+Moderato.AspNetCore.Bff.IOneTimePasswordAccount
+Moderato.AspNetCore.Bff.IOneTimePasswordAccount.HasOneTimePassword.get -> bool
+Moderato.AspNetCore.Bff.IOneTimePasswordAccount.HasOneTimePassword.set -> void
 const Moderato.AspNetCore.Bff.BffDefaults.CallbackPath = "/bff/signin-oidc" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.CookieScheme = "Moderato.Bff.Cookie" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.CsrfHeaderName = "X-CSRF" -> string!

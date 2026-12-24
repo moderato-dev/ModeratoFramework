@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Moderato.Migrations;
@@ -5,6 +6,20 @@ namespace Moderato.Migrations;
 public sealed class MigratorBuilder
 {
     private readonly List<MigratorStep> steps = [];
+
+    public MigratorBuilder()
+        : this(new ConfigurationBuilder().Build())
+    {
+    }
+
+    public MigratorBuilder(IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        Configuration = configuration;
+    }
+
+    /// <summary>The Migrator's configuration, for a step that needs more than its connection string.</summary>
+    public IConfiguration Configuration { get; }
 
     public IReadOnlyList<MigratorStep> Steps => steps;
 
