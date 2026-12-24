@@ -4,6 +4,8 @@ import {
   type AnyFieldApi,
   type AnyFormApi,
   type StandardSchemaV1,
+  type ValidationLogicFn,
+  type ValidationLogicProps,
 } from '@tanstack/react-form';
 
 import type { $ZodType } from 'zod/v4/core';
@@ -22,9 +24,25 @@ export function schemaValidation<TSchema extends StandardSchemaV1>(
   { mode = 'blur' }: SchemaValidationOptions = {},
 ) {
   return {
-    validationLogic: revalidateLogic({ mode, modeAfterSubmission: 'change' }),
+    validationLogic: withoutOldErrorsOnSubmit(
+      revalidateLogic({ mode, modeAfterSubmission: 'change' }),
+    ),
+    // TanStack refuses the first submit on the errors of the last check, without checking the values of now.
+    canSubmitWhenInvalid: true,
     validators: { onDynamic: schema },
   };
+}
+
+// TanStack stops a submit on a field's old error before it runs the schema, and clears it only on a field with validators.
+function withoutOldErrorsOnSubmit(
+  logic: (props: ValidationLogicProps) => unknown,
+): ValidationLogicFn {
+  return (props) =>
+    logic(
+      props.event.type === 'submit' && !props.validators
+        ? { ...props, validators: { onDynamic: undefined } }
+        : props,
+    );
 }
 
 /** What a field contract shows from its schema: `isRequired` and `maxLength` (no literals in JSX). */

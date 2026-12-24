@@ -59,7 +59,7 @@ Cronos (inside Hangfire.Core) runs a step or range in the minute or hour field i
 - Upgrading Hangfire to a new schema version: rerun `InstallAsync` (migrations included) before deploying the app.
 
 ## Contract tests
-- `HangfireContractHost : IJobsContractHost` (test project): real Hangfire server on SQL Server (`TestSqlServer`, `[Trait("Category", "slow")]`), `FakeTimeProvider` one year ahead so Hangfire's own scheduler never fires; the host enqueues due scheduled jobs and triggers occurrences on the virtual clock, then waits until the queue is drained.
+- `HangfireContractHost : IJobsContractHost` (test project): real Hangfire server on SQL Server (`TestSqlServer`, `[Trait("Category", "slow")]`), `FakeTimeProvider` one year ahead so Hangfire's own scheduler never fires; the host enqueues due scheduled jobs and triggers occurrences on the virtual clock, then waits until those jobs have left the queue, also one its own server already started; not for jobs an unfinished call waits for or another server runs.
 - `RunningJobsOnHangfire` proves the rest on the real clock and storage (delayed scheduler, shutdown requeue, two servers, failed state).
 
 ## Rules

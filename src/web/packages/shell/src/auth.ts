@@ -10,6 +10,8 @@ export interface BffUserResponse {
   /** Permission names the backend grants this user (partial authorization in the UI; the API enforces). */
   permissions: string[];
   logoutUrl: string;
+  /** The API needs a tenant and this user has none: the shell shows `messages.shell.noTenant` above the page. */
+  isTenantMissing?: boolean;
 }
 
 export interface User {
@@ -19,6 +21,7 @@ export interface User {
   tenantId: string | undefined;
   permissions: ReadonlySet<string>;
   logoutUrl: string;
+  isTenantMissing?: boolean;
 }
 
 export interface BffAuth {
@@ -66,6 +69,7 @@ function toUser(body: unknown): User {
     tenantId: b.tenantId,
     permissions: new Set(b.permissions),
     logoutUrl: b.logoutUrl,
+    ...(b.isTenantMissing === true ? { isTenantMissing: true } : {}),
   };
 }
 

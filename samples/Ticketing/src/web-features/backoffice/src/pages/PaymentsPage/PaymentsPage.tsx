@@ -26,7 +26,7 @@ export function PaymentsPage() {
   const list = useListSearch(route);
   const canRefund = usePermission('payments.refund');
   const [refunding, setRefunding] = useState<Item | undefined>();
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...findPayments(list.query),
     placeholderData: keepPreviousData,
   });
@@ -80,7 +80,7 @@ export function PaymentsPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(p) => p.paymentId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('payments.empty')} />}
       />
       {pages ? <Pagination {...pages} /> : null}

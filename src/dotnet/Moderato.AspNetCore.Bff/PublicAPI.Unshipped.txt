@@ -46,6 +46,8 @@ Moderato.AspNetCore.Bff.BffUserResponse.Deconstruct(out string! Sub, out string!
 Moderato.AspNetCore.Bff.BffUserResponse.Email.get -> string?
 Moderato.AspNetCore.Bff.BffUserResponse.Email.init -> void
 Moderato.AspNetCore.Bff.BffUserResponse.Equals(Moderato.AspNetCore.Bff.BffUserResponse? other) -> bool
+Moderato.AspNetCore.Bff.BffUserResponse.IsTenantMissing.get -> bool
+Moderato.AspNetCore.Bff.BffUserResponse.IsTenantMissing.init -> void
 Moderato.AspNetCore.Bff.BffUserResponse.LogoutUrl.get -> System.Uri!
 Moderato.AspNetCore.Bff.BffUserResponse.LogoutUrl.init -> void
 Moderato.AspNetCore.Bff.BffUserResponse.Name.get -> string!

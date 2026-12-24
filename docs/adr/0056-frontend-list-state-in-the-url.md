@@ -30,6 +30,7 @@ Options measured (gzip sizes: esbuild `--minify`, react and router external, 202
   - `list.query` → the query function (`listHalls(list.query)`), with `keepPreviousData`.
   - `list.table` → `{ sort, onSortChange }` spread on `<Table>`; sort change → page 1.
   - `list.pagination(data)` → `Pagination` props from `PagedResult`, or `null` for one page.
+  - `list.isLoading(data)` → `Table`'s `isLoading`. A page beyond the last one (old bookmark, deleted rows) goes to the last page, replacing the history entry; until then the table loads, never "empty" (#436).
   - `list.setFilters(patch)` → page 1; text input debounced (300 ms) and `replace`; page and sort `push` (back/forward work).
   - Writes go through `navigate({ search: prev => … })`: other params stay.
 - **Table engine**: the `ui-tailwind` `Table` adapter uses `@tanstack/react-table` v9 headless (`manual*` options, controlled `state` + `on*Change`, docs pattern; not the example's `baseAtoms` sync) and renders with react-aria. The contract stays `columns/rows/sort/onSortChange`: no TanStack types in pages. Client-side features (column visibility, resizing, client sort for small lists) are added to the contract when a story needs them (#342).
@@ -44,7 +45,7 @@ const { data, isPending } = useQuery({ ...listHalls(page), placeholderData: keep
 <Pager data={data} to={route.fullPath} />
 // after: route validateSearch: listSearch(['name', 'capacity'], { sort: 'name' })
 const list = useListSearch(route);
-const { data, isPending } = useQuery({ ...listHalls(list.query), placeholderData: keepPreviousData });
+const { data } = useQuery({ ...listHalls(list.query), placeholderData: keepPreviousData });
 <Table {...list.table} caption={…} columns={columns} rows={data?.items ?? []} … />
 <Pagination {...list.pagination(data)} />
 ```

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import {
+  CatchNotFound,
   createRootRouteWithContext,
   Outlet,
   Router,
@@ -10,8 +11,8 @@ import {
 } from '@tanstack/react-router';
 import { createContext, createElement, use, type ComponentType, type ReactNode } from 'react';
 import { usePermissions } from './use-auth.js';
-import { PageNotFound } from './page-not-found.js';
-import { ProblemView } from './problem-view.js';
+import { RouteNotFound } from './route-not-found.js';
+import { RouteProblem } from './route-problem.js';
 
 export interface ShellRouterContext {
   queryClient: QueryClient;
@@ -21,7 +22,14 @@ export type LayoutComponent = ComponentType<{ children: ReactNode }>;
 export const LayoutContext = createContext<LayoutComponent>(({ children }) => children);
 
 function ShellRoot() {
-  return createElement(use(LayoutContext), null, <Outlet />);
+  // A 404 thrown while a page renders would otherwise reach the root's boundary, which replaces the layout too.
+  return createElement(
+    use(LayoutContext),
+    null,
+    <CatchNotFound fallback={() => <RouteNotFound />}>
+      <Outlet />
+    </CatchNotFound>,
+  );
 }
 
 /**
@@ -31,7 +39,7 @@ function ShellRoot() {
  */
 export const rootRoute = createRootRouteWithContext<ShellRouterContext>()({
   component: ShellRoot,
-  notFoundComponent: PageNotFound,
+  notFoundComponent: RouteNotFound,
 });
 
 /**
@@ -85,19 +93,32 @@ export function useNavigation(features: readonly Feature[]): NavigationItem[] {
     );
 }
 
+// Else the next page shows a cached error again instead of asking the API.
+function forgetFailed(queryClient: QueryClient): void {
+  queryClient.removeQueries({
+    type: 'inactive',
+    predicate: ({ state }) => state.status === 'error' && state.data === undefined,
+  });
+}
+
 /** The router with the shell's defaults: route error boundary, preload on intent, scroll restoration. */
 export function createAppRouter<T extends AnyRoute>(
   routeTree: T,
   queryClient: QueryClient,
   options: { history?: RouterHistory } = {},
 ): Router<T> {
-  return new Router({
+  const router = new Router({
     routeTree,
     ...options,
     context: { queryClient },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
     scrollRestoration: true,
-    defaultErrorComponent: ({ error, reset }) => <ProblemView error={error} onRetry={reset} />,
+    defaultErrorComponent: RouteProblem,
   });
+  // Also a retry (`invalidate`). Not when a query fails: a suspended page has no observer, so its query looks unused.
+  router.subscribe('onBeforeNavigate', () => {
+    forgetFailed(queryClient);
+  });
+  return router;
 }

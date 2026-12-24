@@ -9,7 +9,10 @@ export function OrderPriceSection({ order }: { order: Model.OrderResponse }) {
   const { discount } = order;
   const discountItem = discount
     ? {
-        term: t('order.discount', { code: discount.code ?? '' }),
+        term:
+          discount.kind === 'Group'
+            ? t('order.groupDiscount', { percentage: discount.percentage })
+            : t('order.discount', { code: discount.code ?? '' }),
         description: t('order.discountAmount', { amount: amount(discount.amountInCents) }),
       }
     : undefined;

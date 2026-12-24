@@ -33,7 +33,7 @@ public static class ModuleRoutes
     {
         ArgumentNullException.ThrowIfNull(module);
         ArgumentException.ThrowIfNullOrEmpty(module.Name, nameof(module));
-        return (module is IFrameworkModule ? FrameworkPrefix : ApiPrefix) + "/" + ModuleNames.ToKebabCase(module.Name);
+        return (module is IFrameworkModule ? FrameworkPrefix : ApiPrefix) + "/" + ModuleName.ToKebabCase(module.Name);
     }
 
     /// <summary>The configuration key that overrides a module's prefix:

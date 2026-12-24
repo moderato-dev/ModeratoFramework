@@ -235,15 +235,21 @@ public static class BffEndpointRouteBuilderExtensions
 
         var sub = user.FindFirst(BffClaims.Subject)?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         var sessionId = user.FindFirst(BffDefaults.SessionIdClaimType)?.Value ?? "";
+        var tenantId = user.FindFirst(tenancy.Value.ClaimType)?.Value;
         return TypedResults.Ok(new BffUserResponse(
             sub,
             user.Identity?.Name ?? sub,
             user.FindFirst(BffClaims.Email)?.Value,
-            user.FindFirst(tenancy.Value.ClaimType)?.Value,
+            tenantId,
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
             new Uri(
                 $"{context.Request.PathBase}{BffDefaults.LogoutPath}?sid={Uri.EscapeDataString(sessionId)}",
-                UriKind.Relative)));
+                UriKind.Relative))
+        {
+            // Another strategy (path, header) may still find a tenant on the API calls.
+            IsTenantMissing = tenantId is null
+                && context.RequestServices.GetService<ITenantResolver>() is ClaimTenantResolver,
+        });
     }
 
     private static bool IsSignedIn(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true;

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readTree, type GeneratedFiles } from './generated-files.js';
 import { loadOrval } from './load-orval.js';
-import type { Json } from './openapi-filter.js';
+import { withFolderTags, type Json } from './openapi-filter.js';
 import { queriesModule } from './queries-module.js';
 
 export interface GenerateClientOptions {
@@ -47,7 +47,7 @@ export async function generateClient(
     const input = join(work, 'openapi.json');
     const out = join(work, 'generated');
     mkdirSync(out, { recursive: true });
-    writeFileSync(input, JSON.stringify(document));
+    writeFileSync(input, JSON.stringify(withFolderTags(document)));
     writeFileSync(join(out, 'fetch.ts'), mutatorStub);
     console.log = () => undefined;
     await generate(

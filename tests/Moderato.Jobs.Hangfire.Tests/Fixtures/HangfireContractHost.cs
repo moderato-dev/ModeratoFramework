@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Hangfire.Common;
 using Hangfire.States;
 using Hangfire.Storage;
@@ -20,8 +22,9 @@ namespace Moderato.Jobs.Hangfire.Tests.Fixtures;
 /// real clock, so Hangfire's own delayed-job scheduler never finds these jobs due. The host plays that scheduler on the
 /// virtual clock instead (<see cref="EnqueueDueScheduledJobs"/>: exactly what Hangfire's <c>DelayedJobScheduler</c>
 /// does, on another clock) and runs the adapter's recurring pass; workers run the jobs for real. Waiting = polling the
-/// queue table until the jobs this call made due have left it, never a fixed sleep. Hangfire's own scheduler is proven
-/// separately on the system clock.
+/// queue table until the jobs this call claimed have left it, never a fixed sleep. A call claims every job in the
+/// queue, also one its own server already runs, except those an unfinished call claimed or another server runs.
+/// Hangfire's own scheduler is proven separately on the system clock.
 /// </para>
 /// </summary>
 public sealed class HangfireContractHost : IJobsContractHost
@@ -29,7 +32,7 @@ public sealed class HangfireContractHost : IJobsContractHost
     public const string ConnectionStringName = "Jobs";
 
     /// <summary>A year ahead, at hh:mm:30 (the contract expects occurrences on whole minutes between steps).</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    [SuppressMessage(
         "Moderato",
         "MOD0302",
         Justification = "Relative to SQL Server's real clock, which Hangfire uses and nothing can fake: a year ahead "
@@ -43,6 +46,9 @@ public sealed class HangfireContractHost : IJobsContractHost
     private readonly FakeTimeProvider _time = new(Start);
     private readonly TimeProvider _clock;
     private readonly string _connectionString;
+    private readonly OwnServers _ownServers = new();
+    private readonly SemaphoreSlim _claiming = new(1, 1);
+    private readonly ConcurrentDictionary<long, byte> _claimed = new();
     private IReadOnlyList<IHostedService> _hosted = [];
 
     private HangfireContractHost(
@@ -70,6 +76,7 @@ public sealed class HangfireContractHost : IJobsContractHost
         }));
         _provider = services.BuildServiceProvider(
             new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        ((JobFilterProviderCollection)Storage.Filters).OfType<JobFilterCollection>().Single().Add(_ownServers);
     }
 
     public IServiceProvider Services => _provider;
@@ -109,14 +116,23 @@ public sealed class HangfireContractHost : IJobsContractHost
 
     public async Task RunDueJobsAsync()
     {
-        var startedElsewhere = await ProcessingJobIdsAsync();
+        IReadOnlySet<long> claimed;
         do
         {
-            EnqueueDueScheduledJobs();
-            await _provider.GetRequiredService<HangfireRecurringScheduler>().TriggerDueAsync(Cancel);
-            await WaitUntilQueueHoldsOnlyAsync(startedElsewhere);
+            claimed = await ClaimDueJobsAsync();
+            try
+            {
+                await WaitUntilLeftQueueAsync(claimed);
+            }
+            finally
+            {
+                foreach (var jobId in claimed)
+                {
+                    _claimed.TryRemove(jobId, out _);
+                }
+            }
         }
-        while (await NextDueAtAsync() is { } due && due <= Now);
+        while (claimed.Count > 0 || (await NextDueAtAsync() is { } due && due <= Now));
     }
 
     public async Task AdvanceAsync(TimeSpan duration)
@@ -169,6 +185,39 @@ public sealed class HangfireContractHost : IJobsContractHost
     {
         await StopHostedServicesAsync();
         await _provider.DisposeAsync();
+        _claiming.Dispose();
+    }
+
+    /// <summary>
+    /// One call at a time, so a job a worker starts at once is claimed before a later call looks at the queue.
+    /// </summary>
+    private async Task<IReadOnlySet<long>> ClaimDueJobsAsync()
+    {
+        await _claiming.WaitAsync(Cancel);
+        try
+        {
+            EnqueueDueScheduledJobs();
+            await _provider.GetRequiredService<HangfireRecurringScheduler>().TriggerDueAsync(Cancel);
+            var jobIds = await QueuedJobIdsAsync();
+            jobIds.RemoveWhere(jobId => _claimed.ContainsKey(jobId) || RunsOnAnotherServer(jobId));
+            foreach (var jobId in jobIds)
+            {
+                _claimed.TryAdd(jobId, 0);
+            }
+
+            return jobIds;
+        }
+        finally
+        {
+            _claiming.Release();
+        }
+    }
+
+    private bool RunsOnAnotherServer(long jobId)
+    {
+        using var connection = Storage.Storage.GetConnection();
+        var state = connection.GetStateData(jobId.ToString(CultureInfo.InvariantCulture));
+        return state?.Name == ProcessingState.StateName && !_ownServers.Contains(state.Data["ServerId"]);
     }
 
     /// <summary>
@@ -212,13 +261,13 @@ public sealed class HangfireContractHost : IJobsContractHost
         }
     }
 
-    private async Task WaitUntilQueueHoldsOnlyAsync(IReadOnlySet<long> startedElsewhere)
+    private async Task WaitUntilLeftQueueAsync(IReadOnlySet<long> claimed)
     {
         var waited = Stopwatch.StartNew();
         while (true)
         {
-            var queued = await QueryIdsAsync("SELECT JobId FROM [hangfire].[JobQueue]");
-            if (queued.IsSubsetOf(startedElsewhere))
+            var queued = await QueuedJobIdsAsync();
+            if (!queued.Overlaps(claimed))
             {
                 return;
             }
@@ -226,17 +275,13 @@ public sealed class HangfireContractHost : IJobsContractHost
             if (waited.Elapsed > DrainTimeout)
             {
                 throw new TimeoutException(
-                    $"Jobs {string.Join(", ", queued.Except(startedElsewhere))} still queued or running after "
+                    $"Jobs {string.Join(", ", queued.Intersect(claimed))} still queued or running after "
                     + $"{DrainTimeout}.");
             }
 
             await Task.Delay(TimeSpan.FromMilliseconds(20), Cancel);
         }
     }
-
-    private Task<HashSet<long>> ProcessingJobIdsAsync() => QueryIdsAsync(
-        "SELECT q.JobId FROM [hangfire].[JobQueue] q JOIN [hangfire].[Job] j ON j.Id = q.JobId WHERE j.StateName = "
-        + "'Processing'");
 
     private async Task<DateTimeOffset?> NextDueAtAsync()
     {
@@ -251,12 +296,11 @@ public sealed class HangfireContractHost : IJobsContractHost
             : null;
     }
 
-    [SuppressMessage("Security", "CA2100", Justification = "Test helper: constant queries only.")]
-    private async Task<HashSet<long>> QueryIdsAsync(string query)
+    private async Task<HashSet<long>> QueuedJobIdsAsync()
     {
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync(Cancel);
-        await using var command = new SqlCommand(query, connection);
+        await using var command = new SqlCommand("SELECT JobId FROM [hangfire].[JobQueue]", connection);
         await using var reader = await command.ExecuteReaderAsync(Cancel);
         var ids = new HashSet<long>();
         while (await reader.ReadAsync(Cancel))
