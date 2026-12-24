@@ -172,6 +172,7 @@ Moderato.Files.Abstractions.FileUploadStartError.Value.get -> object?
 Moderato.Files.Abstractions.IFileUploads
 Moderato.Files.Abstractions.IFileUploads.CompleteAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FileContentError>>!
 Moderato.Files.Abstractions.IFileUploads.FindAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.StoredFile?>!
+Moderato.Files.Abstractions.IFileUploads.PreviewAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.DeliveredFile?>!
 Moderato.Files.Abstractions.IFileUploads.StartAsync(Moderato.Files.Abstractions.FileUpload! upload, string! fileName, long size, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StartedUpload!, Moderato.Files.Abstractions.FileUploadStartError>>!
 Moderato.Files.Abstractions.IFileUploads.WriteAsync(Moderato.Files.Abstractions.FileUpload! upload, System.Guid fileId, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Files.Abstractions.StoredFile!, Moderato.Files.Abstractions.FileContentError>>!
 Moderato.Files.Abstractions.IFiles
@@ -206,6 +207,7 @@ Moderato.Files.Abstractions.StoredFile.ContentType.get -> string!
 Moderato.Files.Abstractions.StoredFile.ContentType.init -> void
 Moderato.Files.Abstractions.StoredFile.Deconstruct(out System.Guid Id, out string! Name, out string! ContentType, out long Size, out string? Hash, out Moderato.Files.Abstractions.FileState State, out string! UploadedBy) -> void
 Moderato.Files.Abstractions.StoredFile.Equals(Moderato.Files.Abstractions.StoredFile? other) -> bool
+Moderato.Files.Abstractions.StoredFile.HasPreview.get -> bool
 Moderato.Files.Abstractions.StoredFile.Hash.get -> string?
 Moderato.Files.Abstractions.StoredFile.Hash.init -> void
 Moderato.Files.Abstractions.StoredFile.Id.get -> System.Guid

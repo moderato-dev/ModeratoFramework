@@ -5,7 +5,7 @@
 - [ ] Unexpected errors: generic 500 + `traceId`.
 - [ ] Message-template logging; no personal data, tokens or secrets in logs, events, outbox, audit values.
 - [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
-- [ ] Files (`files.md`): one `FileUpload` per action with the narrowest types and size; `MapFileUpload` has a permission; the download endpoint checks the resource on every click, then `IFiles.DownloadAsync`; no storage link or `IFileStorage` in a handler; a real scanner in production (`UseNoScanner()` only with a reason), an alert on `moderato.files.infected` and `.scan_failed`.
+- [ ] Files (`files.md`): one `FileUpload` per action with the narrowest types and size; `MapFileUpload` has a permission; the download endpoint checks the resource on every click, then `IFiles.DownloadAsync`; no storage link or `IFileStorage` in a handler; `OpenedByBrowserMetadata` only on a `GET` that changes nothing; a real scanner in production (`UseNoScanner()` only with a reason), an alert on `moderato.files.infected` and `.scan_failed`.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
 - [ ] With app users: one role source; `UseProviderManagedUsers` only when the provider restricts who gets in; a resolver matches verified claims only.

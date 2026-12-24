@@ -17,7 +17,13 @@ public sealed record StoredFile(
     string? Hash,
     FileState State,
     string UploadedBy
-);
+)
+{
+    /// <summary>Whether the uploader may see it before the action is saved: a clean image of a kind browsers show,
+    /// never SVG, which can hold script.</summary>
+    public bool HasPreview => State == FileState.Clean
+        && ContentType is ("image/png" or "image/jpeg" or "image/webp" or "image/gif" or "image/avif");
+}
 
 /// <summary>A file on its way to the browser.</summary>
 /// <param name="File">The file.</param>

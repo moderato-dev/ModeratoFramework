@@ -136,6 +136,8 @@ internal sealed class BffApp : IAsyncDisposable
             (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(
                 user.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value)).RequireAuthorization();
         modules.MapQuery("/accounts", () => TypedResults.Ok()).RequireAuthorization(ReadAccounts);
+        modules.MapGet("/accounts/export", () => TypedResults.Ok("file")).RequireAuthorization(ReadAccounts)
+            .WithMetadata(OpenedByBrowserMetadata.Instance);
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();
         app.MapGet("/not-an-api", () => TypedResults.Ok("page")).AllowAnonymous();
 
