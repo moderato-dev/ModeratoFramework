@@ -108,7 +108,7 @@ export const WithDetailAndLongText: Story = {
             {
               id: 'long',
               label:
-                'What to do when a customer asks for a refund after the performance was moved to another hall, another day or another city, and the tickets were a gift',
+                'What to do when a customer asks for a refund after the performance was moved to another hall, another day or another city, and the tickets were a gift that somebody else paid for with a voucher of last year',
             },
           ],
         },

@@ -96,8 +96,14 @@
 .tree__label {
   @apply min-w-0;
 }
-.tree__row[data-disabled] .tree__label {
+.tree__row--disabled .tree__label {
   @apply text-text-muted;
+}
+.tree__check {
+  @apply inline-flex shrink-0 cursor-pointer;
+}
+.tree__row--disabled .tree__check {
+  @apply cursor-not-allowed opacity-50;
 }
 .tree__detail {
   @apply ml-auto shrink-0 text-text-muted;

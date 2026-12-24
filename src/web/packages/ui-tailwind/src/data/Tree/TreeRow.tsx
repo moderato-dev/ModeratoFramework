@@ -31,7 +31,11 @@ export function TreeRow({
         <span className={styles['tree__toggle']} />
       )}
       {row.selectionMode === 'multiple' ? (
-        <CheckboxField slot="selection" isIndeterminate={isPart}>
+        <CheckboxField
+          slot="selection"
+          isIndeterminate={isPart}
+          className={styles['tree__check'] ?? ''}
+        >
           <CheckboxButton className={styles['table__checkbox']}>
             <span aria-hidden="true">{isPart ? '–' : row.isSelected ? '✓' : ''}</span>
           </CheckboxButton>

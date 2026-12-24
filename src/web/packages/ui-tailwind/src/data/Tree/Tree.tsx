@@ -52,7 +52,11 @@ export function Tree({
     <TreeItem
       id={node.id}
       textValue={node.label}
-      className={cx(styles['tree__row'], isVirtualized && styles['tree__row--virtual'])}
+      className={cx(
+        styles['tree__row'],
+        isVirtualized && styles['tree__row--virtual'],
+        tree.disabledIds.has(node.id) && styles['tree__row--disabled'],
+      )}
       data-testid={testId && `${testId}-${node.id}`}
     >
       <TreeItemContent>
