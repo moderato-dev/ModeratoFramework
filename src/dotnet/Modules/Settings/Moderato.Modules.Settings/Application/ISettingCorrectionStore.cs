@@ -4,6 +4,7 @@ namespace Moderato.Modules.Settings.Application;
 
 internal interface ISettingCorrectionStore
 {
+    // The last requested first: its choice counts for every value that does not fit now.
     Task<IReadOnlyList<PendingCorrection>> FindPendingAsync(CancellationToken cancellationToken);
 
     Task CompleteAsync(string id, CancellationToken cancellationToken);

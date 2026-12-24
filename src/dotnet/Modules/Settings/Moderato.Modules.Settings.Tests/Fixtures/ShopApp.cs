@@ -60,7 +60,10 @@ public sealed class ShopApp : IAsyncDisposable
 
     public IServiceProvider Services => _host.Services;
 
-    public static async Task<ShopApp> StartAsync(string connectionString, ISecretStore? secretStore = null)
+    public static async Task<ShopApp> StartAsync(
+        string connectionString,
+        ISecretStore? secretStore = null,
+        Action<IServiceCollection>? configure = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero));
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
@@ -91,6 +94,7 @@ public sealed class ShopApp : IAsyncDisposable
         builder.AddModeratoJobs(jobs => jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = false));
         builder.AddModeratoMessaging(
             messaging => messaging.UseInProcess().ConfigureRelay(relay => relay.IsEnabled = false));
+        configure?.Invoke(builder.Services);
         var host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
         return new ShopApp(host, time, logs);
