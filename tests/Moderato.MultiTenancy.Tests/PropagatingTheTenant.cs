@@ -71,13 +71,13 @@ public sealed class PropagatingTheTenant : IDisposable
     }
 
     [Fact]
-    public void Carries_the_tenant_after_the_trace_context_culture_and_user()
+    public void Carries_the_tenant_after_the_trace_context_culture_user_and_origin()
     {
         var services = new ServiceCollection().AddModeratoMultiTenancy();
 
         var carriers = services.Where(d => d.ServiceType == typeof(IContextCarrier)).ToList();
 
-        Assert.Equal(4, carriers.Count);
+        Assert.Equal(5, carriers.Count);
         Assert.Equal("TenantContextCarrier", carriers[^1].ImplementationFactory?.Method.ReturnType.Name);
     }
 }
