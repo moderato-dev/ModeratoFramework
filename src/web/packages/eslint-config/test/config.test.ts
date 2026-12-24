@@ -114,7 +114,12 @@ describe('pages of a feature or an app', () => {
         'no-restricted-imports',
       );
       expect(
-        await lint(role, 'features-accounts', 'src/routes.ts', lazy('@moderato-dev/shell', 'lazyPage')),
+        await lint(
+          role,
+          'features-accounts',
+          'src/routes.ts',
+          lazy('@moderato-dev/shell', 'lazyPage'),
+        ),
       ).not.toContain('no-restricted-imports');
     },
   );

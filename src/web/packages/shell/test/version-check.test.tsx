@@ -119,14 +119,17 @@ describe('The version check of an open tab', () => {
   it.each([
     ['/', '/health/live'],
     ['https://api.example/', 'https://api.example/health/live'],
-  ])('is one small request without cookies, so it never keeps a session alive (%s)', async (apiBaseUrl, url) => {
-    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(answeredBy('2026.3.0'));
+  ])(
+    'is one small request without cookies, so it never keeps a session alive (%s)',
+    async (apiBaseUrl, url) => {
+      const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(answeredBy('2026.3.0'));
 
-    await fetchAppVersion(apiBaseUrl);
+      await fetchAppVersion(apiBaseUrl);
 
-    expect(fetch).toHaveBeenCalledExactlyOnceWith(
-      url,
-      expect.objectContaining({ credentials: 'omit', cache: 'no-store' }),
-    );
-  });
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(
+        url,
+        expect.objectContaining({ credentials: 'omit', cache: 'no-store' }),
+      );
+    },
+  );
 });

@@ -7,9 +7,8 @@ import { OutOfDateProblem } from './out-of-date-problem.js';
 
 /**
  * A failed save as one message above the form (`Form` `summary`): `<FormProblem error={save.error} />`. Renders nothing
- * without an error. Business problems show their text; a validation problem the schema did not catch shows the generic
- * `invalid` message (the shell logs it as a `validation-mismatch`); never mapped onto fields. A call another app version
- * answered: "this page is out of date" with a refresh (ADR-0046).
+ * without an error. A validation problem the schema did not catch shows the generic `invalid` message, never on fields;
+ * a call another app version answered shows "this page is out of date" with a refresh (ADR-0046).
  */
 export function FormProblem({
   error,

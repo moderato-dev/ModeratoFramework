@@ -55,14 +55,14 @@ test.describe('A tab that stays open over a deploy', { tag: '@version' }, () => 
     await expect(page.getByTestId('problem')).toContainText('This page is out of date');
   });
 
-  test('shows the normal error, and no new version, while both run the same version', async ({
+  test('shows the normal not-found page, and no new version, while both run the same version', async ({
     page,
   }) => {
     await signIn(page, bob);
 
     await page.goto(unknownPerformance);
 
-    await expect(page.getByTestId('problem')).toContainText('This item does not exist');
+    await expect(page.getByTestId('page-not-found')).toBeVisible();
     await expect(page.getByTestId('new-version')).toHaveCount(0);
   });
 });

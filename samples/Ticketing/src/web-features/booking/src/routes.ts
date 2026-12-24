@@ -7,10 +7,7 @@ const ordersSearch = listSearch();
 export const seatPickerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'booking/performances/$performanceId',
-  component: lazyPage(
-    () => import('./pages/SeatPickerPage/SeatPickerPage.js'),
-    'SeatPickerPage',
-  ),
+  component: lazyPage(() => import('./pages/SeatPickerPage/SeatPickerPage.js'), 'SeatPickerPage'),
 });
 
 export const myOrdersRoute = createRoute({
@@ -18,10 +15,7 @@ export const myOrdersRoute = createRoute({
   path: 'booking/orders',
   validateSearch: ordersSearch,
   search: { middlewares: [stripSearchParams(listDefaults(ordersSearch))] },
-  component: lazyPage(
-    () => import('./pages/MyOrdersPage/MyOrdersPage.js'),
-    'MyOrdersPage',
-  ),
+  component: lazyPage(() => import('./pages/MyOrdersPage/MyOrdersPage.js'), 'MyOrdersPage'),
 });
 
 export const orderRoute = createRoute({

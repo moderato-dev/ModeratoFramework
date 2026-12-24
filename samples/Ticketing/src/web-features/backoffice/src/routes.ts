@@ -48,8 +48,5 @@ export const paymentsRoute = createRoute({
   path: 'backoffice/payments',
   validateSearch: listPage,
   search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
-  component: lazyPage(
-    () => import('./pages/PaymentsPage/PaymentsPage.js'),
-    'PaymentsPage',
-  ),
+  component: lazyPage(() => import('./pages/PaymentsPage/PaymentsPage.js'), 'PaymentsPage'),
 });

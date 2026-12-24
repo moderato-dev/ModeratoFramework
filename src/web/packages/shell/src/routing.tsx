@@ -1,3 +1,4 @@
+import type { ApiProblem } from '@moderato-dev/api';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   CatchNotFound,
@@ -26,7 +27,7 @@ function ShellRoot() {
   return createElement(
     use(LayoutContext),
     null,
-    <CatchNotFound fallback={() => <RouteNotFound />}>
+    <CatchNotFound fallback={(error) => <RouteNotFound {...(error as Partial<ApiProblem>)} />}>
       <Outlet />
     </CatchNotFound>,
   );

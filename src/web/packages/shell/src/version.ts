@@ -18,8 +18,6 @@ export interface AppVersionWatch {
   isNewVersionAvailable: () => boolean;
   /** Called once, on the first mismatch; returns the unsubscribe. */
   subscribe: (listener: () => void) => () => void;
-  /** Remembers a failed call that another version answered. */
-  noteProblem: (problem: ApiProblem, response: Response | undefined) => void;
   /** Whether the call failed on a server of another version. An ended session (401) is not a version problem. */
   isOutOfDate: (error: unknown) => boolean;
   /** Asks the server for its version; `false`: it did not answer. No request in a local build or once a new version is known. */
@@ -37,7 +35,6 @@ export function createAppVersionWatch(
   { request, checkIntervalMinutes = 0 }: AppVersionWatchOptions = {},
 ): AppVersionWatch {
   const listeners = new Set<() => void>();
-  const outOfDate = new WeakSet();
   let isNewVersionAvailable = false;
   const isOtherVersion = (response: Response) => {
     const version = response.headers.get(appVersionHeader);
@@ -70,12 +67,11 @@ export function createAppVersionWatch(
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    noteProblem(problem, response) {
-      if (response && problem.kind !== 'unauthorized' && isOtherVersion(response)) {
-        outOfDate.add(problem);
-      }
+    isOutOfDate(error) {
+      // Not `isApiProblem`: the router hands a 404 to the not-found page as a copy of its fields.
+      const { kind, response } = (error ?? {}) as Partial<ApiProblem>;
+      return response instanceof Response && kind !== 'unauthorized' && isOtherVersion(response);
     },
-    isOutOfDate: (error) => typeof error === 'object' && error !== null && outOfDate.has(error),
     check,
     start() {
       const checkWhenVisible = () => {

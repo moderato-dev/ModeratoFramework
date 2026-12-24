@@ -1,13 +1,20 @@
 import { ApiProblem, createApiFetch, useApiMutation } from '@moderato-dev/api';
 import { Button } from '@moderato-dev/ui-contracts/components';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { createMemoryHistory, createRoute, RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  appFetch,
+  configureApi,
+  createAppRouter,
   createShellQueryClient,
   FormProblem,
   parseRuntimeConfig,
   ProblemView,
+  rootRoute,
   ShellProvider,
 } from '../src/index.js';
 import { appVersionHeader, createAppVersionWatch } from '../src/version.js';
@@ -26,7 +33,7 @@ function SaveButton({ save }: { save: () => Promise<unknown> }) {
       <Button
         testId="save"
         onPress={() => {
-          mutation.mutate(undefined);
+          mutation.mutate({});
         }}
       >
         Save
@@ -42,9 +49,6 @@ async function save(answer: () => Promise<Response>) {
   const send = createApiFetch({
     baseUrl: 'http://localhost',
     fetch: answer,
-    onProblem: (problem, _, response) => {
-      watch.noteProblem(problem, response);
-    },
   });
   render(
     <ShellProvider
@@ -105,13 +109,73 @@ describe('A call that fails while the server runs another version', () => {
   });
 });
 
+const orderQuery = { queryKey: ['order'], queryFn: () => appFetch<{ title: string }>('/order') };
+
+function LoadingPage() {
+  return <p>{useQuery(orderQuery).data?.title}</p>;
+}
+
+function SuspendingPage() {
+  return <p>{useSuspenseQuery(orderQuery).data.title}</p>;
+}
+
+function openOrder(
+  route: { component: () => ReactNode; loader?: () => Promise<unknown> },
+  version: string,
+) {
+  configureApi({
+    baseUrl: 'http://localhost',
+    fetch: () => Promise.resolve(failedBy(version, 404)),
+  });
+  const queryClient = createShellQueryClient();
+  const router = createAppRouter(
+    rootRoute.addChildren([
+      createRoute({ getParentRoute: () => rootRoute, path: 'order', ...route }),
+    ]),
+    queryClient,
+    { history: createMemoryHistory({ initialEntries: ['/order'] }) },
+  );
+  render(
+    <ShellProvider
+      config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
+      auth={false}
+      queryClient={queryClient}
+      navigate={vi.fn()}
+      versionWatch={createAppVersionWatch('2026.3.0')}
+      telemetry={vi.fn()}
+    >
+      <RouterProvider router={router} />
+    </ShellProvider>,
+  );
+}
+
+describe('A page whose data another version does not know (404)', () => {
+  const pages = [
+    ['query', { component: LoadingPage }],
+    ['suspense query', { component: SuspendingPage }],
+    ['loader', { component: () => null, loader: () => appFetch('/order') }],
+  ] as const;
+
+  it.each(pages)('says the page is out of date instead of not found (%s)', async (_, route) => {
+    openOrder(route, '2026.3.1');
+
+    expect(await screen.findByTestId('problem')).toHaveTextContent('This page is out of date');
+    expect(screen.queryByTestId('page-not-found')).not.toBeInTheDocument();
+  });
+
+  it.each(pages)('is not found while the versions are equal (%s)', async (_, route) => {
+    openOrder(route, '2026.3.0');
+
+    expect(await screen.findByTestId('page-not-found')).toBeInTheDocument();
+  });
+});
+
 describe('The app version watch and a failed call', () => {
   it('never calls a local build out of date', () => {
     const watch = createAppVersionWatch(undefined);
-    const problem = new ApiProblem(409, {});
 
-    watch.noteProblem(problem, failedBy('2026.3.1'));
-
-    expect(watch.isOutOfDate(problem)).toBe(false);
+    expect(watch.isOutOfDate(new ApiProblem(409, {}, { response: failedBy('2026.3.1') }))).toBe(
+      false,
+    );
   });
 });

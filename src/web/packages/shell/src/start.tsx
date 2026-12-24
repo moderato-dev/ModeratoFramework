@@ -79,8 +79,7 @@ export async function startApp({
         withTraceparent((request) => fetch(request)),
       ),
     ),
-    onProblem: (problem, _request, response) => {
-      versionWatch.noteProblem(problem, response);
+    onProblem: (problem) => {
       logProblem(problem);
       if (problem.kind === 'unauthorized') {
         sessionWatch.expire();
