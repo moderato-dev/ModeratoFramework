@@ -6,7 +6,13 @@ namespace Moderato.Jobs.InMemory;
 /// <param name="Attempts">The attempts made.</param>
 /// <param name="Error">Why it died.</param>
 /// <param name="DiedAt">When it died.</param>
-public sealed record DeadJob(string Id, JobEnvelope Envelope, int Attempts, string Error, DateTimeOffset DiedAt)
+public sealed record DeadJob(
+    string Id,
+    JobEnvelope Envelope,
+    int Attempts,
+    string Error,
+    DateTimeOffset DiedAt
+)
 {
     /// <summary>The job name.</summary>
     public string Name => Envelope.Name;

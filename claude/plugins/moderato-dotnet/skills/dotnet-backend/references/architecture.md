@@ -4,9 +4,11 @@
 - Split by business domain; the module owns its schema (camelCase, e.g. `banking`), migrations, DbContext, outbox and idempotency store.
 - Need data from another module → call its contract. Something happened others react to → integration event ([messaging.md](messaging.md)).
 - A module can later become a service: contracts → HTTP, events → broker.
-- Module names: one constant class per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`, `Schema`, `ConnectionStringName`). The name keys the outbox, idempotency store, jobs, audit policy and message types: lowercase, kebab-case if several words.
+- Module names: one constant class per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`, `Schema`, `ConnectionStringName`). The name keys the outbox, idempotency store, jobs, audit policy and message types: camelCase (`customerCare`); routes and permissions use its kebab-case (`customer-care`).
 
 ## Projects per module (`dotnet new moderato-module` creates them)
+Everything of a module lies in `src/<M>/`, its tests included; `tests/` holds only what spans modules (`<App>.ConventionTests`, `<App>.FlowTests`). Checked by `ModulesKeepTheirProjectsTogether` (ADR-0012).
+
 |Project|Contains|Packages (Layer)|
 |-|-|-|
 |`<M>.Domain.Shared`|Constants, `[StronglyTypedId]` types, domain errors (`<Aggregate>Errors`) + unions (`<Area>/Errors/`), `locales/*.json`; BCL-only (never `Moderato.Domain`)|`Layer.Domain.Shared`|
@@ -18,6 +20,7 @@
 |`<M>.Infrastructure.<Integration>`|One adapter per outbound integration|`Moderato.Http`|
 |`<M>.Api`|One `IEndpoint` class per use case, `<Area>/`|`Layer.Api`|
 |`<M>.Module`|`IModule` implementation|`Layer.Module`|
+|`<M>.Domain.Tests` · `<M>.IntegrationTests`|The module's tests (`dotnet-testing`); never packed or published|`Layer.Testing`|
 
 ## Folders
 One folder per aggregate (`<Area>` = the aggregate's plural, `Orders`), never one per use case; namespace = folder. Checked by `FoldersFollowTheAggregate()` ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)).
@@ -31,7 +34,9 @@ Application/Orders/EventHandlers/  PublishOrderPlaced.cs  MarkOrderPaid.cs  ...
 Application/Orders/Jobs/        ExpireHoldJob.cs  ExpireHoldArgs.cs
 Api/Orders/                     PlaceOrderEndpoint.cs  FindOrdersEndpoint.cs  ...
 ```
-- Mapping: one `public static class <Aggregate>Mappings` per aggregate in `Application/<Area>/`, hand-written (no mapper library): `ToResponse(this <Aggregate>)` (+ one per child, `ToResponse(this OrderLine)`) and the list projection `public static readonly Expression<Func<<Aggregate>, <Item>>> ToListItem`, which the read store passes to `ToPagedResultAsync` (projected in SQL).
+- Mapping: one `public static class <Aggregate>Mappings` per aggregate in `Application/<Area>/`, hand-written (no mapper library): `ToResponse(this <Aggregate>)` (+ one per child, `ToResponse(this OrderLine)`) and the list projection `public static readonly Expression<Func<<Aggregate>, <Item>>> ToListItem`, which the read store passes to `ToPagedResultAsync` (projected in SQL). Enforced: MOD0506. Not in the mappings:
+  - Id-only response (the new ID, at most with a value the caller needs next): may be built in the handler: `return new PlaceOrderResponse { OrderId = order.Id };`.
+  - Projection over a computed row (a count, a sum, a lookup for another response), used by one endpoint only → inline in the read store (`EligibleCustomersReadStore`). Also used elsewhere (e.g. a command handler) → the read store returns a named type of the read layer (`Application/<Area>/`, beside the port), mapped in `<Aggregate>Mappings`.
 <!-- snippet: account-mappings -->
 ```csharp
 // Banking.Application/Accounts/AccountMappings.cs — one file per aggregate: ToResponse() and the ToListItem projection the read store pages with.

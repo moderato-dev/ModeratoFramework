@@ -5,12 +5,15 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 ## Run
 ```bash
 dotnet build                      # also writes src/ModeratoApp.Host/openapi/ModeratoApp.Host.json: commit it
-eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer. Docker host: docker compose up -d
+eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server: devcontainer or Docker host; again: docker compose up -d
 dotnet run --project src/ModeratoApp.Migrator
 dotnet run --project src/ModeratoApp.Host
 ```
-Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; connection strings in `appsettings.Development.json`
-(`Default` for every database that has none of its own, plus `Audit` and `Jobs`).
+Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
+user secrets `dotnet-ModeratoApp` (shared by all projects, written by `start-sql.sh`): `Default` for every database that has none of its own, plus `Jobs`.
+No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?
+`SQL_PASSWORD=x docker compose down -v`, which deletes the local data, and start again). A secret two processes share: `builder.AddModeratoSharedSecret("<key>")` in both generates it in Development;
+any other environment fails to start without it.
 
 Devcontainer: `.devcontainer/Dockerfile` builds `FROM` the Moderato base image at this app's Moderato version; add app tools below it. The image is private: `docker login ghcr.io` with a read-only token (`read:packages`) first.
 
@@ -72,7 +75,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
   fake provider. Accounts: create them with `UserManager<IdentityUser>.CreateAsync(user, password)` (your register endpoint, a seed);
   role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
-  `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post is rate limited (10 per minute per IP: `BffDefaults.LocalSignInRateLimiterPolicy`, `UseRateLimiter` in `Program.cs`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limit is per client.
+  `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
 <!--#endif -->
 
 |OpenID Connect provider|`Moderato:Bff:Authority`|`RoleClaimType`|Notes|
@@ -81,7 +84,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 |Entra External ID|`https://<tenant>.ciamlogin.com/<tenant-id>/v2.0`|`roles`|Customers; app roles as for Entra ID|
 |Google|`https://accounts.google.com`|-|No role claim: roles come from the app|
 
-The client secret in `appsettings.Development.json` is the fake provider's (dev only). Other environments: `Moderato:Bff:ClientSecret`
+Public client (PKCE, no client secret) at the fake provider. A real provider that wants a confidential client: `Moderato:Bff:ClientSecret`
 from Key Vault or user secrets, never in a committed file. Register the two redirect URIs of every environment
 (`/bff/signin-oidc`, `/bff/signout-callback-oidc`) at the identity provider.
 <!--#else -->
@@ -99,8 +102,11 @@ client let everything through. Adding sign-in later: regenerate with `--auth oid
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
 node scripts/e2e/run.mjs --affected     # Playwright flows (src/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
+<!--#if (hangfire || serviceBus) -->
+node scripts/e2e/run.mjs --check-host   # tools/E2eHost (the host on its production adapters, for --full) starts: MODERATO_TEST_SQL
+<!--#endif -->
 ```
-`MODERATO_TEST_SQL` is a server-level connection string; the devcontainer sets it with `start-sql.sh`.
+`MODERATO_TEST_SQL` is a server-level connection string; `start-sql.sh` sets it.
 
 ## Migrate
 `src/ModeratoApp.Migrator` migrates every database before the new version of the host starts, with an identity that may run DDL (the host needs data rights only). Each module has its own version table. In Development (`dotnet run --project src/ModeratoApp.Migrator`) it creates a database that is missing; elsewhere the database is the infrastructure's. Any runner that starts a process or a container runs it: a pipeline step (`dotnet ModeratoApp.Migrator.dll`) or a container job (e.g. an Azure Container Apps job) before the host's new revision. Schema changes go expand → contract: add first, drop or rename only in a later release than the code that stops using it. `Program.cs` is one line (`ModeratoMigrator.RunAsync`); `DatabaseMigrations.Configure` lists the steps. Schema only: no app services, so no demo data (that is the host's `seed`, below). Connection strings (`ConnectionStrings:<Module>`, else `Default`; authentication inside the connection string; the runner's identity needs DDL rights): the `Moderato.Migrations` package doc.

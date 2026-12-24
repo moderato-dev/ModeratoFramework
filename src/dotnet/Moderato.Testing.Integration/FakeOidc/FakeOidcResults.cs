@@ -3,10 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// The provider's answer to the browser after sign-in: post <see cref="Fields"/> (<c>code</c>, <c>state</c>,
-/// <c>iss</c>) to <see cref="RedirectUri"/>.
-/// </summary>
+/// <summary>The provider's answer to the browser after sign-in: post <see cref="Fields"/> (<c>code</c>, <c>state</c>,
+/// <c>iss</c>) to <see cref="RedirectUri"/>.</summary>
 /// <param name="RedirectUri">The app's callback.</param>
 /// <param name="Fields">The authorization response.</param>
 /// <param name="ResponseMode"><c>form_post</c> (the BFF's default) or <c>query</c>.</param>

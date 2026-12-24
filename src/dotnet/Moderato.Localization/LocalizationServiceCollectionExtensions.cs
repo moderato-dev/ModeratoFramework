@@ -7,17 +7,9 @@ namespace Moderato.Localization;
 /// <summary>Registers Moderato localization (JSON + ICU).</summary>
 public static class LocalizationServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds <see cref="IStringLocalizerFactory"/> (<see cref="JsonStringLocalizerFactory"/>),
-    /// <c>IStringLocalizer&lt;T&gt;</c>
-    /// and <see cref="DomainErrorLocalizer"/>, all singletons except the transient <c>IStringLocalizer&lt;T&gt;</c>.
+    /// <summary>Adds <c>IStringLocalizer&lt;T&gt;</c> and <see cref="DomainErrorLocalizer"/> over JSON locale files.
     /// Call once per module with its own resources; options accumulate. Do not combine with the resx-based
-    /// <c>AddLocalization()</c>.
-    /// </summary>
-    /// <param name="services">The services.</param>
-    /// <param name="configure">Registers resources: <c>o =&gt; o.AddResources(BankingMessages.Assembly,
-    /// BankingMessages.GetParameters)</c>.</param>
-    /// <returns>The same services, for chaining.</returns>
+    /// <c>AddLocalization()</c>.</summary>
     public static IServiceCollection AddModeratoLocalization(
         this IServiceCollection services,
         Action<ModeratoLocalizationOptions> configure)

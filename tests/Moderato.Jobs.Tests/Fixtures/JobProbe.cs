@@ -40,4 +40,9 @@ public sealed class JobProbe
     }
 }
 
-public sealed record JobRun(object Args, JobContext Context, IServiceProvider Scope, Activity? Activity);
+public sealed record JobRun(
+    object Args,
+    JobContext Context,
+    IServiceProvider Scope,
+    Activity? Activity
+);

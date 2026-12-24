@@ -17,7 +17,8 @@ import {
   Text as AriaText,
 } from 'react-aria-components';
 import styles from '../fields.module.css';
-import { fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 const toDate = (value: string | null | undefined): CalendarDate | null => {
   if (!value) {

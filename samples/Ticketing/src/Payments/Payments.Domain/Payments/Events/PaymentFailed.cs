@@ -7,4 +7,5 @@ public sealed record PaymentFailed(
     PaymentId PaymentId,
     OrderId OrderId,
     string Reason,
-    DateTimeOffset FailedAt) : IDomainEvent;
+    DateTimeOffset FailedAt
+) : IDomainEvent;

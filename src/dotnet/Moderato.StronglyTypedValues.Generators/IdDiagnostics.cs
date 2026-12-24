@@ -2,9 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>
-/// Misuse of <c>[StronglyTypedId]</c>. Errors: an ID that is not generated would fail later in less obvious places.
-/// </summary>
+// Errors: an ID that is not generated would fail later in less obvious places.
 internal static class IdDiagnostics
 {
     private const string Category = "Moderato.StronglyTypedValues";

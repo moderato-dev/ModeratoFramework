@@ -20,7 +20,7 @@ public abstract record NotFoundError : DomainError
 
 /// <summary>
 /// Error kind: an object the input refers to (not the object the operation is about) does not exist or is hidden.
-/// <c>public sealed record UnknownBranchError(BranchCode Branch) : InvalidReferenceError("branches.unknown");</c>
+/// <c>public sealed record Unknown(BranchCode Branch) : InvalidReferenceError("branches.unknown");</c>
 /// </summary>
 public abstract record InvalidReferenceError : DomainError
 {

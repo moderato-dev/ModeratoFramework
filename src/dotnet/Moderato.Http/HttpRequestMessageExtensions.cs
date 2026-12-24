@@ -8,11 +8,9 @@ public static class HttpRequestMessageExtensions
     /// <summary>The header a receiver uses to deduplicate a repeated request.</summary>
     public const string IdempotencyKeyHeader = "Idempotency-Key";
 
-    /// <summary>
-    /// Marks a non-idempotent call (POST, PATCH) as safe to repeat: the resilience pipeline then retries it, all
-    /// attempts with this key. Only for receivers that honour the key. Pass a stable key (an ID of your own operation)
-    /// when the caller may retry too.
-    /// </summary>
+    /// <summary>Marks a non-idempotent call (POST, PATCH) as safe to repeat: the resilience pipeline then retries it,
+    /// all attempts with this key. Only for receivers that honour the key. Pass a stable key (an ID of your own
+    /// operation) when the caller may retry too.</summary>
     /// <param name="request">The request.</param>
     /// <param name="key">The key, 1 to 255 visible ASCII characters; a new GUID when omitted.</param>
     public static HttpRequestMessage WithIdempotencyKey(this HttpRequestMessage request, string? key = null)
@@ -27,12 +25,9 @@ public static class HttpRequestMessageExtensions
         return request;
     }
 
-    /// <summary>
-    /// Adds the captured context (user ID, tenant ID, audit scope, culture) for an INTERNAL service. Call it where the
-    /// adapter runs in the caller's scope (the propagator is scoped; a handler cannot see that scope). Removed again
-    /// unless the client has <see cref="ModeratoHttpClientOptions.IsContextPropagated"/>. The trace headers are not
-    /// added: HttpClient propagates them.
-    /// </summary>
+    /// <summary>Adds the captured context (user, tenant, audit scope, culture) for an INTERNAL service. Call it in the
+    /// caller's scope. Removed again unless the client has
+    /// <see cref="ModeratoHttpClientOptions.IsContextPropagated"/>.</summary>
     /// <param name="request">The request.</param>
     /// <param name="propagator">The scoped propagator of the calling scope.</param>
     public static HttpRequestMessage WithContext(this HttpRequestMessage request, IContextPropagator propagator)

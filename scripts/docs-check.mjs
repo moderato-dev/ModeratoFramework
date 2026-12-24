@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Documentation checks (ADR-0014): links, sizes, ADR index and citations, diagnostic ids, convention checks, llms.txt, versions, snippets.
+// Documentation checks (ADR-0014): links, sizes, ADR index and citations, diagnostic ids, convention checks, versions, snippets, the llms.txt generator.
 // Usage: node scripts/docs-check.mjs
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -8,7 +8,7 @@ import { repoRoot } from './lib/paths.mjs';
 import { walk } from './lib/walk.mjs';
 import { lineCount, normalizeEol } from './lib/frontmatter.mjs';
 import { isSizeLimitedReference } from './lib/classify.mjs';
-import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, definedMembers } from './lib/references.mjs';
+import { citedAdrs, citedDiagnosticIds, definedDiagnosticIds, conventionChecks, declaredErrors, definedMembers, flatErrors, oneLineMatches } from './lib/references.mjs';
 
 const root = repoRoot(import.meta.url);
 const errors = [];
@@ -42,11 +42,19 @@ for (const file of sources)
     if (!adrs.has(n)) errors.push(`${file}: cites ADR-${n}, which does not exist`);
 
 // Diagnostic ids named in the docs exist in the code
-const csharp = walk(join(root, 'src/dotnet'), { skip: ['bin', 'obj'] }).filter((f) => f.endsWith('.cs'));
+const csharp = walk(join(root, 'src/dotnet'), { skip: ['bin', 'obj', 'node_modules'] }).filter((f) => f.endsWith('.cs'));
 const definedIds = new Set(csharp.flatMap((f) => [...definedDiagnosticIds(readFileSync(join(root, 'src/dotnet', f), 'utf8'))]));
 for (const file of md.filter((f) => f.startsWith('claude/') || f.startsWith('docs/')))
   for (const id of citedDiagnosticIds(readFileSync(join(root, file), 'utf8')))
     if (!definedIds.has(id)) errors.push(`${file}: names ${id}, which no analyzer or generator defines`);
+
+// Copyable examples follow the code rules: errors bundled per aggregate (#218), Match one argument per line (MOD0108)
+const frameworkErrors = new Set(csharp.flatMap((f) => [...declaredErrors(readFileSync(join(root, 'src/dotnet', f), 'utf8'))]));
+for (const file of md.filter((f) => f.startsWith('claude/') || f.startsWith('src/'))) {
+  const text = readFileSync(join(root, file), 'utf8');
+  for (const name of flatErrors(text, frameworkErrors)) errors.push(`${file}: ${name} is no nested record of an <Aggregate>Errors class`);
+  for (const line of oneLineMatches(text)) errors.push(`${file}:${line}: Match with its arguments on one line`);
+}
 
 // Every check in the convention-test table exists in Moderato.Testing.Architecture
 const conventionDoc = 'claude/plugins/moderato-dotnet/skills/dotnet-testing/references/convention-tests.md';
@@ -56,7 +64,7 @@ const members = new Set(readdirSync(architecture).filter((f) => f.endsWith('.cs'
 for (const name of conventionChecks(readFileSync(join(root, conventionDoc), 'utf8')))
   if (!members.has(name)) errors.push(`${conventionDoc}: check ${name} does not exist in Moderato.Testing.Architecture`);
 
-// Generated files and versions
+// The llms.txt generator works (the file itself is made at a release), versions and snippets match
 for (const script of ['build-llms-txt.mjs', 'sync-version.mjs', 'snippets.mjs']) {
   try { execFileSync(process.execPath, [join(root, 'scripts', script), '--check'], { stdio: 'pipe' }); }
   catch (e) { errors.push(`${script}: ${(e.stderr ?? e.message).toString().trim()}`); }

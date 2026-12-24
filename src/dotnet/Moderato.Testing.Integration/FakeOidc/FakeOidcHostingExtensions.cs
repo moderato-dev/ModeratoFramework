@@ -21,12 +21,10 @@ public static class FakeOidcHostingExtensions
 {
     private static readonly string[] Environments = ["Development", "Testing"];
 
-    /// <summary>
-    /// Adds the provider, bound from section <c>FakeOidc</c> (<see cref="FakeOidcProviderOptions"/>).
-    /// </summary>
+    /// <summary>Adds the provider, bound from section <c>FakeOidc</c>
+    /// (<see cref="FakeOidcProviderOptions"/>).</summary>
     /// <param name="builder">The provider's own host.</param>
     /// <param name="configure">Changes after binding.</param>
-    /// <returns>The builder.</returns>
     /// <exception cref="InvalidOperationException">Another environment than Development or Testing.</exception>
     public static IHostApplicationBuilder AddFakeOidcProvider(
         this IHostApplicationBuilder builder,
@@ -46,10 +44,8 @@ public static class FakeOidcHostingExtensions
         return builder;
     }
 
-    /// <summary>
-    /// Maps discovery, JWKS, authorize (GET: the sign-in page, POST: the chosen user), token and logout under the
-    /// issuer's path.
-    /// </summary>
+    /// <summary>Maps discovery, JWKS, authorize (GET: the sign-in page, POST: the chosen user), token and logout under
+    /// the issuer's path.</summary>
     /// <param name="endpoints">The provider's own app.</param>
     /// <returns>The endpoints.</returns>
     public static IEndpointRouteBuilder MapFakeOidcProvider(this IEndpointRouteBuilder endpoints)

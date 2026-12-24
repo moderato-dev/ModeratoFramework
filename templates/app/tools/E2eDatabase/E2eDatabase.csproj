@@ -4,6 +4,7 @@
     NOT deployed. Usage (from the app folder): dotnet run, project tools/E2eDatabase, arguments create|drop NAME; server: MODERATO_TEST_SQL
   -->
   <PropertyGroup>
+    <IsPublishable>false</IsPublishable>   <!-- dotnet publish of the solution skips it -->
     <OutputType>Exe</OutputType>
     <RootNamespace>E2eDatabase</RootNamespace>
   </PropertyGroup>

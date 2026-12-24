@@ -1,6 +1,8 @@
 import type { TextFieldProps } from '@moderato-dev/ui-contracts';
 import styles from '../fields.module.css';
-import { cx, FieldHelp, fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { FieldHelp } from '../../shared/FieldHelp.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { cx, fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 /** Native `<input>`/`<textarea>`: native validation attributes for assistive technology; errors rendered here. */
 export function TextField(props: TextFieldProps) {

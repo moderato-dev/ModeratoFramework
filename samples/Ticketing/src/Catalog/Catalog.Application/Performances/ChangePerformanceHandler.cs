@@ -18,13 +18,7 @@ public sealed class ChangePerformanceHandler(
         if (performance is null)
             return new PerformanceErrors.NotFound(performanceId);
 
-        return new PerformancePatchModel(
-            new PerformancePatch {
-                Title = performance.Title.Value,
-                StartsAt = performance.Times.Start,
-                EndsAt = performance.Times.End
-            },
-            performance.Version);
+        return new PerformancePatchModel(performance.ToPatch(), performance.Version);
     }
 
     public async Task<Result<PerformanceResponse, ChangePerformanceError>> HandleAsync(

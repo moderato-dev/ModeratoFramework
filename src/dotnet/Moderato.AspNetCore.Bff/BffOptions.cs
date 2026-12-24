@@ -18,7 +18,6 @@ public sealed class BffOptions
     /// </summary>
     public string Authority { get; set; } = "";
 
-    /// <summary>Whether OpenID Connect is a sign-in scheme: <see cref="Authority"/> is set.</summary>
     internal bool HasOpenIdConnect => !string.IsNullOrEmpty(Authority);
 
     /// <summary>The client id registered at the identity provider.</summary>
@@ -74,9 +73,11 @@ public sealed class BffOptions
     /// port: give apps that share a host name (localhost) their own name.
     /// </summary>
     public string CookieName { get; set; } = "__Host-bff";
+
+    /// <summary>The limits of the local sign-in post (<c>AddModeratoBffLocalSignIn</c>).</summary>
+    public BffLocalSignInRateLimitOptions LocalSignInRateLimit { get; } = new();
 }
 
-/// <summary>Start-time validation of <see cref="BffOptions"/>.</summary>
 internal sealed class BffOptionsValidator(
     IHostEnvironment environment,
     IAuthenticationSchemeProvider schemes
@@ -99,13 +100,27 @@ internal sealed class BffOptionsValidator(
             failures.Add($"{BffDefaults.SectionName}:AbsoluteLifetime must be at least IdleTimeout.");
         if (!options.CookieName.StartsWith("__Host-", StringComparison.Ordinal))
             failures.Add($"{BffDefaults.SectionName}:CookieName must start with __Host-.");
+        failures.AddRange(RateLimitFailures(options.LocalSignInRateLimit));
         failures.AddRange(UnregisteredSignInSchemes(options));
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 
-    /// <summary>
-    /// Every additional sign-in scheme names a registered authentication scheme (a typo would offer a dead login).
-    /// </summary>
+    private static IEnumerable<string> RateLimitFailures(BffLocalSignInRateLimitOptions limits)
+    {
+        const string section = $"{BffDefaults.SectionName}:{nameof(BffOptions.LocalSignInRateLimit)}";
+        if (limits.UserNamePermitLimit <= 0)
+            yield return $"{section}:{nameof(limits.UserNamePermitLimit)} must be positive.";
+
+        if (limits.UserNameWindow <= TimeSpan.Zero)
+            yield return $"{section}:{nameof(limits.UserNameWindow)} must be positive.";
+
+        if (limits.IpPermitLimit <= 0)
+            yield return $"{section}:{nameof(limits.IpPermitLimit)} must be positive.";
+
+        if (limits.IpWindow <= TimeSpan.Zero)
+            yield return $"{section}:{nameof(limits.IpWindow)} must be positive.";
+    }
+
     private IEnumerable<string> UnregisteredSignInSchemes(BffOptions options)
     {
         // Blocking is fine: the built-in AuthenticationSchemeProvider answers from its in-memory options,

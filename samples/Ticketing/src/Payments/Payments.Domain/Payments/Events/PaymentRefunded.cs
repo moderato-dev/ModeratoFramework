@@ -8,4 +8,5 @@ public sealed record PaymentRefunded(
     OrderId OrderId,
     int AmountInCents,
     string Currency,
-    DateTimeOffset RefundedAt) : IDomainEvent;
+    DateTimeOffset RefundedAt
+) : IDomainEvent;

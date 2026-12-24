@@ -90,7 +90,6 @@ describe('createI18n', () => {
 });
 
 describe('icuFormat', () => {
-  /** The call i18next makes for each message. */
   function formatIn(language: string, pattern: string, values: Record<string, number>): unknown {
     const format = icuFormat() as unknown as {
       parse(res: string, options: { values: Record<string, number> }, lng: string): unknown;

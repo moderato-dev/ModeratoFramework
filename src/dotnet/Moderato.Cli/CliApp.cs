@@ -5,7 +5,6 @@ using System.Text.Json.Nodes;
 
 namespace Moderato.Cli;
 
-/// <summary>What the CLI talks to; the tests give it strings, a temp folder and recorded processes.</summary>
 internal sealed record CliEnvironment(
     TextReader In,
     TextWriter Out,
@@ -14,20 +13,19 @@ internal sealed record CliEnvironment(
     Func<string, string?> Variable,
     string CurrentDirectory,
     IProcessRunner Processes,
-    string Version)
+    string Version
+)
 {
     public static CliEnvironment FromConsole() => new(
         Console.In, Console.Out, Console.Error, Console.IsInputRedirected, Environment.GetEnvironmentVariable,
         Environment.CurrentDirectory, new ProcessRunner(), ToolVersion());
 
-    /// <summary>The package version (= framework version), without the source revision the SDK appends.</summary>
     private static string ToolVersion() =>
         typeof(CliApp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split(
             '+')[0]
         ?? ClaudeSettings.DevelopmentVersion;
 }
 
-/// <summary>The commands: new, schema, help. Every app parameter comes from the schema.</summary>
 internal static class CliApp
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
@@ -188,7 +186,8 @@ internal static class CliApp
         bool IsDryRun,
         bool IsBuildIncluded,
         bool IsForced,
-        string? Output);
+        string? Output
+    );
 
     private static int New(AppSchema schema, NewRequest request, CliEnvironment env)
     {

@@ -8,26 +8,51 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 - `ServingTheBuiltOpenApiDocument`: the committed `openapi/<Host>.json` equals what the running host serves.
 - Locale input: the module's `locales/<lang>.json` keys per language, copied next to the test (`<None Include="…locales/*.json" Link="locales/…">`).
 - The test csproj needs `<OutputType>Exe</OutputType>` and `<IsTestProject>true</IsTestProject>`.
+- The app's root: `AppRootLocation` reads an `AssemblyMetadata` item of the test csproj (the output may lie outside the checkout):
+<!-- snippet: module-folders -->
+```csharp
+// Banking.ConventionTests/KeepingEachModuleTogether.cs
+public sealed class KeepingEachModuleTogether
+{
+    [Fact]
+    public void Every_project_and_test_of_a_module_lies_in_its_folder() =>
+        FrameworkConventions.ModulesKeepTheirProjectsTogether(AppRootLocation.AppRoot());
+}
+```
+- No text column is `nvarchar(max)` by accident (enums, value objects and collections stored as text too): one test per DbContext on the host with placeholder connection strings (generated as `BoundingEvery<Module>StringColumn`):
+<!-- snippet: string-column-lengths -->
+```csharp
+// Banking.ConventionTests/BoundingEveryStringColumn.cs
+public sealed class BoundingEveryStringColumn(
+    BankingHost host
+) : IClassFixture<BankingHost>
+{
+    [Fact]
+    public void Every_string_column_has_a_length_or_an_explicit_column_type() =>
+        SchemaAssert.EveryStringColumnHasALength<BankingDbContext>(host.Services);
+}
+```
 
 |Rule|Check|Also|
 |-|-|-|
 |Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
-|Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|CA2016 forwards|
+|Handlers take `CancellationToken` (not an `AuthorizationHandler<,>`)|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
 |EF Core maps the aggregate itself, no row class (ADR-0050)|`AggregatesAreMappedDirectly()`|MOD0403 (no `JsonSerializer` in persistence)|
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Folder (= namespace) per aggregate: events `Events/`, errors `Errors/` (each `DomainError` nested in a static `<Aggregate>Errors`), event handlers `EventHandlers/`, jobs + args `Jobs/`; no folder per use case in Application/Api|`FoldersFollowTheAggregate()`|ADR-0001|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
-|Permissions are `<module>.<area>.<action>`, kebab-case|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
+|Permissions are `<module>.<area>.<action>`, kebab-case (`hrModule` → `hr-module.…`)|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
 |A response with an `ETag` has an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented`|waits for the AsyncAPI generator|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration`|not in Banking yet|
+|Every project of a module, tests included, lies in `src/<Module>/<Project>/` (ADR-0012)|`FrameworkConventions.ModulesKeepTheirProjectsTogether(root)`|once per app: `KeepingEachModuleTogether`|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
 
-Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
+Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), null guards inside the module (MOD0505), mapping location (MOD0506), optional filters (MOD0404), comments (MOD0904/0905), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
 Not enforced by any rule yet: one `SaveChanges` per use case; handlers idempotent; endpoint → `.Audited` on every write; `RequireIdempotencyKey` on creates.

@@ -4,11 +4,9 @@ using Moderato.Jobs.InMemory;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// A class fixture that hosts the app on its own test database: creates and migrates the database
-/// (<see cref="DatabaseFixture"/>), points the app's connection string at it, applies <see cref="ConfigureFactory"/>
-/// (fakes for ports, settings) and starts the app, so startup errors fail the fixture instead of the first test.
-/// </summary>
+/// <summary>A class fixture that hosts the app on its own migrated test database (<see cref="DatabaseFixture"/>).
+/// <see cref="ConfigureFactory"/> adds fakes and settings; an error at start fails the fixture instead of the first
+/// test.</summary>
 /// <typeparam name="TEntryPoint">A type in the app's entry assembly, usually <c>Program</c>.</typeparam>
 /// <param name="sqlServer">The SQL Server of the test run.</param>
 public abstract class ApiFixture<TEntryPoint>(
@@ -54,19 +52,9 @@ public abstract class ApiFixture<TEntryPoint>(
     /// <returns>The number of messages relayed.</returns>
     public Task<int> RelayAsync(CancellationToken cancellationToken) => Factory.RelayAsync(cancellationToken);
 
-    /// <summary>
-    /// The configuration for the app's Migrator steps (<c>ModeratoMigrator.MigrateAsync(configuration,
-    /// DatabaseMigrations.Configure, ct)</c>), so the fixture migrates every module the host installs, not only its
-    /// own: <see cref="ConnectionStringName"/> and every <see cref="OtherConnectionStringNames"/> point at
-    /// <paramref name="connectionString"/>, plus <paramref name="settings"/> (e.g. the jobs adapter the command
-    /// installs a schema for).
-    /// <code>protected override Task MigrateAsync(string connectionString, CancellationToken ct) =&gt;
-    ///     ModeratoMigrator.MigrateAsync(MigrationConfiguration(connectionString), DatabaseMigrations.Configure,
-    /// ct);</code>
-    /// </summary>
-    /// <param name="connectionString">The test database (<see cref="DatabaseFixture.MigrateAsync"/>'s
-    /// argument).</param>
-    /// <param name="settings">More settings the command reads; keys with <c>:</c> separators.</param>
+    /// <summary>The configuration for <c>ModeratoMigrator.MigrateAsync(configuration, DatabaseMigrations.Configure,
+    /// ct)</c>: every connection string name of the app points at <paramref name="connectionString"/>, plus
+    /// <paramref name="settings"/> (keys with <c>:</c>).</summary>
     /// <returns>An in-memory configuration.</returns>
     protected IConfiguration MigrationConfiguration(
         string connectionString,

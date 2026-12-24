@@ -2,7 +2,6 @@
 // (netstandard2.0), so the runtime and the build-time checks parse identically. Keep it netstandard2.0-compatible.
 namespace Moderato.Localization.MessageFormat;
 
-/// <summary>A parsed ICU message: a sequence of nodes. Immutable; parse once, format many times.</summary>
 internal sealed class IcuMessage
 {
     private string[]? _argumentNames;
@@ -13,20 +12,14 @@ internal sealed class IcuMessage
         Arguments = arguments;
     }
 
-    /// <summary>Gets the nodes in order.</summary>
     public IcuNode[] Nodes { get; }
 
-    /// <summary>
-    /// Gets each distinct placeholder (also nested ones) with the position of its first use, in order of appearance.
-    /// </summary>
     public IReadOnlyList<IcuArgumentReference> Arguments { get; }
 
-    /// <summary>Gets the distinct placeholder names in order of appearance.</summary>
     public IReadOnlyList<string> ArgumentNames =>
         _argumentNames ??= Arguments.Select(argument => argument.Name).ToArray();
 }
 
-/// <summary>A placeholder name and the position (character offset in the pattern) of its first use.</summary>
 internal sealed class IcuArgumentReference(
     string name,
     int position
@@ -37,10 +30,8 @@ internal sealed class IcuArgumentReference(
     public int Position { get; } = position;
 }
 
-/// <summary>A part of a message.</summary>
 internal abstract class IcuNode;
 
-/// <summary>Literal text, with apostrophe escapes already resolved.</summary>
 internal sealed class IcuText(
     string text
 ) : IcuNode
@@ -48,9 +39,6 @@ internal sealed class IcuText(
     public string Text { get; } = text;
 }
 
-/// <summary>
-/// <c>{name}</c>, <c>{name, number[, style]}</c>, <c>{name, date[, style]}</c> or <c>{name, time[, style]}</c>.
-/// </summary>
 internal sealed class IcuArgument(
     string name,
     IcuArgumentType type,
@@ -64,7 +52,6 @@ internal sealed class IcuArgument(
     public IcuStyle Style { get; } = style;
 }
 
-/// <summary><c>#</c> inside a plural: the plural number minus the offset.</summary>
 internal sealed class IcuPound : IcuNode
 {
     public static readonly IcuPound Instance = new();
@@ -74,7 +61,6 @@ internal sealed class IcuPound : IcuNode
     }
 }
 
-/// <summary><c>{name, plural, ...}</c> or <c>{name, selectordinal, ...}</c>.</summary>
 internal sealed class IcuPlural(
     string name,
     bool isOrdinal,
@@ -89,13 +75,11 @@ internal sealed class IcuPlural(
 
     public decimal Offset { get; } = offset;
 
-    /// <summary>Gets the cases other than <c>other</c>, in source order.</summary>
     public IcuPluralCase[] Cases { get; } = cases;
 
     public IcuMessage Other { get; } = other;
 }
 
-/// <summary>A plural case: an exact value (<c>=N</c>) or a CLDR category.</summary>
 internal sealed class IcuPluralCase(
     decimal? exact,
     PluralCategory category,
@@ -109,7 +93,6 @@ internal sealed class IcuPluralCase(
     public IcuMessage Message { get; } = message;
 }
 
-/// <summary><c>{name, select, key {...} other {...}}</c>.</summary>
 internal sealed class IcuSelect(
     string name,
     IcuSelectCase[] cases,
@@ -118,13 +101,11 @@ internal sealed class IcuSelect(
 {
     public string Name { get; } = name;
 
-    /// <summary>Gets the cases other than <c>other</c>, in source order.</summary>
     public IcuSelectCase[] Cases { get; } = cases;
 
     public IcuMessage Other { get; } = other;
 }
 
-/// <summary>A select case.</summary>
 internal sealed class IcuSelectCase(
     string key,
     IcuMessage message
@@ -135,7 +116,6 @@ internal sealed class IcuSelectCase(
     public IcuMessage Message { get; } = message;
 }
 
-/// <summary>The argument types of the supported subset.</summary>
 internal enum IcuArgumentType
 {
     Simple,
@@ -144,9 +124,6 @@ internal enum IcuArgumentType
     Time,
 }
 
-/// <summary>
-/// The styles of the supported subset (<c>number</c>: integer, percent; <c>date</c>/<c>time</c>: short … full).
-/// </summary>
 internal enum IcuStyle
 {
     Default,
@@ -158,7 +135,6 @@ internal enum IcuStyle
     Full,
 }
 
-/// <summary>CLDR plural categories.</summary>
 internal enum PluralCategory
 {
     Zero,
@@ -169,7 +145,6 @@ internal enum PluralCategory
     Other,
 }
 
-/// <summary>Why a pattern is not valid ICU, and where (character offset in the pattern).</summary>
 internal sealed class IcuParseError(
     int position,
     string reason
@@ -180,7 +155,6 @@ internal sealed class IcuParseError(
     public string Reason { get; } = reason;
 }
 
-/// <summary>Outcome of <see cref="IcuParser.Parse"/>: the message, or the error.</summary>
 internal sealed class IcuParseResult(
     IcuMessage? message,
     IcuParseError? error

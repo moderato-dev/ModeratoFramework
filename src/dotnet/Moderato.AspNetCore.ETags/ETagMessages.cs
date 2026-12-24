@@ -3,10 +3,6 @@ using Moderato.Results;
 
 namespace Moderato.AspNetCore.ETags;
 
-/// <summary>
-/// The translation parameters of the errors this package's endpoints answer with (what a generated reader does for a
-/// module).
-/// </summary>
 internal static class ETagMessages
 {
     public static IReadOnlyDictionary<string, object?>? GetParameters(DomainError error) => error switch
@@ -23,7 +19,6 @@ internal static class ETagMessages
         _ => null,
     };
 
-    /// <summary>Paths: a JSON array in <c>parameters</c>, joined with commas in the translated text.</summary>
     private sealed class FieldList(
         IReadOnlyList<string> fields
     ) : IReadOnlyList<string>

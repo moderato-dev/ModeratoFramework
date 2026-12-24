@@ -10,15 +10,9 @@ public sealed partial class ModuleConventions
 
     private static readonly string[] BooleanPrefixes = ["Is", "Has", "Can", "Was", "Had"];
 
-    /// <summary>
-    /// Rule: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and method or constructor parameters start with
-    /// <c>Is</c>, <c>Has</c>, <c>Can</c>, <c>Was</c> or <c>Had</c>
-    /// (<c>IsBlocked</c>, <c>isBlocked</c>, <c>_isBlocked</c>). Skipped: names a base type or interface chose, record
-    /// properties (their constructor parameter is checked), extension receivers, <c>disposing</c>, compiler-generated
-    /// members, and code of source generators (<c>[GeneratedCode]</c> types and <c>file</c>-local types, e.g. the
-    /// OpenAPI XML-comment and regex generators). Locals are not reflected. Also enforced while typing by analyzer
-    /// MOD0201, which also sees <c>file</c>-local types the module wrote itself.
-    /// </summary>
+    /// <summary>Rule: boolean properties, fields and parameters start with <c>Is</c>, <c>Has</c>, <c>Can</c>,
+    /// <c>Was</c> or <c>Had</c>. Skipped: names a base type or interface chose, and generated code. Analyzer MOD0201
+    /// checks it.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions BooleansUseVerbPrefix()
     {
@@ -104,10 +98,7 @@ public sealed partial class ModuleConventions
         }
     }
 
-    /// <summary>
-    /// Generator output: a <c>[GeneratedCode]</c> type (or nested in one), or a <c>file</c>-local type (its metadata
-    /// name is mangled with <c>&lt;</c>).
-    /// </summary>
+    // The metadata name of a file-local type is mangled with "<".
     private static bool IsGenerated(Type type)
     {
         for (var current = type; current is not null; current = current.DeclaringType)

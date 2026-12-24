@@ -28,13 +28,13 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 dotnet build                          # 0 warnings: warnings are errors
 dotnet test                           # fast tests; slow ones (SQL Server) need -p:ModeratoSlowTests=true
 dotnet test --project tests/Ticketing.FlowTests -p:ModeratoSlowTests=true   # the flows through all modules; + -p:ModeratoServiceBusTests=true and MODERATO_TEST_SERVICEBUS: on the Service Bus emulator + Hangfire
-eval "$(bash scripts/dev/start-sql.sh)"   # devcontainer: SQL Server on demand, sets MODERATO_TEST_SQL
+eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server (devcontainer or Docker host): sets MODERATO_TEST_SQL, the app's connection strings in its user secrets
 dotnet run --project src/Ticketing.Migrator   # deploy step: migrates every database
 dotnet run --project src/Ticketing.Host -- seed      # local demo data (after the Migrator): 2 tenants × hall, 2 performances on sale, codes
 dotnet run --project tools/FakePsp                   # the stand-in PSP on http://localhost:5280 (not a module)
 dotnet run --project tools/FakeOidc                  # the local identity provider on http://localhost:5290 (personas.json; no Keycloak)
 node scripts/e2e/run.mjs --affected                  # E2E-fast for the areas a change touches (after every ticket); all: no option
-SQL_PORT=14333 docker compose up -d   # Docker host: SQL Server on another host port when 1433 is taken (then override ConnectionStrings__Default)
+SQL_PORT=14333 bash scripts/dev/start-sql.sh   # Docker host: SQL Server on another host port when 1433 is taken
 dotnet new moderato-module -n <Module> --app Ticketing
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query
 pnpm install && pnpm api:generate && pnpm -r run generate   # API client (src/web-api) + message types: after `dotnet build` wrote src/Ticketing.Host/openapi/Ticketing.Host.json

@@ -46,6 +46,7 @@ jobs:
       - name: Test (slow + Service Bus emulator, the runner has Docker)
         run: dotnet test --solution Moderato.slnx -c Release --no-restore -p:ModeratoSlowTests=true -p:ModeratoServiceBusTests=true
       - run: node scripts/pack-smoke.mjs
+      - run: dotnet dev-certs https   # template-smoke starts the generated tools/E2eHost
       - run: node scripts/template-smoke.mjs
       - run: node scripts/cli-smoke.mjs
 
@@ -108,7 +109,7 @@ jobs:
       - name: Service Bus emulator (compose profile servicebus)
         working-directory: samples/Ticketing
         run: |
-          docker compose --profile servicebus up -d servicebus
+          SQL_PASSWORD="Mo$(openssl rand -hex 12)9!" docker compose --profile servicebus up -d servicebus   # random per run
           echo "MODERATO_TEST_SERVICEBUS=Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;" >> "$GITHUB_ENV"
       - name: Pack the framework into the repo's local feeds
         run: |

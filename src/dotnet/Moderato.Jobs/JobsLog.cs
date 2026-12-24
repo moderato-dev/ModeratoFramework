@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Jobs;
 
-/// <summary>The runtime's log messages: constant templates, IDs and names only.</summary>
 internal static partial class JobsLog
 {
     [LoggerMessage(

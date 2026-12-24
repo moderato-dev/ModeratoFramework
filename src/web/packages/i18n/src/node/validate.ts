@@ -36,7 +36,6 @@ function readMessages(path: string): Messages | Error {
   }
 }
 
-/** Placeholder names of each valid message; collects ICU errors. */
 function placeholders(
   file: string,
   messages: Messages,

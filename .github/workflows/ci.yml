@@ -136,6 +136,7 @@ jobs:
       - name: SQL Server for the generated module's slow tests (random password per run)
         run: bash scripts/ci/start-sql.sh
       - run: pnpm install --frozen-lockfile
+      - run: dotnet dev-certs https   # template-smoke starts the generated tools/E2eHost
       - run: node scripts/template-smoke.mjs
 
   cli-smoke:

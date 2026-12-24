@@ -3,7 +3,7 @@
 // Usage: node scripts/new-package.mjs <Name> [--analyzer | --meta] [--no-tests] [--ref <Name>[,<Name>]]...
 //   --analyzer  netstandard2.0 Roslyn component (analyzer or source generator), packed under analyzers/
 //   --meta      meta-package (Moderato.Layer.*): no code, no tests, only dependencies
-//   --no-tests  no tests/<Name>.Tests project
+//   --no-tests  no <Name>.Tests project
 //   --ref       ProjectReference to another Moderato package (repeatable)
 // Existing files are never overwritten.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -50,4 +50,4 @@ edit('Moderato.slnx', (t) => addProjectsToSlnx(t, folder, [paths.project, ...(ar
 edit('src/dotnet/Moderato.Sdk/Sdk/Sdk.props', (t) => addPackageVersion(t, args.id));
 
 console.log(written.length ? `Written:\n- ${written.join('\n- ')}` : `${args.id}: nothing to do.`);
-console.log('Next: add it to overview.md, run node scripts/build-llms-txt.mjs, dotnet build Moderato.slnx.');
+console.log('Next: add it to overview.md, dotnet build Moderato.slnx.');

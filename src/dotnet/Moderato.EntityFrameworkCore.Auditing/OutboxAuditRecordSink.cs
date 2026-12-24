@@ -5,11 +5,7 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
-/// <summary>
-/// The module's <see cref="IAuditRecordSink"/>: one outbox message per record, staged in the caller's unit of work
-/// (same transaction as the change), partitioned per entity so one object's records arrive in order.
-/// </summary>
-/// <typeparam name="TDbContext">The module's DbContext: makes the published CLR type unique per module.</typeparam>
+// Partitioned per entity, so one object's records arrive in order.
 internal sealed class OutboxAuditRecordSink<TDbContext>(
     IOutbox outbox
 ) : IAuditRecordSink

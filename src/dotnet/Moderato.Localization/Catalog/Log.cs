@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Localization.Catalog;
 
-/// <summary>Log messages of the localization runtime.</summary>
 internal static partial class Log
 {
     [LoggerMessage(

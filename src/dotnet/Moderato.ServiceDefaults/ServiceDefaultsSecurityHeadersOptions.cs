@@ -12,12 +12,10 @@ public sealed class ServiceDefaultsSecurityHeadersOptions
     [Required(AllowEmptyStrings = false)]
     public string ContentSecurityPolicy { get; set; } = "default-src 'none'; frame-ancestors 'none'";
 
-    /// <summary>
-    /// CSP of HTML pages (<c>Content-Type: text/html</c>), e.g. the index of a single-page app the host serves:
-    /// scripts, styles, images, fonts and API calls from the same origin only, no framing, no plugins. Inline styles
-    /// are allowed (component libraries set them); inline scripts and <c>eval</c> are not. An API-only host serves no
-    /// HTML, so it never sends this policy.
-    /// </summary>
+    /// <summary>CSP of HTML pages (<c>Content-Type: text/html</c>), e.g. the index of a single-page app the host
+    /// serves: scripts, styles, images, fonts and API calls from the same origin only, no framing, no plugins. Inline
+    /// styles are allowed (component libraries set them); inline scripts and <c>eval</c> are not. An API-only host
+    /// serves no HTML, so it never sends this policy.</summary>
     [Required(AllowEmptyStrings = false)]
     public string HtmlContentSecurityPolicy { get; set; } =
         "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src "

@@ -15,12 +15,11 @@ public sealed record RecurringJobDefinition(
     string ArgsJson,
     string Cron,
     string TimeZoneId,
-    RecurringScope Scope)
+    RecurringScope Scope
+)
 {
-    /// <summary>
-    /// The first occurrence strictly after <paramref name="after"/>, daylight saving time included (see
-    /// <see cref="JobSchedule"/>).
-    /// </summary>
+    /// <summary>The first occurrence strictly after <paramref name="after"/>, daylight saving time included (see
+    /// <see cref="JobSchedule"/>).</summary>
     /// <param name="after">The instant to start from.</param>
     /// <returns>The occurrence, with the time zone's offset.</returns>
     public DateTimeOffset GetNextOccurrence(DateTimeOffset after) =>

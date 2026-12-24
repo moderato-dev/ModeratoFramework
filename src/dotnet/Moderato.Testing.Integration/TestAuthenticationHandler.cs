@@ -7,9 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// Signs in the user described by the <see cref="TestAuthenticationHeaders"/>; anonymous without a user ID.
-/// </summary>
 internal sealed class TestAuthenticationHandler(
     IOptionsMonitor<TestAuthenticationOptions> options,
     ILoggerFactory logger,

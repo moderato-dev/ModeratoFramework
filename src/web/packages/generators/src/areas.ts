@@ -10,9 +10,8 @@ interface Areas {
 }
 
 /**
- * Adds the area of a new feature to the text of `areas.json`: tag `@<kebab>`, selected by changes in the feature package and in
- * its end-to-end folder (`src/e2e/tests/<kebab>/`). The backend module's folder (`src/<Module>/`) is not known here: the developer adds it (new-feature skill).
- * An existing tag is left as it is.
+ * Adds the area of a new feature to the text of `areas.json`: tag `@<kebab>`, selected by changes in the feature
+ * package and its end-to-end folder. The developer adds the backend module's folder. An existing tag is left as it is.
  */
 export function wireFeatureIntoAreas(
   areasJson: string,

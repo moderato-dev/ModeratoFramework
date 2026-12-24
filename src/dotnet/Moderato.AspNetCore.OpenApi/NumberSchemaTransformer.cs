@@ -3,10 +3,7 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// The web JSON defaults read numbers from strings too, so ASP.NET Core documents <c>"type": ["integer", "string"]</c>
-/// with a pattern; generated clients would then type every number as <c>number | string</c>. The contract is a number.
-/// </summary>
+// The web JSON defaults read numbers from strings too: undone, clients would type every number as number | string.
 internal sealed class NumberSchemaTransformer : IOpenApiSchemaTransformer
 {
     private const JsonSchemaType Numeric = JsonSchemaType.Integer | JsonSchemaType.Number;

@@ -6,19 +6,11 @@ using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Generators;
 
-/// <summary>
-/// Reads a locale file (<c>…/locales/&lt;language&gt;.json</c>): a flat JSON object of ICU strings, <c>@key</c>
-/// metadata of any shape, comments and trailing commas allowed (as at runtime). Keeps positions, also through JSON
-/// escapes, so ICU errors point at the exact character. No JSON library: generators carry no runtime dependencies.
-/// </summary>
+// No JSON library: generators carry no runtime dependencies, and errors need the position of each character.
 internal static class LocaleFileParser
 {
     private const int MaxDepth = 64;
 
-    /// <summary>
-    /// The language tag when <paramref name="path"/> is <c>…/locales/&lt;language&gt;.json</c>; otherwise
-    /// <see langword="null"/>.
-    /// </summary>
     public static string? LanguageOf(string path)
     {
         var fileStart = path.LastIndexOfAny(['/', '\\']) + 1;
@@ -220,9 +212,6 @@ internal static class LocaleFileParser
                 IsValid: true);
         }
 
-        /// <summary>
-        /// Reads a JSON string at <c>"</c>; maps every decoded character to its position in the file.
-        /// </summary>
         private JsonString? ReadString()
         {
             _position++;
@@ -316,7 +305,6 @@ internal static class LocaleFileParser
             }
         }
 
-        /// <summary>Skips any JSON value (metadata, or a wrong value already reported).</summary>
         private bool SkipValue(int depth)
         {
             if (depth > MaxDepth)
@@ -414,7 +402,6 @@ internal static class LocaleFileParser
             }
         }
 
-        /// <summary>Whitespace, <c>// line</c> and <c>/* block */</c> comments.</summary>
         private void SkipTrivia()
         {
             while (!IsAtEnd)
@@ -447,9 +434,6 @@ internal static class LocaleFileParser
             Diagnostics.Add(DiagnosticInfo.Create(LocalizationDiagnostics.InvalidFile, Here(), reason));
     }
 
-    /// <summary>
-    /// A decoded JSON string and, when it had escapes, the file position of each character (plus the closing quote).
-    /// </summary>
     private sealed class JsonString(
         string value,
         int contentStart,

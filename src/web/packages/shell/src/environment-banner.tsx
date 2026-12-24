@@ -7,7 +7,7 @@ import {
   type EnvironmentWatch,
 } from './environment.js';
 
-/** `[ACC] ` before the document title while mounted, also after a page sets its own title. */
+// `[ACC] ` before the document title while mounted, also after a page sets its own title.
 function useDocumentTitlePrefix(label: string | undefined): void {
   useEffect(() => {
     if (!label) {
@@ -50,7 +50,7 @@ export function EnvironmentBanner({
     return null;
   }
   return (
-    <Alert tone={banner.tone} title={banner.label} live="polite">
+    <Alert testId="environment-banner" tone={banner.tone} title={banner.label} live="polite">
       {text.body(banner.name)}
     </Alert>
   );

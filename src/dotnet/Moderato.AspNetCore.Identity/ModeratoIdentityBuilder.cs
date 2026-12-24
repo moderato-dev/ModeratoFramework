@@ -58,9 +58,8 @@ public sealed class ModeratoIdentityBuilder
         return this;
     }
 
-    /// <summary>
-    /// An own sign-in policy for one sign-in scheme (keyed, scoped); wins over <c>Schemes:&lt;scheme&gt;:SignIn</c>.
-    /// </summary>
+    /// <summary>An own sign-in policy for one sign-in scheme (keyed, scoped); wins over
+    /// <c>Schemes:&lt;scheme&gt;:SignIn</c>.</summary>
     /// <typeparam name="TPolicy">The policy.</typeparam>
     /// <param name="scheme">The sign-in scheme.</param>
     /// <returns>This builder.</returns>
@@ -100,11 +99,8 @@ public sealed class ModeratoIdentityBuilder
         return this;
     }
 
-    /// <summary>
-    /// The <c>persona</c> sign-in scheme for integration tests: personas from <c>Personas:File</c>; only in
-    /// <c>Personas:Environments</c>
-    /// (default Development, Testing), otherwise the host refuses to start.
-    /// </summary>
+    /// <summary>The <c>persona</c> sign-in scheme for integration tests: personas from <c>Personas:File</c>; only in
+    /// <c>Personas:Environments</c> (default Development, Testing), otherwise the host refuses to start.</summary>
     /// <returns>This builder.</returns>
     public ModeratoIdentityBuilder AddPersonaSignIn()
     {

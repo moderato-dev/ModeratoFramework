@@ -10,7 +10,7 @@ The central audit module (ADR-0004), reusable as a package: subscribes to `<modu
 
 ## Use
 ```csharp
-// Host (tests/Moderato.Modules.Audit.Tests/Fixtures/AuditApp.cs)
+// Host (src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Fixtures/AuditApp.cs)
 builder.AddModule<NotesModule>();   // NotesModule: UseEntityFrameworkOutbox + UseEntityFrameworkAuditing
 builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
 app.MapModules();
@@ -31,9 +31,9 @@ Content-Type: application/json
 |`AddAuditModule(this IHostApplicationBuilder, Action<AuditModuleBuilder>)`|Validates, registers `AuditModule` (`IModule` named `audit`)|
 |`AuditModuleBuilder.AuditedModules(params IEnumerable<string>)`|Modules to subscribe to; not `audit`, no duplicates; none (a host without modules yet) = audits nothing|
 |`AuditModuleBuilder.UseSqlServer(connectionString, sqlServer?)`|The audit module's database (one of these two is required)|
-|`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?)`|Same, the connection string `name` read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build); missing at use → `InvalidOperationException` naming it|
+|`AuditModuleBuilder.UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|Same, the connection string `name` (else `fallbackName`, by convention `"Default"`, as every module) read from `IConfiguration` when the DbContext is first built: the host builds without it (OpenAPI at build); missing at use → `InvalidOperationException` naming it|
 |`AuditModule.ModuleName`|`audit`: schema, route group, inbox subscriptions `audit.<module>.audit-recorded.v1`|
-|`AuditTables.Schema` · `RecordsTableName`|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
+|`AuditTables.Schema` · `RecordsTableName` (`Moderato.Modules.Audit.Infrastructure`)|`audit` · `AuditRecords` (the DDL is in `Moderato.Modules.Audit.Migrations`)|
 |Request/response/permission|[Moderato.Modules.Audit.Contracts](Moderato.Modules.Audit.Contracts.md): `AuditRecordsQuery`, `AuditRecordItem`, `AuditPermissions.RecordsRead`|
 
 ## Table `audit.AuditRecords`
@@ -69,7 +69,7 @@ Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredA
 
 ## Decisions
 - **Not tenant-isolated** (`IsTenantOwned` not used): host-scope records have no tenant, and host maintenance stores a tenant's records without a tenant header. The store checks the tenant on write and filters it on read itself.
-- **Layout: two packages, not the 8-project module layout.** A framework module ships as packages: `Modules.Audit.Contracts` is BCL-only so audited modules' infrastructure (and clients) can reference it; everything else (`AuditDbContext`, handler, endpoint) is internal to `Moderato.Modules.Audit`. The module-layer analyzers (MOD05xx) do not apply to these assembly names.
+- **Layout: two packages, not the 8-project module layout.** A framework module ships as packages: `Modules.Audit.Contracts` is BCL-only so audited modules' infrastructure (and clients) can reference it; everything else (`AuditDbContext`, handler, endpoint) is internal to `Moderato.Modules.Audit`, with a namespace per layer (`Domain`, `Application`, `Infrastructure`, `Api`; ADR-0012). The module-layer analyzers (MOD05xx) do not apply to these assembly names.
 - Own `DbContext`, own schema, own outbox/inbox: same rules as any module (ADR-0001).
 
 ## Rules

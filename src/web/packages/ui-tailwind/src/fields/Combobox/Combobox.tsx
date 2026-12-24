@@ -12,7 +12,8 @@ import {
   Text as AriaText,
 } from 'react-aria-components';
 import styles from '../fields.module.css';
-import { fieldStyles as f, LabelText, useFieldIds } from '../../shared/shared.js';
+import { LabelText } from '../../shared/LabelText.js';
+import { fieldStyles as f, useFieldIds } from '../../shared/shared.js';
 
 /** React Aria ComboBox: filtering, keyboard, `aria-activedescendant`; search server-side via `onInputChange`. */
 export function Combobox({

@@ -1,9 +1,3 @@
-export {
-  changedFiles,
-  filterByTags,
-  generateClient,
-  hasTaggedOperations,
-  writeClient,
-  type GenerateClientOptions,
-  type GeneratedFiles,
-} from './generate.js';
+export { generateClient, type GenerateClientOptions } from './generate.js';
+export { changedFiles, writeClient, type GeneratedFiles } from './generated-files.js';
+export { filterByTags, hasTaggedOperations } from './openapi-filter.js';

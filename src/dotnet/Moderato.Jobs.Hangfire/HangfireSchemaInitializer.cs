@@ -4,11 +4,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// At host start, before the server: installs Hangfire's schema when
-/// <see cref="HangfireJobsOptions.IsSchemaInstalledAtStart"/>, otherwise checks that the deploy pipeline installed the
-/// required version, so a missing schema fails the start with what to do instead of failing every job.
-/// </summary>
+// A missing schema fails the start with what to do, instead of failing every job.
 internal sealed class HangfireSchemaInitializer(
     HangfireJobsStorage storage,
     HangfireJobsOptions options

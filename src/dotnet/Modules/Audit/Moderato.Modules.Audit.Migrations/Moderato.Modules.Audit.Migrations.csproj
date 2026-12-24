@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The audit module's migrations (ADR-0005), for the app's Migrator only: like an app module's <M>.Database.Migrations,
+    without a reference to the module itself, so FluentMigrator never reaches the host.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../../Moderato.Migrations/Moderato.Migrations.csproj" />
+  </ItemGroup>
+</Project>

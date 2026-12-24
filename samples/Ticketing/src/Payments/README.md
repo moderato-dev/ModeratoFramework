@@ -53,7 +53,7 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 |Setting|Where|
 |-|-|
 |`Moderato:Http:Clients:fake-psp:BaseAddress`|`appsettings.json` (placeholder, https), Development `http://localhost:5280/`|
-|`Payments:FakePsp:WebhookSecret`|secret: Key Vault / user secrets; Development `fake-psp-dev-webhook-secret` (= `tools/FakePsp/appsettings.json`)|
+|`Payments:FakePsp:WebhookSecret`|secret, shared with `tools/FakePsp`: generated in Development into the user secrets (`AddModeratoSharedSecret`); Key Vault elsewhere|
 
 ## Wire it into the host (src/Ticketing.Host)
 |File|Add|
@@ -62,6 +62,6 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 |`../Ticketing.Migrator/DatabaseMigrations.cs`|nothing: `AddReferencedModules()` migrates the module's migrations (found by `[assembly: ModuleMigrationsAssembly]` in `PaymentsMigrations.cs`)|
 
 ## Tests
-- `tests/Payments.Domain.Tests`: the aggregate.
-- `tests/Payments.IntegrationTests`: subscribers, webhook, endpoints, audit; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
+- `src/Payments/Payments.Domain.Tests`: the aggregate.
+- `src/Payments/Payments.IntegrationTests`: subscribers, webhook, endpoints, audit; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
 - `tests/Ticketing.FlowTests`: the flows through all three modules.

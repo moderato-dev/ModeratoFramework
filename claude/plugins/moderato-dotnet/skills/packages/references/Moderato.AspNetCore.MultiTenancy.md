@@ -47,7 +47,7 @@ app.MapPost("/webhooks/payments",
 |-|-|
 |Signed in, claim `tenant_id` of a catalog tenant|Request runs in that tenant (`ITenantContext`)|
 |Anonymous request|Host scope; authorization answers 401 on protected endpoints|
-|Signed in, no tenant|403 `tenancy.tenant-required`|
+|Signed in, no tenant|403 `tenancy.tenant-required`; `/config.json` and `/bff/*` still answer, the shell shows a message ([Bff](Moderato.AspNetCore.Bff.md))|
 |Not a `TenantId`, or not in the catalog|403 `tenancy.tenant-unknown` (404 with `UnknownTenantStatusCode = 404`)|
 |Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; tenant management and cross-tenant administration use it too|
 |`TrySelectAsync` with an invalid or unknown ID|`false`, tenant not set: answer 404|

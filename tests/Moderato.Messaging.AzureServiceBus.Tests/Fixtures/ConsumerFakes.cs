@@ -3,7 +3,12 @@ using System.Diagnostics;
 
 namespace Moderato.Messaging.AzureServiceBus.Tests.Fixtures;
 
-public sealed record PumpCall(string Subscription, MessageEnvelope Envelope, int DeliveryCount, Activity? Ambient);
+public sealed record PumpCall(
+    string Subscription,
+    MessageEnvelope Envelope,
+    int DeliveryCount,
+    Activity? Ambient
+);
 
 /// <summary>Returns a scripted result (or throws) and records each call with the activity that was current.</summary>
 public sealed class ScriptedPump(

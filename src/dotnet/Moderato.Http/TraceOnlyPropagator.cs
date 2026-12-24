@@ -2,11 +2,8 @@ using System.Diagnostics;
 
 namespace Moderato.Http;
 
-/// <summary>
-/// The W3C propagator of .NET without <c>baggage</c>. HttpClient's built-in diagnostics handler sits below every
-/// DelegatingHandler and writes <c>traceparent</c>, <c>tracestate</c> and baggage; this keeps the first two for third
-/// parties.
-/// </summary>
+// HttpClient's diagnostics handler sits below every DelegatingHandler and writes baggage too, which third parties must
+// not get.
 internal sealed class TraceOnlyPropagator : DistributedContextPropagator
 {
     private const string Baggage = "baggage";

@@ -12,8 +12,7 @@ public sealed class BasePrices
     public IReadOnlyList<BasePrice> All =>
         [.. _prices.Select(price => new BasePrice(price.Key.Zone, price.Key.TicketType, price.Value))];
 
-    public static BasePrices From(IEnumerable<BasePrice> prices) =>
-        new(prices ?? throw new ArgumentNullException(nameof(prices)));
+    public static BasePrices From(IEnumerable<BasePrice> prices) => new(prices);
 
     public int PriceOf(string zone, TicketType ticketType) =>
         _prices.TryGetValue((zone, ticketType), out var price)

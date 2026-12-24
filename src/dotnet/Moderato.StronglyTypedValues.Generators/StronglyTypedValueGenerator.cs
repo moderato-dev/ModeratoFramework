@@ -3,13 +3,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>
-/// Per <c>[StronglyTypedId]</c> type: <c>IId&lt;TSelf, TValue&gt;</c> with <c>IParsable</c>/<c>ISpanParsable</c>, an
-/// invariant <c>ToString()</c> and a <c>[JsonConverter]</c>. Per <c>[ValueObject&lt;TValue&gt;]</c> type:
-/// <c>IValueObject&lt;TSelf, TValue&gt;</c>
-/// with <c>Create</c>, <c>TryCreate</c>, <c>From</c>, parsing and a validating <c>[JsonConverter]</c>. Per assembly
-/// with at least one valid type: one catalog (<see cref="CatalogName"/>). Emits nothing in assemblies without them.
-/// </summary>
+/// <summary>Per <c>[StronglyTypedId]</c> type: <c>IId&lt;TSelf, TValue&gt;</c> with
+/// <c>IParsable</c>/<c>ISpanParsable</c>, an invariant <c>ToString()</c> and a <c>[JsonConverter]</c>. Per
+/// <c>[ValueObject&lt;TValue&gt;]</c> type: <c>IValueObject&lt;TSelf, TValue&gt;</c> with <c>Create</c>,
+/// <c>TryCreate</c>, <c>From</c>, parsing and a validating <c>[JsonConverter]</c>. Per assembly with at least one valid
+/// type: one catalog (<see cref="CatalogName"/>). Emits nothing in assemblies without them.</summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class StronglyTypedValueGenerator : IIncrementalGenerator
 {
@@ -106,7 +104,6 @@ public sealed class StronglyTypedValueGenerator : IIncrementalGenerator
         return new CatalogModel(@namespace, className, new EquatableArray<CatalogEntry>(ordered));
     }
 
-    /// <summary>Step names for incrementality tests.</summary>
     internal static class TrackingNames
     {
         public const string Ids = nameof(Ids);

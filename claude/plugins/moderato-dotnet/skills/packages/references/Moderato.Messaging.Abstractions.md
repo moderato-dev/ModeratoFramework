@@ -36,7 +36,7 @@ public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent i
 {
     var order = await repository.GetAsync(integrationEvent.OrderId, cancellationToken);
     if (order is null)
-        return MessageOutcome.From(new OrderNotFoundError(integrationEvent.OrderId));   // NotFoundError → Reject
+        return MessageOutcome.From(new OrderErrors.NotFound(integrationEvent.OrderId));   // NotFoundError → Reject
 
     order.MarkPaid();
     var saved = await repository.SaveAsync(order, cancellationToken);

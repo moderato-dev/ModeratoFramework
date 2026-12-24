@@ -19,7 +19,8 @@ public sealed record OrderPaymentRejectedIntegrationEvent(
     int AmountInCents,
     string Currency,
     PaymentRejectionReason Reason,
-    DateTimeOffset RejectedAt) : IIntegrationEvent<OrderPaymentRejectedIntegrationEvent>
+    DateTimeOffset RejectedAt
+) : IIntegrationEvent<OrderPaymentRejectedIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
     public static string MessageType => "reservations.order-payment-rejected.v1";

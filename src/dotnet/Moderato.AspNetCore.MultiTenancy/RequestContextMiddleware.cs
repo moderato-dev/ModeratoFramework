@@ -7,7 +7,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.MultiTenancy;
 
-/// <summary>Fills the request scope's <see cref="CurrentUserAccessor"/> from the principal.</summary>
 internal static class CurrentUserMiddleware
 {
     public static RequestDelegate Create(RequestDelegate next, CurrentUserOptions options) => context =>
@@ -23,7 +22,6 @@ internal static class CurrentUserMiddleware
     };
 }
 
-/// <summary>Resolves the request's tenant into its <see cref="TenantContextAccessor"/>.</summary>
 internal static class TenantResolutionMiddleware
 {
     public static RequestDelegate Create(RequestDelegate next, TenantResolutionOptions options) => async context =>

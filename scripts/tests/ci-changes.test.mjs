@@ -12,7 +12,7 @@ const only = (...jobs) => ({ ...none, ...Object.fromEntries(jobs.map((job) => [j
 
 describe('affectedJobs picks the CI jobs a pull request needs from its changed files', () => {
   test('docs only (ADRs, guides, root markdown) runs no build job', () =>
-    assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md', 'llms.txt']), none));
+    assert.deepEqual(affectedJobs(['docs/adr/0006-x.md', 'docs/MAINTAINING.md', 'README.md']), none));
   test('a skill outside the package references runs no build job', () =>
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-react/skills/forms/SKILL.md']), none));
   test('the release scripts run no build job (their node tests run in checks)', () =>
@@ -21,11 +21,17 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
     assert.deepEqual(affectedJobs(['claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Analyzers.md']), only('dotnet', 'pack')));
   test('a package the templates reference directly also runs template-smoke', () => {
     assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Layer.Domain/Moderato.Layer.Domain.csproj']), only('dotnet', 'pack', 'template'));
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Modules.Audit/AuditModule.cs']), only('dotnet', 'pack', 'template'));
-    assert.deepEqual(affectedJobs(['src/dotnet/Moderato.Modules.Identity/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
+    assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/Moderato.Modules.Audit/AuditModule.cs']), only('dotnet', 'pack', 'template'));
+    assert.deepEqual(affectedJobs(['src/dotnet/Modules/Identity/Moderato.Modules.Identity/IdentityModuleDbContext.cs']), only('dotnet', 'pack', 'template'));
   });
+  test('the tests of a framework module, beside its code, run only the .NET job', () =>
+    assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/AddingTheAuditModule.cs']), only('dotnet')));
   test('a JS package change runs the frontend job and E2E-fast, not the .NET job', () =>
     assert.deepEqual(affectedJobs(['src/web/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
+  test('the frontend of a framework module runs the same jobs as a shared JS package, not the .NET, pack or template job', () =>
+    assert.deepEqual(affectedJobs(['src/dotnet/Modules/Audit/web/src/index.ts', 'src/dotnet/Modules/Audit/web/package.json']), only('frontend', 'e2e')));
+  test('the format check ignore file, at the root, runs the frontend job only', () =>
+    assert.deepEqual(affectedJobs(['.prettierignore']), only('frontend')));
   test('the feature generator also runs template-smoke', () =>
     assert.deepEqual(affectedJobs(['src/web/packages/generators/src/index.ts']), only('frontend', 'template', 'e2e')));
   test('the shared localization contract runs both the .NET and the frontend job', () =>

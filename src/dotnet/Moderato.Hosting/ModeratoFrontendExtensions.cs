@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.Hosting;
 
@@ -21,18 +22,12 @@ public static class ModeratoFrontendExtensions
     /// </summary>
     public const string EnvironmentHeaderName = "Moderato-Environment";
 
-    /// <summary>
-    /// The API (every module is mounted under <c>/api</c>, ADR-0044), the built files and the host's own paths: never
-    /// the app.
-    /// </summary>
     private static readonly string[] NotTheApp =
         ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
 
-    /// <summary>
-    /// Registers <see cref="ModeratoFrontendOptions"/> (section <c>Moderato:Frontend</c>; the environment defaults to
-    /// the host's), so <c>UseModerato()</c> serves the built web app, its <c>/config.json</c> and the
-    /// <see cref="EnvironmentHeaderName"/> header.
-    /// </summary>
+    /// <summary>Registers <see cref="ModeratoFrontendOptions"/> (section <c>Moderato:Frontend</c>; the environment
+    /// defaults to the host's), so <c>UseModerato()</c> serves the built web app, its <c>/config.json</c> and the
+    /// <see cref="EnvironmentHeaderName"/> header.</summary>
     /// <param name="builder">The host builder.</param>
     /// <returns>The same builder.</returns>
     public static IHostApplicationBuilder AddModeratoFrontend(this IHostApplicationBuilder builder)
@@ -51,14 +46,10 @@ public static class ModeratoFrontendExtensions
         return builder;
     }
 
-    /// <summary>
-    /// The <see cref="EnvironmentHeaderName"/> header on every response; with a build: <c>/config.json</c> (the built
-    /// file plus <c>environment</c>), the built files (hashed assets cached for good) and <c>index.html</c> for a GET
-    /// or HEAD that matched no endpoint and is outside <c>/api</c>, <c>/assets</c> and the host's paths.
-    /// <c>UseModerato()</c> calls it after Problem Details.
-    /// </summary>
+    /// <summary>Adds <see cref="EnvironmentHeaderName"/> to every response and, with a build, serves
+    /// <c>/config.json</c>, the built files and <c>index.html</c> for a GET or HEAD that matched no endpoint.
+    /// <c>UseModerato()</c> calls it.</summary>
     /// <param name="app">The app.</param>
-    /// <returns>The same app.</returns>
     public static WebApplication UseModeratoFrontend(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
@@ -90,7 +81,7 @@ public static class ModeratoFrontendExtensions
             json["environment"] = environmentJson.DeepClone();
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
-        }).AllowAnonymous().ExcludeFromDescription();
+        }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();
 
         app.UseStaticFiles(new StaticFileOptions
         {

@@ -2,10 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.StronglyTypedValues.Generators;
 
-/// <summary>
-/// Misuse of <c>[ValueObject&lt;TValue&gt;]</c>. Errors: the value object is not generated. MODVO007 is information:
-/// the value object is generated, the error kind is worth a second look.
-/// </summary>
+// MODVO007 is information: the value object is generated, only its error kind is worth a second look.
 internal static class ValueObjectDiagnostics
 {
     private const string Category = "Moderato.StronglyTypedValues";
@@ -68,6 +65,6 @@ internal static class ValueObjectDiagnostics
             severity,
             isEnabledByDefault: true,
             description: "Value objects: [ValueObject<string>] public readonly partial record struct EmailAddress { "
-                + "private static InvalidEmailAddressError? Validate(string value) => ...; }",
+                + "private static CustomerErrors.InvalidEmailAddress? Validate(string value) => ...; }",
             helpLinkUri: HelpLinks.For("Moderato.StronglyTypedValues.Generators", id));
 }

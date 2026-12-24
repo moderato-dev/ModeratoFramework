@@ -2,9 +2,7 @@ using System.Threading.Channels;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// One pending wake-up at most: notifications while the relay works collapse into one extra pass, none is lost.
-/// </summary>
+// Notifications while the relay works collapse into one extra pass; none is lost.
 internal sealed class OutboxSignal : IOutboxSignal
 {
     private readonly Channel<bool> _wakeUps = Channel.CreateBounded<bool>(
@@ -12,7 +10,6 @@ internal sealed class OutboxSignal : IOutboxSignal
 
     public void Notify() => _wakeUps.Writer.TryWrite(true);
 
-    /// <summary>Waits for a notification or <paramref name="pollingInterval"/>, whichever comes first.</summary>
     public async Task WaitAsync(TimeSpan pollingInterval, TimeProvider time, CancellationToken cancellationToken)
     {
         using var poll = new CancellationTokenSource(pollingInterval, time);

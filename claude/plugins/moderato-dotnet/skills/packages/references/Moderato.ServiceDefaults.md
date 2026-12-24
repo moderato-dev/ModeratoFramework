@@ -25,6 +25,11 @@ app.MapGet("/accounts/available", Check).RequireRateLimiting(ModeratoPolicies.St
 app.Run();
 ```
 
+A secret two processes of the app share (a webhook signature with a local stand-in): the same line in both.
+```csharp
+builder.AddModeratoSharedSecret("Payments:FakePsp:WebhookSecret");
+```
+
 ## Behaviour
 |Area|Result|
 |-|-|
@@ -34,14 +39,15 @@ app.Run();
 |Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, ASP.NET Core, HttpClient, runtime|
 |Logs|OpenTelemetry logger (formatted message, scopes)|
 |Exporters|OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (standard `OTEL_*` variables); Azure Monitor when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set; both optional|
-|Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request Trace/Debug are dropped (global buffer)|
+|Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request, and while its services are disposed after the response, Trace/Debug are dropped (global buffer)|
 |Log levels|When `Logging:LogLevel:Default` is not configured: Trace for the app, Information for `Microsoft`/`System`. An app that configures levels must allow Debug/Trace for its own categories, or nothing reaches the buffer|
 |`/health/live`|Process is up, runs no check|
 |`/health/ready`|Checks tagged `ModeratoHealth.ReadyTag` (`AddReadinessCheck`); 503 when unhealthy|
 |Health body|`Healthy`, `Degraded` or `Unhealthy` only; never names, descriptions or exceptions; anonymous, no rate limit, no timeout, no span|
 |App version (ADR-0046)|`ServiceVersion` → OpenTelemetry `service.version` and the `Moderato-App-Version` header (`ModeratoAppVersion.HeaderName`) on every response, `/health/*` included; the shell compares it with its build version|
+|Shared secret|`AddModeratoSharedSecret(key)`. Development: a missing one is generated once into the user secrets (`UserSecretsId`, `dotnet-<solution name>` in the app's `Directory.Build.props`), so every process reads the same value. Any other environment: a missing one fails the start, naming the key. A configured value always wins|
 |Headers|`X-Content-Type-Options`, `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy`, HSTS (HTTPS, not Development); an endpoint's own value wins|
-|CSP|API responses: `ContentSecurityPolicy` (nothing loads). HTML pages (`text/html`, e.g. the SPA index the host serves): `HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls; inline styles, no inline scripts or `eval`; never framed). An API-only host never sends the HTML policy|
+|CSP|API responses: `ContentSecurityPolicy` (nothing loads). HTML pages (`text/html`, e.g. the SPA index the host serves): `HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls; inline styles, no inline scripts or `eval`; never framed). An API-only host never sends the HTML policy. `/scalar` sends its own (a nonce per request, `Moderato.AspNetCore.OpenApi`)|
 |CORS|Only the configured origins (wildcards refused at start); none configured = no CORS|
 |Limits|Request timeout 504; body over the limit 413 (`Content-Length`, else the server's body-size feature); shutdown timeout. 413, 429 and 504 carry a Problem Details body when the host registered `AddProblemDetails` (they run before the status code pages)|
 |Rate limit|Default per user (else IP): 429 + `Retry-After`; only requests that match an endpoint count (the built frontend's files and client-side routes do not); `StrictRateLimit` policy for login and uniqueness checks|

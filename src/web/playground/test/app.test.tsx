@@ -17,7 +17,6 @@ import { createAppI18n } from '../src/i18n.js';
 import { Layout } from '../src/Layout.js';
 import { features } from '../src/router.js';
 
-/** The real composition (shell, adapter, feature, BFF client) against the MSW mock. */
 async function renderApp(path: string, language = 'en') {
   const config = parseRuntimeConfig({
     apiBaseUrl: 'http://localhost',
@@ -54,48 +53,42 @@ async function renderApp(path: string, language = 'en') {
 describe('The playground app', () => {
   it('signs the user in through the BFF and shows the navigation they may use', async () => {
     await renderApp('/demo');
-    const nav = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(nav).getByRole('link', { name: 'Demo' })).toHaveAttribute('href', '/demo');
-    expect(screen.getByText('Demo User')).toBeInTheDocument();
+    const nav = await screen.findByTestId('navigation');
+    expect(within(nav).getByTestId('nav-demo')).toHaveAttribute('href', '/demo');
+    expect(screen.getByTestId('user-name')).toHaveTextContent('Demo User');
   });
 
   it('pages through the demo items with the page in the URL', async () => {
     const { router } = await renderApp('/demo');
-    expect(await screen.findByText('42 items')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    expect(await screen.findByRole('link', { name: 'Demo item 26' })).toBeInTheDocument();
+    expect(await screen.findByTestId('item-count')).toHaveTextContent('42 items');
+    await userEvent.click(screen.getByTestId('pagination-next'));
+    expect(await screen.findByRole('rowheader', { name: 'Demo item 26' })).toBeInTheDocument();
     expect(router.state.location.search).toMatchObject({ page: 2 });
   });
 
   it('speaks the user language', async () => {
     await renderApp('/demo', 'nl');
-    expect(await screen.findByText('42 items')).toBeInTheDocument();
-    expect(screen.getByRole('searchbox', { name: 'Zoeken' })).toBeInTheDocument();
+    expect(await screen.findByTestId('item-count')).toHaveTextContent('42 items');
+    expect(screen.getByTestId('demo-search')).toHaveAccessibleName('Zoeken');
   });
 
   it('switches between the system, light and dark colour scheme from the layout', async () => {
     await renderApp('/demo');
-    await userEvent.selectOptions(
-      await screen.findByRole('combobox', { name: 'Colour scheme' }),
-      'Dark',
-    );
+    await userEvent.selectOptions(await screen.findByTestId('color-scheme'), 'dark');
     expect(document.documentElement.dataset.colorScheme).toBe('dark');
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Colour scheme' }),
-      'System',
-    );
+    await userEvent.selectOptions(screen.getByTestId('color-scheme'), 'system');
     expect(document.documentElement.dataset.colorScheme).toBeUndefined();
   });
 
   it('signs out through the session-bound logout url', async () => {
     const { assign } = await renderApp('/demo');
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByTestId('sign-out'));
     expect(assign).toHaveBeenCalledWith('/bff/logout?sid=demo&returnUrl=%2F');
   });
 
   it('shows an item the API does not know (404) as not found, inside the layout', async () => {
     await renderApp('/demo/00000000-0000-4000-8000-999999999999');
-    expect(await screen.findByText('Page not found')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(await screen.findByTestId('page-not-found')).toBeInTheDocument();
+    expect(screen.getByTestId('navigation')).toBeInTheDocument();
   });
 });

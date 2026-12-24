@@ -2,14 +2,9 @@ using Moderato.Contracts;
 
 namespace Moderato.Auditing.Primitives;
 
-/// <summary>
-/// One <see cref="AuditRecord"/> on its way from a module's outbox to the central audit module (ADR-0004). Message type
-/// <c>&lt;module&gt;.audit-recorded.v1</c> (<see cref="MessageTypeOf"/>), one message per record, partition key
-/// <c>&lt;entityType&gt;:&lt;entityId&gt;</c>. The audit module subscribes per audited module with this type and stores
-/// the record idempotently on <see cref="RecordId"/>. Keys and typed values only, never translated text. Not sealed:
-/// the publisher (<c>Moderato.EntityFrameworkCore.Auditing</c>) derives one CLR type per module, because the messaging
-/// registry allows one publisher per event type; the JSON is the same.
-/// </summary>
+/// <summary>One <see cref="AuditRecord"/> on its way from a module's outbox to the audit module (ADR-0004), as
+/// <c>&lt;module&gt;.audit-recorded.v1</c> (<see cref="MessageTypeOf"/>). Keys and typed values only, never translated
+/// text. Not sealed: each module publishes its own derived type.</summary>
 public record AuditRecordedIntegrationEvent : IIntegrationEvent
 {
     /// <summary>The message type after the module name.</summary>

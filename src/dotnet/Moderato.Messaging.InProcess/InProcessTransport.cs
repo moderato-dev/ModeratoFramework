@@ -3,12 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Messaging.InProcess;
 
-/// <summary>
-/// Delivers each message straight to every subscription of its type through <see cref="IMessagePump"/>, in this
-/// process. Messages with the same partition key go in batch order; other keys run concurrently. A subscriber that
-/// throws fails the message (transient: the relay retries with backoff and the inbox skips subscribers that already
-/// handled it); a rejection fails it permanently (dead letter).
-/// </summary>
+// A subscriber that throws fails the message for all; on the retry the inbox skips those that handled it.
 internal sealed partial class InProcessTransport(
     IMessagePump pump,
     IMessagingRegistry registry,

@@ -3,16 +3,9 @@ using System.Globalization;
 
 namespace Moderato.Results;
 
-/// <summary>
-/// The outcome of an operation that produces a <typeparamref name="T"/>: its value, or its error.
-/// <typeparamref name="TError"/> is one <see cref="DomainError"/> or a <c>union</c> of them.
-/// </summary>
-/// <remarks>
-/// <para>Create it implicitly from a value, an error, <see cref="Result.Ok{T}(T)"/> or
-/// <see cref="Result.Fail{TError}(TError)"/>. A union case needs one cast to its union: <c>return (OpenAccountError)new
-/// CustomerErrors.NotFound(id);</c>.</para>
-/// <para><c>default</c> is invalid: every member except equality and <see cref="ToString"/> throws on it.</para>
-/// </remarks>
+/// <summary>The outcome of an operation: a <typeparamref name="T"/>, or its error (one <see cref="DomainError"/> or a
+/// <c>union</c> of them). Create it implicitly from a value or an error; a union case needs a cast to its union.
+/// <c>default</c> is invalid: its members throw.</summary>
 /// <typeparam name="T">The value on success.</typeparam>
 /// <typeparam name="TError">The error on failure.</typeparam>
 [MustUse]

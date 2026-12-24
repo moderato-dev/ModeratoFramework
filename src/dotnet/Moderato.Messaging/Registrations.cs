@@ -6,14 +6,12 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging;
 
-/// <summary>A subscription with its typed closures: deserialise and call the handler without reflection.</summary>
 internal abstract class SubscriptionEntry(
     MessageSubscription descriptor
 )
 {
     public MessageSubscription Descriptor { get; } = descriptor;
 
-    /// <summary>The name of the job a timeout schedules; otherwise <see langword="null"/>.</summary>
     public virtual string? TimeoutJobName => null;
 
     public abstract object? Deserialize(ReadOnlyMemory<byte> body, JsonSerializerOptions options);
@@ -42,7 +40,6 @@ internal sealed class SubscriptionEntry<TEvent, THandler>(
         scope.GetRequiredService<THandler>().HandleAsync((TEvent)message, context, cancellationToken);
 }
 
-/// <summary>A domain event handler with its typed closure.</summary>
 internal abstract class DomainEventHandlerEntry(
     DomainEventHandlerRegistration descriptor
 )
@@ -70,7 +67,6 @@ internal sealed class DomainEventHandlerEntry<TEvent, THandler>(
         scope.GetRequiredService<THandler>().HandleAsync((TEvent)domainEvent, outbox, cancellationToken);
 }
 
-/// <summary>What one module registered; a singleton per module, combined by <see cref="MessagingRegistry"/>.</summary>
 internal sealed class ModuleMessagingRegistration(
     string module
 )
@@ -93,14 +89,9 @@ internal sealed class ModuleMessagingRegistration(
         _unfinishedSubscriptions.Add(eventType);
     }
 
-    /// <summary>
-    /// After <c>AddMessaging</c> returns: a builder kept and used later would register nothing the registry ever reads.
-    /// </summary>
+    // A builder used after AddMessaging returned would register what the registry never reads.
     public void Seal() => _isSealed = true;
 
-    /// <summary>
-    /// Throws when <c>On&lt;T&gt;()</c> was called without <c>HandleWith</c>: nothing would react to the event.
-    /// </summary>
     public void ThrowIfSubscriptionUnfinished()
     {
         if (_unfinishedSubscriptions.Count > 0)

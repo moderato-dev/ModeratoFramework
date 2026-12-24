@@ -9,7 +9,6 @@ export interface BrowserSupportOptions {
   browsers?: string | readonly string[];
 }
 
-/** Display names of the browserslist ids; another id shows as itself. */
 const browserNames: Readonly<Record<string, string>> = {
   chrome: 'Chrome',
   edge: 'Edge',
@@ -84,10 +83,9 @@ function unsupportedPage(languages: readonly string[], browsers: readonly string
 }
 
 /**
- * Blocks a browser the app does not support, explicitly (ADR-0052). One source: the app's `browserslist`; the build target
- * (`browserslistToEsbuild()`) comes from the same list. Emits `/browser-check.js` (a user-agent pattern), `/unsupported.js`
- * (`nomodule`: a browser without modern JavaScript) and `/unsupported.html` (the supported browsers, in every app language),
- * and puts both scripts first in `<head>`. Files, not inline scripts: the host's CSP allows `script-src 'self'` only.
+ * Blocks a browser outside the app's `browserslist` (ADR-0052): emits `/browser-check.js`, `/unsupported.js` and
+ * `/unsupported.html`, and puts both scripts first in `<head>`. Files, not inline scripts: the host's CSP allows
+ * `script-src 'self'` only.
  */
 export function moderatoBrowserSupport(options: BrowserSupportOptions = {}): Plugin {
   let files = new Map<string, string>();

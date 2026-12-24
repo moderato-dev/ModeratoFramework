@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-/// <summary>How the received message ends: settled on the broker (seam over the SDK's event args, for tests).</summary>
 internal interface IMessageSettlement
 {
     Task CompleteAsync(CancellationToken cancellationToken);
@@ -13,19 +12,10 @@ internal interface IMessageSettlement
 
     Task AbandonAsync(CancellationToken cancellationToken);
 
-    /// <summary>
-    /// Lets the processor take another session now instead of waiting the idle timeout for more messages of this one.
-    /// </summary>
     void ReleaseSession();
 }
 
-/// <summary>
-/// The wait before a failed message is abandoned: Service Bus redelivers an abandoned message at once.
-/// </summary>
-/// <param name="BaseDelay">The wait after the first delivery.</param>
-/// <param name="MaxDelay">The longest wait.</param>
-/// <param name="MaxDeliveryCount">The subscription's max delivery count: the last delivery is abandoned at once (it
-/// goes to the DLQ).</param>
+// Service Bus redelivers an abandoned message at once: the wait comes before abandoning.
 internal sealed record ConsumerRetry(TimeSpan BaseDelay, TimeSpan MaxDelay, int MaxDeliveryCount)
 {
     public TimeSpan DelayBeforeAbandon(int deliveryCount)
@@ -41,11 +31,6 @@ internal sealed record ConsumerRetry(TimeSpan BaseDelay, TimeSpan MaxDelay, int 
     }
 }
 
-/// <summary>
-/// Delivers each received message of one subscription to <see cref="IMessagePump"/> and settles it: Handled/Duplicate ⇒
-/// complete; NoHandler/Rejected/not an envelope ⇒ dead-letter at once with the reason; exception ⇒ abandon after a
-/// backoff (the broker's max delivery count then dead-letters it).
-/// </summary>
 internal sealed partial class SubscriptionConsumer(
     ServiceBusSubscriptionDefinition subscription,
     IMessagePump pump,
@@ -57,11 +42,6 @@ internal sealed partial class SubscriptionConsumer(
 {
     private const int MaxDescriptionLength = 4096;
 
-    /// <summary>Consumes one message.</summary>
-    /// <param name="message">The received message.</param>
-    /// <param name="settlement">Settles it.</param>
-    /// <param name="stopping">The processor stops: cut a backoff short.</param>
-    /// <param name="abort">The host's shutdown timeout elapsed: cancel the handler.</param>
     public async Task ConsumeAsync(
         ServiceBusReceivedMessage message,
         IMessageSettlement settlement,
@@ -107,9 +87,8 @@ internal sealed partial class SubscriptionConsumer(
         }
     }
 
-    // The SDK's process activity (when its sources are listened to) must not become the parent: the consume activity
-    // continues the publisher's trace from the envelope's traceparent. Changing Activity.Current here does not leak to
-    // the caller (async local).
+    // The SDK's process activity must not become the parent: the consume activity continues the trace of the envelope.
+    // Activity.Current is async local: the caller keeps its own.
     private async Task<DeliveryResult> DeliverOutsideTheBrokersActivityAsync(
         MessageEnvelope envelope,
         int deliveryCount,

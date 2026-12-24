@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { changedFiles, generateClient, writeClient } from './generate.js';
+import { generateClient } from './generate.js';
+import { changedFiles, writeClient } from './generated-files.js';
 
 const usage = `Usage: moderato-api <generate|check> --input <openapi.json> --output <dir> [--fetch <module>] [--cwd <dir>]
 
@@ -12,7 +13,6 @@ const usage = `Usage: moderato-api <generate|check> --input <openapi.json> --out
   --output   The generated folder, e.g. src (of the src/web-api package; marked linguist-generated in .gitattributes)
   --fetch    Module that exports apiFetch, as imported from the generated folder (e.g. ../../fetch.js); default the shell's instance`;
 
-/** Marks the generated folder for GitHub's diff and language statistics. */
 function ensureGitattributes(cwd: string, output: string): void {
   const line = `${relative(cwd, output).replace(/\\/g, '/')}/** linguist-generated`;
   const file = join(cwd, '.gitattributes');

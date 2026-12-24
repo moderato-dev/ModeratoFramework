@@ -2,10 +2,8 @@ using FluentMigrator.Runner.VersionTableInfo;
 
 namespace Moderato.Migrations;
 
-/// <summary>
-/// A module's own migration history, <c>&lt;schema&gt;.VersionInfo</c>, so modules migrate independently. It owns the
-/// schema: FluentMigrator creates the schema with the table, before the module's first migration.
-/// </summary>
+/// <summary>A module's own migration history, <c>&lt;schema&gt;.VersionInfo</c>, so modules migrate independently. It
+/// owns the schema: FluentMigrator creates the schema with the table, before the module's first migration.</summary>
 /// <param name="schema">The module's schema (<c>banking</c>).</param>
 /// <exception cref="ArgumentException"><paramref name="schema"/> is not a plain identifier.</exception>
 public sealed class ModuleVersionTable(

@@ -51,12 +51,10 @@ public sealed class ModeratoHttpClientOptions
     [Range(typeof(TimeSpan), "00:00:00.001", "01:00:00")]
     public TimeSpan CircuitBreakerBreakDuration { get; set; } = TimeSpan.FromSeconds(15);
 
-    /// <summary>
-    /// Internal services only: allow the ambient context headers
+    /// <summary>Internal services only: allow the ambient context headers
     /// (<see cref="HttpRequestMessageExtensions.WithContext"/>: user ID, tenant ID, audit scope, culture) and trace
-    /// baggage. Default <see langword="false"/>: a third party receives the W3C <c>traceparent</c>
-    /// and nothing else; those headers are removed before sending.
-    /// </summary>
+    /// baggage. Default <see langword="false"/>: a third party receives the W3C <c>traceparent</c> and nothing else;
+    /// those headers are removed before sending.</summary>
     public bool IsContextPropagated { get; set; }
 
     /// <summary>
@@ -67,7 +65,6 @@ public sealed class ModeratoHttpClientOptions
     public bool IsIdempotencyKeyAdded { get; set; }
 }
 
-/// <summary>Validates the data annotations, https outside Development and the cross-field limits.</summary>
 internal sealed class ModeratoHttpClientOptionsValidator(
     IHostEnvironment environment,
     string name

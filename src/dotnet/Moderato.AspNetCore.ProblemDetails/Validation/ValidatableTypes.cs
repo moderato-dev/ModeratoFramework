@@ -6,9 +6,6 @@ using Microsoft.Extensions.Validation;
 
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
 
-/// <summary>
-/// Which types are walked: contract types whose graph holds a validation attribute or <see cref="IValidatableObject"/>.
-/// </summary>
 internal static class ValidatableTypes
 {
     private static readonly HashSet<Type> Simple =
@@ -17,12 +14,8 @@ internal static class ValidatableTypes
         typeof(TimeSpan), typeof(Guid), typeof(Uri), typeof(Version), typeof(object),
     ];
 
-    /// <summary>
-    /// A type is validatable when it, or a type reachable through its properties or list items, has something to check.
-    /// </summary>
     public static bool IsValidatable(Type type) => IsWalked(type) && HasRules(type, []);
 
-    /// <summary>The public readable instance properties that are checked.</summary>
     public static PropertyInfo[] Properties(Type type) =>
         [.. type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(
@@ -30,7 +23,6 @@ internal static class ValidatableTypes
                     && !IsSkipped(
                     property))];
 
-    /// <summary>The item type of a list (not of a string or dictionary), or <see langword="null"/>.</summary>
     public static Type? ElementType(Type type)
     {
         if (type == typeof(string) || !typeof(IEnumerable).IsAssignableFrom(type) || IsDictionary(type))
@@ -45,7 +37,6 @@ internal static class ValidatableTypes
             ?.GetGenericArguments()[0];
     }
 
-    /// <summary>Whether [SkipValidation] is on the member or its type.</summary>
     public static bool IsSkipped(ICustomAttributeProvider member) =>
         member.IsDefined(typeof(SkipValidationAttribute), inherit: true)
         || member is PropertyInfo property && property.PropertyType.IsDefined(
@@ -55,7 +46,6 @@ internal static class ValidatableTypes
             typeof(SkipValidationAttribute),
             inherit: true);
 
-    /// <summary>The name in messages: [Display(Name)] or [DisplayName], else the member name.</summary>
     public static string DisplayName(ICustomAttributeProvider member) =>
         member.GetCustomAttributes(
             typeof(DisplayAttribute),

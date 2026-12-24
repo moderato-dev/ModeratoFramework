@@ -20,7 +20,7 @@ interface Answers {
   app: string;
   moderatoVersion: string;
   languages?: string[];
-  /** Added by turbo gen. */
+  // Added by turbo gen.
   turbo?: { paths: { root: string } };
 }
 
@@ -62,20 +62,22 @@ const questions = (fixed: GeneratorDefaults): PlopTypes.PromptQuestion[] =>
         type: 'input',
         name: 'moderatoVersion',
         message: 'Version of the @moderato-dev packages',
-        default: '0.1.0',
+        validate: (value: string) =>
+          value.trim() !== '' || 'The version of the @moderato-dev packages the app uses.',
       },
     ] satisfies PlopTypes.PromptQuestion[]
   ).filter((question) => !(question.name in fixed));
 
 /**
- * Registers `moderato-feature`. An app's `turbo/generators/config.ts`:
- * `registerModeratoGenerators(plop, { directory: 'src/web-features', scope: '@acme', app: 'Acme', moderatoVersion: '1.2.0' })`; the fixed answers are not asked.
- * Languages: the app's `languages.json` (base + extra) in the root, unless fixed here; neither: en and nl.
+ * Registers `moderato-feature` in an app's `turbo/generators/config.ts`; fixed answers are not asked. The version comes
+ * from the app's `@moderato-dev/generators`, the languages from its `languages.json` (neither: en and nl).
  */
 export function registerModeratoGenerators(
   plop: PlopTypes.NodePlopAPI,
-  fixed: GeneratorDefaults = {},
+  defaults: GeneratorDefaults = {},
 ): void {
+  const moderatoVersion = defaults.moderatoVersion ?? pinnedVersion(plop.getDestBasePath());
+  const fixed = { ...defaults, ...(moderatoVersion === undefined ? {} : { moderatoVersion }) };
   plop.setGenerator('moderato-feature', {
     description:
       "A feature package: lazy routes, queries from the app's API client, URL state, locales (the languages of languages.json), tests",
@@ -112,7 +114,6 @@ export function registerModeratoGenerators(
   });
 }
 
-/** The languages of the app's `languages.json` (`{ "base": "en", "extra": ["nl"] }`), base first; none without the file. */
 function appLanguages(appRoot: string): string[] | undefined {
   const file = join(appRoot, 'languages.json');
   if (!existsSync(file)) {
@@ -123,4 +124,18 @@ function appLanguages(appRoot: string): string[] | undefined {
     extra?: string[];
   };
   return [base, ...extra];
+}
+
+// Every `@moderato-dev` package has the same version (ADR-0038).
+function pinnedVersion(appRoot: string): string | undefined {
+  const file = join(appRoot, 'package.json');
+  if (!existsSync(file)) {
+    return undefined;
+  }
+  const { dependencies, devDependencies } = JSON.parse(readFileSync(file, 'utf8')) as Record<
+    'dependencies' | 'devDependencies',
+    Record<string, string> | undefined
+  >;
+  const name = '@moderato-dev/generators';
+  return devDependencies?.[name] ?? dependencies?.[name];
 }

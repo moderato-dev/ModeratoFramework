@@ -12,4 +12,5 @@ public sealed record InMemoryOutboxEntry(
     OutboxEntryState State,
     int FailedAttempts,
     string? LastError,
-    DateTimeOffset? RetryAt);
+    DateTimeOffset? RetryAt
+);

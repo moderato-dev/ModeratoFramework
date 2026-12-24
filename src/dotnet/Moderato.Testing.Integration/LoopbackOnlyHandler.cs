@@ -1,11 +1,7 @@
 namespace Moderato.Testing.Integration;
 
-/// <summary>
-/// Wraps the network handler of every <see cref="IHttpClientFactory"/> client in the app under test: calls to loopback
-/// addresses (a local stub server) go through; any other host is refused at once. A real call from a test would fail
-/// transiently, and the client's retry backoff runs on the fake clock nobody advances: the test would hang instead of
-/// failing.
-/// </summary>
+// A real call would fail transiently, and the client's retry backoff waits on the fake clock nobody advances: the test
+// would hang.
 internal sealed class LoopbackOnlyHandler(
     string clientName,
     HttpMessageHandler network

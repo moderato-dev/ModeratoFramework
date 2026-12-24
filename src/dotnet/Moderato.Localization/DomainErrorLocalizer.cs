@@ -4,11 +4,9 @@ using Moderato.Results;
 
 namespace Moderato.Localization;
 
-/// <summary>
-/// Translates a <see cref="DomainError"/>: key = <see cref="DomainError.Code"/>, parameters = the error's typed
-/// properties, read by the generated <c>&lt;Module&gt;Messages.GetParameters</c> registered with
-/// <see cref="ModeratoLocalizationOptions.AddResources"/> (no reflection). For ProblemDetails and logging.
-/// </summary>
+/// <summary>Translates a <see cref="DomainError"/>: key = <see cref="DomainError.Code"/>, parameters = the error's
+/// typed properties, read by the generated <c>&lt;Module&gt;Messages.GetParameters</c> registered with
+/// <see cref="ModeratoLocalizationOptions.AddResources"/> (no reflection). For ProblemDetails and logging.</summary>
 /// <param name="factory">The localizer factory (shared catalog).</param>
 /// <param name="options">The registered parameter readers.</param>
 public sealed class DomainErrorLocalizer(
@@ -19,12 +17,8 @@ public sealed class DomainErrorLocalizer(
     private static readonly IReadOnlyDictionary<string, object?> NoParameters = new Dictionary<string, object?>(
         StringComparer.Ordinal);
 
-    /// <summary>
-    /// Translates <paramref name="error"/>; never throws for a missing key (the code is shown instead).
-    /// </summary>
-    /// <param name="error">The error; for a union use <see cref="DomainError.From{TError}(TError)"/> first.</param>
-    /// <param name="culture">The culture; <see cref="CultureInfo.CurrentUICulture"/> when
-    /// <see langword="null"/>.</param>
+    /// <summary>Translates <paramref name="error"/>; never throws for a missing key (the code is shown
+    /// instead).</summary>
     /// <returns>Code, message key, parameters and the translated text.</returns>
     public LocalizedDomainError Localize(DomainError error, CultureInfo? culture = null)
     {
@@ -74,4 +68,5 @@ public sealed record LocalizedDomainError(
     string MessageKey,
     IReadOnlyDictionary<string, object?> Parameters,
     string Detail,
-    bool IsResourceNotFound);
+    bool IsResourceNotFound
+);

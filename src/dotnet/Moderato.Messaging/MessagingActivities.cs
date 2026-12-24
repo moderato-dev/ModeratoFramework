@@ -4,7 +4,6 @@ using Moderato.Context;
 
 namespace Moderato.Messaging;
 
-/// <summary>Starts the publish and consume activities (OpenTelemetry messaging conventions).</summary>
 internal static class MessagingActivities
 {
     private static readonly ActivitySource Source = new(MessagingTelemetry.ActivitySourceName);
@@ -20,10 +19,8 @@ internal static class MessagingActivities
         return activity;
     }
 
-    /// <summary>
-    /// Child of the current activity (the context restore of <c>Moderato.Context</c>), or, when nothing restored one
-    /// (no listener on that source), of the <c>traceparent</c> in the headers: the trace continues either way.
-    /// </summary>
+    // Without a listener on Moderato.Context nothing restored the publisher's activity: then the traceparent header is
+    // the parent.
     public static Activity? StartConsume(SubscriptionEntry subscription, MessageEnvelope envelope, int deliveryCount)
     {
         var parent = default(ActivityContext);

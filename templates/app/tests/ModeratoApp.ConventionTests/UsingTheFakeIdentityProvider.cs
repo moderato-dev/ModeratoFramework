@@ -43,14 +43,18 @@ public sealed class UsingTheFakeIdentityProvider(
         Assert.Equal(FakeProvider["Issuer"]!.GetValue<string>(), DevelopmentBff["Authority"]!.GetValue<string>());
         Assert.Equal(FakeProvider["ClientId"]!.GetValue<string>(), DevelopmentBff["ClientId"]!.GetValue<string>());
         Assert.Equal(
-            FakeProvider["ClientSecret"]!.GetValue<string>(),
-            DevelopmentBff["ClientSecret"]!.GetValue<string>());
-        Assert.Equal(
             [$"{hostUrl}/bff/signin-oidc"],
             FakeProvider["RedirectUris"]!.AsArray().Select(uri => uri!.GetValue<string>()));
         Assert.Equal(
             [$"{hostUrl}/bff/signout-callback-oidc"],
             FakeProvider["PostLogoutRedirectUris"]!.AsArray().Select(uri => uri!.GetValue<string>()));
+    }
+
+    [Fact]
+    public void The_host_is_a_public_client_of_the_fake_provider_so_no_secret_is_committed()
+    {
+        Assert.Null(FakeProvider["ClientSecret"]);
+        Assert.Null(DevelopmentBff["ClientSecret"]);
     }
 
     private static JsonNode Json(params string[] path) =>

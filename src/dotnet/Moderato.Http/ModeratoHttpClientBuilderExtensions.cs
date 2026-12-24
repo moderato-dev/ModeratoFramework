@@ -21,13 +21,9 @@ public static class ModeratoHttpClientBuilderExtensions
             services => new TokenAuthenticationHandler(name, services.GetRequiredService<IOutboundTokenProvider>()));
     }
 
-    /// <summary>
-    /// Sends an API key in <paramref name="headerName"/>. <paramref name="apiKey"/> runs per call, so a rotated secret
-    /// (Key Vault through configuration) takes effect without a restart. The key is never logged.
-    /// </summary>
-    /// <param name="builder">The client.</param>
-    /// <param name="headerName">The header, for example <c>X-Api-Key</c>.</param>
-    /// <param name="apiKey">Reads the key, for example from <c>IConfiguration</c>.</param>
+    /// <summary>Sends an API key in <paramref name="headerName"/>. <paramref name="apiKey"/> runs per call, so a
+    /// rotated secret (Key Vault through configuration) takes effect without a restart. The key is never
+    /// logged.</summary>
     public static IHttpClientBuilder AddApiKeyAuthentication(
         this IHttpClientBuilder builder,
         string headerName,

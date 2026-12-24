@@ -10,11 +10,6 @@ namespace Moderato.AspNetCore.ProblemDetails;
 public static class ResultHttpExtensions
 {
     /// <summary>200 with the value; an error → its problem.</summary>
-    /// <typeparam name="T">The value.</typeparam>
-    /// <typeparam name="TError">A <c>DomainError</c> or a <c>union</c> of them.</typeparam>
-    /// <param name="result">The use case's result.</param>
-    /// <param name="error">Override per error, e.g. <c>e =&gt; e switch { X x =&gt; Problems.Validation(x, "Name"), _
-    /// =&gt; Problems.From(e) }</c>; default by kind.</param>
     /// <returns>The answer.</returns>
     public static Task<IResult> ToOk<T, TError>(
         this Task<Result<T, TError>> result,
@@ -23,16 +18,8 @@ public static class ResultHttpExtensions
         where TError : notnull =>
         result.ToResult(value => TypedResults.Ok(value), error);
 
-    /// <summary>
-    /// 201 with the value and the location of the route named <paramref name="routeName"/>; an error → its problem.
-    /// </summary>
-    /// <typeparam name="T">The value.</typeparam>
-    /// <typeparam name="TError">A <c>DomainError</c> or a <c>union</c> of them.</typeparam>
-    /// <param name="result">The use case's result.</param>
-    /// <param name="routeName">The name of the endpoint that reads the created resource (<c>WithName</c>).</param>
-    /// <param name="routeValues">Its route values from the value: <c>ok =&gt; new { accountId = ok.AccountId
-    /// }</c>.</param>
-    /// <param name="error">Override per error; default by kind.</param>
+    /// <summary>201 with the value and the location of the route named <paramref name="routeName"/>; an error → its
+    /// problem.</summary>
     /// <returns>The answer.</returns>
     public static Task<IResult> ToCreated<T, TError>(
         this Task<Result<T, TError>> result,
@@ -64,15 +51,8 @@ public static class ResultHttpExtensions
         );
     }
 
-    /// <summary>
-    /// What <paramref name="success"/> makes of the value (e.g. <c>TypedResults.Ok(x).WithETag(...)</c>); an error →
-    /// its problem.
-    /// </summary>
-    /// <typeparam name="T">The value.</typeparam>
-    /// <typeparam name="TError">A <c>DomainError</c> or a <c>union</c> of them.</typeparam>
-    /// <param name="result">The use case's result.</param>
-    /// <param name="success">The answer to the value.</param>
-    /// <param name="error">Override per error; default by kind.</param>
+    /// <summary>What <paramref name="success"/> makes of the value (e.g. <c>TypedResults.Ok(x).WithETag(...)</c>); an
+    /// error → its problem.</summary>
     /// <returns>The answer.</returns>
     public static async Task<IResult> ToResult<T, TError>(
         this Task<Result<T, TError>> result, Func<T, IResult> success, Func<TError, IResult>? error = null)

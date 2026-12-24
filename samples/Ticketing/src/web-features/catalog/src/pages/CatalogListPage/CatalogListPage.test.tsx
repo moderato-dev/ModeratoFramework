@@ -1,51 +1,53 @@
-import { maxPageSize } from '@moderato-dev/api';
-import { createI18n } from '@moderato-dev/i18n';
-import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { catalogFeature, catalogMessages } from '../../index.js';
-import { draft, backend, renderAt } from '../../../test/app.js';
+import { draft, onSale, performance, renderAt } from '../../../test/app.js';
 
 describe('The performances on sale', () => {
   it('lists the performances on sale, not drafts or cancelled ones', async () => {
     await renderAt('/catalog');
-    expect(await screen.findByRole('link', { name: 'Spring Gala' })).toBeInTheDocument();
-    expect(screen.queryByText('Secret Rehearsal')).not.toBeInTheDocument();
-    expect(screen.queryByText('Rained Out')).not.toBeInTheDocument();
+    expect(await screen.findByRole('rowheader', { name: 'Spring Gala' })).toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Secret Rehearsal' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Rained Out' })).not.toBeInTheDocument();
   });
 
   it('says so when nothing is on sale', async () => {
-    const i18n = await createI18n({ language: 'en', namespaces: [catalogMessages] });
-    const empty = (request: Request) =>
-      request.method === 'QUERY'
-        ? Promise.resolve(
-            Response.json({
-              items: [draft],
-              page: 1,
-              pageSize: maxPageSize,
-              totalItems: 1,
-              totalPages: 1,
-            }),
-          )
-        : backend(request);
-    render(
-      testApp({
-        features: [catalogFeature],
-        components: tailwindComponents,
-        fetch: empty,
-        path: '/catalog',
-        i18n,
-        user: { permissions: ['catalog.read'] },
-      }).element,
+    await renderAt('/catalog', undefined, 'en', [draft]);
+    expect(await screen.findByTestId('nothing-on-sale')).toHaveTextContent(
+      'Nothing on sale right now',
     );
-    expect(await screen.findByText('Nothing on sale right now')).toBeInTheDocument();
+  });
+
+  it('reaches every performance on sale, page by page', async () => {
+    const shows = Array.from({ length: 30 }, (_, i) =>
+      performance(
+        `${onSale.performanceId.slice(0, -2)}${String(i + 10)}`,
+        `Show ${String(i + 1)}`,
+        'OnSale',
+      ),
+    );
+    await renderAt('/catalog', undefined, 'en', shows);
+    expect(await screen.findByRole('rowheader', { name: 'Show 25' })).toBeInTheDocument();
+    expect(screen.queryByRole('rowheader', { name: 'Show 26' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('pagination-next'));
+    expect(await screen.findByRole('rowheader', { name: 'Show 30' })).toBeInTheDocument();
+  });
+
+  it('opens the last page for a page number beyond it', async () => {
+    const shows = Array.from({ length: 30 }, (_, i) =>
+      performance(
+        `${onSale.performanceId.slice(0, -2)}${String(i + 10)}`,
+        `Show ${String(i + 1)}`,
+        'OnSale',
+      ),
+    );
+    const { router } = await renderAt('/catalog?page=99', undefined, 'en', shows);
+    expect(await screen.findByRole('rowheader', { name: 'Show 30' })).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ page: 2 });
   });
 
   it('speaks Dutch', async () => {
     await renderAt('/catalog', ['catalog.read'], 'nl');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Voorstellingen' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Voorstellingen');
   });
 });

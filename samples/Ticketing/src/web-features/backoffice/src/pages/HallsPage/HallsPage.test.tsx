@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderAt } from '../../../test/app.js';
@@ -12,11 +12,11 @@ describe('Halls', () => {
 
   it('creates a hall from rows and seats per row, sending an idempotency key', async () => {
     const { host } = await renderAt('/backoffice/halls');
-    await userEvent.type(await screen.findByLabelText(/Hall name/), 'Studio');
-    await userEvent.type(screen.getByLabelText(/Zone name/), 'Floor');
-    await userEvent.type(screen.getByLabelText(/Number of rows/), '2');
-    await userEvent.type(screen.getByLabelText(/Seats per row/), '3');
-    await userEvent.click(screen.getByRole('button', { name: 'Create hall' }));
+    await userEvent.type(await screen.findByTestId('hall-name'), 'Studio');
+    await userEvent.type(screen.getByTestId('hall-zone'), 'Floor');
+    await userEvent.type(screen.getByTestId('hall-rows'), '2');
+    await userEvent.type(screen.getByTestId('hall-seats'), '3');
+    await userEvent.click(screen.getByTestId('create-hall'));
     await waitFor(() => {
       expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(
         true,
@@ -38,14 +38,34 @@ describe('Halls', () => {
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
 
+  it('creates the hall on Enter in the last field', async () => {
+    const { host } = await renderAt('/backoffice/halls');
+    await userEvent.type(await screen.findByTestId('hall-name'), 'Studio');
+    await userEvent.type(screen.getByTestId('hall-zone'), 'Floor');
+    await userEvent.type(screen.getByTestId('hall-rows'), '4');
+    await userEvent.type(screen.getByTestId('hall-seats'), '8{Enter}');
+    await waitFor(() => {
+      expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(
+        true,
+      );
+    });
+  });
+
   it('shows what is missing inline, without browser balloons, and sends nothing', async () => {
     const { host } = await renderAt('/backoffice/halls');
-    await userEvent.click(await screen.findByRole('button', { name: 'Create hall' }));
-    const name = await screen.findByLabelText(/Hall name/);
+    await userEvent.click(await screen.findByTestId('create-hall'));
+    const name = await screen.findByTestId('hall-name');
     await waitFor(() => {
       expect(name).toHaveAttribute('aria-invalid', 'true');
     });
     expect(name).toHaveAccessibleDescription(/Enter a name for the hall./);
     expect(host.calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it('lists every wrong field after one submit of an untouched form', async () => {
+    await renderAt('/backoffice/halls');
+    await userEvent.click(await screen.findByTestId('create-hall'));
+    const summary = await screen.findByRole('alert');
+    expect(within(summary).getAllByRole('link')).toHaveLength(4);
   });
 });

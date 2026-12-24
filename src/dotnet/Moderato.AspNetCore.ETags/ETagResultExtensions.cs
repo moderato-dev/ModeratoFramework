@@ -6,14 +6,9 @@ namespace Moderato.AspNetCore.ETags;
 /// <summary>Adds the version <c>ETag</c> to a result: <c>Results.Ok(ok).WithETag(ok.Version, context)</c>.</summary>
 public static class ETagResultExtensions
 {
-    /// <summary>
-    /// Sets <c>ETag</c> to the version (<see cref="VersionETag"/>). On <c>GET</c>/<c>HEAD</c> with a matching
+    /// <summary>Sets <c>ETag</c> to the version (<see cref="VersionETag"/>). On <c>GET</c>/<c>HEAD</c> with a matching
     /// <c>If-None-Match</c> the result becomes 304 without a body; on <c>HEAD</c> the result's headers are sent without
-    /// its body. Other methods (a <c>PUT</c> answering the new version) only get the header.
-    /// </summary>
-    /// <param name="result">The success result of the endpoint.</param>
-    /// <param name="version">The aggregate version the result shows.</param>
-    /// <param name="context">The request.</param>
+    /// its body. Other methods (a <c>PUT</c> answering the new version) only get the header.</summary>
     /// <returns>The result to return from the endpoint.</returns>
     public static IResult WithETag(this IResult result, long version, HttpContext context)
     {
@@ -33,9 +28,7 @@ public static class ETagResultExtensions
         return isHead ? new HeadersOnlyResult(result) : result;
     }
 
-    /// <summary>
-    /// Runs a result with its body discarded: <c>HEAD</c> on any server, not only those that drop it themselves.
-    /// </summary>
+    // HEAD without a body on any server, not only those that drop it themselves.
     private sealed class HeadersOnlyResult(
         IResult inner
     ) : IResult

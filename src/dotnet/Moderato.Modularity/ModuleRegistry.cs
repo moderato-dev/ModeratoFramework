@@ -1,8 +1,5 @@
 namespace Moderato.Modularity;
 
-/// <summary>
-/// Collects the modules while the host is built; registered as the <see cref="IModuleRegistry"/> singleton.
-/// </summary>
 internal sealed class ModuleRegistry : IModuleRegistry
 {
     private readonly List<IModule> _modules = [];

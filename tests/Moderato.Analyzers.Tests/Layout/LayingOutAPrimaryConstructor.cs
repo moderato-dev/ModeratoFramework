@@ -69,7 +69,7 @@ public sealed class LayingOutAPrimaryConstructor
         """);
 
     [Fact]
-    public Task Reports_nothing_on_the_layout_records_and_types_without_parameters() => Verify.VerifyAsync(
+    public Task Reports_nothing_on_the_layout_and_types_without_parameters() => Verify.VerifyAsync(
         """
         public interface IFirst;
         public interface ISecond;
@@ -86,7 +86,6 @@ public sealed class LayingOutAPrimaryConstructor
 
         public sealed class Empty();
         public sealed class None : IFirst;
-        public sealed record Placed(Guid OrderId, string Name) : IFirst;
         """,
         """
         public interface IFirst;
@@ -104,6 +103,63 @@ public sealed class LayingOutAPrimaryConstructor
 
         public sealed class Empty();
         public sealed class None : IFirst;
-        public sealed record Placed(Guid OrderId, string Name) : IFirst;
         """);
+
+    [Fact]
+    public Task Lays_out_a_record_with_more_than_three_parameters() => Verify.VerifyAsync(
+        """
+        public interface IFirst;
+        public interface ISecond;
+
+        public sealed record {|MOD0901:Placed|}(Guid OrderId, string Name, int Seats, decimal Price) : IFirst, ISecond;
+
+        public readonly record struct {|MOD0901:Period|}(
+            int Year, int Month,
+            int Day, int Days = 1);
+        """,
+        """
+        public interface IFirst;
+        public interface ISecond;
+
+        public sealed record Placed(
+            Guid OrderId,
+            string Name,
+            int Seats,
+            decimal Price
+        ) : IFirst,
+            ISecond;
+
+        public readonly record struct Period(
+            int Year,
+            int Month,
+            int Day,
+            int Days = 1
+        );
+        """);
+
+    [Fact]
+    public Task Leaves_a_record_with_up_to_three_parameters_as_written() => VerifyUnchangedAsync(
+        """
+        public interface IFirst;
+        public interface ISecond;
+
+        public sealed record Placed(Guid OrderId, string Name, int Seats) : IFirst, ISecond;
+        public readonly record struct Period(int Year, int Month, int Day);
+        public sealed record Cancelled(
+            Guid OrderId,
+            string Reason);
+        """);
+
+    [Fact]
+    public Task Leaves_a_record_with_more_than_three_parameters_that_is_laid_out() => VerifyUnchangedAsync(
+        """
+        public sealed record Placed(
+            Guid OrderId,
+            string Name,
+            int Seats,
+            decimal Price
+        );
+        """);
+
+    private static Task VerifyUnchangedAsync(string source) => Verify.VerifyAsync(source, source);
 }

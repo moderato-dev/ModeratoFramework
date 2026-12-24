@@ -1,0 +1,123 @@
+using System.Reflection;
+using System.Reflection.Emit;
+
+namespace Moderato.Testing.Architecture;
+
+// A constant is copied into the code that uses it: its declaring type does not show.
+internal static class TypeUsage
+{
+    private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
+        | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    private const byte TwoByteOpCode = 0xFE;
+
+    private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Select(field => (OpCode)field.GetValue(null)!)
+        .ToDictionary(code => code.Value);
+
+    public static IEnumerable<Type> Of(Type type) => Direct(type).SelectMany(Parts).Distinct();
+
+    // A lambda or an async method compiles to a nested type.
+    public static Type Outermost(Type type)
+    {
+        var outer = type;
+        while (outer.DeclaringType is { } declaring)
+            outer = declaring;
+
+        return outer;
+    }
+
+    private static IEnumerable<Type?> Direct(Type type) =>
+    [
+        type.BaseType,
+        .. type.GetInterfaces(),
+        .. type.IsGenericTypeDefinition ? type.GetGenericArguments().SelectMany(Constraints) : [],
+        .. type.GetFields(Declared).Select(field => field.FieldType),
+        .. type.GetMethods(Declared).SelectMany(OfMethod),
+        .. type.GetConstructors(Declared).SelectMany(OfMethod),
+    ];
+
+    private static Type[] Constraints(Type parameter) => parameter.GetGenericParameterConstraints();
+
+    private static IEnumerable<Type?> OfMethod(MethodBase method) =>
+    [
+        (method as MethodInfo)?.ReturnType,
+        .. method.GetParameters().Select(parameter => parameter.ParameterType),
+        .. method.IsGenericMethodDefinition ? method.GetGenericArguments().SelectMany(Constraints) : [],
+        .. OfBody(method),
+    ];
+
+    private static IEnumerable<Type?> OfBody(MethodBase method)
+    {
+        if (method.GetMethodBody() is not { } body)
+            return [];
+
+        return
+        [
+            .. body.LocalVariables.Select(local => local.LocalType),
+            .. body.ExceptionHandlingClauses
+                .Where(clause => clause.Flags == ExceptionHandlingClauseOptions.Clause)
+                .Select(clause => clause.CatchType),
+            .. Tokens(body.GetILAsByteArray() ?? []).SelectMany(token => OfToken(method, token)),
+        ];
+    }
+
+    private static IEnumerable<Type?> OfToken(MethodBase method, int token)
+    {
+        var typeArguments = method.DeclaringType is { IsGenericType: true } type ? type.GetGenericArguments() : null;
+        var methodArguments = method.IsGenericMethod ? method.GetGenericArguments() : null;
+        return method.Module.ResolveMember(token, typeArguments, methodArguments) switch
+        {
+            Type used => [used],
+            FieldInfo field => [field.DeclaringType, field.FieldType],
+            MethodInfo { IsGenericMethod: true } call =>
+                [call.DeclaringType, call.ReturnType, .. call.GetGenericArguments()],
+            MethodInfo call => [call.DeclaringType, call.ReturnType],
+            { } member => [member.DeclaringType],
+            null => [],
+        };
+    }
+
+    private static IEnumerable<int> Tokens(byte[] il)
+    {
+        var position = 0;
+        while (position < il.Length)
+        {
+            var code = il[position] == TwoByteOpCode
+                ? Codes[(short)((TwoByteOpCode << 8) | il[position + 1])]
+                : Codes[il[position]];
+            position += code.Size;
+            if (code.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType
+                or OperandType.InlineTok)
+            {
+                yield return BitConverter.ToInt32(il, position);
+            }
+
+            position += OperandSize(code.OperandType, il, position);
+        }
+    }
+
+    private static int OperandSize(OperandType operand, byte[] il, int position) => operand switch
+    {
+        OperandType.InlineNone => 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+        OperandType.InlineVar => 2,
+        OperandType.InlineI8 or OperandType.InlineR => 8,
+        OperandType.InlineSwitch => 4 + (4 * BitConverter.ToInt32(il, position)),
+        _ => 4,
+    };
+
+    private static IEnumerable<Type> Parts(Type? type)
+    {
+        if (type is null || type.IsGenericParameter)
+            return [];
+
+        if (type.HasElementType)
+            return Parts(type.GetElementType());
+
+        return type.IsGenericType
+            ? [type.GetGenericTypeDefinition(), .. type.GetGenericArguments().SelectMany(Parts)]
+            : [type];
+    }
+}

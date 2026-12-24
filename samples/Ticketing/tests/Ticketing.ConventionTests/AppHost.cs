@@ -11,7 +11,6 @@ public sealed class AppHost : ModeratoWebApplicationFactory<Program>
 
     public AppHost() =>
         this.WithConnectionString("Default", Unused)
-            .WithConnectionString("Audit", Unused)
             .WithSetting(
                 ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
                 "false")

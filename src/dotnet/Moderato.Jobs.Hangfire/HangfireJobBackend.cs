@@ -4,12 +4,7 @@ using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// The adapter's ports on Hangfire storage. A Moderato job is one Hangfire background job: its ID is the Moderato job
-/// ID and stays the same over all attempts (a retry reschedules the same background job). Deduplication keys and
-/// recurring jobs are hashes and sets in the same storage, changed under Hangfire distributed locks, so several servers
-/// can share it. Hangfire's storage API is synchronous: the tasks complete when the storage call returns.
-/// </summary>
+// Changed under Hangfire's distributed locks: several servers can share the storage.
 internal sealed class HangfireJobBackend(
     HangfireJobsStorage storage,
     TimeProvider time
@@ -138,7 +133,6 @@ internal sealed class HangfireJobBackend(
     }
 }
 
-/// <summary>A recurring job as the hash <c>moderato:recurring:&lt;id&gt;</c> holds it.</summary>
 internal sealed record StoredRecurringJob(RecurringJobDefinition Definition, DateTimeOffset NextRunAt)
 {
     public static StoredRecurringJob? From(Dictionary<string, string>? hash)

@@ -3,7 +3,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.MultiTenancy;
 
-/// <summary>The tenants from configuration (<see cref="MultiTenancyOptions"/>).</summary>
 internal sealed class ConfigurationTenantCatalog(
     MultiTenancyOptions options
 ) : ITenantCatalog

@@ -1,0 +1,52 @@
+using System.Text;
+using System.Text.Json;
+using Microsoft.Data.SqlClient;
+
+namespace Catalog.IntegrationTests.Fixtures;
+
+public sealed record OutboxRow(
+    Guid MessageId,
+    string Type,
+    string Source,
+    DateTimeOffset OccurredAt,
+    string Body,
+    string Headers,
+    string? PartitionKey
+)
+{
+    public JsonElement BodyJson => JsonElement.Parse(Body);
+
+    public IReadOnlyDictionary<string, string> HeaderValues =>
+        (JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(Headers) ?? []).ToDictionary(
+            h => h.Key,
+            h => h.Value.ToString(),
+            StringComparer.OrdinalIgnoreCase);
+}
+
+public static class CatalogTables
+{
+    public static async Task<IReadOnlyList<OutboxRow>> ReadOutboxAsync(
+        string connectionString,
+        string? partitionKey = null)
+    {
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM catalog.OutboxMessages " +
+            "WHERE @partitionKey IS NULL OR PartitionKey = @partitionKey ORDER BY Sequence";
+        command.Parameters.AddWithValue("@partitionKey", (object?)partitionKey ?? DBNull.Value);
+        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        var rows = new List<OutboxRow>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+            rows.Add(new OutboxRow(
+                reader.GetGuid(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetDateTimeOffset(3),
+                Encoding.UTF8.GetString((byte[])reader[4]),
+                reader.GetString(5),
+                await reader.IsDBNullAsync(6, TestContext.Current.CancellationToken) ? null : reader.GetString(6)));
+        return rows;
+    }
+}

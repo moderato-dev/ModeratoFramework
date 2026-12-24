@@ -3,9 +3,6 @@ using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs;
 
-/// <summary>
-/// Turns typed arguments into an envelope with the scheduling scope's context and hands it to the adapter.
-/// </summary>
 internal sealed class JobScheduler(
     JobRegistry registry,
     JobSerializer serializer,

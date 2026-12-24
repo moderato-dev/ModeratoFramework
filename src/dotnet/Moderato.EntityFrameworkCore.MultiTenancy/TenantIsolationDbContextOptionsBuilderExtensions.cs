@@ -8,14 +8,10 @@ namespace Moderato.EntityFrameworkCore.MultiTenancy;
 /// <summary>Turns on tenant isolation for a module's DbContext.</summary>
 public static class TenantIsolationDbContextOptionsBuilderExtensions
 {
-    /// <summary>
-    /// Turns on tenant isolation for the rows marked <see cref="TenantOwnership.IsTenantOwned"/>: the tenant query
-    /// filter, the save guard that stamps and checks the tenant, and the refusal of <c>IgnoreQueryFilters()</c> past
-    /// the tenant filter. The DbContext implements <see cref="ITenantIsolatedDbContext"/>. Call it in the module's
-    /// <c>AddXDatabase</c>.
-    /// </summary>
+    /// <summary>Turns on tenant isolation for the rows marked <see cref="TenantOwnership.IsTenantOwned"/>: the query
+    /// filter, the guard on every save, and the refusal of <c>IgnoreQueryFilters()</c> past it. The DbContext
+    /// implements <see cref="ITenantIsolatedDbContext"/>.</summary>
     /// <param name="optionsBuilder">The DbContext options.</param>
-    /// <returns>The same builder, for chaining.</returns>
     public static DbContextOptionsBuilder UseTenantIsolation(this DbContextOptionsBuilder optionsBuilder)
     {
         ArgumentNullException.ThrowIfNull(optionsBuilder);

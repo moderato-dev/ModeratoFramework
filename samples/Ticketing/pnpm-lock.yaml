@@ -40,6 +40,9 @@ importers:
 
   src/e2e:
     devDependencies:
+      '@moderato-dev/eslint-config':
+        specifier: file:../../../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)
       '@moderato-dev/tsconfig':
         specifier: file:../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
@@ -49,6 +52,9 @@ importers:
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
+      eslint:
+        specifier: 9.39.5
+        version: 9.39.5(jiti@2.7.0)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -194,6 +200,9 @@ importers:
       '@ticketing/api':
         specifier: workspace:*
         version: link:../../web-api
+      '@ticketing/shared':
+        specifier: workspace:*
+        version: link:../../web-shared
     devDependencies:
       '@moderato-dev/api':
         specifier: file:../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -270,6 +279,9 @@ importers:
       '@ticketing/api':
         specifier: workspace:*
         version: link:../../web-api
+      '@ticketing/shared':
+        specifier: workspace:*
+        version: link:../../web-shared
     devDependencies:
       '@moderato-dev/api':
         specifier: file:../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -346,6 +358,9 @@ importers:
       '@ticketing/api':
         specifier: workspace:*
         version: link:../../web-api
+      '@ticketing/shared':
+        specifier: workspace:*
+        version: link:../../web-shared
     devDependencies:
       '@moderato-dev/api':
         specifier: file:../../../../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -410,6 +425,24 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.1.0)(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  src/web-shared:
+    devDependencies:
+      '@moderato-dev/eslint-config':
+        specifier: file:../../../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz(eslint@9.39.5(jiti@2.7.0))(typescript@6.0.3)
+      '@moderato-dev/tsconfig':
+        specifier: file:../../../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-tsconfig-0.0.0-dev.tgz
+      eslint:
+        specifier: 9.39.5
+        version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
 packages:
 

@@ -13,11 +13,9 @@ public static class ApiConventions
     private const string ETagRule = "A response with an ETag has a version property (integer) (ADR-0048).";
     private const string ExamplesRule = "Every contract property has an example.";
 
-    /// <summary>
-    /// Rule: a list endpoint returns <see cref="PagedResult{T}"/>. An endpoint is a list when it is declared as one
-    /// (<see cref="EndpointDescriptor.IsList"/>) or its body is a bare collection (array, <see cref="IEnumerable"/>;
-    /// not <see cref="string"/>, <c>byte[]</c> or a dictionary).
-    /// </summary>
+    /// <summary>Rule: a list endpoint returns <see cref="PagedResult{T}"/>. An endpoint is a list when it is declared
+    /// as one (<see cref="EndpointDescriptor.IsList"/>) or its body is a bare collection (array,
+    /// <see cref="IEnumerable"/>; not <see cref="string"/>, <c>byte[]</c> or a dictionary).</summary>
     /// <param name="endpoints">The endpoints.</param>
     public static void ListEndpointsReturnPagedResult(IEnumerable<EndpointDescriptor> endpoints)
     {

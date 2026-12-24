@@ -61,4 +61,5 @@ public sealed record LogEntry(
     LogLevel Level,
     string Message,
     Dictionary<string, object?> Values,
-    Exception? Exception);
+    Exception? Exception
+);

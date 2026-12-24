@@ -34,7 +34,7 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 ## Frontend (ADR-0028, ADR-0054)
 `AddModeratoFrontend()` binds `ModeratoFrontendOptions` (`Moderato:Frontend`, validated on start); `UseModerato` then calls `UseModeratoFrontend()`:
 - Every response: header `Moderato-Environment: <Environment>` (CORS exposes it), for a web app hosted apart.
-- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`; `GET /config.json` = the built `config.json` + `environment` (no-cache). No build: API only.
+- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`; `GET /config.json` = the built `config.json` + `environment` (no-cache; also for a signed-in user without a tenant). No build: API only.
 
 |Key|Default|In `config.json` `environment`|
 |-|-|-|
@@ -52,7 +52,7 @@ The eject: put these calls in place of the `UseModerato` line, in this order, an
 4. With `AddModeratoFrontend()`: `app.UseModeratoFrontend()`
 5. `beforeAuthentication(app)`
 6. `app.UseAuthentication()`
-7. With `AddModeratoBff()`: `app.UseRateLimiter()` (local sign-in only), `app.UseModeratoBff()`
+7. With `AddModeratoBff()`: `app.UseModeratoBff()`
 8. `app.UseModeratoCurrentUser()`
 9. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
 10. `app.UseAuthorization()`

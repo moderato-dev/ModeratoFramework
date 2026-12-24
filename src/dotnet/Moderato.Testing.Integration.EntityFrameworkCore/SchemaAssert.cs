@@ -9,17 +9,8 @@ using Xunit;
 
 namespace Moderato.Testing.Integration.EntityFrameworkCore;
 
-/// <summary>
-/// The schema-vs-model test (ADR-0005): the migrations own the schema and the DbContext only maps it, so drift shows
-/// here instead of in the first query that touches it. Run it once per DbContext, after the Migrator's code migrated
-/// the test database. SQL Server.
-/// </summary>
-/// <remarks>
-/// Not checked: non-unique indexes, foreign keys, check constraints, default values (only whether one exists),
-/// collations, index filters and included columns, computed column expressions, views, and objects the model does not
-/// map. Those are the migrations' own business; a query that depends on them shows it in the module's integration
-/// tests.
-/// </remarks>
+/// <summary>The schema-vs-model test (ADR-0005), for SQL Server: run it once per DbContext on a migrated database. Not
+/// checked: foreign keys, non-unique indexes, check constraints, default values, collations and views.</summary>
 public static class SchemaAssert
 {
     private const string ColumnsQuery = """
@@ -57,13 +48,11 @@ public static class SchemaAssert
     private static readonly HashSet<string> PrecisionTypes =
         new(StringComparer.Ordinal) { "datetime2", "datetimeoffset", "time" };
 
-    /// <summary>
-    /// Fails unless the database matches the model of <typeparamref name="TDbContext"/>, resolved in a scope of
-    /// <paramref name="services"/> (the host's: <c>api.Services</c>). See <see cref="MatchesModelAsync(DbContext)"/>.
-    /// </summary>
+    /// <summary>Fails unless the database matches the model of <typeparamref name="TDbContext"/>, resolved in a scope
+    /// of <paramref name="services"/> (the host's: <c>api.Services</c>). See
+    /// <see cref="MatchesModelAsync(DbContext)"/>.</summary>
     /// <typeparam name="TDbContext">The module's DbContext.</typeparam>
     /// <param name="services">The services that register the DbContext against the migrated database.</param>
-    /// <returns>A task that completes when the schema was compared.</returns>
     public static async Task MatchesModelAsync<TDbContext>(IServiceProvider services)
         where TDbContext : DbContext
     {
@@ -73,17 +62,10 @@ public static class SchemaAssert
             await MatchesModelAsync(scope.ServiceProvider.GetRequiredService<TDbContext>()).ConfigureAwait(false);
     }
 
-    /// <summary>
-    /// Fails unless everything the model of <paramref name="context"/> maps exists in its database as mapped: tables;
-    /// columns with their store type, nullability and identity (the model generates the value as identity, or sets it
-    /// itself); the primary key; unique indexes and alternate keys (same columns, in order); sequences with their type
-    /// and increment. Every NOT NULL column the model does not map needs a default (identity, computed, rowversion or a
-    /// default constraint), so inserts through the model work. Unmapped tables (<c>VersionInfo</c>) and unmapped
-    /// nullable columns (an expand step ahead of the code) pass. Names compare case-insensitively. The failure lists
-    /// every difference. What is not checked: see the remarks of <see cref="SchemaAssert"/>.
-    /// </summary>
+    /// <summary>Fails unless the tables, columns, keys, unique indexes and sequences the model of
+    /// <paramref name="context"/> maps exist as mapped, and every unmapped NOT NULL column has a default. Other
+    /// unmapped tables and columns pass.</summary>
     /// <param name="context">The DbContext, connected to the migrated database.</param>
-    /// <returns>A task that completes when the schema was compared.</returns>
     public static async Task MatchesModelAsync(DbContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -120,6 +102,39 @@ public static class SchemaAssert
                 + string.Join($"{Environment.NewLine}- ", differences));
         }
     }
+
+    /// <summary>Fails when a text column of <typeparamref name="TDbContext"/> is unbounded without saying so: it needs
+    /// a length or an explicit <c>HasColumnType("nvarchar(max)")</c>. Reads the model only: no database
+    /// needed.</summary>
+    public static void EveryStringColumnHasALength<TDbContext>(IServiceProvider services)
+        where TDbContext : DbContext
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<TDbContext>();
+        var model = context.GetService<IDesignTimeModel>().Model;
+        var defaultSchema = model.GetDefaultSchema() ?? "dbo";
+
+        var unbounded = model.GetRelationalModel().Tables
+            .SelectMany(table => table.Columns)
+            .Where(IsUnboundedByAccident)
+            .Select(column =>
+                $"column {column.Table.Schema ?? defaultSchema}.{column.Table.Name}.{column.Name}: {column.StoreType}")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        if (unbounded.Count > 0)
+        {
+            Assert.Fail($"Text columns of {typeof(TDbContext).Name} without a length (HasMaxLength, or "
+                + "HasColumnType(\"nvarchar(max)\") when it is deliberate):"
+                + $"{Environment.NewLine}- {string.Join($"{Environment.NewLine}- ", unbounded)}");
+        }
+    }
+
+    private static bool IsUnboundedByAccident(IColumn column) =>
+        column.StoreType is "nvarchar(max)" or "varchar(max)"
+        && column.PropertyMappings.Count > 0
+        && column.PropertyMappings.All(
+            mapping => mapping.Property.FindAnnotation(RelationalAnnotationNames.ColumnType)?.Value is null);
 
     private static void CompareTable(ITable table, string schemaName, DatabaseSchema schema, List<string> differences)
     {
@@ -193,9 +208,6 @@ public static class SchemaAssert
         _ => type.Name,
     };
 
-    /// <summary>
-    /// A model type without arguments (<c>datetimeoffset</c>, <c>decimal</c>) accepts the database's default ones.
-    /// </summary>
     private static bool StoreTypesMatch(string modelType, string databaseType)
     {
         var model = Normalize(modelType);
@@ -302,7 +314,8 @@ public static class SchemaAssert
         string StoreType,
         bool IsNullable,
         bool IsGenerated,
-        bool IsIdentity)
+        bool IsIdentity
+    )
     {
         public static DatabaseColumn Read(DbDataReader reader)
         {

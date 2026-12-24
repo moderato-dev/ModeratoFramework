@@ -49,6 +49,9 @@ public static class DiagnosticIds
     /// </summary>
     public const string HandSerializedJson = "MOD0403";
 
+    /// <summary>An optional filter on a query without <c>WhereIf</c>.</summary>
+    public const string OptionalFilter = "MOD0404";
+
     /// <summary>A project references a layer of its own module it must not see.</summary>
     public const string LayerReference = "MOD0501";
 
@@ -60,6 +63,12 @@ public static class DiagnosticIds
 
     /// <summary>Domain.Shared references Moderato.Domain.</summary>
     public const string DomainSharedSeesDomain = "MOD0504";
+
+    /// <summary>A null guard in the domain or application of a module instead of at its edge.</summary>
+    public const string InnerNullGuard = "MOD0505";
+
+    /// <summary>A contract mapped outside the <c>&lt;Aggregate&gt;Mappings</c> class of the application.</summary>
+    public const string MappingLocation = "MOD0506";
 
     /// <summary>
     /// The <c>MessageType</c> of an integration event is not <c>&lt;module&gt;.&lt;kebab-name&gt;.v&lt;n&gt;</c>.
@@ -83,6 +92,12 @@ public static class DiagnosticIds
 
     /// <summary>A line longer than <c>max_line_length</c> (default 120).</summary>
     public const string LineLength = "MOD0903";
+
+    /// <summary>A comment of more than two lines.</summary>
+    public const string CommentLength = "MOD0904";
+
+    /// <summary>An XML doc outside the API contract.</summary>
+    public const string XmlDocLocation = "MOD0905";
 
     /// <summary>Suppresses CA1815 (equality on value types) on a <c>union</c>.</summary>
     public const string UnionEqualitySuppression = "MODS0001";

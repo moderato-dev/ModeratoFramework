@@ -1,15 +1,8 @@
 namespace Moderato.Jobs.Abstractions;
 
-/// <summary>
-/// When a recurring job runs: a 5-field cron expression, evaluated in an IANA time zone. Adapter-neutral: every adapter
-/// gets the same <see cref="Expression"/>, and adapters without native time-zone cron use
-/// <see cref="GetNextOccurrence"/>.
-/// </summary>
-/// <remarks>
-/// Daylight saving time: a local time skipped by the spring gap runs once, at the end of the gap; a local time repeated
-/// by the autumn overlap runs once, in the first pass, except for schedules that run every hour (hour field <c>*</c>),
-/// which run in both passes because they are about elapsed time.
-/// </remarks>
+/// <summary>When a recurring job runs: a 5-field cron expression in an IANA time zone. A local time in the spring gap
+/// runs once, at its end; one in the autumn overlap runs once, in the first pass, except for a schedule that runs every
+/// hour.</summary>
 public readonly record struct JobSchedule
 {
     private readonly CronExpression? _cron;
@@ -23,12 +16,9 @@ public readonly record struct JobSchedule
     /// <summary>The 5-field cron expression, fields separated by one space (<c>*/5 * * * *</c>).</summary>
     public string Expression { get; }
 
-    /// <summary>A cron schedule.</summary>
-    /// <param name="fiveFieldCron">
-    /// <c>minute hour day-of-month month day-of-week</c>: <c>*</c>, values, ranges <c>a-b</c>, steps <c>*/n</c>,
-    /// <c>a-b/n</c>, <c>a/n</c>, lists; month and day names (<c>JAN</c>, <c>MON-FRI</c>); Sunday is 0 or 7. Restrict
-    /// the day of month or the day of week, not both. No seconds, <c>?</c>, <c>L</c>, <c>W</c> or <c>#</c>.
-    /// </param>
+    /// <summary>A cron schedule, <c>minute hour day-of-month month day-of-week</c>: <c>*</c>, values, ranges, steps and
+    /// lists; month and day names; Sunday is 0 or 7. Restrict the day of month or of week, not both. No seconds,
+    /// <c>?</c>, <c>L</c>, <c>W</c> or <c>#</c>.</summary>
     /// <returns>The schedule.</returns>
     /// <exception cref="ArgumentException">The expression is not supported or never occurs.</exception>
     public static JobSchedule Cron(string fiveFieldCron)
@@ -48,10 +38,8 @@ public readonly record struct JobSchedule
         }
     }
 
-    /// <summary>
-    /// A fixed interval, aligned to the clock of the time zone (every 15 minutes = :00, :15, :30, :45): a whole number
-    /// of minutes that divides an hour, or of hours that divides a day. Use <see cref="Cron"/> for anything else.
-    /// </summary>
+    /// <summary>A fixed interval aligned to the clock (15 minutes = :00, :15, :30, :45): whole minutes that divide an
+    /// hour, or hours that divide a day. Use <see cref="Cron"/> for anything else.</summary>
     /// <param name="interval">1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 minutes or 1, 2, 3, 4, 6, 8, 12, 24 hours.</param>
     /// <returns>The schedule, as its cron expression (<c>*/15 * * * *</c>).</returns>
     /// <exception cref="ArgumentOutOfRangeException">The interval cannot be aligned to the clock.</exception>
@@ -90,9 +78,8 @@ public readonly record struct JobSchedule
         var cron = _cron ?? throw new InvalidOperationException(
             "A default JobSchedule has no expression; use JobSchedule.Cron or Every.");
 
-        // Start a few hours back: in an autumn overlap a local time before the local time of 'after' can still come
-        // later (second pass). Occurrences are visited in local order; their first instants never decrease, so stop
-        // once past the best.
+        // Start a few hours back: in an autumn overlap an earlier local time can still come later (second pass). First
+        // instants never decrease in local order: stop once past the best.
         var local = TimeZoneInfo.ConvertTime(after, timeZone).DateTime;
         var cursor = new DateTime(
             local.Year,

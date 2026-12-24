@@ -3,15 +3,8 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Analyzers.Architecture;
 
-/// <summary>
-/// Assemblies Domain and Domain.Shared may see (ADR-0012: BCL-only packages): the shared framework
-/// (everything from the Microsoft.NETCore.App reference pack, which on net11.0 includes the pruned
-/// Microsoft.Extensions.*.Abstractions, Options and Primitives), well-known BCL names as a fallback, BCL
-/// polyfills (<c>Microsoft.Bcl.*</c>), the level-0 Moderato packages (ADR-0042: named, plus every
-/// <c>Moderato.*.Primitives</c>), <c>Moderato.Domain</c> and the layer packages of Domain.Shared, Domain and Contracts,
-/// and the names listed in the .globalconfig key <c>moderato.domain_allowed_references</c> (comma separated; a trailing
-/// <c>*</c> matches a prefix).
-/// </summary>
+// ADR-0012: Domain and Domain.Shared see BCL-only packages; the shared framework includes the pruned
+// Microsoft.Extensions.*.Abstractions, Options and Primitives.
 internal sealed class BclOnlyReferences
 {
     public const string OptionKey = "moderato.domain_allowed_references";
@@ -81,9 +74,6 @@ internal sealed class BclOnlyReferences
         || _extraNames.Contains(name, StringComparer.Ordinal)
         || StartsWithAny(name, _extraPrefixes);
 
-    /// <summary>
-    /// The reference comes from the Microsoft.NETCore.App reference pack (SDK packs folder or NuGet cache).
-    /// </summary>
     public static bool IsSharedFramework(MetadataReference? reference) =>
         reference is PortableExecutableReference { FilePath: { } path }
         && path.IndexOf(SharedFrameworkPack, StringComparison.OrdinalIgnoreCase) >= 0;

@@ -24,8 +24,8 @@ paths:
 10. Handlers, subscribers and jobs are idempotent: delivery is at least once, maybe out of order.
 11. Data annotations + `/// <example>` on every contract property.
 12. Booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter logic.
-13. Null guards only at the edge (endpoints, message/job input, external clients); application and domain trust nullable reference types, no `ThrowIfNull`.
-14. Code layout: blank lines between load · act · save; a guard's statement on its own line, then a blank line; primary constructor and `Match` one argument per line, `)` on its own line; 120 columns (MOD0903); optional query filters with `WhereIf`, no `is { } x` tricks ([platform.md](references/platform.md#code-layout)).
+13. Null guards only at the edge (endpoints, message/job input, external clients); application and domain trust nullable reference types, no `ThrowIfNull` (MOD0505).
+14. Code layout: blank lines between load · act · save; a guard's statement on its own line, then a blank line; primary constructor (record: from 4 parameters) and `Match` one argument per line, `)` on its own line; 120 columns (MOD0903); optional query filters with `WhereIf`, no `is { } x` tricks ([platform.md](references/platform.md#code-layout)).
 
 ## References
 |Need|File|

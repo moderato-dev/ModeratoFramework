@@ -6,10 +6,7 @@ using MvcProblemDetails = Microsoft.AspNetCore.Mvc.ProblemDetails;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// Problem Details as Moderato writes them (RFC 9457 + <c>code</c>, <c>messageKey</c>, <c>parameters</c>,
-/// <c>traceId</c>), with an example on every member so the contract-example convention holds for them too.
-/// </summary>
+// The document of every app shows these examples: they name no module, resource or error.
 internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
 {
     public Task TransformAsync(
@@ -28,7 +25,7 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
             "type",
             JsonSchemaType.String,
             "A link to the documentation of the error.",
-            "https://docs.example.com/errors/accounts.max-reached");
+            "https://docs.example.com/errors/<code>");
         Member(properties, "title", JsonSchemaType.String, "The status phrase.", isValidation
             ? "One or more validation errors occurred."
             : "Unprocessable Entity");
@@ -38,29 +35,32 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
             "detail",
             JsonSchemaType.String,
             "The error, translated to the request language.",
-            isValidation ? "The account name is not valid." : "A customer can have at most 5 accounts.");
+            isValidation ? "The value is not valid." : "At most 5 are allowed.");
         Member(
             properties,
             "instance",
             JsonSchemaType.String,
             "The request path.",
-            "/api/banking/customers/42/accounts");
+            "/api/<module>/<resource>");
         Member(
             properties,
             "code",
             JsonSchemaType.String,
             "The error code of a business error; also the translation key.",
-            isValidation ? "accounts.name-invalid" : "accounts.max-reached");
-        Member(properties, "messageKey", JsonSchemaType.String, "The translation key of detail.", isValidation
-            ? "accounts.name-invalid"
-            : "accounts.max-reached");
+            "<area>.<kebab-code>");
+        Member(
+            properties,
+            "messageKey",
+            JsonSchemaType.String,
+            "The translation key of detail.",
+            "<area>.<kebab-code>");
         Member(
             properties,
             "parameters",
             JsonSchemaType.Object,
             "The typed parameters of the error by placeholder name.",
             isValidation
-                ? new JsonObject { ["reason"] = "invalidCharacters" }
+                ? new JsonObject { ["reason"] = "invalid" }
                 : new JsonObject { ["actual"] = 6, ["maximum"] = 5 });
         Member(
             properties,
@@ -71,7 +71,7 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
         if (isValidation)
         {
             Member(properties, "errors", JsonSchemaType.Object, "The validation errors by field.",
-                new JsonObject { ["Name"] = new JsonArray("The account name is not valid.") });
+                new JsonObject { ["Name"] = new JsonArray("The value is not valid.") });
         }
 
         return Task.CompletedTask;

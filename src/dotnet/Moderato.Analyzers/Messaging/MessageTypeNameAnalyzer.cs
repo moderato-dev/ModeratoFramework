@@ -76,9 +76,6 @@ public sealed class MessageTypeNameAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    /// <summary>
-    /// The returned expression: <c>=&gt; x</c>, <c>{ get; } = x</c>, <c>get =&gt; x</c> or <c>get { return x; }</c>.
-    /// </summary>
     private static ExpressionSyntax? ValueOf(PropertyDeclarationSyntax declaration)
     {
         if (declaration.ExpressionBody is { } body)

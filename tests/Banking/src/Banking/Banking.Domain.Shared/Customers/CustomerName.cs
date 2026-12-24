@@ -15,11 +15,14 @@ public readonly partial record struct CustomerName
         if (value.Length == 0)
             return new CustomerErrors.InvalidName(CustomerNameProblem.Empty);
 
+        // <snippet-hide> TooLong, InvalidCharacters: the same shape
         if (value.Length > StringLengths.Name)
             return new CustomerErrors.InvalidName(CustomerNameProblem.TooLong);
 
         if (!NameRegex().IsMatch(value))
             return new CustomerErrors.InvalidName(CustomerNameProblem.InvalidCharacters);
+
+        // </snippet-hide>
 
         return null;
     }

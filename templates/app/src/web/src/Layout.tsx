@@ -19,10 +19,15 @@ export function Layout({ children }: { children: ReactNode }) {
     <Stack gap="lg">
       <header>
         <Stack direction="row" justify="between" align="center">
-          <nav aria-label={t('navigation')}>
+          <nav aria-label={t('navigation')} data-testid="navigation">
             <Stack direction="row">
               {navigation.map((item) => (
-                <Link key={item.to} to={item.to} variant="standalone">
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  variant="standalone"
+                  testId={`nav${item.to.replaceAll('/', '-')}`}
+                >
                   {item.labelKey ? i18n.t(item.labelKey, { ns: item.namespace }) : item.label}
                 </Link>
               ))}
@@ -31,8 +36,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <Stack direction="row" align="center">
             <ColorSchemeSelect />
             {/*#if (signIn) */}
-            <Text tone="muted">{user.name}</Text>
-            <Button size="sm" onPress={logout}>
+            <Text tone="muted" testId="user-name">
+              {user.name}
+            </Text>
+            <Button size="sm" onPress={logout} testId="sign-out">
               {t('signOut')}
             </Button>
             {/*#endif */}

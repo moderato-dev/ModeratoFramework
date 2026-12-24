@@ -1,6 +1,6 @@
 # Integration tests
 
-## Fixture (`tests/Banking/tests/Banking.IntegrationTests/Fixtures/BankingApi.cs`): the module alone, no app
+## Fixture (`tests/Banking/src/Banking/Banking.IntegrationTests/Fixtures/BankingApi.cs`): the module alone, no app
 - `[assembly: AssemblyFixture(typeof(TestSqlServer))]` once; `public sealed class <M>Api(TestSqlServer sql) : ModuleFixture<<M>Module>(sql)` per module (`ModuleHostBuilder`: just `AddModule<T>()` plus the framework defaults on an in-memory test server; no `<App>.Host`, no app reference); test classes use `IClassFixture<<M>Api>`: one database per class, created and migrated before the first test, dropped after.
 - Migrate only the module: `MigrateAsync(cs, ct)` runs the module's own `<M>Migrations.MigrateUp(cs)` (`<M>.Database.Migrations`); `OtherConnectionStringNames` only for names the module reads besides its own. Never EF `EnsureCreated`. The app's Migrator and its settings are tested in `<App>.FlowTests` and the convention tests (the framework repo covers the Migrator run and audit storage through the app template's FlowTests and Ticketing; Banking has no FlowTests).
 - One schema-vs-model test per DbContext: `await SchemaAssert.MatchesModelAsync<<M>DbContext>(api.Services)` (migrations and EF mapping agree; the module template generates it).

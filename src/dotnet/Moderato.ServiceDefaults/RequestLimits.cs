@@ -30,13 +30,8 @@ public static class RequestLimitsEndpointExtensions
     }
 }
 
-/// <summary>Endpoint metadata of <c>WithMaxRequestBodySize</c>.</summary>
 internal sealed record MaxRequestBodySizeMetadata(long Bytes);
 
-/// <summary>
-/// Rejects a body larger than the limit: with 413 when <c>Content-Length</c> says so, otherwise through the server's
-/// body-size feature (Kestrel) while the body is read.
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

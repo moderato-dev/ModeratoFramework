@@ -9,7 +9,8 @@
 ## Local environment (ADR-0017)
 - Devcontainer in every project: one container, no Docker inside (no Docker-in-Docker). SQL Server on demand: `eval "$(bash scripts/dev/start-sql.sh)"` sets `MODERATO_TEST_SQL`.
 - Test SQL Server: `MODERATO_TEST_SQL` → Testcontainers (Docker daemon) → the test fails with a message. Never skipped silently.
-- On a Docker host: `compose.yaml` (`sql`, profile `servicebus`, profile `telemetry`); the app runs with `dotnet run`, settings from appsettings and user secrets. No Aspire.
+- On a Docker host: `compose.yaml` (`sql`, profile `servicebus`, profile `telemetry`); the app runs with `dotnet run`, settings from appsettings and user secrets (`dotnet-<solution name>`, one store for all projects). `start-sql.sh` works there too: it starts `sql` and writes the local connection strings into the user secrets. No Aspire.
+- No secret in git, also no development one; no scanner exceptions. Local sign-in: a public client (PKCE). A secret two processes share: `builder.AddModeratoSharedSecret("<key>")` in both (generated in Development, the start fails without it elsewhere).
 - Slow tests (`[Trait("Category", "slow")]`, SQL Server) are off by default: `dotnet test -p:ModeratoSlowTests=true`.
 
 ## Packages (ADR-0006)
@@ -18,14 +19,14 @@
 
 ## Style
 - One class per file; booleans `Is`/`Has`/`Can`/`Was`/`Had`; auto-properties, `field` for setter checks.
-- Comments: none by default. A `//` comment only for a hidden constraint, an invariant, a workaround (+ issue) or surprising-but-correct code; at most 2 sentences (2 lines), no history. XML docs (`<summary>`, `<example>`) only on the API contract: `*.Application.Contracts` and the `Domain.Shared` enums it exposes (they become the OpenAPI document); none on handlers, domain, endpoints, tests.
+- Comments: none by default. A `//` comment only for a hidden constraint, an invariant, a workaround (+ issue) or surprising-but-correct code; at most 2 sentences (2 lines), no history. XML docs (`<summary>`, `<example>`) only on the API contract: `*.Application.Contracts` and the `Domain.Shared` enums it exposes (they become the OpenAPI document); none on handlers, domain, endpoints, tests. Enforced: MOD0904 (length), MOD0905 (XML docs). A package others build on (`Moderato.*`) instead documents its public API, at most 5 lines per member, and nothing else.
 
 ## Code layout
 Enforced by the build: IDE2001, MOD0108, MOD0901, MOD0902, MOD0903 (code fixes: `dotnet format analyzers --diagnostics MOD0108 MOD0901 MOD0902`, `dotnet format style --diagnostics IDE2001`).
 - A method in blocks, a blank line between: load · act · save. A guard clause: the statement on its own line, then a blank line.
-- Primary constructor (class, struct; not records): one parameter per line, `)` on its own line, base types after it, one per line.
+- Primary constructor (class, struct, record with more than 3 parameters): one parameter per line, `)` on its own line, base types after it, one per line.
 - `Match`: one argument per line, named `success:` / `failure:`, `)` on its own line.
-- Optional query filters: `.WhereIf(query.X is not null, r => r.X == query.X)` ([data-access.md](data-access.md)), never an `is { } x` pattern to fold a filter into one expression.
+- Optional query filters: `.WhereIf(query.X is not null, r => r.X == query.X)` ([data-access.md](data-access.md)), never an `is { } x` pattern to fold a filter into one expression (MOD0404).
 - Max line length 120 (`.editorconfig` `max_line_length`, MOD0903; no fix: wrap arguments or parameters one per line, a comment at a word, a long string in `+` parts). The content lines of a multi-line string are not checked.
 
 ```csharp
@@ -41,7 +42,7 @@ public sealed class SellOrderSeats(
     {
         var seating = await seatings.GetAsync(integrationEvent.PerformanceId, cancellationToken);
         if (seating is null)
-            return MessageOutcome.From(new SeatingNotFoundError(integrationEvent.PerformanceId));
+            return MessageOutcome.From(new SeatingErrors.NotFound(integrationEvent.PerformanceId));
 
         var sold = seating.Sell(integrationEvent.OrderId, integrationEvent.Seats, time);
         if (sold.IsFailure)

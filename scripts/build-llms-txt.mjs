@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// Generates /llms.txt: a compact index of all docs for any AI tool (ADR-0014).
-// Usage: node scripts/build-llms-txt.mjs [--check]
+// Generates /llms.txt: a compact index of all docs for any AI tool (ADR-0014). Not in git: release.yml adds it to the tag and the GitHub release.
+// Usage: node scripts/build-llms-txt.mjs [--check]   --check generates in memory and writes nothing
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot, relPosix } from './lib/paths.mjs';
 import { walk } from './lib/walk.mjs';
-import { parseFrontmatter, markdownTitle, sameIgnoringEol, matchEol } from './lib/frontmatter.mjs';
+import { parseFrontmatter, markdownTitle } from './lib/frontmatter.mjs';
 import { isReference, isAdr } from './lib/classify.mjs';
 
-const root = repoRoot(import.meta.url);
+const root = process.env.MODERATO_REPO_ROOT ?? repoRoot(import.meta.url);
 const check = process.argv.includes('--check');
 const { version } = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8'));
 const title = (rel) => markdownTitle(readFileSync(join(root, rel), 'utf8'), rel);
 
+const problems = [];
 const lines = [
   '# Moderato',
   '',
@@ -31,6 +32,7 @@ for (const plugin of readdirSync(pluginsDir).sort()) {
   for (const skill of readdirSync(skillsDir).sort()) {
     const file = join(skillsDir, skill, 'SKILL.md');
     const { name, description } = parseFrontmatter(readFileSync(file, 'utf8'));
+    if (!name || !description) problems.push(`${relPosix(root, file)}: no name or description`);
     lines.push(`- [${plugin}/${name}](${relPosix(root, file)}): ${description}`);
   }
 }
@@ -43,8 +45,11 @@ for (const file of walk(join(root, 'docs/adr')).map((f) => `docs/adr/${f}`).filt
 lines.push('', '## Optional', '- [Changelog](CHANGELOG.md)', '- [Evals](claude/EVALS.md)', '');
 
 const out = lines.join('\n');
-const target = join(root, 'llms.txt');
-const current = existsSync(target) ? readFileSync(target, 'utf8') : '';
-if (sameIgnoringEol(out, current)) console.log('llms.txt up to date.');
-else if (check) { console.error('llms.txt is outdated. Run: node scripts/build-llms-txt.mjs'); process.exit(1); }
-else { writeFileSync(target, matchEol(out, current)); console.log('llms.txt written.'); }
+for (const [, link] of out.matchAll(/\]\(([^)]+)\)/g))
+  if (link.includes('\\') || !existsSync(join(root, link))) problems.push(`broken link ${link}`);
+for (const [, section] of out.matchAll(/^## (.+)\n(?!- )/gm))
+  problems.push(`section ${section} is empty`);
+
+if (problems.length) { console.error(`llms.txt cannot be generated:\n- ${problems.join('\n- ')}`); process.exit(1); }
+if (check) console.log('llms.txt can be generated.');
+else { writeFileSync(join(root, 'llms.txt'), out); console.log('llms.txt written.'); }

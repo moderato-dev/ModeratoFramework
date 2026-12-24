@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -101,6 +101,36 @@ describe('Moderato.Sdk', () => {
     test('adds the XML docs of Moderato packages and project references, not of other packages', () => {
       assert.deepEqual(additionalFiles(), ['Company.Shared', 'Moderato.Contracts']);
     });
+  });
+
+  // ADR-0012: an app's module folder holds its tests; publishing or packing the solution leaves them out.
+  test('never packs or publishes a test project', () => {
+    const { IsPackable, IsPublishable } = JSON.parse(evaluate(['-p:IsTestProject=true', '-getProperty:IsPackable,IsPublishable'])).Properties;
+    assert.deepEqual({ IsPackable, IsPublishable }, { IsPackable: 'false', IsPublishable: 'false' });
+  });
+
+  // The Web SDK writes web.config after Publish, also when IsPublishable=false skipped the publish itself (#197).
+  test('publishing a web project that is not publishable succeeds and writes nothing', () => {
+    const sdkProps = fileURLToPath(new URL('../../src/dotnet/Moderato.Sdk/Sdk/Sdk.props', import.meta.url));
+    const dir = mkdtempSync(join(tmpdir(), 'moderato-sdk-'));
+    try {
+      const csproj = join(dir, 'Tool.csproj');
+      writeFileSync(csproj, `<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.Web" />
+  <Import Project="${sdkProps}" />
+  <PropertyGroup><IsPublishable>false</IsPublishable></PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.Web" />
+</Project>`);
+      const { status, stdout } = spawnSync('dotnet', ['msbuild', csproj, '-t:Publish', '-p:Configuration=Release', '-nologo'], { encoding: 'utf8' });
+      assert.equal(status, 0, stdout);
+      assert.deepEqual(readdirSync(dir, { recursive: true }).filter((file) => /web\.config$|publish$/.test(file)), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('still writes the web.config of a project that is published', () => {
+    assert.equal(property('IsTransformWebConfigDisabled'), '');
   });
 
   // ADR-0042: one switch per app adds the multitenancy package that matches each layer package (like UseWPF).

@@ -17,6 +17,6 @@ public sealed class CatalogPerformances(
         if (performance is null)
             return new PerformanceErrors.NotFound(performanceId);
 
-        return new PerformancePriceList(performance.Id, performance.State, performance.PriceList.ToContract());
+        return performance.ToPriceList();
     }
 }

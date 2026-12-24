@@ -6,9 +6,7 @@ import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';
 import { applyDiscountCodeMutation, getOrderQuery } from '@ticketing/api/reservations';
-
-const codeMaxLength = 32;
-const codePattern = /^[A-Za-z0-9-]+$/;
+import { discountCodeMaxLength, discountCodePattern } from '@ticketing/shared';
 
 const discountCodeSchema = (t: Translation<'booking'>['t']) =>
   z.object({
@@ -17,8 +15,8 @@ const discountCodeSchema = (t: Translation<'booking'>['t']) =>
       .check(
         z.trim(),
         z.minLength(1, t('code.required')),
-        z.maxLength(codeMaxLength, t('form.tooLong', { max: codeMaxLength })),
-        z.regex(codePattern, t('code.invalid')),
+        z.maxLength(discountCodeMaxLength, t('form.tooLong', { max: discountCodeMaxLength })),
+        z.regex(discountCodePattern, t('code.invalid')),
       ),
   });
 
@@ -52,10 +50,9 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
           {(field) => (
             <TextField
               {...bindField<string>(field)}
-              maxLength={codeMaxLength}
+              maxLength={discountCodeMaxLength}
               label={t('code.label')}
               description={t('code.description')}
-              pattern="[A-Za-z0-9\-]+"
               autoComplete="off"
               testId="discount-code"
             />

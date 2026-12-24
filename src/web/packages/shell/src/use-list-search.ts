@@ -12,7 +12,7 @@ export interface ListQuery {
   direction?: SortDirection;
 }
 
-/** A `PagedResult`; `totalPages` may be optional in a generated client. */
+// A `PagedResult`; `totalPages` may be optional in a generated client.
 type PageOf = Pick<PagedResult<unknown>, 'page' | 'pageSize' | 'totalItems'> & {
   totalPages?: number | undefined;
 };
@@ -24,8 +24,13 @@ export interface ListSearch<S extends ListQuery> {
   filters: S;
   /** Spread on `<Table>`: controlled sort; a new sort goes back to page 1. Empty for a list without sort. */
   table: { sort?: TableSort; onSortChange?: (sort: TableSort) => void };
-  /** `Pagination` props from a `PagedResult`, or `null` while loading or for a single page. */
+  /** `Pagination` props from a `PagedResult` (test id `pagination`; a second list on the page sets its own after the spread), or `null` while loading or for a single page. */
   pagination: (data: PageOf | undefined) => PaginationProps | null;
+  /**
+   * `Table`'s `isLoading`: no data yet, or a page beyond the last one, which goes to the last page (replacing the
+   * history entry). A list without items stays where it is: that one is empty.
+   */
+  isLoading: (data: PageOf | undefined) => boolean;
   /** Changes filters and goes back to page 1: debounced (typing) and replacing the history entry. */
   setFilters: (patch: Partial<Omit<S, 'page' | 'pageSize' | 'sort' | 'direction'>>) => void;
 }
@@ -53,6 +58,7 @@ export function useListSearch<R extends AnyRoute>(
   const query = useSearch({ from: route.id as never }) as S;
   const navigate = useNavigate();
   const [pending, setPending] = useState<Partial<S>>({});
+  const lastPage = useRef<number>(undefined);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(
     () => () => {
@@ -67,6 +73,23 @@ export function useListSearch<R extends AnyRoute>(
       search: (prev: Record<string, unknown>) => ({ ...prev, ...patch }),
       replace,
     } as never);
+
+  const isBeyondLastPage = (data: PageOf): boolean => {
+    const totalPages = data.totalPages ?? 0;
+    const isBeyond = totalPages > 0 && data.page > totalPages;
+    // Not for the previous page's data, still shown while the last page loads (`keepPreviousData`).
+    if (isBeyond && data.page === query.page) {
+      lastPage.current = totalPages;
+    }
+    return isBeyond;
+  };
+  useEffect(() => {
+    const page = lastPage.current;
+    lastPage.current = undefined;
+    if (page !== undefined) {
+      void write({ page }, true);
+    }
+  });
 
   const setFilters: ListSearch<S>['setFilters'] = (patch) => {
     const next = { ...pending, ...patch } as Partial<S>;
@@ -95,8 +118,9 @@ export function useListSearch<R extends AnyRoute>(
     filters: { ...query, ...pending },
     table,
     pagination: (data) =>
-      data && (data.totalPages ?? 0) > 1
+      data && (data.totalPages ?? 0) > 1 && !isBeyondLastPage(data)
         ? {
+            testId: 'pagination',
             ...paginationOf({ ...data, totalPages: data.totalPages ?? 0 }, (next) => {
               void write({ page: next }, false);
             }),
@@ -105,6 +129,7 @@ export function useListSearch<R extends AnyRoute>(
             },
           }
         : null,
+    isLoading: (data) => data === undefined || isBeyondLastPage(data),
     setFilters,
   };
 }

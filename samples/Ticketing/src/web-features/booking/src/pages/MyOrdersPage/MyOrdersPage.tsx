@@ -13,7 +13,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { findMyOrders } from '../../queries.js';
 import type * as Model from '@ticketing/api/model';
-import { currency } from '../../lib/constants.js';
+import { currency } from '@ticketing/shared';
 import { orderStateTone } from '../../lib/orderStateTone.js';
 import { myOrdersRoute as route } from '../../routes.js';
 
@@ -25,7 +25,7 @@ export function MyOrdersPage() {
   const { user } = useAuth();
   const list = useListSearch(route);
   // The list endpoint answers for the whole tenant: the buyer asks for their own customer id.
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...findMyOrders(user.id, list.query),
     placeholderData: keepPreviousData,
   });
@@ -36,7 +36,7 @@ export function MyOrdersPage() {
       header: t('orders.column.order'),
       isRowHeader: true,
       cell: (o) => (
-        <Link to={`/booking/orders/${o.orderId}`}>
+        <Link to={`/booking/orders/${o.orderId}`} testId={`order-${o.orderId}`}>
           {t('orders.link', { amount: money(o.totalInCents, currency), tickets: o.tickets })}
         </Link>
       ),
@@ -61,9 +61,13 @@ export function MyOrdersPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(o) => o.orderId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={
-          <EmptyState title={t('orders.empty.title')} description={t('orders.empty.description')} />
+          <EmptyState
+            title={t('orders.empty.title')}
+            description={t('orders.empty.description')}
+            testId="no-orders"
+          />
         }
       />
       {pages ? <Pagination {...pages} /> : null}

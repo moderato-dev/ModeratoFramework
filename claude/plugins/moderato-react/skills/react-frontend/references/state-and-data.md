@@ -39,10 +39,11 @@ const { data } = useSuspenseQuery(getDemo(id));                                 
 - Mutation (`src/web/packages/api/test/query.test.tsx`): invalidation of related keys, one Idempotency-Key per `mutate`:
 ```ts
 const save = useApiMutation(setPriceListMutation(performance.performanceId, ifMatch(performance)), { invalidates: [catalogQueries.all()] });
-await save.mutateAsync({ prices });   // no body: cancel.mutateAsync({}) (ApiNoBody)
+save.mutate({ prices }, { onSuccess });   // no body: cancel.mutate({}) (ApiNoBody)
+// Show every failure: <FormProblem error={save.error} /> (forms-and-errors)
 ```
   The path parameter differs per row (a list action): pass a function, `useApiMutation((v: { id: string }, init) => deactivateDiscountCode(v.id, init))`.
   `setData: (data, variables) => queryKey` stores the returned data under a key.
-- Tables use offset paging, server-side sort and filters, all in the URL through `useListSearch` (never a hand-written `navigate({ search })` or a `Pager` per feature); page size `defaultPageSize` (25) or `maxPageSize` (100) from `@moderato-dev/api`, never a literal.
+- Tables use offset paging, server-side sort and filters, all in the URL through `useListSearch` (never a hand-written `navigate({ search })` or a `Pager` per feature); page size `defaultPageSize` (25) or `maxPageSize` (100) from `@moderato-dev/api`, never a literal. Never filter a page of rows in the browser (rows past the page size disappear unnoticed): filter in the query (`findPerformancesQuery({ state: 'OnSale', page, pageSize })`).
 - Polling: `refetchInterval: pollWhile((order) => order?.state === 'AwaitingPayment', orderPollInterval)` (`@moderato-dev/api`) stops when the state moves on; every interval is a named constant in the feature's `lib/constants.ts`.
-- Performance: lazy routes per page, size budget failing CI (`size-budget.json`, `pnpm size`), Core Web Vitals to telemetry.
+- Performance: lazy routes per page, size budget failing CI (`size-budget.json`, `pnpm size`; `initial`: what `dist/index.html` loads first; `each`: per file; `optional`: no match passes, for the page chunks a new app lacks), Core Web Vitals to telemetry.

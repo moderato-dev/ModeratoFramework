@@ -3,12 +3,8 @@ using Microsoft.CodeAnalysis;
 
 namespace Moderato.Modularity.Generators;
 
-/// <summary>
-/// The pipeline key of a scan of the referenced assemblies: compares the references by identity
-/// (<see cref="Comparer"/>), so an edit in the project's own source leaves the scan cached. Keeps the compilation only
-/// until the scan has run: a pipeline value must not keep a Compilation alive. References are immutable, so the same
-/// instances mean the same content.
-/// </summary>
+// References are immutable: the same instances mean the same content, so an edit in the project's source leaves the
+// scan cached. A pipeline value must not keep a Compilation alive.
 internal sealed class ReferenceSet(
     Compilation compilation
 )
@@ -29,14 +25,9 @@ internal sealed class ReferenceSet(
         return found;
     }
 
-    /// <summary>
-    /// True when <paramref name="assembly"/> references the assembly <paramref name="name"/>: skips the BCL and
-    /// third-party packages.
-    /// </summary>
     public static bool UsesAssembly(IAssemblySymbol assembly, string name) =>
         assembly.Modules.Any(module => module.ReferencedAssemblies.Any(reference => reference.Name == name));
 
-    /// <summary>Equal when both hold the same reference instances in the same order.</summary>
     public sealed class Comparer : IEqualityComparer<ReferenceSet>
     {
         public static readonly Comparer Instance = new();

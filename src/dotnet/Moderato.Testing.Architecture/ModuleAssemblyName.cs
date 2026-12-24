@@ -11,12 +11,7 @@ internal enum ModuleLayer
     Module,
 }
 
-/// <summary>
-/// A module project recognised by its assembly name, the same way <c>Moderato.Analyzers</c> does:
-/// <c>&lt;Module&gt;.Domain.Shared</c>, <c>.Domain</c>, <c>.Application.Contracts</c>, <c>.Application</c>,
-/// <c>.Infrastructure.&lt;Adapter&gt;</c>, <c>.Api</c>, <c>.Module</c>. Framework packages (<c>Moderato</c>,
-/// <c>Moderato.*</c> except <c>Moderato.Modules.*</c>) and every other name are not module projects.
-/// </summary>
+// The same rule as ModuleAssembly in Moderato.Analyzers: change both together.
 internal sealed record ModuleAssemblyName(string Name, string Module, ModuleLayer Layer)
 {
     private const string InfrastructureSegment = ".Infrastructure.";

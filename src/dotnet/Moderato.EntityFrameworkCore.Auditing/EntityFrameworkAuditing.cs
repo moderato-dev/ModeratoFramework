@@ -13,20 +13,10 @@ public static class EntityFrameworkAuditing
     /// <summary>The scope key of changes saved outside an audit scope; each such save gets its own scope ID.</summary>
     public const string UnscopedKey = "audit.unscoped";
 
-    /// <summary>
-    /// Audits the module's changes saved through <typeparamref name="TDbContext"/>: every change of a registered row
-    /// becomes an <see cref="AuditRecord"/> in the module's outbox (same <c>SaveChanges</c>), published as
-    /// <c>&lt;module&gt;.audit-recorded.v1</c> (<see cref="AuditRecordedIntegrationEvent"/>); the audit columns
-    /// (<see cref="AuditColumns.HasAuditColumns{TRow}"/>) are stamped on every insert and update. Registers the keyed
-    /// scoped <see cref="IAuditRecordSink"/> and calls <c>AddModeratoAuditing()</c>. Levels and personal-data fields:
-    /// <c>AddAuditPolicy</c>. The module also needs an outbox store
-    /// (<c>m.UseEntityFrameworkOutbox&lt;TDbContext&gt;()</c>).
-    /// </summary>
-    /// <typeparam name="TDbContext">The module's DbContext, registered with <c>AddDbContext</c> (not
-    /// pooled).</typeparam>
-    /// <param name="builder">The module's messaging builder.</param>
-    /// <param name="configure">Which rows are audited as which entity type.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Audits the module's changes saved through <typeparamref name="TDbContext"/>: every change of a
+    /// registered row goes to the module's outbox in the same <c>SaveChanges</c>, and the audit columns are stamped.
+    /// The module also needs <c>UseEntityFrameworkOutbox</c>; levels and personal data:
+    /// <c>AddAuditPolicy</c>.</summary>
     public static ModuleMessagingBuilder UseEntityFrameworkAuditing<TDbContext>(
         this ModuleMessagingBuilder builder,
         Action<AuditedEntitiesBuilder> configure)

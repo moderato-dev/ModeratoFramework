@@ -37,7 +37,6 @@ describe('The browser support plugin', () => {
     return (name: string) => files.get(name) ?? '';
   }
 
-  /** Runs the emitted check with a user agent; returns where it sent the browser, if anywhere. */
   function check(script: string, userAgent: string): string | undefined {
     let target: string | undefined;
     runInNewContext(script, {

@@ -35,5 +35,4 @@ export async function renderAt(path: string, state: FakeState, language = 'en') 
   return { ...app, backend };
 }
 
-export const seatBox = (label: string) =>
-  screen.findByRole('checkbox', { name: new RegExp(`^${label}\\b`) });
+export const seatBox = (label: string) => screen.findByTestId(`seat-${label}`);

@@ -4,9 +4,6 @@ using Microsoft.Extensions.Options;
 
 namespace Moderato.ServiceDefaults;
 
-/// <summary>
-/// Adds the security headers of security-config.md to every response (never overwriting a value an endpoint set).
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

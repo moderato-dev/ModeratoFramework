@@ -79,14 +79,14 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |-|-|-|
 |Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
-|Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes)|
+|Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes; not an `AuthorizationHandler<,>`)|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
 |EF Core maps the aggregate itself (ADR-0050)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
-|Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
+|Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (`customerCare` → `CustomerCarePermissions`, any casing; permissions start with `customer-care.`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
 |Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
 |Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
@@ -98,6 +98,8 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |A response with an `ETag` has an integer `version` property (ADR-0048: clients send it as `If-Match`)|`ApiConventions.ETagResponsesCarryAVersion(responses)`|`ETagResponse` list from `OpenApiDocuments.ETagResponses(document)`; every response with an `ETag` header and an `application/json` body (a 304 has none), per status code; only the schema's own properties; items of editable lists are not checked (#183)|
 |Every subscription and job has a host (ADR-0044)|`HostConventions.EverySubscriptionAndJobHasAHost(web.Services, worker.Services)`|Each host built as deployed; per subscription a host with `MessageReceiving.IsEnabled` that has it, per job a host with `JobProcessing.IsEnabled`; a host whose adapter does not cross processes (in-process, in-memory) only covers its own; no host given fails; fails with the subscriptions and jobs no host runs|
 |The host loads no migrations (ADR-0005)|`HostConventions.HostLoadsNoMigrations(typeof(Program).Assembly)`|Host assembly; walks its references (not System/Microsoft) and reads its `deps.json` when present; fails on `FluentMigrator*` or `*.Migrations` with the reference path|
+|Every project of a module (`<Module>.*`, a module = a `<Module>.Module` project) lies in `src/<Module>/<Project>/`, tests included (ADR-0012)|`FrameworkConventions.ModulesKeepTheirProjectsTogether(root)`|Repository root (`AppRootLocation`, `convention-tests.md`). In an app named like its module, `.Host`, `.Worker`, `.Migrator`, `.ConventionTests` and `.FlowTests` belong to the app|
+|A module with its layers in one project keeps them apart by namespace (ADR-0012)|`FrameworkConventions.ModuleLayersPointInwards(assembly)`|The module's assembly: `<Assembly>.Domain` ← `.Application` ← `.Infrastructure`, `.Api`; only `.Infrastructure` uses the database provider; signatures and method bodies; no layer namespace = nothing to check. For framework modules (`Moderato.Modules.*`); an app's module has a project per layer (MOD0501)|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|Repository root: `global.json`, `package.json` (`@moderato-dev/*`), `.claude/settings.json` marketplace `ref`|
 
 Analyzer-owned only (not repeated): `DateTime.Now` (MOD0301), sealed-record errors (MOD0106), `CancellationToken` forwarding (CA2016), own-module layer direction (MOD0501).
@@ -139,9 +141,8 @@ public sealed class FollowingTheApiConventions(
 ```
 
 ## Limits
-- References: direct assembly references only. Booleans: locals are not reflected; source-generator output (`[GeneratedCode]` and `file`-local types, e.g. OpenAPI XML comments, `[GeneratedRegex]`) is skipped.
-- An error's code is read by building the error once with default arguments.
-- A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
+- References: direct assembly references only. `ModuleLayersPointInwards` does not see a constant of another layer (the compiler copies its value). Booleans: locals are not reflected; source-generator output (`[GeneratedCode]` and `file`-local types, e.g. OpenAPI XML comments, `[GeneratedRegex]`) is skipped.
+- An error's code is read by building the error once with default arguments. A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
 
 ## Rules
 - [Convention tests](../../dotnet-testing/references/convention-tests.md)

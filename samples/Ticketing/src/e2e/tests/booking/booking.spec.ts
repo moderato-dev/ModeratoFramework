@@ -69,4 +69,24 @@ test.describe('Booking tickets', { tag: '@booking' }, () => {
       await second.context.close();
     }
   });
+
+  test('two pages that failed both load again when the buyer comes back', async ({ page }) => {
+    await signIn(page, bob);
+    const failing = /\/api\/(reservations\/orders|catalog\/performances)/;
+    await page.route(failing, (route) => route.fulfill({ status: 500, json: { status: 500 } }));
+    const problem = page.getByTestId('problem');
+    const open = (path: string) => page.locator(`nav a[href="${path}"]`).click();
+    await open('/booking/orders');
+    await expect(problem).toBeVisible({ timeout: 15_000 });
+    await open('/catalog');
+    await expect(page).toHaveURL(/\/catalog/);
+    await expect(problem).toBeVisible({ timeout: 15_000 });
+
+    await page.unroute(failing);
+    await open('/booking/orders');
+    await expect(page.getByRole('grid')).toBeVisible();
+    await open('/catalog');
+    await expect(page.getByRole('grid')).toBeVisible();
+    await expect(problem).toBeHidden();
+  });
 });

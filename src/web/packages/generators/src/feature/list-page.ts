@@ -16,7 +16,7 @@ interface Item {
 export function ${n.pascal}ListPage() {
   const { t } = useTranslation('${n.kebab}');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({ ...list${n.pascal}(list.query), placeholderData: keepPreviousData });
+  const { data } = useQuery({ ...list${n.pascal}(list.query), placeholderData: keepPreviousData });
   const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => item.name },
@@ -31,7 +31,7 @@ export function ${n.pascal}ListPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(item) => item.id}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('empty.title')} />}
       />
       {pages ? <Pagination {...pages} /> : null}
@@ -55,7 +55,6 @@ const items = [
   { id: '9b2e1c55-0d6f-4a8e-b0a4-2f3c1d9e8a10', name: 'Grace' },
 ];
 
-/** A fake backend: the list as the host serves it. */
 function backend(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/${kebabOf(module)}/${n.kebab}') {
@@ -72,7 +71,7 @@ async function renderAt(path: string) {
 describe('${n.title}', () => {
   it('lists the items with their count', async () => {
     render((await renderAt('/${n.kebab}')).element);
-    expect(await screen.findByRole('heading', { level: 1, name: '${n.title}' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('${n.title}');
     expect(await screen.findByTestId('item-count')).toHaveTextContent('2');
     expect(screen.getByRole('rowheader', { name: 'Grace' })).toBeInTheDocument();
   });

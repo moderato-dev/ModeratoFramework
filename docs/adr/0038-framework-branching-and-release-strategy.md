@@ -19,6 +19,9 @@ Holds until 1.0 or until the factory takes over; supersedes the parts below wher
 - **Autonomy:** merge to `main` and publish previews on green gates; the owner reviews afterwards and feedback becomes prioritised issues. Stable releases and decisions stay the owner's.
 - **Cleanup:** a branch is deleted once merged. A `spike/<issue>-<name>` branch is referenced from its issue and deleted when that issue is implemented or refined into a plan (ADR, follow-up issues); the issue records the last commit.
 
+## Amendment 2026-12-23 (owner, #411): promotion reuses the preview's tag
+- A later beta or stable release is promoted from a preview's tagged commit and reuses the files generated there (`llms.txt`, ADR-0014); they are not generated again from a branch. The channels themselves: #152.
+
 ## In short
 - **Trunk-based:** `main` + `release/X.Y` per minor (amendment) + `release/N.x` for the previous major (~1 month). No `develop`, no merging back.
 - **Upstream first:** a fix lands on `main` with a test, then is backported.

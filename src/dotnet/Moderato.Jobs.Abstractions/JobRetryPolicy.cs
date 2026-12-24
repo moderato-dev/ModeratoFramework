@@ -64,10 +64,8 @@ public sealed record JobRetryPolicy
                 : throw new ArgumentOutOfRangeException(nameof(Jitter), value, "From 0 to 1.");
     } = 0.2;
 
-    /// <summary>
-    /// The delay before the next attempt: <c>min(InitialDelay × BackoffFactor^(failedAttempt − 1) × (1 + Jitter × (2 ×
-    /// random − 1)), MaxDelay)</c>, rounded to whole seconds.
-    /// </summary>
+    /// <summary>The delay before the next attempt: <c>min(InitialDelay × BackoffFactor^(failedAttempt − 1) × (1 +
+    /// Jitter × (2 × random − 1)), MaxDelay)</c>, rounded to whole seconds.</summary>
     /// <param name="failedAttempt">The attempt that failed, starting at 1.</param>
     /// <param name="random">A random number from 0 (inclusive) to 1 (exclusive); 0.5 means no jitter.</param>
     /// <returns>The delay.</returns>

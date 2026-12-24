@@ -11,5 +11,5 @@ public sealed record OrderPaid(
     int AmountInCents,
     string Currency,
     IReadOnlyList<string> Seats,
-    DateTimeOffset PaidAt)
-    : IDomainEvent;
+    DateTimeOffset PaidAt
+) : IDomainEvent;

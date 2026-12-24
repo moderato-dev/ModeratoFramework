@@ -8,9 +8,8 @@ namespace Moderato.Auditing;
 /// </summary>
 public interface IAuditPolicy
 {
-    /// <summary>
-    /// The level of an entity type; falls back to the module's level, then to <see cref="AuditLevel.Basic"/>.
-    /// </summary>
+    /// <summary>The level of an entity type; falls back to the module's level, then to
+    /// <see cref="AuditLevel.Basic"/>.</summary>
     /// <param name="moduleName">The module name (<c>banking</c>).</param>
     /// <param name="entityType">The entity type key (<c>account</c>).</param>
     /// <returns>The level.</returns>

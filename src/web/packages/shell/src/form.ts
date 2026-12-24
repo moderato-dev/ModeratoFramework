@@ -4,16 +4,11 @@ import {
   type AnyFieldApi,
   type AnyFormApi,
   type StandardSchemaV1,
+  type ValidationLogicFn,
+  type ValidationLogicProps,
 } from '@tanstack/react-form';
 
 import type { $ZodType } from 'zod/v4/core';
-
-/**
- * Glue between TanStack Form, Zod and the UI contracts. One Zod 4 mini (`zod/mini`) schema per form, written by hand
- * (a form model is not the API body); its messages come from the feature's `t`. Forms use `noValidate`: native
- * attributes (`required`, `maxLength`) stay for assistive technology, the messages come from the schema, shown inline
- * and in the error summary. A failed save is one message above the form: `FormProblem` (errors.tsx).
- */
 
 /** When `schemaValidation` checks before the first submit: on leaving a field (default) or on submit only. */
 export interface SchemaValidationOptions {
@@ -29,9 +24,25 @@ export function schemaValidation<TSchema extends StandardSchemaV1>(
   { mode = 'blur' }: SchemaValidationOptions = {},
 ) {
   return {
-    validationLogic: revalidateLogic({ mode, modeAfterSubmission: 'change' }),
+    validationLogic: withoutOldErrorsOnSubmit(
+      revalidateLogic({ mode, modeAfterSubmission: 'change' }),
+    ),
+    // TanStack refuses the first submit on the errors of the last check, without checking the values of now.
+    canSubmitWhenInvalid: true,
     validators: { onDynamic: schema },
   };
+}
+
+// TanStack stops a submit on a field's old error before it runs the schema, and clears it only on a field with validators.
+function withoutOldErrorsOnSubmit(
+  logic: (props: ValidationLogicProps) => unknown,
+): ValidationLogicFn {
+  return (props) =>
+    logic(
+      props.event.type === 'submit' && !props.validators
+        ? { ...props, validators: { onDynamic: undefined } }
+        : props,
+    );
 }
 
 /** What a field contract shows from its schema: `isRequired` and `maxLength` (no literals in JSX). */

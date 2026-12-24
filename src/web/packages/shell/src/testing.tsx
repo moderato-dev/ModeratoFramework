@@ -12,7 +12,7 @@ import { configureApi, createShellQueryClient } from './api.js';
 import type { BffAuth, User } from './auth.js';
 import { parseRuntimeConfig } from './config.js';
 import { createAppRouter, rootRoute, type Feature, type LayoutComponent } from './routing.js';
-import { ShellProvider } from './start.js';
+import { ShellProvider } from './shell-provider.js';
 
 export interface TestAppOptions {
   features: readonly Feature[];
@@ -48,7 +48,8 @@ export function testApp({
 }: TestAppOptions): TestApp {
   configureApi({ baseUrl: 'http://localhost', fetch });
   const queryClient = createShellQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false } });
+  const defaults = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({ ...defaults, queries: { ...defaults.queries, retry: false } });
   const router = createAppRouter(
     rootRoute.addChildren(features.flatMap<AnyRoute>((f) => [...f.routes])),
     queryClient,

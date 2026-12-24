@@ -29,7 +29,7 @@ describe('selectTags', () => {
     assert.deepEqual(selectTags(['pnpm-lock.yaml.bak'], areas), []));
 
   test('changes no area covers (docs, domain tests) select nothing', () =>
-    assert.deepEqual(selectTags(['README.md', 'tests/Catalog.Domain.Tests/HallTests.cs'], areas), []));
+    assert.deepEqual(selectTags(['README.md', 'src/Catalog/Catalog.Domain.Tests/HallTests.cs', 'src/Catalog/Catalog.IntegrationTests/Halls/AddingAHall.cs'], areas), []));
 
   test('Windows separators match as well', () =>
     assert.deepEqual(selectTags(['src\\web-features\\backoffice\\x.ts'], areas), ['@backoffice']));
@@ -51,6 +51,9 @@ describe('the areas.json of the app template', () => {
 
   test('a change the host depends on selects every area', () =>
     assert.deepEqual(selectTags(['src/ModeratoApp.Host/Program.cs'], template), ['@app', '@browser']));
+
+  test('a change to a value the features share selects every area', () =>
+    assert.deepEqual(selectTags(['src/web-shared/src/currency.ts'], template), ['@app', '@browser']));
 
   test('a change to docs selects nothing', () => assert.deepEqual(selectTags(['README.md'], template), []));
 });

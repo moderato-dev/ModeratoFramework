@@ -8,7 +8,6 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
-/// <summary>What every record of one save shares: scope, who, tenant, when.</summary>
 internal sealed record AuditRecordHeader(
     AuditScopeId ScopeId,
     AuditScopeId? ParentScopeId,
@@ -17,13 +16,9 @@ internal sealed record AuditRecordHeader(
     string? TraceId,
     string? UserId,
     string? TenantId,
-    DateTimeOffset OccurredAt);
+    DateTimeOffset OccurredAt
+);
 
-/// <summary>
-/// One audited entity change, captured before the save (state, original values, changed fields). The record is built
-/// before the save, or after it when the row has store-generated values not known yet (identity keys, their foreign
-/// keys).
-/// </summary>
 internal sealed class PendingAudit
 {
     private readonly EntityEntry _entry;
@@ -50,12 +45,8 @@ internal sealed class PendingAudit
         IsWaitingForTheSave = action != AuditAction.Deleted && entry.Properties.Any(p => p.IsTemporary);
     }
 
-    /// <summary>The row has values the database generates on insert: build the record after the save.</summary>
     public bool IsWaitingForTheSave { get; }
 
-    /// <summary>
-    /// The change of <paramref name="entry"/>, or <see langword="null"/> when nothing audited changed.
-    /// </summary>
     public static PendingAudit? Capture(
         EntityEntry entry,
         AuditedEntity entity,
@@ -104,9 +95,6 @@ internal sealed class PendingAudit
             : new PendingAudit(entry, entity, module, level, action, fields);
     }
 
-    /// <summary>
-    /// An unchanged row whose owned value (<c>OwnsOne</c>) changed (set, changed or removed): the row changed.
-    /// </summary>
     public static bool HasChangedOwnedValue(EntityEntry entry) =>
         entry.State == EntityState.Unchanged
         && entry.References
@@ -155,9 +143,6 @@ internal sealed class PendingAudit
         }
     }
 
-    /// <summary>
-    /// The deleted owned value with the same key as the added <paramref name="value"/>: the instance it replaces.
-    /// </summary>
     private static EntityEntry? Replaced(EntityEntry value)
     {
         var key = value.Metadata.FindPrimaryKey();
@@ -190,11 +175,8 @@ internal sealed class PendingAudit
         Changes = _level >= AuditLevel.Full ? [.. _fields.Select(Change).OfType<AuditFieldChange>()] : [],
     };
 
-    /// <summary>
-    /// The tenant stamped on a tenant-owned row; it wins over the scope's tenant: in host maintenance the scope has
-    /// none and the row names it. <see langword="null"/> before the tenant write guard has run (the scope's tenant is
-    /// the same then).
-    /// </summary>
+    // Wins over the scope's tenant: host maintenance has none and the row names it. Null before the tenant write guard
+    // has run.
     private string? RowTenant() =>
         _entry.Properties.FirstOrDefault(
             p => IsOwningTenant(
@@ -225,16 +207,9 @@ internal sealed class PendingAudit
         && !(property.IsShadowProperty() && AuditColumns.IsAuditColumn(property.Name))
         && !IsOwningTenant(property);
 
-    /// <summary>
-    /// The tenant column of a tenant-owned row: a shadow <see cref="TenantId"/> property (<c>IsTenantOwned()</c> of
-    /// <c>Moderato.EntityFrameworkCore.MultiTenancy</c>), stamped by its write guard.
-    /// </summary>
     private static bool IsOwningTenant(IReadOnlyProperty property) =>
         property.IsShadowProperty() && property.ClrType == typeof(TenantId);
 
-    /// <summary>
-    /// A typed value: enums by name, strongly typed IDs and other converted values by their stored form.
-    /// </summary>
     internal static AuditValue? ToAuditValue(IProperty property, object? value)
     {
         if (value is null)
@@ -269,14 +244,11 @@ internal sealed class PendingAudit
         };
     }
 
-    /// <summary>
-    /// A field of the change: the property entry is read again when the record is built (after the save for generated
-    /// values).
-    /// </summary>
     private sealed record AuditedField(
         PropertyEntry Property,
         string Field,
         bool IsValueExcluded,
         object? Original,
-        bool IsRemoved);
+        bool IsRemoved
+    );
 }

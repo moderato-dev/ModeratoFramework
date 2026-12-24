@@ -1,8 +1,8 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using Microsoft.Extensions.Time.Testing;
 
 namespace Moderato.Http.Tests;
 
@@ -19,9 +19,13 @@ internal sealed class Outbound : IAsyncDisposable
 {
     public const string ClientName = "payments";
 
+    public static readonly TimeSpan ClockStep = TimeSpan.FromMilliseconds(50);
+
+    private static readonly TimeSpan RealTimeBudget = TimeSpan.FromSeconds(30);
+
     private readonly IHost _host;
 
-    private Outbound(IHost host, ScriptedHandler network, FakeTimeProvider time)
+    private Outbound(IHost host, ScriptedHandler network, BackoffTrackingTimeProvider time)
     {
         _host = host;
         Network = network;
@@ -30,7 +34,7 @@ internal sealed class Outbound : IAsyncDisposable
 
     public ScriptedHandler Network { get; }
 
-    public FakeTimeProvider Time { get; }
+    public BackoffTrackingTimeProvider Time { get; }
 
     public IServiceProvider Services => _host.Services;
 
@@ -44,7 +48,7 @@ internal sealed class Outbound : IAsyncDisposable
         Dictionary<string, string?>? configuration = null)
     {
         var network = new ScriptedHandler();
-        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+        var time = new BackoffTrackingTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var host = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = environment });
         if (configuration is not null)
             host.Configuration.AddInMemoryCollection(configuration);
@@ -85,19 +89,32 @@ internal sealed class Outbound : IAsyncDisposable
     private static IEnumerable<Exception> Flatten(Exception exception) =>
         exception is AggregateException aggregate ? aggregate.InnerExceptions.SelectMany(Flatten) : [exception];
 
-    /// <summary>
-    /// Completes a call that waits on fake time (backoff, timeouts) by moving the clock in small steps.
-    /// </summary>
+    /// <summary>Completes a call that waits on fake time (backoff, timeouts).</summary>
     public async Task<T> RunAsync<T>(Task<T> call)
     {
-        for (var step = 0; step < 5_000_000 && !call.IsCompleted; step++)
+        while (await WaitsOnTimeAsync(call))
+            Time.Advance(ClockStep);
+
+        return await call;
+    }
+
+    /// <summary>
+    /// True once the call waits on fake time (a hanging attempt or a backoff), false once it completed. Move the clock
+    /// only then: while the pipeline still works, a moving clock lets later timeouts pass before their turn.
+    /// </summary>
+    public async Task<bool> WaitsOnTimeAsync(Task call)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (!call.IsCompleted)
         {
-            Time.Advance(TimeSpan.FromMilliseconds(50));
-            await Task.Yield();
+            if (Network.HasHangingAttempt || Time.HasPendingBackoff)
+                return true;
+
+            Assert.True(elapsed.Elapsed < RealTimeBudget, "The call neither finished nor waited on fake time.");
+            await Task.Delay(1, TestContext.Current.CancellationToken);
         }
 
-        Assert.True(call.IsCompleted, "The call did not finish within the fake time budget.");
-        return await call;
+        return false;
     }
 
     public async ValueTask DisposeAsync()

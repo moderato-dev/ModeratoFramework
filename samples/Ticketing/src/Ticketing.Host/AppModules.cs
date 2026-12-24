@@ -43,7 +43,9 @@ public static class AppModules
         if (audited.Length > 0)
             builder.AddAuditModule(audit => audit
                 .AuditedModules(audited)
-                .UseSqlServerConnectionString(HostSettings.AuditConnectionStringName));
+                .UseSqlServerConnectionString(
+                    HostSettings.AuditConnectionStringName,
+                    fallbackName: HostSettings.DefaultConnectionStringName));
 
         return builder;
     }

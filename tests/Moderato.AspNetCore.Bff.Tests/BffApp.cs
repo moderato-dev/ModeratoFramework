@@ -55,10 +55,11 @@ internal sealed class BffApp : IAsyncDisposable
         Action<BffOptions>? configure = null,
         Action<WebApplicationBuilder>? arrange = null,
         string environmentName = "Testing",
-        bool hasSessionStore = true)
+        bool hasSessionStore = true,
+        bool isPublicClient = false)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
-        var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
+        var identityProvider = new FakeOidcProvider(IdentityProviderOptions(isPublicClient), time);
         var backchannel = identityProvider.CreateBackchannelHandler();
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environmentName });
         builder.WebHost.UseTestServer();
@@ -66,7 +67,7 @@ internal sealed class BffApp : IAsyncDisposable
         {
             ["Moderato:Bff:Authority"] = identityProvider.Issuer,
             ["Moderato:Bff:ClientId"] = ClientId,
-            ["Moderato:Bff:ClientSecret"] = ClientSecret,
+            ["Moderato:Bff:ClientSecret"] = isPublicClient ? null : ClientSecret,
             ["Moderato:Bff:RoleClaimType"] = "realm_access.roles",
             ["Moderato:Bff:RolePermissions:teller:0"] = ReadAccounts,
             ["Moderato:Bff:RolePermissions:teller:1"] = OpenAccounts,
@@ -100,8 +101,6 @@ internal sealed class BffApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
-        // the host's UseRateLimiter needs the services; the local sign-in adds its policy
-        builder.Services.AddRateLimiter(_ => { });
         builder.Services.AddModeratoTenantResolution();
         if (hasSessionStore)
             // the real stores run on the real clock
@@ -186,13 +185,13 @@ internal sealed class BffApp : IAsyncDisposable
     }
 
     // Keycloak-style: roles in realm_access.roles, as the app reads them.
-    private static FakeOidcProviderOptions IdentityProviderOptions()
+    private static FakeOidcProviderOptions IdentityProviderOptions(bool isPublicClient)
     {
         var options = new FakeOidcProviderOptions
         {
             Issuer = new Uri("https://idp.test/realms/test"),
             ClientId = ClientId,
-            ClientSecret = ClientSecret,
+            ClientSecret = isPublicClient ? null : ClientSecret,
             RoleClaimType = "realm_access.roles",
         };
         options.RedirectUris.Add("https://app.test/bff/signin-oidc");

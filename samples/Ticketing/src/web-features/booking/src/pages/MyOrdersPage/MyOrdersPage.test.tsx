@@ -18,10 +18,9 @@ describe('My orders', () => {
       },
     ];
     const { backend } = await renderAt('/booking/orders', newState({ orders }));
-    expect(await screen.findByRole('link', { name: /€90.00/ })).toHaveAttribute(
-      'href',
-      `/booking/orders/${orderId}`,
-    );
+    const order = await screen.findByTestId(`order-${orderId}`);
+    expect(order).toHaveTextContent('€90.00');
+    expect(order).toHaveAttribute('href', `/booking/orders/${orderId}`);
     expect(backend.recorded.find((r) => r.method === 'QUERY')?.body).toMatchObject({
       customerId: 'buyer-1',
     });
@@ -29,6 +28,6 @@ describe('My orders', () => {
 
   it('says so when there are no orders', async () => {
     await renderAt('/booking/orders', newState());
-    expect(await screen.findByText('You have no orders yet')).toBeInTheDocument();
+    expect(await screen.findByTestId('no-orders')).toHaveTextContent('You have no orders yet');
   });
 });

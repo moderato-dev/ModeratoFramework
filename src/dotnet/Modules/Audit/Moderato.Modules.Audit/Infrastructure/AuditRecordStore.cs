@@ -1,0 +1,39 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Moderato.Auditing.Primitives;
+using Moderato.Modules.Audit.Application;
+
+namespace Moderato.Modules.Audit.Infrastructure;
+
+internal sealed class AuditRecordStore(
+    AuditDbContext db
+) : IAuditRecordStore
+{
+    public Task<bool> ContainsAsync(Guid recordId, CancellationToken cancellationToken) =>
+        db.Records.AnyAsync(r => r.RecordId == recordId, cancellationToken);
+
+    public async Task AddAsync(AuditRecordedIntegrationEvent record, CancellationToken cancellationToken)
+    {
+        db.Records.Add(ToRow(record));
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);   // the inbox row commits with it
+    }
+
+    private static AuditRecordRow ToRow(AuditRecordedIntegrationEvent record) => new()
+    {
+        RecordId = record.RecordId,
+        TenantId = record.TenantId,
+        ScopeId = record.ScopeId,
+        ParentScopeId = record.ParentScopeId,
+        ScopeKey = record.ScopeKey,
+        ScopeParameters = JsonSerializer.Serialize(record.ScopeParameters, JsonSerializerOptions.Web),
+        TraceId = record.TraceId,
+        UserId = record.UserId,
+        OccurredAt = record.OccurredAt,
+        Module = record.Module,
+        EntityType = record.EntityType,
+        EntityId = record.EntityId,
+        Action = record.Action,
+        EventKey = record.EventKey,
+        Changes = JsonSerializer.Serialize(record.Changes, JsonSerializerOptions.Web),
+    };
+}

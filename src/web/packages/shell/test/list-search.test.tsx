@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { query, renderAt } from './list-page.js';
+import { query, renderAt, shown } from './list-page.js';
 
 describe('List search: the state of a list page lives in the URL', () => {
   it('reads page, size, text, sort and filters from the URL', async () => {
@@ -83,12 +83,40 @@ describe('List search: the state of a list page lives in the URL', () => {
     const pagination = JSON.parse(
       (await screen.findByLabelText('pagination')).textContent,
     ) as unknown[];
-    expect(pagination[0]).toMatchObject({ page: 1, pageSize: 25, totalItems: 60, totalPages: 3 });
+    expect(pagination[0]).toMatchObject({
+      page: 1,
+      pageSize: 25,
+      totalItems: 60,
+      totalPages: 3,
+      testId: 'pagination',
+    });
     expect(pagination.slice(1)).toEqual([null, null]);
   });
 
   it('gives a list without sort columns no table sort', async () => {
     renderAt('/cards?sort=name');
     expect(await screen.findByLabelText('table')).toHaveTextContent('{}');
+  });
+
+  it('goes to the last page from a page beyond it, never showing an empty list or an impossible range', async () => {
+    shown.length = 0;
+    const { router, history } = renderAt('/orders?page=99&tab=history');
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ page: 2, tab: 'history' });
+    });
+    expect(await screen.findByText(/page 2/)).toBeInTheDocument();
+    expect(new Set(shown)).toEqual(new Set(['loading', 'page 2 of 2']));
+    expect(history.length).toBe(1);
+  });
+
+  it('leaves a list without any item on its page: that one is empty', async () => {
+    const { router } = renderAt('/orders?page=3&q=none');
+    expect(await screen.findByLabelText('orders')).toHaveTextContent('empty');
+    expect(router.state.location.search).toMatchObject({ page: 3 });
+  });
+
+  it('is loading as long as there is no data', async () => {
+    renderAt('/orders');
+    expect(await screen.findByLabelText('orders')).toHaveTextContent('page 1 true');
   });
 });

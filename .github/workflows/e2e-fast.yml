@@ -58,6 +58,9 @@ jobs:
           pnpm install --no-frozen-lockfile
           dotnet dev-certs https
           pnpm --filter @ticketing/e2e exec playwright install --with-deps chromium
+      - name: The host of E2E-full (tools/E2eHost) starts; its flows run in the nightly
+        working-directory: samples/Ticketing
+        run: node scripts/e2e/run.mjs --check-host
       - name: E2E-fast, every area
         working-directory: samples/Ticketing
         run: node scripts/e2e/run.mjs

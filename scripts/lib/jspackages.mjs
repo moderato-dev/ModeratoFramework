@@ -1,7 +1,10 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Relative POSIX paths of the package.json of every package, feature and the playground under src/web (the pnpm workspace). */
+/**
+ * Relative POSIX paths of the package.json of every workspace package (pnpm-workspace.yaml): packages, features and the playground
+ * under src/web, and the frontend of a framework module in its module folder (ADR-0012).
+ */
 export function jsManifests(root) {
   const web = join(root, 'src', 'web');
   const manifests = [];
@@ -12,6 +15,9 @@ export function jsManifests(root) {
       if (entry.isDirectory() && existsSync(join(base, entry.name, 'package.json'))) manifests.push(`src/web/${group}/${entry.name}/package.json`);
   }
   if (existsSync(join(web, 'playground', 'package.json'))) manifests.push('src/web/playground/package.json');
+  const modules = join(root, 'src', 'dotnet', 'Modules');
+  if (existsSync(modules))
+    for (const module of readdirSync(modules)) if (existsSync(join(modules, module, 'web', 'package.json'))) manifests.push(`src/dotnet/Modules/${module}/web/package.json`);
   return manifests;
 }
 

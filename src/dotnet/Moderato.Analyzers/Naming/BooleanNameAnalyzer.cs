@@ -5,12 +5,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Moderato.Analyzers.Naming;
 
-/// <summary>
-/// MOD0201: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and parameters start with Is, Has, Can, Was or Had
-/// (<c>IsBlocked</c>, <c>isBlocked</c>, <c>_isBlocked</c>). Skipped: names the declaration does not choose (overrides,
-/// interface implementations, <c>disposing</c>, extension receivers, extern methods) and record positional properties
-/// (their parameter is checked). Locals and lambda parameters are not checked.
-/// </summary>
+/// <summary>MOD0201: boolean (<c>bool</c>, <c>bool?</c>) properties, fields and parameters start with Is, Has, Can, Was
+/// or Had (<c>IsBlocked</c>, <c>isBlocked</c>, <c>_isBlocked</c>). Skipped: names the declaration does not choose
+/// (overrides, interface implementations, <c>disposing</c>, extension receivers, extern methods) and record positional
+/// properties (their parameter is checked). Locals and lambda parameters are not checked.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class BooleanNameAnalyzer : DiagnosticAnalyzer
 {
@@ -104,7 +102,7 @@ public sealed class BooleanNameAnalyzer : DiagnosticAnalyzer
         || (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
             && nullable.TypeArguments[0].SpecialType == SpecialType.System_Boolean);
 
-    /// <summary>False for overrides and interface implementations: the base declaration chose the name.</summary>
+    // An override or interface implementation does not choose its name: the base declaration did.
     private static bool IsChosenName(ISymbol member)
     {
         if (member.IsOverride)

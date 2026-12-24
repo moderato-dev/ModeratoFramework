@@ -120,11 +120,34 @@ describe('every React package', () => {
 });
 
 describe('every package', () => {
-  it('warns when a file passes 150 lines of code', async () => {
-    const code =
-      Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
-    expect(await lint('library', 'typed', 'src/long.ts', code)).toContain('max-lines');
-  });
+  const longFile =
+    Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
+
+  it.each<ModeratoRole>(['library', 'node', 'e2e'])(
+    'fails when a file passes 150 lines of code (%s)',
+    async (role) => {
+      const eslint = new ESLint({
+        cwd: join(fixtures, 'typed'),
+        overrideConfigFile: true,
+        overrideConfig: moderato({
+          tsconfigRootDir: join(fixtures, 'typed'),
+          role,
+          typeChecked: false,
+        }),
+      });
+      const [result] = await eslint.lintText(longFile, {
+        filePath: join(fixtures, 'typed/src/long.ts'),
+      });
+      expect(result?.messages).toMatchObject([{ ruleId: 'max-lines', severity: 2 }]);
+    },
+  );
+
+  it.each(['src/Page.test.tsx', 'src/Page.stories.tsx', 'test/backend.ts', 'tests/a.spec.ts'])(
+    'lets a test or story be longer: %s',
+    async (file) => {
+      expect(await lint('library', 'typed', file, longFile)).not.toContain('max-lines');
+    },
+  );
 
   it('counts no blank lines or comments toward the file size', async () => {
     const lines = Array.from({ length: 150 }, (_, i) => `export const a${i} = ${i};\n\n// note`);
@@ -134,14 +157,21 @@ describe('every package', () => {
   });
 
   it('skips generated files for the size guard', async () => {
-    const code =
-      Array.from({ length: 151 }, (_, i) => `export const a${i} = ${i};`).join('\n') + '\n';
-    expect(await lint('library', 'typed', 'src/api.gen.ts', code)).not.toContain('max-lines');
+    expect(await lint('library', 'typed', 'src/api.gen.ts', longFile)).not.toContain('max-lines');
   });
 
   it('requires braces on a one-line if', async () => {
     const code = 'export function f(x: boolean) {\n  if (x) return;\n  return 1;\n}\n';
     expect(await lint('library', 'typed', 'src/guard.ts', code)).toContain('curly');
+  });
+});
+
+describe('a package of end-to-end flows', () => {
+  it('allows a non-null assertion outside its specs too: every file is test code', async () => {
+    const code = 'export const first = (ids: string[]) => ids[0]!;\n';
+    const rule = '@typescript-eslint/no-non-null-assertion';
+    expect(await lint('e2e', 'typed', 'tests/shared/personas.ts', code)).not.toContain(rule);
+    expect(await lint('library', 'typed', 'src/personas.ts', code)).toContain(rule);
   });
 });
 

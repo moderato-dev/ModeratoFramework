@@ -18,7 +18,7 @@ The Reservations module (`reservations`): seatings (one per performance on sale)
 Endpoints that accept several permissions use `RequireAnyPermission`.
 
 ## Rules worth knowing
-- Price = Catalog base price × demand factor of the seating's level (Low 0.90, Normal 1.00, High 1.15, Peak 1.30), rounded half away from zero to a cent; an order fixes its prices at the hold. Thresholds: `Reservations.Domain/Seatings/DemandPricingPolicy.cs`, specified in `tests/Reservations.Domain.Tests/Seatings/PricingByDemand.cs`.
+- Price = Catalog base price × demand factor of the seating's level (Low 0.90, Normal 1.00, High 1.15, Peak 1.30), rounded half away from zero to a cent; an order fixes its prices at the hold. Thresholds: `Reservations.Domain/Seatings/DemandPricingPolicy.cs`, specified in `src/Reservations/Reservations.Domain.Tests/Seatings/PricingByDemand.cs`.
 - Discount: the best single one of the order's code and the group discount (≥ 4 tickets, 10 %); a tie goes to the group; the total never drops below 50 % of the subtotal.
 - Holding saves the seating (contended: version conflict → 409) and then creates the order, both in the request's idempotency transaction; a lost order's hold lapses by itself.
 - A code is unique per tenant: an existing one → `DiscountCodeErrors.NotAvailable` (`discount-codes.not-available`, 409). Two creates of the same code at once: the unique index refuses the second as a 500 (no framework mapping of a unique-index violation to a domain error yet).
@@ -37,7 +37,7 @@ Jobs: `reservations.expire-hold` (delayed), `reservations.cancel-order` (enqueue
 
 ## Payments
 - Read by Payments: `IPayableOrders.GetAsync(orderId, ct)` → `PayableOrder(OrderId, AmountInCents, Currency, State, ExpiresAt, CustomerId)` (`Reservations.Application.Contracts/Orders`; `CustomerId` = who may see the payment).
-- Subscribed in `ReservationsModule.Install` (thin `IIntegrationEventHandler`s in `Orders/RecordPayment`: `RecordSucceededPayment`, `RecordFailedPayment`; tested in `tests/Reservations.IntegrationTests/Payments` and `tests/Ticketing.FlowTests`):
+- Subscribed in `ReservationsModule.Install` (thin `IIntegrationEventHandler`s in `Orders/RecordPayment`: `RecordSucceededPayment`, `RecordFailedPayment`; tested in `src/Reservations/Reservations.IntegrationTests/Payments` and `tests/Ticketing.FlowTests`):
 
 |Event|Calls|Effect|
 |-|-|-|

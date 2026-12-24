@@ -30,11 +30,9 @@ public sealed partial class ModuleConventions
     private static readonly string[] BclOnlyPrefixes =
         ["System.", "Microsoft.VisualBasic.", "Microsoft.Win32.", "Microsoft.Bcl."];
 
-    /// <summary>
-    /// Rule: a module references another module only through that module's <c>Application.Contracts</c> (its
+    /// <summary>Rule: a module references another module only through that module's <c>Application.Contracts</c> (its
     /// <c>Domain.Shared</c> only next to them). Checks the direct assembly references of every configured assembly.
-    /// Also enforced while typing by analyzer MOD0502.
-    /// </summary>
+    /// Also enforced while typing by analyzer MOD0502.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions ModulesReferenceOnlyContracts()
     {
@@ -70,11 +68,9 @@ public sealed partial class ModuleConventions
         return this;
     }
 
-    /// <summary>
-    /// Rule: Domain and Domain.Shared reference only BCL-only assemblies (no EF Core, ASP.NET Core, infrastructure),
-    /// Domain.Shared not even <c>Moderato.Domain</c>, and neither sees a layer above it. Also enforced while typing by
-    /// analyzers MOD0503/MOD0504.
-    /// </summary>
+    /// <summary>Rule: Domain and Domain.Shared reference only BCL-only assemblies (no EF Core, ASP.NET Core,
+    /// infrastructure), Domain.Shared not even <c>Moderato.Domain</c>, and neither sees a layer above it. Also enforced
+    /// while typing by analyzers MOD0503/MOD0504.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions DomainIsPure()
     {

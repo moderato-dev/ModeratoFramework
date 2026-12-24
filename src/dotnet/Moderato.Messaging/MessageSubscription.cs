@@ -17,7 +17,8 @@ public sealed record MessageSubscription(
     string Module,
     string MessageType,
     Type EventType,
-    Type HandlerType)
+    Type HandlerType
+)
 {
     /// <summary>
     /// The job a timeout subscription schedules (<c>m.On&lt;TEvent&gt;().ScheduleTimeout&lt;TJob, TArgs&gt;(...)</c>);

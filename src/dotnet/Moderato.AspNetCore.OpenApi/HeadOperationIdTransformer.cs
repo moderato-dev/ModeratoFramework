@@ -5,11 +5,7 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// One endpoint for GET and HEAD (<c>MapGetAndHead</c>) has one name, so both operations would get the same
-/// <c>operationId</c>, which client generators refuse. The HEAD operation gets <c>Head</c> + the name without a leading
-/// <c>Get</c>: <c>GetSeat</c> → <c>HeadSeat</c>, <c>Seat</c> → <c>HeadSeat</c>.
-/// </summary>
+// One endpoint for GET and HEAD has one name; client generators refuse two operations with the same operationId.
 internal sealed class HeadOperationIdTransformer : IOpenApiOperationTransformer
 {
     public Task TransformAsync(

@@ -111,4 +111,5 @@ public sealed record AuditColumnValues(
     DateTimeOffset CreatedAt,
     string? CreatedBy,
     DateTimeOffset ChangedAt,
-    string? ChangedBy);
+    string? ChangedBy
+);

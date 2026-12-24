@@ -46,9 +46,6 @@ public sealed class UnionDiagnosticSuppressor : DiagnosticSuppressor
         }
     }
 
-    /// <summary>
-    /// The nearest declared type is a union; for CA2225 the diagnostic must sit on a conversion operator in it.
-    /// </summary>
     private static bool IsInUnion(
         SyntaxNode node,
         SemanticModel model,

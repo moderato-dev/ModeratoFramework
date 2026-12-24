@@ -1,16 +1,10 @@
 namespace Moderato.Cli;
 
-/// <summary>
-/// Where the app is generated. Empty = missing, or only what a freshly created repository holds: .git, README*,
-/// LICENSE*, .gitignore, .gitattributes (and a staging folder left by an earlier run). Anything else needs --force.
-/// </summary>
+// Empty also means a freshly created repository: only .git, a README, LICENSE or ignore file.
 internal static class TargetDirectory
 {
     private const string AttributesFile = ".gitattributes";
 
-    /// <summary>
-    /// Files a repository host creates with a new repository; their content is kept (ignore files: merged).
-    /// </summary>
     private static readonly string[] MergedFiles = [".gitignore", AttributesFile];
 
     private static bool IsOwnedByTheRepository(string name) =>
@@ -21,7 +15,6 @@ internal static class TargetDirectory
     private static bool IsAllowed(string name) =>
         IsOwnedByTheRepository(name) || MergedFiles.Contains(name) || name == StartPlan.Staging;
 
-    /// <summary>The entries that make the directory non-empty, in ordinal name order.</summary>
     public static IReadOnlyList<string> Blockers(string path) =>
         Directory.Exists(path)
             ? [
@@ -30,11 +23,6 @@ internal static class TargetDirectory
             ]
             : [];
 
-    /// <summary>
-    /// Moves the generated entries up. An existing README or LICENSE in any form wins over the generated one; an
-    /// existing .gitattributes keeps its own lines before the generated ones (the generated rules win), the ignore
-    /// files keep theirs after them; anything else is replaced (only reachable with --force).
-    /// </summary>
     public static void MoveGenerated(string from, string to)
     {
         var existing = Directory.EnumerateFileSystemEntries(to).Select(Path.GetFileName).OfType<string>().ToList();
@@ -61,7 +49,6 @@ internal static class TargetDirectory
         Directory.Delete(from, recursive: true);
     }
 
-    /// <summary>Removes a staging folder (an earlier run, or a failed one); nothing in it is the user's.</summary>
     public static void RemoveStaging(string root)
     {
         var staging = Path.Combine(root, StartPlan.Staging);

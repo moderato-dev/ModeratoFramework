@@ -20,10 +20,7 @@ const withSeconds = {
   timeZoneName: undefined,
 } as const;
 
-/**
- * The date and time styles of Moderato.Localization (.NET `d`, `D`, `t`, `T`), so a message formats identically in
- * the browser and in a ProblemDetails `detail` (tests/Shared/LocalizationContract).
- */
+// The .NET styles `d`, `D`, `t`, `T`: a message formats as in a ProblemDetails `detail` (tests/Shared/LocalizationContract).
 const formats: Partial<Formats> = {
   date: { short: numeric, medium: numeric, long: written, full: written },
   time: { medium: withSeconds, long: withSeconds, full: withSeconds },
@@ -33,7 +30,7 @@ const maxCached = 2000;
 const cache = new Map<string, IntlMessageFormat>();
 const intlCache = new Map<string, unknown>();
 
-/** One Intl formatter per locale and options (they are expensive to create). */
+// Intl formatters are expensive to create.
 function memoized<T>(kind: string, create: () => T, ...key: unknown[]): T {
   const id = `${kind}\u0000${JSON.stringify(key)}`;
   let formatter = intlCache.get(id) as T | undefined;
@@ -82,7 +79,7 @@ function compile(pattern: string, { locale, timeZone }: FormatOptions): IntlMess
   return compiled;
 }
 
-/** FormatJS prints a falsy value that is no number or string as '' (`false`); the backend prints `true`/`false`. */
+// FormatJS prints a falsy value that is no number or string as '' (`false`); the backend prints `true`/`false`.
 function withBooleansAsText(values: MessageValues): MessageValues {
   if (!Object.values(values).some((value) => typeof value === 'boolean')) {
     return values;
@@ -98,7 +95,7 @@ function withBooleansAsText(values: MessageValues): MessageValues {
 const isoDate = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** A date-only string is a calendar day: `new Date(value)` would be UTC midnight, the day before west of UTC. */
+// A date-only string is a calendar day: `new Date(value)` would be UTC midnight, the day before west of UTC.
 function toDate(value: string): Date {
   const match = dateOnly.exec(value);
   return match
@@ -106,7 +103,6 @@ function toDate(value: string): Date {
     : new Date(value);
 }
 
-/** The names of the `{x, date}` and `{x, time}` arguments, also inside plural and select options. */
 function dateArguments(
   elements: readonly MessageFormatElement[],
   names = new Set<string>(),

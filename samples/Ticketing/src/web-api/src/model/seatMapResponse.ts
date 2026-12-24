@@ -21,6 +21,8 @@ export interface SeatMapResponse {
   priceLevel: PriceLevel;
   /** Sold and held seats, in percent of all seats (rounded down). */
   occupancyPercentage: number;
+  /** At most this many seats in one order. */
+  maxSeatsPerOrder: number;
   closedReason?: null | SalesClosedReason;
   /** Every seat, in layout order; a lapsed hold shows as free. */
   seats: SeatMapSeat[];

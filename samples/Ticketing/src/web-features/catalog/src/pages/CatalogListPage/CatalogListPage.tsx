@@ -1,25 +1,30 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { useListSearch } from '@moderato-dev/shell';
 import {
   Badge,
   EmptyState,
   Link,
   PageHeader,
+  Pagination,
   Stack,
   Table,
   Text,
   type TableColumn,
 } from '@moderato-dev/ui-contracts';
-import { useQuery } from '@tanstack/react-query';
-import { findPerformances } from '../../queries.js';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type * as Model from '@ticketing/api/model';
+import { findPerformancesOnSale } from '../../queries.js';
+import { catalogListRoute as route } from '../../routes.js';
 
 export function CatalogListPage() {
   const { t } = useTranslation('catalog');
-  const { data, isPending } = useQuery({
-    ...findPerformances,
-    select: (page) => page.items.filter((p) => p.state === 'OnSale'),
+  const list = useListSearch(route);
+  const { data } = useQuery({
+    ...findPerformancesOnSale(list.query),
+    placeholderData: keepPreviousData,
   });
-  const rows = data ?? [];
-  const columns: TableColumn<(typeof rows)[number]>[] = [
+  const pages = list.pagination(data);
+  const columns: TableColumn<Model.PerformanceListItem>[] = [
     {
       id: 'title',
       header: t('column.title'),
@@ -41,13 +46,21 @@ export function CatalogListPage() {
     <Stack gap="lg">
       <PageHeader title={t('title')} description={t('description')} />
       <Table
+        {...list.table}
         caption={t('title')}
         columns={columns}
-        rows={rows}
+        rows={data?.items ?? []}
         getRowId={(p) => p.performanceId}
-        isLoading={isPending}
-        emptyState={<EmptyState title={t('empty.title')} description={t('empty.description')} />}
+        isLoading={list.isLoading(data)}
+        emptyState={
+          <EmptyState
+            title={t('empty.title')}
+            description={t('empty.description')}
+            testId="nothing-on-sale"
+          />
+        }
       />
+      {pages ? <Pagination {...pages} /> : null}
     </Stack>
   );
 }

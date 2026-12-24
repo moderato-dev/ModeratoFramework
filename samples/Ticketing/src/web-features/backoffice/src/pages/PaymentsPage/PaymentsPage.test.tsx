@@ -6,12 +6,16 @@ import { hallId, paymentId, soon, fakeHost, renderAt } from '../../../test/app.j
 describe('Payments', () => {
   it('refunds a succeeded payment with a reason', async () => {
     const { host } = await renderAt('/backoffice/payments');
-    await userEvent.click(await screen.findByRole('button', { name: 'Refund' }));
+    await userEvent.click(await screen.findByTestId(`refund-${paymentId}`));
     const dialog = await screen.findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Refund payment' }));
-    expect(await within(dialog).findByText('Enter a reason.')).toBeInTheDocument();
-    await userEvent.type(within(dialog).getByLabelText(/Reason/), 'Buyer asked');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Refund payment' }));
+    await userEvent.click(within(dialog).getByTestId('confirm-refund'));
+    await waitFor(() => {
+      expect(within(dialog).getByTestId('refund-reason')).toHaveAccessibleDescription(
+        'Enter a reason.',
+      );
+    });
+    await userEvent.type(within(dialog).getByTestId('refund-reason'), 'Buyer asked');
+    await userEvent.click(within(dialog).getByTestId('confirm-refund'));
     await waitFor(() => {
       expect(host.calls.find((c) => c.path.endsWith('/refund'))?.body).toEqual({
         reason: 'Buyer asked',
@@ -35,13 +39,13 @@ describe('Payments', () => {
       },
     ];
     await renderAt('/backoffice/payments', fakeHost({ payments }));
-    await screen.findByText('Failed');
-    expect(screen.queryByRole('button', { name: 'Refund' })).not.toBeInTheDocument();
+    await screen.findByTestId('payment-status-Failed');
+    expect(screen.queryByTestId(`refund-${paymentId}`)).not.toBeInTheDocument();
   });
 
   it('offers no refund without the refund permission', async () => {
     await renderAt('/backoffice/payments', fakeHost(), ['payments.read']);
-    await screen.findByText('Succeeded');
-    expect(screen.queryByRole('button', { name: 'Refund' })).not.toBeInTheDocument();
+    await screen.findByTestId('payment-status-Succeeded');
+    expect(screen.queryByTestId(`refund-${paymentId}`)).not.toBeInTheDocument();
   });
 });

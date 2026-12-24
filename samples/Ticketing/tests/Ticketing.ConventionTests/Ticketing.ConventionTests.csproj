@@ -13,8 +13,17 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Moderato.Layer.Testing" />
     <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
-    <ProjectReference Include="../../src/*/*/*.csproj" />
+    <!-- The projects of every module, without the tests in its folder. -->
+    <ProjectReference Include="../../src/*/*/*.csproj" Exclude="../../src/*/*Tests/*.csproj" />
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The app root, for the tests that read or write it (AppRootLocation): the output may sit outside the checkout. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppRoot</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>

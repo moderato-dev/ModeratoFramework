@@ -23,28 +23,16 @@ public static class AuditedEndpointConventionBuilderExtensions
     public static RouteHandlerBuilder Audited(this RouteHandlerBuilder builder, string key) =>
         AddScope(builder, key, isRead: false, readOf: null, parameters: null);
 
-    /// <summary>
-    /// Runs the handler inside the audit scope <paramref name="key"/> with parameters from the endpoint's one argument
-    /// of type <typeparamref name="TArgument"/>: <c>.Audited("audit.accounts.opened", (OpenAccountRequest r) => new() {
-    /// ["accountName"] = r.Name })</c>.
-    /// </summary>
-    /// <typeparam name="TArgument">The type of exactly one endpoint parameter (request body, route value).</typeparam>
-    /// <param name="builder">The endpoint builder.</param>
-    /// <param name="key">The audit key.</param>
-    /// <param name="parameters">The scope's typed parameters.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Runs the handler inside the audit scope <paramref name="key"/> with parameters from the endpoint's one
+    /// argument of type <typeparamref name="TArgument"/>: <c>.Audited("audit.accounts.opened", (OpenAccountRequest r)
+    /// => new() { ["accountName"] = r.Name })</c>.</summary>
     public static RouteHandlerBuilder Audited<TArgument>(
         this RouteHandlerBuilder builder, string key, Func<TArgument, Dictionary<string, AuditValue>> parameters) =>
         AddScope(builder, key, isRead: false, readOf: null, FromArgument(parameters));
 
-    /// <summary>
-    /// Runs the handler inside the audit scope <paramref name="key"/> with parameters from the call, for parameters
-    /// from several arguments: <c>call => new() { ["customerId"] = call.GetArgument&lt;long&gt;(0) }</c>.
-    /// </summary>
-    /// <param name="builder">The endpoint builder.</param>
-    /// <param name="key">The audit key.</param>
-    /// <param name="parameters">The scope's typed parameters.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Runs the handler inside the audit scope <paramref name="key"/> with parameters from the call, for
+    /// parameters from several arguments: <c>call => new() { ["customerId"] = call.GetArgument&lt;long&gt;(0)
+    /// }</c>.</summary>
     public static RouteHandlerBuilder Audited(
         this RouteHandlerBuilder builder,
         string key,
@@ -54,17 +42,9 @@ public static class AuditedEndpointConventionBuilderExtensions
         return AddScope(builder, key, isRead: false, readOf: null, parameters);
     }
 
-    /// <summary>
-    /// Audits a read: the scope begins only when the module's policy sets <paramref name="entityType"/> to
-    /// <see cref="AuditLevel.Reads"/> (decided once, when the endpoint is built); otherwise the endpoint has no filter.
-    /// </summary>
-    /// <typeparam name="TArgument">The type of exactly one endpoint parameter.</typeparam>
-    /// <param name="builder">The endpoint builder.</param>
-    /// <param name="key">The audit key, e.g. <c>audit.statements.viewed</c>.</param>
-    /// <param name="moduleName">The module (<c>IModule.Name</c>).</param>
-    /// <param name="entityType">The entity type as in the module's audit policy.</param>
-    /// <param name="parameters">The scope's typed parameters.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Audits a read: the scope begins only when the module's policy sets <paramref name="entityType"/> to
+    /// <see cref="AuditLevel.Reads"/> (decided once, when the endpoint is built); otherwise the endpoint has no
+    /// filter.</summary>
     public static RouteHandlerBuilder AuditedRead<TArgument>(
         this RouteHandlerBuilder builder,
         string key,

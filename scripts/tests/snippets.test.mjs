@@ -119,9 +119,9 @@ describe('injectSnippets', () => {
 
 describe('projectLabel', () => {
   test('is the path from the folder holding the project folder', () => {
-    const projects = new Set(['tests/Banking/src/Banking/Banking.Domain', 'tests/Banking/tests/Banking.Domain.Tests']);
+    const projects = new Set(['tests/Banking/src/Banking/Banking.Domain', 'tests/Banking/src/Banking/Banking.Domain.Tests']);
     assert.equal(projectLabel('tests/Banking/src/Banking/Banking.Domain/Accounts/Account.cs', projects), 'Banking.Domain/Accounts/Account.cs');
-    assert.equal(projectLabel('tests/Banking/tests/Banking.Domain.Tests/StoredCustomers.cs', projects), 'Banking.Domain.Tests/StoredCustomers.cs');
+    assert.equal(projectLabel('tests/Banking/src/Banking/Banking.Domain.Tests/StoredCustomers.cs', projects), 'Banking.Domain.Tests/StoredCustomers.cs');
   });
   test('is the file name when no project folder holds the file', () => {
     assert.equal(projectLabel('tests/Banking/Directory.Build.props', new Set()), 'Directory.Build.props');

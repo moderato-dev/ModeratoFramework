@@ -9,22 +9,16 @@ using Moderato.Contracts;
 
 namespace Moderato.AspNetCore.Endpoints;
 
-/// <summary>
-/// Paging defaults for a <see cref="PageRequest"/> bound from the query string with <c>[AsParameters]</c>.
-/// ASP.NET Core binds an absent value as <c>default</c> (0), not the property initializer, so <c>GET /accounts</c>
-/// would be page 0 and fail validation. This convention adds the initializer values (<c>page=1</c>, <c>pageSize=25</c>)
-/// and the value of every other non-nullable value-type property (a <c>bool</c> filter left at <c>false</c>, which
-/// ASP.NET Core otherwise requires: a bodiless 400) to the query before binding, only where the request omits them.
-/// </summary>
+/// <summary>Paging defaults for a <see cref="PageRequest"/> bound with <c>[AsParameters]</c>: ASP.NET Core binds an
+/// absent value as 0, not the property initializer. Adds the initializer values, only where the request omits
+/// them.</summary>
 public static class PageDefaults
 {
-    /// <summary>
-    /// Applies the paging defaults to the endpoints of <paramref name="builder"/> that take an <c>[AsParameters]</c>
-    /// <see cref="PageRequest"/>. Module groups get it from <see cref="EndpointRouteBuilderExtensions.MapModules"/>.
-    /// </summary>
+    /// <summary>Applies the paging defaults to the endpoints of <paramref name="builder"/> that take an
+    /// <c>[AsParameters]</c> <see cref="PageRequest"/>. Module groups get it from
+    /// <see cref="EndpointRouteBuilderExtensions.MapModules"/>.</summary>
     /// <typeparam name="TBuilder">The endpoint or group builder.</typeparam>
     /// <param name="builder">The endpoint or group.</param>
-    /// <returns>The same builder.</returns>
     public static TBuilder WithPageDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IEndpointConventionBuilder
     {
@@ -44,9 +38,6 @@ public static class PageDefaults
         return builder;
     }
 
-    /// <summary>
-    /// Whether a handler parameter is a <see cref="PageRequest"/> (query string or body): the endpoint answers a list.
-    /// </summary>
     internal static bool IsPaged(MethodInfo method) =>
         method.GetParameters().Any(parameter => typeof(PageRequest).IsAssignableFrom(parameter.ParameterType));
 

@@ -4,10 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace Moderato.Cli;
 
-/// <summary>
-/// The parameters of a new app: the JSON Schema shipped in the tool (moderato-app.schema.json). Flags, help, prompts
-/// and the validation of answers all read it, so one file documents and checks every parameter.
-/// </summary>
 internal sealed class AppSchema
 {
     private const string ResourceName = "moderato-app.schema.json";
@@ -20,7 +16,6 @@ internal sealed class AppSchema
         Required = [.. root["required"]!.AsArray().Select(r => (string)r!)];
     }
 
-    /// <summary>The schema as shipped, for `moderato schema`.</summary>
     public string Text { get; }
 
     public IReadOnlyList<SchemaProperty> Properties { get; }
@@ -35,15 +30,10 @@ internal sealed class AppSchema
         return new AppSchema(reader.ReadToEnd());
     }
 
-    /// <summary>A property by its name or its flag (with or without the dashes).</summary>
     public SchemaProperty? Find(string topic) =>
         Properties.FirstOrDefault(
             p => p.Name == topic || (p.Flag is not null && (p.Flag == topic || p.Flag[2..] == topic)));
 
-    /// <summary>
-    /// The problems of the answers, one line each (empty: valid). Checks the keywords the schema uses:
-    /// additionalProperties false, type, enum, pattern and, for <paramref name="isComplete"/> answers, required.
-    /// </summary>
     public IReadOnlyList<string> Validate(JsonObject answers, bool isComplete)
     {
         var problems = new List<string>();
@@ -69,10 +59,6 @@ internal sealed class AppSchema
     }
 }
 
-/// <summary>
-/// One parameter: a property of the schema with its Moderato annotations (x-ask, x-template-parameter, x-enum-titles,
-/// x-unique-list).
-/// </summary>
 internal sealed record SchemaProperty(
     string Name,
     string Type,
@@ -83,14 +69,11 @@ internal sealed record SchemaProperty(
     string? Pattern,
     string? Ask,
     string? TemplateParameter,
-    bool IsUniqueList)
+    bool IsUniqueList
+)
 {
-    /// <summary>
-    /// The command-line flag (--kebab-case of the name); none for the app name (an argument) and $schema.
-    /// </summary>
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
 
-    /// <summary>$schema: allowed in an answers file for editors, not a parameter.</summary>
     public bool IsSchemaKeyword => Name == "$schema";
 
     public static SchemaProperty From(string name, JsonObject node) => new(
@@ -105,7 +88,6 @@ internal sealed record SchemaProperty(
         (string?)node["x-template-parameter"],
         (bool?)node["x-unique-list"] ?? false);
 
-    /// <summary>Why the value does not fit this property, or null.</summary>
     public string? Problem(JsonNode? value)
     {
         if (Type == "boolean")
@@ -131,14 +113,8 @@ internal sealed record SchemaProperty(
         return null;
     }
 
-    /// <summary>
-    /// How to give a missing choice ("; pass --auth fake|oidc"), or empty for a property without a flag or choices.
-    /// </summary>
     public string Pass() => Flag is not null && Enum.Count > 0 ? $"; pass {Flag} {string.Join('|', Enum)}" : "";
 
-    /// <summary>
-    /// The title of an enum value for people (CLAUDE.md, help), or null for a value without one (undecided).
-    /// </summary>
     public string? Title(string value) => EnumTitles.GetValueOrDefault(value);
 
     private static string Kebab(string name) =>

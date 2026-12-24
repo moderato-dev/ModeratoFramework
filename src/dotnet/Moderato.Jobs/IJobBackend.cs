@@ -7,15 +7,9 @@ namespace Moderato.Jobs;
 /// </summary>
 public interface IJobBackend
 {
-    /// <summary>Stores a job to run at <paramref name="runAt"/>, or as soon as possible.</summary>
-    /// <param name="envelope">The job.</param>
-    /// <param name="runAt">The earliest run time; <see langword="null"/> = now.</param>
-    /// <param name="deduplicationKey">
-    /// Already scoped by tenant and job name. While a job with this key is pending (scheduled, enqueued, running or
-    /// waiting for a retry), store nothing and return that job's ID. Free again once the job succeeded, died or was
-    /// cancelled.
-    /// </param>
-    /// <param name="cancellationToken">Cancels storing.</param>
+    /// <summary>Stores a job to run at <paramref name="runAt"/>, or as soon as possible. While a job with
+    /// <paramref name="deduplicationKey"/> is pending (running and waiting for a retry included), store nothing and
+    /// return that job's ID; the key is free once the job succeeded, died or was cancelled.</summary>
     /// <returns>The job ID: stable over all attempts.</returns>
     Task<string> EnqueueAsync(
         JobEnvelope envelope,

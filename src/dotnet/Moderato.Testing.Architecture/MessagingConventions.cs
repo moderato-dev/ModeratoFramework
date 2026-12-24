@@ -16,12 +16,9 @@ public static class MessagingConventions
     private const string RegisteredRule = "Every message handler is registered.";
     private const string PublishedRule = "Every subscribed integration event is published by a module of the app.";
 
-    /// <summary>
-    /// Rule: every non-abstract class in <paramref name="assemblies"/> is registered for every event it handles
-    /// (<see cref="IIntegrationEventHandler{TEvent}"/>, <see cref="IDomainEventHandler{TEvent}"/>)
-    /// (<c>m.On&lt;TEvent&gt;().HandleWith&lt;THandler&gt;()</c>, <c>m.Handles&lt;TEvent, THandler&gt;()</c>); an
-    /// unregistered handler never runs.
-    /// </summary>
+    /// <summary>Rule: every handler class in <paramref name="assemblies"/> (the modules' Application assemblies) is
+    /// registered for every event it handles (<c>m.On&lt;TEvent&gt;()</c>, <c>m.Handles&lt;TEvent, THandler&gt;()</c>);
+    /// an unregistered handler never runs.</summary>
     /// <param name="registry">The app's registry.</param>
     /// <param name="assemblies">The modules' Application assemblies.</param>
     public static void EveryHandlerIsRegistered(IMessagingRegistry registry, IEnumerable<Assembly> assemblies)
@@ -48,13 +45,9 @@ public static class MessagingConventions
         Convention.Require(RegisteredRule, offenders);
     }
 
-    /// <summary>
-    /// Rule: a module subscribes only to integration events a module of the app publishes
+    /// <summary>Rule: a module subscribes only to integration events a module of the app publishes
     /// (<c>m.Publishes&lt;TEvent&gt;()</c>); otherwise the subscription waits forever. Events another service or system
-    /// publishes are listed in <paramref name="publishedElsewhere"/>.
-    /// </summary>
-    /// <param name="registry">The registry of the whole app: every module, also those a worker host runs.</param>
-    /// <param name="publishedElsewhere">Integration event types published outside the app.</param>
+    /// publishes are listed in <paramref name="publishedElsewhere"/>.</summary>
     /// <exception cref="ArgumentException">A listed type is no integration event.</exception>
     public static void EverySubscribedEventIsPublished(IMessagingRegistry registry, params Type[] publishedElsewhere)
     {

@@ -5,10 +5,7 @@ using Microsoft.OpenApi;
 
 namespace Moderato.AspNetCore.OpenApi;
 
-/// <summary>
-/// ASP.NET Core's XML comment generator parses an <c>&lt;example&gt;</c> as JSON, so <c>17</c> on a string property (an
-/// ID as invariant text) becomes the number 17. The example of a string is a string.
-/// </summary>
+// The XML comment generator parses an example as JSON: 17 on a string property becomes the number 17.
 internal sealed class StringExampleSchemaTransformer : IOpenApiSchemaTransformer
 {
     public Task TransformAsync(

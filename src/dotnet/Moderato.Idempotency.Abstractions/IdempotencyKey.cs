@@ -11,11 +11,6 @@ namespace Moderato.Idempotency.Abstractions;
 public sealed record IdempotencyKey
 {
     /// <summary>Creates the key.</summary>
-    /// <param name="tenantId">The request's tenant; <see langword="null"/> = host scope.</param>
-    /// <param name="userId">The request's user; <see langword="null"/> = anonymous.</param>
-    /// <param name="endpoint">The endpoint: method and route pattern, e.g. <c>POST
-    /// /customers/{customerId:long}/accounts</c>.</param>
-    /// <param name="key">The header value.</param>
     /// <exception cref="ArgumentException"><paramref name="endpoint"/> or <paramref name="key"/> is blank.</exception>
     public IdempotencyKey(string? tenantId, string? userId, string endpoint, string key)
     {

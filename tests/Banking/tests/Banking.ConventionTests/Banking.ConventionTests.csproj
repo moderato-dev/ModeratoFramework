@@ -17,7 +17,16 @@
     <ProjectReference Include="../../src/Banking.Migrator/Banking.Migrator.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The app root, for the tests that read or write it (AppRootLocation): the output may sit outside the checkout. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppRoot</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>

@@ -25,5 +25,5 @@ export function PaymentStatus({ orderId }: { orderId: string }) {
       </Link>
     );
   }
-  return <Spinner label={t('payment.preparing')} />;
+  return <Spinner label={t('payment.preparing')} testId="payment-preparing" />;
 }

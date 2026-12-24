@@ -24,7 +24,8 @@ public sealed record PerformancePutOnSaleIntegrationEvent(
     DateTimeOffset StartsAt,
     DateTimeOffset EndsAt,
     IReadOnlyList<PerformanceSeat> Seats,
-    IReadOnlyList<PerformancePrice> Prices) : IIntegrationEvent<PerformancePutOnSaleIntegrationEvent>
+    IReadOnlyList<PerformancePrice> Prices
+) : IIntegrationEvent<PerformancePutOnSaleIntegrationEvent>
 {
     /// <summary>The wire name; a breaking body change is a new type with <c>.v2</c>.</summary>
     public static string MessageType => "catalog.performance-put-on-sale.v1";

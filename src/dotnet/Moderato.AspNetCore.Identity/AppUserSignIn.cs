@@ -9,11 +9,6 @@ using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.AspNetCore.Identity;
 
-/// <summary>
-/// Every sign-in scheme's way to the session (ADR-0036): login → app user (known, resolved, or created by the sign-in
-/// policy), roles from the role source (copied onto the app user), permissions from the role providers; and the role
-/// refresh.
-/// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -28,25 +23,11 @@ internal sealed class AppUserSignIn(
     TimeProvider time
 )
 {
-    /// <summary>
-    /// The <see cref="AuthenticationProperties.Items"/> key that marks a cookie sign-in as one that went through
-    /// <see cref="SignInAsync"/>: without it, the BFF cookie refuses the sign-in (every session is an app user's).
-    /// </summary>
+    // The BFF cookie refuses a sign-in without this mark: every session is an app user's.
     public const string SignedInItem = ".moderato.identity.app-user";
 
-    /// <summary>Marks a cookie sign-in as an app user's (<see cref="SignedInItem"/>).</summary>
-    /// <param name="properties">The sign-in's authentication properties.</param>
     public static void Mark(AuthenticationProperties properties) => properties.Items[SignedInItem] = "1";
 
-    /// <summary>
-    /// The app user of a sign-in, or <see langword="null"/> when refused (policy, disabled app user).
-    /// </summary>
-    /// <param name="scheme">The sign-in scheme.</param>
-    /// <param name="login">The login.</param>
-    /// <param name="displayName">The name of a new app user.</param>
-    /// <param name="signIn">The scheme's principal.</param>
-    /// <param name="fixedRoles">Roles that bypass the role source (personas).</param>
-    /// <param name="ct">The cancellation token.</param>
     public async Task<SignedIn?> SignInAsync(
         string scheme,
         UserLoginInfo login,
@@ -69,12 +50,6 @@ internal sealed class AppUserSignIn(
         return new SignedIn(user, await PermissionsAsync(user.Roles, ct));
     }
 
-    /// <summary>
-    /// The refreshed session principal, or <see langword="null"/> when the app user is gone or disabled (the session
-    /// ends).
-    /// </summary>
-    /// <param name="session">The session's principal.</param>
-    /// <param name="ct">The cancellation token.</param>
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
     {
         if (session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value is not { } scheme
@@ -94,12 +69,6 @@ internal sealed class AppUserSignIn(
             permissions.Value.ClaimType);
     }
 
-    /// <summary>
-    /// The session principal for <paramref name="signedIn"/>, from the scheme's session claims (name, session id,
-    /// tenant, ...).
-    /// </summary>
-    /// <param name="session">The session claims without app user and permissions.</param>
-    /// <param name="signedIn">The signed-in app user.</param>
     public ClaimsPrincipal SessionFor(ClaimsPrincipal session, SignedIn signedIn) =>
         SessionClaims.ForAppUser(session, signedIn.User.Id, signedIn.Permissions, permissions.Value.ClaimType);
 
@@ -161,12 +130,8 @@ internal sealed class AppUserSignIn(
         [.. roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 }
 
-/// <summary>A signed-in app user and the permissions of its roles.</summary>
-/// <param name="User">The app user.</param>
-/// <param name="Permissions">The permissions, ordered.</param>
 internal sealed record SignedIn(AppUser User, IReadOnlyList<string> Permissions);
 
-/// <summary>The session's claims with the app user id as <c>sub</c> and the permissions of its roles.</summary>
 internal static class SessionClaims
 {
     public const string Subject = "sub";
@@ -187,7 +152,6 @@ internal static class SessionClaims
             new ClaimsIdentity(claims, identity.AuthenticationType, identity.NameClaimType, identity.RoleClaimType));
     }
 
-    /// <summary>Whether two session principals carry the same claims (type and value, order ignored).</summary>
     public static bool AreSame(ClaimsPrincipal session, ClaimsPrincipal other) =>
         Ordered(session).SequenceEqual(Ordered(other));
 

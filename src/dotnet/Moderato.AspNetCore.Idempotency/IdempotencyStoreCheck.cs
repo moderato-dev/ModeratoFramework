@@ -7,11 +7,8 @@ using Moderato.Idempotency.Abstractions;
 
 namespace Moderato.AspNetCore.Idempotency;
 
-/// <summary>
-/// Fails the start outside Development when an idempotent endpoint of a module (<c>MapModules()</c>) has no store keyed
-/// by its module name: it would silently use the default store, whose claim does not commit with the module's changes.
-/// Runs after the server started (<see cref="IHostedLifecycleService.StartedAsync"/>), when every endpoint is mapped.
-/// </summary>
+// Without a store keyed by its module, an endpoint would silently use the default store, whose claim does not commit
+// with the module's changes. Runs after the server started: only then is every endpoint mapped.
 internal sealed class IdempotencyStoreCheck(
     IServiceProvider services,
     IHostEnvironment environment

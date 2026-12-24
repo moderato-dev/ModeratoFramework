@@ -10,7 +10,7 @@ import {
   generateClient,
   writeClient,
   type GeneratedFiles,
-} from '../src/node/generate.js';
+} from '../src/node/index.js';
 import { main } from '../src/node/cli.js';
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
@@ -39,6 +39,16 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
     expect(files['index.ts']).toContain("export * from './banking/banking.js'");
   });
 
+  // The spelling of `pnpm gen:feature` (its import) and of the host's route; orval alone writes `oauth2-clients`.
+  it.each([
+    ['HrModule', 'hr-module'],
+    ['OAuth2Clients', 'o-auth-2-clients'],
+  ])('puts the operations of module %s in the folder %s', async (tag, folder) => {
+    const get = { operationId: 'getThing', tags: [tag], responses: { 204: { description: '' } } };
+    const client = await generateClient({ ...document, paths: { '/thing': { get } } });
+    expect(client[`${folder}/index.ts`]).toContain(`export * from './${folder}.js'`);
+  });
+
   it('generates a QUERY operation with method QUERY and a body', () => {
     const banking = files['banking/banking.ts'] ?? '';
     expect(banking).toMatch(
@@ -58,7 +68,6 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
 });
 
 describe('one client per app: a folder per module with query and mutation options (#284)', () => {
-  /** The fixture (tag Banking) plus a second module: a GET and a DELETE without a body. */
   const twoModules = {
     ...document,
     paths: {

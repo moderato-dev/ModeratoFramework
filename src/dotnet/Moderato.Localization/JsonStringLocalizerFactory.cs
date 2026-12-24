@@ -31,7 +31,6 @@ public sealed class JsonStringLocalizerFactory : IStringLocalizerFactory
         _localizer = new JsonStringLocalizer(Translator);
     }
 
-    /// <summary>Gets the shared lookup and formatting.</summary>
     internal Translator Translator { get; }
 
     /// <inheritdoc/>

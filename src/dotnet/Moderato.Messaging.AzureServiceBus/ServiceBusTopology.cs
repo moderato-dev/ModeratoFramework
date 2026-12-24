@@ -25,14 +25,13 @@ public sealed record ServiceBusSubscriptionDefinition(
     string Name,
     string Subscription,
     string Module,
-    string MessageType);
+    string MessageType
+);
 
-/// <summary>
-/// The Service Bus entities a registry needs, computed without I/O: the single source for Bicep input
+/// <summary>The Service Bus entities a registry needs, computed without I/O: the single source for Bicep input
 /// (<see cref="ToJson"/>), the emulator (<see cref="ToEmulatorConfig"/>), opt-in provisioning and the convention test
 /// (<see cref="FindDifferences"/>). Entities are listed in ordinal name order, so the output does not depend on
-/// registration order.
-/// </summary>
+/// registration order.</summary>
 public sealed class ServiceBusTopology
 {
     /// <summary>
@@ -74,12 +73,8 @@ public sealed class ServiceBusTopology
     /// <summary>The entity settings.</summary>
     public ServiceBusTopologySettings Settings { get; }
 
-    /// <summary>
-    /// Computes the topology: a topic per module that publishes or whose messages are subscribed to (the module prefix
-    /// of the wire name), a subscription per registry subscription.
-    /// </summary>
-    /// <param name="registry">The host's messaging registry.</param>
-    /// <param name="settings">The entity settings.</param>
+    /// <summary>Computes the topology: a topic per module that publishes or whose messages are subscribed to (the
+    /// module prefix of the wire name), a subscription per registry subscription.</summary>
     /// <returns>The topology.</returns>
     /// <exception cref="InvalidOperationException">Two names collide (Service Bus names ignore case).</exception>
     public static ServiceBusTopology FromRegistry(IMessagingRegistry registry, ServiceBusTopologySettings settings)
@@ -131,20 +126,15 @@ public sealed class ServiceBusTopology
     public ServiceBusSubscriptionDefinition? FindSubscription(string subscription) =>
         _bySubscription.GetValueOrDefault(subscription);
 
-    /// <summary>
-    /// The topology as JSON for Bicep (<c>loadJsonContent</c>): <c>topics[]</c> and <c>subscriptions[]</c>, each with
-    /// <c>properties</c>
-    /// in ARM names (passed through as is) and a <c>rule</c>; <c>module</c>, <c>messageType</c>, <c>subscription</c>
-    /// are for people and tests.
-    /// </summary>
+    /// <summary>The topology as JSON for Bicep (<c>loadJsonContent</c>): <c>topics[]</c> and <c>subscriptions[]</c>,
+    /// each with <c>properties</c> in ARM names (passed through as is) and a <c>rule</c>; <c>module</c>,
+    /// <c>messageType</c>, <c>subscription</c> are for people and tests.</summary>
     /// <returns>Indented JSON.</returns>
     public string ToJson() => ToJsonNode().ToJsonString(Indented);
 
-    /// <summary>
-    /// The emulator's <c>Config.json</c> (mounted at <c>/ServiceBus_Emulator/ConfigFiles/Config.json</c>): the same
-    /// entities in the preset namespace <see cref="EmulatorNamespace"/>, capped at the emulator's limits (time to live
-    /// 1 h, duplicate detection 5 min), console logging.
-    /// </summary>
+    /// <summary>The emulator's <c>Config.json</c> (mounted at <c>/ServiceBus_Emulator/ConfigFiles/Config.json</c>): the
+    /// same entities in the preset namespace <see cref="EmulatorNamespace"/>, capped at the emulator's limits (time to
+    /// live 1 h, duplicate detection 5 min), console logging.</summary>
     /// <returns>Indented JSON.</returns>
     public string ToEmulatorConfig()
     {
@@ -211,11 +201,9 @@ public sealed class ServiceBusTopology
         return config.ToJsonString(Indented);
     }
 
-    /// <summary>
-    /// Compares declared infrastructure (JSON in the shape of <see cref="ToJson"/>, e.g. the file Bicep loads) with
-    /// this topology: missing and extra topics and subscriptions, and every property and rule that differs. Extra
-    /// properties in the declaration are ignored.
-    /// </summary>
+    /// <summary>Compares declared infrastructure (JSON in the shape of <see cref="ToJson"/>, e.g. the file Bicep loads)
+    /// with this topology: missing and extra topics and subscriptions, and every property and rule that differs. Extra
+    /// properties in the declaration are ignored.</summary>
     /// <param name="declaredJson">The declared topology.</param>
     /// <returns>One line per difference; empty when they match.</returns>
     public IReadOnlyList<string> FindDifferences(string declaredJson)

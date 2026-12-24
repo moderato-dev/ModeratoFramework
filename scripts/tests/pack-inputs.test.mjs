@@ -4,7 +4,7 @@ import { isPackInput, packInputsHash, packIsCurrent } from '../lib/pack-inputs.m
 
 describe('isPackInput', () => {
   test('package sources, templates and the shared build files are inputs', () => {
-    for (const f of ['src/dotnet/Moderato.Domain/Entity.cs', 'src/web/packages/ui/src/index.ts', 'templates/app/README.md', 'Directory.Packages.props', 'version.json', 'global.json', 'pnpm-lock.yaml']) {
+    for (const f of ['src/dotnet/Moderato.Domain/Entity.cs', 'src/dotnet/Modules/Audit/Moderato.Modules.Audit/AuditModule.cs', 'templates/module/src/ModeratoModule/ModeratoModule.Domain.Tests/ModeratoModule.Domain.Tests.csproj', 'src/web/packages/ui/src/index.ts', 'templates/app/README.md', 'Directory.Packages.props', 'version.json', 'global.json', 'pnpm-lock.yaml']) {
       assert.equal(isPackInput(f), true, f);
     }
   });
@@ -12,7 +12,7 @@ describe('isPackInput', () => {
     assert.equal(isPackInput('claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md'), true);
   });
   test('docs, skills, samples, tests, scripts and CI are not inputs', () => {
-    for (const f of ['docs/MAINTAINING.md', 'claude/plugins/x/SKILL.md', 'samples/Ticketing/a.cs', 'tests/Banking/a.cs', 'scripts/template-smoke.mjs', '.github/workflows/ci.yml', 'src/devcontainer/Dockerfile', 'README.md', 'llms.txt']) {
+    for (const f of ['docs/MAINTAINING.md', 'claude/plugins/x/SKILL.md', 'samples/Ticketing/a.cs', 'tests/Banking/a.cs', 'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/a.cs', 'scripts/template-smoke.mjs', '.github/workflows/ci.yml', 'src/devcontainer/Dockerfile', 'README.md']) {
       assert.equal(isPackInput(f), false, f);
     }
   });

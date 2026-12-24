@@ -4,14 +4,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Moderato.Analyzers.Results;
 
-/// <summary>
-/// Syntactic flow check for MOD0102: is <c>x.Value</c> dominated by a success check of the same <c>x</c>?
-/// Recognised: guard clauses (<c>if (x.IsFailure) return/throw/break/continue;</c>) before the read in any enclosing
-/// block, <c>if (x.IsSuccess)</c> / <c>else</c> of <c>if (x.IsFailure)</c>, ternaries, <c>&amp;&amp;</c> and <c>||</c>,
-/// <c>while (x.IsSuccess)</c>, <c>x is { IsSuccess: true }</c>, comparisons with <c>true</c>/<c>false</c>, and the
-/// success lambda of <c>x.Match</c>. Not tracked (so reported): checks stored in a bool local, assertions, switches on
-/// <c>IsSuccess</c>. Not tracked (so silently accepted): reassignment of <c>x</c> between check and read.
-/// </summary>
+// Syntactic. Reported although checked: checks in a bool local, assertions, switches on IsSuccess. Accepted although
+// unsafe: reassignment between check and read.
 internal sealed class ResultGuards
 {
     private readonly ExpressionSyntax _receiver;
@@ -118,9 +112,6 @@ internal sealed class ResultGuards
         && member.Name.Identifier.ValueText == ResultTypeNames.Match
         && IsSameTarget(member.Expression, _receiver);
 
-    /// <summary>
-    /// When <paramref name="condition"/> evaluates to <paramref name="isTrue"/>, the receiver is a success.
-    /// </summary>
     private bool WhenSucceeds(ExpressionSyntax condition, bool isTrue)
     {
         switch (condition)
@@ -200,7 +191,6 @@ internal sealed class ResultGuards
         && _symbols.IsResult(property.ContainingType)
         && IsSameTarget(member.Expression, _receiver);
 
-    /// <summary>A local, parameter, or a field/property chain on <c>this</c>, a local or a parameter.</summary>
     private bool IsStable(ExpressionSyntax expression) => IsSameTarget(expression, expression);
 
     private bool IsSameTarget(ExpressionSyntax left, ExpressionSyntax right)

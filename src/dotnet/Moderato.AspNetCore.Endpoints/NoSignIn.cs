@@ -10,11 +10,9 @@ namespace Moderato.AspNetCore.Endpoints;
 /// <summary>An app without user sign-in (<c>--auth none</c>, ADR-0036).</summary>
 public static class NoSignInServiceCollectionExtensions
 {
-    /// <summary>
-    /// Registers one default authentication scheme that never signs anybody in: an endpoint that requires authorization
-    /// answers 401 (challenge) or 403 (forbid) as Problem Details, instead of failing with 500 because no scheme
-    /// exists. Endpoints that allow anonymous access are unaffected.
-    /// </summary>
+    /// <summary>Registers one default authentication scheme that never signs anybody in: an endpoint that requires
+    /// authorization answers 401 (challenge) or 403 (forbid) as Problem Details, instead of failing with 500 because no
+    /// scheme exists. Endpoints that allow anonymous access are unaffected.</summary>
     /// <param name="services">The services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddModeratoNoSignIn(this IServiceCollection services)

@@ -2,9 +2,7 @@ import { defaultPageSize, maxPageSize } from '@moderato-dev/api';
 import type { SortDirection } from '@moderato-dev/ui-contracts';
 import { z } from 'zod/mini';
 
-// The URL state of a list page (ADR-0056): `validateSearch: listSearch(['name', 'capacity'], { sort: 'name' })`.
-// Every field falls back to its default (`z.catch`), so a hand-edited URL never breaks the page;
-// other search params pass through. Pair it with `stripSearchParams(listDefaults(schema))` to keep links short.
+// Every field falls back to its default (`z.catch`): a hand-edited URL never breaks the page (ADR-0056).
 const page = z.catch(z.coerce.number().check(z.int(), z.minimum(1)), 1);
 
 const pageSize = (fallback: number) =>

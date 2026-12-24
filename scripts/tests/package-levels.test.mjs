@@ -1,24 +1,23 @@
 // ADR-0042: a package references only lower levels. Same level: level 0 any level-0 package; level 1 own family,
 // another family's .Abstractions or a foundation (Domain, Context, Modularity, Localization); level 2 own family only;
 // level 3 own module, another module only through its .Contracts. Bundles (Layer.*) and tooling stand outside.
-// Reads the real graph: src/dotnet/*/*.csproj references to Moderato.*, src/web/packages/*/package.json @moderato-dev/* deps and peers.
+// Reads the real graph: every package csproj under src/dotnet references to Moderato.*, every @moderato-dev/* package.json its @moderato-dev/* deps and peers.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { repoRoot } from '../lib/paths.mjs';
-import { packageLevel, levelRuleViolation } from '../lib/packages.mjs';
+import { packageLevel, levelRuleViolation, packagePaths } from '../lib/packages.mjs';
+import { packageIds } from '../lib/package-ids.mjs';
+import { jsManifests } from '../lib/jspackages.mjs';
 
 const root = join(repoRoot(import.meta.url), '..');
 
 // Only the csproj itself: the Moderato.Analyzers reference from Directory.Build.targets is tooling and not read.
 function dotnetGraph() {
-  const dir = join(root, 'src', 'dotnet');
   const graph = new Map();
-  for (const name of readdirSync(dir)) {
-    const csproj = join(dir, name, `${name}.csproj`);
-    if (!name.startsWith('Moderato.') || !existsSync(csproj)) continue;
-    const text = readFileSync(csproj, 'utf8');
+  for (const name of packageIds(root)) {
+    const text = readFileSync(join(root, packagePaths(name).project), 'utf8');
     const refs = [
       ...[...text.matchAll(/<ProjectReference\b[^>]*\bInclude="([^"]+)"/g)].map(([, path]) => basename(path.replaceAll('\\', '/'), '.csproj')),
       ...[...text.matchAll(/<PackageReference\b[^>]*\bInclude="([^"]+)"/g)].map(([, id]) => id),
@@ -29,12 +28,10 @@ function dotnetGraph() {
 }
 
 function jsGraph() {
-  const dir = join(root, 'src', 'web', 'packages');
   const graph = new Map();
-  for (const name of readdirSync(dir)) {
-    const manifest = join(dir, name, 'package.json');
-    if (!existsSync(manifest)) continue;
-    const json = JSON.parse(readFileSync(manifest, 'utf8'));
+  for (const manifest of jsManifests(root)) {
+    const json = JSON.parse(readFileSync(join(root, manifest), 'utf8'));
+    if (!json.name.startsWith('@moderato-dev/')) continue;
     const deps = Object.keys({ ...json.dependencies, ...json.peerDependencies, ...json.optionalDependencies });
     graph.set(json.name, deps.filter((dep) => dep.startsWith('@moderato-dev/')));
   }
@@ -45,6 +42,7 @@ const graph = new Map([...dotnetGraph(), ...jsGraph()]);
 
 test('the graph covers both ecosystems', () => {
   assert.ok(graph.has('Moderato.Results'), 'src/dotnet read');
+  assert.ok(graph.has('Moderato.Modules.Audit'), 'src/dotnet/Modules read');
   assert.ok(graph.has('@moderato-dev/shell'), 'src/web/packages read');
 });
 

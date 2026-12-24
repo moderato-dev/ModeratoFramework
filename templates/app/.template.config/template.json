@@ -144,7 +144,7 @@
     "tenants": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Tenant ids, comma separated (lowercase letters, digits, hyphens; the first is the one tests act in): Moderato:MultiTenancy:Tenants of the host and the worker, and an admin and a viewer persona per tenant in personas.json (not with --auth none). The CLI validates the names; plain dotnet new does not.",
+      "description": "Tenant ids, comma separated (lowercase letters, digits, hyphens; the first is the one tests act in): Moderato:MultiTenancy:Tenants of the host and the worker, and an admin and a viewer persona per tenant in personas.json (not with --auth none). Spaces around a name are ignored. The CLI validates the names; plain dotnet new does not.",
       "defaultValue": "acme,globex"
     },
     "tenantsJson": {
@@ -154,6 +154,10 @@
       "parameters": {
         "source": "tenants",
         "steps": [
+          {
+            "regex": "\\s*(^|,|$)\\s*",
+            "replacement": "$1"
+          },
           {
             "regex": "([^,]+)",
             "replacement": "{ \"Id\": \"$1\", \"Name\": \"$1\" }"
@@ -173,6 +177,10 @@
       "parameters": {
         "source": "tenants",
         "steps": [
+          {
+            "regex": "\\s*(^|,|$)\\s*",
+            "replacement": "$1"
+          },
           {
             "regex": "([^,]+)",
             "replacement": "{ \"id\": \"$1-admin\", \"name\": \"$1 admin\", \"tenant\": \"$1\", \"roles\": [\"admin\"], \"email\": \"admin@$1.example\" }, { \"id\": \"$1-viewer\", \"name\": \"$1 viewer\", \"tenant\": \"$1\", \"roles\": [\"viewer\"], \"email\": \"viewer@$1.example\" }"

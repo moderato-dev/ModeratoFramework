@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -20,10 +21,9 @@ namespace Moderato.AspNetCore.Bff;
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
-    /// <summary>
-    /// Maps the BFF endpoints under <c>/bff</c>: anonymous, without tenant resolution (a user of an unknown tenant can
-    /// still see who they are and sign out), excluded from the OpenAPI document (navigations, not API).
-    /// </summary>
+    /// <summary>Maps the BFF endpoints under <c>/bff</c>: anonymous, without tenant resolution (a user of an unknown
+    /// tenant can still see who they are and sign out), excluded from the OpenAPI document (navigations, not
+    /// API).</summary>
     /// <param name="app">The app.</param>
     /// <returns>The <c>/bff</c> group, e.g. for a rate limiter on login.</returns>
     public static RouteGroupBuilder MapModeratoBff(this IEndpointRouteBuilder app)
@@ -38,8 +38,7 @@ public static class BffEndpointRouteBuilderExtensions
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(LocalSignIn)))
         {
             group.MapGet("/login/local", LocalSignInForm);
-            group.MapPost("/login/local", LocalSignInPost).RequireRateLimiting(
-                BffDefaults.LocalSignInRateLimiterPolicy);
+            group.MapPost("/login/local", LocalSignInPost);
         }
 
         return group;
@@ -72,10 +71,8 @@ public static class BffEndpointRouteBuilderExtensions
         if (IsSignedIn(context.User))
             return TypedResults.LocalRedirect(target);
 
-        // Windows authenticates the request itself (the browser's answer to the Negotiate challenge): only the mapped
-        // user (never the raw Windows principal, whatever the host or its events did) is signed into the session
-        // cookie, once. Other schemes sign in through their challenge (OpenID Connect: the callback; persona: the
-        // handler).
+        // Windows authenticates the request itself: sign only the mapped user into the session cookie, once, never the
+        // raw Windows principal.
         if (signInScheme == BffDefaults.WindowsScheme && await context.AuthenticateAsync(
             signInScheme) is { Succeeded: true } result)
         {
@@ -125,15 +122,13 @@ public static class BffEndpointRouteBuilderExtensions
             "text/html; charset=utf-8");
     }
 
-    /// <summary>
-    /// The form's post: antiforgery first (login CSRF), then Identity's password check with lockout; a failure goes
-    /// back to the form with one message for every reason (no account enumeration) and logs the reason, never the user
-    /// name or password.
-    /// </summary>
+    // Antiforgery first: another site's post uses up no attempt (login CSRF). One message for every failure (no account
+    // enumeration); the log never holds the user name or password.
     private static async Task<IResult> LocalSignInPost(
         HttpContext context,
         IAntiforgery antiforgery,
         LocalSignIn localSignIn,
+        LocalSignInRateLimiter rateLimiter,
         IOptions<BffOptions> bff,
         IOptions<PermissionOptions> permissions,
         ILoggerFactory logger)
@@ -145,13 +140,28 @@ public static class BffEndpointRouteBuilderExtensions
                 "The sign-in post needs the antiforgery token of the sign-in form.");
 
         var form = await context.Request.ReadFormAsync(context.RequestAborted);
+        var userName = form[Bff.LocalSignInForm.UserNameField].ToString();
+        var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
+        if (!rateLimiter.TryAcquire(
+            context.Connection.RemoteIpAddress,
+            localSignIn.NormalizeUserName(userName),
+            out var retryAfter))
+        {
+            BffLog.LocalSignInFailed(log, "rate-limited");
+            context.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(
+                CultureInfo.InvariantCulture);
+            return Problems.Create(
+                StatusCodes.Status429TooManyRequests,
+                BffProblemCodes.SignInRateLimited,
+                "Too many sign-in attempts. Wait a moment and try again.");
+        }
+
         var target = LocalPath(form[Bff.LocalSignInForm.ReturnUrlField]);
         var outcome = await localSignIn.CheckPasswordAsync(
-            form[Bff.LocalSignInForm.UserNameField].ToString(),
+            userName,
             form[Bff.LocalSignInForm.PasswordField].ToString());
         if (outcome.Account is not { } account)
         {
-            var log = logger.CreateLogger(typeof(BffEndpointRouteBuilderExtensions));
             BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
             return TypedResults.LocalRedirect(
                 $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}"
@@ -225,23 +235,26 @@ public static class BffEndpointRouteBuilderExtensions
 
         var sub = user.FindFirst(BffClaims.Subject)?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         var sessionId = user.FindFirst(BffDefaults.SessionIdClaimType)?.Value ?? "";
+        var tenantId = user.FindFirst(tenancy.Value.ClaimType)?.Value;
         return TypedResults.Ok(new BffUserResponse(
             sub,
             user.Identity?.Name ?? sub,
             user.FindFirst(BffClaims.Email)?.Value,
-            user.FindFirst(tenancy.Value.ClaimType)?.Value,
+            tenantId,
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
             new Uri(
                 $"{context.Request.PathBase}{BffDefaults.LogoutPath}?sid={Uri.EscapeDataString(sessionId)}",
-                UriKind.Relative)));
+                UriKind.Relative))
+        {
+            // Another strategy (path, header) may still find a tenant on the API calls.
+            IsTenantMissing = tenantId is null
+                && context.RequestServices.GetService<ITenantResolver>() is ClaimTenantResolver,
+        });
     }
 
     private static bool IsSignedIn(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true;
 
-    /// <summary>
-    /// A local path (<c>/x</c>, not <c>//host</c> or <c>/\host</c>, no control characters), else <c>/</c>: no open
-    /// redirect.
-    /// </summary>
+    // No open redirect: //host, /\host and control characters are refused.
     private static string LocalPath(string? url) =>
         url is { Length: > 0 } && url[0] == '/' && (url.Length == 1 || (url[1] != '/' && url[1] != '\\')) && !url.Any(
             char.IsControl)

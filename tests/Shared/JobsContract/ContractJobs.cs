@@ -152,7 +152,8 @@ public sealed record ContractRun(
     string UICulture,
     string? AuditKey,
     AuditScopeId? AuditParentId,
-    ActivityTraceId? TraceId);
+    ActivityTraceId? TraceId
+);
 
 /// <summary>A tenant catalog the tests change while the host runs.</summary>
 public sealed class ContractTenants : ITenantCatalog

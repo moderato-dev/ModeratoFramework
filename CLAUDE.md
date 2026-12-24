@@ -8,9 +8,10 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |-|-|
 |`claude/plugins/`|Skills, references, checklists: the conventions apps are built from|
 |`src/dotnet/`|`Moderato.*` packages, `Moderato.Sdk`, analyzers (`src/README.md`)|
-|`src/web/`|`@moderato-dev/*` packages, playground|
+|`src/dotnet/Modules/<Module>/`|A framework module: packages, tests and its frontend `web/` (`@moderato-dev/module-*`, ADR-0012)|
+|`src/web/`|Shared `@moderato-dev/*` packages, playground|
 |`templates/`|`dotnet new moderato-app/-module/-feature`, copyable project files|
-|`tests/`|Package tests; `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
+|`tests/`|Package tests (a module's: in its folder); `tests/Banking` = compiled source of the skill snippets (not an app); `tests/PackSmoke`|
 |`samples/Ticketing/`|Harness: built from skills + templates only; gaps become issues|
 |`docs/adr/`|Why (skills cite the number)|
 |`scripts/`, `.github/`|Version sync, docs check, pack, smoke gates, release (`release.yml`); CI = PR gate (ready PRs, affected jobs only; pack/template smoke, E2E-fast by path), on-demand nightly/evals/E2E-full, Dependabot, issue templates|
@@ -24,7 +25,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 |Template or generator|`new-feature`/`new-module` skill; an app template parameter → `moderato-app.schema.json` (`Moderato.Cli`)|`template-smoke`, `cli-smoke`|
 |`Moderato.Sdk` props/targets|`Moderato.Sdk.md`, `scripts/tests/sdk.test.mjs`|`pack-smoke`, `template-smoke`|
 |Framework decision|ADR (`write-adr`)|docs-check|
-|Skill or plugin|`llms.txt` (`build-llms-txt`)|docs-check|
+|Skill or plugin|— (`llms.txt` is made at a release)|docs-check|
 |New convention test or rule|every module: Banking, each Ticketing module, the module template|convention tests|
 |A type other packages use|tests of every package that uses it|their tests|
 |Names, registrations, scripts|—|`node --test "scripts/tests/*.test.mjs"`|
@@ -35,7 +36,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 - Status: `status/in-progress` while working → comment the commits and how it was verified → `status/implemented`; the owner confirms and closes. `status/blocked` + a comment when the owner must decide.
 - End of a release: summary on its tracking issue, self-review, publish the preview, then the next release.
 - Issue title = PR title = changelog line (Conventional Commits). Open choice → `type/decision` issue; the ADR settles it.
-- Found along the way (gap, bug, idea) → new issue from a template. Never hide a framework gap with a workaround in a sample.
+- Found while working on an issue (gap, bug) → fix it in that issue and add it to its "Done when". New issue from a template only when it is unrelated, an owner decision or too big for one step. Never hide a framework gap with a workaround in a sample.
 - Report what did not run as "not run"; never reuse results from before a change.
 
 ## Commands
@@ -52,8 +53,8 @@ node scripts/cli-smoke.mjs                # gate for Moderato.Cli: dnx the packe
 (cd samples/Ticketing && node scripts/e2e/run.mjs --affected)   # E2E-fast after a ticket (MODERATO_TEST_SQL, local packs); all areas: no option
 node scripts/new-package.mjs <Name>       # new package skeleton (src/README.md)
 dotnet format whitespace Moderato.slnx --verify-no-changes   # CI check; without --verify-no-changes it fixes
-pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/web
-node scripts/docs-check.mjs               # also sync-version, build-llms-txt and snippets --check
+pnpm format:check && pnpm typecheck && pnpm lint && pnpm test   # src/web, module web/
+node scripts/docs-check.mjs               # also sync-version, snippets and build-llms-txt --check
 node scripts/snippets.mjs                 # inject Banking regions into skill code blocks (docs/MAINTAINING.md, Snippets)
 node --test "scripts/tests/*.test.mjs"    # script tests
 node scripts/evals.mjs --only <id>        # skill eval with token counts (claude/EVALS.md; uses your Claude login)

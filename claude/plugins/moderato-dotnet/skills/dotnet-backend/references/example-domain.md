@@ -81,11 +81,7 @@ public readonly partial record struct CustomerName
         if (value.Length == 0)
             return new CustomerErrors.InvalidName(CustomerNameProblem.Empty);
 
-        if (value.Length > StringLengths.Name)
-            return new CustomerErrors.InvalidName(CustomerNameProblem.TooLong);
-
-        if (!NameRegex().IsMatch(value))
-            return new CustomerErrors.InvalidName(CustomerNameProblem.InvalidCharacters);
+        // … TooLong, InvalidCharacters: the same shape
 
         return null;
     }
@@ -136,8 +132,12 @@ public sealed class Account : AggregateRoot
 
 // Banking.Domain/Accounts/Events/AccountOpened.cs — domain event: stays in the module.
 public sealed record AccountOpened(
-    AccountId AccountId, CustomerId CustomerId, AccountName Name, DateTimeOffset OpenedAt, bool IsFirstAccount)
-    : IDomainEvent;
+    AccountId AccountId,
+    CustomerId CustomerId,
+    AccountName Name,
+    DateTimeOffset OpenedAt,
+    bool IsFirstAccount
+) : IDomainEvent;
 
 // Banking.Domain/Accounts/IAccountRepository.cs — port: whole aggregates, no IQueryable.
 public interface IAccountRepository

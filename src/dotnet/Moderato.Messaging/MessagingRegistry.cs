@@ -2,9 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Moderato.Messaging;
 
-/// <summary>
-/// Combines the module registrations and checks the rules that span modules; built once, read lock-free.
-/// </summary>
 internal sealed class MessagingRegistry : IMessagingRegistry
 {
     private readonly Dictionary<Type, MessagePublication> _publicationsByEvent = [];
@@ -72,17 +69,14 @@ internal sealed class MessagingRegistry : IMessagingRegistry
 
     public IReadOnlyList<MessageSubscription> Subscriptions { get; }
 
-    /// <summary>The timeout subscriptions with the name of the job each schedules.</summary>
     public IEnumerable<(MessageSubscription Subscription, string JobName)> Timeouts =>
         _subscriptionsByName.Values.Where(entry => entry.TimeoutJobName is not null).Select(
             entry => (entry.Descriptor, entry.TimeoutJobName!));
 
     public IReadOnlyList<DomainEventHandlerRegistration> DomainEventHandlers { get; }
 
-    /// <summary>Modules with an outbox to relay.</summary>
     public IReadOnlyList<string> PublishingModules { get; }
 
-    /// <summary>Modules that need an inbox.</summary>
     public IReadOnlyList<string> SubscribingModules { get; }
 
     public IReadOnlyList<MessageSubscription> SubscriptionsFor(string messageType) =>

@@ -56,52 +56,55 @@ async function renderApp(path: string, language = 'en') {
 describe('The app', () => {
   it('signs the user in through the BFF and shows the start page in the layout', async () => {
     await renderApp('/');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Ticketing' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
-    expect(screen.getByText('Test User')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'Welcome to Ticketing',
+    );
+    expect(screen.getByTestId('navigation')).toHaveAccessibleName('Main');
+    expect(screen.getByTestId('user-name')).toHaveTextContent('Test User');
   });
 
   it('speaks the user language', async () => {
     await renderApp('/', 'nl');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welkom bij Ticketing' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
+      'Welkom bij Ticketing',
+    );
   });
 
   it('signs out through the session-bound logout url', async () => {
     const { assign } = await renderApp('/');
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByTestId('sign-out'));
     expect(assign).toHaveBeenCalledWith('/bff/logout?sid=test&returnUrl=%2F');
   });
 
   it('shows an unknown address as not found, inside the layout', async () => {
     await renderApp('/nowhere');
-    expect(await screen.findByText('Page not found')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(await screen.findByTestId('page-not-found')).toBeInTheDocument();
+    expect(screen.getByTestId('navigation')).toBeInTheDocument();
   });
 });
 
 describe('The layout', () => {
   it('shows who is signed in and for which tenant', async () => {
     await renderApp('/');
-    expect(await screen.findByText('Test User')).toBeInTheDocument();
-    expect(screen.getByText('globex-live')).toBeInTheDocument();
+    expect(await screen.findByTestId('user-name')).toHaveTextContent('Test User');
+    expect(screen.getByTestId('user-tenant')).toHaveTextContent('globex-live');
   });
 
   it('lists the navigation entries the user may use, in the user language', async () => {
     await renderApp('/', 'nl');
-    const navigation = await screen.findByRole('navigation', { name: 'Hoofdmenu' });
-    expect(within(navigation).getByRole('link', { name: 'Voorstellingen' })).toBeInTheDocument();
-    expect(within(navigation).getByRole('link', { name: 'Mijn bestellingen' })).toBeInTheDocument();
+    const navigation = await screen.findByTestId('navigation');
+    expect(navigation).toHaveAccessibleName('Hoofdmenu');
+    expect(within(navigation).getByTestId('nav-catalog')).toHaveTextContent('Voorstellingen');
+    expect(within(navigation).getByTestId('nav-booking-orders')).toHaveTextContent(
+      'Mijn bestellingen',
+    );
   });
 
   it('hides the back office from a buyer', async () => {
     await renderApp('/');
-    const navigation = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(navigation).getByRole('link', { name: 'Performances' })).toBeInTheDocument();
-    expect(within(navigation).queryByRole('link', { name: 'Payments' })).not.toBeInTheDocument();
+    const navigation = await screen.findByTestId('navigation');
+    expect(within(navigation).getByTestId('nav-catalog')).toBeInTheDocument();
+    expect(within(navigation).queryByTestId('nav-backoffice-payments')).not.toBeInTheDocument();
   });
 
   it('shows the back office to someone with its permissions', async () => {
@@ -114,8 +117,8 @@ describe('The layout', () => {
     };
     server.use(http.get('*/bff/user', () => HttpResponse.json(alice)));
     await renderApp('/');
-    const navigation = await screen.findByRole('navigation', { name: 'Main' });
-    expect(within(navigation).getByRole('link', { name: 'Payments' })).toBeInTheDocument();
-    expect(within(navigation).getByRole('link', { name: 'Halls' })).toBeInTheDocument();
+    const navigation = await screen.findByTestId('navigation');
+    expect(within(navigation).getByTestId('nav-backoffice-payments')).toBeInTheDocument();
+    expect(within(navigation).getByTestId('nav-backoffice-halls')).toBeInTheDocument();
   });
 });

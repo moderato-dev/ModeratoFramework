@@ -3,5 +3,4 @@
 namespace System.Runtime.CompilerServices;
 #pragma warning restore IDE0130
 
-/// <summary>Enables <c>init</c> accessors and records on netstandard2.0.</summary>
 internal static class IsExternalInit;

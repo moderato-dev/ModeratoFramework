@@ -11,12 +11,7 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Auditing;
 
-/// <summary>
-/// Repository snapshot diff on <c>SaveChanges</c>: stamps the audit columns, turns every change of a registered row
-/// into an <see cref="AuditRecord"/> (policy levels and field modes) and adds it to the module's outbox, in the same
-/// transaction. Rows whose keys the database generates are recorded after the insert, in a second save inside one
-/// transaction (the caller's, or one this interceptor begins and commits).
-/// </summary>
+// Rows whose keys the database generates are recorded after the insert, in a second save inside one transaction.
 internal sealed class AuditSaveChangesInterceptor(
     string module,
     Type dbContextType,
@@ -128,10 +123,6 @@ internal sealed class AuditSaveChangesInterceptor(
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Stamps, records what it can, keeps the rest for after the insert. Returns the state when a second save is
-    /// needed.
-    /// </summary>
     private SaveState? BeforeSave(DbContext context)
     {
         if (_states.TryGetValue(context, out var current))
@@ -139,9 +130,8 @@ internal sealed class AuditSaveChangesInterceptor(
             if (current.IsNested)
                 return null;
 
-            // A previous save never finished: an interceptor after this one threw in SavingChanges (e.g. the tenant
-            // write guard), and EF Core does not report that as a failed save. Roll back the transaction begun for it
-            // and forget its records.
+            // EF Core does not report a save that an interceptor after this one stopped (e.g. the tenant write guard):
+            // roll back its transaction and forget its records.
             End(context, current);
         }
 

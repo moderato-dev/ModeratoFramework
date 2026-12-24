@@ -39,3 +39,24 @@ export const conventionChecks = (text) => {
 /** Public method and property names declared in C# source. */
 export const definedMembers = (source) =>
   new Set([...source.matchAll(/\bpublic\s+(?:static\s+)?[\w<>[\],?.]+\s+(\w+)\s*(?:<[^>()]*>)?\s*(?:\(|\{|=>)/g)].map((m) => m[1]));
+
+/** Concrete domain error records C# source declares; in a doc only the framework's own may stand outside an `*Errors` class. */
+export const declaredErrors = (source) =>
+  new Set([...source.matchAll(/\bsealed record (\w+Error)\b/g)].map((m) => m[1]));
+
+/** Domain errors a doc creates or returns by a flat name instead of `<Aggregate>Errors.<Name>` (#218); type parameters (`TError`) aside. */
+export const flatErrors = (text, frameworkErrors) => {
+  const names = [...text.matchAll(/(?<![\w.])(?:new |record )(\w+Error)\b|(?<![\w.])(\w+Error)\? Validate\b/g)].map((m) => m[1] ?? m[2]);
+  return [...new Set(names)].filter((name) => !frameworkErrors.has(name) && !/^T([A-Z]\w*)?Error$/.test(name));
+};
+
+/** Lines of fenced code that put both arguments of `Match` on one line (MOD0108). */
+export const oneLineMatches = (text) => {
+  const found = [];
+  let isCode = false;
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (/^\s*```/.test(line)) isCode = !isCode;
+    else if (isCode && /\.Match\(.*=>.*,/.test(line)) found.push(i + 1);
+  });
+  return found;
+};

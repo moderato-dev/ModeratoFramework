@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   packageId, parseNewPackageArgs, solutionFolder, packageLevel, levelRuleViolation, packageCsproj, testCsproj, assemblyMarker,
-  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, tracksPublicApi, publicApiFile, registrationNameViolation, genericRegistrationViolations,
+  packageDoc, addProjectsToSlnx, addPackageVersion, packagePaths, misplacedModuleProjects, tracksPublicApi, publicApiFile, registrationNameViolation, genericRegistrationViolations,
 } from '../lib/packages.mjs';
 
 describe('packageId', () => {
@@ -42,7 +42,7 @@ describe('packageLevel places every package on its ADR-0042 level', () => {
     'Moderato.Http': 2, 'Moderato.Migrations': 2, 'Moderato.Jobs.Hangfire': 2, 'Moderato.AspNetCore.Identity': 2, 'Moderato.EntityFrameworkCore.StronglyTypedValues': 2, 'Moderato.Testing.Integration.EntityFrameworkCore': 2, 'Moderato.Hosting': 2,
     'Moderato.Modules.Audit': 3, 'Moderato.Modules.Audit.Migrations': 3,
     'Moderato.Sdk': 'tooling', 'Moderato.Analyzers.CodeFixes': 'tooling', 'Moderato.Templates': 'tooling', 'Moderato.Cli': 'tooling', 'Moderato.Layer.Host': 'bundle',
-    '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/generators': 'tooling',
+    '@moderato-dev/ui-contracts': 0, '@moderato-dev/api': 1, '@moderato-dev/shell': 2, '@moderato-dev/module-audit': 3, '@moderato-dev/generators': 'tooling',
   };
   for (const [id, level] of Object.entries(cases)) test(`${id} is on ${level}`, () => assert.equal(packageLevel(id), level));
   test('the suffix fixes the level: .Primitives on 0, .Abstractions on 1', () => {
@@ -68,6 +68,7 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Layer.Api', 'Moderato.AspNetCore.Endpoints', 'a bundle references across levels'],
     ['Moderato.Analyzers.CodeFixes', 'Moderato.Analyzers', 'tooling'],
     ['@moderato-dev/shell', '@moderato-dev/ui-contracts', 'js: lower level'],
+    ['@moderato-dev/module-audit', '@moderato-dev/shell', 'js: a module on lower levels'],
   ];
   for (const [from, to, why] of allowed) test(`${from} may reference ${to} (${why})`, () => assert.equal(levelRuleViolation(from, to), undefined));
   const refused = [
@@ -84,6 +85,8 @@ describe('levelRuleViolation: a package references only lower levels (ADR-0042)'
     ['Moderato.Results', 'Moderato.Unknown', /no level/],
     ['@moderato-dev/ui-tailwind', '@moderato-dev/shell', /level 2.*own family/],
     ['@moderato-dev/api', '@moderato-dev/size-budget', /tooling/],
+    ['@moderato-dev/shell', '@moderato-dev/module-audit', /higher level/],
+    ['@moderato-dev/module-identity', '@moderato-dev/module-audit', /another module only through its contracts/],
   ];
   for (const [from, to, rule] of refused) test(`${from} may not reference ${to}`, () => {
     const message = levelRuleViolation(from, to);
@@ -114,6 +117,32 @@ describe('packagePaths', () => {
       testProject: 'tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj',
       doc: 'claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Results.md',
     }));
+  test('puts a framework module and its tests in the folder of the module', () => {
+    const paths = packagePaths('Moderato.Modules.Audit.Contracts');
+    assert.equal(paths.project, 'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj');
+    assert.equal(paths.publicApiUnshipped, 'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts/PublicAPI.Unshipped.txt');
+    assert.equal(paths.testProject, 'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj');
+  });
+});
+
+describe('misplacedModuleProjects', () => {
+  test('accepts module projects and their tests in the folder of the module, and every other project', () =>
+    assert.deepEqual(misplacedModuleProjects([
+      'src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj',
+      'src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj',
+      'src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj',
+      'tests/Moderato.Results.Tests/Moderato.Results.Tests.csproj',
+    ]), []));
+  test('names each module project outside its module folder and where it belongs', () =>
+    assert.deepEqual(misplacedModuleProjects([
+      'src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj',
+      'tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj',
+      'src/dotnet/Modules/Identity/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj',
+    ]), [
+      'src/dotnet/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj: belongs in src/dotnet/Modules/Audit/Moderato.Modules.Audit/',
+      'tests/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj: belongs in src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/',
+      'src/dotnet/Modules/Identity/Moderato.Modules.Audit.Contracts/Moderato.Modules.Audit.Contracts.csproj: belongs in src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts/',
+    ]));
 });
 
 describe('packageCsproj', () => {
@@ -122,6 +151,12 @@ describe('packageCsproj', () => {
     assert.match(xml, /^<Project Sdk="Microsoft.NET.Sdk">/);
     assert.match(xml, /<ProjectReference Include="\.\.\/Moderato\.Jobs\.Abstractions\/Moderato\.Jobs\.Abstractions\.csproj" \/>/);
     assert.doesNotMatch(xml, /TargetFramework|Version=/);
+  });
+  test('a module references its own packages beside it and level packages above the module folders', () => {
+    const xml = packageCsproj({ id: 'Moderato.Modules.Billing', refs: ['Moderato.Modules.Billing.Contracts', 'Moderato.Modules.Audit.Contracts', 'Moderato.Domain'] });
+    assert.match(xml, /Include="\.\.\/Moderato\.Modules\.Billing\.Contracts\/Moderato\.Modules\.Billing\.Contracts\.csproj"/);
+    assert.match(xml, /Include="\.\.\/\.\.\/Audit\/Moderato\.Modules\.Audit\.Contracts\/Moderato\.Modules\.Audit\.Contracts\.csproj"/);
+    assert.match(xml, /Include="\.\.\/\.\.\/\.\.\/Moderato\.Domain\/Moderato\.Domain\.csproj"/);
   });
   test('a package without references has no empty item group', () => assert.doesNotMatch(packageCsproj({ id: 'Moderato.Results' }), /ItemGroup/));
   test('an analyzer targets netstandard2.0 and is a Roslyn component', () => {
@@ -147,6 +182,8 @@ describe('testCsproj', () => {
     assert.match(xml, /<ProjectReference Include="\.\.\/\.\.\/src\/dotnet\/Moderato\.Results\/Moderato\.Results\.csproj" \/>/);
     assert.doesNotMatch(xml, /Version=/);
   });
+  test('of a framework module references the package beside it', () =>
+    assert.match(testCsproj({ id: 'Moderato.Modules.Audit' }), /<ProjectReference Include="\.\.\/Moderato\.Modules\.Audit\/Moderato\.Modules\.Audit\.csproj" \/>/));
   test('contains no placeholder test', () => assert.doesNotMatch(testCsproj({ id: 'Moderato.X' }), /Compile/));
 });
 

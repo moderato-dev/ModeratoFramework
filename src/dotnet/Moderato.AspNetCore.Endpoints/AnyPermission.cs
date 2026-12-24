@@ -9,17 +9,8 @@ namespace Moderato.AspNetCore.Endpoints;
 /// <summary>Endpoints that several roles may call: any one of the named permissions is enough.</summary>
 public static class AnyPermissionEndpointConventionBuilderExtensions
 {
-    /// <summary>
-    /// Requires an authenticated user with at least one of <paramref name="permissions"/> (a
-    /// <see cref="PermissionOptions.ClaimType"/> claim of that value): anonymous 401, none of them 403. Two
-    /// <c>RequireAuthorization(permission)</c> calls would require both. Object-level checks (the caller's own order)
-    /// stay in the handler.
-    /// </summary>
-    /// <typeparam name="TBuilder">The endpoint or group builder.</typeparam>
-    /// <param name="builder">The builder.</param>
-    /// <param name="permissions">The permissions, e.g. <c>ReservationsPermissions.OrdersPlace,
-    /// ReservationsPermissions.OrdersManage</c>.</param>
-    /// <returns>The same builder.</returns>
+    /// <summary>Requires an authenticated user with at least one of <paramref name="permissions"/>: anonymous 401, none
+    /// of them 403. Object-level checks (the caller's own order) stay in the handler.</summary>
     /// <exception cref="ArgumentException">No permission, or an empty one.</exception>
     public static TBuilder RequireAnyPermission<TBuilder>(this TBuilder builder, params string[] permissions)
         where TBuilder : IEndpointConventionBuilder
@@ -42,7 +33,6 @@ public static class AnyPermissionEndpointConventionBuilderExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IAuthorizationHandler, AnyPermissionHandler>());
 }
 
-/// <summary>At least one of <see cref="Permissions"/>.</summary>
 internal sealed class AnyPermissionRequirement(
     IReadOnlyList<string> permissions
 ) : IAuthorizationRequirement
@@ -50,7 +40,6 @@ internal sealed class AnyPermissionRequirement(
     public IReadOnlyList<string> Permissions { get; } = permissions;
 }
 
-/// <summary>Succeeds when the user carries one of the permissions in the configured claim type.</summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",

@@ -12,7 +12,7 @@ import {
 } from '@moderato-dev/ui-contracts';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getPerformanceQuery } from '@ticketing/api/catalog';
-import { currency } from '../../lib/constants.js';
+import { currency } from '@ticketing/shared';
 import { catalogDetailRoute as route } from '../../routes.js';
 
 export function CatalogDetailPage() {

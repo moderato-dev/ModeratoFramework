@@ -1,12 +1,10 @@
 
 namespace Moderato.Messaging.InProcess;
 
-/// <summary>
-/// A thread-safe <see cref="IOutboxStore"/> in memory, driven by <see cref="TimeProvider"/>. NOT durable and NOT
-/// transactional: <see cref="Append"/> is visible at once and everything is lost on restart. For tests and "no
+/// <summary>A thread-safe <see cref="IOutboxStore"/> in memory, driven by <see cref="TimeProvider"/>. NOT durable and
+/// NOT transactional: <see cref="Append"/> is visible at once and everything is lost on restart. For tests and "no
 /// infrastructure" flow tests only; production uses <c>Moderato.EntityFrameworkCore.Outbox</c>. Passes
-/// <c>OutboxStoreContract</c>.
-/// </summary>
+/// <c>OutboxStoreContract</c>.</summary>
 public sealed class InMemoryOutboxStore : IOutboxStore
 {
     private readonly TimeProvider _time;

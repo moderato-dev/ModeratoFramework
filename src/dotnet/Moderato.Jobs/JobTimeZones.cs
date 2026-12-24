@@ -1,8 +1,6 @@
 namespace Moderato.Jobs;
 
-/// <summary>
-/// Resolves the IANA time zone of a recurring job; Windows IDs are refused so a schedule means the same on every OS.
-/// </summary>
+// Windows IDs are refused: a schedule means the same on every OS.
 internal static class JobTimeZones
 {
     public static TimeZoneInfo Find(string ianaTimeZone, string paramName)

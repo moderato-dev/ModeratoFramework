@@ -18,4 +18,5 @@ public sealed record PayableOrder(
     string Currency,
     OrderState State,
     DateTimeOffset ExpiresAt,
-    string CustomerId);
+    string CustomerId
+);

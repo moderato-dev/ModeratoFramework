@@ -178,7 +178,12 @@ public sealed class CreatingThroughHttpExactlyOnce(
         await Sql.CountCommittedAsync(database.ConnectionString, "orders.IdempotencyRecords"),
         _signal.Count);
 
-    private sealed record Committed(int Orders, int Messages, int Records, int Nudges);
+    private sealed record Committed(
+        int Orders,
+        int Messages,
+        int Records,
+        int Nudges
+    );
 
     /// <summary>
     /// Counts handler runs, keeps what the handler saw right after its save, and can hold it until released.

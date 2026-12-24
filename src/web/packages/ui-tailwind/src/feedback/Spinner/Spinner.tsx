@@ -1,6 +1,7 @@
 import type { SpinnerProps } from '@moderato-dev/ui-contracts';
 import styles from '../feedback.module.css';
-import { cx, VisuallyHidden } from '../../shared/shared.js';
+import { VisuallyHidden } from '../../shared/VisuallyHidden.js';
+import { cx } from '../../shared/shared.js';
 
 /** `role="status"`: the label is announced politely. */
 export function Spinner({ label, size = 'md', testId }: SpinnerProps) {

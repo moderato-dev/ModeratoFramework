@@ -3,10 +3,7 @@ using Hangfire.Storage;
 
 namespace Moderato.Jobs.Hangfire;
 
-/// <summary>
-/// Frees a job's deduplication key when the job leaves the pending states (succeeded, failed = dead, deleted =
-/// cancelled), in the same transaction as the state change. Only when the key still points at this job.
-/// </summary>
+// In the same transaction as the state change, and only when the key still points at this job.
 internal sealed class DeduplicationStateFilter : IApplyStateFilter
 {
     private static readonly string[] FinishedStates = [

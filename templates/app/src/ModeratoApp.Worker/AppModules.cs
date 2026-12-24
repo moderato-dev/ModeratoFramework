@@ -11,6 +11,7 @@ public static class AppModules
 {
     // The web host's HostSettings names: the same databases.
     private const string AuditConnectionStringName = "Audit";
+    private const string DefaultConnectionStringName = "Default";
     private const string JobsConnectionStringName = "Jobs";
 
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
@@ -27,7 +28,9 @@ public static class AppModules
         if (audited.Length > 0)
             builder.AddAuditModule(audit => audit
                 .AuditedModules(audited)
-                .UseSqlServerConnectionString(AuditConnectionStringName));
+                .UseSqlServerConnectionString(
+                    AuditConnectionStringName,
+                    fallbackName: DefaultConnectionStringName));
 
         return builder;
     }

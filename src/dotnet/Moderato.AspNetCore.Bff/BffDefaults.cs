@@ -43,13 +43,6 @@ public static class BffDefaults
     public const string LocalSignInPath = "/bff/login/local";
 
     /// <summary>
-    /// The rate limiter policy of the sign-in post: a fixed window of 10 posts per minute per remote IP, registered by
-    /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>, enforced once the host calls
-    /// <c>app.UseRateLimiter()</c> (before the endpoints). Replace the policy by adding your own under this name.
-    /// </summary>
-    public const string LocalSignInRateLimiterPolicy = "moderato-bff-local-sign-in";
-
-    /// <summary>
     /// The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.
     /// </summary>
     public const string CsrfHeaderName = "X-CSRF";

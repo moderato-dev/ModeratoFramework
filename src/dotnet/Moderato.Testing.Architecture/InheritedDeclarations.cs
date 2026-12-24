@@ -2,7 +2,6 @@ using System.Reflection;
 
 namespace Moderato.Testing.Architecture;
 
-/// <summary>Members whose name and signature a base type or interface chose, not the declaring type.</summary>
 internal static class InheritedDeclarations
 {
     public static bool IsInherited(MethodInfo method)

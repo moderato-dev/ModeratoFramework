@@ -2,7 +2,6 @@ using Xunit;
 
 namespace Moderato.Testing.Architecture;
 
-/// <summary>Turns the offenders of a rule into one xUnit failure that lists all of them.</summary>
 internal static class Convention
 {
     public static void Require(string rule, IEnumerable<string> offenders)
