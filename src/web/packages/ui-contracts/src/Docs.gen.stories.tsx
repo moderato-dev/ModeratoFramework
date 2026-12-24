@@ -8,6 +8,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Button: Story = { render: () => <ContractDocs name="Button" /> };
 export const Link: Story = { render: () => <ContractDocs name="Link" /> };
+export const ToggleButton: Story = { render: () => <ContractDocs name="ToggleButton" /> };
+export const ToggleButtonGroup: Story = { render: () => <ContractDocs name="ToggleButtonGroup" /> };
 export const TextField: Story = { render: () => <ContractDocs name="TextField" /> };
 export const NumberField: Story = { render: () => <ContractDocs name="NumberField" /> };
 export const Select: Story = { render: () => <ContractDocs name="Select" /> };
@@ -15,6 +17,7 @@ export const Checkbox: Story = { render: () => <ContractDocs name="Checkbox" /> 
 export const Switch: Story = { render: () => <ContractDocs name="Switch" /> };
 export const RadioGroup: Story = { render: () => <ContractDocs name="RadioGroup" /> };
 export const DateField: Story = { render: () => <ContractDocs name="DateField" /> };
+export const DateTimeField: Story = { render: () => <ContractDocs name="DateTimeField" /> };
 export const Combobox: Story = { render: () => <ContractDocs name="Combobox" /> };
 export const Form: Story = { render: () => <ContractDocs name="Form" /> };
 export const Field: Story = { render: () => <ContractDocs name="Field" /> };
@@ -31,6 +34,7 @@ export const Alert: Story = { render: () => <ContractDocs name="Alert" /> };
 export const Badge: Story = { render: () => <ContractDocs name="Badge" /> };
 export const StatusBadge: Story = { render: () => <ContractDocs name="StatusBadge" /> };
 export const ToastProvider: Story = { render: () => <ContractDocs name="ToastProvider" /> };
+export const AppFrame: Story = { render: () => <ContractDocs name="AppFrame" /> };
 export const Stack: Story = { render: () => <ContractDocs name="Stack" /> };
 export const Grid: Story = { render: () => <ContractDocs name="Grid" /> };
 export const Card: Story = { render: () => <ContractDocs name="Card" /> };

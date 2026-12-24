@@ -20,13 +20,13 @@ export async function openSeatPickerOfFirstPerformance(page: Page): Promise<stri
 
 export async function pickFirstFreeSeat(page: Page): Promise<string> {
   const box = new SeatPickerPage(page).freeSeats.first();
-  const label = (await box.getAttribute('name'))?.replace('seat-', '') ?? '';
-  await box.check();
+  const label = (await box.getAttribute('data-testid'))?.replace('seat-', '') ?? '';
+  await box.click();
   return label;
 }
 
 export async function pickSeat(page: Page, label: string): Promise<void> {
-  await new SeatPickerPage(page).seat(label).check();
+  await new SeatPickerPage(page).seat(label).click();
 }
 
 export async function holdSeats(page: Page): Promise<string> {

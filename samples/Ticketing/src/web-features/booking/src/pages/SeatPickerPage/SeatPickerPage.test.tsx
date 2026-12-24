@@ -88,7 +88,7 @@ describe('Choosing seats', () => {
     await waitFor(() => {
       expect(screen.getByTestId('seat-A1')).toBeDisabled();
     });
-    expect(screen.getByTestId('seat-A2')).toBeChecked();
+    expect(screen.getByTestId('seat-A2')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByTestId('ticket-type-A1')).not.toBeInTheDocument();
   });
 });

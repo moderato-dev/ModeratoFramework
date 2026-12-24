@@ -64,20 +64,8 @@ export interface BackofficeMessages {
   'performance.title': NoParameters;
   /** Enter a title. */
   'performance.titleRequired': NoParameters;
-  /** Date */
-  'performance.date': NoParameters;
-  /** Choose a date. */
-  'performance.dateRequired': NoParameters;
-  /** Start time */
-  'performance.startTime': NoParameters;
-  /** End time */
-  'performance.endTime': NoParameters;
-  /** 24-hour time, like 20:00. */
-  'performance.timeHint': NoParameters;
-  /** Enter a time like 20:00. */
-  'performance.timeRequired': NoParameters;
-  /** Use 24-hour time like 20:00. */
-  'performance.timeInvalid': NoParameters;
+  /** Enter a date and a time. */
+  'performance.momentRequired': NoParameters;
   /** The end must be after the start. */
   'performance.endBeforeStart': NoParameters;
   /** Schedule performance */

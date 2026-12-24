@@ -53,6 +53,9 @@
 .group[data-invalid] {
   @apply border-2 border-danger;
 }
+.group[data-disabled] {
+  @apply cursor-not-allowed bg-surface-muted text-text-muted;
+}
 .group[data-focus-within] {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -124,4 +127,21 @@
 }
 .calendar__cell[data-disabled] {
   @apply cursor-not-allowed text-text-muted;
+}
+
+/* A high contrast theme drops backgrounds: these states are only a background. */
+@media (forced-colors: active) {
+  .switch::after {
+    background: CanvasText;
+  }
+  .switch:checked,
+  .date-segment[data-focused],
+  .calendar__cell[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .switch:checked::after {
+    background: HighlightText;
+  }
 }

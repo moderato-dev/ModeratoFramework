@@ -64,6 +64,10 @@
   --container-sm: 12rem;
   --container-md: 18rem;
   --container-lg: 24rem;
+  /* Reading and typing: long lines and wide fields are hard to follow. A page: room for a table. */
+  --container-prose: 70ch;
+  --container-field: 32rem;
+  --container-page: 80rem;
 }
 
 :root {

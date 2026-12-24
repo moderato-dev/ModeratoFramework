@@ -1,5 +1,11 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { Card, Checkbox, Stack, Text } from '@moderato-dev/ui-contracts/components';
+import {
+  Card,
+  Stack,
+  Text,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@moderato-dev/ui-contracts/components';
 import type * as Model from '@ticketing/api/model';
 
 type Seat = Model.SeatMapSeat;
@@ -29,19 +35,22 @@ export function SeatMapSection({ seats, chosen, atMax, onToggle }: Props) {
         {[...rows].map(([row, rowSeats]) => (
           <Stack key={row} direction="row" wrap align="center">
             <Text tone="muted">{t('picker.row', { row })}</Text>
-            {rowSeats.map((seat) => (
-              <Checkbox
-                key={seat.seat}
-                name={`seat-${seat.seat}`}
-                testId={`seat-${seat.seat}`}
-                label={t(`seat.${seat.state}`, { seat: seat.seat })}
-                isSelected={chosen.includes(seat)}
-                isDisabled={seat.state !== 'Free' || (atMax && !chosen.includes(seat))}
-                onChange={(isSelected) => {
-                  onToggle(seat, isSelected);
-                }}
-              />
-            ))}
+            <ToggleButtonGroup aria-label={t('picker.row', { row })}>
+              {rowSeats.map((seat) => (
+                <ToggleButton
+                  key={seat.seat}
+                  size="sm"
+                  testId={`seat-${seat.seat}`}
+                  isSelected={chosen.includes(seat)}
+                  isDisabled={seat.state !== 'Free' || (atMax && !chosen.includes(seat))}
+                  onChange={(isSelected) => {
+                    onToggle(seat, isSelected);
+                  }}
+                >
+                  {t(`seat.${seat.state}`, { seat: seat.seat })}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
           </Stack>
         ))}
       </Stack>

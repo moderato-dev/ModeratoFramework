@@ -14,12 +14,16 @@ const preview: Preview = {
     layout: 'padded',
   },
   decorators: [
-    (Story) => (
+    (Story, { parameters }) => (
       <UiProvider navigate={() => undefined}>
         <ToastProvider>
-          <main>
+          {parameters.layout === 'fullscreen' ? (
             <Story />
-          </main>
+          ) : (
+            <main>
+              <Story />
+            </main>
+          )}
         </ToastProvider>
       </UiProvider>
     ),

@@ -10,7 +10,7 @@ import {
 import {
   Button,
   Card,
-  DateField,
+  DateTimeField,
   Form,
   Select,
   Stack,
@@ -37,31 +37,19 @@ export function SchedulePerformanceForm() {
     defaultValues: {
       hallId: null as string | null,
       title: '',
-      date: null as string | null,
-      startTime: '',
-      endTime: '',
+      startsAt: null as string | null,
+      endsAt: null as string | null,
     },
     ...schemaValidation(schema),
     onSubmit: ({ value }) => {
-      const performance = schema.parse(value);
-      // Local date and time of the browser's zone, sent as an instant.
-      const at = (time: string) => new Date(`${performance.date}T${time}`).toISOString();
-      schedule.mutate(
-        {
-          hallId: performance.hallId,
-          title: performance.title,
-          startsAt: at(performance.startTime),
-          endsAt: at(performance.endTime),
+      schedule.mutate(schema.parse(value), {
+        onSuccess: (created) => {
+          void navigate({
+            to: performanceRoute.fullPath,
+            params: { performanceId: created.performanceId },
+          });
         },
-        {
-          onSuccess: (created) => {
-            void navigate({
-              to: performanceRoute.fullPath,
-              params: { performanceId: created.performanceId },
-            });
-          },
-        },
-      );
+      });
     },
   });
   return (
@@ -94,36 +82,22 @@ export function SchedulePerformanceForm() {
               />
             )}
           </form.Field>
-          <form.Field name="date">
+          <form.Field name="startsAt">
             {(field) => (
-              <DateField
+              <DateTimeField
                 {...bindField<string | null>(field)}
-                {...fieldConstraints(schema.shape.date)}
-                label={t('performance.date')}
-                testId="performance-date"
-              />
-            )}
-          </form.Field>
-          <form.Field name="startTime">
-            {(field) => (
-              <TextField
-                {...bindField<string>(field)}
-                {...fieldConstraints(schema.shape.startTime)}
-                label={t('performance.startTime')}
-                description={t('performance.timeHint')}
-                inputMode="numeric"
+                {...fieldConstraints(schema.shape.startsAt)}
+                label={t('performance.starts.label')}
                 testId="performance-start"
               />
             )}
           </form.Field>
-          <form.Field name="endTime">
+          <form.Field name="endsAt">
             {(field) => (
-              <TextField
-                {...bindField<string>(field)}
-                {...fieldConstraints(schema.shape.endTime)}
-                label={t('performance.endTime')}
-                description={t('performance.timeHint')}
-                inputMode="numeric"
+              <DateTimeField
+                {...bindField<string | null>(field)}
+                {...fieldConstraints(schema.shape.endsAt)}
+                label={t('performance.ends.label')}
                 testId="performance-end"
               />
             )}

@@ -47,15 +47,31 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ```
 - Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
 - Enforced by tests in `ui-tailwind/src/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
-- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
+- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles, and imports no styling or component library (lint `moderato/no-ui-plumbing`, `.ts` files too).
+- Colours that belong together keep their contrast, light and dark (text 4.5, borders and focus 3): tested in the same file; a new pair goes in its list.
+- A state that is only a background (pressed, selected) also gets a `forced-colors` rule: a high contrast theme drops backgrounds.
+
+## Layout of a screen
+|Part|Component|Brings|
+|-|-|-|
+|Around every page, once in the app's `Layout.tsx`|`AppFrame`|Header, navigation, `<main>`, "skip to content", side margins, largest width|
+|Top of the page|`PageHeader`|The only `h1`, breadcrumbs, actions for the page|
+|Space between parts|`Stack` (`lg` between sections, `md` in one, `sm` between buttons)|The only source of space|
+|Equal blocks|`Grid` of `Card`s|Columns that wrap on a narrow screen|
+
+- Right by itself, so never set it: line length of `Text` (70 characters), width of a field (32 rem), space inside a `Card` or `Form`.
+- A row that may not fit: `Stack direction="row" wrap`.
 
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 17 kB script (its files `together`), 8 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 18 kB script (its files `together`), 8 kB CSS gzipped.
 
-## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
-No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.
+## Known gaps in `ui-contracts`
+None open. Still missing something: build it in the app's own set (`./src/ui`, in `combine`), never as HTML in a feature, and report it (`framework-feedback`).
+
+## Moments
+`DateTimeField` takes and gives an ISO instant (what the API sends and expects): bind it to the field, no conversion. It shows the browser's time zone, like `{when, time, short}` in a text. Two of its values compare as text (`endsAt > startsAt` in the schema). Only the day matters: `DateField`.
 
 ## i18n (`@moderato-dev/i18n`)
 - ICU via FormatJS `intl-messageformat` (ADR-0045); i18next only loads namespaces. Numbers and dates take a type: `{n, number}`, `{d, date}` (FormatJS leaves `{n}` ungrouped; the generated types reject a `Date` in `{d}`). Select keys without `-` (`tooLong`).
