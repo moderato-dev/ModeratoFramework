@@ -39,6 +39,8 @@ export interface ChipProps extends Omit<BaseProps, 'hint'> {
   icon?: ChipIcon;
   /** Extra content; both forms work. */
   render?: (state: { isOpen: boolean; count: number }) => ReactNode;
+  /** Name for screen readers. */
+  'aria-label'?: string;
   /** The user removed the chip. */
   onRemove?: () => void;
 }

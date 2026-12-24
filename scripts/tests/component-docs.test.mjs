@@ -76,6 +76,8 @@ describe('The page of a component', () => {
     assert.match(text, /\n\|`look`\|`'plain' \\\| 'strong'`\|`'plain'`\|How it looks\.\|\n/);
     assert.match(text, /\n\|`render`\|`\(state: \{ isOpen: boolean; count: number \}\) => ReactNode`\|/);
   });
+  test('lists a prop with a quoted name', () =>
+    assert.match(text, /\n\|`aria-label`\|`string`\|\|Name for screen readers\.\|\n/));
   test('lists the inherited props, without the ones left out', () => {
     assert.match(text, /\n\|`testId`\|`string`\|\|Id for tests\.\|\n/);
     assert.doesNotMatch(text, /hint/);

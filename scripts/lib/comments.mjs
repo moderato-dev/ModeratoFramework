@@ -139,6 +139,8 @@ function docViolation(path, start, length, isAllowed, name) {
 
 const statement = /^(?:(?:const|let|var|function|return|if|for|while|await|import|private)\b|#)/;
 
+const behaviourTag = /^\s*\* @(keyboard|a11y|behaviour)\b/;
+
 /** Generated TypeScript: not written by hand, so not checked. */
 export const isGeneratedScript = (path) => /\/generated\/|\.gen\.tsx?$/.test(path);
 
@@ -171,7 +173,10 @@ export function scriptCommentViolations(path, text) {
       const next = lines.slice(i + 1).find((line) => line.trim() !== '' && !/^\s*\/\//.test(line)) ?? '';
       const isMember = /^\s/.test(next);
       const isAllowed = isMember ? isExport(topLevel) && !statement.test(next.trim()) : isExport(next);
-      out.push(...docViolation(path, start, lengthOf(start, i + 1), isAllowed && !isTest, 'TSDoc'));
+      // The behaviour tags of a component contract are its spec (ADR-0060), as `<param>` is of a record: they do not count.
+      const tag = path.endsWith('.contract.ts') ? lines.findIndex((line, at) => at > start && at <= i && behaviourTag.test(line)) : -1;
+      const length = tag < 0 ? lengthOf(start, i + 1) : lengthOf(start, tag) + 1;
+      out.push(...docViolation(path, start, length, isAllowed && !isTest, 'TSDoc'));
     } else if (/^\/\//.test(code)) {
       const start = i;
       while (/^\s*\/\//.test(lines[i + 1] ?? '')) i++;
