@@ -19,7 +19,7 @@ public sealed class CreateBankingTables : Migration
         // <snippet-hide> Customers: the same shape
         Create.Table("Customers").InSchema(SchemaName)
             .WithColumn("Id").AsInt64().NotNullable().PrimaryKey("PK_Customers").Identity()
-            .WithColumn("TenantId").AsAnsiString(63).NotNullable()
+            .WithColumn("TenantId").AsGuid().NotNullable()
             .WithColumn("Name").AsString(StringLengths.Name).NotNullable()
             .WithColumn("OnlineBankingUserId").AsString(CustomerConstants.OnlineBankingUserIdMaxLength).Nullable()
             .WithColumn("IsBlocked").AsBoolean().NotNullable()
@@ -36,7 +36,7 @@ public sealed class CreateBankingTables : Migration
 
         Create.Table("Accounts").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Accounts")
-            .WithColumn("TenantId").AsAnsiString(63).NotNullable()
+            .WithColumn("TenantId").AsGuid().NotNullable()
             .WithColumn("CustomerId").AsInt64().NotNullable()
                 .ForeignKey("FK_Accounts_Customers", SchemaName, "Customers", "Id")
             // <snippet-hide> Name, Balance, WithdrawalLimit, OpenedAt, IsClosed, IsWelcomeBonusPaid
@@ -56,7 +56,7 @@ public sealed class CreateBankingTables : Migration
             .OnColumn("TenantId").Ascending().OnColumn("CustomerId").Ascending();
 
         Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
-        Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
+        Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
     }
 
     public override void Down() => throw new NotSupportedException("Forward only: restore a backup instead.");

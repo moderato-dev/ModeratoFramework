@@ -109,7 +109,7 @@ public sealed class UsingTheStoreOfTheModule
         string key) =>
         (await store.BeginAsync(
             new IdempotencyRequest(
-                new IdempotencyKey("acme", "user-1", endpoint, key),
+                new IdempotencyKey(Guid.Parse(TestTenants.Acme), "user-1", endpoint, key),
                 "another-request",
                 DateTimeOffset.MaxValue),
             TestContext.Current.CancellationToken)).Status;

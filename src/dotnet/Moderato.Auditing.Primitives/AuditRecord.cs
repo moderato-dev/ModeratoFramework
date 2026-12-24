@@ -30,7 +30,7 @@ public sealed record AuditRecord
     public string? UserId { get; init; }
 
     /// <summary>The tenant ID; <see langword="null"/> in host scope or without multi-tenancy.</summary>
-    public string? TenantId { get; init; }
+    public Guid? TenantId { get; init; }
 
     /// <summary>When it happened (<see cref="TimeProvider"/>).</summary>
     public required DateTimeOffset OccurredAt { get; init; }

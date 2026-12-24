@@ -26,7 +26,8 @@ internal static class TestHost
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Moderato:MultiTenancy:Tenants:0:Id"] = "acme",
+            ["Moderato:MultiTenancy:Tenants:0:Id"] = TestTenants.Acme,
+            ["Moderato:MultiTenancy:Tenants:0:Slug"] = "acme",
             ["Moderato:MultiTenancy:Tenants:0:Name"] = "Acme",
         });
         if (settings is not null)

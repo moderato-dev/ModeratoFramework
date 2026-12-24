@@ -91,7 +91,7 @@ public sealed class ModuleHostBuilder
     /// <summary>
     /// The tenants of the host (<c>Moderato:MultiTenancy:Tenants</c>). Default: none (a host without tenants).
     /// </summary>
-    /// <param name="tenantIds">The tenant ids, e.g. <c>"acme"</c>.</param>
+    /// <param name="tenantIds">The tenant ids (GUIDs); slug and name are <c>tenant-1</c>, <c>tenant-2</c>, …</param>
     /// <returns>This builder.</returns>
     public ModuleHostBuilder WithTenants(params string[] tenantIds)
     {
@@ -227,7 +227,8 @@ public sealed class ModuleHostBuilder
         for (var i = 0; i < _tenants.Length; i++)
         {
             settings.TryAdd($"Moderato:MultiTenancy:Tenants:{i}:Id", _tenants[i]);
-            settings.TryAdd($"Moderato:MultiTenancy:Tenants:{i}:Name", _tenants[i]);
+            settings.TryAdd($"Moderato:MultiTenancy:Tenants:{i}:Slug", $"tenant-{i + 1}");
+            settings.TryAdd($"Moderato:MultiTenancy:Tenants:{i}:Name", $"tenant-{i + 1}");
         }
         return settings;
     }

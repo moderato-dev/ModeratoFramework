@@ -23,7 +23,7 @@ public sealed class TranslatingProblems
     {
         await using var app = await StartAsync(isModeratoProblemDetails: true);
 
-        using var response = await GetAsync(app, tenantId: "initech");
+        using var response = await GetAsync(app, tenantId: TestTenants.Initech);
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantUnknown);
         Assert.Equal("De tenant van dit verzoek is onbekend.", problem.Detail);
@@ -35,7 +35,7 @@ public sealed class TranslatingProblems
     {
         await using var app = await StartAsync(isModeratoProblemDetails: false);
 
-        using var response = await GetAsync(app, tenantId: "initech");
+        using var response = await GetAsync(app, tenantId: TestTenants.Initech);
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantUnknown);
         Assert.Equal("The tenant of this request is not known.", problem.Detail);
@@ -47,7 +47,7 @@ public sealed class TranslatingProblems
     [InlineData("nl")]
     [InlineData("fr")]
     [InlineData("de")]
-    public void Translates_an_invalid_tenant_ID_error(string culture)
+    public void Translates_an_invalid_tenant_slug_error(string culture)
     {
         var services = new ServiceCollection();
         services.AddModeratoProblemDetails();
@@ -56,7 +56,7 @@ public sealed class TranslatingProblems
         using var provider = services.BuildServiceProvider();
 
         var localized = provider.GetRequiredService<DomainErrorLocalizer>()
-            .Localize(new InvalidTenantIdError(), CultureInfo.GetCultureInfo(culture));
+            .Localize(new InvalidTenantSlugError(), CultureInfo.GetCultureInfo(culture));
 
         Assert.False(localized.IsResourceNotFound);
     }

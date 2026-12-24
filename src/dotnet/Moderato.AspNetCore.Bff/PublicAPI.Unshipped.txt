@@ -41,8 +41,8 @@ Moderato.AspNetCore.Bff.BffOptions.TenantClaimType.set -> void
 Moderato.AspNetCore.Bff.BffProblemCodes
 Moderato.AspNetCore.Bff.BffUserResponse
 Moderato.AspNetCore.Bff.BffUserResponse.<Clone>$() -> Moderato.AspNetCore.Bff.BffUserResponse!
-Moderato.AspNetCore.Bff.BffUserResponse.BffUserResponse(string! Sub, string! Name, string? Email, string? TenantId, System.Collections.Generic.IReadOnlyList<string!>! Permissions, System.Uri! LogoutUrl) -> void
-Moderato.AspNetCore.Bff.BffUserResponse.Deconstruct(out string! Sub, out string! Name, out string? Email, out string? TenantId, out System.Collections.Generic.IReadOnlyList<string!>! Permissions, out System.Uri! LogoutUrl) -> void
+Moderato.AspNetCore.Bff.BffUserResponse.BffUserResponse(string! Sub, string! Name, string? Email, string? TenantId, string? TenantSlug, System.Collections.Generic.IReadOnlyList<string!>! Permissions, System.Uri! LogoutUrl) -> void
+Moderato.AspNetCore.Bff.BffUserResponse.Deconstruct(out string! Sub, out string! Name, out string? Email, out string? TenantId, out string? TenantSlug, out System.Collections.Generic.IReadOnlyList<string!>! Permissions, out System.Uri! LogoutUrl) -> void
 Moderato.AspNetCore.Bff.BffUserResponse.Email.get -> string?
 Moderato.AspNetCore.Bff.BffUserResponse.Email.init -> void
 Moderato.AspNetCore.Bff.BffUserResponse.Equals(Moderato.AspNetCore.Bff.BffUserResponse? other) -> bool
@@ -58,6 +58,8 @@ Moderato.AspNetCore.Bff.BffUserResponse.Sub.get -> string!
 Moderato.AspNetCore.Bff.BffUserResponse.Sub.init -> void
 Moderato.AspNetCore.Bff.BffUserResponse.TenantId.get -> string?
 Moderato.AspNetCore.Bff.BffUserResponse.TenantId.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.TenantSlug.get -> string?
+Moderato.AspNetCore.Bff.BffUserResponse.TenantSlug.init -> void
 override Moderato.AspNetCore.Bff.BffUserResponse.Equals(object? obj) -> bool
 override Moderato.AspNetCore.Bff.BffUserResponse.GetHashCode() -> int
 override Moderato.AspNetCore.Bff.BffUserResponse.ToString() -> string!

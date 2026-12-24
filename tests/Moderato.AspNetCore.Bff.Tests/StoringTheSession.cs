@@ -13,7 +13,12 @@ namespace Moderato.AspNetCore.Bff.Tests;
 /// </summary>
 public sealed class StoringTheSession
 {
-    private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan")
+    {
+        Tenant = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
+        Roles = ["auditor"],
+    };
 
     [Fact]
     public async Task The_cookie_carries_only_the_session_key()

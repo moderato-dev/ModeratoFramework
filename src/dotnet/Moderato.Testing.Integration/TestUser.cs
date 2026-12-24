@@ -2,7 +2,7 @@ namespace Moderato.Testing.Integration;
 
 /// <summary>
 /// Who a test client signs in as, sent in the <see cref="TestAuthenticationHeaders"/>. Immutable; start from
-/// <see cref="Default"/>: <c>TestUser.Default.WithId("u1").InTenant("acme").WithPermissions("accounts.open")</c>.
+/// <see cref="Default"/>: <c>TestUser.Default.WithId("u1").InTenant(acmeId).WithPermissions("accounts.open")</c>.
 /// </summary>
 public sealed record TestUser
 {

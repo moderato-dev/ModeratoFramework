@@ -20,8 +20,8 @@ public sealed class FilteringByTenant
 
         Assert.Contains("WHERE [n].[TenantId] = @", acmeSql, StringComparison.Ordinal);
         Assert.DoesNotContain(" OR ", acmeSql, StringComparison.Ordinal);   // sargable: no catch-all predicate
-        Assert.Contains("'acme'", acmeSql, StringComparison.Ordinal);
-        Assert.Contains("'globex'", globexSql, StringComparison.Ordinal);
+        Assert.Contains($"'{TestTenants.Acme}'", acmeSql, StringComparison.Ordinal);
+        Assert.Contains($"'{TestTenants.Globex}'", globexSql, StringComparison.Ordinal);
     }
 
     [Fact]

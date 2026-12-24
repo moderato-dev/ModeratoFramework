@@ -49,12 +49,13 @@ Moderato.Auditing.Primitives.AuditRecord.ScopeKey.get -> string!
 Moderato.Auditing.Primitives.AuditRecord.ScopeKey.init -> void
 Moderato.Auditing.Primitives.AuditRecord.ScopeParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditValue>!
 Moderato.Auditing.Primitives.AuditRecord.ScopeParameters.init -> void
-Moderato.Auditing.Primitives.AuditRecord.TenantId.get -> string?
+Moderato.Auditing.Primitives.AuditRecord.TenantId.get -> System.Guid?
 Moderato.Auditing.Primitives.AuditRecord.TenantId.init -> void
 Moderato.Auditing.Primitives.AuditRecord.TraceId.get -> string?
 Moderato.Auditing.Primitives.AuditRecord.TraceId.init -> void
 Moderato.Auditing.Primitives.AuditRecord.UserId.get -> string?
 Moderato.Auditing.Primitives.AuditRecord.UserId.init -> void
+Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.TenantId.get -> System.Guid?
 Moderato.Auditing.Primitives.AuditScopeId
 Moderato.Auditing.Primitives.AuditScopeId.AuditScopeId() -> void
 Moderato.Auditing.Primitives.AuditScopeId.AuditScopeId(System.Guid value) -> void
@@ -139,7 +140,6 @@ Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.ScopeKey.get -> strin
 Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.ScopeKey.init -> void
 Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.ScopeParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Moderato.Auditing.Primitives.AuditWireValue!>!
 Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.ScopeParameters.init -> void
-Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.TenantId.get -> string?
 Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.TenantId.init -> void
 Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.ToAuditRecord() -> Moderato.Auditing.Primitives.AuditRecord!
 Moderato.Auditing.Primitives.AuditRecordedIntegrationEvent.TraceId.get -> string?

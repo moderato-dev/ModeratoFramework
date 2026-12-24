@@ -44,7 +44,7 @@ public sealed class GuardingTheAuditRecords : IAsyncLifetime
     [Fact]
     public async Task A_caller_without_the_read_permission_is_forbidden()
     {
-        using var client = _app.CreateClient("acme", "user-1", "notes.write");
+        using var client = _app.CreateClient(TestTenants.Acme, "user-1", "notes.write");
 
         using var response = await client.QueryAsJsonAsync(AuditRecords, new AuditRecordsQuery(), Token);
 

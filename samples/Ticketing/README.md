@@ -46,7 +46,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 - Locally: the fake OpenID Connect provider (`tools/FakeOidc`, ADR-0036; no Keycloak): the real code flow + PKCE, no passwords,
-  a button per persona of `personas.json` (`{ id, name, tenant, roles }`; `id` → `sub`, roles → `roles`, tenant → `tenant_id`).
+  a button per persona of `personas.json` (`{ id, name, tenant, tenantId, roles }`; `id` → `sub`, roles → `roles`, `tenantId` → `tenant_id`).
 
 |Persona|Role, tenant|
 |-|-|
@@ -67,6 +67,8 @@ dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL
 
 ## Migrate
 `src/Ticketing.Migrator` (`dotnet Ticketing.Migrator.dll` in a pipeline step or a container job) migrates every database before the new version of the host starts, with an identity that may run DDL. Each module has its own version table.
+
+A local database from before GUID tenant ids (#421): add per tenant `--Moderato:MultiTenancy:Tenants:<n>:Id=<guid> --Moderato:MultiTenancy:Tenants:<n>:Slug=<old id>` with the values of `src/Ticketing.Host/appsettings.json`, or drop it.
 
 ## Add
 ```bash

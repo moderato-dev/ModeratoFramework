@@ -7,7 +7,7 @@ public static class IdempotencyModelBuilderExtensions
 {
     /// <summary>Maps <see cref="IdempotencyTables.TableName"/> into the model's default schema. Call it in
     /// <c>OnModelCreating</c>; the table comes from the module's migration
-    /// (<c>IdempotencyTableScripts.CreateV1</c>).</summary>
+    /// (<c>IdempotencyTableScripts.CreateV2</c>).</summary>
     /// <param name="modelBuilder">The module's model builder.</param>
     public static ModelBuilder ApplyModeratoIdempotency(this ModelBuilder modelBuilder)
     {
@@ -18,7 +18,6 @@ public static class IdempotencyModelBuilderExtensions
             record.ToTable(IdempotencyTables.TableName);
             record.HasKey(r => r.Id).HasName($"PK_{IdempotencyTables.TableName}");
             record.Property(r => r.Id).HasMaxLength(64).IsFixedLength().IsUnicode(false).ValueGeneratedNever();
-            record.Property(r => r.TenantId).HasMaxLength(64);
             record.Property(r => r.UserId).HasMaxLength(256);
             record.Property(r => r.Endpoint).HasMaxLength(450);
             record.Property(r => r.IdempotencyKey).HasMaxLength(255);

@@ -1,6 +1,8 @@
 #nullable enable
 const Moderato.Modules.Audit.Migrations.AuditMigrations.Schema = "audit" -> string!
 Moderato.Modules.Audit.Migrations.AuditMigrations
+Moderato.Modules.Audit.Migrations.ConvertAuditTenantIds
+Moderato.Modules.Audit.Migrations.ConvertAuditTenantIds.ConvertAuditTenantIds() -> void
 Moderato.Modules.Audit.Migrations.CreateAuditRecords
 Moderato.Modules.Audit.Migrations.CreateAuditRecords.CreateAuditRecords() -> void
 override Moderato.Modules.Audit.Migrations.CreateAuditRecords.Down() -> void

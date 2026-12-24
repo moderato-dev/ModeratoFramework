@@ -19,8 +19,8 @@ public sealed class ReservationsApi(
     TestSqlServer sqlServer
 ) : ApiFixture<Program>(sqlServer)
 {
-    public const string Acme = "acme-events";
-    public const string Globex = "globex-live";
+    public const string Acme = "0193f000-0000-7000-8000-000000000001";
+    public const string Globex = "0193f000-0000-7000-8000-000000000002";
 
     protected override string ConnectionStringName => ReservationsNames.ConnectionStringName;
     public ConcurrentHolds ConcurrentHolds => Factory.Services.GetRequiredService<ConcurrentHolds>();
@@ -28,7 +28,7 @@ public sealed class ReservationsApi(
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
         var scope = Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         return scope;
     }
 

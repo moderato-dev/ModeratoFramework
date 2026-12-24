@@ -11,7 +11,7 @@ internal sealed class IdempotencyRecordRow
 {
     public string Id { get; set; } = string.Empty;
 
-    public string? TenantId { get; set; }
+    public Guid? TenantId { get; set; }
 
     public string? UserId { get; set; }
 

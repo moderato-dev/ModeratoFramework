@@ -31,7 +31,11 @@ public static void MigrateUp(string connectionString) =>
 
 // The module's first migration: its own tables, then the framework's
 Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
-Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
+Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
+
+// Only a module that ever stored text tenant ids: varchar "acme" → the GUID of tenant "acme" (ADR-0064)
+[Migration(2026_12_23_0001, "banking: tenant ids become GUIDs")]
+public sealed class ConvertTenantIds() : TenantIdMigration(BankingNames.Schema);
 ```
 Full migration: [example-infrastructure.md](../../dotnet-backend/references/example-infrastructure.md).
 
@@ -45,7 +49,8 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |`[assembly: ModuleMigrationsAssembly(migrations, connectionStringName)]`|Marks `<M>.Database.Migrations` for the Migrator's generated `AddReferencedModules()`: one step `migrations.MigrateUp` in the database `connectionStringName`; an unmarked assembly is not run|
 |`ModuleVersionTable(schema)`|FluentMigrator's `IVersionTableMetaData` for that history; owns the schema (creates it before the first migration)|
 |`OutboxTableScripts.CreateV1(schema)`|Outbox, inbox and their HiLo sequence (`Moderato.EntityFrameworkCore.Outbox`); frozen|
-|`IdempotencyTableScripts.CreateV1(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen|
+|`IdempotencyTableScripts.CreateV2(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen. `CreateV1`: text tenant ids, for migrations that already ran|
+|`TenantIdMigration(schema)`|Base of a module migration, one transaction: every text column `TenantId` of the schema becomes `uniqueidentifier` (indexes, primary key and unique constraints rebuilt), waiting outbox messages and idempotency records follow. Reads slug → id from the Migrator's `Moderato:MultiTenancy:Tenants`, only when old rows exist; a text without a tenant stops it and changes nothing. A foreign key on `TenantId` is not handled: override `Up`|
 |`BffSessionStoreMigrations.MigrateUp(connectionString)`|The BFF session table `bff.Sessions` (layout of `dotnet sql-cache create`, [Moderato.AspNetCore.Bff.SqlServer](Moderato.AspNetCore.Bff.SqlServer.md)), history `bff.VersionInfo`; in the Migrator: `.AddBffSessions()`|
 
 ## Connection strings

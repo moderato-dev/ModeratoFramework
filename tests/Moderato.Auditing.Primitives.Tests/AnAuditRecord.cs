@@ -11,7 +11,7 @@ public sealed class AnAuditRecord
         ScopeKey = "audit.accounts.renamed",
         ScopeParameters = new Dictionary<string, AuditValue> { ["accountName"] = "Holiday savings" },
         UserId = "user-42",
-        TenantId = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
         OccurredAt = Now,
         ModuleName = "banking",
         EntityType = "account",

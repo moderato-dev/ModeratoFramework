@@ -59,6 +59,7 @@ export function testApp({
     name: 'Test User',
     email: undefined,
     tenantId: undefined,
+    tenantSlug: undefined,
     logoutUrl: '/bff/logout',
     ...user,
     permissions: new Set(user?.permissions ?? []),

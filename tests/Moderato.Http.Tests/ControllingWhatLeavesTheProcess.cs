@@ -11,7 +11,7 @@ public sealed class ControllingWhatLeavesTheProcess
         {
             [ContextHeaders.TraceParent] = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
             [ContextHeaders.UserId] = "user-7",
-            [ContextHeaders.TenantId] = "acme",
+            [ContextHeaders.TenantId] = TestTenants.Acme,
             [ContextHeaders.Culture] = "nl-BE",
         };
 
@@ -47,7 +47,7 @@ public sealed class ControllingWhatLeavesTheProcess
 
         var sent = outbound.Network.Headers.Single();
         Assert.Equal("user-7", sent[ContextHeaders.UserId]);
-        Assert.Equal("acme", sent[ContextHeaders.TenantId]);
+        Assert.Equal(TestTenants.Acme, sent[ContextHeaders.TenantId]);
         Assert.Equal("nl-BE", sent[ContextHeaders.Culture]);
     }
 
@@ -72,7 +72,7 @@ public sealed class ControllingWhatLeavesTheProcess
 
         await outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.Equal("acme", outbound.Network.Headers.Single()[ContextHeaders.TenantId]);
+        Assert.Equal(TestTenants.Acme, outbound.Network.Headers.Single()[ContextHeaders.TenantId]);
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class ControllingWhatLeavesTheProcess
         ActivitySource.AddActivityListener(listener);
         using var activity = source.StartActivity("call");
         Assert.NotNull(activity);
-        activity.AddBaggage("tenant", "acme");
+        activity.AddBaggage("tenant", TestTenants.Acme);
         var carrier = new Dictionary<string, string>();
 
         new TraceOnlyPropagator().Inject(
@@ -111,7 +111,7 @@ public sealed class ControllingWhatLeavesTheProcess
         ActivitySource.AddActivityListener(listener);
         using var activity = source.StartActivity("call");
         Assert.NotNull(activity);
-        activity.AddBaggage("tenant", "acme");
+        activity.AddBaggage("tenant", TestTenants.Acme);
         var carrier = new Dictionary<string, string>();
 
         DistributedContextPropagator.CreateDefaultPropagator().Inject(

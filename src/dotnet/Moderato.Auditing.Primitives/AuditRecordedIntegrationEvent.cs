@@ -37,7 +37,7 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     public string? UserId { get; init; }
 
     /// <summary>The tenant ID; <see langword="null"/> in host scope or without multi-tenancy.</summary>
-    public string? TenantId { get; init; }
+    public Guid? TenantId { get; init; }
 
     /// <summary>When the change was saved (UTC from <see cref="TimeProvider"/>).</summary>
     public required DateTimeOffset OccurredAt { get; init; }

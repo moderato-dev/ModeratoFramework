@@ -25,7 +25,6 @@ internal sealed class AuditDbContext(
             record.ToTable(AuditTables.RecordsTableName);
             record.HasKey(r => r.Sequence).HasName($"PK_{AuditTables.RecordsTableName}");
             record.HasIndex(r => r.RecordId, $"UX_{AuditTables.RecordsTableName}_RecordId").IsUnique();
-            record.Property(r => r.TenantId).HasMaxLength(AuditRecordConstants.TenantIdMaxLength).IsUnicode(false);
             record.Property(r => r.ScopeKey).HasMaxLength(AuditRecordConstants.KeyMaxLength);
             record.Property(r => r.ScopeParameters).HasColumnType("nvarchar(max)");
             record.Property(r => r.TraceId).HasMaxLength(AuditRecordConstants.TraceIdLength).IsUnicode(false);

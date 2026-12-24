@@ -11,6 +11,7 @@ public sealed class SigningIn
     {
         Email = "jan@example.test",
         Tenant = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
         Roles = ["teller"]
     };
 

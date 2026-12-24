@@ -2,7 +2,6 @@ using Moderato.Auditing.Primitives;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modules.Audit.Domain;
 using Moderato.MultiTenancy.Abstractions;
-using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.Audit.Application;
 
@@ -26,10 +25,7 @@ internal sealed class StoreAuditRecord(
             return MessageOutcome.Reject(new AuditRecordErrors.OfOtherModule(context.Source, integrationEvent.Module));
         }
 
-        if (tenantContext?.TenantId is { } scopeTenant && !string.Equals(
-            integrationEvent.TenantId,
-            scopeTenant.Value,
-            StringComparison.Ordinal))
+        if (tenantContext?.TenantId is { } scopeTenant && integrationEvent.TenantId != scopeTenant.Value)
         {
             return MessageOutcome.Reject(
                 new AuditRecordErrors.OfOtherTenant(scopeTenant.Value, integrationEvent.TenantId));
@@ -57,8 +53,8 @@ internal sealed class StoreAuditRecord(
             return exception.Message;
         }
 
-        if (record.TenantId is not null && !TenantId.TryParse(record.TenantId, null, out _))
-            return "The tenant ID is not valid.";
+        if (record.TenantId == Guid.Empty)
+            return "The tenant ID is empty.";
 
         return TooLong(record.ScopeKey, AuditRecordConstants.KeyMaxLength, "scope key")
             ?? TooLong(record.Module, AuditRecordConstants.KeyMaxLength, "module")

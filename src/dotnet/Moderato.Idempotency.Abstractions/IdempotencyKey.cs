@@ -12,7 +12,7 @@ public sealed record IdempotencyKey
 {
     /// <summary>Creates the key.</summary>
     /// <exception cref="ArgumentException"><paramref name="endpoint"/> or <paramref name="key"/> is blank.</exception>
-    public IdempotencyKey(string? tenantId, string? userId, string endpoint, string key)
+    public IdempotencyKey(Guid? tenantId, string? userId, string endpoint, string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(endpoint);
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
@@ -21,11 +21,11 @@ public sealed record IdempotencyKey
         UserId = userId;
         Endpoint = endpoint;
         Key = key;
-        Id = ComputeId(tenantId, userId, endpoint, key);
+        Id = ComputeId(tenantId?.ToString(), userId, endpoint, key);
     }
 
-    /// <summary>The request's tenant; <see langword="null"/> = host scope.</summary>
-    public string? TenantId { get; }
+    /// <summary>The request's tenant ID; <see langword="null"/> = host scope.</summary>
+    public Guid? TenantId { get; }
 
     /// <summary>The request's user; <see langword="null"/> = anonymous.</summary>
     public string? UserId { get; }

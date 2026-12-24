@@ -16,7 +16,7 @@ sink.Add(new AuditRecord
     ScopeKey = "audit.accounts.renamed",
     ScopeParameters = new Dictionary<string, AuditValue> { ["accountName"] = "Holiday savings" },
     UserId = "user-42",
-    TenantId = "acme",
+    TenantId = Guid.Parse("0193f000-0000-7000-8000-00000000000a"),
     OccurredAt = Now,
     ModuleName = "banking",
     EntityType = "account",

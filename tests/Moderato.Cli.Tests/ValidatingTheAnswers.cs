@@ -45,7 +45,7 @@ public sealed class ValidatingTheAnswers
     [Theory]
     [InlineData("contoso,fabrikam")]
     [InlineData("contoso")]
-    public void Tenants_are_a_comma_separated_list_of_lowercase_ids(string tenants)
+    public void Tenants_are_a_comma_separated_list_of_lowercase_slugs(string tenants)
     {
         Assert.Empty(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenants": "{{tenants}}" }"""));
     }
@@ -54,7 +54,8 @@ public sealed class ValidatingTheAnswers
     [InlineData("Contoso")]
     [InlineData("contoso,")]
     [InlineData("1contoso")]
-    public void A_tenant_id_that_is_not_lowercase_letters_digits_and_hyphens_is_refused(string tenants)
+    [InlineData("t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11")]
+    public void A_tenant_slug_that_is_not_lowercase_letters_digits_and_hyphens_or_an_eleventh_is_refused(string tenants)
     {
         Assert.Single(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenants": "{{tenants}}" }"""));
     }

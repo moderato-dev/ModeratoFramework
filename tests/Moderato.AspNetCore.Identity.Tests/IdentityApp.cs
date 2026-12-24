@@ -79,9 +79,11 @@ internal sealed class IdentityApp : IAsyncDisposable
             ["Moderato:Identity:RolePermissions:teller:0"] = ReadAccounts,
             ["Moderato:Identity:RolePermissions:teller:1"] = OpenAccounts,
             ["Moderato:Identity:RolePermissions:auditor:0"] = ReadAccounts,
-            ["Moderato:MultiTenancy:Tenants:0:Id"] = "acme",
+            ["Moderato:MultiTenancy:Tenants:0:Id"] = TestTenants.Acme,
+            ["Moderato:MultiTenancy:Tenants:0:Slug"] = "acme",
             ["Moderato:MultiTenancy:Tenants:0:Name"] = "Acme",
-            ["Moderato:MultiTenancy:Tenants:1:Id"] = "globex",
+            ["Moderato:MultiTenancy:Tenants:1:Id"] = TestTenants.Globex,
+            ["Moderato:MultiTenancy:Tenants:1:Slug"] = "globex",
             ["Moderato:MultiTenancy:Tenants:1:Name"] = "Globex",
         });
         if (settings is not null)

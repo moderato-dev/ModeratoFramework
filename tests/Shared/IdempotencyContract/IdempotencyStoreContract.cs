@@ -135,12 +135,12 @@ public abstract class IdempotencyStoreContract
     }
 
     [Theory]
-    [InlineData("globex", "user-1", "POST /accounts", "key-1")]
+    [InlineData(TestTenants.Globex, "user-1", "POST /accounts", "key-1")]
     [InlineData(null, "user-1", "POST /accounts", "key-1")]
-    [InlineData("acme", "user-2", "POST /accounts", "key-1")]
-    [InlineData("acme", null, "POST /accounts", "key-1")]
-    [InlineData("acme", "user-1", "POST /customers", "key-1")]
-    [InlineData("acme", "user-1", "POST /accounts", "key-2")]
+    [InlineData(TestTenants.Acme, "user-2", "POST /accounts", "key-1")]
+    [InlineData(TestTenants.Acme, null, "POST /accounts", "key-1")]
+    [InlineData(TestTenants.Acme, "user-1", "POST /customers", "key-1")]
+    [InlineData(TestTenants.Acme, "user-1", "POST /accounts", "key-2")]
     public async Task Keeps_tenants_users_endpoints_and_keys_apart(
         string? tenantId,
         string? userId,
@@ -149,10 +149,18 @@ public abstract class IdempotencyStoreContract
     {
         await using var fixture = await CreateFixtureAsync(Time);
         var suffix = Guid.CreateVersion7().ToString("N");
-        await CompleteAsync(fixture, new IdempotencyKey("acme", "user-1", "POST /accounts", "key-1" + suffix));
+        await CompleteAsync(fixture, new IdempotencyKey(
+            Guid.Parse(TestTenants.Acme),
+            "user-1",
+            "POST /accounts",
+            "key-1" + suffix));
 
         var claim = await fixture.OpenStore().BeginAsync(
-            Request(new IdempotencyKey(tenantId, userId, endpoint, key + suffix)),
+            Request(new IdempotencyKey(
+                tenantId is null ? null : Guid.Parse(tenantId),
+                userId,
+                endpoint,
+                key + suffix)),
             Token);
 
         Assert.Equal(IdempotencyClaimStatus.Claimed, claim.Status);
@@ -178,7 +186,7 @@ public abstract class IdempotencyStoreContract
     /// </summary>
     /// <returns>The key.</returns>
     protected static IdempotencyKey NewKey() =>
-        new("acme", "user-1", "POST /accounts", Guid.CreateVersion7().ToString());
+        new(Guid.Parse(TestTenants.Acme), "user-1", "POST /accounts", Guid.CreateVersion7().ToString());
 
     /// <summary>A request with this key, expiring after the default retention from now.</summary>
     /// <param name="key">The key.</param>

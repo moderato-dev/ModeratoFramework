@@ -18,9 +18,6 @@ public static class TenantOwnership
 
     internal const string TenantOwnedAnnotation = "Moderato:TenantOwned";
 
-    // TenantId.Pattern: at most 63 lowercase ASCII characters.
-    private const int TenantIdMaxLength = 63;
-
     private static readonly Expression<Func<bool>> NotConfigured = () => ThrowNotConfigured();
 
     /// <summary>Makes <typeparamref name="TRow"/> tenant-owned: an indexed <c>TenantId</c> column stamped on insert, a
@@ -35,8 +32,6 @@ public static class TenantOwnership
 
         builder.Property<TenantId>(TenantIdProperty)
             .HasConversion<TenantIdConverter>()
-            .HasMaxLength(TenantIdMaxLength)
-            .IsUnicode(false)
             .IsRequired();
         builder.HasIndex(TenantIdProperty);
         builder.HasAnnotation(TenantOwnedAnnotation, true);
@@ -61,8 +56,6 @@ public static class TenantOwnership
 
         builder.Property<TenantId>(TenantIdProperty)
             .HasConversion<TenantIdConverter>()
-            .HasMaxLength(TenantIdMaxLength)
-            .IsUnicode(false)
             .IsRequired();
         builder.HasIndex(TenantIdProperty);
         builder.HasAnnotation(TenantOwnedAnnotation, true);

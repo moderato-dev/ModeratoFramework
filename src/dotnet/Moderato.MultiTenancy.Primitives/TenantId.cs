@@ -1,22 +1,10 @@
-using System.Text.RegularExpressions;
 using Moderato.StronglyTypedValues;
 
 namespace Moderato.MultiTenancy.Primitives;
 
-/// <summary>Identifies a tenant: a DNS-label-like string (lowercase ASCII letters, digits and inner hyphens, 1 to 63
-/// characters), so it is safe in URLs, headers, host names and database names. Generated value object: <c>Create</c>
-/// returns a <c>Result</c>, <c>TryParse</c> binds route values and headers, <c>From</c> is trusted (no validation,
-/// storage). Formats as the raw value; <see langword="default"/> formats as empty.</summary>
-[ValueObject<string>]
-public readonly partial record struct TenantId
-{
-    /// <summary>The pattern a tenant ID matches.</summary>
-    public const string Pattern = "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$";
-
-    private static InvalidTenantIdError? Validate(string value) =>
-        PatternRegex().IsMatch(value) ? null : new InvalidTenantIdError();
-
-    // \z instead of $: $ also matches before a trailing newline. Pattern keeps $ for data annotations and OpenAPI.
-    [GeneratedRegex(@"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z", RegexOptions.CultureInvariant)]
-    private static partial Regex PatternRegex();
-}
+/// <summary>Identifies a tenant for its whole life: a time-ordered GUID (<c>New(TimeProvider)</c>), on every
+/// tenant-owned row and in headers and messages. Never show it to people: that is the <see cref="TenantSlug"/>
+/// (ADR-0064). Text is the GUID's <c>D</c> format.</summary>
+/// <param name="Value">The GUID.</param>
+[StronglyTypedId(GuidKind.V7)]
+public readonly partial record struct TenantId(Guid Value);

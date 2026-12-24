@@ -62,10 +62,13 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence, Cancel);
 
         Assert.Equal(
-            ["acme", "globex"],
+            [TestTenants.Acme, TestTenants.Globex],
             _host.Backend.Enqueued.Select(j => j.Envelope.Context[ContextHeaders.TenantId]));
         Assert.Equal(
-            ["acme/recurring/shop.recalculate-prices", "globex/recurring/shop.recalculate-prices"],
+            [
+                $"{TestTenants.Acme}/recurring/shop.recalculate-prices",
+                $"{TestTenants.Globex}/recurring/shop.recalculate-prices"
+            ],
             _host.Backend.Enqueued.Select(j => j.DeduplicationKey));
         Assert.All(_host.Backend.Enqueued, j => Assert.Equal(Occurrence, j.Envelope.ScheduledFor));
     }
@@ -74,24 +77,29 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
     public async Task Reads_the_tenants_at_every_occurrence()
     {
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence, Cancel);
-        _host.Tenants.Tenants.Add(new TenantInfo(TenantId.From("initech"), "Initech"));
+        _host.Tenants.Tenants.Add(new TenantInfo(
+            TenantId.Parse(TestTenants.Initech, null),
+            TenantSlug.From("initech"),
+            "Initech"));
 
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence.AddMinutes(5), Cancel);
 
         Assert.Equal(5, _host.Backend.Enqueued.Count);
-        Assert.Equal("initech", _host.Backend.Enqueued[^1].Envelope.Context[ContextHeaders.TenantId]);
+        Assert.Equal(TestTenants.Initech, _host.Backend.Enqueued[^1].Envelope.Context[ContextHeaders.TenantId]);
     }
 
     [Fact]
     public async Task Still_enqueues_the_other_tenants_when_one_fails()
     {
-        _host.Backend.IsFailingFor = envelope => envelope.Context[ContextHeaders.TenantId] == "acme";
+        _host.Backend.IsFailingFor = envelope => envelope.Context[ContextHeaders.TenantId] == TestTenants.Acme;
 
         await _host.Executor.TriggerRecurringAsync(Prices, Occurrence, Cancel);
 
-        Assert.Equal("globex", Assert.Single(_host.Backend.Enqueued).Envelope.Context[ContextHeaders.TenantId]);
+        var enqueued = Assert.Single(_host.Backend.Enqueued);
+        Assert.Equal(TestTenants.Globex, enqueued.Envelope.Context[ContextHeaders.TenantId]);
         var error = Assert.Single(_host.Logs.Entries, e => e.Level == LogLevel.Error);
-        Assert.Equal("acme", error.Values["TenantId"]?.ToString());
+        Assert.Equal(TestTenants.Acme, error.Values["TenantId"]?.ToString());
+        Assert.Equal("acme", error.Values["TenantSlug"]);
     }
 
     [Fact]

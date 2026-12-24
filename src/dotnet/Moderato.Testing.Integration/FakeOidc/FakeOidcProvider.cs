@@ -71,11 +71,11 @@ public sealed class FakeOidcProvider : IDisposable
     public IReadOnlyDictionary<string, string> LastTokenRequest { get; private set; } =
         new Dictionary<string, string>();
 
-    /// <summary>Reads a <c>personas.json</c>: a JSON array of <c>{ "id", "name", "tenant", "roles": [], "email"
-    /// }</c>.</summary>
+    /// <summary>Reads a <c>personas.json</c>: a JSON array of <c>{ "id", "name", "tenant", "tenantId",
+    /// "roles": [], "email" }</c>.</summary>
     /// <returns>The users.</returns>
     /// <exception cref="InvalidOperationException">The file is missing, not such an array, or a persona has no id or
-    /// name.</exception>
+    /// name, or a tenant without its tenantId.</exception>
     public static IReadOnlyList<FakeOidcUser> ReadPersonas(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -83,9 +83,17 @@ public sealed class FakeOidcProvider : IDisposable
         {
             var personas =
                 JsonSerializer.Deserialize<List<Persona>>(File.ReadAllText(path), JsonSerializerOptions.Web) ?? [];
+            if (personas.Find(persona => persona is { Tenant.Length: > 0, TenantId: null }) is { } textOnly)
+            {
+                throw new InvalidOperationException(
+                    $"Persona '{textOnly.Id}' in {path} has tenant '{textOnly.Tenant}' without its tenantId (the GUID "
+                    + "of Moderato:MultiTenancy:Tenants).");
+            }
+
             return [.. personas.Select(persona => persona is { Id: { Length: > 0 } id, Name: { Length: > 0 } name }
                 ? new FakeOidcUser(id, name) {
                     Tenant = persona.Tenant,
+                    TenantId = persona.TenantId,
                     Roles = persona.Roles ?? [],
                     Email = persona.Email,
                     Claims = persona.Claims
@@ -305,8 +313,8 @@ public sealed class FakeOidcProvider : IDisposable
             payload["nonce"] = nonce;
         if (user.Email is not null)
             payload["email"] = user.Email;
-        if (user.Tenant is not null)
-            payload[_options.TenantClaimType] = user.Tenant;
+        if (user.TenantId is { } tenantId)
+            payload[_options.TenantClaimType] = tenantId.ToString();
         SetPath(payload, _options.RoleClaimType, new JsonArray([.. user.Roles.Select(role => JsonValue.Create(role))]));
         foreach (var (name, value) in user.Claims ?? [])
         {
@@ -353,6 +361,7 @@ public sealed class FakeOidcProvider : IDisposable
         string? Id,
         string? Name,
         string? Tenant,
+        Guid? TenantId,
         IReadOnlyList<string>? Roles,
         string? Email,
         JsonObject? Claims

@@ -4,7 +4,8 @@ namespace Moderato.MultiTenancy.Abstractions;
 
 /// <summary>
 /// The known tenants: per-tenant recurring jobs enumerate them, the edges check that a resolved tenant exists.
-/// Implementations: configuration (<c>Moderato.MultiTenancy</c>) or a tenant management module.
+/// Implementations: configuration (<c>Moderato.MultiTenancy</c>) or a tenant management module. Asked for every
+/// request, message and job (also for the slug in the logs, beside other work of the scope): answer from memory.
 /// </summary>
 public interface ITenantCatalog
 {

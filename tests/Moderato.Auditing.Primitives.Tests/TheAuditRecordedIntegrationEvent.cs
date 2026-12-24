@@ -25,7 +25,7 @@ public sealed class TheAuditRecordedIntegrationEvent
         },
         TraceId = "4bf92f3577b34da6a3ce929d0e0e4736",
         UserId = "user-42",
-        TenantId = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
         OccurredAt = Now,
         ModuleName = "banking",
         EntityType = "account",

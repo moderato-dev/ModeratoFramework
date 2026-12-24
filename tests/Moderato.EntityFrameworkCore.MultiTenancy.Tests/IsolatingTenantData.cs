@@ -39,7 +39,7 @@ public sealed class IsolatingTenantData(
         await connection.OpenAsync(Cancellation);
         await using var command = new SqlCommand("SELECT TenantId FROM notes.Notes WHERE Id = @id", connection);
         command.Parameters.AddWithValue("@id", noteId);
-        return (string?)await command.ExecuteScalarAsync(Cancellation);
+        return (await command.ExecuteScalarAsync(Cancellation))?.ToString();
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class IsolatingTenantData(
     {
         var note = await AddNoteAsync(Tenants.Acme, "Stamped");
 
-        Assert.Equal("acme", await StoredTenantOfAsync(note.Id));
+        Assert.Equal(TestTenants.Acme, await StoredTenantOfAsync(note.Id));
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class IsolatingTenantData(
         await using var connection = new SqlConnection(database.Database.ConnectionString);
         await connection.OpenAsync(Cancellation);
         await using var command = new SqlCommand(
-            "INSERT notes.Comments (NoteId, Text, TenantId) VALUES (@noteId, 'Planted', 'globex')",
+            $"INSERT notes.Comments (NoteId, Text, TenantId) VALUES (@noteId, 'Planted', '{TestTenants.Globex}')",
             connection);
         command.Parameters.AddWithValue("@noteId", noteId);
         await command.ExecuteNonQueryAsync(Cancellation);
@@ -157,7 +157,7 @@ public sealed class IsolatingTenantData(
         await db.Notes.Where(n => n.Id == ours.Id || n.Id == theirs.Id).ExecuteDeleteAsync(Cancellation);
 
         Assert.Null(await StoredTenantOfAsync(ours.Id));
-        Assert.Equal("globex", await StoredTenantOfAsync(theirs.Id));
+        Assert.Equal(TestTenants.Globex, await StoredTenantOfAsync(theirs.Id));
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class IsolatingTenantData(
         await db.SaveChangesAsync(Cancellation);
 
         Assert.Equal(2, notes.Count);
-        Assert.Equal("globex", await StoredTenantOfAsync(added.Id));
+        Assert.Equal(TestTenants.Globex, await StoredTenantOfAsync(added.Id));
         await using var acme = database.CreateContext(Tenants.Acme);
         Assert.Equal("Backfilled", (await acme.Notes.SingleAsync(n => n.Id == acmeNote.Id, Cancellation)).Text);
     }

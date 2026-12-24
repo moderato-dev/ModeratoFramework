@@ -6,7 +6,7 @@ internal sealed class AuditRecordRow
 
     public Guid RecordId { get; set; }
 
-    public string? TenantId { get; set; }
+    public Guid? TenantId { get; set; }
 
     public Guid ScopeId { get; set; }
 

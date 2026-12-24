@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy.Primitives/Moderato.MultiTenancy.Primitives.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>

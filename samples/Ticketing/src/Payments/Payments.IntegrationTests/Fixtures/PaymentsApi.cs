@@ -19,8 +19,8 @@ public sealed class PaymentsApi(
     TestSqlServer sqlServer
 ) : ApiFixture<Program>(sqlServer)
 {
-    public const string Acme = "acme-events";
-    public const string Globex = "globex-live";
+    public const string Acme = "0193f000-0000-7000-8000-000000000001";
+    public const string Globex = "0193f000-0000-7000-8000-000000000002";
     public const string WebhookSecret = "payments-tests-webhook-secret";
 
     protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
@@ -30,7 +30,7 @@ public sealed class PaymentsApi(
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
         var scope = Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         return scope;
     }
 

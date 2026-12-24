@@ -94,7 +94,7 @@ public sealed class BuildingThePipeline
             builder.Services.AddModeratoTestAuthentication();
         });
 
-        using var response = await app.Client(userId: "ann", tenantId: "acme").GetAsync(
+        using var response = await app.Client(userId: "ann", tenantId: TestTenants.Acme).GetAsync(
             new Uri("/api/shop/me", UriKind.Relative),
             TestContext.Current.CancellationToken);
 

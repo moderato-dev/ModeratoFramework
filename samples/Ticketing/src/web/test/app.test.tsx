@@ -109,7 +109,8 @@ describe('The layout', () => {
     const alice: BffUserResponse = {
       sub: 'a',
       name: 'Alice',
-      tenantId: 'acme-events',
+      tenantId: '0193f000-0000-7000-8000-000000000001',
+      tenantSlug: 'acme-events',
       permissions: ['payments.read', 'catalog.halls.manage'],
       logoutUrl: '/bff/logout?sid=a',
     };

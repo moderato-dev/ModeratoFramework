@@ -210,8 +210,8 @@ public abstract class JobSchedulerContract : JobsContract
     {
         await StartAsync();
 
-        var acme = await EnqueueAsync("order-42", JobOptions.Deduplicate("order-42"), tenant: "acme");
-        var globex = await EnqueueAsync("order-42", JobOptions.Deduplicate("order-42"), tenant: "globex");
+        var acme = await EnqueueAsync("order-42", JobOptions.Deduplicate("order-42"), tenant: TestTenants.Acme);
+        var globex = await EnqueueAsync("order-42", JobOptions.Deduplicate("order-42"), tenant: TestTenants.Globex);
         await Host.RunDueJobsAsync();
 
         Assert.NotEqual(acme, globex);

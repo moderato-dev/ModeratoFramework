@@ -46,8 +46,8 @@ internal sealed class PersonaAuthenticationHandler(
         var claims = new List<Claim> { new("sub", persona.Id), new(BffClaimNames.Name, persona.Name) };
         if (persona.Email is { Length: > 0 } email)
             claims.Add(new Claim(BffClaimNames.Email, email));
-        if (persona.Tenant is { Length: > 0 } tenant)
-            claims.Add(new Claim(tenancy.Value.ClaimType, tenant));
+        if (persona.TenantId is { } tenantId)
+            claims.Add(new Claim(tenancy.Value.ClaimType, tenantId.ToString()));
         var signIn = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, BffClaimNames.Name, ClaimTypes.Role));
 
         var appUsers = Context.RequestServices.GetRequiredService<AppUserSignIn>();
@@ -99,6 +99,13 @@ internal sealed class PersonaCatalog(
             var personas = JsonSerializer.Deserialize<List<Persona>>(
                 File.ReadAllText(path),
                 JsonSerializerOptions.Web) ?? [];
+            if (personas.Find(persona => persona is { Tenant.Length: > 0, TenantId: null }) is { } textOnly)
+            {
+                throw new InvalidOperationException(
+                    $"Persona '{textOnly.Id}' in {path} has tenant '{textOnly.Tenant}' without its tenantId (the GUID "
+                    + "of Moderato:MultiTenancy:Tenants).");
+            }
+
             return personas.ToDictionary(
                 persona => persona is { Id.Length: > 0, Name.Length: > 0 }
                     ? persona.Id
@@ -122,6 +129,7 @@ internal sealed record Persona(
     string Id,
     string Name,
     string? Tenant,
+    Guid? TenantId,
     IReadOnlyList<string>? Roles,
     string? Email
 );

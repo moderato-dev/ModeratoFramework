@@ -21,7 +21,7 @@ The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/c
 
 ## BFF contract (no tokens in JavaScript)
 Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
-- `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, permissions[], logoutUrl, isTenantMissing? }`; `401` = no session. `isTenantMissing`: a warning above every page (`messages.shell.noTenant`), the pages stay usable.
+- `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing? }`; `401` = no session. `isTenantMissing`: a warning above every page (`messages.shell.noTenant`), the pages stay usable.
 - Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
 - Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `session.expire()` → the session-expired dialog (below), not a redirect.
 - `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` (default off) without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).

@@ -49,7 +49,7 @@ using (db.TenantIsolation.BypassForHostMaintenance("Tenant data migration 0003: 
 ## Model
 |Part|What|
 |-|-|
-|`TenantId` shadow property|`TenantId` via `TenantIdConverter`, `varchar(63) NOT NULL`, indexed. Rows and mapping code stay tenant-free|
+|`TenantId` shadow property|`TenantId` via `TenantIdConverter`, `uniqueidentifier NOT NULL`, indexed (a text column of before ADR-0064: `TenantIdMigration`, [Moderato.Migrations](Moderato.Migrations.md)). Rows and mapping code stay tenant-free|
 |Query filter `Moderato.Tenant`|`TenantId = @tenant`, read from the DbContext running the query: one cached model for all tenants|
 |SQL|`WHERE [n].[TenantId] = @ef_filter__FilterTenantId` (sargable, no catch-all `OR`); bypassed: no tenant predicate|
 |Composite indexes|`(TenantId, …)` per query need: the module's own `HasIndex`|

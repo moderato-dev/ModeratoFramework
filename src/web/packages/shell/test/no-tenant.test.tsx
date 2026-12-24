@@ -7,7 +7,7 @@ import {
   ShellProvider,
 } from '../src/index.js';
 
-const renderAs = (user: { tenantId?: string; isTenantMissing?: boolean }) =>
+const renderAs = (user: { tenantId?: string; tenantSlug?: string; isTenantMissing?: boolean }) =>
   render(
     <ShellProvider
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
@@ -50,7 +50,7 @@ describe('A signed-in user without a tenant', () => {
   });
 
   it('sees no message with a tenant', async () => {
-    renderAs({ tenantId: 'acme' });
+    renderAs({ tenantId: '0193f000-0000-7000-8000-00000000000a', tenantSlug: 'acme' });
 
     await screen.findByTestId('page');
 

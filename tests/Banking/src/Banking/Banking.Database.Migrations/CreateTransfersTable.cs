@@ -12,7 +12,7 @@ public sealed class CreateTransfersTable : Migration
     public override void Up() =>
         Create.Table("Transfers").InSchema(SchemaName)
             .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Transfers")
-            .WithColumn("TenantId").AsAnsiString(63).NotNullable()
+            .WithColumn("TenantId").AsGuid().NotNullable()
             .WithColumn("FromAccountId").AsGuid().NotNullable()
                 .ForeignKey("FK_Transfers_FromAccounts", SchemaName, "Accounts", "Id")
             .WithColumn("ToAccountId").AsGuid().NotNullable()

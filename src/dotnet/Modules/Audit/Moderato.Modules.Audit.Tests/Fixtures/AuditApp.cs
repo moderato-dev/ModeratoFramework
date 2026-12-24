@@ -46,7 +46,7 @@ public sealed class AuditApp : IAsyncDisposable
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddAuthorization();
-        builder.Services.AddSingleton<ITenantCatalog>(new TestTenants());
+        builder.Services.AddSingleton<ITenantCatalog>(new TenantCatalog());
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddModeratoTenantResolution();
         builder.Services.AddModeratoEndpoints();
@@ -85,7 +85,7 @@ public sealed class AuditApp : IAsyncDisposable
     public async Task<long> WriteNoteAsync(string tenantId, string userId, string text)
     {
         await using var scope = _app.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenantId, null));
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
         var note = new NoteRow { Text = text };
@@ -141,11 +141,11 @@ public sealed class AuditApp : IAsyncDisposable
         }
     }
 
-    private sealed class TestTenants : ITenantCatalog
+    private sealed class TenantCatalog : ITenantCatalog
     {
         private static readonly TenantInfo[] Tenants = [
-            new(TenantId.From("acme"), "Acme"),
-            new(TenantId.From("globex"), "Globex")
+            new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From("acme"), "Acme"),
+            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex")
         ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>

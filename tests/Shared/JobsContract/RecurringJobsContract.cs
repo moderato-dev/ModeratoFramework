@@ -59,8 +59,8 @@ public abstract class RecurringJobsContract : JobsContract
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
         Assert.Equal(
-            ["acme", "globex"],
-            Probe.RunsOf(TenantTick).Select(r => r.TenantId?.Value).Order(StringComparer.Ordinal));
+            [TestTenants.Acme, TestTenants.Globex],
+            Probe.RunsOf(TenantTick).Select(r => r.TenantId?.ToString()).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -69,25 +69,25 @@ public abstract class RecurringJobsContract : JobsContract
         await StartWithTenantTickAsync();
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
-        Tenants.Add("initech");
+        Tenants.Add(TestTenants.Initech);
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
-        Assert.Single(Probe.RunsOf(TenantTick), r => r.TenantId == TenantId.From("initech"));
+        Assert.Single(Probe.RunsOf(TenantTick), r => r.TenantId == TenantId.Parse(TestTenants.Initech, null));
     }
 
     [Fact]
     public async Task Keeps_running_the_other_tenants_when_one_tenant_fails()
     {
         await StartWithTenantTickAsync();
-        Probe.Script = (run, _) => run.TenantId == TenantId.From("acme")
+        Probe.Script = (run, _) => run.TenantId == TenantId.Parse(TestTenants.Acme, null)
             ? throw new InvalidOperationException("Acme database down.")
             : Task.CompletedTask;
 
         await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
 
         var runs = Probe.RunsOf(TenantTick);
-        Assert.Single(runs, r => r.TenantId == TenantId.From("globex"));
-        Assert.Contains(runs, r => r.TenantId == TenantId.From("acme") && r.Context.Attempt == 2);
+        Assert.Single(runs, r => r.TenantId == TenantId.Parse(TestTenants.Globex, null));
+        Assert.Contains(runs, r => r.TenantId == TenantId.Parse(TestTenants.Acme, null) && r.Context.Attempt == 2);
     }
 
     [Fact]

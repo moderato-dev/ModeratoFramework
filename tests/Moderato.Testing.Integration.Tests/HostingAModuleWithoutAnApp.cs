@@ -8,7 +8,7 @@ namespace Moderato.Testing.Integration.Tests;
 
 public sealed class HostingAModuleWithoutAnApp
 {
-    private const string Acme = "acme";
+    private const string Acme = TestTenants.Acme;
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -33,7 +33,7 @@ public sealed class HostingAModuleWithoutAnApp
 
         var who = await client.GetStringAsync(new Uri("/api/test-module/who", UriKind.Relative), Cancellation);
 
-        Assert.Equal("u1@acme", who);
+        Assert.Equal($"u1@{TestTenants.Acme}", who);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class HostingAModuleWithoutAnApp
         var tenant = await host.InTenantAsync(Acme, services =>
             Task.FromResult(services.GetRequiredService<ITenantContext>().TenantId));
 
-        Assert.Equal(TenantId.From(Acme), tenant);
+        Assert.Equal(TenantId.Parse(Acme, null), tenant);
     }
 
     [Fact]

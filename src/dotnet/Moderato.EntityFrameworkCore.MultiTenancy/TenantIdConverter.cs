@@ -4,9 +4,9 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.EntityFrameworkCore.MultiTenancy;
 
 /// <summary>
-/// Stores a <see cref="TenantId"/> as its value; reading trusts the stored value (<c>TenantId.From</c>, no validation).
+/// Stores a <see cref="TenantId"/> as its GUID.
 /// </summary>
-public sealed class TenantIdConverter : ValueConverter<TenantId, string>
+public sealed class TenantIdConverter : ValueConverter<TenantId, Guid>
 {
     /// <summary>Creates the converter.</summary>
     public TenantIdConverter()
