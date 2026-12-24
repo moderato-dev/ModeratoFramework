@@ -39,5 +39,6 @@
   "audit.accounts.closed": "Closed an account",
   "audit.accounts.welcome-bonus-paid": "Paid the welcome bonus",
   "audit.account-limits.changed": "Changed the account limits",
+  "audit.sanctions.api-key-set": "Set the key of the sanctions screening",
   "audit.transfers.started": "Started a transfer of {amount, number} EUR"
 }

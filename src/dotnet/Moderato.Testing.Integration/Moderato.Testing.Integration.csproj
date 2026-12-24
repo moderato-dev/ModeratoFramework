@@ -24,6 +24,8 @@
     <ProjectReference Include="../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <ProjectReference Include="../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <ProjectReference Include="../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- InMemorySecretStore: a module with a secret setting starts without a vault. -->
+    <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
     <InternalsVisibleTo Include="Moderato.Testing.Integration.Tests" />
   </ItemGroup>
 </Project>

@@ -1,15 +1,23 @@
 #nullable enable
 abstract Moderato.Settings.SettingsDefinition.SettingsType.get -> System.Type!
+const Moderato.Settings.ISecretStore.NameMaxLength = 330 -> int
 const Moderato.Settings.ISettingValueSource.PlatformScope = "" -> string!
 const Moderato.Settings.SettingDefinition.KeyMaxLength = 190 -> int
+Moderato.Settings.ISecretStore
+Moderato.Settings.ISecretStore.DeleteAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Settings.ISecretStore.FindAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+Moderato.Settings.ISecretStore.SetAsync(string! name, string! value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Settings.ISettingValueSource
 Moderato.Settings.ISettingValueSource.Find(Moderato.Settings.Abstractions.SettingLayer layer, string! scope, string! key) -> string?
 Moderato.Settings.ISettingValueSource.GetReloadToken() -> Microsoft.Extensions.Primitives.IChangeToken!
+Moderato.Settings.SecretStoreServiceCollectionExtensions
 Moderato.Settings.SettingDefinition
 Moderato.Settings.SettingDefinition.CanRead(string! json) -> bool
+Moderato.Settings.SettingDefinition.IsSecret.get -> bool
 Moderato.Settings.SettingDefinition.Key.get -> string!
 Moderato.Settings.SettingDefinition.Layers.get -> System.Collections.Generic.IReadOnlyList<Moderato.Settings.Abstractions.SettingLayer>!
 Moderato.Settings.SettingDefinition.Property.get -> string!
+Moderato.Settings.SettingDefinition.SecretNameIn(Moderato.Settings.Abstractions.SettingLayer layer, string! scope) -> string!
 Moderato.Settings.SettingDefinition.ValueType.get -> System.Type!
 Moderato.Settings.SettingDefinition.Write(object? value) -> string!
 Moderato.Settings.SettingsBuilder<TSettings>
@@ -23,4 +31,5 @@ Moderato.Settings.SettingsDefinition<TSettings>
 Moderato.Settings.SettingsDefinition<TSettings>.Validate(System.IServiceProvider! services, string! optionsName, Moderato.Settings.Abstractions.SettingChanges<TSettings!>! changes) -> Microsoft.Extensions.Options.ValidateOptionsResult!
 Moderato.Settings.SettingsServiceCollectionExtensions
 override Moderato.Settings.SettingsDefinition<TSettings>.SettingsType.get -> System.Type!
+static Moderato.Settings.SecretStoreServiceCollectionExtensions.AddSecretStore(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, Moderato.Settings.ISecretStore!>! store) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Settings.SettingsServiceCollectionExtensions.AddSettings<TSettings>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! section, System.Action<Moderato.Settings.SettingsBuilder<TSettings!>!>! define) -> Microsoft.Extensions.Options.OptionsBuilder<TSettings!>!

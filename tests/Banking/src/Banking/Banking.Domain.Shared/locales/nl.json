@@ -24,5 +24,6 @@
   "audit.accounts.closed": "Rekening afgesloten",
   "audit.accounts.welcome-bonus-paid": "Welkomstbonus uitbetaald",
   "audit.account-limits.changed": "Rekeninglimieten gewijzigd",
+  "audit.sanctions.api-key-set": "Sleutel van de sanctiescreening ingesteld",
   "audit.transfers.started": "Overschrijving van {amount, number} EUR gestart"
 }

@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Modules.Settings.Infrastructure;
 
-/// <summary>The host's settings of the settings module: its database.</summary>
+/// <summary>The host's settings of the settings module: its database and secret store.</summary>
 public sealed class SettingsModuleBuilder
 {
     internal SettingsModuleBuilder()
@@ -44,6 +44,18 @@ public sealed class SettingsModuleBuilder
             sqlServer);
         return this;
     }
+
+    /// <summary>Keeps the values of secret settings in the module's database, encrypted with ASP.NET Core Data
+    /// Protection: for a host without a vault. The host does not start unless its key ring is stored outside a database
+    /// and encrypted itself: <c>AddDataProtection().SetApplicationName(…).PersistKeysTo…(…)
+    /// .ProtectKeysWithCertificate(…)</c>.</summary>
+    public SettingsModuleBuilder UseDatabaseSecretStore()
+    {
+        IsDatabaseSecretStore = true;
+        return this;
+    }
+
+    internal bool IsDatabaseSecretStore { get; private set; }
 
     internal void Validate()
     {

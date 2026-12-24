@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Endpoints;
@@ -24,6 +25,8 @@ public sealed class ShopSettings
     public int MaxTickets { get; set; } = 10;
 
     public string Greeting { get; set; } = "Hello";
+
+    public SecretReference? ApiKey { get; set; }
 }
 
 // One instance of an app: two of them on the same database are two instances.
@@ -32,15 +35,22 @@ public sealed class ShopApp : IAsyncDisposable
     public static readonly TenantId Acme = new(Guid.Parse("01980000-0000-7000-8000-00000000000a"));
     public static readonly TenantId Globex = new(Guid.Parse("01980000-0000-7000-8000-00000000000b"));
 
-    private readonly IHost _host;
+    // The instances of one app share it.
+    private static readonly KeyRing Keys = new();
 
-    private ShopApp(IHost host, FakeTimeProvider time)
+    private readonly IHost _host;
+    private readonly LogLines _logs;
+
+    private ShopApp(IHost host, FakeTimeProvider time, LogLines logs)
     {
         _host = host;
+        _logs = logs;
         Time = time;
     }
 
     public FakeTimeProvider Time { get; }
+
+    public IReadOnlyCollection<string> Logs => _logs.Lines;
 
     public IServiceProvider Services => _host.Services;
 
@@ -48,24 +58,27 @@ public sealed class ShopApp : IAsyncDisposable
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero));
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
-        builder.Services.AddLogging();
+        var logs = new LogLines();
+        builder.Services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+        Keys.AddTo(builder.Services);
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddModeratoMultiTenancy();
         builder.Services.AddPermissions(ShopSettings.ManagePlatform, ShopSettings.ManageTenant);
         builder.Services.AddSettings<ShopSettings>(ShopSettings.Section, settings => settings
                 .Setting(s => s.MaxTickets, SettingLayer.Platform, SettingLayer.Tenant)
                 .Setting(s => s.Greeting, SettingLayer.Tenant)
+                .Setting(s => s.ApiKey, SettingLayer.Platform, SettingLayer.Tenant)
                 .ChangedWith(SettingLayer.Platform, ShopSettings.ManagePlatform)
                 .ChangedWith(SettingLayer.Tenant, ShopSettings.ManageTenant))
             .Validate(settings => settings.MaxTickets > 0, "MaxTickets must be positive.");
         builder.AddSettingsModule(settings => settings.UseSqlServer(
             connectionString,
-            sql => sql.EnableRetryOnFailure()));
+            sql => sql.EnableRetryOnFailure()).UseDatabaseSecretStore());
         builder.AddModeratoMessaging(
             messaging => messaging.UseInProcess().ConfigureRelay(relay => relay.IsEnabled = false));
         var host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
-        return new ShopApp(host, time);
+        return new ShopApp(host, time, logs);
     }
 
     public int MaxTickets(TenantId? tenantId = null) => Read(tenantId).MaxTickets;

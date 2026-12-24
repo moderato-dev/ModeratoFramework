@@ -54,7 +54,7 @@ internal sealed class StoredSettings<TSettings>(
             setting => setting.Layers.Contains(layer) && !skipped.Contains(setting.Property)))
         {
             if (values.Find(layer, scope, setting.Key) is { } json)
-                setting.SetStored(options, json);
+                setting.SetStored(options, json, layer, scope);
         }
     }
 }

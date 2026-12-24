@@ -78,6 +78,14 @@ public sealed class SettingsBuilder<TSettings>
         if (_layers.Keys.FirstOrDefault(name => properties.TrueForAll(p => p.Name != name)) is { } readOnly)
             throw new InvalidOperationException($"'{section}': '{readOnly}' has no public setter.");
 
+        if (properties.Find(property => property.PropertyType.GetElementType() == typeof(SecretReference)
+            || property.PropertyType.GenericTypeArguments.Contains(typeof(SecretReference))) is { } secrets)
+        {
+            throw new InvalidOperationException(
+                $"'{section}': {typeof(TSettings).Name}.{secrets.Name} holds several secrets; give each its own "
+                + "property.");
+        }
+
         if (_layers.Values.SelectMany(layers => layers).FirstOrDefault(
             layer => !_permissions.ContainsKey(layer)) is var open && open != default)
         {

@@ -4,6 +4,8 @@
     App: <PackageReference Include="Moderato.Http" />.
   -->
   <ItemGroup>
+    <!-- SanctionsSettings: the tenant's own key. -->
+    <ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
     <ProjectReference Include="../Banking.Domain/Banking.Domain.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Http/Moderato.Http.csproj" />
   </ItemGroup>

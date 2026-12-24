@@ -1,22 +1,25 @@
 using Microsoft.EntityFrameworkCore;
 using Moderato.Modules.Settings.Application;
+using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 
 namespace Moderato.Modules.Settings.Infrastructure;
 
 internal sealed class SettingValueStore(
     SettingsDbContext db,
-    SettingValues cache
+    SettingValues cache,
+    Func<ISecretStore?> secretStore
 ) : ISettingValueStore
 {
     public async Task SaveAsync(
         SettingLayer layer,
         string scope,
         IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, SecretValue?> secrets,
         CancellationToken cancellationToken)
     {
         await db.Database.CreateExecutionStrategy().ExecuteAsync(
-            ct => SaveOnceAsync(layer, scope, values, ct),
+            ct => SaveOnceAsync(layer, scope, values, secrets, ct),
             cancellationToken).ConfigureAwait(false);
         await cache.TryRefreshAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -25,6 +28,7 @@ internal sealed class SettingValueStore(
         SettingLayer layer,
         string scope,
         IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, SecretValue?> secrets,
         CancellationToken cancellationToken)
     {
         db.ChangeTracker.Clear();
@@ -62,6 +66,18 @@ internal sealed class SettingValueStore(
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        // Between saving and committing: a store that fails leaves the settings and their audit record unchanged.
+        foreach (var (name, secret) in secrets)
+            await SaveSecretAsync(name, secret, cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private Task SaveSecretAsync(string name, SecretValue? secret, CancellationToken cancellationToken)
+    {
+        var store = secretStore()
+            ?? throw new InvalidOperationException($"The host has no secret store for '{name}'.");
+        return secret is null
+            ? store.DeleteAsync(name, cancellationToken)
+            : store.SetAsync(name, secret.Reveal(), cancellationToken);
     }
 }

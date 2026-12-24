@@ -14,6 +14,7 @@ Optional module (ADR-0058) that stores the platform and tenant values of the set
 |`AddSettingsModule(Action<SettingsModuleBuilder>)`|Registers the module `settings`|
 |`UseSqlServer(connectionString, sqlServer?)`|The module's database (one of these two is required)|
 |`UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|Same, the connection string read when the DbContext is first built|
+|`UseDatabaseSecretStore()`|Keeps secret settings encrypted in the module's database (below)|
 |`SettingsModule.ModuleName` · `AuditedEntityType`|`settings` · `setting`|
 |`SettingsTables`|Schema and table names|
 
@@ -29,9 +30,25 @@ Optional module (ADR-0058) that stores the platform and tenant values of the set
 |Start|All stored values are in memory before the first request; database unreachable → the host does not start|
 |Change|Saved with its audit record and a higher revision in one transaction; this instance uses it at once|
 |Other instances|Read the revision (one row) every `Interval`, load the values when it moved|
+|A secret changes|The value goes to the secret store before the commit: a store that fails leaves everything unchanged|
 |Refresh fails|Keeps the last known values, logs, tries again|
-|Not built|Limits and locks (#429), correcting values (#430), secrets (#364), admin screens (#365)|
+|Not built|Limits and locks (#429), correcting values (#430), admin screens (#365)|
+
+## Secrets in the database
+For a host without a vault. ASP.NET Core Data Protection encrypts the values; its key ring decides how safe they are.
+
+```csharp
+builder.AddSettingsModule(s => s.UseSqlServerConnectionString("Settings", fallbackName: "Default").UseDatabaseSecretStore());
+builder.Services.AddDataProtection()
+    .SetApplicationName("shop")                                  // the same in every host, never changed
+    .PersistKeysToFileSystem(new DirectoryInfo(keyRingPath))     // shared by all instances, outside the database
+    .ProtectKeysWithCertificate(certificate);                    // or .ProtectKeysWithDpapi() on Windows
+```
+- The host does not start when the key ring has no stated place, lies in a database, is unencrypted, or still holds a key from before it was protected.
+- Back up the key ring and the certificate, apart from the database: without them the secrets are lost and must be set again.
+- A new certificate: keep the old one with `.UnprotectKeysWithAnyCertificate(old)`.
+- Development: the certificate of `dotnet dev-certs https`.
 
 ## Rules
-- [Settings](../../dotnet-backend/references/settings.md)
+- [Settings](../../dotnet-backend/references/settings.md) · [Secret settings](../../dotnet-backend/references/settings-secrets.md)
 - [Audit](../../dotnet-backend/references/audit.md)

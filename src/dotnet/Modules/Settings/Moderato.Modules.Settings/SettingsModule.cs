@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -66,17 +68,31 @@ public sealed class SettingsModule : IFrameworkModule
             .BindConfiguration(SettingsRefreshOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        if (settings.IsDatabaseSecretStore)
+            AddDatabaseSecretStore(services);
         services.AddSingleton<IHostedService>(provider => new SettingValuesRefresher(
             provider.GetRequiredService<SettingValues>(),
             provider.GetRequiredService<IOptions<SettingsRefreshOptions>>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ISettingValueStore>(provider => new SettingValueStore(
             provider.GetRequiredService<SettingsDbContext>(),
-            provider.GetRequiredService<SettingValues>()));
+            provider.GetRequiredService<SettingValues>(),
+            provider.GetService<ISecretStore>));
         services.Replace(ServiceDescriptor.Scoped<ISettingsWriter>(provider => new SettingsWriter(
             provider,
             provider.GetServices<SettingsDefinition>(),
             provider.GetRequiredService<ISettingValueStore>(),
             provider.GetService<ITenantContext>())));
+    }
+
+    private static void AddDatabaseSecretStore(IServiceCollection services)
+    {
+        services.AddDataProtection();
+        services.AddSecretStore(provider => new DatabaseSecretStore(
+            provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetRequiredService<IDataProtectionProvider>()));
+        services.AddSingleton<IHostedService>(provider => new KeyRingCheck(
+            provider.GetRequiredService<ISecretStore>(),
+            provider.GetRequiredService<IOptions<KeyManagementOptions>>()));
     }
 }

@@ -882,6 +882,50 @@
         }
       }
     },
+    "/api/banking/settings/sanctions/api-key": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Sets or replaces this tenant's key for the sanctions screening.",
+        "operationId": "SetSanctionsApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSanctionsApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/banking/accounts/{accountId}/deposits": {
       "post": {
         "tags": [
@@ -2739,6 +2783,23 @@
           }
         },
         "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "SetSanctionsApiKeyRequest": {
+        "required": [
+          "apiKey"
+        ],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "examples": [
+              "the key from the screening provider"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The new key."
+          }
+        },
+        "description": "The bank's own key for the sanctions screening. No response ever returns it."
       },
       "StartTransferRequest": {
         "required": [
