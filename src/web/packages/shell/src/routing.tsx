@@ -93,13 +93,21 @@ export function useNavigation(features: readonly Feature[]): NavigationItem[] {
     );
 }
 
+/** Else the next page shows a cached error again instead of asking the API. */
+function forgetFailed(queryClient: QueryClient): void {
+  queryClient.removeQueries({
+    type: 'inactive',
+    predicate: ({ state }) => state.status === 'error' && state.data === undefined,
+  });
+}
+
 /** The router with the shell's defaults: route error boundary, preload on intent, scroll restoration. */
 export function createAppRouter<T extends AnyRoute>(
   routeTree: T,
   queryClient: QueryClient,
   options: { history?: RouterHistory } = {},
 ): Router<T> {
-  return new Router({
+  const router = new Router({
     routeTree,
     ...options,
     context: { queryClient },
@@ -108,4 +116,9 @@ export function createAppRouter<T extends AnyRoute>(
     scrollRestoration: true,
     defaultErrorComponent: RouteProblem,
   });
+  // Also a retry (`invalidate`). Not when a query fails: a suspended page has no observer, so its query looks unused.
+  router.subscribe('onBeforeNavigate', () => {
+    forgetFailed(queryClient);
+  });
+  return router;
 }
