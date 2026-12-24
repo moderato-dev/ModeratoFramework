@@ -1,11 +1,11 @@
-import type { Tone } from '@moderato-dev/ui-contracts';
+import type { StatusKind } from '@moderato-dev/ui-contracts';
 import type * as Model from '@ticketing/api/model';
 
-export const orderStateTone: Record<Model.OrderResponse['state'], Tone> = {
-  Pending: 'info',
-  AwaitingPayment: 'warning',
-  Paid: 'success',
-  Cancelled: 'neutral',
-  Expired: 'neutral',
-  Refunded: 'neutral',
+export const orderStateKind: Record<Model.OrderResponse['state'], StatusKind> = {
+  Pending: 'waiting',
+  AwaitingPayment: 'attention',
+  Paid: 'done',
+  Cancelled: 'inactive',
+  Expired: 'inactive',
+  Refunded: 'inactive',
 };

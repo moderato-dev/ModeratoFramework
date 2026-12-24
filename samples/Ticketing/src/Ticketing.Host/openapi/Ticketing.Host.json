@@ -96,7 +96,7 @@
         "tags": [
           "Catalog"
         ],
-        "summary": "Lists the halls by name, then ID; optional name search.",
+        "summary": "Lists the halls, sorted by name or capacity, then ID; optional name search.",
         "operationId": "ListHalls",
         "parameters": [
           {
@@ -108,6 +108,24 @@
               "type": "string"
             },
             "example": "main"
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "description": "The column to sort on.",
+            "schema": {
+              "$ref": "#/components/schemas/HallSort"
+            },
+            "example": "Capacity"
+          },
+          {
+            "name": "Direction",
+            "in": "query",
+            "description": "The order of that column.",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            },
+            "example": "Descending"
           },
           {
             "name": "Page",
@@ -3597,6 +3615,13 @@
         },
         "description": "A hall with its seating; long HallResponse.Version is the ETag."
       },
+      "HallSort": {
+        "enum": [
+          "Name",
+          "Capacity"
+        ],
+        "description": "The columns halls can be sorted on; the first is the default."
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -5312,6 +5337,13 @@
           }
         },
         "description": "The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once."
+      },
+      "SortDirection": {
+        "enum": [
+          "Ascending",
+          "Descending"
+        ],
+        "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
       },
       "TicketPrice": {
         "required": [

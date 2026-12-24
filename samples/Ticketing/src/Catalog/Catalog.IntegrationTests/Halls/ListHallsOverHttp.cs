@@ -34,6 +34,28 @@ public sealed class ListHallsOverHttp(
         Assert.Equal((3L, 2, 8), (page1.TotalItems, page1.TotalPages, page2.Items[0].Capacity));
     }
 
+    [Theory]
+    [InlineData("", "Alpha")]
+    [InlineData("&direction=Descending", "Charlie")]
+    [InlineData("&sort=Capacity&direction=Descending", "Bravo")]
+    public async Task Halls_are_sorted_on_the_column_and_in_the_direction_asked_for(string sort, string first)
+    {
+        using var manager = api.Manager();
+        var prefix = $"Sort {Guid.NewGuid():N}";
+        await manager.CreateHallAsync($"{prefix} Alpha");
+        await manager.CreateHallAsync(
+            $"{prefix} Bravo",
+            [new ZoneLayout { Name = "Floor", Rows = [new RowLayout { Label = "A", Seats = [.. Seats(20)] }] }]);
+        await manager.CreateHallAsync($"{prefix} Charlie");
+
+        using var response = await manager.SendAsync(HttpMethod.Get, $"{Route}?search={prefix}{sort}");
+
+        var page = await response.ReadAsync<PagedResult<HallListItem>>();
+        Assert.Equal($"{prefix} {first}", page.Items[0].Name);
+
+        static IEnumerable<string> Seats(int count) => Enumerable.Range(1, count).Select(seat => $"A{seat}");
+    }
+
     [Fact]
     public async Task A_page_beyond_the_last_is_an_empty_page_and_a_page_size_above_100_a_validation_problem()
     {

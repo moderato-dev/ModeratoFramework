@@ -2,7 +2,7 @@ import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { usePermission, useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   Button,
   EmptyState,
   PageHeader,
@@ -13,7 +13,7 @@ import {
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type * as Model from '@ticketing/api/model';
-import { paymentStateTone } from '../../lib/paymentStateTone.js';
+import { paymentStateKind } from '../../lib/paymentStateKind.js';
 import { findPayments } from '../../queries.js';
 import { paymentsRoute as route } from '../../routes.js';
 import { RefundDialog } from './RefundDialog.js';
@@ -43,9 +43,9 @@ export function PaymentsPage() {
       id: 'state',
       header: t('payments.column.state'),
       cell: (p) => (
-        <Badge tone={paymentStateTone[p.state]} testId={`payment-status-${p.state}`}>
+        <StatusBadge kind={paymentStateKind[p.state]} testId={`payment-status-${p.state}`}>
           {t(`payments.state.${p.state}`)}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {

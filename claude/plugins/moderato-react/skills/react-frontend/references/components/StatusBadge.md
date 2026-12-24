@@ -33,9 +33,8 @@ import { StatusBadge } from '@moderato-dev/ui-contracts/components';
 
 ```ts
 /**
- * What a status means to the user, whatever it is called in the domain: `draft` not final yet · `waiting` for someone or
- * something · `running` now · `active` usable now · `done` ended well · `attention` somebody must act · `failed` ended
- * badly · `inactive` no longer in use.
+ * What a status means to the user: `draft` not final yet · `waiting` for someone or something · `running` now · `active`
+ * usable now · `done` ended well · `attention` somebody must act · `failed` ended badly · `inactive` no longer in use.
  */
 export type StatusKind =
   'draft' | 'waiting' | 'running' | 'active' | 'done' | 'attention' | 'failed' | 'inactive';

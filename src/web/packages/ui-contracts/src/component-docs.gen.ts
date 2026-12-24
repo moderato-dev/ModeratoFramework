@@ -1746,7 +1746,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     ],
     "events": [],
     "types": [
-      "/**\n * What a status means to the user, whatever it is called in the domain: `draft` not final yet · `waiting` for someone or\n * something · `running` now · `active` usable now · `done` ended well · `attention` somebody must act · `failed` ended\n * badly · `inactive` no longer in use.\n */\nexport type StatusKind =\n  'draft' | 'waiting' | 'running' | 'active' | 'done' | 'attention' | 'failed' | 'inactive';"
+      "/**\n * What a status means to the user: `draft` not final yet · `waiting` for someone or something · `running` now · `active`\n * usable now · `done` ended well · `attention` somebody must act · `failed` ended badly · `inactive` no longer in use.\n */\nexport type StatusKind =\n  'draft' | 'waiting' | 'running' | 'active' | 'done' | 'attention' | 'failed' | 'inactive';"
     ]
   },
   "ToastProvider": {

@@ -1,22 +1,27 @@
 import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
 import { createRoute, stripSearchParams } from '@tanstack/react-router';
+import { PerformanceState } from '@ticketing/api/model';
+import { z } from 'zod/mini';
 
 /** A list page's URL state: `?page=2&pageSize=50` (ADR-0056). */
 const listPage = listSearch();
 
+const hallsPage = listSearch(['Name', 'Capacity'], { sort: 'Name' });
+const performancesPage = listSearch({ filters: { state: z.enum(PerformanceState) } });
+
 export const hallsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/halls',
-  validateSearch: listPage,
-  search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
+  validateSearch: hallsPage,
+  search: { middlewares: [stripSearchParams(listDefaults(hallsPage))] },
   component: lazyPage(() => import('./pages/HallsPage/HallsPage.js'), 'HallsPage'),
 });
 
 export const performancesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/performances',
-  validateSearch: listPage,
-  search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
+  validateSearch: performancesPage,
+  search: { middlewares: [stripSearchParams(listDefaults(performancesPage))] },
   component: lazyPage(
     () => import('./pages/PerformancesPage/PerformancesPage.js'),
     'PerformancesPage',

@@ -2,7 +2,7 @@ import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { Authorized, useRouteParams } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   DescriptionList,
   Link,
   PageHeader,
@@ -60,9 +60,9 @@ export function CatalogDetailPage() {
           {
             term: t('detail.state'),
             description: (
-              <Badge tone={data.state === 'OnSale' ? 'success' : 'neutral'}>
+              <StatusBadge kind={data.state === 'OnSale' ? 'active' : 'inactive'}>
                 {t(`state.${data.state}`)}
-              </Badge>
+              </StatusBadge>
             ),
           },
         ]}

@@ -20,6 +20,7 @@ export {
   normalizePageRequest,
   pageRange,
   paginationOf,
+  sortDirectionOf,
   type PagedResult,
   type PageRequest,
 } from './paging.js';

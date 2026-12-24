@@ -4,6 +4,8 @@
  * Ticketing.Host | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { HallSort } from './hallSort.js';
+import type { SortDirection } from './sortDirection.js';
 
 export type ListHallsParams = {
   /**
@@ -11,6 +13,10 @@ export type ListHallsParams = {
    * @maxLength 128
    */
   Search?: string;
+  /** The column to sort on. */
+  Sort?: HallSort;
+  /** The order of that column. */
+  Direction?: SortDirection;
   /**
    * The 1-based page number.
    * @minimum 1

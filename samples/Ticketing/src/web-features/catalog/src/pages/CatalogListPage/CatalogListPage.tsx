@@ -2,7 +2,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   EmptyState,
   Link,
   PageHeader,
@@ -39,7 +39,7 @@ export function CatalogListPage() {
     {
       id: 'state',
       header: t('column.state'),
-      cell: (p) => <Badge tone="success">{t(`state.${p.state}`)}</Badge>,
+      cell: (p) => <StatusBadge kind="active">{t(`state.${p.state}`)}</StatusBadge>,
     },
   ];
   return (
