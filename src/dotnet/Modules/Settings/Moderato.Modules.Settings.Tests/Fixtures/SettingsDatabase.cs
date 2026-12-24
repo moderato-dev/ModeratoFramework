@@ -57,4 +57,17 @@ public sealed class SettingsDatabase(
             connection);
         return (int)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
+
+    [SuppressMessage("Security", "CA2100", Justification = "Test helper: constant statements.")]
+    public async Task<IReadOnlyList<string>> ReadAsync(string query)
+    {
+        await using var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new SqlCommand(query, connection);
+        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        var values = new List<string>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+            values.Add(reader.GetString(0));
+        return values;
+    }
 }

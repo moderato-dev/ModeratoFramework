@@ -46,6 +46,16 @@ public static class SettingsServiceCollectionExtensions
             provider.GetService<ISettingValueSource>()));
         services.AddSingleton<IValidateOptions<TSettings>>(
             provider => new TenantSettingsValidator<TSettings>(provider));
+        if (definition.Settings.FirstOrDefault(setting => setting.IsSecret) is { } secret)
+        {
+            services.AddSingleton<IValidateOptions<TSettings>>(provider => new SecretStoreValidator<TSettings>(
+                secret,
+                provider.GetRequiredService<IServiceProviderIsService>()));
+        }
+
+        services.TryAddSingleton<ISecretReader>(provider => new SecretReader(
+            provider.GetRequiredService<IConfiguration>(),
+            provider.GetService<ISecretStore>));
         services.AddSingleton<IOptionsChangeTokenSource<TSettings>>(
             provider => new SettingsChangeTokenSource<TSettings>(
                 provider.GetRequiredService<IConfiguration>().GetReloadToken));

@@ -19,6 +19,8 @@ internal sealed class SettingsDbContext(
 
     public DbSet<SettingsRevisionRow> Revisions => Set<SettingsRevisionRow>();
 
+    public DbSet<SettingSecretRow> Secrets => Set<SettingSecretRow>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
 
@@ -53,6 +55,14 @@ internal sealed class SettingsDbContext(
             correction.Property(c => c.Correction).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
             correction.Property(c => c.Limit).HasColumnType("nvarchar(max)");
             correction.Property(c => c.RequestedBy).HasMaxLength(AuditColumns.UserIdMaxLength);
+        });
+        modelBuilder.Entity<SettingSecretRow>(secret =>
+        {
+            secret.ToTable(SettingsTables.SecretsTableName);
+            secret.HasKey(s => s.Name).HasName($"PK_{SettingsTables.SecretsTableName}");
+            secret.Property(s => s.Name).HasMaxLength(ISecretStore.NameMaxLength)
+                .UseCollation(SettingsTables.SecretNameCollation);
+            secret.Property(s => s.ProtectedValue).HasColumnType("varchar(max)").IsUnicode(false);
         });
         modelBuilder.Entity<SettingsRevisionRow>(revision =>
         {

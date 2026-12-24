@@ -16,6 +16,11 @@ public static class SettingsTables
     /// <summary>The corrections of values that no longer fit a limit, waiting or done.</summary>
     public const string CorrectionsTableName = "SettingCorrections";
 
+    /// <summary>The encrypted secrets of <c>UseDatabaseSecretStore()</c>.</summary>
+    public const string SecretsTableName = "SettingSecrets";
+
+    internal const string SecretNameCollation = "Latin1_General_100_BIN2";
+
     /// <summary>One row that every change increases: how an instance sees that another one changed a value.</summary>
     public const string RevisionTableName = "SettingsRevision";
 }

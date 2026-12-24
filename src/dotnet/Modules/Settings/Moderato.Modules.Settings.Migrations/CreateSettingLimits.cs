@@ -2,9 +2,9 @@ using FluentMigrator;
 
 namespace Moderato.Modules.Settings.Migrations;
 
-/// <summary>Version 2 of the settings module: the limits and locks of each layer. Frozen. Public only because
+/// <summary>Version 3 of the settings module: the limits and locks of each layer. Frozen. Public only because
 /// FluentMigrator finds exported migrations.</summary>
-[Migration(2026_12_24_0002, "settings: limits")]
+[Migration(2026_12_24_0003, "settings: limits")]
 public sealed class CreateSettingLimits : Migration
 {
     /// <inheritdoc />

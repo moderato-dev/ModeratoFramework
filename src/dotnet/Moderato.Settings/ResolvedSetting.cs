@@ -23,7 +23,7 @@ internal sealed record ResolvedSetting(
         {
             if (setting.Layers.Contains(layer)
                 && source!.Find(layer, layerScope, setting.Key) is { } json
-                && setting.TryRead(json, out var value))
+                && setting.TryRead(json, setting.SecretNameIn(layer, layerScope), out var value))
             {
                 values.Add((layer, value));
             }

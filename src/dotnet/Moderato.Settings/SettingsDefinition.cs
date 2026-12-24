@@ -91,11 +91,26 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
         ArgumentNullException.ThrowIfNull(changes);
 
         var current = services.GetService<ISettingValueSource>();
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var secrets = new Dictionary<string, SecretValue?>(StringComparer.Ordinal);
+        foreach (var change in changes.All)
+        {
+            var setting = SettingToChange(change.Property, layer);
+            var value = change.Value;
+            if (setting.IsSecret)
+            {
+                // The new version makes a replaced secret a change: audited, and seen by every instance.
+                var name = setting.SecretNameIn(layer, scope);
+                secrets.Add(name, value as SecretValue);
+                value = new SecretReference(name, Guid.CreateVersion7().ToString());
+            }
+
+            values.Add(setting.Key, change.IsReset ? null : setting.Write(value));
+        }
+
         var update = new SettingsUpdate(
-            changes.All.ToDictionary(
-                change => SettingToChange(change.Property, layer).Key,
-                change => change.IsReset ? null : SettingToChange(change.Property, layer).Write(change.Value),
-                StringComparer.Ordinal),
+            values,
+            secrets,
             changes.Limits.ToDictionary(
                 change => SettingToLimit(change.Property, layer).Key,
                 change => Merge(current?.FindLimit(layer, scope, KeyOf(change.Property)), change),
@@ -164,7 +179,7 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
         if (updated.Find(layer, scope, setting.Key) is not { } json)
             return null;
 
-        if (!setting.TryRead(json, out var value))
+        if (!setting.TryRead(json, setting.SecretNameIn(layer, scope), out var value))
             return new SettingsErrors.Invalid($"'{setting.Property}' has no valid value.");
 
         var limit = ResolvedSetting.LimitOf(setting, updated, scope, last: layer).Limit;

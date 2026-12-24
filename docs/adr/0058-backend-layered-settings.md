@@ -63,6 +63,14 @@ Accepted · backend · 2026-12-23
 - One secret store port with adapters: Azure Key Vault, HashiCorp Vault/OpenBao, AWS Secrets Manager, and the database encrypted with ASP.NET Core Data Protection. Built first: Key Vault and the database (#364).
 - The database adapter is a real option (on-premises without a vault), safe only when the key ring lives outside the database and is protected by a certificate or DPAPI; it refuses an unprotected key ring.
 
+**Settled in #364**
+- The host chooses the store, no default; a host with a secret setting and no store does not start.
+- Reading is asynchronous, so not part of the options: the options give the reference, `ISecretReader` the value.
+- Name in the store = layer, tenant and key. A replaced secret keeps its name, so other instances read the new value at once; the reference gets a new version, so the change is audited.
+- The store is called inside the database transaction, before the commit: when it fails or the request is cancelled, the settings roll back and the secrets already written get their previous value back. A new value without its audit record can remain only when the commit itself fails, the process stops in between, or the store also refuses the restore (logged as an error with the name).
+- A secret in the configuration is a starting default like any other; the options then refer to its configuration key.
+- The database adapter also refuses a key ring in a database and a leftover unprotected key.
+
 **Editions: modelled only, built later (#366, #367)**
 - Feature kinds: toggle, value/limit, quota (limit + usage counter + period), metered (pay as you go, fed by a usage meter).
 - Edition = a bundle of feature values; it feeds the plan layer. Subscription = edition + add-ons + overrides for one tenant.
@@ -80,6 +88,7 @@ Accepted · backend · 2026-12-23
 |A message through the outbox to evict the cache (first plan)|A message reaches one instance (competing consumers), not each; a topic subscription per instance is infrastructure for one number|
 |`HybridCache` for the values (first plan)|Asynchronous, and it does not invalidate the local cache of other instances|
 |Secret values in the settings table|One leak of the table leaks every secret|
+|A new name in the store for every change (#364)|Instances still holding the old reference find nothing until they refresh; the old values need a clean-up job|
 
 ## Consequences
 - #363 builds the core, #364 the secret store, #365 the screens.

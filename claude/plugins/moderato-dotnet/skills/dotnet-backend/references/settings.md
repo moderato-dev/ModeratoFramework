@@ -6,7 +6,8 @@
 |Differs per environment, changed by a deploy|Plain options ([platform.md](platform.md#configuration-and-di))|
 |A platform or tenant admin changes it while the app runs|A setting: `AddSettings<T>` (this page)|
 |Fixed business rule|Constant in `Domain.Shared`|
-|Secret|Never a setting value; configuration from Key Vault or user secrets|
+|A password or key an admin sets|A secret setting: a reference, the value in a secret store ([settings-secrets.md](settings-secrets.md))|
+|A secret only a deploy changes|Plain options, from Key Vault or user secrets|
 
 ## Layers
 Code → configuration → platform → tenant; the last layer that has a value wins. Example: code 5, `appsettings` 6, platform 4, tenant 8 → that tenant gets 8, the others 4.

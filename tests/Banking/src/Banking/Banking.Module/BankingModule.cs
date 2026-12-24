@@ -71,6 +71,11 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
             .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
             .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
         // </snippet:setting-registration>
+        // <snippet:secret-setting-registration>
+        services.AddSettings<SanctionsSettings>(SanctionsSettings.Section, settings => settings
+            .Setting(s => s.ApiKey, SettingLayer.Tenant)
+            .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
+        // </snippet:secret-setting-registration>
         // </snippet-hide:banking-module>
 
         services.AddBankingDatabase(configuration);
@@ -141,6 +146,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<ChangeAccountSettingsEndpoint>()
         .Map<ChangeAccountLimitsEndpoint>()
         .Map<ChangePlatformAccountLimitsEndpoint>()
+        .Map<SetSanctionsApiKeyEndpoint>()
         .Map<DepositEndpoint>()
         .Map<WithdrawEndpoint>()
         .Map<StartTransferEndpoint>()
@@ -160,6 +166,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<RenameAccountHandler>()
         .AddScoped<ChangeAccountSettingsHandler>()
         .AddScoped<ChangeAccountLimitsHandler>()
+        .AddScoped<SetSanctionsApiKeyHandler>()
         .AddScoped<DepositHandler>()
         .AddScoped<WithdrawHandler>()
         .AddScoped<StartTransferHandler>()

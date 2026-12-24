@@ -43,6 +43,13 @@ internal sealed class SettingCorrectionRow
     public DateTimeOffset? CompletedAt { get; init; }
 }
 
+internal sealed class SettingSecretRow
+{
+    public required string Name { get; init; }
+
+    public required string ProtectedValue { get; set; }
+}
+
 internal sealed class SettingsRevisionRow
 {
     public const byte SingleId = 1;

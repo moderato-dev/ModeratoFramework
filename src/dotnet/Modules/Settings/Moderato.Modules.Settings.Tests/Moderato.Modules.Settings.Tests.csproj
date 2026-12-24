@@ -20,6 +20,8 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <!-- The tests every secret store passes. -->
+    <Compile Include="../../../../../tests/Moderato.Settings.Tests/SecretStoreTests.cs" Link="SecretStoreTests.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

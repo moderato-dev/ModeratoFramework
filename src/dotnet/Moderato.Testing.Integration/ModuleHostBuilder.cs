@@ -18,14 +18,15 @@ using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.MultiTenancy;
 using Moderato.ServiceDefaults;
+using Moderato.Settings;
 
 namespace Moderato.Testing.Integration;
 
 /// <summary>Builds a host for one module without an app (ADR-0044): the module, the platform the app's <c>Program</c>
 /// gives every module (service defaults with container validation, tenants, auditing, in-process messaging, in-memory
-/// jobs, problem details, ETags, idempotency, current user, tenant resolution), the test authentication scheme, a fake
-/// clock, and an in-memory test server. Another module's events come in as messages, so the other module is not
-/// installed. Configure before <see cref="StartAsync"/>.</summary>
+/// jobs and secrets, problem details, ETags, idempotency, current user, tenant resolution), the test authentication
+/// scheme, a fake clock, and an in-memory test server. Another module's events come in as messages, so the other module
+/// is not installed. Configure before <see cref="StartAsync"/>.</summary>
 public sealed class ModuleHostBuilder
 {
     private readonly Dictionary<string, string?> _settings = new(StringComparer.OrdinalIgnoreCase)
@@ -179,6 +180,7 @@ public sealed class ModuleHostBuilder
             addModule(builder);
         foreach (var configure in _hostConfigurations)
             configure(builder);
+        builder.Services.TryAddSingleton<ISecretStore>(new InMemorySecretStore());
 
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();

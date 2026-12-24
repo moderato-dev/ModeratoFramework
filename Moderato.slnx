@@ -83,6 +83,7 @@
     <Project Path="src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <Project Path="src/dotnet/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Bff.SqlServer.Tests/Moderato.AspNetCore.Bff.SqlServer.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Bff.Tests/Moderato.AspNetCore.Bff.Tests.csproj" />
@@ -107,6 +108,7 @@
     <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
     <Project Path="tests/Moderato.Migrations.Tests/Moderato.Migrations.Tests.csproj" />
     <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
+    <Project Path="tests/Moderato.Settings.AzureKeyVault.Tests/Moderato.Settings.AzureKeyVault.Tests.csproj" />
   </Folder>
   <Folder Name="/Modules/">
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Contracts.Tests/Moderato.Modules.Audit.Contracts.Tests.csproj" />

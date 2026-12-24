@@ -2,9 +2,9 @@ using FluentMigrator;
 
 namespace Moderato.Modules.Settings.Migrations;
 
-/// <summary>Version 3 of the settings module: the corrections of values that no longer fit a limit. Frozen. Public only
+/// <summary>Version 4 of the settings module: the corrections of values that no longer fit a limit. Frozen. Public only
 /// because FluentMigrator finds exported migrations.</summary>
-[Migration(2026_12_24_0003, "settings: corrections")]
+[Migration(2026_12_24_0004, "settings: corrections")]
 public sealed class CreateSettingCorrections : Migration
 {
     /// <inheritdoc />

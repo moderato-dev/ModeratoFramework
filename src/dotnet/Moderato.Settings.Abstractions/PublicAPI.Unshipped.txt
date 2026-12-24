@@ -8,11 +8,25 @@ Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.
 Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.NotChangeable! value) -> void
 Moderato.Settings.Abstractions.ChangeSettingsError.ChangeSettingsError(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit! value) -> void
 Moderato.Settings.Abstractions.ChangeSettingsError.Value.get -> object?
+Moderato.Settings.Abstractions.ISecretReader
+Moderato.Settings.Abstractions.ISecretReader.ReadAsync(Moderato.Settings.Abstractions.SecretReference! reference, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 Moderato.Settings.Abstractions.ISettingInspector
 Moderato.Settings.Abstractions.ISettingInspector.Inspect<TSettings, TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingState<TValue>!
 Moderato.Settings.Abstractions.ISettingsWriter
 Moderato.Settings.Abstractions.ISettingsWriter.ChangeAsync<TSettings>(Moderato.Settings.Abstractions.SettingLayer layer, System.Action<Moderato.Settings.Abstractions.SettingChanges<TSettings!>!>! change, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Settings.Abstractions.ChangeSettingsError>>!
 Moderato.Settings.Abstractions.ISettingsWriter.CountTenantsToCorrectAsync<TSettings>(System.Action<Moderato.Settings.Abstractions.SettingChanges<TSettings!>!>! change, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<int, Moderato.Settings.Abstractions.ChangeSettingsError>>!
+Moderato.Settings.Abstractions.SecretReference
+Moderato.Settings.Abstractions.SecretReference.<Clone>$() -> Moderato.Settings.Abstractions.SecretReference!
+Moderato.Settings.Abstractions.SecretReference.Deconstruct(out string! Name, out string! Version) -> void
+Moderato.Settings.Abstractions.SecretReference.Equals(Moderato.Settings.Abstractions.SecretReference? other) -> bool
+Moderato.Settings.Abstractions.SecretReference.Name.get -> string!
+Moderato.Settings.Abstractions.SecretReference.Name.init -> void
+Moderato.Settings.Abstractions.SecretReference.SecretReference(string! Name, string! Version) -> void
+Moderato.Settings.Abstractions.SecretReference.Version.get -> string!
+Moderato.Settings.Abstractions.SecretReference.Version.init -> void
+Moderato.Settings.Abstractions.SecretValue
+Moderato.Settings.Abstractions.SecretValue.Reveal() -> string!
+Moderato.Settings.Abstractions.SecretValue.SecretValue(string! value) -> void
 Moderato.Settings.Abstractions.SettingChange
 Moderato.Settings.Abstractions.SettingChange.<Clone>$() -> Moderato.Settings.Abstractions.SettingChange!
 Moderato.Settings.Abstractions.SettingChange.Deconstruct(out string! Property, out object? Value, out bool IsReset) -> void
@@ -33,6 +47,7 @@ Moderato.Settings.Abstractions.SettingChanges<TSettings>.Lock<TValue>(System.Lin
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.RemoveLimit<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.Reset<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.Set<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting, TValue value) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
+Moderato.Settings.Abstractions.SettingChanges<TSettings>.SetSecret(System.Linq.Expressions.Expression<System.Func<TSettings!, Moderato.Settings.Abstractions.SecretReference?>!>! setting, string! value) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.SettingChanges() -> void
 Moderato.Settings.Abstractions.SettingChanges<TSettings>.Unlock<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.Abstractions.SettingChanges<TSettings!>!
 Moderato.Settings.Abstractions.SettingCorrection
@@ -120,6 +135,10 @@ Moderato.Settings.Abstractions.SettingState<TValue>.SetIn.init -> void
 Moderato.Settings.Abstractions.SettingState<TValue>.SettingState() -> void
 Moderato.Settings.Abstractions.SettingState<TValue>.Value.get -> TValue
 Moderato.Settings.Abstractions.SettingState<TValue>.Value.init -> void
+override Moderato.Settings.Abstractions.SecretReference.Equals(object? obj) -> bool
+override Moderato.Settings.Abstractions.SecretReference.GetHashCode() -> int
+override Moderato.Settings.Abstractions.SecretReference.ToString() -> string!
+override Moderato.Settings.Abstractions.SecretValue.ToString() -> string!
 override Moderato.Settings.Abstractions.SettingChange.Equals(object? obj) -> bool
 override Moderato.Settings.Abstractions.SettingChange.GetHashCode() -> int
 override Moderato.Settings.Abstractions.SettingChange.ToString() -> string!
@@ -157,6 +176,8 @@ override sealed Moderato.Settings.Abstractions.SettingsErrors.LimitWidened.Equal
 override sealed Moderato.Settings.Abstractions.SettingsErrors.Locked.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.Equals(Moderato.Results.InvalidError? other) -> bool
+static Moderato.Settings.Abstractions.SecretReference.operator !=(Moderato.Settings.Abstractions.SecretReference? left, Moderato.Settings.Abstractions.SecretReference? right) -> bool
+static Moderato.Settings.Abstractions.SecretReference.operator ==(Moderato.Settings.Abstractions.SecretReference? left, Moderato.Settings.Abstractions.SecretReference? right) -> bool
 static Moderato.Settings.Abstractions.SettingChange.operator !=(Moderato.Settings.Abstractions.SettingChange? left, Moderato.Settings.Abstractions.SettingChange? right) -> bool
 static Moderato.Settings.Abstractions.SettingChange.operator ==(Moderato.Settings.Abstractions.SettingChange? left, Moderato.Settings.Abstractions.SettingChange? right) -> bool
 static Moderato.Settings.Abstractions.SettingLimit.AtLeast<TValue>(TValue minimum) -> Moderato.Settings.Abstractions.SettingLimit!

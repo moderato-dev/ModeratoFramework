@@ -7,6 +7,8 @@ Moderato.Modules.Settings.Migrations.CreateSettingCorrections
 Moderato.Modules.Settings.Migrations.CreateSettingCorrections.CreateSettingCorrections() -> void
 Moderato.Modules.Settings.Migrations.CreateSettingLimits
 Moderato.Modules.Settings.Migrations.CreateSettingLimits.CreateSettingLimits() -> void
+Moderato.Modules.Settings.Migrations.CreateSettingSecrets
+Moderato.Modules.Settings.Migrations.CreateSettingSecrets.CreateSettingSecrets() -> void
 Moderato.Modules.Settings.Migrations.CreateSettingValues
 Moderato.Modules.Settings.Migrations.CreateSettingValues.CreateSettingValues() -> void
 Moderato.Modules.Settings.Migrations.SettingsMigrations
@@ -14,6 +16,8 @@ override Moderato.Modules.Settings.Migrations.CreateSettingCorrections.Down() ->
 override Moderato.Modules.Settings.Migrations.CreateSettingCorrections.Up() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingLimits.Down() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingLimits.Up() -> void
+override Moderato.Modules.Settings.Migrations.CreateSettingSecrets.Down() -> void
+override Moderato.Modules.Settings.Migrations.CreateSettingSecrets.Up() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingValues.Down() -> void
 override Moderato.Modules.Settings.Migrations.CreateSettingValues.Up() -> void
 static Moderato.Migrations.SettingsMigratorBuilderExtensions.AddSettings(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Settings") -> Moderato.Migrations.MigratorBuilder!

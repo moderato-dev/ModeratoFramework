@@ -41,9 +41,13 @@ public sealed class ChangeAccountLimitsHandler(
 |`SettingChanges<T>`: `All` · `Limits`|The collected `SettingChange`s · `SettingLimitChange`s|
 |`SettingLimit`: `Range` · `AtLeast` · `AtMost` · `OneOf`|A limit, in the type of the property|
 |`ISettingInspector.Inspect((T s) => s.X)`|`SettingState<TValue>` for a screen: `Value`, `SetIn`, `LockedBy`, `IsLocked`, `Limit`|
+|`SetSecret(s => s.X, value)`|Sets or replaces a secret setting; the value goes to the secret store. `Set` refuses a secret|
+|`SecretReference`|Type of a secret setting (nullable): name and version, never the value|
+|`ISecretReader.ReadAsync(reference, cancellationToken)`|The value, from the store or the configuration; singleton. `InvalidOperationException` when it is gone|
+|`SecretValue`|A new secret inside a `SettingChange`; hidden in logs and JSON, `Reveal()` is for the store|
 |`SettingLayer`|`Code`, `Configuration`, `Platform`, `Plan`, `Tenant`, `Unit`, `User`, weak to strong. Changeable now: `Platform`, `Tenant`|
 |`ChangeSettingsError`|Union of `SettingsErrors`: `Invalid`, `OutsideLimit`, `LimitWidened` (kind `InvalidError`), `Locked` (`By`), `CorrectionRequired` (`Tenants`), `NotChangeable` (no settings module; kind `StateConflictError`)|
 |`SettingProperty.NameOf(s => s.X)`|Property name of a setting expression|
 
 ## Rules
-- [Settings](../../dotnet-backend/references/settings.md)
+- [Settings](../../dotnet-backend/references/settings.md) · [Secret settings](../../dotnet-backend/references/settings-secrets.md)

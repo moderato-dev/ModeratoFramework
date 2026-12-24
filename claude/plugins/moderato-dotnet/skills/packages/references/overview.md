@@ -37,7 +37,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Localization`|JSON + ICU `IStringLocalizer`|
 |`Moderato.MultiTenancy.Abstractions` · `Moderato.MultiTenancy`|`ITenantContext`, `ITenantCatalog` · implementation, configured catalog; opt-in|
 |`Moderato.Auditing.Abstractions` · `Moderato.Auditing`|`IAuditScopeFactory`, `IAuditScope` · ambient scope, audit policy, runtime ports (`IAuditPolicy`, `IAuditRecordSink`)|
-|`Moderato.Settings.Abstractions` · `Moderato.Settings`|`ISettingsWriter`, `ISettingInspector`, `SettingLimit`, `SettingLayer` · `AddSettings<T>`: a module's settings as layered options with limits and locks, port `ISettingValueSource` (ADR-0058)|
+|`Moderato.Settings.Abstractions` · `Moderato.Settings`|`ISettingsWriter`, `ISettingInspector`, `SettingLimit`, `SettingLayer`, `SecretReference`, `ISecretReader` · `AddSettings<T>`: a module's settings as layered options with limits and locks, ports `ISettingValueSource`, `ISecretStore` (ADR-0058)|
 |`Moderato.Idempotency.Abstractions`|`IIdempotencyStore` port and its key, request, response, claim (a store exists without ASP.NET Core)|
 |`Moderato.Jobs.Abstractions` · `Moderato.Jobs`|`IJob<TArgs>`, `IJobScheduler`, schedules · job runtime, adapter ports (`IJobBackend`, `IRecurringJobs`)|
 |`Moderato.Jobs.InMemory`|In-memory job adapter (tests, local)|
@@ -60,6 +60,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
+|`Moderato.Settings.AzureKeyVault`|Secret store of the secret settings (ADR-0058); opt-in in the host|`Settings`, Azure Key Vault SDK|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
 |`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
 |`Moderato.Testing.Integration.EntityFrameworkCore`|`SchemaAssert`: the migrated schema vs the EF Core model (ADR-0005)|EF Core (SQL Server)|
@@ -69,7 +70,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |Package|Contents|
 |-|-|
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
-|`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited; secrets encrypted in its database (opt-in) · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)

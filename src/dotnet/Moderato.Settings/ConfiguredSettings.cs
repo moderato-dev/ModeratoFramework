@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Moderato.Settings.Abstractions;
 
 namespace Moderato.Settings;
 
@@ -23,7 +24,7 @@ internal sealed class ConfiguredSettings<TSettings>(
                 ?? throw new InvalidOperationException(
                     $"Configuration '{value.Path}' is not a setting. '{definition.Section}' has: "
                     + $"{string.Join(", ", definition.Settings.Select(s => s.Property))}.");
-            var configured = Read(value, setting.ValueType);
+            var configured = setting.IsSecret ? ReadSecret(value) : Read(value, setting.ValueType);
             if (!setting.Limit.Fits(configured))
             {
                 throw new InvalidOperationException(
@@ -33,6 +34,10 @@ internal sealed class ConfiguredSettings<TSettings>(
             setting.SetValue(options, configured);
         }
     }
+
+    // Never the value: the reader looks it up in the configuration.
+    private static SecretReference? ReadSecret(IConfigurationSection section) =>
+        string.IsNullOrEmpty(section.Value) ? null : SecretReader.InConfiguration(section.Path);
 
     private static object? Read(IConfigurationSection section, Type type)
     {

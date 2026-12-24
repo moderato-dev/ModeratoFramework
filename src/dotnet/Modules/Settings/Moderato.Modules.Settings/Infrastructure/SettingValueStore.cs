@@ -9,6 +9,7 @@ namespace Moderato.Modules.Settings.Infrastructure;
 internal sealed class SettingValueStore(
     SettingsDbContext db,
     SettingValues cache,
+    SecretChanges secretChanges,
     ICurrentUser currentUser,
     TimeProvider time
 ) : ISettingValueStore
@@ -61,7 +62,10 @@ internal sealed class SettingValueStore(
             RequestedAt = time.GetUtcNow(),
         }));
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        // Between saving and committing: a store that fails leaves the settings and their audit record unchanged.
+        await secretChanges.SaveAsync(update.Secrets, cancellationToken).ConfigureAwait(false);
+        // Not cancellable: the secrets are already replaced.
+        await transaction.CommitAsync(CancellationToken.None).ConfigureAwait(false);
         return true;
     }
 

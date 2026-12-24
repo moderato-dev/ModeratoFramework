@@ -112,5 +112,6 @@
     <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Settings.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Settings" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Settings.AzureKeyVault" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

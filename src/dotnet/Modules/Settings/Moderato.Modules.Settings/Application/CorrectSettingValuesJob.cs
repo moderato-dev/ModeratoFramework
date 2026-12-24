@@ -86,6 +86,7 @@ internal sealed partial class CorrectSettingValuesJob(
                 : null;
             var update = new SettingsUpdate(
                 new Dictionary<string, string?>(StringComparer.Ordinal) { [setting.Key] = corrected },
+                new Dictionary<string, SecretValue?>(),
                 new Dictionary<string, StoredSettingLimit?>(),
                 new Dictionary<string, SettingCorrection>());
 

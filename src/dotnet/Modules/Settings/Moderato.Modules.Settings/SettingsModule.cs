@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -72,6 +74,8 @@ public sealed class SettingsModule : IFrameworkModule
             .BindConfiguration(SettingsRefreshOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        if (settings.IsDatabaseSecretStore)
+            AddDatabaseSecretStore(services);
         services.AddSingleton<IHostedService>(provider => new SettingValuesRefresher(
             provider.GetRequiredService<SettingValues>(),
             provider.GetRequiredService<IOptions<SettingsRefreshOptions>>(),
@@ -80,6 +84,9 @@ public sealed class SettingsModule : IFrameworkModule
         services.AddScoped<ISettingValueStore>(provider => new SettingValueStore(
             provider.GetRequiredService<SettingsDbContext>(),
             provider.GetRequiredService<SettingValues>(),
+            new SecretChanges(
+                provider.GetService<ISecretStore>,
+                provider.GetRequiredService<ILogger<SecretChanges>>()),
             provider.GetRequiredService<ICurrentUser>(),
             provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<ISettingCorrectionStore>(provider => new SettingCorrectionStore(
@@ -98,5 +105,16 @@ public sealed class SettingsModule : IFrameworkModule
             provider.GetServices<SettingsDefinition>(),
             provider.GetRequiredService<ISettingValueStore>(),
             provider.GetService<ITenantContext>())));
+    }
+
+    private static void AddDatabaseSecretStore(IServiceCollection services)
+    {
+        services.AddDataProtection();
+        services.AddSecretStore(provider => new DatabaseSecretStore(
+            provider.GetRequiredService<IServiceScopeFactory>(),
+            provider.GetRequiredService<IDataProtectionProvider>()));
+        services.AddSingleton<IHostedService>(provider => new KeyRingCheck(
+            provider.GetRequiredService<ISecretStore>(),
+            provider.GetRequiredService<IOptions<KeyManagementOptions>>()));
     }
 }
