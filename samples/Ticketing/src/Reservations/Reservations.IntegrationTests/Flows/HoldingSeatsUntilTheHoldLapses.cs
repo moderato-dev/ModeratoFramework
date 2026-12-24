@@ -2,6 +2,7 @@ using Catalog.Application.Contracts.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
+using Moderato.Testing.Integration;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;

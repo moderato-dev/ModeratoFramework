@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
+using Moderato.Testing.Integration;
 using Payments.Domain.Payments;
 using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
@@ -17,21 +18,6 @@ namespace Payments.IntegrationTests.Fixtures;
 public static class PaymentsCalls
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
-
-    public static async Task<HttpResponseMessage> SendAsync(
-        this HttpClient client,
-        HttpMethod method,
-        string route,
-        object? body = null,
-        Action<HttpRequestMessage>? configure = null)
-    {
-        using var request = new HttpRequestMessage(method, new Uri(route, UriKind.Relative))
-        {
-            Content = body is null ? null : JsonContent.Create(body, body.GetType(), options: PaymentsJson.Options),
-        };
-        configure?.Invoke(request);
-        return await client.SendAsync(request, Cancellation);
-    }
 
     public static Task<HttpResponseMessage> QueryAsync(this HttpClient client, string route, object query) =>
         client.SendAsync(new HttpMethod(HttpMethods.Query), route, query);
@@ -130,14 +116,13 @@ public static class PaymentsCalls
         string? signature = null)
     {
         using var client = api.CreateAnonymousClient();
-        using var request = new HttpRequestMessage(
+        return await client.SendAsync(
             HttpMethod.Post,
-            new Uri("/api/payments/webhooks/fake-psp", UriKind.Relative))
-        {
-            Content = new StringContent(notification.Body, Encoding.UTF8, "application/json"),
-        };
-        request.Headers.TryAddWithoutValidation(FakePspWebhookSignature.Header, signature ?? notification.Signature);
-        return await client.SendAsync(request, Cancellation);
+            "/api/payments/webhooks/fake-psp",
+            new StringContent(notification.Body, Encoding.UTF8, "application/json"),
+            request => request.Headers.TryAddWithoutValidation(
+                FakePspWebhookSignature.Header,
+                signature ?? notification.Signature));
     }
 
     public static SignedNotification NotificationFor(

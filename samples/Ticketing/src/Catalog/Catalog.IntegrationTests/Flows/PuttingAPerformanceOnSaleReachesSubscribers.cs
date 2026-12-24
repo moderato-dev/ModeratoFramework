@@ -3,6 +3,7 @@ using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
+using Moderato.Testing.Integration;
 
 namespace Catalog.IntegrationTests.Flows;
 

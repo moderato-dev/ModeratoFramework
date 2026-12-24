@@ -1,7 +1,7 @@
 {
-  "accounts.max-reached": "Au maximum {maximum} comptes ; vous en avez {actual}.",
+  "accounts.max-reached": "Au maximum {maximum, number} comptes ; vous en avez {actual, number}.",
   "accounts.name-invalid": "{reason, select, empty {Le nom du compte est obligatoire.} tooLong {Le nom du compte est trop long.} other {Le nom du compte n''est pas valide.}}",
-  "customers.not-found": "Le client {customerId} n'existe pas.",
+  "customers.not-found": "Le client {customerId, number} n'existe pas.",
   "inbox.summary": "Bonjour {0}, vous avez {1, plural, one {# message} other {# messages}}.",
   "fallback.base-only": "Seulement en anglais.",
   "overlay.replaced": "Texte de la build."

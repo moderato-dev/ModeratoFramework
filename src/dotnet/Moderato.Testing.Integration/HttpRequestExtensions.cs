@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Xunit;
 
 namespace Moderato.Testing.Integration;
 
@@ -42,6 +43,35 @@ public static class HttpRequestExtensions
         ArgumentNullException.ThrowIfNull(request);
         request.Headers.Add(IdempotencyKeyHeader, key);
         return request;
+    }
+
+    /// <summary>Sends a request to a route of the app, cancelled with the test. The body is sent as JSON, an
+    /// <see cref="HttpContent"/> as it is:
+    /// <c>client.SendAsync(HttpMethod.Put, "/items/1", body, request => request.WithIfMatch(etag))</c>.</summary>
+    /// <returns>The response; dispose it.</returns>
+    public static async Task<HttpResponseMessage> SendAsync(
+        this HttpClient client,
+        HttpMethod method,
+        string route,
+        object? body = null,
+        Action<HttpRequestMessage>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(route);
+
+        // A Location header can be absolute; on Linux "/items" would parse as an absolute file path.
+        var kind = route.StartsWith('/', StringComparison.Ordinal) ? UriKind.Relative : UriKind.RelativeOrAbsolute;
+        using var request = new HttpRequestMessage(method, new Uri(route, kind))
+        {
+            Content = body switch
+            {
+                null => null,
+                HttpContent content => content,
+                _ => JsonContent.Create(body, body.GetType(), options: JsonSerializerOptions.Web),
+            },
+        };
+        configure?.Invoke(request);
+        return await client.SendAsync(request, TestContext.Current.CancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Sends an HTTP <c>QUERY</c> with a JSON body: the convention for complex searches instead of <c>POST

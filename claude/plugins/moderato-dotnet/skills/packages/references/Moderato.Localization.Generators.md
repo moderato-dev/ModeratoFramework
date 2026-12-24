@@ -36,7 +36,7 @@ public static partial class AccountErrors
 ```json
 // Banking.Domain.Shared/locales/en.json (base) — nl.json, fr.json: same keys
 {
-  "accounts.max-reached": "At most {maximum} accounts; you have {actual}.",
+  "accounts.max-reached": "At most {maximum, number} accounts; you have {actual, number}.",
   "@accounts.max-reached": { "description": "Too many accounts." },
   "accounts.name-invalid": "{reason, select, empty {Required.} tooLong {Too long.} other {Invalid.}}"
 }
@@ -76,8 +76,11 @@ BankingMessages.Assembly;                                 // for AddResources
 |<a id="MODL010"></a>`MODL010`|Error|Not a flat JSON object of strings (`@key` metadata may hold any JSON; comments and trailing commas allowed)|
 |<a id="MODL011"></a>`MODL011`|Error|Two errors with the same code|
 |<a id="MODL012"></a>`MODL012`|Error|Locale files but none for the base language|
+|<a id="MODL013"></a>`MODL013`|Error|Number or date without its format (`{n}`, `{d}`): the browser shows it differently (ADR-0045). Write `{n, number}`, `{d, date}`, `{t, time}`. Type = the error's property, else another use in the message or its base message|
+|<a id="MODL014"></a>`MODL014`|Error|`#` directly in a `select` inside a `plural`: text in the browser. Put the `plural` inside the `select`, or write `{n, number}`|
 
 - Warnings fail the build under `Moderato.Sdk` (warnings as errors); change a severity in `.editorconfig` (`dotnet_diagnostic.MODL004.severity = warning`).
+- A number that must not be grouped (a year, a customer number): give the error a `string` property.
 - Build time = the project's own files (keys, placeholders, ICU, all languages). Outside the build (CI): unused keys, and keys used by other projects or the frontend.
 
 ## Configure

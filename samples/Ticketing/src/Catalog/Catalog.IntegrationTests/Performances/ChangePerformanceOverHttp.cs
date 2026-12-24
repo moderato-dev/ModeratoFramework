@@ -12,19 +12,14 @@ public sealed class ChangePerformanceOverHttp(
     CatalogApi api
 ) : IClassFixture<CatalogApi>
 {
-    private static async Task<HttpResponseMessage> PatchAsync(
+    private static Task<HttpResponseMessage> PatchAsync(
         HttpClient client,
         object performanceId,
-        string operations)
-    {
-        using var request = new HttpRequestMessage(
+        string operations) =>
+        client.SendAsync(
             HttpMethod.Patch,
-            new Uri($"/api/catalog/performances/{performanceId}", UriKind.Relative))
-        {
-            Content = new StringContent(operations, Encoding.UTF8, "application/json-patch+json"),
-        };
-        return await client.SendAsync(request, TestContext.Current.CancellationToken);
-    }
+            $"/api/catalog/performances/{performanceId}",
+            new StringContent(operations, Encoding.UTF8, "application/json-patch+json"));
 
     [Fact]
     public async Task A_patch_that_tests_the_current_title_before_replacing_it_changes_the_title()

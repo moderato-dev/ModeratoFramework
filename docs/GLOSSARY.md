@@ -126,6 +126,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|
 |ADR|Decision record: the why; skills cite the number|-|`docs/adr/`|
 |Snippet|Marked region in Banking code (`tests/Banking`), compiled, tested, injected into skills|-|`docs/MAINTAINING.md`|
+|Shared message|A message both stacks may format: every backend message, and a frontend message with the same key. Only forms both sides format alike (MODL013, MODL014, `moderato-i18n validate`)|-|ADR-0045|
 |Shared vectors|Test cases in one JSON file that the .NET and the JavaScript test suites both run, so both stacks behave the same (ICU formatting: `tests/Shared/LocalizationContract`)|-|ADR-0045|
 |Start CLI|`Moderato.Cli`, the .NET tool `moderato`: `dnx Moderato.Cli new <App>` turns an empty repository into an app that builds (templates, Claude Code settings, choices, first build); never re-implements the template|.NET tool, `dnx` (`dotnet tool exec`), System.CommandLine|#147, `Moderato.Cli.md`|
 |App parameters schema|`moderato-app.schema.json` in the start CLI: JSON Schema 2020-12 of every `new` parameter; flags, help, prompts and the validation of answers files read it. `x-ask` = when to ask, `x-template-parameter` = passed to `dotnet new`|JSON Schema|`Moderato.Cli.md`|

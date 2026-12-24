@@ -23,21 +23,6 @@ public static class TicketingCalls
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    public static async Task<HttpResponseMessage> SendAsync(
-        this HttpClient client,
-        HttpMethod method,
-        string route,
-        object? body = null,
-        Action<HttpRequestMessage>? configure = null)
-    {
-        using var request = new HttpRequestMessage(method, new Uri(route, UriKind.Relative))
-        {
-            Content = body is null ? null : JsonContent.Create(body, body.GetType(), options: TicketingJson.Options),
-        };
-        configure?.Invoke(request);
-        return await client.SendAsync(request, Cancellation);
-    }
-
     public static Task<HttpResponseMessage> PostWithKeyAsync(this HttpClient client, string route, object body) =>
         client.SendAsync(
             HttpMethod.Post,
@@ -229,14 +214,13 @@ public static class TicketingCalls
             eventId,
             type == "session.declined" ? "card-declined" : null);
         using var client = api.CreateAnonymousClient();
-        using var request = new HttpRequestMessage(
+        var response = await client.SendAsync(
             HttpMethod.Post,
-            new Uri("/api/payments/webhooks/fake-psp", UriKind.Relative))
-        {
-            Content = new StringContent(notification.Body, Encoding.UTF8, "application/json"),
-        };
-        request.Headers.TryAddWithoutValidation(FakePspWebhookSignature.Header, notification.Signature);
-        var response = await client.SendAsync(request, Cancellation);
+            "/api/payments/webhooks/fake-psp",
+            new StringContent(notification.Body, Encoding.UTF8, "application/json"),
+            request => request.Headers.TryAddWithoutValidation(
+                FakePspWebhookSignature.Header,
+                notification.Signature));
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return response;
     }

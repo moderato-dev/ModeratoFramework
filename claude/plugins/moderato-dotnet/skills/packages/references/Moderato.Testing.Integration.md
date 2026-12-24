@@ -33,7 +33,7 @@ public sealed class HostingTheAppOnItsOwnDatabase(
     {
         using var client = api.CreateClientAs(user => user.WithId("u1").InTenant(Acme).WithPermissions(TestAppSettings.ReadAccounts));
 
-        using var response = await client.GetAsync(new Uri("/accounts", UriKind.Relative), Cancellation);
+        using var response = await client.SendAsync(HttpMethod.Get, "/accounts");
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
     }
@@ -43,7 +43,7 @@ public sealed class HostingTheAppOnItsOwnDatabase(
 var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
 Assert.Equal(5, problem.GetParameter<int>("maximum"));
 var etag = first.AssertETag();
-using var second = await SendAsync(HttpMethod.Get, "/items/1", request => request.WithIfNoneMatch(etag));   // 304
+using var second = await client.SendAsync(HttpMethod.Get, "/items/1", configure: request => request.WithIfNoneMatch(etag));   // 304
 using var response = await _client.QueryAsJsonAsync(new Uri("/customers", UriKind.Relative), new CustomerQuery { Page = 2, PageSize = 2 }, Cancellation);
 var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page, PageSize, TotalItems, TotalPages
 ```
@@ -125,7 +125,7 @@ Schema-vs-model test (ADR-0005): [Moderato.Testing.Integration.EntityFrameworkCo
 ## HTTP helpers
 |Scenario|Helper|
 |-|-|
-|Happy path|`AssertStatusAsync(status)` (failure shows the body), `AssertCreatedAsync()` → `Location`|
+|Any request, happy path|`client.SendAsync(method, route, body?, configure?)`: body as JSON (an `HttpContent` as it is, e.g. a JSON patch), `configure` adds headers, cancelled with the test; no own copy in the app. `AssertStatusAsync(status)` (failure shows the body), `AssertCreatedAsync()` → `Location`|
 |Validation|`AssertValidationProblemAsync("Name")` → `Errors`|
 |Business rule, conflict, 412, generic 500|`AssertProblemAsync(status, code?)`; `GetCode()`, `GetParameter<T>(name)`, `GetTraceId()`|
 |ETag|`AssertETag()`, `WithIfNoneMatch(etag)`, `WithIfMatch(etag)`|

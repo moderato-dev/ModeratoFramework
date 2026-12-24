@@ -17,21 +17,6 @@ public static class ReservationsCalls
 {
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    public static async Task<HttpResponseMessage> SendAsync(
-        this HttpClient client,
-        HttpMethod method,
-        string route,
-        object? body = null,
-        Action<HttpRequestMessage>? configure = null)
-    {
-        using var request = new HttpRequestMessage(method, new Uri(route, UriKind.Relative))
-        {
-            Content = body is null ? null : JsonContent.Create(body, body.GetType(), options: ReservationsJson.Options),
-        };
-        configure?.Invoke(request);
-        return await client.SendAsync(request, Cancellation);
-    }
-
     public static Task<HttpResponseMessage> PostWithKeyAsync(
         this HttpClient client,
         string route,
