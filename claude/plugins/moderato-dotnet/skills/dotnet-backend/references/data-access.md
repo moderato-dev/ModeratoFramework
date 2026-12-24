@@ -28,6 +28,7 @@ A `seed` host command (`<Host>/Seeding/DemoData.cs`, after the Migrator) fills a
 
 ## Tenants
 - `IsTenantOwned()` adds `TenantId uniqueidentifier`, a query filter and a save guard; fail-closed (a query on a tenant-owned row in host scope throws). Only `BypassForHostMaintenance(reason)` bypasses. Details: [multitenancy.md](multitenancy.md).
+- App with units (`ModeratoUnits`): every entity also says `IsOwnedBy<TUnit>()` or `IsSharedAcrossUnits()`. Details: [units.md](units.md).
 
 ## Migrations (ADR-0005: FluentMigrator, per module)
 - Project `<M>.Database.Migrations` (`Moderato.Migrations`, sees `<M>.Domain.Shared`, never the DbContext): `<M>Migrations.MigrateUp(cs) => ModuleMigrations.MigrateUp(cs, <M>Names.Schema, typeof(<M>Migrations).Assembly)` (own history `<schema>.VersionInfo`, which creates the schema), marked `[assembly: ModuleMigrationsAssembly(typeof(<M>Migrations), <M>Names.ConnectionStringName)]` for the Migrator (convention `MigrationsAssemblyIsMarked`; unmarked, the module is silently not migrated), and `Create<M>Tables` etc. with `[Migration(yyyy_MM_dd_nnnn)]`.

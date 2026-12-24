@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <ProjectReference Include="../Moderato.Units/Moderato.Units.csproj" />
+    <!-- A DbContext with tenants: a unit-owned row must be tenant-owned too. An app without tenants uses nothing of it. -->
+    <ProjectReference Include="../Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
+  </ItemGroup>
+</Project>

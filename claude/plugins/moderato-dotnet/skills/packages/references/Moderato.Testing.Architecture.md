@@ -43,7 +43,7 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // … the same for MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, BooleansUseVerbPrefix
+    // … also QueriesKeepTheIsolationFilters, MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, …
 
     [Fact]
     public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
@@ -80,6 +80,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
 |EF Core maps the aggregate itself (ADR-0050)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
+|No query goes past the tenant and unit filter (ADR-0065)|`QueriesKeepTheIsolationFilters(params filteredByHand)`|Infrastructure assemblies: no `IgnoreQueryFilters()` without names or with `Moderato.Tenant`/`Moderato.Unit`, no `ExecuteSql*`, `SqlQuery*`, `GetDbConnection`, `new SqlConnection`; a type whose SQL names the tenant and the unit itself is passed|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|

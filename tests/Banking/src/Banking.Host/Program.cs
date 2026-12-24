@@ -12,6 +12,7 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.Units;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,9 @@ builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, cu
 builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configuration
     .UseClaim()                                        // the tenant of the token
     .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts
+// <snippet-hide:host-one-line-per-capability>
+builder.Services.AddModeratoUnits();                  // units below the tenant: Region, Branch
+// </snippet-hide:host-one-line-per-capability>
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
 // in the host project: the XML comment generator intercepts this call
