@@ -1,6 +1,6 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { DescriptionList, Text } from '@moderato-dev/ui-contracts/components';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 
 export function OrderPriceSection({ order }: { order: Model.OrderResponse }) {
   const { t } = useTranslation('booking');

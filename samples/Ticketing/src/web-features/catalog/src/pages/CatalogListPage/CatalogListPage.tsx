@@ -12,7 +12,7 @@ import {
   Text,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 import { findPerformancesOnSale } from '../../queries.js';
 import { catalogListRoute as route } from '../../routes.js';
 

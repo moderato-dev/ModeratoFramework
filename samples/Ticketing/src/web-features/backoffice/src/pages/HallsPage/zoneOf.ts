@@ -1,4 +1,4 @@
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 
 // One zone of `rows` rows (A, B, …) with `seatsPerRow` seats each (A1, A2, …): seat labels are unique within the hall.
 export const zoneOf = (name: string, rows: number, seatsPerRow: number): Model.ZoneLayout => ({

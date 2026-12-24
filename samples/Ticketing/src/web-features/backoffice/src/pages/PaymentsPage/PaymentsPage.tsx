@@ -12,7 +12,7 @@ import {
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/payments';
 import { paymentStateKind } from '../../lib/paymentStateKind.js';
 import { findPayments } from '../../queries.js';
 import { paymentsRoute as route } from '../../routes.js';

@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +30,7 @@ const document = JSON.parse(readFileSync(join(fixtures, 'openapi.json'), 'utf8')
 describe('generating the client from an OpenAPI 3.2 document', () => {
   let files: GeneratedFiles = {};
   beforeAll(async () => {
-    files = await generateClient(document);
+    files = await generateClient({ banking: document });
   }, 60_000);
 
   it('generates one function per operationId', () => {
@@ -36,17 +44,18 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
     ]) {
       expect(banking).toContain(`export const ${name} = async (`);
     }
-    expect(files['index.ts']).toContain("export * from './banking/banking.js'");
   });
 
-  // The spelling of `pnpm gen:feature` (its import) and of the host's route; orval alone writes `oauth2-clients`.
-  it.each([
-    ['HrModule', 'hr-module'],
-    ['OAuth2Clients', 'o-auth-2-clients'],
-  ])('puts the operations of module %s in the folder %s', async (tag, folder) => {
-    const get = { operationId: 'getThing', tags: [tag], responses: { 204: { description: '' } } };
-    const client = await generateClient({ ...document, paths: { '/thing': { get } } });
-    expect(client[`${folder}/index.ts`]).toContain(`export * from './${folder}.js'`);
+  it('names the folder as the document, whatever the tag of its operations', async () => {
+    const get = {
+      operationId: 'getThing',
+      tags: ['OAuth2Clients'],
+      responses: { 204: { description: '' } },
+    };
+    const client = await generateClient({
+      'o-auth-2-clients': { ...document, paths: { '/thing': { get } } },
+    });
+    expect(client['o-auth-2-clients/index.ts']).toContain("export * from './o-auth-2-clients.js'");
   });
 
   it('generates a QUERY operation with method QUERY and a body', () => {
@@ -63,15 +72,19 @@ describe('generating the client from an OpenAPI 3.2 document', () => {
   });
 
   it('is deterministic', async () => {
-    expect(await generateClient(document)).toEqual(files);
+    expect(await generateClient({ banking: document })).toEqual(files);
   });
 });
 
-describe('one client per app: a folder per module with query and mutation options (#284)', () => {
-  const twoModules = {
+describe('one client per app: a folder per module, each from its own document (#284, #85)', () => {
+  const customerNotes = {
     ...document,
+    components: {
+      schemas: {
+        AccountResponse: { type: 'object', properties: { note: { type: 'string' } } },
+      },
+    },
     paths: {
-      ...(document.paths as Record<string, unknown>),
       '/customer-notes/{noteId}': {
         get: {
           operationId: 'GetNote',
@@ -80,7 +93,9 @@ describe('one client per app: a folder per module with query and mutation option
           responses: {
             '200': {
               description: 'ok',
-              content: { 'application/json': { schema: { type: 'string' } } },
+              content: {
+                'application/json': { schema: { $ref: '#/components/schemas/AccountResponse' } },
+              },
             },
           },
         },
@@ -95,7 +110,7 @@ describe('one client per app: a folder per module with query and mutation option
   };
   let files: GeneratedFiles = {};
   beforeAll(async () => {
-    files = await generateClient(twoModules);
+    files = await generateClient({ banking: document, 'customer-notes': customerNotes });
   }, 60_000);
 
   it('writes a folder per module: its functions, its query and mutation options and an index', () => {
@@ -105,13 +120,14 @@ describe('one client per app: a folder per module with query and mutation option
       }
     }
     expect(files['customer-notes/index.ts']).toBe(
-      "export * from './customer-notes.js';\nexport * from './queries.js';\n",
+      "export * from './customer-notes.js';\nexport * from './queries.js';\nexport * from './model/index.js';\n",
     );
   });
 
-  it('shares one model folder between the modules', () => {
-    expect(files['model/index.ts']).toBeDefined();
-    expect(Object.keys(files).filter((p) => p.includes('/model/'))).toEqual([]);
+  it('gives each module its own model, so two modules may use one name', () => {
+    expect(files['banking/model/accountResponse.ts']).not.toContain('note');
+    expect(files['customer-notes/model/accountResponse.ts']).toContain('note?: string');
+    expect(Object.keys(files).filter((path) => path.startsWith('model/'))).toEqual([]);
   });
 
   it('emits query options per GET and QUERY operation, keyed in one scope per module', () => {
@@ -179,20 +195,34 @@ describe('one client per app: a folder per module with query and mutation option
 });
 
 describe('an app without modules yet (#202)', () => {
-  it('generates from a document without paths: the empty model index has nothing to rewrite', async () => {
+  it('generates only the fetch module without module documents', async () => {
+    expect(Object.keys(await generateClient({}))).toEqual(['fetch.ts']);
+  });
+
+  it('writes nothing for a module without operations', async () => {
     const empty = {
       openapi: '3.2.0',
       info: { title: 'Probe.Host | v1', version: '1.0.0' },
       paths: {},
     };
-    const files = await generateClient(empty);
-    expect(Object.keys(files).sort()).toEqual(['fetch.ts', 'model/index.ts']);
+    const files = await generateClient({ probe: empty });
+    expect(Object.keys(files)).toEqual(['fetch.ts']);
+  }, 60_000);
+
+  it('leaves the empty model index of a module without models out of its index', async () => {
+    const get = { operationId: 'Ping', responses: { 204: { description: '' } } };
+    const files = await generateClient({
+      probe: { openapi: '3.2.0', info: document.info, paths: { '/ping': { get } } },
+    });
+    expect(files['probe/index.ts']).toBe(
+      "export * from './probe.js';\nexport * from './queries.js';\n",
+    );
   }, 60_000);
 });
 
 describe('every relative import of the generated client names its .js file (NodeNext)', () => {
   it('holds for the fixture document', async () => {
-    const files = await generateClient(document);
+    const files = await generateClient({ banking: document });
     const imports = Object.values(files).flatMap((content) =>
       [...content.matchAll(/from '(\.\.?\/[^']*)'/g)].map((m) => m[1]),
     );
@@ -203,7 +233,7 @@ describe('every relative import of the generated client names its .js file (Node
 
 describe('the generated functions call apiFetch with the request init', () => {
   it('passes signal and idempotencyKey through, adding method and body', async () => {
-    const files = await generateClient(document);
+    const files = await generateClient({ banking: document });
     const asModule = (code: string) =>
       `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
     const probe = asModule(
@@ -304,7 +334,7 @@ describe('filtering the document by module tag', () => {
 
 describe('path parameters', () => {
   it('a path parameter is URL-encoded', async () => {
-    const files = await generateClient(document);
+    const files = await generateClient({ banking: document });
     const asModule = (code: string) =>
       `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
     const probe = asModule(
@@ -361,10 +391,12 @@ describe('the moderato-api CLI', () => {
 
   it('generate writes the folder and .gitattributes; check passes until the document changes', async () => {
     work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
-    cpSync(join(fixtures, 'openapi.json'), join(work, 'openapi.json'));
+    mkdirSync(join(work, 'openapi'));
+    cpSync(join(fixtures, 'openapi.json'), join(work, 'openapi/banking.json'));
+    writeFileSync(join(work, 'openapi/Acme.Host.json'), '{}');
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const args = ['--cwd', work, '--input', 'openapi.json', '--output', 'src/api/generated'];
+    const args = ['--cwd', work, '--input', 'openapi', '--output', 'src/api/generated'];
 
     expect(await main(['check', ...args])).toBe(1);
     expect(await main(['generate', ...args])).toBe(0);
@@ -381,19 +413,34 @@ describe('the moderato-api CLI', () => {
 
   it('check fails when the document changes', async () => {
     work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
-    cpSync(join(fixtures, 'openapi.json'), join(work, 'openapi.json'));
+    mkdirSync(join(work, 'openapi'));
+    cpSync(join(fixtures, 'openapi.json'), join(work, 'openapi/banking.json'));
+    writeFileSync(join(work, 'openapi/Acme.Host.json'), '{}');
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const args = ['--cwd', work, '--input', 'openapi.json', '--output', 'src/api/generated'];
+    const args = ['--cwd', work, '--input', 'openapi', '--output', 'src/api/generated'];
     expect(await main(['generate', ...args])).toBe(0);
 
     const paths = document.paths as Record<string, unknown>;
     const rest = Object.fromEntries(
       Object.entries(paths).filter(([path]) => path !== '/banking/accounts'),
     );
-    writeFileSync(join(work, 'openapi.json'), JSON.stringify({ ...document, paths: rest }));
+    writeFileSync(join(work, 'openapi/banking.json'), JSON.stringify({ ...document, paths: rest }));
     expect(await main(['check', ...args])).toBe(1);
   }, 60_000);
+
+  it.each([
+    ['the combined document', 'Acme.Host.json', /Pass the openapi folder/],
+    ['a folder without documents', '', /Run dotnet build first/],
+  ])('refuses %s with the remedy', async (_, input, remedy) => {
+    work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
+    if (input !== '') {
+      writeFileSync(join(work, input), '{}');
+    }
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await main(['generate', '--input', join(work, input), '--output', 'src'])).toBe(1);
+    expect(error.mock.calls.flat().join('\n')).toMatch(remedy);
+  });
 
   it('prints usage without arguments', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);

@@ -1,5 +1,5 @@
 import type { TreeNode } from '@moderato-dev/ui-contracts';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 
 /** Zones, their rows and seats as a tree; a group shows how many seats it has. */
 export const seatingOf = (zones: readonly Model.ZoneLayout[]): TreeNode[] =>

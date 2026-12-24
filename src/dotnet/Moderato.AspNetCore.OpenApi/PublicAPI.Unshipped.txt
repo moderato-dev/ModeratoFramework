@@ -40,3 +40,5 @@ override Moderato.AspNetCore.OpenApi.OpenApiETagResponse.ToString() -> string!
 static Moderato.AspNetCore.OpenApi.OpenApiETagResponse.operator !=(Moderato.AspNetCore.OpenApi.OpenApiETagResponse? left, Moderato.AspNetCore.OpenApi.OpenApiETagResponse? right) -> bool
 static Moderato.AspNetCore.OpenApi.OpenApiETagResponse.operator ==(Moderato.AspNetCore.OpenApi.OpenApiETagResponse? left, Moderato.AspNetCore.OpenApi.OpenApiETagResponse? right) -> bool
 static Moderato.AspNetCore.OpenApi.OpenApiDocuments.ETagResponses(Microsoft.OpenApi.OpenApiDocument! document) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.OpenApi.OpenApiETagResponse!>!
+static Moderato.AspNetCore.OpenApi.ModeratoOpenApiServiceCollectionExtensions.AddModeratoOpenApiDocuments(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<string!, System.Action<Microsoft.AspNetCore.OpenApi.OpenApiOptions!>!>! addOpenApi) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.AspNetCore.OpenApi.OpenApiDocuments.ModuleNames(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<string!>!

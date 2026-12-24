@@ -3,13 +3,15 @@ import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { generateClient } from './generate.js';
 import { changedFiles, writeClient } from './generated-files.js';
+import { moduleDocuments } from './module-documents.js';
 
-const usage = `Usage: moderato-api <generate|check> --input <openapi.json> --output <dir> [--fetch <module>] [--cwd <dir>]
+const usage = `Usage: moderato-api <generate|check> --input <openapi dir> --output <dir> [--fetch <module>] [--cwd <dir>]
 
-  generate   Write the app's API client from the committed OpenAPI document (written by the .NET host build): a folder per module
-             (the operation tag) with one typed fetch function per operationId (orval), query and mutation options; shared model/
+  generate   Write the app's API client from the committed OpenAPI documents (written by the .NET host build): a folder per module
+             with one typed fetch function per operationId (orval), query and mutation options and its own model/
   check      Exit 1 when the folder differs from what generate would write (CI drift check)
 
+  --input    The host's openapi folder: each <module>.json; the combined <App>.Host.json is not read. Or one <module>.json
   --output   The generated folder, e.g. src (of the src/web-api package; marked linguist-generated in .gitattributes)
   --fetch    Module that exports apiFetch, as imported from the generated folder (e.g. ../../fetch.js); default the shell's instance`;
 
@@ -53,8 +55,7 @@ export async function main(argv: string[]): Promise<number> {
   const input = resolve(cwd, values.input);
   const output = resolve(cwd, values.output);
   try {
-    const document = JSON.parse(readFileSync(input, 'utf8')) as Record<string, unknown>;
-    const files = await generateClient(document, {
+    const files = await generateClient(moduleDocuments(input), {
       cwd,
       ...(typeof values.fetch === 'string' ? { fetch: values.fetch } : {}),
     });

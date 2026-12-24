@@ -13,7 +13,7 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { getPerformanceQuery } from '@ticketing/api/catalog';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 import {
   getSeatMapQuery,
   placeOrderMutation,
@@ -24,7 +24,7 @@ import { orderRoute, seatPickerRoute as route } from '../../routes.js';
 import { SeatMapSection } from './SeatMapSection.js';
 import { TicketTypesSection } from './TicketTypesSection.js';
 
-type TicketType = Model.ReservationsTicketType;
+type TicketType = Model.TicketType;
 type Seat = Model.SeatMapSeat;
 
 export function SeatPickerPage() {

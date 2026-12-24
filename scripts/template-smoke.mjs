@@ -297,10 +297,11 @@ try {
   passes('conventions with the features mapped', [built, '--project', join('tests', `${APP}.ConventionTests`)]);
   isRed('domain tests', [built, '--project', join('src', MODULE, `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
 
-  step('frontend: install, generate the API client from the host OpenAPI document');
+  step('frontend: install, generate the API client from the module documents of the host');
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
-  const apiDocument = read('src', `${APP}.Host`, 'openapi', `${APP}.Host.json`);
-  if (!apiDocument.includes('"paths"')) throw new Error('The host did not write its OpenAPI document at build.');
+  const apiFile = ['src', `${APP}.Host`, 'openapi', `${kebab(MODULE)}.json`];
+  const apiDocument = read(...apiFile);
+  if (!apiDocument.includes('"paths"')) throw new Error('The host did not write the OpenAPI document of the module at build.');
   // The generators' tests check the generated list page against this operation: a changed query template must reach them (#188).
   const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', 'moderato-feature-query.openapi.json');
   const queryOperation = JSON.stringify(operationOf(JSON.parse(apiDocument), 'ListProducts'), null, 2) + '\n';
@@ -313,9 +314,9 @@ try {
   pnpm(['api:generate']);
   pnpm(['api:check']);
   console.log('   api: client generated, no drift');
-  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument.replace('"paths": {', '"paths": {\n    "/smoke-drift": { "get": { "responses": { "200": { "description": "OK" } } } },'));
+  write(apiFile, apiDocument.replace('"paths": {', '"paths": {\n    "/smoke-drift": { "get": { "responses": { "200": { "description": "OK" } } } },'));
   run(isWindows ? 'pnpm.cmd' : 'pnpm', ['api:check'], { cwd: app, shell: isWindows, expectFailure: true });
-  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument);
+  write(apiFile, apiDocument);
   console.log('   api: a changed OpenAPI document is reported as drift, as designed');
 
   step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);

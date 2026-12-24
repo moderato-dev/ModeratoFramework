@@ -16,7 +16,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |Skills and plugins|`llms.txt` (not in git; `release.yml` makes it)|`build-llms-txt --check` (in docs-check): it can be generated, its links exist|
 |ADRs|ADR numbers cited anywhere in the framework|docs-check|
 |Analyzers and generators|rule ids named in skills and docs; convention checks named in `convention-tests.md`|docs-check; help-link tests (each diagnostic → its doc row)|
-|OpenAPI document of a host|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
+|OpenAPI documents of a host (per module and combined)|committed `openapi/*.json`, generated clients|CI drift check, `api:check`|
 
 ## Snippets
 Code in skills comes from `tests/Banking`, never typed by hand. Banking holds only what a skill shows and the tests that prove it.

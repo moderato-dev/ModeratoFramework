@@ -5,7 +5,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 ## Banking as the example
 - `FollowingTheModuleConventions` (`tests/Banking/tests/Banking.ConventionTests`): `ModuleConventions.For(m => m.DomainShared(..).Domain(..).ApplicationContracts(..).Application(..).Infrastructure(..).Api(..).Module(..))`, one `[Fact]` per rule. Generated per module by `moderato-module` (`FollowingThe<Module>Conventions` in the app's convention test project).
 - `FollowingTheApiConventions`: `ApiConventions` rules fed by `EndpointCatalog.Describe(host.Services)` and the OpenAPI document of the host built with placeholder connection strings (`BankingHost`, nothing connects).
-- `ServingTheBuiltOpenApiDocument`: the committed `openapi/<Host>.json` equals what the running host serves.
+- `ServingTheBuiltOpenApiDocument`: the files in `<Host>/openapi/` (one per module, one combined) are the documents the running host serves, no more, no less.
 - Locale input: the module's `locales/<lang>.json` keys per language, copied next to the test (`<None Include="…locales/*.json" Link="locales/…">`).
 - The test csproj needs `<OutputType>Exe</OutputType>` and `<IsTestProject>true</IsTestProject>`.
 - The app's root: `AppRootLocation` reads an `AssemblyMetadata` item of the test csproj (the output may lie outside the checkout):

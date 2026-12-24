@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readTree, type GeneratedFiles } from './generated-files.js';
 import { loadOrval } from './load-orval.js';
-import { withFolderTags, type Json } from './openapi-filter.js';
+import { withModuleTag, type Json } from './openapi-filter.js';
 import { queriesModule } from './queries-module.js';
 
 export interface GenerateClientOptions {
@@ -32,22 +32,41 @@ const withExplicitImports = (content: string): string =>
     .replace(/from '(\.\.?)\/model'/g, "from '$1/model/index.js'")
     .replace(/from '\.\.\/\.\/fetch\.js'/g, "from '../fetch.js'");
 
+/** Module name in kebab-case (the folder and `<scope>/api/<module>`) → its OpenAPI document. */
+export type ModuleDocuments = Record<string, Json>;
+
 /**
- * Runs orval on the OpenAPI document and returns the files: per module (tag) its functions and query and mutation
- * options, the shared `model/` and `index.ts`, and `fetch.ts`. Writes nothing outside a temp folder.
+ * Generates each module from its own document: a folder with its functions, query and mutation options and `model/`,
+ * so two modules may use one model name; and `fetch.ts`, which they share.
  */
 export async function generateClient(
-  document: Json,
+  documents: ModuleDocuments,
   options: GenerateClientOptions = {},
 ): Promise<GeneratedFiles> {
   const { generate } = await loadOrval(options.cwd ?? process.cwd());
+  const files: GeneratedFiles = { 'fetch.ts': fetchFile(options.fetch) };
+  // One at a time: a run silences the console and restores it.
+  for (const [module, document] of Object.entries(documents)) {
+    Object.assign(files, await generateModule(generate, module, document));
+  }
+  return files;
+}
+
+type Generate = Awaited<ReturnType<typeof loadOrval>>['generate'];
+
+// Runs orval in a temp folder.
+async function generateModule(
+  generate: Generate,
+  module: string,
+  document: Json,
+): Promise<GeneratedFiles> {
   const work = mkdtempSync(join(tmpdir(), 'moderato-api-'));
   const log = console.log;
   try {
     const input = join(work, 'openapi.json');
     const out = join(work, 'generated');
     mkdirSync(out, { recursive: true });
-    writeFileSync(input, JSON.stringify(withFolderTags(document)));
+    writeFileSync(input, JSON.stringify(withModuleTag(document, module)));
     writeFileSync(join(out, 'fetch.ts'), mutatorStub);
     console.log = () => undefined;
     await generate(
@@ -55,7 +74,7 @@ export async function generateClient(
         input: { target: input },
         output: {
           target: join(out, 'api.ts'),
-          schemas: join(out, 'model'),
+          schemas: join(out, module, 'model'),
           mode: 'tags-split',
           client: 'fetch',
           clean: false,
@@ -72,21 +91,26 @@ export async function generateClient(
       work,
     );
     console.log = log;
-    writeFileSync(join(out, 'fetch.ts'), fetchFile(options.fetch));
-    const raw = readTree(out);
     const files: GeneratedFiles = Object.fromEntries(
-      Object.entries(raw).map(([path, content]) => [path, withExplicitImports(content)]),
+      Object.entries(readTree(out))
+        .filter(([path]) => path.startsWith(`${module}/`))
+        .map(([path, content]) => [path, withExplicitImports(content)]),
     );
-    for (const [path, content] of Object.entries(files)) {
-      const module = /^([^/]+)\/\1\.ts$/.exec(path)?.[1];
-      if (module === undefined || module === 'model') {
-        continue;
-      }
-      files[`${module}/queries.ts`] = queriesModule(module, content);
-      files[`${module}/index.ts`] =
-        `export * from './${module}.js';\nexport * from './queries.js';\n`;
+    const functions = files[`${module}/${module}.ts`];
+    // No operations yet: nothing to import (#202).
+    if (functions === undefined) {
+      return {};
     }
-    // An app without modules yet has an empty model index and nothing to rewrite (#202): check the result, not the rewrite.
+    files[`${module}/queries.ts`] = queriesModule(module, functions);
+    // Without models the model index has no export: TypeScript refuses to re-export it.
+    files[`${module}/index.ts`] = [
+      `${module}/${module}.ts`,
+      `${module}/queries.ts`,
+      `${module}/model/index.ts`,
+    ]
+      .filter((path) => files[path]?.includes('export '))
+      .map((path) => `export * from './${path.slice(module.length + 1, -'.ts'.length)}.js';\n`)
+      .join('');
     for (const [path, content] of Object.entries(files)) {
       const bare = [...content.matchAll(/^(?:import|export|\})[^'\n]*from '(\.\.?\/[^']*)'/gm)]
         .map((m) => m[1])

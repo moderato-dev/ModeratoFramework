@@ -20,8 +20,6 @@ builder.AddModeratoDefaults(HostSettings.Cultures);   // platform, HTTP edge, cu
 builder.AddModeratoMultiTenancy();                     // tenants from configuration, tenant from the token
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
-// in the host project: the XML comment generator intercepts this call
-builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
 
 // <snippet:adapters-chosen-in-code>
@@ -57,6 +55,12 @@ builder.AddAuditModule(audit => audit
     .UseSqlServerConnectionString(
         HostSettings.AuditConnectionStringName,
         fallbackName: BankingNames.DefaultConnectionStringName));
+
+// <snippet:openapi-documents>
+// One document per module and a combined one, after the last module. AddOpenApi is called here, in the host project:
+// the native XML comment generator intercepts it.
+builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
+// </snippet:openapi-documents>
 
 var app = builder.Build();
 

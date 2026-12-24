@@ -12,7 +12,7 @@ import {
   Table,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 import { deactivateDiscountCode, reservationsQueries } from '@ticketing/api/reservations';
 import { findDiscountCodes } from '../../queries.js';
 import { discountCodesRoute as route } from '../../routes.js';

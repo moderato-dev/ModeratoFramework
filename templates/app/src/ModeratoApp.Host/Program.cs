@@ -11,6 +11,7 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.Modules.Identity;
 #endif
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,10 +45,11 @@ builder.AddModeratoBearer();
 builder.Services.AddModeratoNoSignIn();
 #endif
 builder.AddModeratoFrontend();
-// In the host project: the native XML comment generator intercepts this call.
-builder.Services.AddOpenApi("v1");
 
 builder.AddAppModules();
+// One OpenAPI document per module and a combined one (ADR-0031). AddOpenApi is called here, in the host project: the
+// native XML comment generator intercepts it.
+builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
 
 var app = builder.Build();
 

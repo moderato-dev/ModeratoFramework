@@ -5,7 +5,7 @@
     Modules are referenced by pattern: `dotnet new moderato-module` only adds projects; AddReferencedModules() picks them up.
   -->
   <PropertyGroup>
-    <!-- The OpenAPI document is written at build into openapi/ and committed: a contract change shows in the diff (drift test). -->
+    <!-- The OpenAPI documents (one per module, one combined) are written at build into openapi/ and committed: a contract change shows in the diff (drift test). -->
     <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
   </PropertyGroup>

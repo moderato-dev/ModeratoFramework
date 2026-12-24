@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.OpenApi;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
 using Moderato.Modules.Identity;
 using Moderato.ServiceDefaults;
@@ -23,19 +23,11 @@ builder.AddModeratoIdentity(identity => identity.UseProviderManagedUsers(HostSet
 builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).
 builder.AddModeratoSharedSecret(HostSettings.FakePspWebhookSecretKey);
-// In the host project: the native XML comment generator intercepts this call.
-builder.Services.AddOpenApi("v1");
-// Catalog and Reservations each have a TicketType: Reservations' one gets its own schema name (ADR-0031).
-builder.Services.Configure<OpenApiOptions>("v1", options =>
-{
-    var defaultName = options.CreateSchemaReferenceId;
-    options.CreateSchemaReferenceId = type =>
-        type.Type == typeof(Reservations.Domain.Shared.Orders.TicketType)
-            ? "ReservationsTicketType"
-            : defaultName(type);
-});
 
 builder.AddAppModules();
+// One OpenAPI document per module and a combined one (ADR-0031). AddOpenApi is called here, in the host project: the
+// native XML comment generator intercepts it.
+builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
 
 var app = builder.Build();
 

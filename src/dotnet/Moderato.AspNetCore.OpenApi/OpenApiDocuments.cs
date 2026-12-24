@@ -8,6 +8,14 @@ namespace Moderato.AspNetCore.OpenApi;
 /// <summary>The OpenAPI document in process: for convention tests, the drift check and tooling.</summary>
 public static class OpenApiDocuments
 {
+    /// <summary>The names of the module documents (<c>AddModeratoOpenApiDocuments</c>), without the combined one: the
+    /// build writes each as <c>openapi/{name}.json</c>.</summary>
+    public static IReadOnlyList<string> ModuleNames(IServiceProvider services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return [.. (services.GetService<ModuleDocuments>()?.All ?? []).Select(document => document.Name)];
+    }
+
     /// <summary>Builds the document as <c>/openapi/{documentName}.json</c> serves it.</summary>
     /// <param name="services">The app's services (<c>app.Services</c>, <c>factory.Services</c>).</param>
     /// <param name="documentName">The document name.</param>

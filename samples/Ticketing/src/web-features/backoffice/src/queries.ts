@@ -1,6 +1,6 @@
 import { maxPageSize, sortDirectionOf } from '@moderato-dev/api';
 import type { ListQuery } from '@moderato-dev/shell';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 import { findPerformancesQuery, listHallsQuery } from '@ticketing/api/catalog';
 import { findPaymentsQuery } from '@ticketing/api/payments';
 import { findDiscountCodesQuery } from '@ticketing/api/reservations';

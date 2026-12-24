@@ -3,7 +3,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { useRouteParams } from '@moderato-dev/shell';
 import { StatusBadge, PageHeader, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 import { getOrderQuery } from '@ticketing/api/reservations';
 import { orderPollInterval } from '../../lib/constants.js';
 import { orderStateKind } from '../../lib/orderStateKind.js';

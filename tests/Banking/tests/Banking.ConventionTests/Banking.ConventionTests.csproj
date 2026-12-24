@@ -30,8 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The translations and the committed OpenAPI document, as the tests read them. -->
+    <!-- The translations, as the tests read them. -->
     <None Include="../../src/Banking/Banking.Domain.Shared/locales/*.json" Link="locales/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../src/Banking.Host/openapi/Banking.Host.json" Link="openapi/Banking.Host.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
