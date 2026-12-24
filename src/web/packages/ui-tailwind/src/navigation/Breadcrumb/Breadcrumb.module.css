@@ -1,7 +1,8 @@
 @reference '../../styles/theme.css';
 
 .breadcrumb {
-  @apply min-w-0 flex-1;
+  /* The container has no width of its own: without a minimum a full row leaves it unreadable instead of wrapping. */
+  @apply min-w-64 flex-1;
   container-type: inline-size;
 }
 .breadcrumb__levels {

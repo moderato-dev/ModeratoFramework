@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { Combobox } from '@moderato-dev/ui-contracts/components';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useMatch, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useDebounced } from '../lib/useDebounced.js';
@@ -20,18 +20,20 @@ export function TenantCombobox() {
   // `null`: the user is not typing, the field shows the open tenant.
   const [typed, setTyped] = useState<string | null>(null);
   const name = (tenantId !== null && current?.name) || '';
-  const search = useDebounced(typed === null || typed === name ? '' : typed);
+  const wanted = typed === null || typed === name ? '' : typed;
+  const search = useDebounced(wanted);
   const { data, isFetching } = useQuery({
     ...suggestTenants(search),
-    placeholderData: keepPreviousData,
     throwOnError: false,
   });
+  // Choices of an older search are never shown: a quick Enter would open the wrong organisation.
+  const isSettled = search === wanted;
   return (
     <Combobox
       name="tenant-switcher"
       testId="tenant-switcher"
       label={t('switcher.label')}
-      items={(data?.items ?? []).map((tenant) => ({
+      items={(isSettled ? (data?.items ?? []) : []).map((tenant) => ({
         id: tenant.tenantId,
         label: tenant.name,
         description: tenant.slug,
@@ -48,7 +50,7 @@ export function TenantCombobox() {
           void navigate({ to: `/tenants/${id}` } as never);
         }
       }}
-      isLoading={isFetching}
+      isLoading={!isSettled || isFetching}
       emptyText={t('switcher.empty')}
     />
   );

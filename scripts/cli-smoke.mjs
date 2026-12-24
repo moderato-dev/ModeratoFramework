@@ -101,7 +101,7 @@ try {
   check(existsSync(join(app, 'src', 'web', 'dist', 'index.html')), 'first build: the frontend is built');
 
   step('a second run refuses the now non-empty folder');
-  const again = moderato(['new', 'Ticketing', '--yes', '--auth', 'fake', '--no-build']);
+  const again = moderato(['new', '--from', join(work, 'answers.json'), '--no-build']);
   check(again.status !== 0 && again.output.includes('is not empty'), 'non-empty folder refused without --force');
 
   console.log('\nCLI smoke test passed: the packed Moderato.Cli starts an app that builds.');

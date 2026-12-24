@@ -21,9 +21,10 @@ import { Breadcrumb } from '@moderato-dev/ui-contracts/components';
 
 ## Behaviour
 
-- Keyboard: Enter or Space opens the list of a level; typing searches; Up and Down move; Enter jumps; Escape closes it.
+- Keyboard: Enter or Space opens the list of a level; typing searches; Up and Down move; Enter jumps; Escape clears the search text, then closes the list without a jump.
 - Accessibility: A named navigation with a list; the last level has `aria-current`. Each button says its kind and name; the active choice is announced while the focus stays in the search field.
 - The first and the last level always show; the ones in between when there is room, else behind a button with three dots.
+- Takes the room that is left in a row, at least 16rem: put it last in the `navigation` of `AppFrame`, where it gets its own line on a phone.
 - One list is open at a time. `onSearch` runs when it opens (with an empty text) and while the user types: load `options` on the server.
 - The parts get the test id with `-<level>`, `-<level>-search`, `-<level>-option-<option>` and `-more` behind it.
 
