@@ -68,8 +68,7 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       const contracts = findContractPackages(appRoot);
       const sources = [...options.combine, ...Object.values(options.replace ?? {})];
       const isPackage = (name: string) => !name.startsWith('.');
-      // The contract packages, their users and the combined sets go through Vite: Node would load unbound components and a
-      // second copy of the React contexts.
+      // Through Vite: Node would load unbound components and a second copy of the React contexts.
       const users = contracts.flatMap((c) => [c.name, ...c.usedBy]);
       const inlined = [...new Set([...users, ...sources.filter(isPackage)])];
       const installed = [...options.combine, ...contracts.map((c) => c.name)].filter(
