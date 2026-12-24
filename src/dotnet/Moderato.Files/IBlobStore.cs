@@ -1,11 +1,13 @@
+using Moderato.Files.Abstractions;
+
 namespace Moderato.Files;
 
 /// <summary>The blob port: bytes in and out by key. Only adapters implement it and only this package calls it; code
 /// that needs files uses <see cref="IFileStorage"/>, which guards the tenant.</summary>
 public interface IBlobStore
 {
-    /// <summary>Whether <see cref="CreateDownloadLinkAsync"/> works; if not, every container streams.</summary>
-    bool CanCreateDownloadLinks { get; }
+    /// <summary>Whether the storage signs links; if not, every download and upload goes through the app.</summary>
+    bool CanCreateLinks { get; }
 
     /// <summary>Writes a blob, or replaces it; visible only when all bytes are in. Throws when the container is
     /// missing.</summary>
@@ -16,9 +18,24 @@ public interface IBlobStore
     Task<FileContent?> OpenReadAsync(BlobLocation blob, CancellationToken cancellationToken);
 
     /// <summary>Creates a signed link that reads one blob.</summary>
-    /// <exception cref="NotSupportedException"><see cref="CanCreateDownloadLinks"/> is <see langword="false"/>.
+    /// <exception cref="NotSupportedException"><see cref="CanCreateLinks"/> is <see langword="false"/>.
     /// </exception>
     Task<Uri> CreateDownloadLinkAsync(BlobLocation blob, DownloadLink link, CancellationToken cancellationToken);
+
+    /// <summary>Creates a signed link that writes one new blob, with <c>PUT</c>.</summary>
+    /// <returns>The link and the headers the request must carry.</returns>
+    /// <exception cref="NotSupportedException"><see cref="CanCreateLinks"/> is <see langword="false"/>.</exception>
+    Task<SignedUpload> CreateUploadLinkAsync(
+        BlobLocation blob,
+        UploadLink link,
+        CancellationToken cancellationToken);
+
+    /// <summary>Lists the blobs whose key starts with <paramref name="prefix"/>, which ends with <c>/</c>. Throws when
+    /// the container is missing.</summary>
+    IAsyncEnumerable<StoredBlob> ListAsync(
+        BlobContainer container,
+        string prefix,
+        CancellationToken cancellationToken);
 
     /// <summary>Deletes a blob; no error when it is already gone.</summary>
     Task DeleteAsync(BlobLocation blob, CancellationToken cancellationToken);
@@ -50,3 +67,14 @@ public sealed record BlobLocation(BlobContainer Container, string Key);
 /// <param name="ContentType">The <c>Content-Type</c> header the storage answers with.</param>
 /// <param name="ExpiresAt">When the link stops working.</param>
 public sealed record DownloadLink(string ContentDisposition, string ContentType, DateTimeOffset ExpiresAt);
+
+/// <summary>What a signed upload accepts.</summary>
+/// <param name="ContentType">The media type to store.</param>
+/// <param name="Length">The number of bytes; a storage that can sign it refuses another length.</param>
+/// <param name="ExpiresAt">When the link stops working.</param>
+public sealed record UploadLink(string ContentType, long Length, DateTimeOffset ExpiresAt);
+
+/// <summary>One blob of a list.</summary>
+/// <param name="Key">Its key.</param>
+/// <param name="LastModified">When it was written.</param>
+public sealed record StoredBlob(string Key, DateTimeOffset LastModified);

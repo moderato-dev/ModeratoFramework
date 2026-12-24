@@ -40,6 +40,7 @@ paths:
 |Long-running processes: deadlines, process manager, which tool|[long-running-processes.md](references/long-running-processes.md)|
 |Transactions, idempotency, retry, concurrency|[reliability.md](references/reliability.md)|
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
+|Files: upload, use in an action, download, cleanup|[files.md](references/files.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
 |Build, packages, code layout, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|

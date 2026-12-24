@@ -41,7 +41,10 @@ public sealed partial record FilePath : IParsable<FilePath>
 
     /// <summary>The path as text: the key in the storage and in the file record.</summary>
     public override string ToString() =>
-        TenantId is { } tenantId ? $"{tenantId}/{Folder}/{FileId:D}" : $"{Folder}/{FileId:D}";
+        $"{PrefixOf(TenantId, Folder)}{FileId:D}";
+
+    internal static string PrefixOf(TenantId? tenantId, string folder) =>
+        tenantId is { } tenant ? $"{tenant}/{folder}/" : $"{folder}/";
 
     /// <inheritdoc/>
     public static FilePath Parse(string s, IFormatProvider? provider) =>

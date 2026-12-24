@@ -96,6 +96,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Strongly typed value|Umbrella for strongly typed IDs and generated value objects: a `readonly partial record struct` wrapping one primitive; `IStronglyTypedValue<TSelf, TValue>`, one catalog and visitor per assembly (`<Module>StronglyTypedValues.Catalog`, `AddStronglyTypedValues`), generated `[JsonConverter]`; package `Moderato.StronglyTypedValues`|-|ADR-0042|
 |ID owned elsewhere|A module's own ID type for an ID another module or external system assigns, marked `[StronglyTypedId(Owner = "reservations")]`: no `New`, no `GuidKind`, never value-generated; the catalog passes the owner; converted at the module edge|EF Core `ValueGeneratedNever`|ADR-0043|
 |File container|A named place for files (`documents`) that the host maps to real storage: Azure container, S3 bucket or directory. Not a Docker container|-|ADR-0059, `Moderato.Files`|
+|Upload zone|The container `uploads`: every upload goes there first, until an action picks the file up|-|ADR-0059, `files.md`|
+|Pick-up|An action takes an uploaded, clean file for its entity; after the save the file moves to its own container|-|ADR-0059, `files.md`|
+|Upload definition|What one upload action accepts and where its files end up (`FileUpload`), in code|-|ADR-0059, `files.md`|
+|File owner|The entity a file belongs to (`FileOwner`); its module checks who may see the file. Not the uploader|-|ADR-0059, `files.md`|
 |File path (`FilePath`)|Where a file lies in its container: tenant / folder / file id, built by the framework and kept in the file record|-|ADR-0059|
 |Delivery (`FileDelivery`)|How a download reaches the browser, per container: `Stream` (through the app) or `Redirect` (short-lived storage link)|-|ADR-0059|
 |Migration|Forward-only schema change of one module, `[Migration(yyyy_MM_dd_nnnn)]` class in `<M>.Database.Migrations`; history in `<schema>.VersionInfo`|FluentMigrator `Migration` (not EF Core migrations)|ADR-0005|

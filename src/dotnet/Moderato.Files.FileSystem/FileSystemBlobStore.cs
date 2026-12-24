@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Options;
+using Moderato.Files.Abstractions;
 
 namespace Moderato.Files.FileSystem;
 
@@ -9,7 +11,7 @@ internal sealed class FileSystemBlobStore(
 {
     private const int BufferSize = 81920;
 
-    public bool CanCreateDownloadLinks => false;
+    public bool CanCreateLinks => false;
 
     public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
     {
@@ -66,6 +68,31 @@ internal sealed class FileSystemBlobStore(
         CancellationToken cancellationToken) =>
         throw new NotSupportedException(
             "The file system has no download links; set the container's Delivery to Stream.");
+
+    public Task<SignedUpload> CreateUploadLinkAsync(
+        BlobLocation blob,
+        UploadLink link,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException("The file system has no upload links; upload through the app.");
+
+    public async IAsyncEnumerable<StoredBlob> ListAsync(
+        BlobContainer container,
+        string prefix,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await Task.CompletedTask.ConfigureAwait(false);
+        RequireContainer(container);
+        var directory = new DirectoryInfo(PathOf(new BlobLocation(container, prefix)));
+        if (!directory.Exists)
+            yield break;
+
+        foreach (var file in directory.EnumerateFiles("*", SearchOption.AllDirectories))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var key = Path.GetRelativePath(PathOf(container), file.FullName).Replace(Path.DirectorySeparatorChar, '/');
+            yield return new StoredBlob(key, new DateTimeOffset(file.LastWriteTimeUtc));
+        }
+    }
 
     public Task DeleteAsync(BlobLocation blob, CancellationToken cancellationToken)
     {

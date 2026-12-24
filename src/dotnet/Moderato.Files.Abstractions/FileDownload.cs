@@ -1,6 +1,6 @@
-namespace Moderato.Files;
+namespace Moderato.Files.Abstractions;
 
-/// <summary>What a download gives, by the <see cref="FileDelivery"/> of the container: the content, which the app
+/// <summary>What a download gives, by the delivery the host chose for the container: the content, which the app
 /// streams, or a redirect to a short-lived storage link; or that there is no such file.</summary>
 public union FileDownload(FileContent, FileRedirect, FileMissing);
 

@@ -1,0 +1,209 @@
+using System.Diagnostics.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Moderato.Context;
+using Moderato.Files;
+using Moderato.Files.Abstractions;
+using Moderato.Results;
+
+namespace Moderato.EntityFrameworkCore.Files;
+
+internal sealed class FileUploads(
+    FilesUse use,
+    FileRecords records,
+    IFileStorage storage,
+    ICurrentUser user,
+    IOptions<FileUploadOptions> options,
+    TimeProvider time
+) : IFileUploads
+{
+    private readonly FileUploadOptions _options = options.Value;
+
+    private string UserId => user.UserId ?? throw new InvalidOperationException(
+        "An upload needs a signed-in user: add RequireAuthorization to MapFileUpload.");
+
+    public async Task<Result<StartedUpload, FileUploadStartError>> StartAsync(
+        FileUpload upload,
+        string fileName,
+        long size,
+        CancellationToken cancellationToken)
+    {
+        use.EnsureUpload(upload);
+        var userId = UserId;
+        if (FindProblem(upload, fileName, size) is { } problem)
+            return problem;
+
+        var now = time.GetUtcNow();
+        var id = Guid.CreateVersion7(now);
+        var path = storage.CreatePath(upload.Folder, id);
+        var type = TypeOf(upload, fileName)!;
+        var expiresAt = now + _options.UploadLifetime;
+        var link = upload.Transfer is FileTransfer.DirectToStorage
+            ? await storage.CreateUploadLinkAsync(
+                FileUploadOptions.ZoneContainer,
+                path,
+                new UploadLink(type.ContentType, size, expiresAt),
+                cancellationToken).ConfigureAwait(false)
+            : null;
+        records.Db.Add(new FileRow
+        {
+            Id = id,
+            TenantId = records.TenantId,
+            Module = use.Module,
+            Purpose = upload.Purpose,
+            Container = upload.Container,
+            Folder = upload.Folder,
+            Path = path.ToString(),
+            Name = fileName,
+            ContentType = type.ContentType,
+            Size = size,
+            State = FileState.Pending,
+            UploadedBy = userId,
+            StartedAt = now,
+            UploadExpiresAt = expiresAt,
+        });
+        await records.Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return new StartedUpload(id, expiresAt, link);
+    }
+
+    [SuppressMessage("Design", "CA1031", Justification = "An SDK may wrap the exception of the stream it reads.")]
+    public async Task<Result<StoredFile, FileContentError>> WriteAsync(
+        FileUpload upload,
+        Guid fileId,
+        Stream content,
+        CancellationToken cancellationToken)
+    {
+        if (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false) is not { } file
+            || file.UploadExpiresAt <= time.GetUtcNow())
+        {
+            return (FileContentError)new FileErrors.NotFound(fileId);
+        }
+
+        if (file.State != FileState.Pending)
+            return (FileContentError)new FileErrors.AlreadyUploaded();
+
+        var path = FilePath.Parse(file.Path, null);
+        var hashing = new HashingStream(content, file.Size);
+        await using (hashing.ConfigureAwait(false))
+        {
+            try
+            {
+                await storage.WriteAsync(FileUploadOptions.ZoneContainer, path, hashing, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception) when (hashing.IsTooLong)
+            {
+                return (FileContentError)new FileErrors.SizeMismatch(file.Size);
+            }
+
+            return await AcceptAsync(file, path, hashing, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    public async Task<Result<StoredFile, FileContentError>> CompleteAsync(
+        FileUpload upload,
+        Guid fileId,
+        CancellationToken cancellationToken)
+    {
+        if (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false) is not { } file)
+            return (FileContentError)new FileErrors.NotFound(fileId);
+
+        if (file.State != FileState.Pending)
+            return file.ToStoredFile();
+
+        var path = FilePath.Parse(file.Path, null);
+        if (await storage.OpenReadAsync(FileUploadOptions.ZoneContainer, path, cancellationToken)
+            .ConfigureAwait(false) is not { } content)
+        {
+            return (FileContentError)new FileErrors.NotUploaded();
+        }
+
+        await using var stream = content.Stream.ConfigureAwait(false);
+        var hashing = new HashingStream(content.Stream, file.Size);
+        await using (hashing.ConfigureAwait(false))
+        {
+            if (content.Length == file.Size)
+                await hashing.CopyToAsync(Stream.Null, cancellationToken).ConfigureAwait(false);
+
+            return await AcceptAsync(file, path, hashing, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    public async Task<StoredFile?> FindAsync(FileUpload upload, Guid fileId, CancellationToken cancellationToken) =>
+        (await FindRowAsync(upload, fileId, cancellationToken).ConfigureAwait(false))?.ToStoredFile();
+
+    private async Task<Result<StoredFile, FileContentError>> AcceptAsync(
+        FileRow file,
+        FilePath path,
+        HashingStream read,
+        CancellationToken cancellationToken)
+    {
+        if (read.Count != file.Size)
+        {
+            await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);
+            return (FileContentError)new FileErrors.SizeMismatch(file.Size);
+        }
+
+        file.Hash = read.Hash();
+        file.State = FileState.Scanning;
+        records.Audit.Record(FileAudit.Uploaded, file);
+        try
+        {
+            await records.Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Two requests sent the content; the pick-up compares the hash, so whichever bytes stayed are checked.
+            return (FileContentError)new FileErrors.AlreadyUploaded();
+        }
+
+        return file.ToStoredFile();
+    }
+
+    // Until the action is saved only the uploader has rights, and only to follow the upload.
+    private Task<FileRow?> FindRowAsync(FileUpload upload, Guid fileId, CancellationToken cancellationToken)
+    {
+        use.EnsureUpload(upload);
+        var userId = UserId;
+        return records.Rows.FirstOrDefaultAsync(
+            file => file.Id == fileId
+                && file.Module == use.Module
+                && file.Purpose == upload.Purpose
+                && file.UploadedBy == userId
+                && file.PickedUpAt == null,
+            cancellationToken);
+    }
+
+    private FileUploadStartError? FindProblem(FileUpload upload, string fileName, long size)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)
+            || fileName.Length > FilesModelBuilderExtensions.NameMaxLength
+            || fileName.Any(c => char.IsControl(c) || c is '/' or '\\'))
+        {
+            return new FileErrors.InvalidName(FilesModelBuilderExtensions.NameMaxLength);
+        }
+
+        if (TypeOf(upload, fileName) is null)
+        {
+            var allowed = upload.Types.SelectMany(type => type.Extensions).Where(_options.AllowedExtensions.Contains);
+            return new FileErrors.TypeNotAllowed(FileType.ExtensionOf(fileName), string.Join(", ", allowed));
+        }
+
+        if (size <= 0)
+            return new FileErrors.Empty();
+
+        var maximum = Math.Min(upload.MaxSize, _options.MaxSize!.Value);
+        if (size > maximum)
+            return new FileErrors.TooLarge(size, maximum);
+
+        return null;
+    }
+
+    private FileType? TypeOf(FileUpload upload, string fileName)
+    {
+        var extension = FileType.ExtensionOf(fileName);
+        return _options.AllowedExtensions.Contains(extension)
+            ? upload.Types.FirstOrDefault(type => type.Extensions.Contains(extension))
+            : null;
+    }
+}

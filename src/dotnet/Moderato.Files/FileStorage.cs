@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Options;
+using Moderato.Files.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Files;
@@ -58,6 +60,34 @@ internal sealed class FileStorage(
     {
         var blob = await LocateAsync(container, path, cancellationToken).ConfigureAwait(false);
         await store.DeleteAsync(blob, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<SignedUpload?> CreateUploadLinkAsync(
+        string container,
+        FilePath path,
+        UploadLink link,
+        CancellationToken cancellationToken)
+    {
+        if (!store.CanCreateLinks)
+            return null;
+
+        var blob = await LocateAsync(container, path, cancellationToken).ConfigureAwait(false);
+        return await store.CreateUploadLinkAsync(blob, link, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async IAsyncEnumerable<ListedFile> ListAsync(
+        string container,
+        string folder,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var tenantId = tenant?.TenantId;
+        var location = await containers.LocateAsync(container, tenantId, cancellationToken).ConfigureAwait(false);
+        var blobs = store.ListAsync(location, FilePath.PrefixOf(tenantId, folder), cancellationToken);
+        await foreach (var blob in blobs.ConfigureAwait(false))
+        {
+            if (FilePath.TryParse(blob.Key, null, out var path) && path.TenantId == tenantId && path.Folder == folder)
+                yield return new ListedFile(path, blob.LastModified);
+        }
     }
 
     private async Task<BlobLocation> LocateAsync(

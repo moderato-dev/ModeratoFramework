@@ -18,5 +18,6 @@ Keeps the files of [Moderato.Files](Moderato.Files.md) in Azure Blob Storage (`A
 ## Rules
 - Role for the app identity: *Storage Blob Data Contributor* on the storage account. On a container only, `Redirect` also needs *Storage Blob Delegator* on the account: links are signed with a user delegation key, fetched once per few hours.
 - Bicep: `allowSharedKeyAccess: false`, `allowBlobPublicAccess: false`. Containers the app creates are private.
+- `FileTransfer.DirectToStorage`: a CORS rule on the storage account for the app's origin, method `PUT`, headers `content-type,x-ms-blob-type`. The link creates, never overwrites.
 - Storage behind a private endpoint: `Delivery` `Stream`; a browser cannot reach the link.
 - [ADR-0059](../../../../../../docs/adr/0059-backend-file-storage.md) · [Azure Bicep](../../../../moderato-azure/skills/azure-bicep/SKILL.md)

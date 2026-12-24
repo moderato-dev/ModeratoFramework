@@ -27,6 +27,7 @@
     <Project Path="src/dotnet/Moderato.Authorization/Moderato.Authorization.csproj" />
     <Project Path="src/dotnet/Moderato.Context/Moderato.Context.csproj" />
     <Project Path="src/dotnet/Moderato.Domain/Moderato.Domain.csproj" />
+    <Project Path="src/dotnet/Moderato.Files.Abstractions/Moderato.Files.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
     <Project Path="src/dotnet/Moderato.Files/Moderato.Files.csproj" />
     <Project Path="src/dotnet/Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
@@ -45,6 +46,7 @@
     <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
     <Project Path="tests/Moderato.Domain.Tests/Moderato.Domain.Tests.csproj" />
+    <Project Path="tests/Moderato.Files.Abstractions.Tests/Moderato.Files.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Files.FileSystem.Tests/Moderato.Files.FileSystem.Tests.csproj" />
     <Project Path="tests/Moderato.Files.Tests/Moderato.Files.Tests.csproj" />
     <Project Path="tests/Moderato.Idempotency.Abstractions.Tests/Moderato.Idempotency.Abstractions.Tests.csproj" />
@@ -66,6 +68,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
@@ -73,6 +76,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Files/Moderato.EntityFrameworkCore.Files.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.MultiTenancy/Moderato.EntityFrameworkCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
@@ -99,6 +103,7 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.Auditing.Tests/Moderato.EntityFrameworkCore.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Combined.Tests/Moderato.EntityFrameworkCore.Combined.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Files.Tests/Moderato.EntityFrameworkCore.Files.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Idempotency.Tests/Moderato.EntityFrameworkCore.Idempotency.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests/Moderato.EntityFrameworkCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
@@ -119,6 +124,9 @@
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Tests/Moderato.Modules.Files.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files/Moderato.Modules.Files.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts.Tests/Moderato.Modules.Identity.Contracts.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />

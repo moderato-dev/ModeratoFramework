@@ -91,7 +91,7 @@ public sealed class StartingTheHost
     public async Task Fails_when_a_container_redirects_but_the_storage_has_no_links()
     {
         using var host = new ShopHost(
-            new InMemoryBlobStore { CanCreateDownloadLinks = false },
+            new InMemoryBlobStore { CanCreateLinks = false },
             settings: [("Containers:documents:Delivery", "Redirect")]);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(host.StartAsync);

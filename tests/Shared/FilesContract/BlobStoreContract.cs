@@ -107,6 +107,23 @@ public abstract class BlobStoreContract
         Assert.Equal("floorplan", await ReadAsync(blob));
     }
 
+    [Fact]
+    public async Task A_list_gives_the_files_under_a_prefix_and_nothing_else()
+    {
+        var first = await NewBlobAsync();
+        var folder = first.Key[..(first.Key.LastIndexOf('/', StringComparison.Ordinal) + 1)];
+        var second = first with { Key = $"{folder}{Guid.NewGuid()}" };
+        var elsewhere = first with { Key = $"other/{Guid.NewGuid()}" };
+        foreach (var blob in new[] { first, second, elsewhere })
+            await Store.WriteAsync(blob, Bytes("floorplan"), Cancellation);
+
+        var listed = await Store.ListAsync(_container, folder, Cancellation).ToListAsync(Cancellation);
+
+        Assert.Equal(new[] { first.Key, second.Key }.Order(), listed.Select(blob => blob.Key).Order());
+        Assert.All(listed, blob => Assert.InRange(blob.LastModified.Year, 2026, 2100));
+        Assert.Empty(await Store.ListAsync(_container, "nothing/", Cancellation).ToListAsync(Cancellation));
+    }
+
     protected static MemoryStream Bytes(string text) => new(Encoding.UTF8.GetBytes(text));
 
     protected async Task<BlobLocation> NewBlobAsync()

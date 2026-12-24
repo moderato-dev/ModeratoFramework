@@ -48,7 +48,7 @@ internal sealed class FileContainers(
 
     public async Task PrepareAsync(CancellationToken cancellationToken)
     {
-        if (!store.CanCreateDownloadLinks)
+        if (!store.CanCreateLinks)
             RequireStreaming();
 
         var missing = new List<BlobContainer>();

@@ -67,6 +67,7 @@ Host `.csproj`:
 |-|-|
 |Version|`"openapi": "3.2.0"` (ASP.NET Core 11 default); `OpenApiVersion = OpenApi3_1` gives 3.1.2 from `OpenApiDocuments.GetJsonAsync`; build-time generation (`Microsoft.Extensions.ApiDescription.Server`) writes 3.2 regardless (aspnetcore#65801)|
 |`MapQuery` endpoint|3.2: a `query` operation with `requestBody`; 3.1: under `x-oai-additionalOperations.QUERY`|
+|Route parameter no handler parameter binds (`/{id}/upload`)|In the document as a required string|
 |Typed ID (`long`/`int`/`Guid`/`string`) in body, route or query|`integer` int64 / `integer` int32 / `string` uuid / `string`; inline, no component; nullable adds `null`|
 |`/// <example>` on a property (any assembly)|`examples: [...]`, parsed as JSON unless the schema is a string; `<example>null</example>` is JSON `null`|
 |`/// <summary>` on a contract type or property|`description`; a line break (also `<para>`) becomes a space, so rewrapping the source keeps the document (and the generated client)|

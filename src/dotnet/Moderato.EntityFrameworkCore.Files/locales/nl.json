@@ -1,0 +1,16 @@
+{
+  "audit.files.uploaded": "Bestand geüpload",
+  "audit.files.picked-up": "Bestand gekoppeld aan {ownerType} {ownerId}",
+  "audit.files.deleted": "Bestand verwijderd",
+  "audit.files.downloaded": "Bestand gedownload",
+  "files.already-uploaded": "De inhoud van dit bestand is al geüpload. Start een nieuwe upload voor een nieuwe versie.",
+  "files.empty": "Dit bestand is leeg.",
+  "files.name-invalid": "Deze bestandsnaam is niet geldig. Gebruik hoogstens {maximum} tekens, zonder schuine strepen.",
+  "files.not-clean": "Dit bestand kan niet gebruikt worden: het is nog niet gecontroleerd of de controle vond een probleem.",
+  "files.not-found": "Deze upload bestaat niet of is verlopen. Upload het bestand opnieuw.",
+  "files.not-uploaded": "Het bestand is niet aangekomen. Upload het opnieuw.",
+  "files.size-mismatch": "Het bestand is niet volledig aangekomen. Upload het opnieuw.",
+  "files.too-large": "Dit bestand is te groot: {size} bytes, hoogstens {maximum} zijn toegelaten.",
+  "files.type-not-allowed": "Dit type bestand is niet toegelaten. Toegelaten: {allowed}.",
+  "files.unknown": "Dit bestand bestaat niet of is al elders gebruikt. Upload het opnieuw."
+}

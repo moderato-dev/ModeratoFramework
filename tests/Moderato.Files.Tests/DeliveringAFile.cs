@@ -1,3 +1,4 @@
+using Moderato.Files.Abstractions;
 using Moderato.Files.Tests.Fixtures;
 
 namespace Moderato.Files.Tests;
