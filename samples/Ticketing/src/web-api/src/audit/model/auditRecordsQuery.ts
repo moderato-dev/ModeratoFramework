@@ -38,6 +38,20 @@ export interface AuditRecordsQuery {
      */
   userId?: string | null;
   /**
+     * What did it without a user: a job, a message handler, an integration.
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  systemActor?: string | null;
+  /**
+     * The user who started or scheduled the job, or caused the message (user ID).
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  triggeredByUserId?: string | null;
+  /**
      * The calling application: the app itself or an API or MCP client ID.
      * @minLength 0
      * @maxLength 200
