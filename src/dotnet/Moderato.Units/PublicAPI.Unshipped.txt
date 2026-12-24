@@ -1,0 +1,20 @@
+#nullable enable
+Moderato.Units.IUnitContext
+Moderato.Units.IUnitContext.Path.get -> Moderato.Units.UnitPath?
+Moderato.Units.UnitContextAccessor
+Moderato.Units.UnitContextAccessor.Path.get -> Moderato.Units.UnitPath?
+Moderato.Units.UnitContextAccessor.Set(Moderato.Units.UnitPath! path) -> void
+Moderato.Units.UnitContextAccessor.UnitContextAccessor() -> void
+Moderato.Units.UnitPath
+Moderato.Units.UnitPath.Find(System.Type! unitType) -> Moderato.Units.Primitives.UnitId?
+Moderato.Units.UnitPath.Find<TUnit>() -> Moderato.Units.Primitives.UnitId?
+Moderato.Units.UnitPath.Units.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<System.Type!, Moderato.Units.Primitives.UnitId>>!
+Moderato.Units.UnitPath<TUnit>
+Moderato.Units.UnitPath<TUnit>.Then<TChild>(Moderato.Units.Primitives.UnitId id) -> Moderato.Units.UnitPath<TChild!>!
+Moderato.Units.UnitsServiceCollectionExtensions
+Moderato.Units.UnitTypes
+override Moderato.Units.UnitPath.ToString() -> string!
+static Moderato.Units.UnitPath.Of<TUnit>(Moderato.Units.Primitives.UnitId id) -> Moderato.Units.UnitPath<TUnit!>!
+static Moderato.Units.UnitsServiceCollectionExtensions.AddModeratoUnits(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Units.UnitTypes.Above(System.Type! unitType) -> System.Collections.Generic.IReadOnlyList<System.Type!>!
+static Moderato.Units.UnitTypes.ParentOf(System.Type! unitType) -> System.Type?

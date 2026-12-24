@@ -63,6 +63,7 @@ public sealed class InterleavingSeatingRepository(
             OrderId.New(time),
             [new SeatRequest(seat, TicketType.Adult)],
             BasePrices.From([new BasePrice(zone, TicketType.Adult, 1000)]),
+            SeatingConstants.MaxSeatsPerOrder,
             time);
         Assert.True(held.IsSuccess, held.ToString());
         var saved = await repository.SaveAsync(other, cancellationToken);

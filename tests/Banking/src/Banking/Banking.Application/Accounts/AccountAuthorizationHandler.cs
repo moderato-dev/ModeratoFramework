@@ -8,7 +8,7 @@ using Moderato.Authorization;
 namespace Banking.Application.Accounts;
 
 // <snippet:account-authorization-handler>
-// One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler
+// One rule for every user, whichever use case asks; the module registers it as IAuthorizationHandler
 // (scoped).
 public sealed class AccountAuthorizationHandler(
     ICustomerRepository customers

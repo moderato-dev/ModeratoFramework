@@ -126,3 +126,5 @@ static Moderato.AspNetCore.Bff.BffUserResponse.operator !=(Moderato.AspNetCore.B
 static Moderato.AspNetCore.Bff.BffUserResponse.operator ==(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool
 Moderato.AspNetCore.Bff.BffTenantResolutionBuilderExtensions
 static Moderato.AspNetCore.Bff.BffTenantResolutionBuilderExtensions.UseSessionChoice(this Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder! tenants) -> Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder!
+Moderato.AspNetCore.Bff.ITenantMembership
+Moderato.AspNetCore.Bff.ITenantMembership.IsMemberAsync(System.Security.Claims.ClaimsPrincipal! signIn, string! scheme, Moderato.MultiTenancy.Primitives.TenantId tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>

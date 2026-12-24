@@ -16,6 +16,13 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
+|Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
+|Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
+|Tenant admin|A user with the one static role every tenant keeps at least once; manages the users and roles of the own tenant|-|ADR-0062 (`UseTenantAdminRole`, `ITenantAdmins`)|
+|First tenant admin|Added by the app when it creates the tenant, or named by e-mail address: the first sign-in with that verified address|-|ADR-0062, ADR-0064 (`NameFirstAsync`)|
+|Role level|Where a role is given: the app, a tenant or a unit; code says which fit|-|ADR-0061 (`RoleLevels`)|
+|Default role|A role every user of the tenant gets: existing users when it becomes default, new users when they join|-|ADR-0062|
+|Access resolver|Loads what the current user may do on every level, once per request|-|ADR-0061 (`IAccessResolver`)|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
 |Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|
@@ -45,11 +52,24 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Session choice|The tenant resolver that takes the tenant the browser signed in to last (`UseSessionChoice()`); every tab is in the same one|-|ADR-0064|
 |Former slug|A slug a tenant had before a rename and still holds: it redirects until it is free or released (`FormerSlugs`)|-|ADR-0064|
 |Suspended tenant|A tenant nobody gets into; the data stays, jobs and outgoing messages wait (`TenantStatus.Suspended`); lifted with `resume`|-|ADR-0064|
+|Unit|A part of an organisation with its own data, below the tenant or in an app without tenants; key `UnitId`, a GUID that never changes|-|ADR-0065, `units.md`|
+|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
+|Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
+|Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
+|Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 
 ## Architecture
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
+|Work origin (`WorkOrigin`)|Where work comes from: application (the app itself or a client ID), channel, session, unit and the user acted for; set by the edge, carried into messages and jobs, recorded by the audit|-|ADR-0004, #314|
+|System actor|The name of work without a user: a job, a message handler, the Migrator, another system (`system:job:…`, `integration:github`); full rights within its tenant|-|ADR-0068 (`SystemActors`, `ICurrentUser.SystemActor`)|
+|Triggered by|The user who started or planned the work a system actor does|-|ADR-0068 (`ICurrentUser.TriggeredByUserId`)|
+|Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
+|Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
+|Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|
+|Security event|Something that happened to an account or its access: sign-in, roles, keys, consent, tenant suspended; an audit record of the identity module (`ISecurityEventRecorder`)|-|ADR-0004, #315|
+|Audit extensions|App-specific data on an audit record (`IAuditScope.Extend("aiModel", …)`), where the framework has no field|-|ADR-0004, #314|
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
 |Edge|What a host serves from a module: web edge = its endpoints (`IModuleWithEndpoints`), worker edge = the subscriptions and jobs its core declares; raw input → typed values, errors → responses. Core = `IModule.Install`, needed by every host|Minimal API endpoints|ADR-0002, ADR-0012, ADR-0044|
 |Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|
@@ -102,6 +122,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
 |String length|Max length of a text value: shared `StringLengths` (`Code`, `Name`, `Email`, `Description`, `Url`; `Default` for every unconfigured string column), a module constant only where different|`[MaxLength]`, EF Core `HasMaxLength`, pre-convention configuration `Properties<string>().HaveMaxLength`|#215|
 |Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
+|Setting|A value an admin can change while the app runs, defined in code by its module: type, default, layers, permission per layer; key = its configuration path. A value only a deploy changes is an option|Options pattern (`IOptionsSnapshot<T>`)|ADR-0058, `Moderato.Settings`|
+|Setting limit · lock|What a layer allows for a setting in itself and later layers (range or choices) · later layers follow this layer's value and cannot change it|-|ADR-0058|
+|Secret setting|A setting whose value is a password or key: the setting holds a `SecretReference`, the value lies in the secret store of the host (`ISecretStore`). Not a shared secret|Data Protection, Azure Key Vault|ADR-0058|
+|Setting layer|Who gave a setting its value, weak to strong: code, configuration, platform, plan, tenant, unit, user (`SettingLayer`); the strongest layer with a value wins. Not a module project layer|-|ADR-0058|
 |App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 
 ## Framework work
@@ -111,7 +135,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Abstractions package (`.Abstractions`)|The interfaces app code calls (or implements) of a package family, level 1, for `Application` and up: `MultiTenancy.Abstractions` with `ITenantContext`; references the family's `.Primitives`. Ports only adapters implement live in the runtime package (`Moderato.Messaging`)|`Microsoft.Extensions.*.Abstractions`|ADR-0042 (owner, 2026-12-16)|
 |Primitives package (`.Primitives`)|The primitive and value types of a package family, usable in domain and contracts: level 0, allowed in `Domain.Shared`, contracts and messages (`MultiTenancy.Primitives` with `TenantId`, `Auditing.Primitives`); only where a family has such types. Replaces "contract-safe package"|`Microsoft.Extensions.Primitives`|ADR-0042 (owner, 2026-12-16)|
 |Runtime package|The family package without suffix (`Moderato.Messaging`, `Moderato.Auditing`, `Moderato.Jobs`): default implementation plus the ports only adapters and the runtime use (`IOutboxStore`, `IMessageTransport`, `IAuditRecordSink`, `IRecurringJobs`); for `Module`, host and adapters|-|ADR-0042, ADR-0020|
-|Opt-in family|A package family an app switches on as a whole with one MSBuild property read by `Moderato.Sdk` (`<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`): the SDK adds the family package next to each layer package; default off, the app template sets it|`UseWPF` (property adds references)|ADR-0042, `Moderato.Sdk.md`|
+|Opt-in family|A package family an app switches on as a whole with one MSBuild property read by `Moderato.Sdk` (`<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`): the SDK adds the family package next to each layer package; default off, the app template sets it (not with `--single-tenant`)|`UseWPF` (property adds references)|ADR-0042, `Moderato.Sdk.md`|
 |Bundle (layer package)|`Moderato.Layer.<ProjectLayer>` meta-package: no code, bundles the packages a module project layer may use (`Layer.Domain.Shared`/`Layer.Contracts`: level 0 incl. `.Primitives`; `Layer.Application`: `.Abstractions`); one per project. Opt-in families come through an SDK property (`ModeratoMultiTenancy`)|NuGet meta-package|ADR-0012, ADR-0042|
 |Capability line|One line in the web host's `Program.cs` that switches a capability on (`AddModeratoMultiTenancy(...)`, `AddModeratoBff()`, `AddModeratoBearer()`); `UseModerato()` builds the pipeline for what was registered|Builder extension (`builder.AddX()`)|ADR-0051, `Moderato.Hosting.md`|
 |Eject (pipeline)|Replace `UseModerato()` by the exact list of public calls it makes (`Moderato.Hosting.md`, What UseModerato does) to change the order|-|ADR-0051|

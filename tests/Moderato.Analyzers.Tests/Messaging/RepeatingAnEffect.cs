@@ -82,10 +82,13 @@ public sealed class RepeatingAnEffect
     [InlineData("await jobs.{|MOD0602:EnqueueAsync|}(new OrderArgs(message.OrderId));")]
     [InlineData("await jobs.{|MOD0602:EnqueueAsync|}(new OrderArgs(message.OrderId), JobOptions.Default);")]
     [InlineData(
-        "await jobs.EnqueueAsync(new OrderArgs(message.OrderId), JobOptions.{|MOD0602:Deduplicate|}($\"r-{Guid.NewGuid()}\"));")]
+        "await jobs.EnqueueAsync(new OrderArgs(message.OrderId), "
+        + "JobOptions.{|MOD0602:Deduplicate|}($\"r-{Guid.NewGuid()}\"));")]
     [InlineData("request.{|MOD0602:WithIdempotencyKey|}();")]
     [InlineData("request.{|MOD0602:WithIdempotencyKey|}(ReceiptId.New().ToString());")]
-    [InlineData("var key = Guid.CreateVersion7(); await provider.{|MOD0602:RefundAsync|}(message.OrderId, key.ToString());")]
+    [InlineData(
+        "var key = Guid.CreateVersion7(); "
+        + "await provider.{|MOD0602:RefundAsync|}(message.OrderId, key.ToString());")]
     public Task An_effect_with_no_key_or_a_new_key_per_run_is_reported(string body) => VerifyRunAsync(body);
 
     [Fact]

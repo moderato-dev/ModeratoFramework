@@ -48,6 +48,7 @@ public static class BffHostApplicationBuilderExtensions
                     provider.GetRequiredService<IHostEnvironment>(),
                     provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
+        services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType ??= BffDefaults.SessionIdClaimType);
         AddCookie(services);
         services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);
@@ -60,10 +61,16 @@ public static class BffHostApplicationBuilderExtensions
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(
                 provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
-        services.AddOptions<CookieAuthenticationOptions>(
-            BffDefaults.CookieScheme).Configure<IOptions<BffOptions>, BffTicketStore>((cookie, bff, store) =>
+        services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme)
+            .Configure<IOptions<BffOptions>, BffTicketStore, IOptions<TenantResolutionOptions>>((
+                cookie,
+                bff,
+                store,
+                tenancy) =>
         {
             ConfigureCookie(cookie, bff.Value);
+            cookie.Events.OnSignedIn = context =>
+                BffSecurityEvents.SignedInAsync(context.HttpContext, context.Principal!, tenancy.Value.ClaimType);
             cookie.SessionStore = store;
             cookie.CookieManager = new BffCookieManager();
         });
@@ -232,10 +239,25 @@ public static class BffHostApplicationBuilderExtensions
 
         oidc.Events.OnTokenValidated = async context =>
         {
-            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value);
+            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
             var requested = SessionTenants.RequestedIn(context.Properties);
-            if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant))
+            if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant)
+                && idTokenTenants.Count == 0   // a provider that names tenants decides alone
+                && await SessionTenants.IsMemberAsync(
+                    context.HttpContext,
+                    context.Principal!,
+                    context.Scheme.Name,
+                    requested))
+                tenant = requested.ToString();
+            if (requested is not null && tenant is null)
             {
+                // Without who: the subject of an ID token is not the ID of an app user.
+                await BffSecurityEvents.TenantRefusedAsync(
+                    context.HttpContext,
+                    context.Scheme.Name,
+                    BffSecurityEvents.OtherTenant,
+                    requested,
+                    userId: null);
                 context.Response.Redirect(
                     await SessionTenants.UrlInTenantAsync(
                         context.HttpContext,
@@ -278,6 +300,12 @@ public static class BffHostApplicationBuilderExtensions
                 return;
             }
 
+            await BffSecurityEvents.TenantRefusedAsync(
+                context.HttpContext,
+                context.Scheme.Name,
+                BffSecurityEvents.TenantSuspended,
+                tenant,
+                context.Principal?.FindFirst(BffClaims.Subject)?.Value);
             context.Response.Redirect(
                 await SessionTenants.UrlInTenantAsync(context.HttpContext, tenant, BffDefaults.TenantSuspendedPath));
             context.HandleResponse();

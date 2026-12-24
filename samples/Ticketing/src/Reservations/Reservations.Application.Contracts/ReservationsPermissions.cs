@@ -21,12 +21,20 @@ public static class ReservationsPermissions
     /// <summary>Read seat maps, every order and the discount codes.</summary>
     public const string Read = "reservations.read";
 
+    /// <summary>Tenant admins: change the settings of the own tenant.</summary>
+    public const string SettingsManageTenant = "reservations.settings.manage-tenant";
+
+    /// <summary>The platform admin: change the default settings of every tenant.</summary>
+    public const string SettingsManagePlatform = "reservations.settings.manage-platform";
+
     /// <summary>Every permission of the module, for <c>AddPermissions</c>: add each new constant here.</summary>
     public static IReadOnlyList<string> All { get; } =
         [
             OrdersPlace,
             OrdersManage,
             DiscountsManage,
-            Read
+            Read,
+            SettingsManageTenant,
+            SettingsManagePlatform
         ];
 }

@@ -22,6 +22,7 @@ Everything a module's `<M>.Application` handlers need: results and the abstracti
 |[Moderato.Auditing.Abstractions](Moderato.Auditing.Abstractions.md)|Audit scopes, `IAuditRecordSink`|
 |[Moderato.Jobs.Abstractions](Moderato.Jobs.Abstractions.md)|`IJobScheduler`|
 |[Moderato.Messaging.Abstractions](Moderato.Messaging.Abstractions.md)|`IOutbox`, event handlers|
+|[Moderato.Settings.Abstractions](Moderato.Settings.Abstractions.md)|`ISettingsWriter`|
 |[Moderato.Localization](Moderato.Localization.md)|Register the generated messages; `IStringLocalizer`|
 
 ## Rules

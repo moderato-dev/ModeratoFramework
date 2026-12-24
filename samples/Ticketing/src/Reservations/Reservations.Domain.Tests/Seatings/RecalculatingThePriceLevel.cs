@@ -13,6 +13,7 @@ public sealed class RecalculatingThePriceLevel
             Stored.OrderId,
             Stored.Adults("S1", "S2", "S3", "S4", "S5", "S6"),
             Stored.Prices(),
+            Stored.MaxSeats,
             Stored.Clock()).AssertSuccess();
 
         Assert.True(seating.RecalculatePriceLevel(Stored.Clock()));
@@ -30,6 +31,7 @@ public sealed class RecalculatingThePriceLevel
             Stored.OrderId,
             Stored.Adults("S1", "S2", "S3", "S4", "S5", "S6"),
             Stored.Prices(),
+            Stored.MaxSeats,
             clock).AssertSuccess();
         clock.Advance(TimeSpan.FromMinutes(15));
 

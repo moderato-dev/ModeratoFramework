@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Moderato.Context;
 
 namespace Moderato.Authorization.Tests;
 
@@ -20,6 +21,17 @@ public sealed class ReadingThePrincipal
             new ClaimsPrincipal(
                 new ClaimsIdentity([new Claim(ModeratoClaimTypes.Permission, "documents.read")])).HasPermission(
                     "documents.read"));
+
+    [Theory]
+    [InlineData("documents.read", true)]
+    [InlineData("tenants.create", false)]
+    public void Has_every_permission_within_its_tenant_as_a_system_actor(string permission, bool isHeld)
+    {
+        var actor = new CurrentUserAccessor();
+        actor.RunAsSystem(SystemActors.Job("docs.export"));
+
+        Assert.Equal(isHeld, actor.Principal.HasPermission(permission));
+    }
 
     [Fact]
     public void Reads_a_permission_from_the_claim_type_the_app_configured() =>

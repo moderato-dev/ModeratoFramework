@@ -65,7 +65,7 @@ public sealed class ModeratoFeatureOverHttp(
     [Fact]
     public async Task Without_the_permission_it_is_forbidden_and_without_a_user_unauthorized()
     {
-        using var other = api.Client(ModeratoModuleApi.Tenant, "user-2", "some.other.permission");
+        using var other = api.UserClient("user-2", "some.other.permission");
         using var anonymous = api.CreateAnonymousClient();
         var route = RouteOf(NewId());
 
@@ -78,7 +78,7 @@ public sealed class ModeratoFeatureOverHttp(
     }
 
     private HttpClient Reader() =>
-        api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
+        api.UserClient("user-1", ModeratoFeaturePermissions.Required);
 //#else
     private HttpClient Reader() => api.CreateAnonymousClient();
 //#endif
@@ -96,7 +96,7 @@ public sealed class ModeratoFeatureOverHttp(
     [Fact]
     public async Task A_caller_with_the_permission_gets_the_success_response()
     {
-        using var client = api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
+        using var client = api.UserClient("user-1", ModeratoFeaturePermissions.Required);
 
         using var response = await CallAsync(client);
 
@@ -106,7 +106,7 @@ public sealed class ModeratoFeatureOverHttp(
     [Fact]
     public async Task Without_the_permission_it_is_forbidden_and_without_a_user_unauthorized()
     {
-        using var other = api.Client(ModeratoModuleApi.Tenant, "user-2", "some.other.permission");
+        using var other = api.UserClient("user-2", "some.other.permission");
         using var anonymous = api.CreateAnonymousClient();
 
         using var forbidden = await CallAsync(other);
@@ -135,7 +135,7 @@ public sealed class ModeratoFeatureOverHttp(
         await CreateAsync("Blue example");
         await CreateAsync("Red example");
 //#if (requiresPermission)
-        using var client = api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
+        using var client = api.UserClient("user-1", ModeratoFeaturePermissions.Required);
 //#else
         using var client = api.CreateAnonymousClient();
 //#endif

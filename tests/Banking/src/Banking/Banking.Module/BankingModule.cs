@@ -32,6 +32,8 @@ using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 using Moderato.StronglyTypedValues;
 
 namespace Banking.Module;
@@ -58,6 +60,23 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
                 "customer",
                 AuditLevel.Full,
                 customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId")));
+
+        // <snippet-hide:banking-module> services.AddSettings<T>(section, …): settings.md
+        // <snippet:setting-registration>
+        services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, settings => settings
+            .Setting(s => s.MaxAccountsPerCustomer, SettingLayer.Platform, SettingLayer.Tenant)
+            .Limit(
+                s => s.MaxAccountsPerCustomer,
+                SettingLimit.Range(1, AccountLimitSettings.HighestMaxAccountsPerCustomer))
+            .ChangedWith(SettingLayer.Platform, BankingPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
+        // </snippet:setting-registration>
+        // <snippet:secret-setting-registration>
+        services.AddSettings<SanctionsSettings>(SanctionsSettings.Section, settings => settings
+            .Setting(s => s.ApiKey, SettingLayer.Tenant)
+            .ChangedWith(SettingLayer.Tenant, BankingPermissions.SettingsManageTenant));
+        // </snippet:secret-setting-registration>
+        // </snippet-hide:banking-module>
 
         services.AddBankingDatabase(configuration);
         services.AddSanctionsScreening(); // outbound integration adapter
@@ -125,6 +144,9 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<GetAccountEndpoint>()
         .Map<RenameAccountEndpoint>()
         .Map<ChangeAccountSettingsEndpoint>()
+        .Map<ChangeAccountLimitsEndpoint>()
+        .Map<ChangePlatformAccountLimitsEndpoint>()
+        .Map<SetSanctionsApiKeyEndpoint>()
         .Map<DepositEndpoint>()
         .Map<WithdrawEndpoint>()
         .Map<StartTransferEndpoint>()
@@ -143,6 +165,8 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<CustomerAccountsHandler>()
         .AddScoped<RenameAccountHandler>()
         .AddScoped<ChangeAccountSettingsHandler>()
+        .AddScoped<ChangeAccountLimitsHandler>()
+        .AddScoped<SetSanctionsApiKeyHandler>()
         .AddScoped<DepositHandler>()
         .AddScoped<WithdrawHandler>()
         .AddScoped<StartTransferHandler>()

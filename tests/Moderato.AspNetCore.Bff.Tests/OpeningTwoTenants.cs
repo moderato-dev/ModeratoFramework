@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Auditing.Abstractions;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -23,6 +24,25 @@ public sealed class OpeningTwoTenants
         Assert.Equal(TestTenants.Globex, await TenantOfAccountsAsync(browser, TestTenants.Globex));
         Assert.Equal(TestTenants.Acme, await TenantOfUserAsync(browser, TestTenants.Acme));
         Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task Each_tenant_session_has_its_own_sign_in_event_and_session_id_in_the_audit_log()
+    {
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(events: events);
+        using var browser = await SignedInToBothAsync(app);
+
+        var acme = await SessionIdAsync(browser, TestTenants.Acme);
+        var globex = await SessionIdAsync(browser, TestTenants.Globex);
+
+        Assert.NotEqual(acme, globex);
+        Assert.Equal(
+            [
+                (SecurityEventKeys.SignedIn, Guid.Parse(TestTenants.Acme), acme),
+                (SecurityEventKeys.SignedIn, Guid.Parse(TestTenants.Globex), globex),
+            ],
+            events.All.Select(e => (e.Key, e.TenantId!.Value, e.SessionId!)));
     }
 
     [Fact]
@@ -100,22 +120,27 @@ public sealed class OpeningTwoTenants
     [Fact]
     public async Task Signing_out_ends_the_session_of_that_tenant_only()
     {
-        await using var app = await StartAsync();
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(events: events);
         using var browser = await SignedInToBothAsync(app);
+        var session = await SessionIdAsync(browser, TestTenants.Acme);
 
         using var logout = await browser.NavigateAsync(await LogoutUrlAsync(browser, TestTenants.Acme));
         using var acme = await browser.FetchAsync($"/accounts?in={TestTenants.Acme}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, acme.StatusCode);
         Assert.Equal(TestTenants.Globex, await TenantOfAccountsAsync(browser, TestTenants.Globex));
+        Assert.Equal((SecurityEventKeys.SignedOut, "eva", Guid.Parse(TestTenants.Acme), session), LastOf(events));
     }
 
     [Fact]
     public async Task Signing_out_everywhere_ends_every_session_of_the_browser()
     {
-        await using var app = await StartAsync();
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(events: events);
         using var browser = await SignedInToBothAsync(app);
         var copy = SessionCookie(browser);
+        var session = await SessionIdAsync(browser, TestTenants.Acme);
 
         using var logout = await browser.NavigateAsync(
             await LogoutUrlAsync(browser, TestTenants.Acme) + "&everywhere=true");
@@ -126,6 +151,10 @@ public sealed class OpeningTwoTenants
 
         Assert.Equal(HttpStatusCode.Unauthorized, acme.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, globex.StatusCode);
+        Assert.Equal(
+            (SecurityEventKeys.SignedOutEverywhere, "eva", Guid.Parse(TestTenants.Acme), session),
+            LastOf(events));
+        Assert.Equal(3, events.All.Count);
     }
 
     [Fact]
@@ -149,7 +178,8 @@ public sealed class OpeningTwoTenants
     [Fact]
     public async Task A_user_outside_the_requested_tenant_ends_on_a_page_without_a_session()
     {
-        await using var app = await StartAsync();
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(events: events);
         using var browser = app.CreateBrowser();
 
         using var callback = await app.SignInAsync(browser, EvaAtAcme, tenant: TestTenants.Globex);
@@ -161,6 +191,10 @@ public sealed class OpeningTwoTenants
             await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        var failed = Assert.Single(events.All);
+        Assert.Equal(
+            (SecurityEventKeys.SignInFailed, "other-tenant", Guid.Parse(TestTenants.Globex), (string?)null),
+            (failed.Key, failed.Parameters["reason"].Value, failed.TenantId!.Value, failed.AccountUserId));
     }
 
     [Fact]
@@ -176,12 +210,24 @@ public sealed class OpeningTwoTenants
         Assert.Equal(TestTenants.Acme, await TenantOfUserAsync(browser, null));
     }
 
-    private static Task<BffApp> StartAsync(Action<BffOptions>? configure = null) => BffApp.StartAsync(
+    private static (string Key, string? UserId, Guid TenantId, string? SessionId) LastOf(
+        RecordedSecurityEvents events)
+    {
+        var last = events.All[^1];
+        Assert.Equal(last.AccountUserId, last.UserId);
+        return (last.Key, last.UserId, last.TenantId!.Value, last.SessionId);
+    }
+
+    private static Task<BffApp> StartAsync(
+        Action<BffOptions>? configure = null,
+        RecordedSecurityEvents? events = null) => BffApp.StartAsync(
         configure: configure,
         arrange: builder =>
         {
             AddInitech(builder);
             builder.Services.AddSingleton(new Gate());
+            if (events is not null)
+                builder.Services.AddSingleton<ISecurityEventRecorder>(events);
         },
         tenants: tenants => tenants.UseResolver<QueryTenantResolver>());
 
@@ -226,6 +272,13 @@ public sealed class OpeningTwoTenants
         var accounts = await response.Content.ReadFromJsonAsync<BffApp.AccountsResponse>(
             TestContext.Current.CancellationToken);
         return accounts!.TenantId;
+    }
+
+    private static async Task<string> SessionIdAsync(Browser browser, string tenant)
+    {
+        using var response = await browser.FetchAsync($"/origin?in={tenant}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<string>(TestContext.Current.CancellationToken))!;
     }
 
     private static async Task<string?> TenantOfUserAsync(Browser browser, string? tenant) =>

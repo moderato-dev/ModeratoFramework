@@ -123,3 +123,5 @@ Moderato.Jobs.IRecurringJobs.AddOrUpdateAsync<TArgs>(string! id, TArgs args, Mod
 Moderato.Jobs.IRecurringJobs.RemoveAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Jobs.JobAttemptOutcomeKind.Postponed = 5 -> Moderato.Jobs.JobAttemptOutcomeKind
 static Moderato.Jobs.JobAttemptOutcome.Postponed(System.TimeSpan delay) -> Moderato.Jobs.JobAttemptOutcome
+Moderato.Jobs.RecurringJobDefinition.TriggeredByUserId.get -> string?
+Moderato.Jobs.RecurringJobDefinition.TriggeredByUserId.init -> void

@@ -144,3 +144,43 @@ static Moderato.AspNetCore.Identity.AppUserId.Parse(string! s, System.IFormatPro
 static Moderato.AspNetCore.Identity.AppUserId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.AspNetCore.Identity.AppUserId result) -> bool
 static Moderato.AspNetCore.Identity.AppUserId.TryParse(string? s, System.IFormatProvider? provider, out Moderato.AspNetCore.Identity.AppUserId result) -> bool
 static Moderato.AspNetCore.Identity.IdentityStronglyTypedValues.Catalog.get -> Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!
+Moderato.AspNetCore.Identity.ClaimMapping
+Moderato.AspNetCore.Identity.ClaimMapping.ClaimMapping() -> void
+Moderato.AspNetCore.Identity.ClaimMapping.ClaimType.get -> string!
+Moderato.AspNetCore.Identity.ClaimMapping.ClaimType.set -> void
+Moderato.AspNetCore.Identity.ClaimMapping.Role.get -> string!
+Moderato.AspNetCore.Identity.ClaimMapping.Role.set -> void
+Moderato.AspNetCore.Identity.ClaimMapping.Value.get -> string!
+Moderato.AspNetCore.Identity.ClaimMapping.Value.set -> void
+Moderato.AspNetCore.Identity.IRolePermissions
+Moderato.AspNetCore.Identity.IRolePermissions.GetAsync(System.Collections.Generic.IEnumerable<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.IRoleProvider.IsRoleDisabledAsync(string! role, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IStaticRoles
+Moderato.AspNetCore.Identity.IStaticRoles.All.get -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Identity.StaticRole!>!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddRole(string! role, Moderato.AspNetCore.Identity.RoleLevels levels, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityOptions.ClaimMappings.get -> System.Collections.Generic.IList<Moderato.AspNetCore.Identity.ClaimMapping!>!
+Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.App = 1 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.None = 0 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.Tenant = 2 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.RoleLevels.Unit = 4 -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.StaticRole
+Moderato.AspNetCore.Identity.StaticRole.<Clone>$() -> Moderato.AspNetCore.Identity.StaticRole!
+Moderato.AspNetCore.Identity.StaticRole.Deconstruct(out string! Name, out Moderato.AspNetCore.Identity.RoleLevels Levels, out System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
+Moderato.AspNetCore.Identity.StaticRole.Equals(Moderato.AspNetCore.Identity.StaticRole? other) -> bool
+Moderato.AspNetCore.Identity.StaticRole.Levels.get -> Moderato.AspNetCore.Identity.RoleLevels
+Moderato.AspNetCore.Identity.StaticRole.Levels.init -> void
+Moderato.AspNetCore.Identity.StaticRole.Name.get -> string!
+Moderato.AspNetCore.Identity.StaticRole.Name.init -> void
+Moderato.AspNetCore.Identity.StaticRole.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Identity.StaticRole.Permissions.init -> void
+Moderato.AspNetCore.Identity.StaticRole.StaticRole(string! Name, Moderato.AspNetCore.Identity.RoleLevels Levels, System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
+override Moderato.AspNetCore.Identity.StaticRole.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Identity.StaticRole.GetHashCode() -> int
+override Moderato.AspNetCore.Identity.StaticRole.ToString() -> string!
+static Moderato.AspNetCore.Identity.StaticRole.operator !=(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
+static Moderato.AspNetCore.Identity.StaticRole.operator ==(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
+Moderato.AspNetCore.Identity.IFirstTenantAdmin
+Moderato.AspNetCore.Identity.IAppUserStore.HasUsersPerTenant.get -> bool
+Moderato.AspNetCore.Identity.IFirstTenantAdmin.IsNamedAsync(System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IFirstTenantAdmin.ClaimAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask

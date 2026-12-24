@@ -6,9 +6,9 @@ namespace Moderato.Context;
 /// <summary>Registers the context propagation.</summary>
 public static class ContextServiceCollectionExtensions
 {
-    /// <summary>Adds <see cref="IContextPropagator"/>, <see cref="ICurrentUser"/> (<see cref="CurrentUserAccessor"/>)
-    /// and the built-in carriers, in this order: trace context, culture, user. All scoped. Safe to call more than
-    /// once.</summary>
+    /// <summary>Adds <see cref="IContextPropagator"/>, <see cref="ICurrentUser"/> (<see cref="CurrentUserAccessor"/>),
+    /// <see cref="ICurrentOrigin"/> (<see cref="CurrentOriginAccessor"/>) and the built-in carriers, in this order:
+    /// trace context, culture, user, origin. All scoped. Safe to call more than once.</summary>
     /// <param name="services">The services.</param>
     /// <returns>The same services, for chaining.</returns>
     public static IServiceCollection AddModeratoContext(this IServiceCollection services)
@@ -19,10 +19,14 @@ public static class ContextServiceCollectionExtensions
             provider => new ContextPropagator(provider.GetServices<IContextCarrier>()));
         services.TryAddScoped<CurrentUserAccessor>();
         services.TryAddScoped<ICurrentUser>(provider => provider.GetRequiredService<CurrentUserAccessor>());
+        services.TryAddScoped<CurrentOriginAccessor>();
+        services.TryAddScoped<ICurrentOrigin>(provider => provider.GetRequiredService<CurrentOriginAccessor>());
         return services
             .AddContextCarrier(_ => new TraceContextCarrier())
             .AddContextCarrier(_ => new CultureContextCarrier())
-            .AddContextCarrier(provider => new UserContextCarrier(provider.GetRequiredService<ICurrentUser>()));
+            .AddContextCarrier(provider => new UserContextCarrier(provider.GetRequiredService<ICurrentUser>()))
+            .AddContextCarrier(
+                provider => new OriginContextCarrier(provider.GetRequiredService<ICurrentOrigin>()));
     }
 
     /// <summary>Adds a carrier (scoped) after the ones already added; adding the same carrier type again changes

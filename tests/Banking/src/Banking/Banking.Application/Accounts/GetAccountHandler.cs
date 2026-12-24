@@ -10,7 +10,7 @@ using Moderato.Results;
 namespace Banking.Application.Accounts;
 
 // <snippet:get-account-handler>
-// The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
+// The handler authorizes the loaded account: a user by the rule, a message or job as a system actor of the tenant.
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,

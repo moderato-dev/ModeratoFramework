@@ -11,7 +11,11 @@ internal sealed class ContextPolicyHandler(
 {
     private static readonly string[] Internal =
     [
-        ContextHeaders.UserId, ContextHeaders.TenantId, ContextHeaders.AuditScopeId, ContextHeaders.AuditScopeKey,
+        ContextHeaders.UserId, ContextHeaders.SystemActor, ContextHeaders.TriggeredByUserId, ContextHeaders.TenantId,
+        ContextHeaders.AuditScopeId, ContextHeaders.AuditScopeKey,
+        ContextHeaders.AuditScopeCategory, ContextHeaders.AuditScopeExtensions,
+        ContextHeaders.OriginApplication, ContextHeaders.OriginChannel,
+        ContextHeaders.OriginSessionId, ContextHeaders.OriginUnitId, ContextHeaders.OriginActingForUserId,
         ContextHeaders.Culture, ContextHeaders.UICulture, "baggage",
     ];
 

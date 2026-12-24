@@ -8,5 +8,6 @@
     <ProjectReference Include="../../Catalog/Catalog.Application.Contracts/Catalog.Application.Contracts.csproj" />
     <ProjectReference Include="../../Payments/Payments.Application.Contracts/Payments.Application.Contracts.csproj" />
     <PackageReference Include="Moderato.Layer.Application" />
+    <PackageReference Include="Moderato.Modules.Identity.Contracts" />
   </ItemGroup>
 </Project>

@@ -9,7 +9,8 @@ public sealed class PlanningTheStart
     private static string[] Plan(string answers, string version = "1.4.0", bool isBuildIncluded = true)
     {
         var given = JsonNode.Parse(answers)!.AsObject();
-        given.TryAdd("tenantResolvers", "path");
+        if (!given.ContainsKey("singleTenant"))
+            given.TryAdd("tenantResolvers", "path");
         var resolved = Answers.Resolve(AppSchema.Load(), given, prompter: null);
         return [
             .. StartPlan.Create(resolved, new StartSettings(Output, version, isBuildIncluded)).Select(
@@ -65,6 +66,15 @@ public sealed class PlanningTheStart
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam" }""");
 
         Assert.Contains("--tenants contoso,fabrikam", plan[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_single_tenant_app_gets_single_tenant_modules()
+    {
+        var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true, "modules": "Catalog" }""");
+
+        Assert.EndsWith("--auth fake --single-tenant", plan[1], StringComparison.Ordinal);
+        Assert.Equal("dotnet new moderato-module -n Catalog --app Ticketing --single-tenant", plan[3]);
     }
 
     [Fact]

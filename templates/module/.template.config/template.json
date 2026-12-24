@@ -35,6 +35,12 @@
       "replaces": "ModeratoIntegration",
       "fileRename": "ModeratoIntegration"
     },
+    "singleTenant": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "For an app generated with --single-tenant: a DbContext and tests without tenant isolation.",
+      "defaultValue": "false"
+    },
     "hasIntegration": {
       "type": "computed",
       "value": "integration != \"\""

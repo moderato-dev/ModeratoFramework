@@ -17,14 +17,13 @@ builder.AddTenantsModule(tenants => tenants
     .CreatedByPlatformAdmins()
     .FreeOldSlugsAfter(TimeSpan.FromDays(90)));   // or ReserveOldSlugs(), FreeOldSlugsAtOnce()
 
-// The app's own code, such as a sign-up: the same use case as POST /tenants
-var created = await tenants.CreateAsync(new NewTenant(slug, name), cancellationToken);   // ITenants
 ```
+From the app's own code, alone or with a first admin and own data: `ITenants` ([Contracts](Moderato.Modules.Tenants.Contracts.md)).
 
 |Endpoint (`/api/moderato/tenants`)|Permission|Result|
 |-|-|-|
 |`GET /{tenantId}`|`tenants.read`|200 `TenantResponse` + `ETag`; 404|
-|`POST /`|`tenants.create`|201; 409 `tenants.slug-taken`, also for a repeated submit|
+|`POST /`|`tenants.create`|201; 409 `tenants.slug-taken`, also for a repeated submit. Optional `firstAdminEmail` names the first tenant admin ([rules](Moderato.Modules.Identity.md#manage-roles-in-the-app)); 422 `tenants.first-admin-not-supported` without `ManageRoles`|
 |`PUT /{tenantId}` with `If-Match`|`tenants.rename`|200; name and slug; 409 `tenants.slug-taken`, 412|
 |`POST /{tenantId}/suspend` · `/resume`|`tenants.suspend` · `tenants.resume`|200; twice = no change|
 |`DELETE /slugs/{slug}`|`tenants.release-slug`|204; 422 `tenants.slug-in-use` for a current slug, 404 `tenants.slug-not-found`|
@@ -41,7 +40,7 @@ No defaults: `AddTenantsModule` throws `InvalidOperationException` until every c
 ## Behaviour
 |Case|Result|
 |-|-|
-|Caller with a tenant|403 `tenants.platform-user-required`, whatever the permissions|
+|Caller with a tenant|403 `tenancy.platform-user-required`, whatever the permissions|
 |Old slug|`ITenantCatalog.FindBySlugAsync(old)` returns the tenant with its current slug: redirect when they differ|
 |Rename back to an own former slug|Allowed, with every policy|
 |Another policy later|Slugs that were given up before keep the date they got|
@@ -49,7 +48,7 @@ No defaults: `AddTenantsModule` throws `InvalidOperationException` until every c
 |Suspended tenant|Requests 403 `tenancy.tenant-suspended`, also with a valid token; sessions end; sign-in ends on `/bff/tenant-suspended`; jobs and outgoing messages wait and go on within a minute after `resume`; the data stays|
 |Already running at that moment|A running job and a message that was already sent are finished|
 |Change seen by the other instances|Within a second (cache: at most one query per tenant per second and instance); on the instance that made it at once|
-|Audit|Every action has its scope: `audit.tenants.created`, `.renamed`, `.suspended`, `.resumed`, `.slug-released`; entities `tenant`, `tenant-slug`|
+|Audit|Every action has its scope: `audit.tenants.created`, `.renamed`, `.suspended`, `.resumed`, `.slug-released`; entities `tenant`, `tenant-slug`. With the identity module a suspension and its end are also security events, in the tenant itself|
 
 ## Rules
 - [Multi-tenancy](../../dotnet-backend/references/multitenancy.md)

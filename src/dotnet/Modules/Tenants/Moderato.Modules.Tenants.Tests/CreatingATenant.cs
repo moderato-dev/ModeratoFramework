@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Tests.Fixtures;
 using Moderato.MultiTenancy.Primitives;
@@ -58,6 +59,22 @@ public sealed class CreatingATenant(
         Array.ForEach(responses, response => response.Dispose());
     }
 
+    [Fact]
+    public async Task A_first_admin_is_refused_in_an_app_without_tenant_admins_and_no_tenant_is_left()
+    {
+        await using var app = await TenantsApp.StartAsync(database.ConnectionString);
+        var slug = TenantsApp.NewSlug();
+        using var client = app.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            TenantsApp.Url(""),
+            new { slug, name = "Acme", firstAdminEmail = "ada@acme.test" },
+            Token);
+
+        await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "tenants.first-admin-not-supported");
+        Assert.Null(await app.FindBySlugAsync(slug));
+    }
+
     [Theory]
     [InlineData("Not A Slug", "Acme")]
     [InlineData("valid-slug", "   ")]
@@ -84,7 +101,7 @@ public sealed class CreatingATenant(
         using var fromTenant = await tenantAdmin.PostAsJsonAsync(TenantsApp.Url(""), body, Token);
 
         await withoutPermission.AssertStatusAsync(HttpStatusCode.Forbidden);
-        await fromTenant.AssertProblemAsync(HttpStatusCode.Forbidden, "tenants.platform-user-required");
+        await fromTenant.AssertProblemAsync(HttpStatusCode.Forbidden, "tenancy.platform-user-required");
         Assert.Null(await app.FindBySlugAsync(body.slug));
     }
 
@@ -105,5 +122,21 @@ public sealed class CreatingATenant(
 
         Assert.Equal((id, "Signed up"), (created.Value.TenantId, created.Value.Name));
         Assert.True(again.Error is TenantExistsError);
+    }
+
+    [Fact]
+    public async Task A_job_or_message_cannot_create_one()
+    {
+        await using var app = await TenantsApp.StartAsync(database.ConnectionString);
+        var slug = TenantSlug.From(TenantsApp.NewSlug());
+        await using var scope = app.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("sign-up"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync(
+                new NewTenant(slug, "Refused"),
+                Token));
+
+        Assert.Null(await app.FindBySlugAsync(slug.ToString()));
     }
 }

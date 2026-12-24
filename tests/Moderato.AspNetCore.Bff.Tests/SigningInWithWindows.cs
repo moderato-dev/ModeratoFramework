@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.Auditing.Abstractions;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -47,6 +48,23 @@ public sealed class SigningInWithWindows
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         Assert.Equal("/accounts", login.Headers.Location!.OriginalString);
         Assert.Contains(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+    }
+
+    [Fact]
+    public async Task A_user_outside_the_requested_tenant_is_a_refused_sign_in_of_that_user()
+    {
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(events: events);
+        using var browser = app.CreateBrowser();
+
+        using var login = await NegotiateAsync(browser, $"/bff/login?scheme=windows&tenant={TestTenants.Globex}");
+
+        Assert.Equal(BffDefaults.TenantNoAccessPath, login.Headers.Location!.OriginalString);
+        var failed = Assert.Single(events.All);
+        Assert.Equal(
+            (SecurityEventKeys.SignInFailed, "windows", "other-tenant", Guid.Parse(TestTenants.Globex), AliceSid),
+            (failed.Key, failed.Parameters["scheme"].Value, failed.Parameters["reason"].Value, failed.TenantId!.Value,
+                failed.AccountUserId));
     }
 
     [Fact]
@@ -197,9 +215,13 @@ public sealed class SigningInWithWindows
 
     private static Task<BffApp> StartAsync(
         IReadOnlyDictionary<string, string?>? settings = null,
-        string environmentName = "Testing") =>
+        string environmentName = "Testing",
+        RecordedSecurityEvents? events = null) =>
         BffApp.StartAsync(settings, environmentName: environmentName, arrange: builder =>
         {
+            if (events is not null)
+                builder.Services.AddSingleton<ISecurityEventRecorder>(events);
+
             builder.AddModeratoBffWindowsSignIn();
             builder.Services.Configure<AuthenticationOptions>(options =>
                 options.Schemes.Single(

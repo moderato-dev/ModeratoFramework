@@ -1,15 +1,17 @@
+using Banking.Application.Accounts;
 using Banking.Application.Contracts.Customers;
-using Banking.Domain.Shared.Accounts;
+using Microsoft.Extensions.Options;
 using Moderato.Contracts;
 
 namespace Banking.Application.Customers;
 
 public sealed class EligibleCustomersLookupHandler(
-    IEligibleCustomersReadStore store
+    IEligibleCustomersReadStore store,
+    IOptionsSnapshot<AccountLimitSettings> limits
 )
 {
     public Task<PagedResult<CustomerLookupItem>> HandleAsync(
         EligibleCustomersQuery query,
         CancellationToken cancellationToken) =>
-        store.GetEligibleAsync(query, AccountConstants.MaxAccountsPerCustomer, cancellationToken);
+        store.GetEligibleAsync(query, limits.Value.MaxAccountsPerCustomer, cancellationToken);
 }

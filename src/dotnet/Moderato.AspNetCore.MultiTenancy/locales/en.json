@@ -18,5 +18,7 @@
   "tenancy.tenant-no-access-help": "You are signed in, but not as a user of this organisation. Ask its administrator for access.",
   "@tenancy.tenant-no-access-help": { "description": "The text of that page." },
   "tenancy.tenant-no-access-retry": "Sign in again",
-  "@tenancy.tenant-no-access-retry": { "description": "The link of that page: signs in again." }
+  "@tenancy.tenant-no-access-retry": { "description": "The link of that page: signs in again." },
+  "tenancy.platform-user-required": "Only platform administrators can do this.",
+  "@tenancy.platform-user-required": { "description": "403: the signed-in user belongs to a tenant, the endpoint is for the platform." }
 }

@@ -12,6 +12,8 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.Settings.AzureKeyVault;
+using Moderato.Units;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,7 @@ builder.AddModeratoBearer();
 // in the host project: the XML comment generator intercepts this call
 builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
+builder.Services.AddModeratoUnits();   // units below the tenant: Region, Branch
 
 // <snippet:adapters-chosen-in-code>
 // The host's own settings: options with a Section constant, validated on start; read here, before the container exists.
@@ -51,6 +54,11 @@ builder.AddModeratoJobs(jobs =>
             fallbackName: BankingNames.DefaultConnectionStringName);
 });
 // </snippet:adapters-chosen-in-code>
+
+// <snippet:secret-store-chosen-in-code>
+// The values of secret settings. The vault is first called for a key an admin set: one in user secrets needs none.
+builder.Services.AddAzureKeyVaultSecretStore();
+// </snippet:secret-store-chosen-in-code>
 
 // Modules.
 builder.AddModule<BankingModule>();

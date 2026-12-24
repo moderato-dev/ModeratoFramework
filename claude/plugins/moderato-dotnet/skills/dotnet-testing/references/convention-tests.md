@@ -47,16 +47,30 @@ public sealed class AuditingEveryAggregate(
                 EntityFrameworkAuditing.AuditedTypes<BankingDbContext>(host.Services));
 }
 ```
+- Every entity says which unit type owns it, or that units share it (ADR-0065); passes in an app without `AddModeratoUnits()`, so every module has it (generated as `DeclaringTheUnitOfEvery<Module>Entity`):
+<!-- snippet: unit-declarations -->
+```csharp
+// Banking.ConventionTests/DeclaringTheUnitOfEveryEntity.cs
+public sealed class DeclaringTheUnitOfEveryEntity(
+    BankingHost host
+) : IClassFixture<BankingHost>
+{
+    [Fact]
+    public void Every_entity_is_owned_by_a_unit_type_or_shared_across_units() =>
+        UnitAssert.EveryEntityDeclaresItsUnit<BankingDbContext>(host.Services);
+}
+```
 
 |Rule|Check|Also|
 |-|-|-|
-|Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|MOD0502|
+|Modules reference only other modules' `Application.Contracts`, a framework module's `.Contracts`, nothing of the audit module|`ModulesReferenceOnlyContracts()`|MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
 |Handlers take `CancellationToken` (not an `AuthorizationHandler<,>`)|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |A use-case handler writes through one repository (ADR-0021); on purpose more: pass the type|`HandlersWriteThroughOneRepository(params exceptions)`|MOD0405 (two saves on one path)|
 |Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
 |EF Core maps the aggregate itself, no row class (ADR-0050)|`AggregatesAreMappedDirectly()`|MOD0403 (no `JsonSerializer` in persistence)|
+|No query goes past the tenant and unit filter: no unnamed `IgnoreQueryFilters()`, no raw SQL; on purpose: pass the type|`QueriesKeepTheIsolationFilters(params filteredByHand)`|ADR-0065; both filters also refuse at run time|
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Folder (= namespace) per aggregate: events `Events/`, errors `Errors/` (each `DomainError` nested in a static `<Aggregate>Errors`), event handlers `EventHandlers/`, jobs + args `Jobs/`; no folder per use case in Application/Api|`FoldersFollowTheAggregate()`|ADR-0001|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|

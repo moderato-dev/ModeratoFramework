@@ -141,6 +141,12 @@
         }
       ]
     },
+    "singleTenant": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "One organisation uses the app: no tenants anywhere (no AddModeratoMultiTenancy, ModeratoMultiTenancy=false, personas without a tenant); --tenants and --tenant-resolvers do not apply. Generate its modules with moderato-module --single-tenant.",
+      "defaultValue": "false"
+    },
     "tenants": {
       "type": "parameter",
       "datatype": "text",
@@ -242,8 +248,8 @@
     "tenantResolvers": {
       "type": "parameter",
       "datatype": "text",
-      "isRequired": true,
-      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required, no default: path (/t/acme), subdomain (acme.app.com; acme.localhost locally), header (tenant-id, for API and service calls), session (the last tenant signed in to in this browser; with the cookie BFF only), claim (the one tenant of the identity provider's token). Chosen in code in Program.cs. Spaces around a name are ignored. The CLI validates the names; an app from plain dotnet new without a valid one does not start.",
+      "isRequired": "(!singleTenant)",
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless --single-tenant, no default: path (/t/acme), subdomain (acme.app.com; acme.localhost locally), header (tenant-id, for API and service calls), session (the last tenant signed in to in this browser; with the cookie BFF only), claim (the one tenant of the identity provider's token). Chosen in code in Program.cs. Spaces around a name are ignored. The CLI validates the names; an app from plain dotnet new without a valid one does not start.",
       "replaces": "TENANT_RESOLVERS"
     },
     "byPath": {
@@ -396,6 +402,14 @@
           "exclude": [
             "src/ModeratoApp.Worker/**",
             "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs"
+          ]
+        },
+        {
+          "condition": "(singleTenant)",
+          "exclude": [
+            "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs",
+            "tests/ModeratoApp.FlowTests/Fixtures/ConfiguredTenants.cs",
+            "tests/ModeratoApp.FlowTests/NamingTheTenantsOnce.cs"
           ]
         },
         {

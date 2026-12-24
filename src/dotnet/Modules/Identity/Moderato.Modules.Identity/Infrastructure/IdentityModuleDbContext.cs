@@ -1,0 +1,145 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.EntityFrameworkCore.Concurrency;
+using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Modules.Identity.Domain;
+
+namespace Moderato.Modules.Identity.Infrastructure;
+
+// ADR-0036: no Identity roles, roles come from the app's one role source. Login keys fit a SQL Server index key.
+internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser, Guid>
+{
+    private const string Unbounded = "nvarchar(max)";
+
+    public IdentityModuleDbContext(DbContextOptions<IdentityModuleDbContext> options)
+        : base(options)
+    {
+    }
+
+    protected IdentityModuleDbContext(DbContextOptions options)
+        : base(options)
+    {
+    }
+
+    public DbSet<AppUserRoleRow> AppUserRoles => Set<AppUserRoleRow>();
+
+    public DbSet<Role> ManagedRoles => Set<Role>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        var joining = Joining();
+        if (joining.Count > 0)
+            AddDefaultRoles(joining, [.. DefaultRoles()]);
+
+        BeforeSave();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override async Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        var joining = Joining();
+        if (joining.Count > 0)
+            AddDefaultRoles(joining, await DefaultRoles().ToListAsync(cancellationToken));
+
+        BeforeSave();
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    protected virtual void BeforeSave()
+    {
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<string>().HaveMaxLength(StringLengths.Default);
+    }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.HasDefaultSchema(IdentityModuleTables.Schema);
+        builder.ApplyModeratoOutbox();
+        // The sizes of the frozen migration, where they differ from the default length.
+        builder.Entity<IdentityModuleUser>(user =>
+        {
+            user.Property(u => u.PasswordHash).HasColumnType(Unbounded);
+            user.Property(u => u.SecurityStamp).HasColumnType(Unbounded);
+            user.Property(u => u.ConcurrencyStamp).HasColumnType(Unbounded);
+            user.Property(u => u.PhoneNumber).HasColumnType(Unbounded);
+        });
+        builder.Entity<IdentityUserClaim<Guid>>(claim =>
+        {
+            claim.Property(c => c.ClaimType).HasColumnType(Unbounded);
+            claim.Property(c => c.ClaimValue).HasColumnType(Unbounded);
+        });
+        builder.Entity<IdentityUserLogin<Guid>>(login =>
+        {
+            login.Property(l => l.ProviderDisplayName).HasColumnType(Unbounded);
+            login.Property(l => l.LoginProvider)
+                .HasMaxLength(IdentityModuleTables.LoginProviderMaxLength)
+                .UseCollation(IdentityModuleTables.KeyCollation);
+            login.Property(l => l.ProviderKey)
+                .HasMaxLength(IdentityModuleTables.ProviderKeyMaxLength)
+                .UseCollation(IdentityModuleTables.KeyCollation);
+        });
+        builder.Entity<IdentityUserToken<Guid>>(token =>
+        {
+            token.Property(t => t.Value).HasColumnType(Unbounded);
+            token.Property(t => t.LoginProvider).HasMaxLength(IdentityModuleTables.LoginProviderMaxLength);
+            token.Property(t => t.Name).HasMaxLength(IdentityModuleTables.LoginProviderMaxLength);
+        });
+        builder.Entity<AppUserRoleRow>(role =>
+        {
+            role.ToTable(IdentityModuleTables.RolesTableName);
+            role.HasKey(r => r.Id).IsClustered(false);
+            role.HasIndex(r => new { r.UserId, r.UnitId, r.Role }).IsUnique().IsClustered().HasFilter(null);
+            role.HasIndex(r => r.Role);
+            role.Property(r => r.Role)
+                .HasMaxLength(StringLengths.Default)
+                .UseCollation(IdentityModuleTables.KeyCollation);
+            role.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(r => r.UserId);
+        });
+        builder.Entity<Role>(role =>
+        {
+            role.ToTable(IdentityModuleTables.ManagedRolesTableName);
+            role.Property(r => r.Id).ValueGeneratedNever();
+            role.Property(r => r.Key).UseCollation(IdentityModuleTables.KeyCollation);
+            role.Property(r => r.Name).HasMaxLength(StringLengths.Name);
+            role.Property(r => r.PermissionList).HasColumnType(Unbounded);
+            role.Ignore(r => r.Permissions);
+            role.HasIndex(r => r.Key, IdentityModuleTables.RoleKeyIndex).IsUnique();
+            role.HasIndex(r => r.Name, IdentityModuleTables.RoleNameIndex).IsUnique().HasFilter("[Name] IS NOT NULL");
+            role.HasVersion();
+            role.HasAuditColumns();
+        });
+    }
+
+    // Here, not in the app user store: a user made with UserManager gets the default roles too.
+    private List<IdentityModuleUser> Joining() =>
+    [
+        .. ChangeTracker.Entries<IdentityModuleUser>()
+            .Where(user => user.State == EntityState.Added)
+            .Select(user => user.Entity),
+    ];
+
+    private IQueryable<string> DefaultRoles() => ManagedRoles.AsNoTracking().Where(r => r.IsDefault).Select(r => r.Key);
+
+    private void AddDefaultRoles(List<IdentityModuleUser> joining, List<string> roles)
+    {
+        foreach (var user in joining)
+        {
+            var given = AppUserRoles.Local
+                .Where(row => row.UserId == user.Id && row.UnitId is null)
+                .Select(row => row.Role);
+            AppUserRoles.AddRange(
+                roles.Except([.. given], StringComparer.Ordinal).Select(
+                    role => new AppUserRoleRow { UserId = user.Id, Role = role }));
+        }
+    }
+}

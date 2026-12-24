@@ -6,7 +6,7 @@
  */
 
 /**
- * The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order).
+ * The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order).
  */
 export interface AuditRecordsQuery {
   /**
@@ -38,6 +38,53 @@ export interface AuditRecordsQuery {
      */
   userId?: string | null;
   /**
+     * What did it without a user: a job, a message handler, an integration.
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  systemActor?: string | null;
+  /**
+     * The user who started or scheduled the job, or caused the message (user ID).
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  triggeredByUserId?: string | null;
+  /**
+     * The calling application: the app itself or an API or MCP client ID.
+     * @minLength 0
+     * @maxLength 200
+     * @nullable
+     */
+  application?: string | null;
+  /**
+     * The channel: `web`, `api`, `mobile` or `mcp`.
+     * @minLength 0
+     * @maxLength 32
+     * @nullable
+     */
+  channel?: string | null;
+  /**
+     * The unit the work belongs to.
+     * @nullable
+     */
+  unitId?: string | null;
+  /**
+     * The user someone else, or an AI, acted for (user ID).
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  actingForUserId?: string | null;
+  /**
+     * The sign-in session.
+     * @minLength 0
+     * @maxLength 128
+     * @nullable
+     */
+  sessionId?: string | null;
+  /**
      * The audit scope (business action) the records belong to.
      * @nullable
      */
@@ -59,9 +106,15 @@ export interface AuditRecordsQuery {
      */
   occurredBefore?: string | null;
   /**
-     * `created`, `changed`, `deleted` or `read`.
+     * The category: `change`, `read`, `security` or `custom`.
      * @nullable
-     * @pattern ^(created|changed|deleted|read)$
+     * @pattern ^(change|read|security|custom)$
+     */
+  category?: string | null;
+  /**
+     * `created`, `changed`, `deleted`, `read` or `recorded`.
+     * @nullable
+     * @pattern ^(created|changed|deleted|read|recorded)$
      */
   action?: string | null;
   /**

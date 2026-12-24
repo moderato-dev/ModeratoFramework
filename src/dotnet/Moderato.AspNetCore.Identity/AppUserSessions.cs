@@ -2,8 +2,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Context;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
@@ -33,14 +35,25 @@ internal sealed class AppUserSessions(
         CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
+        SetOrigin(scope.ServiceProvider, sessionId: null);   // a refused sign-in has no session
         if (!await TryEnterTenantAsync(scope.ServiceProvider, session, ct))
+        {
+            await IdentitySecurityEvents.SignInFailedAsync(
+                scope.ServiceProvider,
+                scheme,
+                "unknown-tenant",
+                tenant: null,
+                user: null,
+                ct);
             return null;
+        }
 
         var signedIn = await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().SignInAsync(
             scheme,
             login,
             displayName,
             signIn,
+            TenantOf(session),
             fixedRoles,
             ct);
         return signedIn is null
@@ -56,10 +69,19 @@ internal sealed class AppUserSessions(
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
+        SetOrigin(scope.ServiceProvider, session.FindFirst(BffDefaults.SessionIdClaimType)?.Value);
         return await TryEnterTenantAsync(scope.ServiceProvider, session, ct)
             ? await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().RefreshAsync(session, ct)
             : null;
     }
+
+    private static void SetOrigin(IServiceProvider services, string? sessionId) =>
+        services.GetRequiredService<CurrentOriginAccessor>().Set(
+            new WorkOrigin { Channel = WorkChannels.Web, SessionId = sessionId });
+
+    // The session's: an ID token can name several tenants.
+    private TenantId? TenantOf(ClaimsPrincipal session) =>
+        TenantId.TryParse(session.FindFirst(tenancy.Value.ClaimType)?.Value, null, out var tenant) ? tenant : null;
 
     private async Task<bool> TryEnterTenantAsync(
         IServiceProvider services,

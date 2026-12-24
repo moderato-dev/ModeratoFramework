@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:moderato:cli:moderato-app",
   "title": "moderato new",
-  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
+  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A property with x-unless applies unless that boolean is true, and is then required when it has no default. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "auth", "tenantResolvers"],
+  "required": ["name", "auth"],
   "properties": {
     "$schema": {
       "type": "string",
@@ -73,21 +73,30 @@
       "x-template-parameter": "apiAuth",
       "x-ask": "When the frontend is hosted elsewhere or other clients call the API with tokens; otherwise bff."
     },
+    "singleTenant": {
+      "type": "boolean",
+      "description": "One organisation uses the app: no tenants anywhere, also not in the modules generated with it. Otherwise the app keeps the data of several customers or organisations apart (tenants, tenantResolvers). Changing it later touches every table.",
+      "default": false,
+      "x-template-parameter": "singleTenant",
+      "x-ask": "Always: does one organisation use the app, or several that must not see each other's data? Never guess it."
+    },
     "tenants": {
       "type": "string",
       "description": "Tenant slugs of the app, comma separated, at most 10, lowercase letters, digits and hyphens (Moderato:MultiTenancy:Tenants of the host and worker, each with a generated GUID as id; one admin and one viewer persona per tenant in personas.json). Tests act in the first one. More tenants later: edit the settings and personas.json.",
       "pattern": "^[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*){0,9}$",
       "default": "acme,globex",
       "x-template-parameter": "tenants",
+      "x-unless": "singleTenant",
       "x-unique-list": true,
       "x-ask": "When the tenants are known (customers, organisations); otherwise the example tenants stay."
     },
     "tenantResolvers": {
       "type": "string",
-      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required, no default. path: /t/acme, one URL per tenant without DNS work, a tab per tenant. subdomain: acme.app.com (acme.localhost locally), needs wildcard DNS and a wildcard certificate. header: tenant-id, for API and service calls. session: the last tenant signed in to in this browser, clean URLs but every tab the same tenant; with the cookie BFF only. claim: the one tenant in the identity provider's token. Two that disagree in one request are refused. Lines in the host's Program.cs: switch later by changing them.",
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required unless singleTenant, no default. path: /t/acme, one URL per tenant without DNS work, a tab per tenant. subdomain: acme.app.com (acme.localhost locally), needs wildcard DNS and a wildcard certificate. header: tenant-id, for API and service calls. session: the last tenant signed in to in this browser, clean URLs but every tab the same tenant; with the cookie BFF only. claim: the one tenant in the identity provider's token. Two that disagree in one request are refused. Lines in the host's Program.cs: switch later by changing them.",
       "pattern": "^(path|subdomain|header|session|claim)(,(path|subdomain|header|session|claim))*$",
       "examples": ["path", "path,header", "session"],
       "x-template-parameter": "tenantResolvers",
+      "x-unless": "singleTenant",
       "x-unique-list": true,
       "x-ask": "Always: it decides the URLs users see and share; never guess it."
     },

@@ -25,9 +25,17 @@ internal sealed class AuditRecordStore(
         ScopeId = record.ScopeId,
         ParentScopeId = record.ParentScopeId,
         ScopeKey = record.ScopeKey,
+        Category = record.Category,
         ScopeParameters = JsonSerializer.Serialize(record.ScopeParameters, JsonSerializerOptions.Web),
         TraceId = record.TraceId,
         UserId = record.UserId,
+        SystemActor = record.SystemActor,
+        TriggeredByUserId = record.TriggeredByUserId,
+        Application = record.Application,
+        Channel = record.Channel,
+        UnitId = record.UnitId,
+        ActingForUserId = record.ActingForUserId,
+        SessionId = record.SessionId,
         OccurredAt = record.OccurredAt,
         Module = record.Module,
         EntityType = record.EntityType,
@@ -35,5 +43,8 @@ internal sealed class AuditRecordStore(
         Action = record.Action,
         EventKey = record.EventKey,
         Changes = JsonSerializer.Serialize(record.Changes, JsonSerializerOptions.Web),
+        Extensions = record.Extensions.Count == 0
+            ? null
+            : JsonSerializer.Serialize(record.Extensions, JsonSerializerOptions.Web),
     };
 }

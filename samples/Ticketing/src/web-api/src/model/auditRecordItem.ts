@@ -4,11 +4,12 @@
  * Ticketing.Host | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { AuditRecordItemExtensions } from './auditRecordItemExtensions.js';
 import type { AuditRecordItemScopeParameters } from './auditRecordItemScopeParameters.js';
 import type { AuditWireFieldChange } from './auditWireFieldChange.js';
 
 /**
- * One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records.
+ * One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name).
  */
 export interface AuditRecordItem {
   /** The record ID (unique; the idempotency key of the delivery). */
@@ -22,6 +23,8 @@ export interface AuditRecordItem {
   parentScopeId?: string | null;
   /** The scope's key; `audit.unscoped` for changes outside a scope. */
   scopeKey: string;
+  /** The category: `change`, `read`, `security` or `custom`. */
+  category: string;
   /** The scope's typed parameters. */
   scopeParameters: AuditRecordItemScopeParameters;
   /**
@@ -30,19 +33,65 @@ export interface AuditRecordItem {
      */
   traceId?: string | null;
   /**
-     * The user ID; `null` for system work.
+     * The user ID; `null` for system work and an anonymous caller.
      * @nullable
      */
   userId?: string | null;
+  /**
+     * What did it without a user: a job, a message handler, an integration; `null` for a user.
+     * @nullable
+     */
+  systemActor?: string | null;
+  /**
+     * The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if any.
+     * @nullable
+     */
+  triggeredByUserId?: string | null;
+  /**
+     * The tenant ID; `null` without a tenant.
+     * @nullable
+     */
+  tenantId?: string | null;
+  /**
+     * The calling application: the app itself or an API or MCP client ID; `null` on records from before this column.
+     * @nullable
+     */
+  application?: string | null;
+  /**
+     * The channel: `web`, `api`, `mobile` or `mcp`; `null` for system work.
+     * @nullable
+     */
+  channel?: string | null;
+  /**
+     * The ID of the unit the work belongs to, if any.
+     * @nullable
+     */
+  unitId?: string | null;
+  /**
+     * The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any.
+     * @nullable
+     */
+  actingForUserId?: string | null;
+  /**
+     * The ID of the sign-in session, if any; the session keeps the IP address and the device.
+     * @nullable
+     */
+  sessionId?: string | null;
   /** When the change was saved. */
   occurredAt: string;
   /** The module that owns the entity. */
   module: string;
-  /** The entity type key. */
-  entityType: string;
-  /** The entity ID as invariant text. */
-  entityId: string;
-  /** `created`, `changed`, `deleted` or `read`. */
+  /**
+     * The entity type key; `null` for an event that is not about one entity.
+     * @nullable
+     */
+  entityType?: string | null;
+  /**
+     * The entity ID as invariant text.
+     * @nullable
+     */
+  entityId?: string | null;
+  /** `created`, `changed`, `deleted`, `read` or `recorded`. */
   action: string;
   /**
      * The domain event's meaning as a key, if any.
@@ -51,4 +100,6 @@ export interface AuditRecordItem {
   eventKey?: string | null;
   /** The field changes (keys, typed old and new values); empty below level `Full`. */
   changes: AuditWireFieldChange[];
+  /** App-specific data (the model of an AI call); empty when the app adds none. */
+  extensions: AuditRecordItemExtensions;
 }

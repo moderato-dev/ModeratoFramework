@@ -3,7 +3,7 @@
     The deployable host: pipeline, adapters chosen by configuration, the modules. No migrations: Banking.Migrator runs them
     before the host starts (ADR-0005), so FluentMigrator never loads here.
     App: <PackageReference Include="Moderato.Layer.Host" />, "Moderato.Hosting", "Moderato.Layer.Api", "Moderato.Modules.Audit",
-    "Moderato.Messaging.AzureServiceBus", "Moderato.Jobs.Hangfire", "Microsoft.Extensions.ApiDescription.Server" and the module's
+    "Moderato.Messaging.AzureServiceBus", "Moderato.Jobs.Hangfire", "Moderato.Settings.AzureKeyVault", "Microsoft.Extensions.ApiDescription.Server" and the module's
     Banking.Module project.
   -->
   <PropertyGroup>
@@ -22,9 +22,11 @@
     <ProjectReference Include="$(ModeratoSource)Moderato.Hosting/Moderato.Hosting.csproj" />
     <!-- Multi-tenant: an app gets these two through <ModeratoMultiTenancy>true</ModeratoMultiTenancy> (Moderato.Sdk). -->
     <ProjectReference Include="$(ModeratoSource)Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Units/Moderato.Units.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <ProjectReference Include="$(ModeratoSource)Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
+    <ProjectReference Include="$(ModeratoSource)Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
   </ItemGroup>
 </Project>

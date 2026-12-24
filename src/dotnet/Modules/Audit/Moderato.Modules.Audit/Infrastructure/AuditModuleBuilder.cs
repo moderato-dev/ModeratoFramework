@@ -19,6 +19,10 @@ public sealed class AuditModuleBuilder
 
     internal IReadOnlyList<string> Modules => _auditedModules;
 
+    internal bool HasPlatformSecurityEvents { get; private set; }
+
+    internal bool HasOwnSecurityEvents { get; private set; }
+
     internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
 
     /// <summary>Subscribes to the audit records of <paramref name="modules"/>
@@ -50,6 +54,23 @@ public sealed class AuditModuleBuilder
             _auditedModules.Add(module);
         }
 
+        return this;
+    }
+
+    /// <summary>Adds <c>QUERY /api/moderato/audit/security-events/platform</c>: the security events of all tenants, for
+    /// platform users (in no tenant) with <c>identity.audit.read-platform-security</c>. Without this call the view does
+    /// not exist.</summary>
+    public AuditModuleBuilder WithPlatformSecurityEvents()
+    {
+        HasPlatformSecurityEvents = true;
+        return this;
+    }
+
+    /// <summary>Adds <c>QUERY /api/moderato/audit/security-events/own</c>: every signed-in user reads the security
+    /// events about the own account, never those of someone else. Without this call the view does not exist.</summary>
+    public AuditModuleBuilder WithOwnSecurityEvents()
+    {
+        HasOwnSecurityEvents = true;
         return this;
     }
 

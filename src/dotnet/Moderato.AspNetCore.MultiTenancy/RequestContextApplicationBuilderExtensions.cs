@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.Context;
 
@@ -12,17 +13,19 @@ namespace Moderato.AspNetCore.MultiTenancy;
 /// </summary>
 public static class RequestContextApplicationBuilderExtensions
 {
-    /// <summary>
-    /// Sets <see cref="ICurrentUser"/> of the request from the signed-in principal (<see cref="CurrentUserOptions"/>).
-    /// </summary>
+    /// <summary>Sets <see cref="ICurrentUser"/> of the request from the signed-in principal
+    /// (<see cref="CurrentUserOptions"/>) and <see cref="ICurrentOrigin"/> from the caller
+    /// (<see cref="WorkOriginOptions"/>).</summary>
     /// <param name="app">The application.</param>
-    /// <returns>The same application, for chaining.</returns>
     public static IApplicationBuilder UseModeratoCurrentUser(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         var options = app.ApplicationServices.GetRequiredService<IOptions<CurrentUserOptions>>().Value;
-        return app.Use(next => CurrentUserMiddleware.Create(next, options));
+        var origins = app.ApplicationServices.GetRequiredService<IOptions<WorkOriginOptions>>().Value;
+        var ownApplication = origins.Application
+            ?? app.ApplicationServices.GetRequiredService<IHostEnvironment>().ApplicationName;
+        return app.Use(next => CurrentUserMiddleware.Create(next, options, origins, ownApplication));
     }
 
     /// <summary>Handles a URL that names its tenant, for pages and API alike: moves a tenant path to the path base,

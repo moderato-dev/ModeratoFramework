@@ -1,10 +1,10 @@
 # Moderato.Modules.Identity.Contracts
 
-The integration events of the [identity module](Moderato.Modules.Identity.md) (ADR-0036, ADR-0062), for modules that react to a change of an app user. BCL-only.
+The integration events, permissions and API types of the [identity module](Moderato.Modules.Identity.md) (ADR-0036, ADR-0062), for modules that react to a change of an app user. No ASP.NET Core.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity.Contracts" />` in the subscribing module's project; arrives in the host with `Moderato.Modules.Identity`.
-2. Nothing to register: types only. References `Moderato.Contracts`.
+2. Nothing to register: types only. References `Moderato.Contracts` and `Moderato.Results`.
 
 ## Use
 ```csharp
@@ -16,8 +16,16 @@ services.AddMessaging(LessonsNames.Module, m => m
 |-|-|-|
 |`AppUserCreatedIntegrationEvent`|`identity.app-user-created.v1`|`AppUserId`|
 |`LoginAddedIntegrationEvent` · `LoginRemovedIntegrationEvent`|`identity.login-added.v1` · `identity.login-removed.v1`|`AppUserId`, `LoginProvider` (scheme and issuer, never the key)|
-|`AppUserRolesChangedIntegrationEvent`|`identity.app-user-roles-changed.v1`|`AppUserId`, `Roles` (all roles after the change, sorted)|
+|`AppUserRolesChangedIntegrationEvent`|`identity.app-user-roles-changed.v1`|`AppUserId`, `Roles` (all roles for the whole tenant or app after the change, sorted; an own role by its id)|
 |`AppUsersMergedIntegrationEvent`|`identity.app-users-merged.v1`|`SurvivingAppUserId`, `MergedAppUserId`; not published yet (#231)|
+
+|Type|What|
+|-|-|
+|`IdentityPermissions`|One permission per action on users, roles and assignments (`identity.users.…`, `identity.roles.…`, `identity.role-assignments.…`)|
+|`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)`, `HasOnAnyLevel(p)`, `UnitsWith(p)`; needs `ManageRoles`. A system actor has every declared permission|
+|`ITenantAdmins`|`AddAsync(appUserId)` · `NameFirstAsync(email)`: the first admin of a tenant, for a sign-up of the app; checks no permission|
+|`IRoleUnits`|The app says which units exist|
+|Requests, responses and errors of the role and user endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
 
 ## Rules
 - `AppUserId` = `ICurrentUser.UserId`; key your own domain object on it. No name or e-mail in an event.

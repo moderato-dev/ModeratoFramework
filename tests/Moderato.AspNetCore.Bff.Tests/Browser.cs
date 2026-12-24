@@ -53,6 +53,23 @@ internal sealed class Browser : IDisposable
         string? tenantHeader = null) =>
         SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader, tenantHeader: tenantHeader);
 
+    /// <summary>A fetch of the shell with a JSON body and, for a change, the version it read
+    /// (<c>If-Match</c>).</summary>
+    public async Task<HttpResponseMessage> SendJsonAsync(
+        HttpMethod method,
+        string path,
+        object? body = null,
+        long? version = null)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        request.Headers.Add("X-CSRF", "1");
+        if (body is not null)
+            request.Content = JsonContent.Create(body);
+        if (version is not null)
+            request.Headers.IfMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue($"\"{version}\""));
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>A form post; <paramref name="isCrossSite"/>: the identity provider's auto-submitted one back to the
     /// app, without the <c>SameSite=Strict</c> cookies.</summary>
     public async Task<HttpResponseMessage> PostFormAsync(

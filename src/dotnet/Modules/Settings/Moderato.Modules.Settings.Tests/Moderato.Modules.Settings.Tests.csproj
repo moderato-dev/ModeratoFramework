@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Tests on SQL Server (MODERATO_TEST_SQL or Docker) are left out by default: dotnet test -p:ModeratoSlowTests=true. -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../Moderato.Modules.Settings/Moderato.Modules.Settings.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Settings.Migrations/Moderato.Modules.Settings.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../../Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <!-- The tests every secret store passes. -->
+    <Compile Include="../../../../../tests/Moderato.Settings.Tests/SecretStoreTests.cs" Link="SecretStoreTests.cs" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -1,10 +1,10 @@
 # Moderato.Authorization
 
-Resource-based authorization in the application layer: the handler loads the resource and asks `IAuthorizationService`; the rule lives in one `AuthorizationHandler<OperationAuthorizationRequirement, TResource>`. Same answer over HTTP, in a message and in a job. Host-neutral (`Microsoft.AspNetCore.Authorization`, not the web framework). Why: ADR-0049.
+Resource-based authorization in the application layer: the handler loads the resource and asks `IAuthorizationService`; the rule lives in one `AuthorizationHandler<OperationAuthorizationRequirement, TResource>`. A user is checked over HTTP; a message or job runs as a system actor with full rights within its tenant (ADR-0068). Host-neutral (`Microsoft.AspNetCore.Authorization`, not the web framework). Why: ADR-0049, ADR-0068.
 
 ## Install
 1. `<PackageReference Include="Moderato.Authorization" />` (or via `Moderato.Layer.Application`)
-2. Module `Install`: `services.AddPermissions(<M>Permissions.All)` (adds the authorization core), then `services.AddScoped<IAuthorizationHandler, AccountAuthorizationHandler>()`.
+2. Module `Install`: `services.AddPermissions(<M>Permissions.All)` (adds the authorization core and the rule for system actors, `AddSystemActorAuthorization()`), then `services.AddScoped<IAuthorizationHandler, AccountAuthorizationHandler>()`.
 
 ## Use
 <!-- snippet: account-operations account-authorization-handler get-account-handler -->
@@ -15,7 +15,7 @@ public static class AccountOperations
     public static OperationAuthorizationRequirement Read { get; } = new() { Name = nameof(Read) };
 }
 
-// Banking.Application/Accounts/AccountAuthorizationHandler.cs — One rule for every caller of a handler (HTTP, message, job); the module registers it as IAuthorizationHandler (scoped).
+// Banking.Application/Accounts/AccountAuthorizationHandler.cs — One rule for every user, whichever use case asks; the module registers it as IAuthorizationHandler (scoped).
 public sealed class AccountAuthorizationHandler(
     ICustomerRepository customers
 ) : AuthorizationHandler<OperationAuthorizationRequirement, Account>
@@ -38,7 +38,7 @@ public sealed class AccountAuthorizationHandler(
             StringComparison.Ordinal);
 }
 
-// Banking.Application/Accounts/GetAccountHandler.cs — The handler authorizes the loaded account: the same answer over HTTP, in a message and in a job.
+// Banking.Application/Accounts/GetAccountHandler.cs — The handler authorizes the loaded account: a user by the rule, a message or job as a system actor of the tenant.
 public sealed class GetAccountHandler(
     IAccountRepository accounts,
     ICurrentUser user,
@@ -61,7 +61,7 @@ public sealed class GetAccountHandler(
 |Member|Meaning|
 |-|-|
 |`IAuthorizationService.CanAsync(user, resource, operation)`|`Task<bool>`: a handler succeeded `operation` on `resource`|
-|`ClaimsPrincipal.HasPermission(permission, claimType = "permission")`|The authenticated principal carries the permission claim|
+|`ClaimsPrincipal.HasPermission(permission, claimType = "permission")`|The authenticated principal carries the permission claim; a system actor has every permission except `tenants.*`|
 |`ClaimsPrincipal.FindUserId()`|First of `moderato:user-id` (= `ICurrentUser.UserId`, from `CurrentUserOptions.UserIdClaimTypes`), `NameIdentifier`, `sub` (authenticated identities); `null` when anonymous|
 |`ModeratoClaimTypes.Permission` · `CurrentUserId` · `UserId`|`permission` · `moderato:user-id` · `[NameIdentifier, sub]`|
 
@@ -70,7 +70,8 @@ public sealed class GetAccountHandler(
 |-|-|
 |No handler for the resource, or none succeeds|`false`|
 |Anonymous principal|`HasPermission` `false`, `FindUserId` `null`|
-|Message or job (`ICurrentUser.Principal` restored)|User ID only: an owner rule answers as over HTTP; a permission rule denies (permissions never travel; #221)|
+|Message or job (`ICurrentUser.Principal` = its system actor)|Every resource check succeeds. The tenant filter still applies: another tenant's resource is not found|
+|Principal of a system actor from another scope (another tenant)|Refused, whatever the rule says|
 
 ## Configure
 |Setting|Default|Meaning|
@@ -78,6 +79,7 @@ public sealed class GetAccountHandler(
 |`claimType` of `HasPermission`|`permission`|Pass `PermissionOptions.ClaimType` when the app changed it|
 
 ## Rules
+- Check the user's permission before the use case sends a message or plans a job: nothing checks it afterwards.
 - [API: object-level checks](../../dotnet-backend/references/api.md)
 - [Platform: authorization](../../dotnet-backend/references/platform.md)
 - Never call `IAuthorizationService` inside an authorization handler (circular); read the claims (`HasPermission`).

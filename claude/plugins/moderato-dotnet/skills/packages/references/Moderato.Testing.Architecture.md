@@ -43,7 +43,7 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // … the same for the migrations marker, folders, booleans and enums (table below)
+    // … the same for the isolation filters, migrations marker, folders, booleans and enums (table below)
 
     [Fact]
     public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
@@ -73,13 +73,14 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 
 |Rule (`convention-tests.md`)|Method|Input|
 |-|-|-|
-|Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
+|Modules reference only other modules' `Application.Contracts`, a framework module's `.Contracts`, nothing of the audit module|`ModulesReferenceOnlyContracts()`|Assemblies. Also analyzer MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|Assemblies; `AllowDomainReferences("Acme.*")` for more BCL-only packages. Also MOD0503/0504|
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes; not an `AuthorizationHandler<,>`)|
 |A use-case handler writes through one repository (ADR-0021)|`HandlersWriteThroughOneRepository(params exceptions)`|Application assembly: `*Handler` classes and `IIntegrationEventHandler<T>`; calls of `Save…Async`, `Add…Async`, `Update…Async`, `Delete…Async`, `Remove…Async` on a `*Repository`, in private methods and lambdas too. Two saves on one path: MOD0405|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
 |EF Core maps the aggregate itself (ADR-0050)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
+|No query goes past the tenant and unit filter (ADR-0065)|`QueriesKeepTheIsolationFilters(params filteredByHand)`|Infrastructure assemblies: no `IgnoreQueryFilters()` without names or with `Moderato.Tenant`/`Moderato.Unit`, no `ExecuteSql*`, `SqlQuery*`, `GetDbConnection`, `new SqlConnection`; a type whose SQL names the tenant and the unit itself is passed|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|

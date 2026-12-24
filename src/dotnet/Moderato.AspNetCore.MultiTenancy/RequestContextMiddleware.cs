@@ -6,8 +6,14 @@ namespace Moderato.AspNetCore.MultiTenancy;
 
 internal static class CurrentUserMiddleware
 {
-    public static RequestDelegate Create(RequestDelegate next, CurrentUserOptions options) => context =>
+    public static RequestDelegate Create(
+        RequestDelegate next,
+        CurrentUserOptions options,
+        WorkOriginOptions origins,
+        string ownApplication) => context =>
     {
+        context.RequestServices.GetRequiredService<CurrentOriginAccessor>().Set(
+            origins.OriginOf(context, ownApplication));
         if (context.User.Identity?.IsAuthenticated == true
             && options.UserIdClaimTypes.Select(type => context.User.FindFirst(type)?.Value).FirstOrDefault(
                 id => !string.IsNullOrWhiteSpace(id)) is { } userId)

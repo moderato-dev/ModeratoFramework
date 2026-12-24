@@ -29,7 +29,7 @@
 |On-behalf-of|Downstream needs the user, Entra|`IDownstreamApi`|
 |Token exchange (RFC 8693)|Same, other IdP|Own handler|
 |Auth code + refresh|User/tenant connects own account|ASP.NET Core OAuth handler|
-|API key|Simple services|Key Vault secret|
+|API key|Simple services|Key Vault secret; one per tenant: a [secret setting](settings-secrets.md)|
 |mTLS|Government, banks|Key Vault certificate on `HttpClientHandler`|
 
 No Duende packages by default.

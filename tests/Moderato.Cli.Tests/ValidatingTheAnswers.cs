@@ -10,7 +10,7 @@ public sealed class ValidatingTheAnswers
     private static IReadOnlyList<string> Validate(string json, bool isComplete = true)
     {
         var answers = JsonNode.Parse(json)!.AsObject();
-        if (answers.ContainsKey("auth"))
+        if (answers.ContainsKey("auth") && !answers.ContainsKey("singleTenant"))
             answers.TryAdd("tenantResolvers", "path");
         return AppSchema.Load().Validate(answers, isComplete);
     }
@@ -156,13 +156,31 @@ public sealed class ValidatingTheAnswers
         Validate($$"""{ "name": "Ticketing", "auth": {{auth}}, "tenantResolvers": "header,session" }"""));
 
     [Fact]
+    public void A_single_tenant_app_needs_no_tenant_resolvers() =>
+        Assert.Empty(Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true }"""));
+
+    [Fact]
+    public void An_app_with_tenants_needs_tenant_resolvers() =>
+        Assert.Single(Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": false }"""));
+
+    [Fact]
+    public void A_single_tenant_app_refuses_tenants_and_tenant_resolvers() => Assert.Equal(
+        ["tenants: leave it out, singleTenant is true", "tenantResolvers: leave it out, singleTenant is true"],
+        Validate(
+            """
+            { "name": "Ticketing", "auth": "fake", "singleTenant": true, "tenants": "contoso",
+              "tenantResolvers": "path" }
+            """));
+
+    [Fact]
     public void A_missing_required_value_fails_only_complete_answers()
     {
         Assert.Equal(
         [
             "name: required",
             "auth: required; pass --auth fake|oidc|windows|local|none",
-            "tenantResolvers: required; pass --tenant-resolvers, such as path or path,header or session",
+            "tenantResolvers: required; pass --tenant-resolvers, such as path or path,header or session, "
+                + "or --single-tenant",
         ], Validate("{}"));
         Assert.Empty(Validate("{}", isComplete: false));
     }

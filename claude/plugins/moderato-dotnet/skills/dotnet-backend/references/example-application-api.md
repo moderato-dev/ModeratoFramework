@@ -30,6 +30,7 @@ public sealed record OpenAccountResponse
 public sealed class OpenAccountHandler(
     ICustomerRepository customers,
     IAccountRepository accounts,
+    IOptionsSnapshot<AccountLimitSettings> limits,
     TimeProvider time
 )
 {
@@ -45,7 +46,8 @@ public sealed class OpenAccountHandler(
             return (OpenAccountError)new CustomerErrors.NotFound(customerId);
 
         var openAccounts = await accounts.CountOpenAsync(customerId, cancellationToken);
-        var opened = Account.Open(customer, openAccounts, name.Value, time);
+        var opened = Account.Open(
+            customer, openAccounts, limits.Value.MaxAccountsPerCustomer, name.Value, time);
         if (opened.IsFailure)
             return (OpenAccountError)opened.Error;   // widening operator on the union
 

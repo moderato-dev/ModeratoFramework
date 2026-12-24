@@ -50,8 +50,12 @@ internal static class StartPlan
         var modules = ((string?)answers["modules"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
         var hasModules = modules.Length > 0;
         var hasOtherLanguages = HasOtherLanguages(answers);
+        string[] tenancy = (bool?)answers["singleTenant"] == true ? ["--single-tenant"] : [];
         steps.InsertRange(3, modules
-            .Select(module => new RunStep("dotnet", ["new", "moderato-module", "-n", module, "--app", name], output)));
+            .Select(module => new RunStep(
+                "dotnet",
+                ["new", "moderato-module", "-n", module, "--app", name, .. tenancy],
+                output)));
         if (settings.IsBuildIncluded)
         {
             steps.Add(new RunStep("dotnet", ["build", $"{name}.slnx"], output));

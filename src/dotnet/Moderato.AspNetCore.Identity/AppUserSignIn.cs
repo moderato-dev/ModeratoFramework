@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -16,7 +17,7 @@ namespace Moderato.AspNetCore.Identity;
 internal sealed class AppUserSignIn(
     IAppUserStore store,
     IRoleSource roleSource,
-    IEnumerable<IRoleProvider> roleProviders,
+    IRolePermissions rolePermissions,
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
@@ -33,21 +34,36 @@ internal sealed class AppUserSignIn(
         UserLoginInfo login,
         string displayName,
         ClaimsPrincipal signIn,
+        TenantId? tenant,
         IReadOnlyList<string>? fixedRoles,
         CancellationToken ct)
     {
-        var user = await store.FindByLoginAsync(
-            login.LoginProvider,
-            login.ProviderKey,
-            ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
+        var firstAdmin = fixedRoles is null ? services.GetService<IFirstTenantAdmin>() : null;
+        var isFirstAdmin = firstAdmin is not null && await firstAdmin.IsNamedAsync(signIn, ct);
+        var user = await FindByLoginAsync(login, ct)
+            ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, isFirstAdmin, ct);
         if (user is not { IsEnabled: true })
+        {
+            await IdentitySecurityEvents.SignInFailedAsync(
+                services,
+                scheme,
+                user is null ? "refused" : "disabled",
+                tenant,
+                user?.Id,
+                ct);
             return null;
+        }
 
-        user = await CopyRolesAsync(
-            user,
-            fixedRoles ?? await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct),
-            ct);
-        return new SignedIn(user, await PermissionsAsync(user.Roles, ct));
+        if (isFirstAdmin)
+        {
+            await firstAdmin!.ClaimAsync(user.Id, ct);
+            user = await store.FindByIdAsync(user.Id, ct) ?? user;
+        }
+
+        user = fixedRoles is null
+            ? await WithSourceRolesAsync(user, scheme, signIn, ct)
+            : await CopyRolesAsync(user, fixedRoles, ct);
+        return new SignedIn(user, await rolePermissions.GetAsync(user.Roles, ct));
     }
 
     public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
@@ -61,11 +77,11 @@ internal sealed class AppUserSignIn(
             return null;
 
         if (scheme != IdentityDefaults.PersonaScheme)
-            user = await CopyRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, null, ct), ct);
+            user = await WithSourceRolesAsync(user, scheme, null, ct);
         return SessionClaims.ForAppUser(
             session,
             user.Id,
-            await PermissionsAsync(user.Roles, ct),
+            await rolePermissions.GetAsync(user.Roles, ct),
             permissions.Value.ClaimType);
     }
 
@@ -74,6 +90,7 @@ internal sealed class AppUserSignIn(
         UserLoginInfo login,
         string displayName,
         ClaimsPrincipal signIn,
+        bool isFirstAdmin,
         CancellationToken ct)
     {
         if (services.GetService<IAppUserResolver>() is { } resolver
@@ -81,7 +98,7 @@ internal sealed class AppUserSignIn(
             && await store.FindByIdAsync(resolved, ct) is { } existing)
         {
             if (!existing.IsEnabled)
-                return null;
+                return existing;
 
             return await store.AddLoginAsync(existing.Id, login, ct) ? existing : await FindByLoginAsync(login, ct);
         }
@@ -89,16 +106,29 @@ internal sealed class AppUserSignIn(
         var policy = services.GetKeyedService<ISignInPolicy>(scheme) ?? new ConfiguredSignInPolicy(
             options.CurrentValue.SchemeOptions(scheme));
         var decision = await policy.DecideAsync(login, signIn, ct);
-        if (!decision.IsAllowed)
+        if (!decision.IsAllowed && !isFirstAdmin)
             return null;
 
-        // A concurrent first sign-in of the same login may have created its app user first: then that one signs in.
+        // Read back: a concurrent first sign-in may have created the app user, and the store may add default roles.
         var user = new AppUser(AppUserId.New(time), displayName) { Roles = Normalize(decision.Roles) };
-        return await store.CreateAsync(user, login, ct) ? user : await FindByLoginAsync(login, ct);
+        await store.CreateAsync(user, login, ct);
+        return await FindByLoginAsync(login, ct);
     }
 
     private ValueTask<AppUser?> FindByLoginAsync(UserLoginInfo login, CancellationToken ct) =>
         store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct);
+
+    // Stored roles are never written back: that would undo a change an admin makes at the same moment.
+    private async Task<AppUser> WithSourceRolesAsync(
+        AppUser user,
+        string scheme,
+        ClaimsPrincipal? signIn,
+        CancellationToken ct) => roleSource switch
+        {
+            DatabaseRoleSource => user,
+            ClaimsRoleSource claims when !claims.ReadsClaims(scheme, signIn) => user,
+            _ => await CopyRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct), ct),
+        };
 
     private async Task<AppUser> CopyRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
     {
@@ -108,18 +138,6 @@ internal sealed class AppUserSignIn(
 
         await store.SetRolesAsync(user.Id, normalized, ct);
         return user with { Roles = normalized };
-    }
-
-    private async Task<IReadOnlyList<string>> PermissionsAsync(IReadOnlyList<string> roles, CancellationToken ct)
-    {
-        var granted = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var role in roles)
-        {
-            foreach (var provider in roleProviders)
-                granted.UnionWith(await provider.GetPermissionsAsync(role, ct));
-        }
-
-        return [.. granted];
     }
 
     private static string[] Normalize(IEnumerable<string> roles) =>

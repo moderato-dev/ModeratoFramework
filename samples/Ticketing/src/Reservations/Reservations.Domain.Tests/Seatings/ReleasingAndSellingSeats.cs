@@ -10,8 +10,18 @@ public sealed class ReleasingAndSellingSeats
     public void Releasing_an_order_frees_its_held_seats_and_nobody_elses()
     {
         var seating = Stored.Seating();
-        seating.Hold(Stored.OrderId, Stored.Adults("A1", "A2"), Stored.Prices(), Stored.Clock()).AssertSuccess();
-        seating.Hold(Stored.OtherOrderId, Stored.Adults("B1"), Stored.Prices(), Stored.Clock()).AssertSuccess();
+        seating.Hold(
+            Stored.OrderId,
+            Stored.Adults("A1", "A2"),
+            Stored.Prices(),
+            Stored.MaxSeats,
+            Stored.Clock()).AssertSuccess();
+        seating.Hold(
+            Stored.OtherOrderId,
+            Stored.Adults("B1"),
+            Stored.Prices(),
+            Stored.MaxSeats,
+            Stored.Clock()).AssertSuccess();
 
         Assert.True(seating.Release(Stored.OrderId));
         Assert.False(seating.Release(Stored.OrderId));   // idempotent
@@ -24,7 +34,12 @@ public sealed class ReleasingAndSellingSeats
     {
         var clock = Stored.Clock();
         var seating = Stored.Seating();
-        seating.Hold(Stored.OrderId, Stored.Adults("A1", "A2"), Stored.Prices(), clock).AssertSuccess();
+        seating.Hold(
+            Stored.OrderId,
+            Stored.Adults("A1", "A2"),
+            Stored.Prices(),
+            Stored.MaxSeats,
+            clock).AssertSuccess();
         clock.Advance(TimeSpan.FromMinutes(16));
 
         seating.Sell(Stored.OrderId, ["A1", "A2"], clock).AssertSuccess();
@@ -40,9 +55,14 @@ public sealed class ReleasingAndSellingSeats
     {
         var clock = Stored.Clock();
         var seating = Stored.Seating();
-        seating.Hold(Stored.OrderId, Stored.Adults("A1", "A2"), Stored.Prices(), clock).AssertSuccess();
+        seating.Hold(
+            Stored.OrderId,
+            Stored.Adults("A1", "A2"),
+            Stored.Prices(),
+            Stored.MaxSeats,
+            clock).AssertSuccess();
         clock.Advance(TimeSpan.FromMinutes(16));
-        seating.Hold(Stored.OtherOrderId, Stored.Adults("A2"), Stored.Prices(), clock).AssertSuccess();
+        seating.Hold(Stored.OtherOrderId, Stored.Adults("A2"), Stored.Prices(), Stored.MaxSeats, clock).AssertSuccess();
 
         var error = seating.Sell(
             Stored.OrderId,

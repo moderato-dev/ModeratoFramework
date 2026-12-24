@@ -10,7 +10,11 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Hosting|<App Service / Container Apps / Functions>; background work in the web host (`Host:BackgroundWork`) or the worker host|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
+<!--#if (singleTenant) -->
+|Multitenancy|none: one organisation (`--single-tenant`)|
+<!--#else -->
 |Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
+<!--#endif -->
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|
@@ -30,7 +34,11 @@ dotnet run --project src/ModeratoApp.Migrator   # deploy step: migrates every da
 <!--#if (signIn) -->
 dotnet run --project tools/FakeOidc   # local sign-in: the fake OpenID Connect provider on http://localhost:5290 (personas.json)
 <!--#endif -->
+<!--#if (singleTenant) -->
+dotnet new moderato-module -n <Module> --app ModeratoApp --single-tenant
+<!--#else -->
 dotnet new moderato-module -n <Module> --app ModeratoApp
+<!--#endif -->
 <!--#if (signIn) -->
 dotnet new moderato-feature -n <UseCase> --module <Module> --aggregate <Aggregate> --kind command|query|get|lookup
 <!--#else -->

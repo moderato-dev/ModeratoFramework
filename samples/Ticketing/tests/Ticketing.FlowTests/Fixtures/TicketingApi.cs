@@ -12,6 +12,7 @@ using Payments.Infrastructure.FakePsp;
 using Payments.IntegrationTests.Fixtures;
 using Reservations.Application.Contracts;
 using Ticketing.Host;
+using Ticketing.Host.Seeding;
 using Ticketing.Migrator;
 
 namespace Ticketing.FlowTests.Fixtures;
@@ -52,6 +53,12 @@ public class TicketingApi(
         Factory.Services.GetRequiredService<InMemoryJobs>().AdvanceAsync(duration, Time.Advance, cancellationToken);
 
     protected static TimeSpan SettleTimeout => Patience;
+
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await DemoData.CreateTenantsAsync(Services, CancellationToken.None);
+    }
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
         [HostSettings.DefaultConnectionStringName];

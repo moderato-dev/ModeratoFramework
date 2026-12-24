@@ -75,14 +75,32 @@ public static class BffEndpointRouteBuilderExtensions
         TenantId? requested,
         string target)
     {
+        var scheme = session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value ?? "";
+        var userId = session.FindFirst(BffClaims.Subject)?.Value;
         if (requested is not null && SessionTenants.NameOf(context, session) != SessionTenants.NameOf(requested))
+        {
+            await BffSecurityEvents.TenantRefusedAsync(
+                context,
+                scheme,
+                BffSecurityEvents.OtherTenant,
+                requested,
+                userId);
             return TypedResults.LocalRedirect(
                 await SessionTenants.UrlInTenantAsync(context, requested, BffDefaults.TenantNoAccessPath));
+        }
 
         var tenant = SessionTenants.TenantOf(context, session);
         if (await TenantPages.IsSuspendedAsync(context, session))
+        {
+            await BffSecurityEvents.TenantRefusedAsync(
+                context,
+                scheme,
+                BffSecurityEvents.TenantSuspended,
+                tenant,
+                userId);
             return TypedResults.LocalRedirect(
                 await SessionTenants.UrlInTenantAsync(context, tenant, BffDefaults.TenantSuspendedPath));
+        }
 
         await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
         return TypedResults.LocalRedirect(await SessionTenants.UrlInTenantAsync(context, tenant, target));
@@ -241,6 +259,7 @@ public static class BffEndpointRouteBuilderExtensions
             localSignIn.NormalizeUserName(userName),
             out var retryAfter))
         {
+            // Only logged: an audit record per refused attempt would let an attacker fill the audit log.
             BffLog.LocalSignInFailed(log, "rate-limited");
             context.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(
                 CultureInfo.InvariantCulture);
@@ -257,6 +276,7 @@ public static class BffEndpointRouteBuilderExtensions
         if (outcome.Account is not { } account)
         {
             BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
+            await BffSecurityEvents.LocalSignInFailedAsync(context, outcome);
             return TypedResults.LocalRedirect(
                 $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}"
                 + $"&returnUrl={Uri.EscapeDataString(target)}");
@@ -322,6 +342,7 @@ public static class BffEndpointRouteBuilderExtensions
                 SessionTenants.TenantOf(context, context.User),
                 target),
         };
+        signOut.Items[BffCookieHandler.SignedOutByUserItem] = "1";
         if (isEverywhere)
             signOut.Items[BffCookieHandler.EverywhereItem] = "1";
         return TypedResults.SignOut(signOut,

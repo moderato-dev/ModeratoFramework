@@ -38,8 +38,8 @@ export function parseNewPackageArgs(argv) {
 // bundles (Layer.*, no code) stand outside. Names without `Moderato.`; the suffix rule wins over the table.
 const LEVEL_TABLE = {
   0: ['Results', 'StronglyTypedValues', 'StronglyTypedValues.Generators', 'Contracts', 'Localization.Generators'],
-  1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess'],
-  2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus'],
+  1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Units', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess', 'Settings'],
+  2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus', 'Settings.AzureKeyVault'],
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
@@ -78,6 +78,7 @@ export function levelRuleViolation(from, to) {
   if (typeof lf !== 'number') return undefined;
   if (typeof lt !== 'number') return `${from} (level ${lf}) references ${to} (${lt}): only bundles reference a bundle; tooling is never a runtime dependency`;
   if (family(to) === 'Testing' && family(from) !== 'Testing') return `${from} references ${to}: only tests reference Testing packages`;
+  if (family(to) === 'Modules.Audit' && family(from).startsWith('Modules.') && family(from) !== 'Modules.Audit') return `${from} references ${to}: a module audits through Moderato.Auditing, never through the audit module (ADR-0004)`;
   if (lt > lf) return `${from} (level ${lf}) references ${to} (level ${lt}): a higher level; a package references only lower levels`;
   if (lt < lf || lf === 0 || family(from) === family(to)) return undefined;
   // Test support and the host composition (Moderato.Hosting, ADR-0051) compose a host from the level-2 integrations, as an app does.

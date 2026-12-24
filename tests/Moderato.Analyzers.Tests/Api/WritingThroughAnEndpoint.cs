@@ -104,7 +104,9 @@ public sealed class WritingThroughAnEndpoint
 
     [Theory]
     [InlineData("""app.{|MOD0804:MapPost|}("/accounts", () => "1".ToCreated()).Audited("audit.a.b");""")]
-    [InlineData("""app.{|MOD0804:MapPost|}("/accounts", () => "1").Audited("audit.a.b").Produces(StatusCodes.Status201Created);""")]
+    [InlineData(
+        """app.{|MOD0804:MapPost|}("/accounts", () => "1").Audited("audit.a.b")"""
+        + ".Produces(StatusCodes.Status201Created);")]
     public Task A_create_without_an_idempotency_key_is_reported(string map) => VerifyMapAsync(map);
 
     [Fact]

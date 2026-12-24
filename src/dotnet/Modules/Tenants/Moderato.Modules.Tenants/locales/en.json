@@ -11,6 +11,6 @@
   "@tenants.slug-not-found": { "description": "TenantSlugNotFoundError." },
   "tenants.slug-in-use": "This short name is in use. Only a former one can be released.",
   "@tenants.slug-in-use": { "description": "TenantSlugInUseError." },
-  "tenants.platform-user-required": "Only platform administrators manage tenants.",
-  "@tenants.platform-user-required": { "description": "403: the signed-in user belongs to a tenant." }
+  "tenants.first-admin-not-supported": "This app does not keep tenant admins, so none can be named.",
+  "@tenants.first-admin-not-supported": { "description": "FirstAdminNotSupportedError: a named first admin needs the identity module." }
 }

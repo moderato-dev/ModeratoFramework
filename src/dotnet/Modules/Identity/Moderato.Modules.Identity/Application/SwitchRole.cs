@@ -1,0 +1,104 @@
+using Moderato.AspNetCore.Identity;
+using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Identity.Domain;
+using Moderato.Results;
+
+namespace Moderato.Modules.Identity.Application;
+
+// Off or on for a static role; default or not for every role.
+internal sealed class SwitchRole(
+    RoleCatalog catalog,
+    IRoleStore roles,
+    ManagedRoles settings,
+    ReadRoles reader,
+    TimeProvider time
+)
+{
+    public Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken) =>
+        ChangeAsync(
+            key,
+            entry => entry switch
+            {
+                { IsStatic: false } => new RoleNotStaticError(key),
+                _ when catalog.Level == RoleLevels.Tenant && key == settings.TenantAdminRole =>
+                    new LastTenantAdminError(),
+                _ => (RoleError?)null,
+            },
+            role => role.Disable(),
+            cancellationToken);
+
+    public Task<Result<RoleResponse, RoleError>> EnableAsync(string key, CancellationToken cancellationToken) =>
+        ChangeAsync(
+            key,
+            entry => entry.IsStatic ? NotHeld(entry) : new RoleNotStaticError(key),
+            role => role.Enable(),
+            cancellationToken);
+
+    public Task<Result<RoleResponse, RoleError>> MakeNotDefaultAsync(string key, CancellationToken cancellationToken) =>
+        ChangeAsync(key, _ => null, role => role.MakeNotDefault(), cancellationToken);
+
+    public async Task<Result<RoleResponse, RoleError>> MakeDefaultAsync(
+        string key,
+        int confirmedUsers,
+        CancellationToken cancellationToken)
+    {
+        if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
+            return (RoleError)new RoleNotFoundError(key);
+
+        if (entry.IsDisabled)
+            return (RoleError)new RoleDisabledError(key);
+
+        if (!entry.Levels.HasFlag(catalog.Level))
+            return (RoleError)new RoleLevelError(key);
+
+        if (NotHeld(entry) is { } refusal)
+            return refusal;
+
+        if (entry.Stored is not { IsDefault: true })
+        {
+            var role = entry.Stored ?? Role.OfStatic(key, time);
+            role.MakeDefault();
+            var saved = await roles.SaveForEveryUserAsync(role, confirmedUsers, cancellationToken);
+            if (saved.IsFailure)
+                return (RoleError)saved.Error;
+        }
+
+        return await RespondAsync(key, cancellationToken);
+    }
+
+    private async Task<Result<RoleResponse, RoleError>> ChangeAsync(
+        string key,
+        Func<RoleEntry, RoleError?> refuse,
+        Action<Role> change,
+        CancellationToken cancellationToken)
+    {
+        if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
+            return (RoleError)new RoleNotFoundError(key);
+
+        if (refuse(entry) is { } refusal)
+            return refusal;
+
+        var role = entry.Stored ?? Role.OfStatic(key, time);
+        var before = (role.IsDisabled, role.IsDefault);
+        change(role);
+        if (before != (role.IsDisabled, role.IsDefault))
+        {
+            var saved = await roles.SaveAsync(role, cancellationToken);
+            if (saved.IsFailure)
+                return (RoleError)saved.Error;
+        }
+
+        return await RespondAsync(key, cancellationToken);
+    }
+
+    private RoleError? NotHeld(RoleEntry entry) =>
+        catalog.NotHeld(entry.Permissions) is { Count: > 0 } missing
+            ? (RoleError?)new PermissionsNotHeldError(missing)
+            : null;
+
+    private async Task<Result<RoleResponse, RoleError>> RespondAsync(string key, CancellationToken cancellationToken)
+    {
+        var response = await reader.GetAsync(key, cancellationToken);
+        return response.IsSuccess ? response.Value : (RoleError)response.Error;
+    }
+}

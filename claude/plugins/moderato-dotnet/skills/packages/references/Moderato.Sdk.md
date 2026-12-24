@@ -18,7 +18,8 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
 |Tests|A project with `<IsTestProject>true</IsTestProject>` is never packed or published (`IsPackable`, `IsPublishable` false): tests lie beside the code in the module's folder|
 |Local tools|`<IsPublishable>false</IsPublishable>` in the project file (web projects too): `dotnet publish` of the solution skips the project|
-|Multitenancy|`ModeratoMultiTenancy` (default `false`; the app template sets `true`) adds the multitenancy package next to each layer package (below)|
+|Multitenancy|`ModeratoMultiTenancy` (default `false`; the app template sets `true`, `false` with `--single-tenant`) adds the multitenancy package next to each layer package (below)|
+|Units|`ModeratoUnits` (default `false`) adds the unit packages the same way (below)|
 |Gate rules|`ModeratoStrictAnalysis` (default `ContinuousIntegrationBuild`) adds `Moderato.Strict.globalconfig`: expensive rules a skill already prevents run in CI and in a local verify (`dotnet build -p:ModeratoStrictAnalysis=true`), not every build. None yet|
 
 ## Analyzers
@@ -43,6 +44,15 @@ Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</Mode
 |`Moderato.Layer.Host`|`Moderato.MultiTenancy`|
 
 `Moderato.Layer.Module` gets nothing: the `<M>.Module` project has the family through its `<M>.Api` and `<M>.Infrastructure` references. A project that lists packages by hand, or already references the family package, gets nothing extra. Proof: `scripts/tests/sdk.test.mjs`.
+
+## Units (opt-in)
+`<ModeratoUnits>true</ModeratoUnits>`, the same way, with or without multitenancy ([units.md](../../dotnet-backend/references/units.md)):
+
+|Project references|Gets|
+|-|-|
+|`Moderato.Layer.Domain.Shared` · `.Domain` · `.Contracts`|`Moderato.Units.Primitives`|
+|`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.Units`|
+|`Moderato.Layer.Host`|`Moderato.Units`|
 
 ## Lock files
 - Every project gets `packages.lock.json`; commit it. CI restores in locked mode: a stale lock file fails the build.

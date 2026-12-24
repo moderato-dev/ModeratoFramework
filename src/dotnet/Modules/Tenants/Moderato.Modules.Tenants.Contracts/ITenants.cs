@@ -15,6 +15,17 @@ public interface ITenants
     Task<Result<TenantResponse, CreateTenantError>> CreateAsync(
         NewTenant tenant,
         CancellationToken cancellationToken);
+
+    /// <summary>Creates a tenant and what belongs to it in one transaction: when <paramref name="setUp"/> fails or
+    /// throws, nothing is left behind. It gets a scope in the new tenant, runs again when the database asks for a
+    /// retry, and calls no other system; every module it writes to has the tenant module's connection
+    /// string.</summary>
+    Task<Result<TenantResponse, TError>> CreateAsync<TError>(
+        NewTenant tenant,
+        Func<CreateTenantError, TError> toError,
+        Func<IServiceProvider, CancellationToken, Task<Result<TError>>> setUp,
+        CancellationToken cancellationToken)
+        where TError : notnull;
 }
 
 /// <summary>A tenant to create.</summary>

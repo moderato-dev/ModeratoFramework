@@ -14,3 +14,5 @@ Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.UseSqlServerConnectionS
 Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions
 Moderato.Modules.Audit.Infrastructure.AuditTables
 static Moderato.Modules.Audit.AuditModuleHostApplicationBuilderExtensions.AddAuditModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.WithOwnSecurityEvents() -> Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!
+Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder.WithPlatformSecurityEvents() -> Moderato.Modules.Audit.Infrastructure.AuditModuleBuilder!

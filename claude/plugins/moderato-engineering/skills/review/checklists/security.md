@@ -1,14 +1,19 @@
 # Security
 - [ ] Every endpoint has `RequireAuthorization(<permission>)`; `AllowAnonymous()` only in an app without sign-in (`--auth none`) or for a deliberately public endpoint.
 - [ ] Object-level + tenant check on every access, in the handler (`CanAsync` + resource `AuthorizationHandler`), not the endpoint; 404 where existence is sensitive.
+- [ ] A use case that publishes a message or plans a job checks the user's permission first; the handler or job behind it has full rights within the tenant (ADR-0068). Work of a hosted service or webhook names its system actor (`RunAsSystem`).
 - [ ] Input validated at the edge; no raw input in errors.
 - [ ] Unexpected errors: generic 500 + `traceId`.
 - [ ] Message-template logging; no personal data, tokens or secrets in logs, events, outbox, audit values.
 - [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
+- [ ] A password or key an admin sets is a secret setting (`SecretReference`), never a text setting or column; no response returns it, only whether it is set.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
-- [ ] The app chose its tenant resolvers in `Program.cs`; no app code reads a tenant from a URL, header or body (webhook: `TenantSelection`); an own `ITenantResolver` only reads the request.
+- [ ] The app chose its tenant resolvers in `Program.cs`, or is single-tenant (`ModeratoMultiTenancy` `false`); no app code reads a tenant from a URL, header or body (webhook: `TenantSelection`); an own `ITenantResolver` only reads the request.
+- [ ] Sign-up of a tenant: strict rate limit; tenant, first admin and first data in one `ITenants.CreateAsync(…, setUp)`; no mail or other system inside `setUp`; the app decides who may sign up.
+- [ ] No query past the tenant or unit filter; raw SQL names both keys itself (`QueriesKeepTheIsolationFilters(typeof(...))`).
 - [ ] With app users: one role source; `UseProviderManagedUsers` only when the provider restricts who gets in; a resolver matches verified claims only.
+- [ ] Roles managed in the app: each static role has only the levels it needs, own roles only when the app needs them, a permission on a unit checked with `IAccessResolver` in the handler.
 - [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.
 - [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.
 - [ ] New package: license and maintenance checked.

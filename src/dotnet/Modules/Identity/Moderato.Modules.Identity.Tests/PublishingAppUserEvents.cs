@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Auditing.Abstractions;
+using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -52,6 +54,21 @@ public sealed class PublishingAppUserEvents(
         var added = (await EventsAsync(id)).Skip(before).ToList();
         Assert.Equal(["auditor"], Roles(Assert.Single(added)));
         Assert.Equal(["auditor"], (await FindAsync(app, id))!.Roles);
+    }
+
+    [Fact]
+    public async Task Roles_copied_at_a_sign_in_are_recorded_once_as_a_security_event_of_the_web_channel()
+    {
+        await using var app = await StartAsync();
+
+        var id = await SignInAsync(app, "audited", "bank-teller");
+        await SignInAsync(app, "audited", "bank-teller");
+
+        var record = Assert.Single(
+            await database.Database.ReadOutboxAsync("identity", "identity.audit-recorded.v1", Cancel),
+            message => message.Body.GetProperty("entityId").GetString() == id
+                && message.Body.GetProperty("scopeKey").GetString() == SecurityEventKeys.RolesChanged);
+        Assert.Equal("web", record.Body.GetProperty("channel").GetString());
     }
 
     [Fact]
@@ -207,10 +224,11 @@ public sealed class PublishingAppUserEvents(
             Cancel);
     }
 
+    // The outbox also holds the audit records of the sign-ins: those have no app user ID.
     private async Task<List<OutboxMessageRow>> EventsAsync(string id) =>
         [
             .. (await database.Database.ReadOutboxAsync("identity", cancellationToken: Cancel)).Where(
-                message => message.Body.GetProperty("appUserId").GetString() == id)
+                message => message.Body.TryGetProperty("appUserId", out var user) && user.GetString() == id)
         ];
 
     private static IEnumerable<string?> Roles(OutboxMessageRow message) =>

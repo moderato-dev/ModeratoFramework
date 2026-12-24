@@ -32,13 +32,16 @@ sink.Add(new AuditRecord
 |`AuditScopeId`|`readonly record struct` over a v7 `Guid`; `New(TimeProvider)`, `IParsable`, formats as `D`; never empty|
 |`AuditValue`|Typed value: implicit from `string`, `long` (and `int`), `decimal`, `bool`, `Guid`, `DateTimeOffset`, `DateOnly`; `Kind` + `Value`|
 |`AuditValueKind`|`Text`, `WholeNumber`, `Number`, `Flag`, `Identifier`, `Timestamp`, `Date`|
-|`AuditRecord`|One fact about one entity: record ID (relay idempotency), scope, who (user ID only), when, tenant, module/entity type/ID, action, event key, changes|
-|`AuditFieldChange(Field, OldValue?, NewValue?)`|`ValueExcluded(field)`: field only, `IsValueExcluded`|
-|`AuditAction`|`Created`, `Changed`, `Deleted`, `Read`|
+|`AuditRecord`|One fact, mostly about one entity: record ID (relay idempotency), scope, category, who (user ID, or the system actor and the user who triggered it), origin (application, channel, unit, acting-for user, session), when, tenant, module/entity type/ID, action, event key, changes, extensions (app data)|
+|`AuditFieldChange(Field, OldValue?, NewValue?)`|`ValueExcluded(field)`: field only, `IsValueExcluded`; `Row`: the child row it is about, else `null`|
+|`AuditChildRow(Id?, Action)`|A child row of the aggregate (an order line): its ID within the aggregate, created, changed or deleted|
+|`AuditAction`|`Created`, `Changed`, `Deleted`, `Read`, `Recorded` (an event, not a change)|
+|`AuditCategory`|`Change`, `Read`, `Security`, `Custom`: who may read the record|
+|`AuditSubject(EntityType, EntityId)`|What a recorded event is about|
 |`AuditLevel`|`Off` < `Basic` (who/when) < `Full` (+ field changes) < `Reads` (+ reads)|
 
 |`AuditRecordedIntegrationEvent`|Wire contract of `<module>.audit-recorded.v1`: `From(AuditRecord)`, `ToAuditRecord()`, `MessageTypeOf(module)`; not sealed (the publisher derives one CLR type per module)|
-|`AuditWireValue` · `AuditWireFieldChange`|Typed value (`kind` + invariant `value`) · field change (old/new or `isValueExcluded`)|
+|`AuditWireValue` · `AuditWireFieldChange`|Typed value (`kind` + invariant `value`) · field change (old/new or `isValueExcluded`, `row`)|
 
 ## Behaviour
 |Case|Result|

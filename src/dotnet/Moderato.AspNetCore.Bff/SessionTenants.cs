@@ -65,6 +65,16 @@ internal static class SessionTenants
         return requested is null || tenant is not null;
     }
 
+    // The app knows its members itself when the identity provider knows no tenants.
+    public static async ValueTask<bool> IsMemberAsync(
+        HttpContext context,
+        ClaimsPrincipal idToken,
+        string scheme,
+        TenantId? tenant) =>
+        tenant is { } id
+        && context.RequestServices.GetService<ITenantMembership>() is { } membership
+        && await membership.IsMemberAsync(idToken, scheme, id, context.RequestAborted);
+
     // To where a sign-in goes back: in an app with the tenant in the path, the same page of that tenant.
     public static ValueTask<string> UrlInTenantAsync(HttpContext context, TenantId? tenant, string localUrl) =>
         tenant is { } id && context.RequestServices.GetService<TenantLinks>() is { } links

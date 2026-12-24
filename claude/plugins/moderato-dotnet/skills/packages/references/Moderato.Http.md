@@ -18,7 +18,7 @@ services.AddModeratoHttpClient<MailGateway>("mail")  // BaseAddress from Moderat
 // POST is not retried unless it carries a key; the same key is sent on every attempt
 using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("charges", UriKind.Relative)).WithIdempotencyKey("charge-42");
 
-// Internal service only (IsContextPropagated = true): user, tenant, audit scope, culture
+// Internal service only (IsContextPropagated = true): user, tenant, origin, audit scope, culture
 request.WithContext(contextPropagator);
 ```
 
@@ -33,7 +33,7 @@ request.WithContext(contextPropagator);
 |Total timeout exceeded|`TimeoutException`|
 |Caller cancels|`OperationCanceledException`, not retried|
 |Request carries `Authorization` and a token handler is added|Replaced: the incoming user's token is never forwarded|
-|Third-party client (default)|Sends W3C `traceparent`/`tracestate` only; `baggage`, `user-id`, `tenant-id`, `audit-scope-*`, `culture`, `ui-culture` are removed|
+|Third-party client (default)|Sends W3C `traceparent`/`tracestate` only; `baggage`, `user-id`, `system-actor`, `triggered-by-user-id`, `tenant-id`, `origin-*`, `audit-scope-*`, `culture`, `ui-culture` are removed|
 |`IsContextPropagated = true`|Those headers and baggage pass; `WithContext` adds them (trace headers come from HttpClient)|
 |Token handler|Asks `IOutboundTokenProvider` on every attempt (an expired token is replaced); `OutboundToken` prints without its value|
 

@@ -1,3 +1,4 @@
+using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Results;
 
@@ -11,6 +12,21 @@ internal union SaveTenantError(
     {
         TenantSlugTakenError e => e,
         ConcurrencyConflictError e => e,
+    };
+}
+
+internal union CreateTenantWithAdminError(
+    InvalidTenantNameError,
+    TenantExistsError,
+    TenantSlugTakenError,
+    InvalidAdminEmailError,
+    FirstAdminNotSupportedError)
+{
+    public static implicit operator CreateTenantWithAdminError(CreateTenantError error) => error switch
+    {
+        InvalidTenantNameError e => e,
+        TenantExistsError e => e,
+        TenantSlugTakenError e => e,
     };
 }
 

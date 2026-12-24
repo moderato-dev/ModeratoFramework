@@ -5,5 +5,5 @@
   "tenants.slug-taken": "Dieser Kurzname ist bereits vergeben. Wählen Sie einen anderen.",
   "tenants.slug-not-found": "Kein Mandant hält diesen Kurznamen.",
   "tenants.slug-in-use": "Dieser Kurzname wird verwendet. Nur ein früherer kann freigegeben werden.",
-  "tenants.platform-user-required": "Nur Plattformadministratoren verwalten Mandanten."
+  "tenants.first-admin-not-supported": "Diese App verwaltet keine Mandantenadministratoren."
 }

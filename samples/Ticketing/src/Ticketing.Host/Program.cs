@@ -1,10 +1,14 @@
 using Microsoft.AspNetCore.OpenApi;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Hosting;
+using Moderato.Modules.Identity;
+using Moderato.Modules.Tenants;
 using Moderato.ServiceDefaults;
 using Ticketing.Host;
 using Ticketing.Host.Seeding;
+using Ticketing.Host.SigningUp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +16,19 @@ builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
 builder.AddModeratoBff();
+builder.AddTenantsModule(tenants => tenants
+    .UseSqlServerConnectionString(
+        HostSettings.TenantsConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .CreatedByPlatformAdmins()
+    .ReserveOldSlugs());
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString(
+        HostSettings.IdentityConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant()
+    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
+builder.AddModeratoIdentity(identity => identity.AddAppRoles());
 builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).
 builder.AddModeratoSharedSecret(HostSettings.FakePspWebhookSecretKey);
@@ -27,6 +44,7 @@ builder.Services.Configure<OpenApiOptions>("v1", options =>
             : defaultName(type);
 });
 
+builder.Services.AddScoped<SignUpHandler>();
 builder.AddAppModules();
 
 var app = builder.Build();
@@ -38,6 +56,7 @@ if (args is [DemoData.Command, ..])
 }
 
 app.UseModerato();
+SignUpEndpoint.Map(app.MapGroup("/api").RequireBffCsrfHeader());
 
 await app.RunAsync();
 

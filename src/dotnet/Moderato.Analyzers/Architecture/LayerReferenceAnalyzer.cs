@@ -6,7 +6,8 @@ namespace Moderato.Analyzers.Architecture;
 
 /// <summary>Compilation-level reference rules for module projects (<see cref="ModuleAssembly"/>), on everything the
 /// compiler sees, including transitive references: MOD0501 own-module layer direction; MOD0502 other modules only via
-/// Application.Contracts (their Domain.Shared only as a reference of that Application.Contracts); MOD0503
+/// Application.Contracts (their Domain.Shared only as a reference of that Application.Contracts), framework modules only
+/// via their .Contracts and the audit module never (ADR-0004); MOD0503
 /// Domain(.Shared) only BCL-only assemblies; MOD0504 Domain.Shared without Moderato.Domain.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class LayerReferenceAnalyzer : DiagnosticAnalyzer
@@ -74,6 +75,18 @@ public sealed class LayerReferenceAnalyzer : DiagnosticAnalyzer
             if (ModuleAssembly.TryParse(name) is { } target)
             {
                 CheckModuleReference(context, self, target, references);
+                continue;
+            }
+
+            if (FrameworkModuleReferences.IsForbidden(name))
+            {
+                context.ReportDiagnostic(
+                    Diagnostic.Create(
+                        Descriptors.ModuleReference,
+                        Location.None,
+                        self.Name,
+                        name,
+                        FrameworkModuleReferences.ModuleOf(name)));
                 continue;
             }
 
