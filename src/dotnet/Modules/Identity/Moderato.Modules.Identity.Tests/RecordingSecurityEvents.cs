@@ -52,6 +52,26 @@ public sealed class RecordingSecurityEvents(
     }
 
     [Fact]
+    public async Task An_event_of_a_tenant_does_not_wait_with_the_messages_of_that_tenant_while_it_is_suspended()
+    {
+        await using var services = Build();
+        await using var scope = services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<ISecurityEventRecorder>().RecordAsync(
+            new SecurityEvent(SecurityEventKeys.TenantSuspended) { TenantId = Tenant },
+            Token);
+
+        var headers = await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database
+            .SqlQuery<string>(
+                $"""
+                SELECT Headers AS [Value] FROM [identity].OutboxMessages
+                WHERE CAST(Body AS varchar(max)) LIKE '%tenant-suspended%'
+                """)
+            .ToListAsync(Token);
+        Assert.DoesNotContain(ContextHeaders.TenantId, Assert.Single(headers), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Roles_changed_in_the_store_are_recorded_once_with_the_tenant_and_who_did_it()
     {
         await using var services = Build();

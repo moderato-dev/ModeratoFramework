@@ -99,13 +99,18 @@ public static class JobsServiceCollectionExtensions
             provider.GetRequiredService<IContextPropagator>(),
             provider.GetRequiredService<IJobBackend>(),
             provider.GetRequiredService<TimeProvider>()));
-        services.TryAddSingleton<IRecurringJobs>(provider => new RecurringJobs(
+        services.TryAddScoped<IRecurringJobs>(provider => new RecurringJobs(
             provider.GetRequiredService<JobRegistry>(),
             provider.GetRequiredService<JobSerializer>(),
-            provider.GetRequiredService<IRecurringJobBackend>()));
+            provider.GetRequiredService<IRecurringJobBackend>(),
+            provider.GetRequiredService<ICurrentUser>()));
         services.AddHostedService(provider => new RecurringJobsSynchronizer(
             provider.GetRequiredService<JobRegistry>(),
-            provider.GetRequiredService<IRecurringJobs>(),
+            new RecurringJobs(
+                provider.GetRequiredService<JobRegistry>(),
+                provider.GetRequiredService<JobSerializer>(),
+                provider.GetRequiredService<IRecurringJobBackend>(),
+                user: null),
             provider.GetRequiredService<IRecurringJobBackend>(),
             provider.GetRequiredService<IServiceProviderIsService>(),
             Logger<RecurringJobsSynchronizer>(provider)));

@@ -1,5 +1,10 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Context;
+using Moderato.Modules.Identity.Contracts;
+using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -58,6 +63,22 @@ public sealed class ManagingOwnRoles(
         foreach (var refused in new[] { created, copied, edited, assigned, madeDefault })
             await refused.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "identity.permissions-not-held");
         await renamed.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task A_system_actor_has_every_declared_permission_without_a_role()
+    {
+        await using var app = await StartAsync();
+        await using var scope = app.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(TestTenants.Acme, null));
+        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("import"));
+
+        var access = await scope.ServiceProvider.GetRequiredService<IAccessResolver>().GetAsync(
+            TestContext.Current.CancellationToken);
+
+        Assert.True(access.Has(IdentityApp.OpenAccounts));
+        Assert.True(access.Has(IdentityApp.OpenAccounts, RolesApp.Unit));
+        Assert.False(access.Has("banking.accounts.burn"));
     }
 
     [Fact]

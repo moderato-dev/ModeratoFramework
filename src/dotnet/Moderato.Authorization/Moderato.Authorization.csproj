@@ -2,5 +2,7 @@
   <ItemGroup>
     <!-- The authorization core (IAuthorizationService, handlers, requirements) without the web framework: application layers and worker hosts. -->
     <PackageReference Include="Microsoft.AspNetCore.Authorization" />
+    <!-- ICurrentUser: the system actor of the scope. -->
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
   </ItemGroup>
 </Project>

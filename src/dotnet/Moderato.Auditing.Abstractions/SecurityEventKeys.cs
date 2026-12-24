@@ -1,7 +1,7 @@
 namespace Moderato.Auditing.Abstractions;
 
-/// <summary>The audit keys of security events. The framework records the sign-ins and the role changes; the feature
-/// (or app) that has keys, consent or suspended tenants records those.</summary>
+/// <summary>The audit keys of security events. The framework records the sign-ins, sign-outs, role changes and
+/// suspended tenants; the feature (or app) that has keys or consent records those.</summary>
 public static class SecurityEventKeys
 {
     /// <summary>A user signed in: <c>{scheme}</c>.</summary>
@@ -9,6 +9,13 @@ public static class SecurityEventKeys
 
     /// <summary>A sign-in failed: <c>{scheme}</c>, <c>{reason}</c>.</summary>
     public const string SignInFailed = "audit.security.sign-in-failed";
+
+    /// <summary>A user signed out: <c>{scheme}</c>.</summary>
+    public const string SignedOut = "audit.security.signed-out";
+
+    /// <summary>A user signed out of every tenant in this browser: <c>{scheme}</c>. Recorded once, in the tenant the
+    /// user was in.</summary>
+    public const string SignedOutEverywhere = "audit.security.signed-out-everywhere";
 
     /// <summary>A user got or lost roles: <c>{added}</c>, <c>{removed}</c>, separated by commas.</summary>
     public const string RolesChanged = "audit.security.roles-changed";
@@ -27,4 +34,7 @@ public static class SecurityEventKeys
 
     /// <summary>A tenant was suspended.</summary>
     public const string TenantSuspended = "audit.security.tenant-suspended";
+
+    /// <summary>The suspension of a tenant was lifted.</summary>
+    public const string TenantResumed = "audit.security.tenant-resumed";
 }

@@ -15,6 +15,13 @@ public static class ContextHeaders
     /// <summary>The user ID, never a token or a name.</summary>
     public const string UserId = "user-id";
 
+    /// <summary>The system actor (<see cref="ICurrentUser.SystemActor"/>); the message or job after it gets its
+    /// own.</summary>
+    public const string SystemActor = "system-actor";
+
+    /// <summary>The user behind a system actor (<see cref="ICurrentUser.TriggeredByUserId"/>).</summary>
+    public const string TriggeredByUserId = "triggered-by-user-id";
+
     /// <summary>The calling application (<see cref="WorkOrigin.Application"/>).</summary>
     public const string OriginApplication = "origin-application";
 

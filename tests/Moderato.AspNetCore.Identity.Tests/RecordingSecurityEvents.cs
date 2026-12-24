@@ -1,7 +1,11 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moderato.AspNetCore.Bff;
 using Moderato.Auditing.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity.Tests;
 
@@ -75,7 +79,76 @@ public sealed class RecordingSecurityEvents
             (failed.Key, failed.TenantId));
     }
 
+    [Fact]
+    public async Task A_persona_of_another_tenant_is_recorded_in_the_requested_one()
+    {
+        await using var app = await StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var refused = await browser.NavigateAsync(
+            $"/bff/login?scheme=persona&persona=teller&tenant={TestTenants.Globex}");
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        AssertRefused("other-tenant", Guid.Parse(TestTenants.Globex));
+    }
+
+    [Fact]
+    public async Task A_persona_of_a_suspended_tenant_is_refused_and_recorded()
+    {
+        await using var app = await IdentityApp.StartAsync(
+            identity => identity.AddPersonaSignIn(),
+            arrange: builder => builder.Services
+                .AddSingleton<ISecurityEventRecorder>(_events)
+                .Replace(ServiceDescriptor.Singleton<ITenantCatalog>(new SuspendedAcme())));
+        using var browser = app.CreateBrowser();
+
+        using var refused = await browser.NavigateAsync("/bff/login?scheme=persona&persona=teller");
+
+        Assert.Equal(BffDefaults.TenantSuspendedPath, refused.Headers.Location!.ToString());
+        Assert.Empty(browser.Cookies);
+        AssertRefused("tenant-suspended", Guid.Parse(TestTenants.Acme));
+    }
+
+    [Fact]
+    public async Task A_sign_in_to_a_tenant_the_app_does_not_know_is_recorded_without_a_tenant()
+    {
+        await using var app = await StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var refused = await app.SignInAsync(
+            browser,
+            new FakeOidcUser("u-9", "Una") { TenantId = Guid.Parse(TestTenants.Initech) });
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        AssertRefused("unknown-tenant", tenant: null);
+    }
+
+    private void AssertRefused(string reason, Guid? tenant)
+    {
+        var failed = Assert.Single(_events.All);
+        Assert.Equal(
+            (SecurityEventKeys.SignInFailed, reason, tenant, (string?)null),
+            (failed.Key, failed.Parameters["reason"].Value, failed.TenantId, failed.AccountUserId));
+    }
+
     private Task<IdentityApp> StartAsync() => IdentityApp.StartAsync(
         identity => identity.AddPersonaSignIn(),
         arrange: builder => builder.Services.AddSingleton<ISecurityEventRecorder>(_events));
+
+    private sealed class SuspendedAcme : ITenantCatalog
+    {
+        private static readonly TenantInfo Acme = new(
+            TenantId.Parse(TestTenants.Acme, null),
+            TenantSlug.From("acme"),
+            "Acme")
+        {
+            Status = TenantStatus.Suspended,
+        };
+
+        public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<TenantInfo>>([Acme]);
+
+        public Task<TenantInfo?> FindAsync(TenantId tenantId, CancellationToken cancellationToken) =>
+            Task.FromResult(Acme.Id == tenantId ? Acme : null);
+    }
 }

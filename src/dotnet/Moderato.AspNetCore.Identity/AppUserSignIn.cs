@@ -6,9 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.Auditing.Abstractions;
-using Moderato.Auditing.Primitives;
-using Moderato.Context;
 using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity;
@@ -47,17 +44,13 @@ internal sealed class AppUserSignIn(
             ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
         if (user is not { IsEnabled: true })
         {
-            await RecordAsync(new SecurityEvent(SecurityEventKeys.SignInFailed)
-            {
-                AccountUserId = user?.Id.ToString(),
-                TenantId = tenant?.Value,
-                Channel = WorkChannels.Web,
-                Parameters = new Dictionary<string, AuditValue>
-                {
-                    ["scheme"] = scheme,
-                    ["reason"] = user is null ? "refused" : "disabled",
-                },
-            }, ct);
+            await IdentitySecurityEvents.SignInFailedAsync(
+                services,
+                scheme,
+                user is null ? "refused" : "disabled",
+                tenant,
+                user?.Id,
+                ct);
             return null;
         }
 
@@ -139,12 +132,6 @@ internal sealed class AppUserSignIn(
         await store.SetRolesAsync(user.Id, normalized, ct);
         return user with { Roles = normalized };
     }
-
-    // Without an ISecurityEventRecorder (the identity module's) nothing is recorded.
-    private Task RecordAsync(SecurityEvent securityEvent, CancellationToken ct) =>
-        services.GetService<ISecurityEventRecorder>() is { } recorder
-            ? recorder.RecordAsync(securityEvent, ct)
-            : Task.CompletedTask;
 
     private static string[] Normalize(IEnumerable<string> roles) =>
         [.. roles.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];

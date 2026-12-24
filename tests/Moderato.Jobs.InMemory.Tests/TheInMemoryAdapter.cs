@@ -135,7 +135,8 @@ public sealed class TheInMemoryAdapter : JobsContract
         var nextBefore = Jobs.NextDueAt;
         await Host.SimulateDowntimeAsync(TimeSpan.FromHours(1));
 
-        await Host.Services.GetRequiredService<IRecurringJobs>()
+        await using var scope = Host.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IRecurringJobs>()
             .AddOrUpdateAsync(
                 "contract.host-tick",
                 new HostTickArgs(),

@@ -4,6 +4,5 @@
   "tenants.name-invalid": "Saisissez un nom de 128 caractères au maximum.",
   "tenants.slug-taken": "Ce nom court est déjà pris. Choisissez-en un autre.",
   "tenants.slug-not-found": "Aucun tenant ne détient ce nom court.",
-  "tenants.slug-in-use": "Ce nom court est utilisé. Seul un ancien nom peut être libéré.",
-  "tenants.platform-user-required": "Seuls les administrateurs de la plateforme gèrent les tenants."
+  "tenants.slug-in-use": "Ce nom court est utilisé. Seul un ancien nom peut être libéré."
 }

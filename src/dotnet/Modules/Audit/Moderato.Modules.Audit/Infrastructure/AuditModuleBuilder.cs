@@ -58,7 +58,8 @@ public sealed class AuditModuleBuilder
     }
 
     /// <summary>Adds <c>QUERY /api/moderato/audit/security-events/platform</c>: the security events of all tenants, for
-    /// callers with <c>identity.audit.read-platform-security</c>. Without this call the view does not exist.</summary>
+    /// platform users (in no tenant) with <c>identity.audit.read-platform-security</c>. Without this call the view does
+    /// not exist.</summary>
     public AuditModuleBuilder WithPlatformSecurityEvents()
     {
         HasPlatformSecurityEvents = true;

@@ -2308,7 +2308,27 @@
               "null",
               "string"
             ],
-            "description": "The user ID; `null` for system work."
+            "description": "The user ID; `null` for system work and an anonymous caller."
+          },
+          "systemActor": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What did it without a user: a job, a message handler, an integration; `null` for a user."
+          },
+          "triggeredByUserId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if any."
           },
           "tenantId": {
             "examples": [
@@ -2491,6 +2511,30 @@
               "string"
             ],
             "description": "The user who made the changes (user ID, never a name)."
+          },
+          "systemActor": {
+            "examples": [
+              "system:job:reservations.expire-hold"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What did it without a user: a job, a message handler, an integration."
+          },
+          "triggeredByUserId": {
+            "examples": [
+              "user-42"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user who started or scheduled the job, or caused the message (user ID)."
           },
           "application": {
             "examples": [

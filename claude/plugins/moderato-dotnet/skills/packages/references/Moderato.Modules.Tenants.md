@@ -41,7 +41,7 @@ No defaults: `AddTenantsModule` throws `InvalidOperationException` until every c
 ## Behaviour
 |Case|Result|
 |-|-|
-|Caller with a tenant|403 `tenants.platform-user-required`, whatever the permissions|
+|Caller with a tenant|403 `tenancy.platform-user-required`, whatever the permissions|
 |Old slug|`ITenantCatalog.FindBySlugAsync(old)` returns the tenant with its current slug: redirect when they differ|
 |Rename back to an own former slug|Allowed, with every policy|
 |Another policy later|Slugs that were given up before keep the date they got|
@@ -49,7 +49,7 @@ No defaults: `AddTenantsModule` throws `InvalidOperationException` until every c
 |Suspended tenant|Requests 403 `tenancy.tenant-suspended`, also with a valid token; sessions end; sign-in ends on `/bff/tenant-suspended`; jobs and outgoing messages wait and go on within a minute after `resume`; the data stays|
 |Already running at that moment|A running job and a message that was already sent are finished|
 |Change seen by the other instances|Within a second (cache: at most one query per tenant per second and instance); on the instance that made it at once|
-|Audit|Every action has its scope: `audit.tenants.created`, `.renamed`, `.suspended`, `.resumed`, `.slug-released`; entities `tenant`, `tenant-slug`|
+|Audit|Every action has its scope: `audit.tenants.created`, `.renamed`, `.suspended`, `.resumed`, `.slug-released`; entities `tenant`, `tenant-slug`. With the identity module a suspension and its end are also security events, in the tenant itself|
 
 ## Rules
 - [Multi-tenancy](../../dotnet-backend/references/multitenancy.md)

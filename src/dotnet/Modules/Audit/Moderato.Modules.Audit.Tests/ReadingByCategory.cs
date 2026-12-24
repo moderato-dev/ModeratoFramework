@@ -1,4 +1,5 @@
 using System.Net;
+using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing.Primitives;
 using Moderato.Contracts;
 using Moderato.Messaging;
@@ -106,14 +107,31 @@ public sealed class ReadingByCategory(
         var query = new AuditRecordsQuery { ScopeId = scope };
 
         var page = await SearchAsync(app, PlatformEvents, query, "operator-1", AuditPermissions.PlatformSecurityRead);
-        using var tenantAdmin = app.CreateClient(TestTenants.Acme, "admin-1", AuditPermissions.SecurityRead);
-        using var refused = await tenantAdmin.QueryAsJsonAsync(PlatformEvents, query, Token);
 
         Assert.All(page.Items, item => Assert.Equal("security", item.Category));
         Assert.Equal(
             [null, Guid.Parse(TestTenants.Globex), Guid.Parse(TestTenants.Acme)],
             page.Items.Select(r => r.TenantId));
-        await refused.AssertProblemAsync(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task The_platform_view_needs_its_right_and_a_user_without_a_tenant()
+    {
+        await using var app = await AuditApp.StartAsync(
+            database.ConnectionString,
+            configureAudit: audit => audit.WithPlatformSecurityEvents());
+        var query = new AuditRecordsQuery();
+        using var operatorWithoutRight = app.CreateClient(null, "operator-1", AuditPermissions.SecurityRead);
+        using var acmeAdmin = app.CreateClient(TestTenants.Acme, "admin-1", AuditPermissions.PlatformSecurityRead);
+        using var globexAdmin = app.CreateClient(TestTenants.Globex, "admin-2", AuditPermissions.PlatformSecurityRead);
+
+        using var noRight = await operatorWithoutRight.QueryAsJsonAsync(PlatformEvents, query, Token);
+        using var acme = await acmeAdmin.QueryAsJsonAsync(PlatformEvents, query, Token);
+        using var globex = await globexAdmin.QueryAsJsonAsync(PlatformEvents, query, Token);
+
+        await noRight.AssertProblemAsync(HttpStatusCode.Forbidden);
+        await acme.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.PlatformUserRequired);
+        await globex.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.PlatformUserRequired);
     }
 
     [Fact]
@@ -169,7 +187,7 @@ public sealed class ReadingByCategory(
         string userId,
         params string[] permissions)
     {
-        using var client = app.CreateClient(TestTenants.Acme, userId, permissions);
+        using var client = app.CreateClient(view == PlatformEvents ? null : TestTenants.Acme, userId, permissions);
         using var response = await client.QueryAsJsonAsync(view, query, Token);
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadPageAsync<AuditRecordItem>(Token);

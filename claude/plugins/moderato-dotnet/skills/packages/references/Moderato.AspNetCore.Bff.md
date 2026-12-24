@@ -51,7 +51,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |Same, no cookie (bearer client, test sign-in, webhook)|Passes: no ambient credential to abuse|
 |API without session / without permission|401 / 403 Problem Details, never a redirect|
 
-Security events: with an `ISecurityEventRecorder` ([`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)) every sign-in and every refused local sign-in is recorded; a failure to record fails the sign-in. Not recorded: rate-limited attempts (logged only, else an attacker fills the audit log) and failures at the identity provider (it has its own log).
+Security events: with an `ISecurityEventRecorder` ([`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)) every sign-in, sign-out (`everywhere=true`: once, in the tenant of the request) and refused sign-in is recorded: a refused password, a user outside the requested tenant (`other-tenant`) and a suspended tenant (`tenant-suspended`), the last two in that tenant; a failure to record fails the sign-in. Not a sign-out: a session that expired or was ended by the server. Not recorded: rate-limited attempts (logged only, else an attacker fills the audit log) and failures at the identity provider (it has its own log).
 
 ## Session
 |Aspect|Choice|
