@@ -33,6 +33,7 @@ import type { TabsProps } from './navigation/Tabs/Tabs.contract.js';
 import type { DialogProps } from './overlays/Dialog/Dialog.contract.js';
 import type { MenuProps } from './overlays/Menu/Menu.contract.js';
 import type { PopoverProps } from './overlays/Popover/Popover.contract.js';
+import type { SidePanelProps } from './overlays/SidePanel/SidePanel.contract.js';
 
 /** Every contract an adapter implements. */
 export interface UiComponents {
@@ -50,6 +51,7 @@ export interface UiComponents {
   Field: ComponentType<FieldProps>;
   ErrorSummary: ComponentType<ErrorSummaryProps>;
   Dialog: ComponentType<DialogProps>;
+  SidePanel: ComponentType<SidePanelProps>;
   Popover: ComponentType<PopoverProps>;
   Menu: ComponentType<MenuProps>;
   Tabs: ComponentType<TabsProps>;
@@ -111,6 +113,7 @@ export const contractNames = [
   'EmptyState',
   'PageHeader',
   'Tree',
+  'SidePanel',
 ] as const satisfies readonly ContractName[];
 
 // Compile-time check: `contractNames` lists every key of `UiComponents`.

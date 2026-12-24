@@ -4,6 +4,7 @@
 |-|-|
 |Server data|TanStack Query, through `@moderato-dev/api`|
 |Filters, sort, paging, tab|URL: `listSearch` route schema + `useListSearch(route)` (shell); a tab: own Zod mini `validateSearch`|
+|Record open in a `SidePanel`|URL: `useSidePanel('hall')` (shell)|
 |Other|Local component state|
 |Global store|Only if truly needed|
 

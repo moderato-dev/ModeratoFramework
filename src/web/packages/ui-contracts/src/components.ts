@@ -35,3 +35,4 @@ export const EmptyState: UiComponents['EmptyState'] = unboundComponent('EmptySta
 export const PageHeader: UiComponents['PageHeader'] = unboundComponent('PageHeader');
 export const Table: UiComponents['Table'] = unboundComponent('Table');
 export const Tree: UiComponents['Tree'] = unboundComponent('Tree');
+export const SidePanel: UiComponents['SidePanel'] = unboundComponent('SidePanel');

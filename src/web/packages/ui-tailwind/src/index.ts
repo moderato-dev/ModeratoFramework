@@ -33,4 +33,5 @@ export { Tabs } from './navigation/Tabs/Tabs.js';
 export { Dialog } from './overlays/Dialog/Dialog.js';
 export { Menu } from './overlays/Menu/Menu.js';
 export { Popover } from './overlays/Popover/Popover.js';
+export { SidePanel } from './overlays/SidePanel/SidePanel.js';
 export { Pagination, visiblePages } from './navigation/Pagination/Pagination.js';

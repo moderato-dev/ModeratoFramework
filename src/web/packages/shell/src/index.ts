@@ -115,3 +115,4 @@ export {
   type TelemetryEvent,
   type TelemetrySink,
 } from './telemetry.js';
+export { useSidePanel, type SidePanelState } from './use-side-panel.js';

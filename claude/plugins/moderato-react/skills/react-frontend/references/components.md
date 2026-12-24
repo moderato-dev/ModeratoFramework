@@ -38,3 +38,4 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [PageHeader](components/PageHeader.md): Top of every page: its title, the way back and the actions for the whole page.
 - [Table](components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
 - [Tree](components/Tree.md): Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.
+- [SidePanel](components/SidePanel.md): Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.

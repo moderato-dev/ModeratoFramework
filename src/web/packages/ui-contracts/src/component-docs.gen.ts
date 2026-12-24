@@ -2351,5 +2351,81 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "types": [
       "/** One item of a tree; with `children` it is a group. */\nexport interface TreeNode {\n  /** Unique in the whole tree; selection and expansion refer to it. */\n  id: string;\n  /** The translated name; typing letters jumps to it. */\n  label: string;\n  /** Short extra content at the end of the row: a count, a `StatusBadge`. Nothing interactive. */\n  detail?: ReactNode;\n  /** The items under it, in the order shown. None or empty: a plain item. */\n  children?: readonly TreeNode[];\n  /** Visible, but it and everything under it cannot be chosen; it still opens. @defaultValue `false` */\n  isDisabled?: boolean;\n}"
     ]
+  },
+  "SidePanel": {
+    "text": "Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.",
+    "keyboard": [
+      "Escape in the panel closes it. Modal: Tab stays inside the panel. Not modal: Tab goes through `main` and the panel."
+    ],
+    "a11y": [
+      "Named by `title`. Not modal: a `region`; a new title is announced. Modal: a `dialog`, `main` cannot be reached."
+    ],
+    "behaviour": [
+      "Not modal: `main` and the panel are side by side and both stay usable; on a narrow screen the panel comes below.",
+      "Modal: `main` is dimmed and a click outside the panel closes it.",
+      "Controlled: Escape, the close button and a click outside only call `onOpenChange(false)`.",
+      "The focus goes into the panel when the user opens it and returns to where it was on closing. A not modal panel that is open from the start (a deep link) leaves the focus alone."
+    ],
+    "props": [
+      {
+        "name": "isOpen",
+        "isRequired": true,
+        "type": "boolean",
+        "text": "Open or closed. Keep it in the URL with `useSidePanel` of the shell, so a link opens the panel too.",
+        "defaultValue": ""
+      },
+      {
+        "name": "title",
+        "isRequired": true,
+        "type": "string",
+        "text": "Heading of the panel: the name of the thing shown.",
+        "defaultValue": ""
+      },
+      {
+        "name": "main",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "The list or page the panel belongs to; always shown.",
+        "defaultValue": ""
+      },
+      {
+        "name": "children",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "Content of the panel; on the page only while open.",
+        "defaultValue": ""
+      },
+      {
+        "name": "actions",
+        "isRequired": false,
+        "type": "ReactNode",
+        "text": "Action buttons, shown last in the panel.",
+        "defaultValue": ""
+      },
+      {
+        "name": "isModal",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "`true` when the user must finish or close the panel first, e.g. to edit; `false` to walk through a list.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onOpenChange",
+        "isRequired": true,
+        "type": "(isOpen: boolean) => void",
+        "text": "The user wants to close the panel; gets `false`.",
+        "defaultValue": ""
+      }
+    ],
+    "types": []
   }
 };
