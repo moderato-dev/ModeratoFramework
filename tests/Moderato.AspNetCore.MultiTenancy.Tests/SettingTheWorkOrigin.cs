@@ -1,9 +1,7 @@
-using System.Net.Http.Json;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Moderato.Context;
 
 namespace Moderato.AspNetCore.MultiTenancy.Tests;
@@ -62,7 +60,10 @@ public sealed class SettingTheWorkOrigin
     [Fact]
     public async Task An_endpoint_of_one_channel_decides_the_channel()
     {
-        var origin = await OriginOfAsync("/mcp", new Claim("client_id", "assistant"), new Claim("acting_for", "user-7"));
+        var origin = await OriginOfAsync(
+            "/mcp",
+            new Claim("client_id", "assistant"),
+            new Claim("acting_for", "user-7"));
 
         Assert.Equal(
             new WorkOrigin { Application = "assistant", Channel = WorkChannels.Mcp, ActingForUserId = "user-7" },

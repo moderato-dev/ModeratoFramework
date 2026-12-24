@@ -3,8 +3,8 @@ using FluentMigrator;
 namespace Moderato.Modules.Audit.Migrations;
 
 /// <summary>
-/// Adds where a record comes from (application, channel, unit, acting-for user, session) and the app's own data. Records
-/// from before keep <c>NULL</c>. Public only because FluentMigrator finds exported migrations.
+/// Adds where a record comes from (application, channel, unit, acting-for user, session) and the app's own data.
+/// Records from before keep <c>NULL</c>. Public only because FluentMigrator finds exported migrations.
 /// </summary>
 [Migration(2026_12_24_0001, "audit: origin and extensions")]
 public sealed class AddAuditRecordOrigin : Migration

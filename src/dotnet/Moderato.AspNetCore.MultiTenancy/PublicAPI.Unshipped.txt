@@ -32,3 +32,15 @@ static Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtens
 Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver
 Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver.ClaimTenantResolver(string! claimType) -> void
 Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Moderato.AspNetCore.MultiTenancy.WorkChannelEndpointConventionBuilderExtensions
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ActingForUserIdClaimType.get -> string!
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ActingForUserIdClaimType.set -> void
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.Application.get -> string?
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.Application.set -> void
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ClientChannels.get -> System.Collections.Generic.IDictionary<string!, string!>!
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ClientIdClaimTypes.get -> System.Collections.Generic.IList<string!>!
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.SessionIdClaimType.get -> string?
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.SessionIdClaimType.set -> void
+Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.WorkOriginOptions() -> void
+static Moderato.AspNetCore.MultiTenancy.WorkChannelEndpointConventionBuilderExtensions.WithWorkChannel<TBuilder>(this TBuilder builder, string! channel) -> TBuilder
