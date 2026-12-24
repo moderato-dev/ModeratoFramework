@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
+using System.Net;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 using Moderato.AspNetCore.MultiTenancy;
@@ -72,6 +74,21 @@ public sealed class LimitingTheCalls
 
         Assert.Equal([200], await CallAsync(first, Anonymous));
         Assert.Equal([429], await CallAsync(second, Anonymous));
+    }
+
+    [Theory]
+    [InlineData("2001:db8:1:2::1", "2001:db8:1:2:ffff::9", 429)]
+    [InlineData("93.184.215.14", "::ffff:93.184.215.14", 429)]
+    [InlineData("2001:db8:1:2::1", "2001:db8:1:3::1", 200)]
+    public async Task Without_sign_in_the_addresses_of_one_IPv6_network_share_one_limit(
+        string first,
+        string second,
+        int expected)
+    {
+        await using var app = await StartAsync((PerUser, 1));
+
+        Assert.Equal(200, await CallFromAsync(app, first));
+        Assert.Equal(expected, await CallFromAsync(app, second));
     }
 
     [Fact]
@@ -203,6 +220,18 @@ public sealed class LimitingTheCalls
         var client = app.Client(user, tenant);
         client.DefaultRequestHeaders.Add(ClientHeader, application);
         return client;
+    }
+
+    private static async Task<int> CallFromAsync(WebApplication app, string address)
+    {
+        var context = await app.GetTestServer().SendAsync(
+            request =>
+            {
+                request.Request.Path = Anonymous;
+                request.Connection.RemoteIpAddress = IPAddress.Parse(address);
+            },
+            TestContext.Current.CancellationToken);
+        return context.Response.StatusCode;
     }
 
     private static async Task<List<int>> CallAsync(HttpClient client, string path, int times = 1)

@@ -48,8 +48,8 @@ internal sealed class SelfRegisteredClients(
         {
             return (
                 Errors.InvalidClient,
-                $"A client ID that is an address is https, has a path and at most {Applications.ClientIdMaxLength} "
-                + "characters.");
+                "A client ID that is an address is https, has a host in ASCII, a path and at most "
+                + $"{Applications.ClientIdMaxLength} characters.");
         }
 
         if (!access.IsVerified(client) && !limiter.TryAcquire(http, out _))
@@ -61,7 +61,7 @@ internal sealed class SelfRegisteredClients(
         await SaveAsync(
             clientId,
             metadata,
-            new SelfRegistration(ClientSource.MetadataDocument, registration?.RegisteredAt ?? now, now + useFor),
+            new SelfRegistration(ClientSource.MetadataDocument, ReadAgainAt: now + useFor),
             ct);
         return null;
     }
@@ -72,38 +72,56 @@ internal sealed class SelfRegisteredClients(
     {
         var clientId = $"mcp-{Guid.NewGuid():N}";
         var now = time.GetUtcNow();
-        await SaveAsync(clientId, metadata, new SelfRegistration(ClientSource.Registration, now, null), ct);
+        await SaveAsync(clientId, metadata, new SelfRegistration(ClientSource.Registration), ct);
         return (clientId, now);
     }
 
     public async Task RemoveUnusedAsync(CancellationToken ct)
     {
-        var registeredBefore = time.GetUtcNow() - options.Value.SelfRegistration.RemoveUnusedAfter;
-        foreach (var clientId in await UnusedAsync(registeredBefore, ct))
-            await applications.RemoveAsync(clientId, ct);
+        foreach (var id in await IdsAsync(ct))
+            await RemoveWhenUnusedAsync(id, ct);
     }
 
-    private async Task<List<string>> UnusedAsync(DateTimeOffset registeredBefore, CancellationToken ct)
+    private async Task<List<string>> IdsAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-        var authorizations = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
-        var old = new List<(string Id, string ClientId)>();
+        var ids = new List<string>();
         await foreach (var stored in manager.ListAsync(cancellationToken: ct))
         {
-            if (SelfRegistration.In(await manager.GetPropertiesAsync(stored, ct)) is { } registration
-                && registration.RegisteredAt < registeredBefore)
-                old.Add(((await manager.GetIdAsync(stored, ct))!, (await manager.GetClientIdAsync(stored, ct))!));
+            if (SelfRegistration.In(await manager.GetPropertiesAsync(stored, ct)) is not null)
+                ids.Add((await manager.GetIdAsync(stored, ct))!);
         }
 
-        var unused = new List<string>();
-        foreach (var (id, clientId) in old)
+        return ids;
+    }
+
+    // One client at a time: it may connect while the others are removed.
+    private async Task RemoveWhenUnusedAsync(string id, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        if (await manager.FindByIdAsync(id, ct) is not { } stored
+            || SelfRegistration.In(await manager.GetPropertiesAsync(stored, ct)) is not { } registration)
+            return;
+
+        var authorizations = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
+        var isConnected = await authorizations.FindByApplicationIdAsync(id, ct).AnyAsync(ct);
+        var now = time.GetUtcNow();
+        DateTimeOffset? unusedSince = isConnected ? null : registration.UnusedSince ?? now;
+        if (now - unusedSince > options.Value.SelfRegistration.RemoveUnusedAfter)
         {
-            if (!await authorizations.FindByApplicationIdAsync(id, ct).AnyAsync(ct))
-                unused.Add(clientId);
+            await manager.DeleteAsync(stored, ct);
+            return;
         }
 
-        return unused;
+        if (unusedSince == registration.UnusedSince)
+            return;
+
+        var descriptor = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(descriptor, stored, ct);
+        (registration with { UnusedSince = unusedSince }).AddTo(descriptor.Properties);
+        await manager.UpdateAsync(stored, descriptor, ct);
     }
 
     private Task SaveAsync(

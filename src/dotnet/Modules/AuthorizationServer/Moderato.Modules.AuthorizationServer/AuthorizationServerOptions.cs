@@ -27,14 +27,14 @@ public sealed class AuthorizationServerOptions
 /// <summary>What keeps clients that register themselves from filling the database.</summary>
 public sealed class SelfRegistrationOptions
 {
-    /// <summary>New clients per IP address per <see cref="Window"/>, on each instance; products on the allow-list do
-    /// not count. Default 20.</summary>
+    /// <summary>New clients per IP address (IPv6: per /64) per <see cref="Window"/>, on each instance; products on
+    /// the allow-list do not count. Default 20.</summary>
     public int PermitLimit { get; set; } = 20;
 
     /// <summary>Window of <see cref="PermitLimit"/>. Default 1 hour.</summary>
     public TimeSpan Window { get; set; } = TimeSpan.FromHours(1);
 
-    /// <summary>When a client that registered itself and has no connection is removed. Default 1 day.</summary>
+    /// <summary>How long a client that registered itself is kept without a connection. Default 1 day.</summary>
     public TimeSpan RemoveUnusedAfter { get; set; } = TimeSpan.FromDays(1);
 }
 

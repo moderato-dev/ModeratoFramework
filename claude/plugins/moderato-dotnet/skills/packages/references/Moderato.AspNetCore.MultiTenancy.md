@@ -97,6 +97,7 @@ app.MapPost("/webhooks/payments",
 |Endpoint or group with `.WithWorkChannel(WorkChannels.Mcp)`|That channel, whoever calls|
 
 - The user lives here, not in its own package: every API host that resolves the request context references this package (`Moderato.Layer.Api`); `Moderato.Context` stays host-neutral.
+- An own limit per client address: key it with `ClientAddress.LimitKeyOf(context.Connection.RemoteIpAddress)`. An IPv6 /64 network counts as one address, as in the framework's limits.
 
 ## Configure
 |Setting|Default|Meaning|

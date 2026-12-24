@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -10,15 +11,22 @@ namespace Moderato.Modules.AuthorizationServer;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
 internal sealed partial class ClientMetadataDocuments(
     IHttpClientFactory http,
+    TimeProvider time,
     ILogger<ClientMetadataDocuments> logger
-)
+) : IDisposable
 {
     public const string HttpClientName = "Moderato.ClientMetadataDocuments";
 
+    private const int MaximumRefused = 10_000;
+
+    private static readonly TimeSpan RefusedFor = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ShortestUse = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan UsualUse = TimeSpan.FromHours(1);
     private static readonly TimeSpan LongestUse = TimeSpan.FromDays(1);
+
+    // Until when, by client ID and per instance: a host that does not answer is not asked again at every request.
+    private readonly MemoryCache _refused = new(new MemoryCacheOptions { SizeLimit = MaximumRefused });
 
     // No redirects and no proxy: only the address that was checked is called.
     public static void AddHttpClient(IServiceCollection services) =>
@@ -43,12 +51,32 @@ internal sealed partial class ClientMetadataDocuments(
         Uri.TryCreate(clientId, UriKind.Absolute, out var uri)
         && uri.Scheme == Uri.UriSchemeHttps
         && uri.AbsoluteUri == clientId
+        && ClientMetadata.HasPlainHost(uri)
         && uri.AbsolutePath != "/"
         && uri.Fragment.Length == 0
         && uri.UserInfo.Length == 0;
 
     // Null: not usable; the log says why.
     public async Task<(ClientMetadata Metadata, TimeSpan UseFor)?> ReadAsync(string clientId, CancellationToken ct)
+    {
+        if (_refused.TryGetValue(clientId, out DateTimeOffset until) && time.GetUtcNow() < until)
+            return null;
+
+        var read = await FetchAsync(clientId, ct);
+        if (read is null)
+        {
+            _refused.Set(
+                clientId,
+                time.GetUtcNow() + RefusedFor,
+                new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = RefusedFor });
+        }
+
+        return read;
+    }
+
+    public void Dispose() => _refused.Dispose();
+
+    private async Task<(ClientMetadata Metadata, TimeSpan UseFor)?> FetchAsync(string clientId, CancellationToken ct)
     {
         try
         {

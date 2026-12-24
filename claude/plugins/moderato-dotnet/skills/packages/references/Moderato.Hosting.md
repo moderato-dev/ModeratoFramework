@@ -58,7 +58,7 @@ Over a limit: 429 with `Retry-After`. The host chooses how calls are counted, el
 
 |Setting (`Moderato:RateLimits`)|Default|Counts|
 |-|-|-|
-|`RequestsPerUser`|300|One user in one tenant, apart for the browser session and each application; without sign-in one IP address|
+|`RequestsPerUser`|300|One user in one tenant, apart for the browser session and each application; without sign-in one IP address (IPv6: one /64 network)|
 |`RequestsPerApplication`|3000|One application (client ID of an access token), all its users in one tenant together|
 |`Window`|1 min|Both|
 |`StrictRequests` · `StrictWindow`|10 · 1 min|Endpoints with `.RequireRateLimiting(ModeratoPolicies.StrictRateLimit)`: sign-up, uniqueness checks|

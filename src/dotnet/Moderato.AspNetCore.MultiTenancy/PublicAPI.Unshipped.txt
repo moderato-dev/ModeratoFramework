@@ -82,3 +82,5 @@ const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.PlatformUserRequired 
 static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.RequirePlatformUser<TBuilder>(this TBuilder builder) -> TBuilder
 Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ChannelClaimType.get -> string?
 Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ChannelClaimType.set -> void
+Moderato.AspNetCore.MultiTenancy.ClientAddress
+static Moderato.AspNetCore.MultiTenancy.ClientAddress.LimitKeyOf(System.Net.IPAddress? address) -> string!
