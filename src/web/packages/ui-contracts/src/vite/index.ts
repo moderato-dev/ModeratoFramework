@@ -38,7 +38,7 @@ function componentChunks(sources: string[], appRoot: string, user: UserConfig): 
   };
 }
 
-// Contract packages and all their users go through Vite: Node would load the unbound components and a second React context.
+// Contract packages and their users go through Vite: Node would load unbound components and a second React context.
 // The sets are often development dependencies of a feature, so they are looked up on their own.
 function inlinedPackages(sources: string[], appRoot: string, contracts: ContractPackage[]) {
   const sets = sources.filter((source) => !source.startsWith('.'));
