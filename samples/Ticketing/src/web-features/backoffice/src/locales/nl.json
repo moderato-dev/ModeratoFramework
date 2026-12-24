@@ -82,6 +82,7 @@
   "code.percentageRequired": "Geef een percentage in van 1 tot 100.",
   "code.validFrom": "Geldig vanaf",
   "code.validUntil": "Geldig tot",
+  "code.untilBeforeFrom": "Geldig tot moet op of na Geldig vanaf liggen.",
   "code.dateRequired": "Kies een datum.",
   "code.maxRedemptions": "Maximaal gebruik",
   "code.maxRequired": "Geef in hoe vaak de code mag worden gebruikt.",

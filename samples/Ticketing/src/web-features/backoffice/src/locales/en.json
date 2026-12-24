@@ -83,6 +83,7 @@
   "code.percentageRequired": "Enter a percentage from 1 to 100.",
   "code.validFrom": "Valid from",
   "code.validUntil": "Valid until",
+  "code.untilBeforeFrom": "Valid until must be on or after Valid from.",
   "code.dateRequired": "Choose a date.",
   "code.maxRedemptions": "Maximum uses",
   "code.maxRequired": "Enter how often the code may be used.",

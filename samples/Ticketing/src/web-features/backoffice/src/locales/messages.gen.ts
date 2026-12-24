@@ -168,6 +168,8 @@ export interface BackofficeMessages {
   'code.validFrom': NoParameters;
   /** Valid until */
   'code.validUntil': NoParameters;
+  /** Valid until must be on or after Valid from. */
+  'code.untilBeforeFrom': NoParameters;
   /** Choose a date. */
   'code.dateRequired': NoParameters;
   /** Maximum uses */
