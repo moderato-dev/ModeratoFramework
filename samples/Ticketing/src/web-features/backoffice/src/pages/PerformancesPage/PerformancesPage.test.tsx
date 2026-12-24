@@ -47,11 +47,34 @@ describe('Performances', () => {
     ).toBe(false);
   });
 
+  async function fillIn(start: string, end: string) {
+    const hall = await screen.findByTestId('performance-hall');
+    await waitFor(() => {
+      expect(within(hall).getAllByRole('option').length).toBeGreaterThan(1);
+    });
+    await userEvent.selectOptions(hall, within(hall).getAllByRole('option').at(-1)!);
+    await userEvent.type(screen.getByTestId('performance-title'), 'Autumn Concert');
+    await typeMoment('performance-start', start);
+    await typeMoment('performance-end', end);
+    await userEvent.click(screen.getByTestId('schedule-performance'));
+  }
+
+  it('sends the start and end as moments', async () => {
+    const { host } = await renderAt('/backoffice/performances');
+    await fillIn('012020270800P', '012020271030P');
+    await waitFor(() => {
+      expect(
+        host.calls.find((c) => c.method === 'POST' && c.path === '/api/catalog/performances')?.body,
+      ).toMatchObject({
+        startsAt: new Date('2027-01-20T20:00').toISOString(),
+        endsAt: new Date('2027-01-20T22:30').toISOString(),
+      });
+    });
+  });
+
   it('refuses an end before the start at the field', async () => {
     await renderAt('/backoffice/performances');
-    await typeMoment('performance-start', '012020270800P');
-    await typeMoment('performance-end', '012020270700P');
-    await userEvent.click(screen.getByTestId('schedule-performance'));
+    await fillIn('012020270800P', '012020270700P');
     await waitFor(() => {
       expect(screen.getByTestId('performance-end')).toHaveTextContent(
         'The end must be after the start.',
