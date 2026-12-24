@@ -185,7 +185,7 @@ public sealed class ModuleHostBuilder
         builder.Services.AddModeratoETags();
         builder.Services.AddModeratoIdempotency();
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        builder.Services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.RemoveAll<TimeProvider>();
         builder.Services.AddSingleton<TimeProvider>(time);

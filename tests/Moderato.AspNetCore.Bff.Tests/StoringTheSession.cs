@@ -86,7 +86,10 @@ public sealed class StoringTheSession
         using var second = await app.SignedInBrowserAsync(Jan);
 
         // "bff:" + 256 bits, base64url
-        Assert.Equal(2, sessions.Keys.Count(key => key.Length == 4 + 43 && !key[4..].Contains(':', StringComparison.Ordinal)));
+        Assert.Equal(
+            2,
+            sessions.Keys.Count(
+                key => key.Length == 4 + 43 && !key[4..].Contains(':', StringComparison.Ordinal)));
     }
 
     [Fact]

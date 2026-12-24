@@ -57,7 +57,8 @@ internal sealed class BffApp : IAsyncDisposable
         string environmentName = "Testing",
         bool hasSessionStore = true,
         bool isPublicClient = false,
-        bool isMultiTenant = true)
+        bool isMultiTenant = true,
+        Action<TenantResolutionBuilder>? tenants = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(isPublicClient), time);
@@ -105,7 +106,7 @@ internal sealed class BffApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         if (isMultiTenant)
-            builder.Services.AddModeratoTenantResolution();
+            builder.Services.AddModeratoTenantResolution(tenants ?? (chosen => chosen.UseClaim()));
         if (hasSessionStore)
             // the real stores run on the real clock
             builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));
@@ -115,6 +116,8 @@ internal sealed class BffApp : IAsyncDisposable
         // as UseModerato() (Moderato.Hosting) runs it
         var signIn = app.Services.GetRequiredService<ISignInPipeline>();
         app.UseModeratoProblemDetails();
+        if (isMultiTenant)
+            app.UseModeratoTenantAddress();
         app.UseAuthentication();
         signIn.UseAfterAuthentication(app);
         app.UseModeratoCurrentUser();
@@ -173,16 +176,18 @@ internal sealed class BffApp : IAsyncDisposable
     public Browser CreateBrowser() => new(_app.GetTestServer(), Time);
 
     /// <summary>
-    /// The whole sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's response.
+    /// The whole sign-in: <c>/bff/login</c> (under <paramref name="at"/>, e.g. <c>/t/acme</c>), the identity provider,
+    /// the callback. Returns the callback's response.
     /// </summary>
     public async Task<HttpResponseMessage> SignInAsync(
         Browser browser,
         FakeOidcUser user,
         string returnUrl = "/",
-        string? tenant = null)
+        string? tenant = null,
+        string at = "")
     {
         using var login = await browser.NavigateAsync(
-            $"/bff/login?returnUrl={Uri.EscapeDataString(returnUrl)}{(tenant is null ? "" : $"&tenant={tenant}")}");
+            $"{at}/bff/login?returnUrl={Uri.EscapeDataString(returnUrl)}{(tenant is null ? "" : $"&tenant={tenant}")}");
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
         return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields, isCrossSite: true);
     }
@@ -214,7 +219,9 @@ internal sealed class BffApp : IAsyncDisposable
             RoleClaimType = "realm_access.roles",
         };
         options.RedirectUris.Add("https://app.test/bff/signin-oidc");
+        options.RedirectUris.Add("https://*.app.test/bff/signin-oidc");
         options.PostLogoutRedirectUris.Add("https://app.test/bff/signout-callback-oidc");
+        options.PostLogoutRedirectUris.Add("https://*.app.test/bff/signout-callback-oidc");
         return options;
     }
 

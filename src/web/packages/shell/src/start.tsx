@@ -8,6 +8,7 @@ import { createBffAuth } from './auth.js';
 import { loadRuntimeConfig } from './config.js';
 import { followDocumentLanguage } from './shell-i18n.js';
 import { createSessionWatch } from './session.js';
+import { inTenant, tenantBaseOf } from './tenant-path.js';
 import { createEnvironmentWatch, withEnvironment } from './environment.js';
 import { createAppVersionWatch, fetchAppVersion, withAppVersion } from './version.js';
 import {
@@ -44,7 +45,8 @@ export interface StartAppOptions extends Pick<
 
 /**
  * Boots an app: loads `/config.json`, wires the API client, colour scheme, language, telemetry and banners, and renders
- * the providers and router. `signIn: false`: without the BFF.
+ * the providers and router; at a tenant's path (`tenantPath`) all of it works under that path. `signIn: false`: without
+ * the BFF.
  */
 export async function startApp({
   router,
@@ -60,15 +62,22 @@ export async function startApp({
   if (rest.i18n) {
     followDocumentLanguage(rest.i18n);
   }
-  const config = await loadRuntimeConfig(configUrl);
+  const settings = await loadRuntimeConfig(configUrl);
+  const tenantBase = tenantBaseOf(settings.tenantPath, window.location.pathname);
+  const config = inTenant(settings, tenantBase);
+  if (tenantBase !== '') {
+    router.update({ ...router.options, basepath: tenantBase });
+  }
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
-  const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
+  const auth = signIn
+    ? createBffAuth({ bffBaseUrl: config.bffBaseUrl, homeUrl: `${tenantBase}/` })
+    : false;
   const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
   const versionWatch = createAppVersionWatch(appVersion, {
     request: () => fetchAppVersion(config.apiBaseUrl),
     checkIntervalMinutes: versionCheckIntervalMinutes,
   });
-  const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl });
+  const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl, tenantBase });
   const environmentWatch = createEnvironmentWatch(config.environment);
   configureApi({
     baseUrl: config.apiBaseUrl,

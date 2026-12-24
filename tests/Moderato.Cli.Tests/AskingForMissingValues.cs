@@ -15,10 +15,11 @@ public sealed class AskingForMissingValues
     [Fact]
     public void Only_the_missing_asked_values_are_prompted_in_schema_order()
     {
-        // Given: name and worker. Asked: description, jobs, messaging, hosting, auth, timeZone, tickets, ticketKey.
+        // Given: name and worker. Asked: description, jobs, messaging, hosting, auth, apiAuth, tenants,
+        // tenantResolvers, languages, timeZone, tickets, ticketKey, modules.
         var (answers, shown) = Ask(
             """{ "name": "Ticketing", "worker": true }""",
-            "Help desk.\nhangfire\n\ncontainer-apps\nfake\n\n\n\n");
+            "Help desk.\nhangfire\n\ncontainer-apps\nfake\n\n\npath\n\n\n\n");
 
         Assert.DoesNotContain(
             "name",
@@ -26,6 +27,7 @@ public sealed class AskingForMissingValues
         Assert.Equal("Help desk.", (string?)answers["description"]);
         Assert.Equal("container-apps", (string?)answers["hosting"]);
         Assert.Equal("fake", (string?)answers["auth"]);
+        Assert.Equal("path", (string?)answers["tenantResolvers"]);
         Assert.True((bool)answers["worker"]!);
         Assert.Equal(("hangfire", "inprocess"), ((string?)answers["jobs"], (string?)answers["messaging"]));
         Assert.Equal("", (string?)answers["localFeed"]);
@@ -37,7 +39,8 @@ public sealed class AskingForMissingValues
     {
         var (answers, shown) = Ask(
             """
-            { "description": "x", "worker": false, "jobs": "inmemory", "messaging": "inprocess", "hosting": "undecided", "auth": "fake", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
+            { "description": "x", "worker": false, "jobs": "inmemory", "messaging": "inprocess", "hosting": "undecided",
+              "auth": "fake", "tenantResolvers": "path", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
             """,
             "ticketing app\nTicketing\n");
 
@@ -50,7 +53,8 @@ public sealed class AskingForMissingValues
     {
         var (answers, _) = Ask(
             """
-            { "name": "Ticketing", "description": "x", "jobs": "inmemory", "messaging": "inprocess", "hosting": "undecided", "auth": "fake", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
+            { "name": "Ticketing", "description": "x", "jobs": "inmemory", "messaging": "inprocess", "hosting": "undecided",
+              "auth": "fake", "tenantResolvers": "path", "timeZone": "", "tickets": "undecided", "ticketKey": "" }
             """,
             "y\n");
 

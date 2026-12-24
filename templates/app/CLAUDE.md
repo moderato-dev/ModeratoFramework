@@ -10,7 +10,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Hosting|<App Service / Container Apps / Functions>; background work in the web host (`Host:BackgroundWork`) or the worker host|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
-|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`|
+|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|

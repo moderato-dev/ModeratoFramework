@@ -194,6 +194,22 @@ public sealed class SigningInAtTheFakeOidcProvider : IDisposable
         Assert.Contains("S256", error.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("https://acme.localhost:7180/bff/signin-oidc", true)]
+    [InlineData("https://localhost:7180/bff/signin-oidc", false)]
+    [InlineData("https://.localhost:7180/bff/signin-oidc", false)]
+    [InlineData("https://a.b.localhost:7180/bff/signin-oidc", false)]
+    [InlineData("https://evil.test/x.localhost:7180/bff/signin-oidc", false)]
+    public void A_wildcard_registers_one_subdomain_per_tenant(string callback, bool isAllowed)
+    {
+        using var provider = Provider(options => options.RedirectUris.Add("https://*.localhost:7180/bff/signin-oidc"));
+
+        var error = Record.Exception(
+            () => provider.Authorize(AuthorizeRequest(provider, redirectUri: callback), Bob));
+
+        Assert.Equal(isAllowed, error is null);
+    }
+
     [Fact]
     public void An_unregistered_redirect_URI_is_refused()
     {

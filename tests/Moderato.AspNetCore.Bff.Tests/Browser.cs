@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.TestHost;
+using Moderato.Context;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -45,8 +46,12 @@ internal sealed class Browser : IDisposable
         SendAsync(HttpMethod.Get, pathOrUrl, hasCsrfHeader: false, authorization);
 
     /// <summary>A fetch of the shell: <c>X-CSRF: 1</c> unless <paramref name="hasCsrfHeader"/> is false.</summary>
-    public Task<HttpResponseMessage> FetchAsync(string path, HttpMethod? method = null, bool hasCsrfHeader = true) =>
-        SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader);
+    public Task<HttpResponseMessage> FetchAsync(
+        string path,
+        HttpMethod? method = null,
+        bool hasCsrfHeader = true,
+        string? tenantHeader = null) =>
+        SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader, tenantHeader: tenantHeader);
 
     /// <summary>A form post; <paramref name="isCrossSite"/>: the identity provider's auto-submitted one back to the
     /// app, without the <c>SameSite=Strict</c> cookies.</summary>
@@ -72,12 +77,15 @@ internal sealed class Browser : IDisposable
         HttpMethod method,
         string pathOrUrl,
         bool hasCsrfHeader,
-        System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null)
+        System.Net.Http.Headers.AuthenticationHeaderValue? authorization = null,
+        string? tenantHeader = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(pathOrUrl, UriKind.RelativeOrAbsolute));
         request.Headers.Authorization = authorization;
         if (hasCsrfHeader)
             request.Headers.Add("X-CSRF", "1");
+        if (tenantHeader is not null)
+            request.Headers.Add(ContextHeaders.TenantId, tenantHeader);
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
@@ -85,8 +93,9 @@ internal sealed class Browser : IDisposable
 
     private string CookieHeader(Uri uri, bool isCrossSite) => string.Join(
         "; ",
-        Cookies.Where(cookie => !(isCrossSite && cookie.IsStrict)).Where(cookie => uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal)).Select(
-            cookie => $"{cookie.Name}={cookie.Value}"));
+        Cookies.Where(cookie => !(isCrossSite && cookie.IsStrict)
+            && uri.AbsolutePath.StartsWith(cookie.Path, StringComparison.Ordinal))
+            .Select(cookie => $"{cookie.Name}={cookie.Value}"));
 
     // Name=value; Path=…; Expires=…; Max-Age=…; other attributes are kept by the server's rules (Secure, HttpOnly,
     // SameSite).

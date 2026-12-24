@@ -28,44 +28,29 @@ public static class RequestContextServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Adds multi-tenancy with the claim strategy as <see cref="ITenantResolver"/> (unless one is registered),
-    /// <see cref="TenantSelection"/>, the options and the translations of <see cref="TenancyProblemCodes"/>. Register
-    /// an <c>ITenantCatalog</c> too.</summary>
+    /// <summary>Adds multi-tenancy, how requests name their tenant (<see cref="TenantResolutionBuilder"/>),
+    /// <see cref="TenantSelection"/>, <see cref="TenantLinks"/> and the translations of
+    /// <see cref="TenancyProblemCodes"/>. Register an <c>ITenantCatalog</c> too.</summary>
     /// <param name="services">The services.</param>
-    /// <param name="configure">Changes the defaults.</param>
+    /// <param name="configure">Chooses the resolvers: one or more, no default; call it again to add more.</param>
     public static IServiceCollection AddModeratoTenantResolution(
         this IServiceCollection services,
-        Action<TenantResolutionOptions>? configure = null)
+        Action<TenantResolutionBuilder>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddModeratoMultiTenancy();
-        var options = services.AddOptions<TenantResolutionOptions>().ValidateOnStart();
-        if (configure is not null)
-            options.Configure(configure);
+        services.AddOptions<TenantResolutionOptions>().ValidateOnStart();
         services.TryAddEnumerable(
-            ServiceDescriptor.Singleton<IValidateOptions<TenantResolutionOptions>>(
-                new TenantResolutionOptionsValidator()));
-        services.TryAddScoped<ITenantResolver>(provider =>
-            new ClaimTenantResolver(provider.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.ClaimType));
+            ServiceDescriptor.Singleton<
+                IValidateOptions<TenantResolutionOptions>,
+                TenantResolutionOptionsValidator>());
         services.TryAddScoped<TenantSelection>();
+        services.TryAddScoped<RequestTenantFinder>();
+        services.TryAddScoped<TenantLinks>();
         services.Configure<ModeratoLocalizationOptions>(
             o => o.AddFrameworkResources(typeof(TenancyProblemCodes).Assembly));
-        return services;
-    }
-
-    /// <summary>Adds tenant resolution with the project's strategy <typeparamref name="TResolver"/> (scoped) instead of
-    /// the claim.</summary>
-    /// <typeparam name="TResolver">The strategy.</typeparam>
-    /// <param name="services">The services.</param>
-    /// <param name="configure">Changes the defaults.</param>
-    public static IServiceCollection AddModeratoTenantResolution<TResolver>(
-        this IServiceCollection services,
-        Action<TenantResolutionOptions>? configure = null)
-        where TResolver : class, ITenantResolver
-    {
-        services.AddModeratoTenantResolution(configure);
-        services.Replace(ServiceDescriptor.Scoped<ITenantResolver, TResolver>());
+        configure?.Invoke(new TenantResolutionBuilder(services));
         return services;
     }
 }

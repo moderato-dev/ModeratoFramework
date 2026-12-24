@@ -230,17 +230,19 @@ public static class BffHostApplicationBuilderExtensions
             oidc.Scope.Add(scope);
         oidc.TokenValidationParameters.NameClaimType = BffClaims.Name;
 
-        oidc.Events.OnTokenValidated = context =>
+        oidc.Events.OnTokenValidated = async context =>
         {
             var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value);
-            if (!SessionTenants.TryChoose(
-                idTokenTenants,
-                SessionTenants.RequestedIn(context.Properties),
-                out var tenant))
+            var requested = SessionTenants.RequestedIn(context.Properties);
+            if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant))
             {
-                context.Response.Redirect($"{context.Request.PathBase}{BffDefaults.TenantNoAccessPath}");
+                context.Response.Redirect(
+                    await SessionTenants.UrlInTenantAsync(
+                        context.HttpContext,
+                        requested,
+                        BffDefaults.TenantNoAccessPath));
                 context.HandleResponse();
-                return Task.CompletedTask;
+                return;
             }
 
             context.Properties!.Items[BffTicketStore.SignInItem] = SignInOf(context.Principal!, context.Scheme.Name);
@@ -254,7 +256,7 @@ public static class BffHostApplicationBuilderExtensions
             if (principal is null)
             {
                 context.Fail("The ID token has no 'sub' claim.");
-                return Task.CompletedTask;
+                return;
             }
 
             context.Principal = principal;
@@ -263,14 +265,21 @@ public static class BffHostApplicationBuilderExtensions
             var idToken = context.TokenEndpointResponse?.IdToken ?? context.ProtocolMessage.IdToken;
             if (!string.IsNullOrEmpty(idToken))
                 context.Properties!.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
-            return Task.CompletedTask;
         };
         oidc.Events.OnTicketReceived = async context =>
         {
+            var tenant = SessionTenants.TenantOf(context.HttpContext, context.Principal);
             if (!await TenantPages.IsSuspendedAsync(context.HttpContext, context.Principal))
+            {
+                context.ReturnUri = await SessionTenants.UrlInTenantAsync(
+                    context.HttpContext,
+                    tenant,
+                    context.ReturnUri ?? "/");
                 return;
+            }
 
-            context.Response.Redirect($"{context.Request.PathBase}{BffDefaults.TenantSuspendedPath}");
+            context.Response.Redirect(
+                await SessionTenants.UrlInTenantAsync(context.HttpContext, tenant, BffDefaults.TenantSuspendedPath));
             context.HandleResponse();
         };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>

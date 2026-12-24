@@ -119,9 +119,9 @@ try {
   // --auth is required (ADR-0036); the variants without the full run: none (no sign-in; its own short run below), windows (Negotiate
   // next to the fake provider) and local (Identity accounts in the identity module, next to the fake provider).
   step('moderato-app without --auth fails; --auth none, windows, local and --api-auth bearer generate and build');
-  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
+  if (!/auth/.test(run('dotnet', ['new', 'moderato-app', '-n', 'NoAuth', '--tenant-resolvers', 'path', '--debug:custom-hive', hive], { cwd: work, expectFailure: true }))) throw new Error('moderato-app without --auth should name the missing auth option');
   if (existsSync(join(work, 'NoAuth', 'NoAuth.slnx'))) throw new Error('moderato-app without --auth generated an app');
-  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'NoSignIn', '--auth', 'none', '--tenant-resolvers', 'header', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const noSignIn = (...path) => join(work, 'NoSignIn', ...path);
   const noSignInHost = readFileSync(noSignIn('src', 'NoSignIn.Host', 'Program.cs'), 'utf8') + readFileSync(noSignIn('src', 'NoSignIn.Host', 'appsettings.json'), 'utf8');
   if (/Bff|Bearer|"Authentication"|AddAuthentication/.test(noSignInHost) || existsSync(noSignIn('tools', 'FakeOidc')) || existsSync(noSignIn('personas.json'))) throw new Error('--auth none still generates sign-in');
@@ -130,11 +130,11 @@ try {
   if (/Moderato\.Jobs\.Hangfire|Moderato\.Messaging\.AzureServiceBus/.test(noSignInPackages)) throw new Error('the default adapters still reference Hangfire or Service Bus');
   if (existsSync(noSignIn('tools', 'E2eHost'))) throw new Error('the default adapters still generate tools/E2eHost (E2E-full on the production adapters)');
   if (/framework #210|not available/.test(readFileSync(noSignIn('scripts', 'e2e', 'run.mjs'), 'utf8'))) throw new Error('scripts/e2e/run.mjs still disables --full');
-  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'WindowsSignIn', '--auth', 'windows', '--tenant-resolvers', 'subdomain', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   if (!readFileSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'Program.cs'), 'utf8').includes('AddModeratoBffWindowsSignIn()')) throw new Error('--auth windows does not add the windows sign-in scheme');
   if (existsSync(join(work, 'WindowsSignIn', 'src', 'WindowsSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth windows still generates the start-up guard');
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
-  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--tenant-resolvers', 'session', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
   if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityModuleUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
   if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity(hasUsersPerTenant: true)')) throw new Error('--auth local does not migrate the identity module');
@@ -142,7 +142,7 @@ try {
   if (localTopics.map((topic) => topic.Name).join() !== 'identity') throw new Error('--auth local: the emulator config lacks the topic of the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
-  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
   if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
@@ -221,7 +221,7 @@ try {
   rmSync(noSignIn(), { recursive: true, force: true });
 
   step(`moderato-app -n ${APP} --auth fake --worker --tenants "contoso, fabrikam" --languages en,fr`);
-  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--tenant-resolvers', 'path', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   step('security workflow and triage files (#102)');
   for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
     if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);

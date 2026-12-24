@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
-builder.AddModeratoMultiTenancy();
+builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
 builder.AddModeratoBff();
 builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).

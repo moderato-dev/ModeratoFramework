@@ -6,8 +6,9 @@ using Moderato.Context;
 namespace Moderato.AspNetCore.MultiTenancy;
 
 /// <summary>
-/// The request's user and tenant. Order: <c>UseAuthentication()</c>, <see cref="UseModeratoCurrentUser"/>,
-/// <see cref="UseModeratoTenantResolution"/>, <c>UseAuthorization()</c>, <c>UseModeratoIdempotency()</c>, endpoints.
+/// The request's user and tenant. Order: <see cref="UseModeratoTenantAddress"/>, <c>UseAuthentication()</c>,
+/// <see cref="UseModeratoCurrentUser"/>, <see cref="UseModeratoTenantResolution"/>, <c>UseAuthorization()</c>,
+/// <c>UseModeratoIdempotency()</c>, endpoints.
 /// </summary>
 public static class RequestContextApplicationBuilderExtensions
 {
@@ -24,9 +25,22 @@ public static class RequestContextApplicationBuilderExtensions
         return app.Use(next => CurrentUserMiddleware.Create(next, options));
     }
 
-    /// <summary>Resolves the tenant of each request (<see cref="ITenantResolver"/>) into its tenant context. Signed in
-    /// without a tenant: 403; unknown tenant: 403/404; anonymous: host scope. Endpoints with
-    /// <c>SkipTenantResolution()</c> are left alone.</summary>
+    /// <summary>Handles a URL that names its tenant, for pages and API alike: moves a tenant path to the path base,
+    /// answers 404 for an unknown tenant and redirects a former slug. Starts routing after it, so call it before
+    /// static files and authentication.</summary>
+    /// <param name="app">The application.</param>
+    /// <returns>The same application, for chaining.</returns>
+    public static IApplicationBuilder UseModeratoTenantAddress(this IApplicationBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+
+        var options = app.ApplicationServices.GetRequiredService<IOptions<TenantResolutionOptions>>().Value;
+        return app.Use(next => TenantResolutionMiddleware.CreateForAddress(next, options)).UseRouting();
+    }
+
+    /// <summary>Resolves the tenant of each request (<see cref="ITenantResolver"/>) into its tenant context: 404 for an
+    /// unknown tenant or one the user does not belong to, 400 when two resolvers disagree, 403 for a signed-in request
+    /// without one; anonymous: host scope. Endpoints with <c>SkipTenantResolution()</c> are left alone.</summary>
     /// <param name="app">The application.</param>
     /// <returns>The same application, for chaining.</returns>
     public static IApplicationBuilder UseModeratoTenantResolution(this IApplicationBuilder app)

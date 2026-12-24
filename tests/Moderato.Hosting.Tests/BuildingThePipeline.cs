@@ -74,7 +74,7 @@ public sealed class BuildingThePipeline
     {
         await using var app = await TestHost.StartAsync(builder =>
         {
-            builder.AddModeratoMultiTenancy();
+            builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
             builder.Services.AddModeratoTestAuthentication();
         });
 
@@ -90,7 +90,7 @@ public sealed class BuildingThePipeline
     {
         await using var app = await TestHost.StartAsync(builder =>
         {
-            builder.AddModeratoMultiTenancy();
+            builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
             builder.Services.AddModeratoTestAuthentication();
         });
 

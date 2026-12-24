@@ -51,7 +51,7 @@ public sealed class TenantsApp : IAsyncDisposable
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
-        builder.AddModeratoMultiTenancy();
+        builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
         builder.Services.AddModeratoEndpoints();
         builder.AddTenantsModule(tenants =>
         {

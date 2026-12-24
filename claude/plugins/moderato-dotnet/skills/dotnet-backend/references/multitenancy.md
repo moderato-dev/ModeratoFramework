@@ -2,7 +2,8 @@
 
 - Tenant management is its own module: [Moderato.Modules.Tenants](../../packages/references/Moderato.Modules.Tenants.md) (create, rename, suspend at runtime; the app chooses what happens to an old slug). App code creates a tenant through `ITenants`, never in the tables. Other domains (and the application layer) never see tenants.
 - Strategy per project; the framework implements the **tenant column**: `TenantId` = a time-ordered GUID that never changes: the only key in tables, headers, messages and jobs. `TenantSlug` = the readable name (`acme`, DNS label) for people, URLs and logs; never store it as the key, a rename would touch every row (ADR-0064). Tenants (id, slug, name) come from `ITenantCatalog` (`Moderato:MultiTenancy:Tenants` in configuration, or the tenant module's database). Opt-in: `<ModeratoMultiTenancy>true</ModeratoMultiTenancy>` in `Directory.Build.props` (the app template sets it) adds the multitenancy packages next to the layer packages; `TenantId` (`Moderato.MultiTenancy.Primitives`) may travel in `Domain.Shared`, contracts and messages (ADR-0042).
-- Request: `UseModeratoCurrentUser()` + `UseModeratoTenantResolution()` (claim `tenant_id` by default, or an `ITenantResolver`) fill the scoped `ITenantContext`; the claim holds the GUID; no tenant → 403 `tenancy.tenant-required`, unknown → 403 `tenancy.tenant-unknown`, suspended → 403 `tenancy.tenant-suspended`. A client-chosen tenant (URL, header) answers 404 and the resolver checks membership.
+- Request: the app chooses its tenant resolvers in code, one or more, no default: path, subdomain, header, session choice, claim or its own ([table](../../packages/references/Moderato.AspNetCore.MultiTenancy.md#choose-the-resolvers)). They fill the scoped `ITenantContext`. Signed in without a tenant → 403 `tenancy.tenant-required`; unknown tenant or not the user's → 404 `tenancy.tenant-unknown`; two that disagree → 400 `tenancy.tenant-conflict`; suspended → 403 `tenancy.tenant-suspended`. Never read a tenant from the URL, a header or a body in app code.
+- Links: `LinkGenerator` inside a request, `TenantLinks.PathOf(slug, path)` in a mail or a job; never write `/t/acme` yourself.
 - Database: every tenant-owned row type calls `IsTenantOwned()` (`TenantId` column, query filter, save guard); the DbContext implements `ITenantIsolatedDbContext` and is registered with `.UseTenantIsolation()`. Fail-closed: a query on tenant-owned rows in host scope throws; `IgnoreQueryFilters()` is refused. Another tenant's row simply does not exist → 404.
 - Host-scope maintenance only: `using (db.TenantIsolation.BypassForHostMaintenance("reason"))` (greppable, reason required, not nested). Prefer a scope per tenant (`TenantContextAccessor.Set`). Raw SQL is not filtered: add the tenant predicate yourself.
 - Not tenant-isolated on purpose: the audit module (own nullable tenant column: host work has none; it checks the tenant on write and filters on read), outbox and inbox rows (relay runs in host scope), idempotency records (scoped by tenant in their key).
@@ -10,7 +11,7 @@
 
 |Crossing|Tenant handling|
 |-|-|
-|HTTP|Resolved from the token (claim) or the strategy|
+|HTTP|The tenant resolvers of the app|
 |Domain events|None (same module, same tenant)|
 |Integration events|`tenant-id` header in the envelope, restored in the subscriber's scope|
 |Background jobs|Captured on schedule, restored on execute; `RecurringScope.PerTenant` runs once per catalog tenant|

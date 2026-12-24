@@ -12,6 +12,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -76,7 +77,10 @@ internal sealed class PersonaAuthenticationHandler(
 
         AppUserSignIn.Mark(properties);
         await Context.SignInAsync(BffDefaults.CookieScheme, session, properties);
-        Response.Redirect(properties.RedirectUri ?? "/");
+        var target = properties.RedirectUri ?? "/";
+        if (persona.TenantId is { } home && Context.RequestServices.GetService<TenantLinks>() is { } links)
+            target = await links.PathOfAsync(TenantId.From(home), target, Context.RequestAborted);
+        Response.Redirect(target);
     }
 }
 
@@ -150,7 +154,8 @@ internal static class IdentityProblems
             context,
             StatusCodes.Status403Forbidden,
             IdentityProblemCodes.SignInRefused,
-            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known or not the user's.");
+            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known or not the "
+            + "user's.");
 
     public static Task WriteAsync(HttpContext context, int status, string code, string detail) =>
         TypedResults.Problem(

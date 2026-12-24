@@ -40,7 +40,7 @@ public sealed class BlockingAUserInOneTenant
     private static Task<IdentityApp> StartAsync() => IdentityApp.StartAsync(
         identity => identity.AddPersonaSignIn(),
         new Dictionary<string, string?> { ["Moderato:Identity:RoleRefresh"] = "EveryRequest" },
-        arrange: builder => builder.Services.AddModeratoTenantResolution<QueryTenantResolver>());
+        tenants: tenants => tenants.UseResolver<QueryTenantResolver>());
 
     private static async Task SignInAsync(Browser browser, string persona, string tenant)
     {
@@ -52,7 +52,8 @@ public sealed class BlockingAUserInOneTenant
     private sealed class QueryTenantResolver : ITenantResolver
 #pragma warning restore CA1812
     {
-        public ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
-            ValueTask.FromResult<string?>(context.Request.Query["in"].FirstOrDefault());
+        public ValueTask<TenantReference?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(
+                context.Request.Query["in"].FirstOrDefault() is { } id ? TenantReference.ById(id) : null);
     }
 }

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -182,9 +181,9 @@ public sealed class OpeningTwoTenants
         arrange: builder =>
         {
             AddInitech(builder);
-            builder.Services.AddSingleton<Gate>();
-            builder.Services.AddModeratoTenantResolution<QueryTenantResolver>();
-        });
+            builder.Services.AddSingleton(new Gate());
+        },
+        tenants: tenants => tenants.UseResolver<QueryTenantResolver>());
 
     private static void AddInitech(Microsoft.AspNetCore.Builder.WebApplicationBuilder builder)
     {
@@ -246,8 +245,9 @@ public sealed class OpeningTwoTenants
     private sealed class QueryTenantResolver : ITenantResolver
 #pragma warning restore CA1812
     {
-        public ValueTask<string?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
-            ValueTask.FromResult<string?>(context.Request.Query["in"].FirstOrDefault());
+        public ValueTask<TenantReference?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(
+                context.Request.Query["in"].FirstOrDefault() is { } id ? TenantReference.ById(id) : null);
     }
 
     internal sealed class Gate

@@ -66,7 +66,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         Action<WebApplicationBuilder>? arrange = null,
         Action<WebApplication>? map = null,
         Action<WebApplicationBuilder>? store = null,
-        bool isMultiTenant = true)
+        bool isMultiTenant = true,
+        Action<TenantResolutionBuilder>? tenants = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
@@ -127,7 +128,7 @@ internal sealed class IdentityApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
         if (isMultiTenant)
-            builder.Services.AddModeratoTenantResolution();
+            builder.Services.AddModeratoTenantResolution(tenants ?? (chosen => chosen.UseClaim()));
         arrange?.Invoke(builder);
 
         var app = builder.Build();

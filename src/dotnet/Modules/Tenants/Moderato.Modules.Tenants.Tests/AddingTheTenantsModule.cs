@@ -42,7 +42,7 @@ public sealed class AddingTheTenantsModule
         var builder = WebApplication.CreateSlimBuilder();
         if (isModuleFirst)
             AddModule(builder);
-        builder.AddModeratoMultiTenancy();
+        builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
         if (!isModuleFirst)
             AddModule(builder);
 

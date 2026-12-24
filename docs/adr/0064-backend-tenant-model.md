@@ -49,6 +49,7 @@ Accepted · backend · 2026-12-23
 - Every tenant resolver implements one interface (`ITenantResolver`); an app can add its own.
 - Two resolvers that name different tenants in one request: refused, never a silent winner.
 - An unknown tenant gives 404. The user must have a session in that tenant; the URL or header alone grants nothing.
+- Amendment (#275): a user who does not belong to the tenant gets the same 404; two resolvers that disagree get 400. A tenant path becomes the path base before routing, so every endpoint, link and sign-in page works under it unchanged, with one redirect URI for all tenants. A single tenant in the identity provider's token stays a resolver too (claim), chosen like the others.
 - With the choice in the session, all tabs share one tenant; the other resolvers let tabs differ.
 
 **The tenant in code**

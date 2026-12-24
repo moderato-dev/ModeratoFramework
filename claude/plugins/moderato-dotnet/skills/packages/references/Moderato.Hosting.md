@@ -10,7 +10,7 @@ The web host's `Program.cs` in one line per capability: `AddModeratoDefaults`, t
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 builder.AddModeratoDefaults(HostSettings.Cultures);   // languages.json: the first is the base language
-builder.AddModeratoMultiTenancy();                     // tenants from Moderato:MultiTenancy:Tenants, tenant per request
+builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/t/{tenant}"));   // tenants from Moderato:MultiTenancy:Tenants; how a request names its tenant: no default
 builder.AddModeratoBff();                              // or builder.AddModeratoBearer(); without sign-in: builder.Services.AddModeratoNoSignIn()
 builder.AddModeratoFrontend();                         // the built web app, its /config.json and the environment (Moderato:Frontend)
 builder.Services.AddOpenApi("v1");                     // in the host project: the XML comment generator intercepts this call
@@ -25,7 +25,7 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 |Capability|Line|Package|
 |-|-|-|
 |Defaults|`builder.AddModeratoDefaults(cultures)`: service defaults, auditing, localization + request cultures, Problem Details, endpoints (incl. `AddAuthorization`), ETags, idempotency, OpenAPI conventions, current user|`Moderato.Hosting`|
-|Multi-tenancy|`builder.AddModeratoMultiTenancy()`; own resolver: `builder.Services.AddModeratoTenantResolution<TResolver>()` after it|`Moderato.AspNetCore.MultiTenancy`|
+|Multi-tenancy|`builder.AddModeratoMultiTenancy(tenants => ...)` with one or more [tenant resolvers](Moderato.AspNetCore.MultiTenancy.md#choose-the-resolvers)|`Moderato.AspNetCore.MultiTenancy`|
 |Cookie BFF|`builder.AddModeratoBff()` (+ `AddModeratoBffWindowsSignIn()`, `AddModeratoBffLocalSignIn<TUser>()`, a session store)|`Moderato.AspNetCore.Bff`|
 |Bearer tokens|`builder.AddModeratoBearer()` (`Authentication:Schemes:Bearer`)|`Moderato.Hosting`|
 |No sign-in|`builder.Services.AddModeratoNoSignIn()`|`Moderato.AspNetCore.Endpoints`|
@@ -34,7 +34,7 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 ## Frontend (ADR-0028, ADR-0054)
 `AddModeratoFrontend()` binds `ModeratoFrontendOptions` (`Moderato:Frontend`, validated on start); `UseModerato` then calls `UseModeratoFrontend()`:
 - Every response: header `Moderato-Environment: <Environment>` (CORS exposes it), for a web app hosted apart.
-- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`; `GET /config.json` = the built `config.json` + `environment` (no-cache; also for a signed-in user without a tenant). No build: API only.
+- Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`; `GET /config.json` = the built `config.json` + `environment` and, with `UsePath`, `tenantPath` (no-cache; also for a signed-in user without a tenant). No build: API only.
 
 |Key|Default|In `config.json` `environment`|
 |-|-|-|
@@ -49,18 +49,19 @@ The eject: put these calls in place of the `UseModerato` line, in this order, an
 1. `app.UseModeratoServiceDefaults()`
 2. `app.UseRequestLocalization()`: the cultures of `AddModeratoDefaults`; before Problem Details, so outer 404/401/500 problems are translated
 3. `app.UseModeratoProblemDetails()`
-4. With `AddModeratoFrontend()`: `app.UseModeratoFrontend()`
-5. `beforeAuthentication(app)`
-6. `app.UseAuthentication()`
-7. With `AddModeratoBff()`: `app.UseModeratoBff()`
-8. `app.UseModeratoCurrentUser()`
-9. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
-10. `app.UseAuthorization()`
-11. `app.UseModeratoIdempotency()`
-12. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
-13. `.MapModules()` on the app, or on that group
-14. `app.MapModeratoOpenApi()`
-15. `app.MapModeratoHealthEndpoints()`
+4. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantAddress()`: before static files, so a tenant path or subdomain also serves the web app
+5. With `AddModeratoFrontend()`: `app.UseModeratoFrontend()`
+6. `beforeAuthentication(app)`
+7. `app.UseAuthentication()`
+8. With `AddModeratoBff()`: `app.UseModeratoBff()`
+9. `app.UseModeratoCurrentUser()`
+10. With `AddModeratoMultiTenancy()`: `app.UseModeratoTenantResolution()`
+11. `app.UseAuthorization()`
+12. `app.UseModeratoIdempotency()`
+13. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
+14. `.MapModules()` on the app, or on that group
+15. `app.MapModeratoOpenApi()`
+16. `app.MapModeratoHealthEndpoints()`
 
 ## Rules
 - A sign-in package plugs into `UseModerato` through `ISignInPipeline` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md)): middleware after authentication, its endpoints, the module group. One per host.

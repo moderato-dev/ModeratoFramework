@@ -12,7 +12,7 @@ The server side of the cookie BFF of `@moderato-dev/shell` (`auth.ts`): OpenID C
 ```csharp
 // Host (templates/app/src/ModeratoApp.Host/Program.cs)
 builder.AddModeratoDefaults(HostSettings.Cultures);
-builder.AddModeratoMultiTenancy();
+builder.AddModeratoMultiTenancy(tenants => tenants.UseSessionChoice());   // or UsePath, UseSubdomain, ...
 builder.AddModeratoBff();            // the cookie BFF; bearer tokens instead: builder.AddModeratoBearer()
 var app = builder.Build();
 app.UseModerato();                   // UseModeratoBff() after authentication, MapModeratoBff(), the module group with RequireBffCsrfHeader()
@@ -25,7 +25,7 @@ app.UseModerato();                   // UseModeratoBff() after authentication, M
 ```
 From a script (curl): the sign-in is a `form_post` hop: after the login form the provider answers an auto-submit form to `/bff/signin-oidc`; post its `code`, `iss`, `state` and `session_state` there with the same cookie jar.
 
-Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`, post-logout redirect URI `https://<host>/bff/signout-callback-oidc`.
+Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`, post-logout redirect URI `https://<host>/bff/signout-callback-oidc`. The same two for every tenant path; with subdomains two per tenant until #246.
 
 ## Contract (`auth.ts`)
 |Request|Answer|
@@ -36,12 +36,12 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`GET /bff/login?scheme=local&returnUrl=/x`|302 to `/bff/login/local?returnUrl=/x`, the sign-in form|
 |`GET /bff/login/local?returnUrl=/x`|200 HTML form (user name, password, antiforgery token; `no-store`, CSP `frame-ancestors 'none'`, no script); signed in: 302 to `/x`. Only with the `local` scheme|
 |`POST /bff/login/local` (form: `userName`, `password`, `returnUrl`, `__RequestVerificationToken`)|Antiforgery, then `CheckPasswordSignInAsync` with lockout: session cookie (`sub` = Identity user id), 302 to `returnUrl`. Wrong password, unknown user, locked out or not allowed: 302 back to the form with `error=sign-in-failed` (one message, no account enumeration), an information log with the reason only (no user name, no password; two-factor accounts too). No or invalid token: 400 `bff.sign-in-form-invalid`. Over a limit: 429 `bff.sign-in-rate-limited` + `Retry-After`, password not checked|
-|`GET /bff/login?tenant=<tenant id>&returnUrl=/x`|Asks for that tenant (also: the tenant the request names itself). Signed in there: 302 to `/x`; else a sign-in, which ends on `/bff/tenant-no-access` without a session when the user does not belong to it (persona: 403)|
+|`GET /bff/login?tenant=<tenant id>&returnUrl=/x`|Asks for that tenant (also: the tenant the request names itself, `/t/acme/bff/login`; both and different: 400 `tenancy.tenant-conflict`). With `UsePath` a sign-in returns under the path of its tenant. Signed in there: 302 to `/x`; else a sign-in, which ends on `/bff/tenant-no-access` without a session when the user does not belong to it (persona: 403)|
 |`GET /bff/login` without `Authority`|Challenges the first additional sign-in scheme (`windows`, `local`)|
 |`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first (when `Authority` is set), then `AdditionalSignInSchemes` (`no-store`)|
 |`GET /bff/signed-in`|The page the shell's session-expired dialog signs in to (`/bff/login?returnUrl=/bff/signed-in`, a new tab): posts `signed-in` on `BroadcastChannel('moderato-session')` and closes itself; static, `no-store`, CSP allows only its own script by hash (ADR-0047)|
 |Callback `POST /bff/signin-oidc`|Session cookie, 302 to `returnUrl`; not a local path (`//host`, `/\host`, absolute, control characters) → `/`|
-|`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing? }` (`no-store`); no session 401. `isTenantMissing: true`: the tenant is a claim of the session (default strategy) and this user has none; the shell shows a message. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
+|`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing? }` (`no-store`); no session 401. `isTenantMissing: true`: the session names the tenant (`UseSessionChoice()`, `UseClaim()`) and this user has none; the shell shows a message. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
 |`GET /bff/tenant-suspended`|The page a sign-in to a suspended tenant ends on (every provider; texts en, nl, fr, de); an open session of that tenant ends at its next request (401)|
 |`GET /bff/tenant-no-access`|The page a sign-in ends on as a user outside the requested tenant (texts en, nl, fr, de)|
 |`GET /bff/logout?sid=<id>&returnUrl=/x`|Ends the session of this tenant (app without tenants: also clears the cookie), 302 to `end_session_endpoint` (`id_token_hint`, `client_id`, `post_logout_redirect_uri`), then to `/x`. Signs out the current login's scheme only (`bff_scheme` claim, default OpenID Connect), and only when it can sign out (a persona: cookie only, 302 to `/x`)|
@@ -55,7 +55,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |Aspect|Choice|
 |-|-|
 |Cookie|`__Host-bff`, `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`, no domain, persistent (`Expires`; ADR-0047). One per browser; it holds only a key, new at every sign-in; the old key is refused|
-|Session per tenant (ADR-0064)|Behind the key the server keeps one session per tenant, each with its own app user, permissions and expiry; the tenant the request names picks it, so two tabs in two tenants both work. No session in that tenant: 401, never the session of another. A request that names no tenant gets the last signed-in one when the tenant is a claim of the session, else the session without a tenant (platform). Suspending a tenant, or disabling a user in it, ends only that session. App without tenants: one session|
+|Session per tenant (ADR-0064)|Behind the key the server keeps one session per tenant, each with its own app user, permissions and expiry; the tenant the request names picks it, so two tabs in two tenants both work. No session in that tenant: 401, never the session of another. A request that names no tenant gets the last signed-in one with `UseSessionChoice()` or `UseClaim()`, else the session without a tenant (platform). Suspending a tenant, or disabling a user in it, ends only that session. App without tenants: one session|
 |Sign-ins at the same moment|From tabs that share the cookie: both sessions stay. The very first sign-in in two tabs at once (no cookie yet): the last one stays, the other tab signs in again|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
 |Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token. `windows`: `sub` = SID (required: the login's provider key, ADR-0036), `name` = account name (`CONTOSO\alice`), `permission` per mapped group (the identity's role claims: group SIDs). `local`: `sub` = Identity user id (the login's provider key), `name` = user name, `email`, `permission` per mapped role claim of the account (Identity's `IUserClaimsPrincipalFactory`, e.g. `UserManager.AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`)|

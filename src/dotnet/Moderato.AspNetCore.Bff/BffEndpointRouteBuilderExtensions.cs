@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -75,13 +76,16 @@ public static class BffEndpointRouteBuilderExtensions
         string target)
     {
         if (requested is not null && SessionTenants.NameOf(context, session) != SessionTenants.NameOf(requested))
-            return TypedResults.LocalRedirect($"{context.Request.PathBase}{BffDefaults.TenantNoAccessPath}");
+            return TypedResults.LocalRedirect(
+                await SessionTenants.UrlInTenantAsync(context, requested, BffDefaults.TenantNoAccessPath));
 
+        var tenant = SessionTenants.TenantOf(context, session);
         if (await TenantPages.IsSuspendedAsync(context, session))
-            return TypedResults.LocalRedirect($"{context.Request.PathBase}{BffDefaults.TenantSuspendedPath}");
+            return TypedResults.LocalRedirect(
+                await SessionTenants.UrlInTenantAsync(context, tenant, BffDefaults.TenantSuspendedPath));
 
         await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
-        return TypedResults.LocalRedirect(target);
+        return TypedResults.LocalRedirect(await SessionTenants.UrlInTenantAsync(context, tenant, target));
     }
 
     private static async Task<IResult> Login(
@@ -103,10 +107,20 @@ public static class BffEndpointRouteBuilderExtensions
                 BffProblemCodes.UnknownSignInScheme,
                 "The scheme is not one of the sign-in schemes of /bff/schemes.");
 
-        var requested = await SessionTenants.TenantOfRequestAsync(context, context.RequestAborted)
-            ?? (SessionTenants.IsMultiTenant(context) ? tenant : null);
+        var named = (await SessionTenants.TenantOfRequestAsync(context, context.RequestAborted))?.Id;
+        if (named is not null && tenant is not null && named != tenant)
+            return Problems.Create(
+                StatusCodes.Status400BadRequest,
+                TenancyProblemCodes.TenantConflict,
+                "The URL or a header names another tenant than the tenant parameter.");
+
+        var requested = named ?? (SessionTenants.IsMultiTenant(context) ? tenant : null);
         if (await IsSignedInToAsync(context, store, requested))
-            return TypedResults.LocalRedirect(target);
+            return TypedResults.LocalRedirect(
+                await SessionTenants.UrlInTenantAsync(
+                    context,
+                    requested ?? SessionTenants.TenantOf(context, context.User),
+                    target));
 
         // Windows authenticates the request itself: sign only the mapped user into the session cookie, once, never the
         // raw Windows principal.
@@ -131,7 +145,16 @@ public static class BffEndpointRouteBuilderExtensions
             return await SignInToTenantAsync(context, session, requested, target);
         }
 
+        ReturnToTheRegisteredUrl(context);
         return TypedResults.Challenge(SignInState(context, requested, target), [signInScheme]);
+    }
+
+    // One redirect URI at the identity provider for every tenant path: /bff/signin-oidc, not /t/acme/bff/signin-oidc.
+    private static void ReturnToTheRegisteredUrl(HttpContext context)
+    {
+        if (context.Features.Get<TenantPathFeature>() is { } path
+            && context.Features.Get<IAuthenticationFeature>() is { } authentication)
+            authentication.OriginalPathBase = path.RootPathBase;
     }
 
     private static async Task<bool> IsSignedInToAsync(HttpContext context, BffTicketStore store, TenantId? requested)
@@ -238,7 +261,7 @@ public static class BffEndpointRouteBuilderExtensions
         return await SignInToTenantAsync(
             context,
             BffClaims.ToLocalSessionPrincipal(account, BffDefaults.LocalScheme, bff.Value, permissions.Value.ClaimType),
-            await SessionTenants.TenantOfRequestAsync(context, context.RequestAborted),
+            (await SessionTenants.TenantOfRequestAsync(context, context.RequestAborted))?.Id,
             target);
     }
 
@@ -268,7 +291,7 @@ public static class BffEndpointRouteBuilderExtensions
         IAuthenticationSchemeProvider schemes,
         string? sid,
         string? returnUrl,
-        bool everywhere = false)
+        [FromQuery(Name = "everywhere")] bool isEverywhere = false)
     {
         var target = LocalPath(returnUrl);
         if (!IsSignedIn(context.User))
@@ -287,8 +310,15 @@ public static class BffEndpointRouteBuilderExtensions
         var canSignOut = await schemes.GetSchemeAsync(
             signInScheme) is { } scheme && typeof(IAuthenticationSignOutHandler).IsAssignableFrom(
             scheme.HandlerType);
-        var signOut = new AuthenticationProperties { RedirectUri = target };
-        if (everywhere)
+        ReturnToTheRegisteredUrl(context);
+        var signOut = new AuthenticationProperties
+        {
+            RedirectUri = await SessionTenants.UrlInTenantAsync(
+                context,
+                SessionTenants.TenantOf(context, context.User),
+                target),
+        };
+        if (isEverywhere)
             signOut.Items[BffCookieHandler.EverywhereItem] = "1";
         return TypedResults.SignOut(signOut,
             canSignOut ? [BffDefaults.CookieScheme, signInScheme] : [BffDefaults.CookieScheme]);

@@ -9,7 +9,8 @@ await startApp({ router, queryClient, layout: Layout, i18n, appVersion: import.m
 It watches the colour scheme (other tabs' picks), keeps `<html lang>` on the i18n language (WCAG 3.1.1), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
 ## Runtime config (`/config.json`)
-The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/config.json` = that file + `environment` from its configuration (`Moderato:Frontend`, `Moderato.Hosting` page).
+The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/config.json` = that file + `environment` from its configuration (`Moderato:Frontend`, `Moderato.Hosting` page) + `tenantPath` when the URL names the tenant (`tenants.UsePath`).
+- `tenantPath` (`/t/{tenant}`): on `/t/acme/orders` the shell sets the router's basepath and the base of the API and the BFF to `/t/acme`. Routes, `<Link>` and API calls in features stay `/orders`: never write the tenant. The dev server reads it from `public/config.json`.
 
 |Key|Meaning|
 |-|-|
