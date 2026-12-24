@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.Json;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;
 using Reservations.Domain.Shared.Orders;
@@ -72,6 +74,30 @@ public sealed class RememberingAppUsers(
         await api.PassAsync(TimeSpan.FromSeconds(1), Cancellation);
 
         Assert.Equal(OrderState.Pending, (await buyer.OrderAsync(orderId)).State);
+    }
+
+    [Fact]
+    public async Task A_sign_in_is_a_security_event_that_only_the_own_tenant_finds()
+    {
+        var userId = await api.SignInAsync(Buyer("audited", "viewer"));
+        using var auditor = api.Client(TicketingApi.Acme, "auditor@acme", "identity.audit.read-security");
+        using var globexAuditor = api.Client(TicketingApi.Globex, "auditor@globex", "identity.audit.read-security");
+
+        await api.SettleAsync(async () => await SignInsAsync(auditor, userId) == 1, Cancellation);
+
+        Assert.Equal(1, await SignInsAsync(auditor, userId));
+        Assert.Equal(0, await SignInsAsync(globexAuditor, userId));
+    }
+
+    private static async Task<int> SignInsAsync(HttpClient client, string userId)
+    {
+        using var response = await client.QueryAsync(
+            "/api/moderato/audit/records",
+            new { module = "identity", entityType = "user", entityId = userId, category = "security", pageSize = 100 });
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+        var page = await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
+        return page.GetProperty("items").EnumerateArray().Count(
+            record => record.GetProperty("scopeKey").GetString() == "audit.security.signed-in");
     }
 
     private HttpClient Client(string userId) =>
