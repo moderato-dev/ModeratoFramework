@@ -270,3 +270,6 @@ virtual Moderato.Testing.Integration.DatabaseFixture.InitializeAsync() -> System
 virtual Moderato.Testing.Integration.DatabaseFixture.MigrateAsync(string! connectionString, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual Moderato.Testing.Integration.ModuleFixture<TModule>.ConfigureHost(Moderato.Testing.Integration.ModuleHostBuilder! builder) -> void
 virtual Moderato.Testing.Integration.ModuleFixture<TModule>.OtherConnectionStringNames.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
+Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
+Moderato.Testing.Integration.ModuleHostBuilder.WithoutMultiTenancy() -> Moderato.Testing.Integration.ModuleHostBuilder!
