@@ -85,7 +85,7 @@ function passes(label, args, expected) {
 function isRed(label, args, mustMention) {
   const [out, took] = timed(() => run('dotnet', ['test', ...lockFree, ...args], { cwd: app, expectFailure: true }));
   for (const text of mustMention) if (!out.includes(text)) { console.error(out); throw new Error(`${label}: red, but the output lacks "${text}"`); }
-  console.log(`   test: red first, as designed (${label})${took}`);
+  console.log(`   test: red until implemented, as designed (${label})${took}`);
 }
 const hasDocker = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 let sqlContainer;

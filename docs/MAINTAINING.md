@@ -91,7 +91,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 ## Cadence
 |When|What|
 |-|-|
-|Every issue|test first; `status/implemented` with commits + how it was verified; owner closes|
+|Every issue|tests (rule: `dotnet-testing` skill, "When a test is needed"); `status/implemented` with commits + how it was verified; the deliver workflow closes it at release, once its tester passed it|
 |Every milestone|summary on its lead issue, self-review, questions to the owner|
 |Weekly|patch release; the weekly dependency PRs (Monday; Renovate, ADR-0037); triage new issues and gap entries|
 |Critical CVE|patch release as fast as possible|

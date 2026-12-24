@@ -57,6 +57,51 @@ public static class VersionedSaveExtensions
         return context.SaveAggregateAsync(aggregate, aggregate, cancellationToken);
     }
 
+    /// <summary>As <c>SaveAggregateAsync(aggregate, ct)</c>, and a violated unique index of <paramref name="errors"/>
+    /// is its domain error. Nothing of that save is stored; the context then tracks nothing, so a later save cannot
+    /// repeat it. Any other database error is still an exception.</summary>
+    /// <exception cref="InvalidOperationException">An index of <paramref name="errors"/> is not in the model, or
+    /// <paramref name="aggregate"/> is stored and <paramref name="errors"/> has no conflict error (a bug).</exception>
+    public static async Task<Result<TError>> SaveAggregateAsync<TAggregate, TError>(
+        this DbContext context,
+        TAggregate aggregate,
+        SaveErrors<TAggregate, TError> errors,
+        CancellationToken cancellationToken)
+        where TAggregate : AggregateRoot
+        where TError : notnull
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(aggregate);
+        ArgumentNullException.ThrowIfNull(errors);
+
+        errors.RequireIndexesIn(context.Model);
+        var loadedVersion = aggregate.Version;
+        if (loadedVersion != 0 && errors.Conflict is null)
+        {
+            throw new InvalidOperationException(
+                $"The {typeof(TAggregate).Name} aggregate is stored (version {loadedVersion}), so its save can "
+                + "conflict: give its SaveErrors the error of a version conflict.");
+        }
+
+        try
+        {
+            var saved = await context.SaveAggregateAsync(aggregate, cancellationToken).ConfigureAwait(false);
+            if (saved.IsSuccess)
+                return Result.Ok();
+
+            return errors.Conflict is { } conflict
+                ? conflict(saved.Error)
+                : throw new InvalidOperationException(
+                    $"A new {typeof(TAggregate).Name} aggregate cannot conflict: another change of this context did.");
+        }
+        catch (DbUpdateException exception) when (errors.Find(exception) is { } toError)
+        {
+            context.ChangeTracker.Clear();
+            ((IVersionedAggregate)aggregate).AcceptStoredVersion(loadedVersion);
+            return toError(aggregate);
+        }
+    }
+
     /// <summary>Saves all changes of <paramref name="context"/> only if the stored version is still
     /// <paramref name="loadedVersion"/>; the row then gets <c>loadedVersion + 1</c> (1 for a new aggregate).</summary>
     /// <exception cref="InvalidOperationException">The row is not tracked, or its type has no version (a

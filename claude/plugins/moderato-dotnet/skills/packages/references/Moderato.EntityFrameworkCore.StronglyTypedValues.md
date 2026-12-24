@@ -55,6 +55,7 @@ LINQ over a converted member's `Value` (`c.Email.Value.StartsWith(…)`) does no
 
 - `StronglyTypedValueConverter<TSelf, TValue>`: `x.Value` ↔ `TSelf.From(value)` (no validation) (through a generic helper: expression trees cannot call static abstract members).
 - `UseStronglyTypedValues` registers per ID `Properties<TId>().HaveConversion(...)` (properties, keys, foreign keys, `TId?`), `DefaultTypeMapping<TId>()` (query parameters, `FromSql`) and a convention for the elements of a primitive collection (`List<TId>`; `Properties<T>` does not reach elements).
+- A primitive collection is a list or an array: EF Core refuses a `HashSet<T>`, and maps no `IReadOnlyCollection<T>`. The domain keeps a private `List<OrderId> _orders` behind its read-only property: `Ignore` the property and map the field, `PrimitiveCollection<List<OrderId>>("_orders").HasColumnName("Orders")`.
 - Explicit configuration wins: `Property(r => r.Id).ValueGeneratedNever()` keeps an `int`/`long` key out of identity; `ElementType(e => e.HasConversion(...))` replaces the element converter.
 - The model is cached per DbContext type: the catalogs of the first instance count. Catalogs are app-wide singletons, so that is all of them.
 

@@ -3,7 +3,7 @@ export const meta = {
   description: 'Fix GitHub issues in waves: implement in a worktree, independent review, fix once, merge into the phase branch',
   whenToUse: 'A planned set of decided issues (e.g. #219 tracking list). args: {base: "feature/<release>", waves: [[215,217],[214]], lessons, mergeGates, progress}',
   phases: [
-    { title: 'Implement', detail: 'one worktree agent per issue, test first' },
+    { title: 'Implement', detail: 'one worktree agent per issue, with tests' },
     { title: 'Review', detail: 'independent reviewer reads the diff against the issue' },
     { title: 'Fix', detail: 'one fix round on review findings, then re-review' },
     { title: 'Merge', detail: 'serial merge into the base branch, issue status' },
@@ -57,7 +57,7 @@ const lean = `Token rules: read only what the task needs; long builds/tests run 
 
 const implement = n => agent(
   `Implement GitHub issue #${n} (gh issue view ${n}). Branch fix/${n}, worked on detached: git fetch origin && git checkout --detach origin/${base}. If origin/fix/${n} already exists it holds unfinished, unreviewed work: check that out detached instead, merge origin/${base} into it and check everything on it.
-Follow the issue's "Done when" list fully: failing test first; update the framework everywhere it applies (skills + checklist, templates, Banking snippets via node scripts/snippets.mjs, docs, sample) per the CLAUDE.md change-impact table.
+Follow the issue's "Done when" list fully. Tests: new behaviour has good tests, in any order; a bug fix: show once that its test fails without the fix (one line on the issue); docs, moves and clean-up: no new test. Update the framework everywhere it applies (skills + checklist, templates, Banking snippets via node scripts/snippets.mjs, docs, sample) per the CLAUDE.md change-impact table.
 Run the gates that table names for what you changed (affected ones only). Report anything not run as notRun.
 Commit with "#${n}" in every message, then git push origin HEAD:refs/heads/fix/${n}. Set label status/in-progress on the issue at start; never set status/implemented or comment a final status (the merge step does).
 If the issue needs an owner decision you cannot make: commit what is safe, add label status/blocked with a one-line comment, and say so in summary.${tell('Before you start, format "Doing: <what>"')}
@@ -66,7 +66,7 @@ ${lean}`,
 
 const review = (n, round) => agent(
   `Independent review of branch ${br(n)} for issue #${n} (gh issue view ${n}). git fetch origin; diff: git diff origin/${base}...origin/${br(n)}.
-Check: every "Done when" item met; test-first visible; framework updated everywhere (skills, templates, Banking snippets, docs, sample); house rules (comments default none, blank-line grouping, if-statement on its own line, one constructor parameter per line); no workaround hiding a framework gap.
+Check: every "Done when" item met; the tests are good (not the order of commits) and a bug fix shows that its test fails without the fix; framework updated everywhere (skills, templates, Banking snippets, docs, sample); house rules (comments default none, blank-line grouping, if-statement on its own line, one constructor parameter per line); no workaround hiding a framework gap.
 Approve only if nothing blocking remains. Findings: one line each, with file:line, blocking ones only.
 A finding likely to recur (it is a pattern, not a one-off) and not yet in ${lessons}: append one line there under the right heading, with the issue number.
 ${lean}`,
@@ -76,7 +76,7 @@ const fix = (n, findings) => agent(
   `Fix the review findings on branch ${br(n)} (issue #${n}): git fetch origin && git checkout --detach origin/${br(n)}; when done git push origin HEAD:${br(n)}.
 Findings:
 ${findings.map(f => '- ' + f).join('\n')}
-Test first where a finding is a bug. Commit with "#${n}". ${lean}`,
+Where a finding is a bug: add a test and show once that it fails without the fix. Commit with "#${n}". ${lean}`,
   { label: `fix #${n}`, phase: 'Fix', isolation: 'worktree', schema: IMPL })
 
 const merge = (n, summary) => agent(
