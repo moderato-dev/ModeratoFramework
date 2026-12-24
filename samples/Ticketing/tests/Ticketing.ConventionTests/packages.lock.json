@@ -1819,6 +1819,7 @@
           "Moderato.Modularity": "0.0.0-dev",
           "Moderato.MultiTenancy": "0.0.0-dev",
           "Moderato.ServiceDefaults": "0.0.0-dev",
+          "Moderato.Settings": "0.0.0-dev",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.21.0",
           "OpenTelemetry.Extensions.Hosting": "1.21.0",
           "OpenTelemetry.Instrumentation.AspNetCore": "1.21.0",
