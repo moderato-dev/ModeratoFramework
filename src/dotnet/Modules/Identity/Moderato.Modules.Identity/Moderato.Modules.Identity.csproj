@@ -29,6 +29,7 @@
     <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
     <ProjectReference Include="../../../Moderato.Domain/Moderato.Domain.csproj" />
     <ProjectReference Include="../../../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />

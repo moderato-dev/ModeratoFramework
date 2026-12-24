@@ -55,7 +55,9 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
             provider => provider.GetRequiredService<DatabaseTenantCatalog>()));
         services.AddSingleton(settings.OldSlugs!);
         services.AddScoped<ITenantStore, TenantStore>();
+        services.AddScoped<ITenantScopes, TenantScopes>();
         services.AddScoped<ITenants, CreateTenant>();
+        services.AddScoped<CreateTenantWithAdmin>();
         services.AddScoped<GetTenant>();
         services.AddScoped<RenameTenant>();
         services.AddScoped<ChangeTenantStatus>();

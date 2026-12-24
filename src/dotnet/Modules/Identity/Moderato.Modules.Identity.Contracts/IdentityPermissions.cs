@@ -36,6 +36,15 @@ public static class IdentityPermissions
     /// <summary>Take a role from a user.</summary>
     public const string RoleAssignmentsRemove = "identity.role-assignments.remove";
 
+    /// <summary>Read the users of the tenant.</summary>
+    public const string UsersRead = "identity.users.read";
+
+    /// <summary>Disable a user: no sign-in, and the session ends.</summary>
+    public const string UsersDisable = "identity.users.disable";
+
+    /// <summary>Let a disabled user in again.</summary>
+    public const string UsersEnable = "identity.users.enable";
+
     /// <summary>Every permission of the module.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
@@ -50,5 +59,8 @@ public static class IdentityPermissions
         RoleAssignmentsRead,
         RoleAssignmentsAssign,
         RoleAssignmentsRemove,
+        UsersRead,
+        UsersDisable,
+        UsersEnable,
     ];
 }

@@ -1,5 +1,6 @@
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
+using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
 
@@ -7,6 +8,7 @@ namespace Moderato.Modules.Tenants.Application;
 
 internal sealed class CreateTenant(
     ITenantStore tenants,
+    ITenantScopes scopes,
     TimeProvider time
 ) : ITenants
 {
@@ -37,5 +39,31 @@ internal sealed class CreateTenant(
             return (CreateTenantError)new TenantSlugTakenError(tenant.Slug);
 
         return created.ToResponse([], now);
+    }
+
+    public Task<Result<TenantResponse, TError>> CreateAsync<TError>(
+        NewTenant tenant,
+        Func<CreateTenantError, TError> toError,
+        Func<IServiceProvider, CancellationToken, Task<Result<TError>>> setUp,
+        CancellationToken cancellationToken)
+        where TError : notnull
+    {
+        ArgumentNullException.ThrowIfNull(toError);
+        ArgumentNullException.ThrowIfNull(setUp);
+        return tenants.InTransactionAsync<TenantResponse, TError>(
+            async token =>
+            {
+                var created = await CreateAsync(tenant, token).ConfigureAwait(false);
+                if (created.IsFailure)
+                    return toError(created.Error);
+
+                var scope = scopes.Open(new TenantInfo(created.Value.TenantId, tenant.Slug, tenant.Name));
+                await using (scope.ConfigureAwait(false))
+                {
+                    var added = await setUp(scope.ServiceProvider, token).ConfigureAwait(false);
+                    return added.IsSuccess ? created.Value : added.Error;
+                }
+            },
+            cancellationToken);
     }
 }

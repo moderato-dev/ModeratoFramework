@@ -41,10 +41,10 @@ internal sealed class AppUserSignIn(
         IReadOnlyList<string>? fixedRoles,
         CancellationToken ct)
     {
-        var user = await store.FindByLoginAsync(
-            login.LoginProvider,
-            login.ProviderKey,
-            ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
+        var firstAdmin = fixedRoles is null ? services.GetService<IFirstTenantAdmin>() : null;
+        var isFirstAdmin = firstAdmin is not null && await firstAdmin.IsNamedAsync(signIn, ct);
+        var user = await FindByLoginAsync(login, ct)
+            ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, isFirstAdmin, ct);
         if (user is not { IsEnabled: true })
         {
             await RecordAsync(new SecurityEvent(SecurityEventKeys.SignInFailed)
@@ -59,6 +59,12 @@ internal sealed class AppUserSignIn(
                 },
             }, ct);
             return null;
+        }
+
+        if (isFirstAdmin)
+        {
+            await firstAdmin!.ClaimAsync(user.Id, ct);
+            user = await store.FindByIdAsync(user.Id, ct) ?? user;
         }
 
         user = fixedRoles is null
@@ -91,6 +97,7 @@ internal sealed class AppUserSignIn(
         UserLoginInfo login,
         string displayName,
         ClaimsPrincipal signIn,
+        bool isFirstAdmin,
         CancellationToken ct)
     {
         if (services.GetService<IAppUserResolver>() is { } resolver
@@ -106,7 +113,7 @@ internal sealed class AppUserSignIn(
         var policy = services.GetKeyedService<ISignInPolicy>(scheme) ?? new ConfiguredSignInPolicy(
             options.CurrentValue.SchemeOptions(scheme));
         var decision = await policy.DecideAsync(login, signIn, ct);
-        if (!decision.IsAllowed)
+        if (!decision.IsAllowed && !isFirstAdmin)
             return null;
 
         // Read back: a concurrent first sign-in may have created the app user, and the store may add default roles.

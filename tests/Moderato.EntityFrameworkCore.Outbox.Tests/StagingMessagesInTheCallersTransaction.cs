@@ -1,3 +1,4 @@
+using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.EntityFrameworkCore.Outbox.Tests.Fixtures;
@@ -132,6 +133,26 @@ public sealed class StagingMessagesInTheCallersTransaction(
 
         Assert.Equal(0, _signal.Count);
         Assert.Equal(0, await CountMessagesAsync(message.MessageId));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Nudges_the_relay_only_when_the_ambient_transaction_commits(bool isCommitted)
+    {
+        var (db, outbox, _) = Stores.OpenUnitOfWork();
+        var message = Envelope();
+        using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+        {
+            outbox.Append(message);
+            await db.SaveChangesAsync(Token);
+            Assert.Equal(0, _signal.Count);
+            if (isCommitted)
+                transaction.Complete();
+        }
+
+        Assert.Equal(isCommitted ? 1 : 0, _signal.Count);
+        Assert.Equal(isCommitted ? 1 : 0, await CountMessagesAsync(message.MessageId));
     }
 
     [Fact]

@@ -58,6 +58,22 @@ public sealed class CreatingATenant(
         Array.ForEach(responses, response => response.Dispose());
     }
 
+    [Fact]
+    public async Task A_first_admin_is_refused_in_an_app_without_tenant_admins_and_no_tenant_is_left()
+    {
+        await using var app = await TenantsApp.StartAsync(database.ConnectionString);
+        var slug = TenantsApp.NewSlug();
+        using var client = app.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            TenantsApp.Url(""),
+            new { slug, name = "Acme", firstAdminEmail = "ada@acme.test" },
+            Token);
+
+        await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "tenants.first-admin-not-supported");
+        Assert.Null(await app.FindBySlugAsync(slug));
+    }
+
     [Theory]
     [InlineData("Not A Slug", "Acme")]
     [InlineData("valid-slug", "   ")]

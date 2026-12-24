@@ -23,6 +23,22 @@ public sealed class ChoosingToManageRoles
         StringComparison.Ordinal);
 
     [Fact]
+    public async Task Users_per_tenant_need_the_role_of_a_tenant_admin() => Assert.Contains(
+        "UseTenantAdminRole",
+        await StartErrorAsync(identity => identity.AddRole("admin", RoleLevels.Tenant)),
+        StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("operator")]
+    public async Task The_tenant_admin_role_is_a_static_role_for_a_tenant(string role) => Assert.Contains(
+        $"The tenant admin role '{role}' is no static role for a tenant",
+        await StartErrorAsync(
+            identity => identity.AddRole("operator", RoleLevels.App),
+            roles => roles.UseTenantAdminRole(role)),
+        StringComparison.Ordinal);
+
+    [Fact]
     public void The_limit_of_roles_per_user_is_at_most_1000()
     {
         var roles = new ManagedRolesBuilder();
@@ -31,7 +47,9 @@ public sealed class ChoosingToManageRoles
         Assert.Throws<ArgumentOutOfRangeException>(() => roles.AllowOwnRoles(RoleLevels.None));
     }
 
-    private static async Task<string> StartErrorAsync(Action<ModeratoIdentityBuilder> configure) =>
+    private static async Task<string> StartErrorAsync(
+        Action<ModeratoIdentityBuilder> configure,
+        Action<ManagedRolesBuilder>? roles = null) =>
         (await Assert.ThrowsAsync<OptionsValidationException>(() => IdentityApp.StartAsync(
             configure,
             store: builder =>
@@ -40,6 +58,6 @@ public sealed class ChoosingToManageRoles
                 builder.AddIdentityModule(identity => identity
                     .UseSqlServer("Server=localhost;Database=none")
                     .UseUsersPerTenant()
-                    .ManageRoles());
+                    .ManageRoles(roles));
             }))).Message;
 }

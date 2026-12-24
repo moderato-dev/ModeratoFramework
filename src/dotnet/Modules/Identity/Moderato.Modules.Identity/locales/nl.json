@@ -19,5 +19,7 @@
   "identity.default-role-users-changed": "Het aantal gebruikers is veranderd. Kijk opnieuw en bevestig.",
   "identity.too-many-roles": "Deze gebruiker heeft hier het maximale aantal rollen. Geef één rol op een hoger niveau.",
   "identity.user-not-found": "Deze gebruiker bestaat niet.",
-  "identity.unit-not-found": "Deze eenheid bestaat niet."
+  "identity.unit-not-found": "Deze eenheid bestaat niet.",
+  "identity.admin-email-invalid": "Vul een geldig e-mailadres in.",
+  "identity.last-tenant-admin": "Dit is de laatste tenantbeheerder. Maak eerst iemand anders tenantbeheerder."
 }

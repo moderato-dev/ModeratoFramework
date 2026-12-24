@@ -15,4 +15,10 @@ public sealed record CreateTenantRequest
     /// <example>Acme Corporation</example>
     [Required, MaxLength(StringLengths.Name)]
     public required string Name { get; init; }
+
+    /// <summary>The first tenant admin: the first sign-in with this address, verified by the identity provider, gets
+    /// the role. Needs the identity module with roles managed in the app.</summary>
+    /// <example>ada@acme.example</example>
+    [MaxLength(StringLengths.Default)]
+    public string? FirstAdminEmail { get; init; }
 }

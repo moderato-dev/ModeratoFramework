@@ -8,6 +8,7 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
@@ -55,6 +56,8 @@ internal sealed class RolesApp(
                     identity.UseSqlServer(connectionString).ManageRoles(managed =>
                     {
                         managed.UseUnits<OneUnit>();
+                        if (hasTenants)
+                            managed.UseTenantAdminRole("admin");
                         if (hasOwnRoles)
                             managed.AllowOwnRoles(level | RoleLevels.Unit);
                         roles?.Invoke(managed);
@@ -161,6 +164,21 @@ internal sealed class RolesApp(
             .. (await ReadAsync<UserRolesResponse>(HttpMethod.Get, $"{Users}/{user}/roles")).Roles.Select(
                 role => role.UnitId is null ? role.Name : $"{role.Name}@unit"),
         ];
+
+        public async Task<string[]> UsersAsync(string? search = null, bool? isEnabled = null) =>
+        [
+            .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, new { search, isEnabled }))
+                .Items.Select(user => user.DisplayName),
+        ];
+
+        public Task<HttpResponseMessage> SwitchUserAsync(Guid user, string action) =>
+            browser.SendJsonAsync(HttpMethod.Post, $"{Users}/{user}/{action}");
+
+        public async Task<HttpStatusCode> MeAsync()
+        {
+            using var response = await browser.FetchAsync("/me");
+            return response.StatusCode;
+        }
 
         public Task<Access> AccessAsync(Guid unit) => ReadAsync<Access>(HttpMethod.Get, $"/access?unit={unit}");
 

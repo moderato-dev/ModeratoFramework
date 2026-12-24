@@ -74,6 +74,21 @@ internal sealed class ManagedRolesValidator(
                 + "can be given."));
         failures.AddRange(roles.All.Where(role => Guid.TryParse(role.Name, out _)).Select(
             role => $"Role '{role.Name}' cannot be a GUID: those are the keys of own roles."));
+        if (settings.TenantAdminRole is null == options.HasUsersPerTenant)
+        {
+            failures.Add(options.HasUsersPerTenant
+                ? "Every tenant keeps a tenant admin: say which role that is with "
+                    + "ManageRoles(roles => roles.UseTenantAdminRole(\"admin\"))."
+                : "The app has no tenants: remove UseTenantAdminRole(...).");
+        }
+
+        if (settings.TenantAdminRole is { } admin && !roles.All.Any(
+            role => role.Name == admin && role.Levels.HasFlag(RoleLevels.Tenant)))
+        {
+            failures.Add($"The tenant admin role '{admin}' is no static role for a tenant: "
+                + $"AddRole(\"{admin}\", RoleLevels.Tenant, ...).");
+        }
+
         if (!known.IsService(typeof(IRoleUnits)) && (settings.OwnRoleLevels.HasFlag(RoleLevels.Unit)
             || roles.All.Any(role => role.Levels.HasFlag(RoleLevels.Unit))))
         {
