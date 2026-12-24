@@ -1,3 +1,4 @@
+using System.Transactions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Moderato.EntityFrameworkCore.Concurrency;
@@ -55,4 +56,35 @@ internal sealed class TenantStore(
         catalog.Evict(tenant.Id);
         return new Success();
     }
+
+    // Ambient, because each module has a DbContext of its own: with one connection string they share one connection.
+    public Task<Result<T, TError>> InTransactionAsync<T, TError>(
+        Func<CancellationToken, Task<Result<T, TError>>> work,
+        CancellationToken cancellationToken)
+        where T : notnull
+        where TError : notnull =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(
+            async token =>
+            {
+                db.ChangeTracker.Clear();
+                try
+                {
+                    using var transaction = new TransactionScope(
+                        TransactionScopeOption.Required,
+                        new TransactionOptions { IsolationLevel = IsolationLevel.ReadCommitted },
+                        TransactionScopeAsyncFlowOption.Enabled);
+                    var result = await work(token).ConfigureAwait(false);
+                    if (result.IsSuccess)
+                        transaction.Complete();
+                    return result;
+                }
+                finally
+                {
+                    // What was rolled back must not be found, in this scope or in the catalog.
+                    var tenants = db.Tenants.Local.Select(tenant => tenant.Id).ToList();
+                    db.ChangeTracker.Clear();
+                    tenants.ForEach(catalog.Evict);
+                }
+            },
+            cancellationToken);
 }

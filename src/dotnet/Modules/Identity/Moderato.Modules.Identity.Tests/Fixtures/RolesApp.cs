@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.ETags;
@@ -49,7 +50,8 @@ internal sealed class RolesApp(
         string connectionString,
         bool hasTenants = true,
         bool hasOwnRoles = true,
-        Action<ManagedRolesBuilder>? roles = null)
+        Action<ManagedRolesBuilder>? roles = null,
+        Action<DbContextOptionsBuilder>? database = null)
     {
         var level = hasTenants ? RoleLevels.Tenant : RoleLevels.App;
         return new RolesApp(await IdentityApp.StartAsync(
@@ -76,6 +78,8 @@ internal sealed class RolesApp(
                 {
                     identity.UseSqlServer(connectionString).ManageRoles(managed =>
                     {
+                        if (hasTenants)
+                            managed.UseTenantAdminRole("admin");
                         if (hasOwnRoles)
                             managed.AllowOwnRoles(level | RoleLevels.Unit);
                         roles?.Invoke(managed);
@@ -83,6 +87,8 @@ internal sealed class RolesApp(
                     if (hasTenants)
                         identity.UseUsersPerTenant();
                 });
+                if (database is not null)
+                    builder.Services.ConfigureDbContext<PerTenantIdentityModuleDbContext>(database);
             },
             map: web =>
             {
@@ -194,6 +200,21 @@ internal sealed class RolesApp(
             browser.SendJsonAsync(HttpMethod.Get, $"{Units}/{unit}/members");
 
         public Task<Guid[]> VisibleUnitsAsync() => ReadAsync<Guid[]>(HttpMethod.Get, "/visible");
+
+        public async Task<string[]> UsersAsync(string? search = null, bool? isEnabled = null) =>
+        [
+            .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, new { search, isEnabled }))
+                .Items.Select(user => user.DisplayName),
+        ];
+
+        public Task<HttpResponseMessage> SwitchUserAsync(Guid user, string action) =>
+            browser.SendJsonAsync(HttpMethod.Post, $"{Users}/{user}/{action}");
+
+        public async Task<HttpStatusCode> MeAsync()
+        {
+            using var response = await browser.FetchAsync("/me");
+            return response.StatusCode;
+        }
 
         public Task<Access> AccessAsync(Guid unit) => ReadAsync<Access>(HttpMethod.Get, $"/access?unit={unit}");
 

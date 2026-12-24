@@ -1,6 +1,7 @@
 using System.Net;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -110,6 +111,25 @@ public sealed class UsingRolesOnUnits(
 
         Assert.False(own.IsInherited);
         Assert.Equal([RolesApp.Unit], await user.VisibleUnitsAsync());
+    }
+
+    [Fact]
+    public async Task Disabling_a_user_with_a_role_on_a_unit_needs_its_permissions_on_that_unit()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("disable-admin", roles: "admin");
+        using var support = await app.SignInAsync("disable-support");
+        using var user = await app.SignInAsync("disable-user");
+        var own = await admin.CreateAsync("Support", IdentityPermissions.UsersDisable);
+        using var a = await admin.AssignAsync(support.Id, own.Role);
+        using var b = await admin.AssignAsync(user.Id, "guest", RolesApp.Unit);
+
+        using var refused = await support.SwitchUserAsync(user.Id, "disable");
+        using var c = await admin.AssignAsync(support.Id, "guest", RolesApp.Unit);
+        using var disabled = await support.SwitchUserAsync(user.Id, "disable");
+
+        await refused.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "identity.permissions-not-held");
+        await disabled.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
     private Task<RolesApp> StartAsync() => RolesApp.StartAsync(database.Database.ConnectionString);

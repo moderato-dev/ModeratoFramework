@@ -22,6 +22,7 @@ migrator.AddReferencedModules().AddAudit().AddIdentity(hasUsersPerTenant: true);
 |`AddAppUserEvents`|Version 3 (`2026_12_24_0003`): outbox and inbox tables for the app user events and the security events|
 |`AddManagedRoles`|Version 4 (`2026_12_24_0004`): `Roles` (own roles, and what is set on static ones), `UnitId` on `AppUserRoles`|
 |`AddManagedRolesPerTenant`|Only with `hasUsersPerTenant: true` (`2026_12_24_0005`): `TenantId` on `Roles`, unique per tenant|
+|`AddNamedTenantAdmins`|Only with `hasUsersPerTenant: true` (`2026_12_24_0006`): `NamedTenantAdmins`, at most one e-mail address per tenant|
 
 ## Rules
 - ADR-0005 (module migrations) · ADR-0036 · ADR-0062

@@ -9,6 +9,7 @@
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
 - [ ] The app chose its tenant resolvers in `Program.cs`, or is single-tenant (`ModeratoMultiTenancy` `false`); no app code reads a tenant from a URL, header or body (webhook: `TenantSelection`); an own `ITenantResolver` only reads the request.
+- [ ] Sign-up of a tenant: strict rate limit; tenant, first admin and first data in one `ITenants.CreateAsync(…, setUp)`; no mail or other system inside `setUp`; the app decides who may sign up.
 - [ ] No query past the tenant or unit filter; raw SQL names both keys itself (`QueriesKeepTheIsolationFilters(typeof(...))`). A list over units: `AcrossUnits` with the permission of that list from `IUnitAccess`.
 - [ ] With app users: one role source; `UseProviderManagedUsers` only when the provider restricts who gets in; a resolver matches verified claims only.
 - [ ] Roles managed in the app: each static role has only the levels it needs, own roles only when the app needs them, `RoleLevels.ThisLevelOnly` when a role may not count for the units below, a permission on a unit checked with `IUnitAccess` or `IAccessResolver` in the handler.

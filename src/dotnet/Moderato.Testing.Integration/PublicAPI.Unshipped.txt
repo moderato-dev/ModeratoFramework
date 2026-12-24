@@ -273,3 +273,5 @@ virtual Moderato.Testing.Integration.ModuleFixture<TModule>.OtherConnectionStrin
 Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, System.Guid messageId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
 Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integrationEvent, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.DeliveryResult>!>!
 Moderato.Testing.Integration.ModuleHostBuilder.WithoutMultiTenancy() -> Moderato.Testing.Integration.ModuleHostBuilder!
+Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.get -> bool
+Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.init -> void

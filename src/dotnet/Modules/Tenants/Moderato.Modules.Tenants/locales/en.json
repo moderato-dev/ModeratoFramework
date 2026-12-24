@@ -10,5 +10,7 @@
   "tenants.slug-not-found": "No tenant holds this short name.",
   "@tenants.slug-not-found": { "description": "TenantSlugNotFoundError." },
   "tenants.slug-in-use": "This short name is in use. Only a former one can be released.",
-  "@tenants.slug-in-use": { "description": "TenantSlugInUseError." }
+  "@tenants.slug-in-use": { "description": "TenantSlugInUseError." },
+  "tenants.first-admin-not-supported": "This app does not keep tenant admins, so none can be named.",
+  "@tenants.first-admin-not-supported": { "description": "FirstAdminNotSupportedError: a named first admin needs the identity module." }
 }

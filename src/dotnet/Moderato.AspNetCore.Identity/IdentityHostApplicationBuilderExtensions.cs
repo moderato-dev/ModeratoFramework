@@ -3,7 +3,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -53,6 +52,7 @@ public static class IdentityHostApplicationBuilderExtensions
         services.TryAddScoped<IRolePermissions, RolePermissions>();
         services.TryAddScoped<AppUserSignIn>();
         services.TryAddSingleton<AppUserSessions>();
+        services.TryAddSingleton<ITenantMembership, AppUserTenantMembership>();
         services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(BffDefaults.OpenIdConnectScheme));
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, AppUserSignInSchemesValidator>());
@@ -77,13 +77,7 @@ public static class IdentityHostApplicationBuilderExtensions
                 return;
 
             var scheme = context.Scheme.Name;
-            var subject = idToken.FindFirst("sub")!;
-            var issuer = idToken.FindFirst("iss")?.Value ?? subject.Issuer;
-            // Entra ID: the object id is stable across apps; its sub is pairwise per app.
-            var login = new UserLoginInfo(
-                $"{scheme}|{issuer}",
-                idToken.FindFirst("oid")?.Value ?? subject.Value,
-                context.Scheme.DisplayName);
+            var login = OpenIdConnectLogin.Of(idToken, scheme, context.Scheme.DisplayName)!;
             var displayName = context.Principal.Identity?.Name ?? login.ProviderKey;
 
             var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();

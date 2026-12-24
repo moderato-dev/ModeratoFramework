@@ -13,6 +13,8 @@ internal sealed class IdentityAppUserStore(
 {
     private const int MaxAttempts = 20;
 
+    public bool HasUsersPerTenant => db is PerTenantIdentityModuleDbContext;
+
     public async ValueTask<AppUser?> FindByIdAsync(AppUserId id, CancellationToken ct)
     {
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id.Value, ct);

@@ -166,3 +166,16 @@ static Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.operator ==(Mo
 static Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.operator !=(Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? left, Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.operator ==(Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? left, Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantsPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError
+override Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.ToString() -> string!
+static Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.operator !=(Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError? left, Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.operator ==(Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError? left, Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError? right) -> bool
+override Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.Equals(object? obj) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.Equals(Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError? other) -> bool
+override Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError!
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.FirstAdminEmail.get -> string?
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.FirstAdminEmail.init -> void
+Moderato.Modules.Tenants.Contracts.ITenants.CreateAsync<TError>(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Func<Moderato.Modules.Tenants.Contracts.CreateTenantError, TError>! toError, System.Func<System.IServiceProvider!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Moderato.Results.Result<TError>>!>! setUp, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, TError>>!
+Moderato.Modules.Tenants.Contracts.FirstAdminNotSupportedError.FirstAdminNotSupportedError() -> void

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Domain;
 using Moderato.MultiTenancy.Abstractions;
 
@@ -10,10 +11,33 @@ namespace Moderato.Modules.Identity.Infrastructure;
 // Without a tenant (host scope): the users of the platform.
 internal sealed class PerTenantIdentityModuleDbContext(
     DbContextOptions<PerTenantIdentityModuleDbContext> options,
-    ITenantContext tenant
+    ITenantContext tenant,
+    ManagedRoles? roles = null
 ) : IdentityModuleDbContext(options)
 {
+    public DbSet<NamedTenantAdmin> NamedTenantAdmins => Set<NamedTenantAdmin>();
+
     private Guid? CurrentTenantId => tenant.TenantId?.Value;
+
+    // Here, not in a handler: a change with UserManager keeps the rule too.
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        if (CurrentTenantId is not { } tenantId || roles?.TenantAdminRole is not { } adminRole)
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+
+        var leaving = TenantAdminGuard.Leaving(ChangeTracker, adminRole);
+        return leaving.Count == 0
+            ? base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+            : TenantAdminGuard.SaveAsync(
+                this,
+                tenantId,
+                adminRole,
+                leaving,
+                token => base.SaveChangesAsync(acceptAllChangesOnSuccess, token),
+                cancellationToken);
+    }
 
     protected override void BeforeSave()
     {
@@ -66,6 +90,12 @@ internal sealed class PerTenantIdentityModuleDbContext(
             role.HasIndex([tenantId, nameof(Role.Name)], IdentityModuleTables.RoleNameIndex)
                 .IsUnique()
                 .HasFilter("[Name] IS NOT NULL");
+        });
+        builder.Entity<NamedTenantAdmin>(named =>
+        {
+            named.ToTable(IdentityModuleTables.NamedTenantAdminsTableName);
+            IsInTenant(named);
+            named.HasIndex(tenantId).IsUnique().HasFilter(null);
         });
     }
 

@@ -1,0 +1,41 @@
+using Catalog.Application.Contracts;
+using Catalog.Domain.Shared;
+using Moderato.AspNetCore.Identity;
+using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Identity.Contracts;
+using Payments.Application.Contracts;
+using Payments.Domain.Shared;
+using Reservations.Application.Contracts;
+using Reservations.Domain.Shared;
+
+namespace Ticketing.Host;
+
+public static class AppRoles
+{
+    public const string Admin = "admin";
+    public const string Viewer = "viewer";
+
+    private static readonly string[] AuditedModules =
+        [CatalogNames.Module, ReservationsNames.Module, PaymentsNames.Module];
+
+    public static ModeratoIdentityBuilder AddAppRoles(this ModeratoIdentityBuilder identity)
+    {
+        ArgumentNullException.ThrowIfNull(identity);
+        return identity
+            .AddRole(
+                Admin,
+                RoleLevels.Tenant,
+                [
+                    .. CatalogPermissions.All,
+                    ReservationsPermissions.Read,
+                    ReservationsPermissions.OrdersManage,
+                    ReservationsPermissions.DiscountsManage,
+                    .. PaymentsPermissions.All,
+                    .. IdentityPermissions.All,
+                    .. AuditedModules.SelectMany(
+                        module => new[] { $"{module}.audit.read-changes", $"{module}.audit.read-views" }),
+                    AuditPermissions.SecurityRead,
+                ])
+            .AddRole(Viewer, RoleLevels.Tenant, CatalogPermissions.Read, ReservationsPermissions.OrdersPlace);
+    }
+}

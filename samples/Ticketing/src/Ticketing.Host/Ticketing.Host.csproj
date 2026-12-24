@@ -32,6 +32,7 @@
     <PackageReference Include="Moderato.AspNetCore.Identity" />
     <PackageReference Include="Moderato.Modules.Audit" />
     <PackageReference Include="Moderato.Modules.Identity" />
+    <PackageReference Include="Moderato.Modules.Tenants" />
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />

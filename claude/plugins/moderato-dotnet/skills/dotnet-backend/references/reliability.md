@@ -6,7 +6,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 - One use case = one `SaveChanges` of the module's DbContext: aggregate + outbox rows + audit records + inbox row + idempotency record commit together. Handlers never begin or commit transactions.
 - A handler saves once: MOD0405 (a second save on any path, a loop included), `HandlersWriteThroughOneRepository()` (one repository, private methods included). A job may save per step.
 - A use case that changes one aggregate and creates another: one repository method saves both, `db.AddAggregate(order)` then `db.SaveAggregateAsync(seating, ct)` (Ticketing: `ISeatingRepository.SaveWithOrderAsync`). A change of a second existing aggregate: the module's own integration event ([messaging.md](messaging.md)).
-- Never a transaction across modules. Cross-module calls are read-only; changes in another module go through an integration event.
+- Never a transaction across modules. Cross-module calls are read-only; changes in another module go through an integration event. One exception: creating a tenant with its first admin and data (`ITenants.CreateAsync(…, setUp)`, [multitenancy.md](multitenancy.md#sign-up)).
 - Side effects outside the database (mail, external APIs, job scheduling) run in a subscriber or job, never before the commit. They can run twice: pass the external service an idempotency key ([integrations.md](integrations.md#errors-and-resilience)).
 
 ## Idempotency of HTTP requests

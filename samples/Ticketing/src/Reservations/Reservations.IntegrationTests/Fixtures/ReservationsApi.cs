@@ -13,6 +13,7 @@ using Reservations.Domain.Shared;
 using Reservations.Infrastructure.Database.DiscountCodes;
 using Reservations.Infrastructure.Database.Seatings;
 using Ticketing.Host;
+using Ticketing.Host.Seeding;
 using Ticketing.Migrator;
 
 namespace Reservations.IntegrationTests.Fixtures;
@@ -33,6 +34,12 @@ public sealed class ReservationsApi(
         var scope = Factory.Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         return scope;
+    }
+
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await DemoData.CreateTenantsAsync(Services, CancellationToken.None);
     }
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>

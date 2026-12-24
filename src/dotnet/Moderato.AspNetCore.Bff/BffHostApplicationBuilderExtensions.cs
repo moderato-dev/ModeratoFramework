@@ -239,9 +239,17 @@ public static class BffHostApplicationBuilderExtensions
 
         oidc.Events.OnTokenValidated = async context =>
         {
-            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value);
+            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
             var requested = SessionTenants.RequestedIn(context.Properties);
-            if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant))
+            if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant)
+                && idTokenTenants.Count == 0   // a provider that names tenants decides alone
+                && await SessionTenants.IsMemberAsync(
+                    context.HttpContext,
+                    context.Principal!,
+                    context.Scheme.Name,
+                    requested))
+                tenant = requested.ToString();
+            if (requested is not null && tenant is null)
             {
                 // Without who: the subject of an ID token is not the ID of an app user.
                 await BffSecurityEvents.TenantRefusedAsync(

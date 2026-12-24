@@ -1,3 +1,4 @@
+using Moderato.AspNetCore.Identity;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Results;
@@ -8,6 +9,7 @@ namespace Moderato.Modules.Identity.Application;
 internal sealed class SwitchRole(
     RoleCatalog catalog,
     IRoleStore roles,
+    ManagedRoles settings,
     ReadRoles reader,
     TimeProvider time
 )
@@ -15,7 +17,13 @@ internal sealed class SwitchRole(
     public Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken) =>
         ChangeAsync(
             key,
-            entry => Task.FromResult(entry.IsStatic ? null : (RoleError?)new RoleNotStaticError(key)),
+            entry => Task.FromResult(entry switch
+            {
+                { IsStatic: false } => new RoleNotStaticError(key),
+                _ when catalog.Level == RoleLevels.Tenant && key == settings.TenantAdminRole =>
+                    new LastTenantAdminError(),
+                _ => (RoleError?)null,
+            }),
             role => role.Disable(),
             cancellationToken);
 

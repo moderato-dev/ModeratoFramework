@@ -14,6 +14,9 @@ public sealed record TenantExistsError(TenantId TenantId) : StateConflictError("
 /// <summary>The name is empty or too long.</summary>
 public sealed record InvalidTenantNameError() : InvalidError("tenants.name-invalid");
 
+/// <summary>The app keeps no tenant admins: no identity module with <c>ManageRoles</c>.</summary>
+public sealed record FirstAdminNotSupportedError() : RuleViolationError("tenants.first-admin-not-supported");
+
 /// <summary>Another tenant uses the slug, or still holds it after a rename.</summary>
 /// <param name="Slug">The slug.</param>
 public sealed record TenantSlugTakenError(TenantSlug Slug) : StateConflictError("tenants.slug-taken");

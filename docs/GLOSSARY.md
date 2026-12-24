@@ -18,6 +18,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
 |Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
 |Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
+|Tenant admin|A user with the one static role every tenant keeps at least once; manages the users and roles of the own tenant|-|ADR-0062 (`UseTenantAdminRole`, `ITenantAdmins`)|
+|First tenant admin|Added by the app when it creates the tenant, or named by e-mail address: the first sign-in with that verified address|-|ADR-0062, ADR-0064 (`NameFirstAsync`)|
 |Role level|Where a role is given: the app, a tenant or a unit; code says which fit. It also counts for the units below, unless "this level only"|-|ADR-0061 (`RoleLevels`, `ThisLevelOnly`)|
 |Unit member|A user with a role on a unit, or on a higher unit that counts there|-|ADR-0061 (`GET /units/{unitId}/members`)|
 |Default role|A role every user of the tenant gets: existing users when it becomes default, new users when they join|-|ADR-0062|
