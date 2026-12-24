@@ -1,7 +1,5 @@
-using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
 using Moderato.Modules.Identity.Application;
-using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
@@ -16,26 +14,15 @@ public sealed class ManagedRolesBuilder
 
     internal ManagedRoles Settings { get; private set; } = new();
 
-    internal Action<IServiceCollection>? Units { get; private set; }
-
     /// <summary>Administrators can make own roles from the app's permissions, and copy a static role to one. Without
     /// this line the app has static roles only, and no endpoints for own ones.</summary>
-    /// <param name="levels">Where an own role can be given.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="levels"/> is none.</exception>
+    /// <param name="levels">Where an own role can be given; <see cref="RoleLevels.Unit"/> needs
+    /// <c>AddUnitTree&lt;TDbContext&gt;()</c>.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="levels"/> names no level.</exception>
     public ManagedRolesBuilder AllowOwnRoles(RoleLevels levels)
     {
-        ArgumentOutOfRangeException.ThrowIfEqual(levels, RoleLevels.None);
+        ArgumentOutOfRangeException.ThrowIfEqual(levels & ~RoleLevels.ThisLevelOnly, RoleLevels.None, nameof(levels));
         Settings = Settings with { OwnRoleLevels = levels };
-        return this;
-    }
-
-    /// <summary>The units roles can be given on (scoped); required when a role has
-    /// <see cref="RoleLevels.Unit"/>.</summary>
-    /// <typeparam name="TUnits">Knows which units exist.</typeparam>
-    public ManagedRolesBuilder UseUnits<TUnits>()
-        where TUnits : class, IRoleUnits
-    {
-        Units = services => services.AddScoped<IRoleUnits, TUnits>();
         return this;
     }
 

@@ -100,6 +100,7 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             role.HasKey(r => r.Id).IsClustered(false);
             role.HasIndex(r => new { r.UserId, r.UnitId, r.Role }).IsUnique().IsClustered().HasFilter(null);
             role.HasIndex(r => r.Role);
+            role.HasIndex(r => r.UnitId).HasFilter("[UnitId] IS NOT NULL");
             role.Property(r => r.Role)
                 .HasMaxLength(StringLengths.Default)
                 .UseCollation(IdentityModuleTables.KeyCollation);

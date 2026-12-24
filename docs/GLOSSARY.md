@@ -18,7 +18,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
 |Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
 |Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
-|Role level|Where a role is given: the app, a tenant or a unit; code says which fit|-|ADR-0061 (`RoleLevels`)|
+|Role level|Where a role is given: the app, a tenant or a unit; code says which fit. It also counts for the units below, unless "this level only"|-|ADR-0061 (`RoleLevels`, `ThisLevelOnly`)|
+|Unit member|A user with a role on a unit, or on a higher unit that counts there|-|ADR-0061 (`GET /units/{unitId}/members`)|
 |Default role|A role every user of the tenant gets: existing users when it becomes default, new users when they join|-|ADR-0062|
 |Access resolver|Loads what the current user may do on every level, once per request|-|ADR-0061 (`IAccessResolver`)|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
@@ -51,6 +52,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
 |Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
 |Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
+|Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
+|Unit tree|Every stored unit of the tenant with its parent, in memory (`IUnitTree`, `AddUnitTree<TDbContext>()`)|-|ADR-0061|
 |Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 

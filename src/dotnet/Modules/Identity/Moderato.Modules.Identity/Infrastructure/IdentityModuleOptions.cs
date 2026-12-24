@@ -3,8 +3,8 @@ using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
 using Moderato.Messaging;
 using Moderato.Modules.Identity.Application;
-using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
@@ -70,16 +70,16 @@ internal sealed class ManagedRolesValidator(
                 + "UseProviderManagedUsers), so remove ManageRoles().");
         }
 
-        failures.AddRange(roles.All.Where(role => role.Levels == RoleLevels.None).Select(
+        failures.AddRange(roles.All.Where(role => (role.Levels & ~RoleLevels.ThisLevelOnly) == RoleLevels.None).Select(
             role => $"Role '{role.Name}' has no level: AddRole(\"{role.Name}\", RoleLevels.Tenant, ...) says where it "
                 + "can be given."));
         failures.AddRange(roles.All.Where(role => Guid.TryParse(role.Name, out _)).Select(
             role => $"Role '{role.Name}' cannot be a GUID: those are the keys of own roles."));
-        if (!known.IsService(typeof(IRoleUnits)) && (settings.OwnRoleLevels.HasFlag(RoleLevels.Unit)
+        if (!known.IsService(typeof(IUnitTree)) && (settings.OwnRoleLevels.HasFlag(RoleLevels.Unit)
             || roles.All.Any(role => role.Levels.HasFlag(RoleLevels.Unit))))
         {
-            failures.Add("A role can be given on a unit, but the app does not say which units exist: "
-                + "ManageRoles(roles => roles.UseUnits<T>()).");
+            failures.Add("A role can be given on a unit, but the app does not say where its units are stored: "
+                + "services.AddUnitTree<TDbContext>().");
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

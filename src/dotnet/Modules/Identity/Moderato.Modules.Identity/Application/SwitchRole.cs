@@ -15,19 +15,21 @@ internal sealed class SwitchRole(
     public Task<Result<RoleResponse, RoleError>> DisableAsync(string key, CancellationToken cancellationToken) =>
         ChangeAsync(
             key,
-            entry => entry.IsStatic ? null : (RoleError?)new RoleNotStaticError(key),
+            entry => Task.FromResult(entry.IsStatic ? null : (RoleError?)new RoleNotStaticError(key)),
             role => role.Disable(),
             cancellationToken);
 
     public Task<Result<RoleResponse, RoleError>> EnableAsync(string key, CancellationToken cancellationToken) =>
         ChangeAsync(
             key,
-            entry => entry.IsStatic ? NotHeld(entry) : new RoleNotStaticError(key),
+            async entry => entry.IsStatic
+                ? await NotHeldAsync(entry, cancellationToken)
+                : new RoleNotStaticError(key),
             role => role.Enable(),
             cancellationToken);
 
     public Task<Result<RoleResponse, RoleError>> MakeNotDefaultAsync(string key, CancellationToken cancellationToken) =>
-        ChangeAsync(key, _ => null, role => role.MakeNotDefault(), cancellationToken);
+        ChangeAsync(key, _ => Task.FromResult<RoleError?>(null), role => role.MakeNotDefault(), cancellationToken);
 
     public async Task<Result<RoleResponse, RoleError>> MakeDefaultAsync(
         string key,
@@ -43,7 +45,7 @@ internal sealed class SwitchRole(
         if (!entry.Levels.HasFlag(catalog.Level))
             return (RoleError)new RoleLevelError(key);
 
-        if (NotHeld(entry) is { } refusal)
+        if (await NotHeldAsync(entry, cancellationToken) is { } refusal)
             return refusal;
 
         if (entry.Stored is not { IsDefault: true })
@@ -60,14 +62,14 @@ internal sealed class SwitchRole(
 
     private async Task<Result<RoleResponse, RoleError>> ChangeAsync(
         string key,
-        Func<RoleEntry, RoleError?> refuse,
+        Func<RoleEntry, Task<RoleError?>> refuse,
         Action<Role> change,
         CancellationToken cancellationToken)
     {
         if (await catalog.FindAsync(key, cancellationToken) is not { } entry)
             return (RoleError)new RoleNotFoundError(key);
 
-        if (refuse(entry) is { } refusal)
+        if (await refuse(entry) is { } refusal)
             return refusal;
 
         var role = entry.Stored ?? Role.OfStatic(key, time);
@@ -83,8 +85,8 @@ internal sealed class SwitchRole(
         return await RespondAsync(key, cancellationToken);
     }
 
-    private RoleError? NotHeld(RoleEntry entry) =>
-        catalog.NotHeld(entry.Permissions) is { Count: > 0 } missing
+    private async Task<RoleError?> NotHeldAsync(RoleEntry entry, CancellationToken cancellationToken) =>
+        await catalog.NotHeldAsync(entry.Permissions, entry.IsInherited, cancellationToken) is { Count: > 0 } missing
             ? (RoleError?)new PermissionsNotHeldError(missing)
             : null;
 

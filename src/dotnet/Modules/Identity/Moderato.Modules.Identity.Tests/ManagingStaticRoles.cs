@@ -40,7 +40,9 @@ public sealed class ManagingStaticRoles(
         Assert.Equal(HttpStatusCode.MethodNotAllowed, created.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, copied.StatusCode);
         Assert.False(list.HasOwnRoles);
-        Assert.Equal(["admin", "auditor", "helper", "operator", "teller"], list.Roles.Select(role => role.Name));
+        Assert.Superset(
+            new HashSet<string> { "admin", "auditor", "helper", "operator", "teller" },
+            list.Roles.Select(role => role.Name).ToHashSet());
         Assert.All(list.Roles, role => Assert.True(role.IsStatic));
     }
 

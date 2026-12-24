@@ -21,6 +21,7 @@ public sealed class AddManagedRoles : Migration
             CREATE UNIQUE CLUSTERED INDEX [IX_AppUserRoles_UserId_UnitId_Role] ON [identity].[AppUserRoles] ([UserId], [UnitId], [Role]);
             ALTER TABLE [identity].[AppUserRoles] ADD CONSTRAINT [PK_AppUserRoles] PRIMARY KEY NONCLUSTERED ([Id]);
             CREATE INDEX [IX_AppUserRoles_Role] ON [identity].[AppUserRoles] ([Role]);
+            CREATE INDEX [IX_AppUserRoles_UnitId] ON [identity].[AppUserRoles] ([UnitId]) WHERE [UnitId] IS NOT NULL;
 
             CREATE TABLE [identity].[Roles] (
                 [Id] uniqueidentifier NOT NULL,

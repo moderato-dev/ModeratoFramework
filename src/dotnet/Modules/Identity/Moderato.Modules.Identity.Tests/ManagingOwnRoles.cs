@@ -5,6 +5,7 @@ using Moderato.Context;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.Identity.Tests;
 
@@ -77,7 +78,7 @@ public sealed class ManagingOwnRoles(
             TestContext.Current.CancellationToken);
 
         Assert.True(access.Has(IdentityApp.OpenAccounts));
-        Assert.True(access.Has(IdentityApp.OpenAccounts, RolesApp.Unit));
+        Assert.True(access.Has(IdentityApp.OpenAccounts, UnitId.From(RolesApp.Unit)));
         Assert.False(access.Has("banking.accounts.burn"));
     }
 

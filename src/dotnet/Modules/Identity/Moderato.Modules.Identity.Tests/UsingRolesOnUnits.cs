@@ -1,0 +1,116 @@
+using System.Net;
+using Moderato.AspNetCore.Identity;
+using Moderato.AspNetCore.Identity.Tests;
+
+namespace Moderato.Modules.Identity.Tests;
+
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class UsingRolesOnUnits(
+    PerTenantIdentityDatabase database
+) : IClassFixture<PerTenantIdentityDatabase>
+{
+    [Theory]
+    [InlineData("auditor", true)]
+    [InlineData("guest", false)]
+    public async Task A_role_counts_for_the_units_below_unless_it_opts_out(string role, bool isInherited)
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync($"below-admin-{role}", roles: "admin");
+        using var user = await app.SignInAsync($"below-user-{role}");
+
+        using var assigned = await admin.AssignAsync(user.Id, role, RolesApp.Unit);
+
+        await assigned.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.True((await user.AccessAsync(RolesApp.Unit)).IsOnUnit);
+        Assert.Equal(isInherited, (await user.AccessAsync(RolesApp.Branch)).IsOnUnit);
+        Assert.Equal(
+            isInherited ? [RolesApp.Unit, RolesApp.Branch] : [RolesApp.Unit],
+            await user.VisibleUnitsAsync());
+        Assert.Equal(isInherited, (await admin.GetAsync(role)).IsInherited);
+    }
+
+    [Fact]
+    public async Task An_admin_of_a_unit_gives_and_takes_roles_there_and_below_only()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("give-admin", roles: "admin");
+        using var branchAdmin = await app.SignInAsync("give-branch-admin");
+        using var user = await app.SignInAsync("give-user");
+        using var _ = await admin.AssignAsync(branchAdmin.Id, "unit-admin", RolesApp.Branch);
+
+        using var here = await branchAdmin.AssignAsync(user.Id, "guest", RolesApp.Branch);
+        using var above = await branchAdmin.AssignAsync(user.Id, "guest", RolesApp.Unit);
+        using var tenantWide = await branchAdmin.AssignAsync(user.Id, "auditor");
+        using var removed = await branchAdmin.RemoveAsync(user.Id, "guest", RolesApp.Branch);
+
+        await here.AssertStatusAsync(HttpStatusCode.NoContent);
+        await above.AssertStatusAsync(HttpStatusCode.Forbidden);
+        await tenantWide.AssertStatusAsync(HttpStatusCode.Forbidden);
+        await removed.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Empty(await admin.RolesOfAsync(user.Id));
+    }
+
+    [Fact]
+    public async Task An_admin_for_one_level_gives_no_role_that_counts_below_it()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("local-tenant-admin", roles: "admin");
+        using var localAdmin = await app.SignInAsync("local-admin");
+        using var user = await app.SignInAsync("local-user");
+        using var _ = await admin.AssignAsync(localAdmin.Id, "local-admin", RolesApp.Unit);
+
+        using var guest = await localAdmin.AssignAsync(user.Id, "guest", RolesApp.Unit);
+        using var counting = await localAdmin.AssignAsync(user.Id, "auditor", RolesApp.Unit);
+
+        await guest.AssertStatusAsync(HttpStatusCode.NoContent);
+        await counting.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "identity.permissions-not-held");
+    }
+
+    [Fact]
+    public async Task The_members_of_a_unit_are_those_with_a_role_that_counts_there()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("members-admin", roles: "admin");
+        using var onDistrict = await app.SignInAsync("members-district");
+        using var onDistrictOnly = await app.SignInAsync("members-district-only");
+        using var onBranch = await app.SignInAsync("members-branch");
+        using var a = await admin.AssignAsync(onDistrict.Id, "auditor", RolesApp.Unit);
+        using var b = await admin.AssignAsync(onDistrictOnly.Id, "guest", RolesApp.Unit);
+        using var c = await admin.AssignAsync(onBranch.Id, "unit-admin", RolesApp.Branch);
+        Guid[] users = [admin.Id, onDistrict.Id, onDistrictOnly.Id, onBranch.Id];
+
+        var district = await admin.MembersAsync(RolesApp.Unit);
+        var branch = await onBranch.MembersAsync(RolesApp.Branch);
+        using var refused = await onBranch.TryMembersAsync(RolesApp.Unit);
+        using var unknown = await admin.TryMembersAsync(Guid.NewGuid());
+
+        Assert.Equal(
+            [onDistrict.Id, onDistrictOnly.Id],
+            district.Items.Select(member => member.UserId).Where(users.Contains));
+        Assert.Equal(
+            [(onBranch.Id, RolesApp.Branch), (onDistrict.Id, RolesApp.Unit)],
+            branch.Items.Where(member => users.Contains(member.UserId))
+                .Select(member => (member.UserId, Assert.Single(member.Roles).UnitId!.Value)));
+        await refused.AssertStatusAsync(HttpStatusCode.Forbidden);
+        await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "identity.unit-not-found");
+    }
+
+    [Fact]
+    public async Task Own_roles_stop_at_their_level_when_the_app_says_so()
+    {
+        await using var app = await RolesApp.StartAsync(
+            database.Database.ConnectionString,
+            roles: roles => roles.AllowOwnRoles(RoleLevels.Unit | RoleLevels.ThisLevelOnly));
+        using var admin = await app.SignInAsync("own-admin", roles: "admin");
+        using var user = await app.SignInAsync("own-user");
+        var own = await admin.CreateAsync("Desk", IdentityApp.ReadAccounts);
+
+        using var assigned = await admin.AssignAsync(user.Id, own.Role, RolesApp.Unit);
+
+        Assert.False(own.IsInherited);
+        Assert.Equal([RolesApp.Unit], await user.VisibleUnitsAsync());
+    }
+
+    private Task<RolesApp> StartAsync() => RolesApp.StartAsync(database.Database.ConnectionString);
+}

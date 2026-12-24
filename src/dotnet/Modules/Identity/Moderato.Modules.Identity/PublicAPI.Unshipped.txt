@@ -25,5 +25,4 @@ Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageRoles(Syste
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.AllowOwnRoles(Moderato.AspNetCore.Identity.RoleLevels levels) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
-Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.UseUnits<TUnits>() -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!

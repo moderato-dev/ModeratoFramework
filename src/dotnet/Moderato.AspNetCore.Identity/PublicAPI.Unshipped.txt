@@ -180,3 +180,4 @@ override Moderato.AspNetCore.Identity.StaticRole.GetHashCode() -> int
 override Moderato.AspNetCore.Identity.StaticRole.ToString() -> string!
 static Moderato.AspNetCore.Identity.StaticRole.operator !=(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
 static Moderato.AspNetCore.Identity.StaticRole.operator ==(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
+Moderato.AspNetCore.Identity.RoleLevels.ThisLevelOnly = 8 -> Moderato.AspNetCore.Identity.RoleLevels

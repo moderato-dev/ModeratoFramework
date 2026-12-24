@@ -16,6 +16,7 @@ internal static class RoleMappings
         IsDefault = role.Stored is { IsDefault: true },
         IsAssignable = role.Levels.HasFlag(level),
         IsAssignableToUnits = role.Levels.HasFlag(RoleLevels.Unit),
+        IsInherited = role.IsInherited,
         Users = users,
         Version = role.Stored?.Version ?? 0,
     };

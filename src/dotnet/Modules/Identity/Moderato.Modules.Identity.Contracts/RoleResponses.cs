@@ -50,6 +50,10 @@ public sealed record RoleResponse
     /// <example>false</example>
     public required bool IsAssignableToUnits { get; init; }
 
+    /// <summary>Whether it also counts for the units below the level it is given on.</summary>
+    /// <example>true</example>
+    public required bool IsInherited { get; init; }
+
     /// <summary>How many users have it, on any level.</summary>
     /// <example>12</example>
     public required int Users { get; init; }

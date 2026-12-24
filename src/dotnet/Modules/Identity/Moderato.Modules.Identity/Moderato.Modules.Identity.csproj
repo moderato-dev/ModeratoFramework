@@ -15,6 +15,8 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <!-- The tenant of the scope: users per tenant. -->
     <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <!-- Lists of members. -->
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <!-- StringLengths. -->
     <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
     <!-- Security events: audit records through the module's own outbox (ADR-0004). -->

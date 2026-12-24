@@ -2,5 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
     <ProjectReference Include="../../../Moderato.Results/Moderato.Results.csproj" />
+    <!-- The access per unit. -->
+    <ProjectReference Include="../../../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
   </ItemGroup>
 </Project>

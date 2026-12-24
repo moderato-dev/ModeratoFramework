@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- The signed-in user: the default IUnitAccess. -->
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Units.Primitives/Moderato.Units.Primitives.csproj" />
   </ItemGroup>
 </Project>

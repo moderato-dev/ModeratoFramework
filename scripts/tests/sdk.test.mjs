@@ -179,6 +179,7 @@ describe('Moderato.Sdk', () => {
       ['Moderato.Layer.Domain', 'Moderato.Units.Primitives'],
       ['Moderato.Layer.Contracts', 'Moderato.Units.Primitives'],
       ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.Units'],
+      ['Moderato.Layer.Application', 'Moderato.Units.Abstractions'],
       ['Moderato.Layer.Host', 'Moderato.Units'],
     ]) test(`ModeratoUnits adds ${family} next to ${layer}`, () => {
       assert.deepEqual(references(layer, ['-p:ModeratoUnits=true']), [layer, family].sort());
