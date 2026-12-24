@@ -7,8 +7,10 @@
 
 export * from './applyDiscountCodeRequest.js';
 export * from './auditRecordItem.js';
+export * from './auditRecordItemExtensions.js';
 export * from './auditRecordItemScopeParameters.js';
 export * from './auditRecordsQuery.js';
+export * from './auditWireChildRow.js';
 export * from './auditWireFieldChange.js';
 export * from './auditWireValue.js';
 export * from './cancellationReason.js';

@@ -4,6 +4,7 @@
  * Ticketing.Host | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { AuditWireChildRow } from './auditWireChildRow.js';
 import type { AuditWireValue } from './auditWireValue.js';
 
 /**
@@ -16,4 +17,5 @@ export interface AuditWireFieldChange {
   newValue: null | AuditWireValue;
   /** Personal data: only the field is recorded, never its values. */
   isValueExcluded: boolean;
+  row?: null | AuditWireChildRow;
 }
