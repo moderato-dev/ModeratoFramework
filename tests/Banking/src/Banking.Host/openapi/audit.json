@@ -156,6 +156,11 @@
         "type": "object",
         "properties": {
           "modules": {
+            "examples": [
+              [
+                "banking"
+              ]
+            ],
             "type": "array",
             "items": {
               "type": "string"

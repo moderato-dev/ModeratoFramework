@@ -64,6 +64,41 @@ public sealed class FollowingABusinessAction(
     }
 
     [Fact]
+    public async Task An_action_outside_the_cut_of_a_large_tree_is_still_there_when_you_open_it()
+    {
+        await using var app = await AuditApp.StartAsync(database.ConnectionString);
+        var import = NewScope(app);
+        var rows = Enumerable.Range(0, 201).Select(_ => NewScope(app)).ToList();
+        await StoreAsync(app, Records.Note(app.Time, entityId: "import", scopeId: import));
+        foreach (var row in rows)
+            await StoreAsync(app, After(import, Records.Note(app.Time, entityId: "row", scopeId: row)));
+
+        var fromTheTop = await GetTreeAsync(app, import, AuditApp.ReadChanges);
+        var outside = rows.Except(fromTheTop.Records.Select(r => r.ScopeId)).First();
+        var fromOutside = await GetTreeAsync(app, outside, AuditApp.ReadChanges);
+
+        Assert.True(fromOutside.IsTruncated);
+        Assert.Equal(import, fromOutside.RootScopeId);
+        Assert.Contains(fromOutside.Records, r => r.ScopeId == outside);
+        Assert.Contains(fromOutside.Records, r => r.ScopeId == import);
+    }
+
+    [Fact]
+    public async Task An_action_after_more_records_than_the_tree_returns_is_still_there_when_you_open_it()
+    {
+        await using var app = await AuditApp.StartAsync(database.ConnectionString);
+        var (import, followUp) = (NewScope(app), NewScope(app));
+        for (var i = 0; i < 500; i++)
+            await StoreAsync(app, Records.Note(app.Time, entityId: "row", scopeId: import));
+        await StoreAsync(app, After(import, Records.Note(app.Time, entityId: "follow-up", scopeId: followUp)));
+
+        var tree = await GetTreeAsync(app, followUp, AuditApp.ReadChanges);
+
+        Assert.True(tree.IsTruncated);
+        Assert.Equal("follow-up", tree.Records[^1].EntityId);
+    }
+
+    [Fact]
     public async Task Another_tenant_finds_nothing()
     {
         await using var app = await AuditApp.StartAsync(database.ConnectionString);

@@ -85,7 +85,7 @@ Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredA
 |Record of another tenant than the message · module ≠ publisher · unreadable or too long|`Reject` (dead letter) with `audit.record-of-other-tenant` · `audit.record-of-other-module` · `audit.record-unreadable`|
 |`QUERY /api/moderato/audit/records` in a tenant|That tenant's records only; all filters optional and combined (AND)|
 |Same, in host scope|Untenanted records only|
-|`GET /api/moderato/audit/scopes/{scopeId}/tree`|All that followed from the action `scopeId` belongs to: from its highest scope down, oldest first, at most 200 scopes and 500 records (`isTruncated`). Same rights and tenant as the search; what followed from a hidden record stays. A scope without any record cuts the tree there|
+|`GET /api/moderato/audit/scopes/{scopeId}/tree`|All that followed from the action `scopeId` belongs to: from its highest scope down, oldest first, at most 200 scopes and 500 records (`isTruncated`; `scopeId` itself and the scopes above it come first). Same rights and tenant as the search; what followed from a hidden record stays. A scope without any record cuts the tree there|
 |Sort|`OccurredAt` desc, then `Sequence` desc: stable across pages|
 |Caller|Anonymous 401; without any audit right 403|
 |Right on units only (`IUnitAccess`, an app with `AddUnitTree`)|The records of those units and the units below them. Records without a unit need the right for the whole tenant. Per permission: another module can have other units|

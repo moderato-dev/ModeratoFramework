@@ -30,13 +30,17 @@ internal sealed class AuditRecordReadStore(
         AuditRights rights,
         CancellationToken cancellationToken)
     {
-        var root = await FindRootAsync(scopeId, cancellationToken).ConfigureAwait(false);
-        var (scopes, hasMoreScopes) = await FindScopesBelowAsync(root, cancellationToken).ConfigureAwait(false);
+        var path = await FindPathToRootAsync(scopeId, cancellationToken).ConfigureAwait(false);
+        var root = path[^1];
+        var (below, hasMoreScopes) = await FindScopesBelowAsync(root, cancellationToken).ConfigureAwait(false);
+        // The limits never cut the asked scope or the ones above it.
+        IReadOnlyList<Guid> scopes = [.. path.Union(below).Take(MaxTreeScopes)];
         var rows = await OfTenant()
             .AsNoTracking()
             .Where(VisibleAuditRecords.Of(rights))
             .Where(r => scopes.Contains(r.ScopeId))
-            .OrderBy(r => r.OccurredAt)
+            .OrderBy(r => r.ScopeId == scopeId ? 0 : path.Contains(r.ScopeId) ? 1 : 2)
+            .ThenBy(r => r.OccurredAt)
             .ThenBy(r => r.Sequence)
             .Take(MaxTreeRecords + 1)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
@@ -44,7 +48,10 @@ internal sealed class AuditRecordReadStore(
         return new AuditScopeTree
         {
             RootScopeId = root,
-            Records = [.. rows.Take(MaxTreeRecords).Select(ToItem)],
+            Records =
+            [
+                .. rows.Take(MaxTreeRecords).OrderBy(r => r.OccurredAt).ThenBy(r => r.Sequence).Select(ToItem),
+            ],
             IsTruncated = hasMoreScopes || rows.Count > MaxTreeRecords,
         };
     }
@@ -76,24 +83,23 @@ internal sealed class AuditRecordReadStore(
     }
 
     // Both walks ignore the caller's rights: a scope the caller may not see still links the ones above and below it.
-    private async Task<Guid> FindRootAsync(Guid scopeId, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Guid>> FindPathToRootAsync(Guid scopeId, CancellationToken cancellationToken)
     {
-        var path = new HashSet<Guid> { scopeId };
-        var root = scopeId;
+        List<Guid> path = [scopeId];
         while (path.Count < MaxTreeDepth)
         {
-            var current = root;
+            var current = path[^1];
             var parent = await OfTenant()
                 .Where(r => r.ScopeId == current && r.ParentScopeId != null)
                 .Select(r => r.ParentScopeId)
                 .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            if (parent is not { } parentId || !path.Add(parentId))
+            if (parent is not { } parentId || path.Contains(parentId))
                 break;
 
-            root = parentId;
+            path.Add(parentId);
         }
 
-        return root;
+        return path;
     }
 
     private async Task<(IReadOnlyCollection<Guid> Scopes, bool HasMore)> FindScopesBelowAsync(
@@ -113,7 +119,7 @@ internal sealed class AuditRecordReadStore(
                 .ToListAsync(cancellationToken).ConfigureAwait(false);
             level = [.. children.Where(scopes.Add)];
             if (scopes.Count > MaxTreeScopes)
-                return ([.. scopes.Take(MaxTreeScopes)], true);
+                return (scopes, true);
         }
 
         return (scopes, false);

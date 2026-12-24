@@ -5,6 +5,7 @@ namespace Moderato.Modules.Audit.Contracts;
 public sealed record AuditAccess
 {
     /// <summary>The modules with records the caller may see, in at least one unit.</summary>
+    /// <example>["banking"]</example>
     public required IReadOnlyList<string> Modules { get; init; }
 
     /// <summary>Whether <c>GET /audit/units</c> has units to filter on.</summary>
