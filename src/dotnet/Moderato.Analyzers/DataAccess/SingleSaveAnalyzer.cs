@@ -7,12 +7,10 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Moderato.Analyzers.DataAccess;
 
-/// <summary>
-/// MOD0405: a method of a use-case handler (a class named <c>*Handler</c> or an
+/// <summary>MOD0405: a method of a use-case handler (a class named <c>*Handler</c> or an
 /// <c>IIntegrationEventHandler&lt;T&gt;</c>) reaches a save after another save, also through a loop (ADR-0021). A save:
 /// <c>SaveChanges</c>, <c>SaveAggregateAsync</c>, <c>SaveVersionedAsync</c>, or an async write method of a
-/// <c>*Repository</c>.
-/// </summary>
+/// <c>*Repository</c>.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleSaveAnalyzer : DiagnosticAnalyzer
 {
