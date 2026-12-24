@@ -29,14 +29,17 @@ public static class FileUploadEndpointRouteBuilderExtensions
         ArgumentNullException.ThrowIfNull(upload);
 
         var group = app.MapGroup(pattern);
+        var name = NameOf(upload);
         group.MapPost(
                 "/",
                 (StartFileUploadRequest request, HttpContext context) => StartAsync(upload, request, context))
+            .WithName($"Start{name}Upload")
             .Produces<StartedFileUploadResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest);
         group.MapPut(
                 "/{fileId:guid}/content",
                 (Guid fileId, HttpContext context) => WriteAsync(upload, fileId, context))
+            .WithName($"Send{name}Content")
             .WithMetadata(new MaximumSize(upload.MaxSize), new DisableRequestTimeoutAttribute())
             .Accepts<Stream>("*/*")
             .ProducesContentAnswer();
@@ -45,13 +48,21 @@ public static class FileUploadEndpointRouteBuilderExtensions
                 (Guid fileId, HttpContext context) => UploadsOf(context)
                     .CompleteAsync(upload, fileId, context.RequestAborted)
                     .ToResult(file => TypedResults.Ok(FileUploadResponse.Of(file))))
+            .WithName($"Complete{name}Upload")
             .WithMetadata(new DisableRequestTimeoutAttribute())
             .ProducesContentAnswer();
         group.MapGet("/{fileId:guid}", (Guid fileId, HttpContext context) => FindAsync(upload, fileId, context))
+            .WithName($"Get{name}Upload")
             .Produces<FileUploadResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
         return group;
     }
+
+    // events.floorplan-image: EventsFloorplanImage, unique like the purpose.
+    private static string NameOf(FileUpload upload) =>
+        string.Concat(upload.Purpose.Split('.', '-')
+            .Where(word => word.Length > 0)
+            .Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
     private static Task<IResult> StartAsync(FileUpload upload, StartFileUploadRequest request, HttpContext context) =>
         UploadsOf(context)

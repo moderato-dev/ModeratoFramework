@@ -10,6 +10,7 @@ using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.Files;
 using Moderato.Files.Abstractions;
+using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
 using Moderato.Modularity;
@@ -21,13 +22,10 @@ namespace Moderato.EntityFrameworkCore.Files;
 /// keeps their records.</summary>
 public static class EntityFrameworkFiles
 {
-    /// <summary>Gives the module its keyed <see cref="IFiles"/> and <see cref="IFileUploads"/>. Its files are deleted
-    /// with their owner. The module also needs <c>UseEntityFrameworkOutbox</c> and <c>UseEntityFrameworkAuditing</c>;
-    /// the module that keeps the records, itself unless <see cref="ModuleFilesBuilder.StoredIn"/> says otherwise, calls
+    /// <summary>Gives the module its keyed <see cref="IFiles"/> and <see cref="IFileUploads"/>. It also needs
+    /// <c>UseEntityFrameworkOutbox</c> and <c>UseEntityFrameworkAuditing</c>; the module that keeps the records, itself
+    /// unless <see cref="ModuleFilesBuilder.StoredIn"/> says otherwise, calls
     /// <see cref="HostEntityFrameworkFiles"/>.</summary>
-    /// <typeparam name="TDbContext">The module's DbContext.</typeparam>
-    /// <param name="builder">The module's messaging builder.</param>
-    /// <param name="configure">Its uploads and file owners.</param>
     public static ModuleMessagingBuilder UseEntityFrameworkFiles<TDbContext>(
         this ModuleMessagingBuilder builder,
         Action<ModuleFilesBuilder> configure)
@@ -70,10 +68,7 @@ public static class EntityFrameworkFiles
 
     /// <summary>Keeps the file records of <paramref name="usedBy"/> in this module's DbContext: map the table with
     /// <see cref="FilesModelBuilderExtensions.ApplyModeratoFiles"/> and run <see cref="IFileCleanup"/> from a recurring
-    /// job. The module also needs <c>UseEntityFrameworkOutbox</c> and <c>UseEntityFrameworkAuditing</c>.</summary>
-    /// <typeparam name="TDbContext">The module's DbContext.</typeparam>
-    /// <param name="builder">The module's messaging builder.</param>
-    /// <param name="usedBy">The modules whose files it keeps, each once; none = only its own.</param>
+    /// job. No module listed = only its own files.</summary>
     public static ModuleMessagingBuilder HostEntityFrameworkFiles<TDbContext>(
         this ModuleMessagingBuilder builder,
         params IEnumerable<string> usedBy)
@@ -125,6 +120,8 @@ public static class EntityFrameworkFiles
     private static void AddShared(IServiceCollection services)
     {
         services.AddModeratoContext();
+        services.Configure<ModeratoLocalizationOptions>(
+            options => options.AddFrameworkResources(typeof(EntityFrameworkFiles).Assembly));
         services.TryAddSingleton(TimeProvider.System);
         services.AddOptions<FileUploadOptions>().ValidateOnStart();
         services.TryAddEnumerable(

@@ -1,0 +1,16 @@
+{
+  "audit.files.uploaded": "Datei hochgeladen",
+  "audit.files.picked-up": "Datei mit {ownerType} {ownerId} verknüpft",
+  "audit.files.deleted": "Datei gelöscht",
+  "audit.files.downloaded": "Datei heruntergeladen",
+  "files.already-uploaded": "Der Inhalt dieser Datei ist bereits hochgeladen. Starten Sie für eine neue Version einen neuen Upload.",
+  "files.empty": "Diese Datei ist leer.",
+  "files.name-invalid": "Dieser Dateiname ist ungültig. Verwenden Sie höchstens {maximum} Zeichen, ohne Schrägstriche.",
+  "files.not-clean": "Diese Datei kann nicht verwendet werden: Sie ist noch nicht geprüft oder die Prüfung hat ein Problem gefunden.",
+  "files.not-found": "Dieser Upload existiert nicht oder ist abgelaufen. Laden Sie die Datei erneut hoch.",
+  "files.not-uploaded": "Die Datei ist nicht angekommen. Laden Sie sie erneut hoch.",
+  "files.size-mismatch": "Die Datei ist nicht vollständig angekommen. Laden Sie sie erneut hoch.",
+  "files.too-large": "Diese Datei ist zu groß: {size} Bytes, höchstens {maximum} sind erlaubt.",
+  "files.type-not-allowed": "Dieser Dateityp ist nicht erlaubt. Erlaubt: {allowed}.",
+  "files.unknown": "Diese Datei existiert nicht oder wird bereits anderswo verwendet. Laden Sie sie erneut hoch."
+}

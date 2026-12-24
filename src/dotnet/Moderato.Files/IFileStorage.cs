@@ -36,10 +36,6 @@ public interface IFileStorage
     Task DeleteAsync(string container, FilePath path, CancellationToken cancellationToken);
 
     /// <summary>Creates a signed link the browser uploads one new file with.</summary>
-    /// <param name="container">The container name, as the host configures it.</param>
-    /// <param name="path">The path of the file.</param>
-    /// <param name="link">What the link accepts.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The link, or <see langword="null"/> when the storage has no links: upload through the app.</returns>
     Task<SignedUpload?> CreateUploadLinkAsync(
         string container,

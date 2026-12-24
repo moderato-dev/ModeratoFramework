@@ -70,11 +70,8 @@ public sealed partial class ModuleFilesBuilder
     }
 
     /// <summary>Registers an entity that owns files. Deleting the row through the DbContext deletes its files; not with
-    /// <c>ExecuteDelete</c>, which needs <see cref="IFiles.RemoveAll"/>.</summary>
-    /// <typeparam name="TRow">The storage row of the entity.</typeparam>
-    /// <param name="entityType">The entity type key, as in the audit policy (<c>event</c>).</param>
-    /// <param name="id">Its ID, the same as in <see cref="FileOwner.Of"/>.</param>
-    /// <param name="onDelete">What happens to its files when it is deleted.</param>
+    /// <c>ExecuteDelete</c>, which needs <see cref="IFiles.RemoveAll"/>. Type key and ID are those of
+    /// <see cref="FileOwner"/>.</summary>
     public ModuleFilesBuilder Owner<TRow>(
         string entityType,
         Func<TRow, object> id,
