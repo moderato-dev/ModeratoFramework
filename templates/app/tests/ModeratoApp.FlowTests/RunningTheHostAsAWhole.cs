@@ -14,9 +14,7 @@ public sealed class RunningTheHostAsAWhole(
     {
         using var client = api.CreateAnonymousClient();
 
-        using var response = await client.GetAsync(
-            new Uri("/health/ready", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        using var response = await client.SendAsync(HttpMethod.Get, "/health/ready");
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.True(
             response.Headers.Contains("Moderato-App-Version"),

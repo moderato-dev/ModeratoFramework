@@ -61,9 +61,10 @@ describe('Moderato.Sdk', () => {
   });
 
   // Dispose analysis is noise in tests (fixtures and hosts own disposal) and costs the most analyzer time there.
-  test('turns CA2000 off in test projects only', () => {
+  test('turns CA2000 and CA1812 off in test projects only', () => {
     assert.match(sdkFile('Moderato.Tests.globalconfig'), /^dotnet_diagnostic\.CA2000\.severity = none$/m);
-    assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000/);
+    assert.match(sdkFile('Moderato.Tests.globalconfig'), /^dotnet_diagnostic\.CA1812\.severity = none$/m);
+    assert.doesNotMatch(sdkFile('Moderato.globalconfig'), /CA2000|CA1812/);
   });
 
   // The XML comment generator of Microsoft.AspNetCore.OpenApi only runs for interceptors in this namespace.

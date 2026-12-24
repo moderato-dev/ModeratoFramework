@@ -20,19 +20,10 @@ public sealed class CheckingHttpConventions(
 
     public void Dispose() => _client.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(
-        HttpMethod method,
-        string uri,
-        Func<HttpRequestMessage, HttpRequestMessage>? headers = null)
-    {
-        using var request = new HttpRequestMessage(method, new Uri(uri, UriKind.Relative));
-        return await _client.SendAsync(headers is null ? request : headers(request), Cancellation);
-    }
-
     [Fact]
     public async Task Created_returns_the_Location()
     {
-        using var response = await SendAsync(HttpMethod.Post, "/items");
+        using var response = await _client.SendAsync(HttpMethod.Post, "/items");
 
         Assert.Equal("/items/42", (await response.AssertCreatedAsync()).OriginalString);
     }
@@ -40,7 +31,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_status_mismatch_fails_showing_the_response_body()
     {
-        using var response = await SendAsync(HttpMethod.Get, "/problems/rule");
+        using var response = await _client.SendAsync(HttpMethod.Get, "/problems/rule");
 
         var failure = await Assert.ThrowsAnyAsync<XunitException>(() => response.AssertStatusAsync(HttpStatusCode.OK));
 
@@ -50,7 +41,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_business_rule_problem_is_matched_by_status_and_code()
     {
-        using var response = await SendAsync(HttpMethod.Get, "/problems/rule");
+        using var response = await _client.SendAsync(HttpMethod.Get, "/problems/rule");
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.max-reached");
 
@@ -62,7 +53,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_problem_with_another_code_fails_the_assertion()
     {
-        using var response = await SendAsync(HttpMethod.Get, "/problems/rule");
+        using var response = await _client.SendAsync(HttpMethod.Get, "/problems/rule");
 
         await Assert.ThrowsAnyAsync<XunitException>(
             () => response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "accounts.blocked"));
@@ -71,7 +62,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_validation_problem_is_matched_by_its_invalid_fields()
     {
-        using var response = await SendAsync(HttpMethod.Post, "/problems/validation");
+        using var response = await _client.SendAsync(HttpMethod.Post, "/problems/validation");
 
         var problem = await response.AssertValidationProblemAsync("Name");
 
@@ -81,7 +72,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_validation_problem_without_the_expected_field_fails_the_assertion()
     {
-        using var response = await SendAsync(HttpMethod.Post, "/problems/validation");
+        using var response = await _client.SendAsync(HttpMethod.Post, "/problems/validation");
 
         await Assert.ThrowsAnyAsync<XunitException>(() => response.AssertValidationProblemAsync("Email"));
     }
@@ -89,7 +80,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task An_unexpected_error_is_a_generic_problem_with_a_trace_id()
     {
-        using var response = await SendAsync(HttpMethod.Get, "/problems/unexpected");
+        using var response = await _client.SendAsync(HttpMethod.Get, "/problems/unexpected");
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.InternalServerError);
 
@@ -100,10 +91,13 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task The_ETag_sent_back_as_If_None_Match_gives_304()
     {
-        using var first = await SendAsync(HttpMethod.Get, "/items/1");
+        using var first = await _client.SendAsync(HttpMethod.Get, "/items/1");
         var etag = first.AssertETag();
 
-        using var second = await SendAsync(HttpMethod.Get, "/items/1", request => request.WithIfNoneMatch(etag));
+        using var second = await _client.SendAsync(
+            HttpMethod.Get,
+            "/items/1",
+            configure: request => request.WithIfNoneMatch(etag));
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
     }
@@ -111,7 +105,7 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_response_without_an_ETag_fails_the_assertion()
     {
-        using var response = await SendAsync(HttpMethod.Post, "/items");
+        using var response = await _client.SendAsync(HttpMethod.Post, "/items");
 
         Assert.ThrowsAny<XunitException>(() => response.AssertETag());
     }
@@ -119,8 +113,8 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task The_current_ETag_as_If_Match_is_accepted()
     {
-        using var response = await SendAsync(HttpMethod.Put, "/items/1",
-            request => request.WithIfMatch(new EntityTagHeaderValue(TestAppSettings.CurrentETag)));
+        using var response = await _client.SendAsync(HttpMethod.Put, "/items/1",
+            configure: request => request.WithIfMatch(new EntityTagHeaderValue(TestAppSettings.CurrentETag)));
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -128,10 +122,10 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task A_stale_ETag_as_If_Match_gives_412()
     {
-        using var response = await SendAsync(
+        using var response = await _client.SendAsync(
             HttpMethod.Put,
             "/items/1",
-            request => request.WithIfMatch(new EntityTagHeaderValue("\"0\"")));
+            configure: request => request.WithIfMatch(new EntityTagHeaderValue("\"0\"")));
 
         await response.AssertProblemAsync(HttpStatusCode.PreconditionFailed);
     }
@@ -139,13 +133,48 @@ public sealed class CheckingHttpConventions(
     [Fact]
     public async Task The_Idempotency_Key_header_is_sent()
     {
-        using var response = await SendAsync(
+        using var response = await _client.SendAsync(
             HttpMethod.Post,
             "/orders",
-            request => request.WithIdempotencyKey("order-1"));
+            configure: request => request.WithIdempotencyKey("order-1"));
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
         Assert.Equal("\"order-1\"", await response.Content.ReadAsStringAsync(Cancellation));
+    }
+
+    [Fact]
+    public async Task A_body_is_sent_as_JSON_in_the_convention_of_the_API()
+    {
+        using var response = await _client.SendAsync(
+            HttpMethod.Post,
+            "/echo",
+            new { Page = 2, PageSize = 3 });
+
+        Assert.Equal(
+            ("application/json", """{"page":2,"pageSize":3}"""),
+            (response.Content.Headers.ContentType?.MediaType, await response.Content.ReadAsStringAsync(Cancellation)));
+    }
+
+    [Fact]
+    public async Task Ready_made_content_is_sent_as_it_is()
+    {
+        using var patch = new StringContent("[]", Encoding.UTF8, "application/json-patch+json");
+        using var response = await _client.SendAsync(HttpMethod.Post, "/echo", patch);
+
+        Assert.Equal(
+            ("application/json-patch+json", "[]"),
+            (response.Content.Headers.ContentType?.MediaType, await response.Content.ReadAsStringAsync(Cancellation)));
+    }
+
+    [Fact]
+    public async Task An_absolute_Location_can_be_followed()
+    {
+        using var response = await _client.SendAsync(
+            HttpMethod.Get,
+            new Uri(_client.BaseAddress!,
+            "/time").AbsoluteUri);
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
     }
 
     [Fact]
