@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { createElement, type ComponentType } from 'react';
 import { renderToString } from 'react-dom/server';
 import { build, createServer, type Rolldown } from 'vite';
@@ -130,6 +131,55 @@ describe('The type check of the binding', () => {
     await expect(build(app.config(options))).rejects.toThrow(/src\/ui\.gen\.ts was out of date/);
     expect(app.read('src/ui.gen.ts')).toContain(leaflet);
     await expect(build(app.config(options))).resolves.toBeDefined();
+  });
+});
+
+describe('The build script of an app', () => {
+  // The steps of the playground's `build`, run on the test app; other steps do not touch the binding.
+  const { scripts } = JSON.parse(
+    readFileSync(new URL('../../../playground/package.json', import.meta.url), 'utf8'),
+  ) as { scripts: { build: string } };
+
+  async function runBuildScript(app: BindingApp, options: ModeratoUiOptions) {
+    for (const step of scripts.build.split(' && ')) {
+      if (step === 'vite build') {
+        await build(app.config(options));
+      }
+      if (step.startsWith('tsc ') && app.typeErrors().length > 0) {
+        throw new Error(app.typeErrors().join('\n'));
+      }
+    }
+  }
+
+  // Stops once more on the rewritten types file, then passes.
+  async function expectRecovery(app: BindingApp, options: ModeratoUiOptions) {
+    await expect(runBuildScript(app, options)).rejects.toThrow(/src\/ui\.gen\.ts was out of date/);
+    await expect(runBuildScript(app, options)).resolves.toBeUndefined();
+  }
+
+  it('recovers when the missing implementation is combined', async () => {
+    const app = bindingApp();
+    await expect(runBuildScript(app, { combine: [base] })).rejects.toThrow(missingMap);
+    expect(app.typeErrors()).toEqual([expect.stringMatching(missingMap)]);
+    await expectRecovery(app, { combine: [base, leaflet] });
+  });
+
+  it('recovers when a replacement is removed', async () => {
+    const app = bindingApp({
+      'src/ui.gen.ts':
+        "import type * as Replacement1 from './Gone.js';\nexport type { Replacement1 };",
+    });
+    expect(app.typeErrors()).toEqual([expect.stringContaining('./Gone.js')]);
+    await expectRecovery(app, { combine: [base, leaflet] });
+  });
+
+  it('still fails for an own component with other props', async () => {
+    const app = bindingApp({
+      'src/Button.tsx': 'export const Button = (p: { onPress: number }) => <b>{p.onPress}</b>;',
+    });
+    const options = { combine: [base, leaflet], replace: { Button: './src/Button.tsx' } };
+    await expect(runBuildScript(app, options)).rejects.toThrow(/was out of date/);
+    await expect(runBuildScript(app, options)).rejects.toThrow(/'Button' are incompatible/);
   });
 });
 
