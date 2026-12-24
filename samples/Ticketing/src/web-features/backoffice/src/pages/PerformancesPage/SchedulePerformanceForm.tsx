@@ -2,8 +2,8 @@ import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import {
   bindField,
-  errorSummaryOf,
   fieldConstraints,
+  FormErrorSummary,
   FormProblem,
   schemaValidation,
 } from '@moderato-dev/shell';
@@ -11,7 +11,6 @@ import {
   Button,
   Card,
   DateField,
-  ErrorSummary,
   Form,
   Select,
   Stack,
@@ -70,11 +69,7 @@ export function SchedulePerformanceForm() {
       <Form
         aria-label={t('performance.form')}
         onSubmit={() => void form.handleSubmit()}
-        summary={
-          <form.Subscribe selector={(s) => s.submissionAttempts}>
-            {() => <ErrorSummary title={t('performance.form')} errors={errorSummaryOf(form)} />}
-          </form.Subscribe>
-        }
+        summary={<FormErrorSummary form={form} title={t('performance.form')} />}
       >
         <Stack gap="md">
           <FormProblem error={schedule.error} />

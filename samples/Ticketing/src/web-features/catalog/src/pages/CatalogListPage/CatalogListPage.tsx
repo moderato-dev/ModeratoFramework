@@ -19,7 +19,7 @@ import { catalogListRoute as route } from '../../routes.js';
 export function CatalogListPage() {
   const { t } = useTranslation('catalog');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...findPerformancesOnSale(list.query),
     placeholderData: keepPreviousData,
   });
@@ -51,7 +51,7 @@ export function CatalogListPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(p) => p.performanceId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={
           <EmptyState
             title={t('empty.title')}

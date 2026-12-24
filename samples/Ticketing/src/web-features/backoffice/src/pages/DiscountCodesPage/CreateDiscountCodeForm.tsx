@@ -2,8 +2,8 @@ import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import {
   bindField,
-  errorSummaryOf,
   fieldConstraints,
+  FormErrorSummary,
   FormProblem,
   schemaValidation,
 } from '@moderato-dev/shell';
@@ -11,7 +11,6 @@ import {
   Button,
   Card,
   DateField,
-  ErrorSummary,
   Form,
   NumberField,
   Stack,
@@ -58,11 +57,7 @@ export function CreateDiscountCodeForm() {
       <Form
         aria-label={t('code.form')}
         onSubmit={() => void form.handleSubmit()}
-        summary={
-          <form.Subscribe selector={(s) => s.submissionAttempts}>
-            {() => <ErrorSummary title={t('code.form')} errors={errorSummaryOf(form)} />}
-          </form.Subscribe>
-        }
+        summary={<FormErrorSummary form={form} title={t('code.form')} />}
       >
         <Stack gap="md">
           <FormProblem error={create.error} />

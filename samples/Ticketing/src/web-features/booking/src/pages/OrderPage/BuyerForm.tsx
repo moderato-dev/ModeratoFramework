@@ -2,20 +2,13 @@ import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import {
   bindField,
-  errorSummaryOf,
   fieldConstraints,
+  FormErrorSummary,
   FormProblem,
   schemaValidation,
   useAuth,
 } from '@moderato-dev/shell';
-import {
-  Button,
-  Card,
-  ErrorSummary,
-  Form,
-  Stack,
-  TextField,
-} from '@moderato-dev/ui-contracts/components';
+import { Button, Card, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';
@@ -58,11 +51,7 @@ export function BuyerForm({ orderId }: { orderId: string }) {
       checkout.mutate(schema.parse(value));
     },
   });
-  const summary = (
-    <form.Subscribe selector={(state) => state.submissionAttempts}>
-      {() => <ErrorSummary title={t('buyer.problems')} errors={errorSummaryOf(form)} />}
-    </form.Subscribe>
-  );
+  const summary = <FormErrorSummary form={form} title={t('buyer.problems')} />;
 
   return (
     <Card title={t('buyer.title')} headingLevel={2}>

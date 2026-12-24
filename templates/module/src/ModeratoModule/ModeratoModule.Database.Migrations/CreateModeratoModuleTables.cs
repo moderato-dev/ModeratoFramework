@@ -4,7 +4,7 @@ using ModeratoModule.Domain.Shared;
 
 namespace ModeratoModule.Database.Migrations;
 
-[Migration(2026_01_01_0001, "moderato-module: outbox, inbox, idempotency")]
+[Migration(2026_01_01_0001, "moderatoModule: outbox, inbox, idempotency")]
 public sealed class CreateModeratoModuleTables : Migration
 {
     private const string SchemaName = ModeratoModuleNames.Schema;

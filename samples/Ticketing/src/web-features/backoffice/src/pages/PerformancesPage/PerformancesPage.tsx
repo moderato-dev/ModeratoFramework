@@ -22,7 +22,7 @@ type Item = Model.PerformanceListItem;
 export function PerformancesPage() {
   const { t } = useTranslation('backoffice');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...findPerformances(list.query),
     placeholderData: keepPreviousData,
   });
@@ -58,7 +58,7 @@ export function PerformancesPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(p) => p.performanceId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('performances.empty')} />}
       />
       {pages ? <Pagination {...pages} /> : null}

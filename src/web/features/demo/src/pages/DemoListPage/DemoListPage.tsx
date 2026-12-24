@@ -23,7 +23,7 @@ interface Item {
 export function DemoListPage() {
   const { t } = useTranslation('demo');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...listDemo(list.query),
     placeholderData: keepPreviousData,
   });
@@ -64,7 +64,7 @@ export function DemoListPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(item) => item.id}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('empty.title')} />}
       />
       {pages ? <Pagination {...pages} /> : null}

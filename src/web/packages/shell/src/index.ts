@@ -38,13 +38,13 @@ export {
 } from './environment.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary } from './error-boundary.js';
+export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
 export { ProblemView } from './problem-view.js';
 export {
   bindCheckbox,
   bindField,
   canSave,
-  errorSummaryOf,
   fieldError,
   fieldConstraints,
   schemaValidation,

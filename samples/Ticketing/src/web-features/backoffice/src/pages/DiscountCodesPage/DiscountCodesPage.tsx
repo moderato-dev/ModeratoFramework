@@ -23,7 +23,7 @@ type Item = Model.DiscountCodeListItem;
 export function DiscountCodesPage() {
   const { t } = useTranslation('backoffice');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({
+  const { data } = useQuery({
     ...findDiscountCodes(list.query),
     placeholderData: keepPreviousData,
   });
@@ -87,7 +87,7 @@ export function DiscountCodesPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(c) => c.discountCodeId}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('codes.empty')} />}
       />
       {pages ? <Pagination {...pages} /> : null}

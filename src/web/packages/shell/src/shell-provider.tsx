@@ -13,6 +13,7 @@ import { defaultShellMessages, mergeShellMessages, type ShellMessages } from './
 import { shellMessagesOf } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
+import { NoTenantBanner } from './no-tenant-banner.js';
 import { EnvironmentBanner } from './environment-banner.js';
 import {
   createEnvironmentWatch,
@@ -109,6 +110,7 @@ export function ShellProvider({
   const framed = (
     <>
       <EnvironmentBanner watch={environment} options={environmentBanner} />
+      {auth && <NoTenantBanner />}
       {versionWatch && <NewVersionBanner watch={versionWatch} refreshApp={refreshApp} />}
       <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
     </>

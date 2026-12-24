@@ -29,3 +29,6 @@ static Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata.Instance.ge
 static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.SkipTenantResolution<TBuilder>(this TBuilder builder) -> TBuilder
 Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtensions
 static Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtensions.AddModeratoMultiTenancy(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.MultiTenancy.TenantResolutionOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver
+Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver.ClaimTenantResolver(string! claimType) -> void
+Moderato.AspNetCore.MultiTenancy.ClaimTenantResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>

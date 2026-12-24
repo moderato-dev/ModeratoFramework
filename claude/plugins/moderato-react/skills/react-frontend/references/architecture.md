@@ -70,7 +70,7 @@ One component per file (lint `moderato/one-component`); the file name says what 
 |Suffix|What the user sees|Contracts used|
 |-|-|-|
 |`…Page`|A route: header + its parts (`OrderPage`)|`PageHeader`, `Stack`|
-|`…Form`|Fields + submit; owns its mutation and error alert (`BuyerForm`)|`Form`, fields, `ErrorSummary`, `Alert`|
+|`…Form`|Fields + submit; owns its mutation and error alert (`BuyerForm`)|`Form`, fields, `FormErrorSummary`, `FormProblem`|
 |`…Dialog`|A button + the modal it opens to confirm or enter something (`CancelOrderDialog`)|`Dialog`, `Button`|
 |`…Table`|Rows of one list (`OrderLinesTable`)|`Table`|
 |`…Alert`|A message about the state of the page (`OrderStatusAlert`)|`Alert`|

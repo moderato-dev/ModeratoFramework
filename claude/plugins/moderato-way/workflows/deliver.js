@@ -11,7 +11,7 @@ export const meta = {
   ],
 }
 
-const { milestone, pluginRoot, dryRun = true, lessons, mergeGates, releaseGates = [], release = null, runApp = null, evidence, verify = [] } = args || {}
+const { milestone, pluginRoot, dryRun = true, lessons, mergeGates, releaseGates = [], release = null, runApp = null, evidence, verify = [], passed = [] } = args || {}
 if (!milestone || !pluginRoot || !evidence) throw new Error('args.milestone, args.pluginRoot and args.evidence (absolute folder for progress and screenshots) are required')
 
 const base = args.base || 'feature/' + milestone.split(' ')[0]
@@ -118,7 +118,8 @@ const testAll = async (numbers, backlog) => {
 }
 
 // Also what an earlier run merged but could not release: it blocks and closes like this run's issues.
-const delivered = [...new Set([...plan.merged, ...plan.waves.flat()])]
+// passed: the tester passed them in an earlier run of this release and nothing changed them since; not tested again, closed with the rest.
+const delivered = [...new Set([...plan.merged, ...plan.waves.flat()])].filter(n => !passed.includes(n))
 const tested = await testAll(delivered, false)
 const failed = tested.filter(r => r.verdict !== 'pass')
 if (failed.length) return { ok: false, why: 'the tester did not pass every issue; nothing released', failed, tested, built }
@@ -142,7 +143,7 @@ const shipped = await agent(
 2. gh pr merge --merge.
 3. ${release ? release : 'No publish for this repository: version="none", probed=false.'}
 Never publish a stable release. A failed publish or probe: file an Urgent issue, report it in notes.
-4. Only when merged: close these issues, all passed by the tester (the owner accepts later): ${[...tested, ...backlog].filter(r => r.verdict === 'pass').map(r => '#' + r.n).join(' ')}. Close no other issue.
+4. Only when merged: close these issues, all passed by the tester (the owner accepts later): ${[...passed, ...[...tested, ...backlog].filter(r => r.verdict === 'pass').map(r => r.n)].map(n => '#' + n).join(' ')}. Close no other issue.
 Then comment the result on the milestone's tracking issue when there is one.`,
   { label: 'release', phase: 'Release', schema: RELEASE })
 

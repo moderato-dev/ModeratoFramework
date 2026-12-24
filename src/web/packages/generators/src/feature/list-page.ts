@@ -17,7 +17,7 @@ interface Item {
 export function ${n.pascal}ListPage() {
   const { t } = useTranslation('${n.kebab}');
   const list = useListSearch(route);
-  const { data, isPending } = useQuery({ ...list${n.pascal}(list.query), placeholderData: keepPreviousData });
+  const { data } = useQuery({ ...list${n.pascal}(list.query), placeholderData: keepPreviousData });
   const pages = list.pagination(data);
   const columns: TableColumn<Item>[] = [
     { id: 'name', header: t('column.name'), isRowHeader: true, cell: (item) => item.name },
@@ -32,7 +32,7 @@ export function ${n.pascal}ListPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(item) => item.id}
-        isLoading={isPending}
+        isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('empty.title')} />}
       />
       {pages ? <Pagination {...pages} /> : null}

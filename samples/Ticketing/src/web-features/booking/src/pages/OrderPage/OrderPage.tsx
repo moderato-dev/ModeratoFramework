@@ -1,7 +1,7 @@
 import { pollWhile } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { useRouteParams } from '@moderato-dev/shell';
-import { Badge, PageHeader, Stack } from '@moderato-dev/ui-contracts/components';
+import { Badge, PageHeader, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/model';
 import { getOrderQuery } from '@ticketing/api/reservations';
@@ -43,7 +43,12 @@ export function OrderPage() {
       <OrderPriceSection order={order} />
       {order.state === 'Pending' ? (
         <Stack gap="lg">
-          {order.discount ? (
+          {order.discount?.kind === 'Group' ? (
+            <Text testId="group-discount">
+              {t('group.applied', { percentage: order.discount.percentage })}
+            </Text>
+          ) : null}
+          {order.discount?.kind === 'Code' ? (
             <AppliedDiscountSection orderId={order.orderId} discount={order.discount} />
           ) : (
             <DiscountCodeForm orderId={order.orderId} />

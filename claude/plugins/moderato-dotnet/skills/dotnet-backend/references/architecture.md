@@ -4,7 +4,7 @@
 - Split by business domain; the module owns its schema (camelCase, e.g. `banking`), migrations, DbContext, outbox and idempotency store.
 - Need data from another module → call its contract. Something happened others react to → integration event ([messaging.md](messaging.md)).
 - A module can later become a service: contracts → HTTP, events → broker.
-- Module names: one constant class per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`, `Schema`, `ConnectionStringName`). The name keys the outbox, idempotency store, jobs, audit policy and message types: lowercase, kebab-case if several words.
+- Module names: one constant class per module in `Domain.Shared` (`BankingNames.Module` = `"banking"`, `Schema`, `ConnectionStringName`, `DefaultConnectionStringName`). The name keys the outbox, idempotency store, jobs, audit policy and message types: camelCase (`customerCare`); routes and permissions use its kebab-case (`customer-care`).
 
 ## Projects per module (`dotnet new moderato-module` creates them)
 Everything of a module lies in `src/<M>/`, its tests included; `tests/` holds only what spans modules (`<App>.ConventionTests`, `<App>.FlowTests`). Checked by `ModulesKeepTheirProjectsTogether` (ADR-0012).
