@@ -90,7 +90,7 @@ export const demoListRoute = createRoute({
   search: { middlewares: [stripSearchParams(listDefaults(demoSearch))] },
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
-  component: lazyRouteComponent(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
+  component: lazyPage(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
 });
 ```
 ```ts
@@ -106,7 +106,7 @@ export const demoFeature = defineFeature({
 export const routeTree = rootRoute.addChildren(routesOf(features));
 export const router = createAppRouter(routeTree, queryClient);
 ```
-- Pages are lazy (`lazyRouteComponent` in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `src/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
+- Pages are lazy (`lazyPage` of the shell, never `lazyRouteComponent`: that one reloads the tab by itself after a deploy; in the feature's `routes.ts`): one chunk per page, loaded when the user shows intent (hover or focus on a link: `createAppRouter` sets `defaultPreload: 'intent'`) with the route's loader data. The size budget guards both: `index-*.js` is the startup chunk, `{ "files": "dist/assets/*Page-*.js", "maxGzipKb": 5, "each": true }` fails when a page is not split off (no match) or grows (without `each` the limit is for the sum). `pnpm test` in `src/web` needs the features built (they are imported through `dist`; turbo orders it, `pnpm --filter <web> test` alone does not). `useNavigation(features)` lists entries the user has the permission for; the API enforces regardless.
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router); a list page with `useListSearch(route)` (shell).
 
 ## Micro-frontends

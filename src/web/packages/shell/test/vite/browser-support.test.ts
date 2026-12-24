@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { build } from 'vite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { moderatoBrowserSupport } from '../../src/vite/browser-support.js';
+import { browserslistToEsbuild, moderatoBrowserSupport } from '../../src/vite/index.js';
 
 const chrome =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36';
@@ -19,9 +19,19 @@ describe('The browser support plugin', () => {
     rmSync(work, { recursive: true, force: true });
   });
 
-  async function run(browserslist: string[]) {
+  async function run(
+    browserslist: string[],
+    file: 'package.json' | '.browserslistrc' = 'package.json',
+  ) {
     work = mkdtempSync(join(tmpdir(), 'moderato-browser-support-'));
-    writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'app', browserslist }));
+    const inPackage = file === 'package.json';
+    writeFileSync(
+      join(work, 'package.json'),
+      JSON.stringify({ name: 'app', ...(inPackage ? { browserslist } : {}) }),
+    );
+    if (!inPackage) {
+      writeFileSync(join(work, file), ['# The supported browsers', ...browserslist].join('\n'));
+    }
     writeFileSync(join(work, 'languages.json'), JSON.stringify({ base: 'en', extra: ['nl'] }));
     writeFileSync(
       join(work, 'index.html'),
@@ -46,13 +56,22 @@ describe('The browser support plugin', () => {
     return target;
   }
 
-  it('emits a check from the app browserslist that lets supported browsers through and sends others away', async () => {
-    const file = await run(['chrome >= 120']);
-    const script = file('browser-check.js');
+  it.each(['.browserslistrc', 'package.json'] as const)(
+    'emits a check from the list in %s that lets supported browsers through and sends others away',
+    async (source) => {
+      const file = await run(['chrome >= 120'], source);
+      const script = file('browser-check.js');
 
-    expect(check(script, chrome)).toBeUndefined();
-    expect(check(script, oldChrome)).toBe('/unsupported.html');
-    expect(check(script, ie11)).toBe('/unsupported.html');
+      expect(check(script, chrome)).toBeUndefined();
+      expect(check(script, oldChrome)).toBe('/unsupported.html');
+      expect(check(script, ie11)).toBe('/unsupported.html');
+    },
+  );
+
+  it('gives the build target of the list in .browserslistrc', async () => {
+    await run(['chrome >= 120'], '.browserslistrc');
+
+    expect(browserslistToEsbuild(undefined, { path: work })).toEqual(['chrome120']);
   });
 
   it('puts the check and the nomodule safety net first in the head, as files (the CSP blocks inline scripts)', async () => {

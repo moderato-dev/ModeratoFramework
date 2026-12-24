@@ -42,10 +42,13 @@ if (has('--full') && !process.env.MODERATO_TEST_SERVICEBUS) {
 // The host chooses in-process adapters in Development; E2E-full serves it through tools/E2eHost, which replaces them in code.
 const hostProject = has('--full') || checkHost ? 'tools/E2eHost' : 'src/Ticketing.Host';
 
+// One release: the same version in the frontend build and the host (ADR-0046). The new-version flows serve an older frontend.
+const appVersion = '2026.2.0';
+
 const started = Date.now();
 if (!has('--no-build')) {
   for (const project of [hostProject, 'src/Ticketing.Migrator', 'tools/E2eDatabase', ...(checkHost ? [] : ['tools/FakeOidc', 'tools/FakePsp'])]) run('dotnet', ['build', project, '-nologo', '-v', 'q']);
-  if (!checkHost) run('pnpm', ['turbo', 'run', 'build', '--filter=@ticketing/web...']);
+  if (!checkHost) run('pnpm', ['turbo', 'run', 'build', '--filter=@ticketing/web...'], { env: { ...process.env, VITE_APP_VERSION: appVersion } });
 }
 
 const database = `ticketing_e2e_${randomBytes(6).toString('hex')}`;
@@ -55,6 +58,7 @@ const env = {
   ConnectionStrings__Default: connectionString,
   ConnectionStrings__Audit: connectionString,
   ConnectionStrings__Jobs: connectionString,
+  Moderato__ServiceDefaults__ServiceVersion: appVersion,
   Moderato__Frontend__Path: resolve(root, 'src/web/dist'),
 };
 // The host starts without its Service Bus (it keeps retrying in the background): enough for --check-host.

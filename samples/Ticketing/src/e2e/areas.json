@@ -35,6 +35,7 @@
       "src/web-features/backoffice/",
       "src/e2e/tests/backoffice/"
     ],
-    "@browser": ["src/e2e/tests/browser-support/"]
+    "@browser": ["src/e2e/tests/browser-support/"],
+    "@version": ["src/e2e/tests/new-version/"]
   }
 }

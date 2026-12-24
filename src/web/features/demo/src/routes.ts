@@ -1,5 +1,5 @@
-import { listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, lazyRouteComponent, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
+import { createRoute, stripSearchParams } from '@tanstack/react-router';
 import { getDemo, listDemo } from './api/index.js';
 
 // Sortable once the API sorts: `listSearch(['name'], { sort: 'name' })`.
@@ -14,10 +14,7 @@ export const demoListRoute = createRoute({
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) =>
     context.queryClient.query({ ...listDemo(deps), staleTime: 'static' }),
-  component: lazyRouteComponent(
-    () => import('./pages/DemoListPage/DemoListPage.js'),
-    'DemoListPage',
-  ),
+  component: lazyPage(() => import('./pages/DemoListPage/DemoListPage.js'), 'DemoListPage'),
 });
 
 export const demoDetailRoute = createRoute({
@@ -25,8 +22,5 @@ export const demoDetailRoute = createRoute({
   path: 'demo/$id',
   loader: ({ context, params }) =>
     context.queryClient.query({ ...getDemo(params.id), staleTime: 'static' }),
-  component: lazyRouteComponent(
-    () => import('./pages/DemoDetailPage/DemoDetailPage.js'),
-    'DemoDetailPage',
-  ),
+  component: lazyPage(() => import('./pages/DemoDetailPage/DemoDetailPage.js'), 'DemoDetailPage'),
 });

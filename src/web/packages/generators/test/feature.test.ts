@@ -155,7 +155,7 @@ describe('The feature template', () => {
 
   it('loads its pages lazily and guards navigation with a permission', () => {
     expect(template.files['src/routes.ts']).toContain(
-      "lazyRouteComponent(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
+      "lazyPage(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
     );
     expect(template.files['src/index.ts']).toContain("permission: 'customer-notes.read'");
   });

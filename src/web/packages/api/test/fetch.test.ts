@@ -58,6 +58,14 @@ describe('apiFetch', () => {
     expect(onProblem).toHaveBeenCalledOnce();
   });
 
+  it('keeps the response on the problem, so the shell can read its version header', async () => {
+    const { apiFetch } = setup({
+      'GET /api/a': { status: 409, body: { status: 409 }, headers: { 'X-Version': '2' } },
+    });
+    const error = await apiFetch('/a').catch((e: unknown) => e);
+    expect(isApiProblem(error) && error.response?.headers.get('X-Version')).toBe('2');
+  });
+
   it('throws a business ApiProblem for a 409 with its code', async () => {
     const { apiFetch } = setup({
       'GET /api/a': { status: 409, body: { status: 409, code: 'concurrency.conflict' } },

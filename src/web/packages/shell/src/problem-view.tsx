@@ -1,35 +1,20 @@
-import { isApiProblem } from '@moderato-dev/api';
-import { useMessageKeyFormatter } from '@moderato-dev/i18n';
-import { Alert, Button, Text } from '@moderato-dev/ui-contracts/components';
 import { useShell } from './context.js';
-import { describeError } from './messages.js';
+import { PageFileError } from './lazy-page.js';
+import { OutOfDateProblem } from './out-of-date-problem.js';
+import { PageFileProblem } from './page-file-problem.js';
+import { ProblemAlert } from './problem-alert.js';
 
-/** Shows an error as an alert with the backend's trace id and, when it can help, a retry. */
+/**
+ * Shows an error as an alert with the backend's trace id and, when it can help, a retry. After a deploy (a page file
+ * that is gone, a call another version answered) it offers a refresh instead (ADR-0046).
+ */
 export function ProblemView({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const { messages } = useShell();
-  const formatKey = useMessageKeyFormatter();
-  const traceId = isApiProblem(error) ? error.traceId : undefined;
-  const canRetry =
-    onRetry && (!isApiProblem(error) || error.kind === 'network' || error.kind === 'server');
-  return (
-    <Alert
-      testId="problem"
-      tone="danger"
-      title={messages.error.title}
-      actions={
-        canRetry ? (
-          <Button testId="problem-retry" onPress={onRetry}>
-            {messages.error.retry}
-          </Button>
-        ) : undefined
-      }
-    >
-      <Text>{describeError(error, messages, formatKey)}</Text>
-      {traceId ? (
-        <Text size="sm" tone="muted">
-          {messages.error.reference(traceId)}
-        </Text>
-      ) : null}
-    </Alert>
-  );
+  const { version } = useShell();
+  if (error instanceof PageFileError) {
+    return <PageFileProblem onRetry={onRetry} />;
+  }
+  if (version.isOutOfDate(error)) {
+    return <OutOfDateProblem />;
+  }
+  return <ProblemAlert error={error} onRetry={onRetry} />;
 }

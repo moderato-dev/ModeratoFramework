@@ -78,6 +78,25 @@ export const featureConfigs = (packageRoot: string): Linter.Config[] => [
   },
 ];
 
+/** Pages of features and apps: `lazyRouteComponent` reloads the tab by itself when a deploy removed the file. */
+export const lazyPageConfig: Linter.Config = {
+  files: tsFiles,
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@tanstack/react-router',
+            importNames: ['lazyRouteComponent'],
+            message: 'Use lazyPage from @moderato-dev/shell: it never reloads the tab by itself.',
+          },
+        ],
+      },
+    ],
+  },
+};
+
 /** Tests of features and apps: `library` and `ui-adapter` tests check labels and names themselves. */
 export const testIdConfig = (files: string[]): Linter.Config => ({
   files,
