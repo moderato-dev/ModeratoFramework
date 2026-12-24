@@ -61,6 +61,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
 |Unit tree|Every stored unit of the tenant with its parent, in memory (`IUnitTree`, `AddUnitTree<TDbContext>()`)|-|ADR-0061|
 |Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
+|Unit slug|The readable name of a unit in the URL, unique within its parent; it can change, the `UnitId` never does (`UnitSlug`)|-|ADR-0065, `units-lifecycle.md`|
+|Archived unit|A unit that is read-only and hidden, with every unit below it, until it is restored (`IUnits.ArchiveAsync`)|-|ADR-0065, `units-lifecycle.md`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 
 ## Architecture

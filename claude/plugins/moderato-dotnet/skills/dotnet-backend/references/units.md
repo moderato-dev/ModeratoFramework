@@ -2,7 +2,7 @@
 
 A unit = a part of an organisation with its own data, below the tenant or in an app without tenants (ADR-0065). The app names its unit types (workspace and project, region and branch); the framework only knows units. No units in the app → skip this page.
 
-- Opt-in: `<ModeratoUnits>true</ModeratoUnits>` in `Directory.Build.props` (packages, [Moderato.Sdk](../../packages/references/Moderato.Sdk.md)), `builder.Services.AddModeratoUnits()` in the host and in the module fixture (`ConfigureServices`).
+- Opt-in: `<ModeratoUnits>true</ModeratoUnits>` in `Directory.Build.props` (packages, [Moderato.Sdk](../../packages/references/Moderato.Sdk.md)), `builder.AddModeratoUnits(units => ...)` in the web host ([how a request names its unit](units-lifecycle.md)), `services.AddModeratoUnitResolution(...)` in the module fixture (`ConfigureServices`), `services.AddModeratoUnits()` in a worker.
 - Unit types: in the `Application.Contracts` of the module that manages them, so other modules can own data by them:
 <!-- snippet: unit-types -->
 ```csharp
@@ -62,12 +62,21 @@ public override void Up()
 {
     Create.Table("Regions").InSchema(SchemaName)
         .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Regions")
-        .WithColumn("TenantId").AsGuid().NotNullable().Indexed("IX_Regions_TenantId");
+        .WithColumn("TenantId").AsGuid().NotNullable().Indexed("IX_Regions_TenantId")
+        .WithColumn("Slug").AsAnsiString(63).NotNullable()
+        .WithColumn("Name").AsString(128).NotNullable()
+        .WithColumn("ArchivedAt").AsDateTimeOffset().Nullable()
+        .WithColumn("FormerSlugs").AsAnsiString(int.MaxValue).Nullable();
+    Create.Index("IX_Regions_TenantId_Slug").OnTable("Regions").InSchema(SchemaName)
+        .OnColumn("TenantId").Ascending().OnColumn("Slug").Ascending().WithOptions().Unique();
     Create.Table("Branches").InSchema(SchemaName)
         .WithColumn("Id").AsGuid().NotNullable().PrimaryKey("PK_Branches")
         .WithColumn("TenantId").AsGuid().NotNullable().Indexed("IX_Branches_TenantId")
         .WithColumn("ParentId").AsGuid().NotNullable()
-            .ForeignKey("FK_Branches_Regions", SchemaName, "Regions", "Id");
+            .ForeignKey("FK_Branches_Regions", SchemaName, "Regions", "Id")
+        // … Slug, Name, ArchivedAt, FormerSlugs: as Regions
+    Create.Index("IX_Branches_ParentId_Slug").OnTable("Branches").InSchema(SchemaName)
+        .OnColumn("ParentId").Ascending().OnColumn("Slug").Ascending().WithOptions().Unique();
     Create.UniqueConstraint("AK_Branches_Id_ParentId").OnTable("Branches").WithSchema(SchemaName)
         .Columns("Id", "ParentId");
     Create.Table("SafeDepositBoxes").InSchema(SchemaName)
@@ -87,10 +96,10 @@ public override void Up()
 
 Moving a unit is the app's rule. Own unit only: one row changes (the unit's `ParentId`). With higher units: `ON UPDATE CASCADE` as above changes the rows below in the same statement (`ExecuteUpdateAsync` on the unit; EF Core cannot change `ParentId` on a tracked unit then). After it: `IUnitTree.Evict()`, so rights follow at once. SQL Server refuses two cascade paths to one table: with more than one higher unit stored, update the rows yourself.
 
-Roles per unit, who sees which unit, lists over several units: [units-access.md](units-access.md).
+Create, rename, archive, the unit in the path: [units-lifecycle.md](units-lifecycle.md). Roles per unit, who sees which unit, lists over several units: [units-access.md](units-access.md).
 
 ## The unit of a scope
-The edge sets it once, with every unit above it:
+The framework sets it from the request, job or message. By hand (a test, a scope per unit), once, with every unit above it:
 <!-- snippet: in-unit -->
 ```csharp
 // Banking.IntegrationTests/SafeDepositBoxes/KeepingBoxesInTheirBranch.cs
@@ -102,7 +111,7 @@ private Task<T> InBranchAsync<T>(UnitId region, UnitId branch, Func<BankingDbCon
         return work(services.GetRequiredService<BankingDbContext>());
     });
 ```
-Jobs and messages do not carry the unit: put its id in the arguments or the event and set the path in the handler's scope.
+Known id only: `UnitPath.Find(await unitTree.GetAsync(ct), unitId)`.
 
 ## Tests
 - `UnitAssert.EveryEntityDeclaresItsUnit<TDbContext>` and `QueriesKeepTheIsolationFilters()` ([convention-tests.md](../../dotnet-testing/references/convention-tests.md)); both are generated per module.

@@ -154,7 +154,7 @@ public sealed class AuditApp : IAsyncDisposable
         return next(context);
     }
 
-    // Stands in for the unit of the request until the framework resolves it (ADR-0065).
+    // Stands in for the unit resolution of Moderato.AspNetCore.Units.
     private static Task SetUnit(HttpContext context, RequestDelegate next)
     {
         if (Guid.TryParse(context.Request.Headers[UnitHeader], out var unitId))

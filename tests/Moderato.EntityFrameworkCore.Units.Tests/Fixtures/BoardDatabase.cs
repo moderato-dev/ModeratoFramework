@@ -10,9 +10,9 @@ public sealed class BoardDatabase(
     {
         await using var db = BoardDbContext.Create(unit: null, connectionString);
         await db.Database.EnsureCreatedAsync(cancellationToken);
-        db.Add(new Workspace { Id = TestUnits.Core });
-        db.Add(new Project { Id = TestUnits.Studio, ParentId = TestUnits.Core });
-        db.Add(new Project { Id = TestUnits.Website, ParentId = TestUnits.Core });
+        db.Add(TestUnits.Workspace(TestUnits.Core));
+        db.Add(TestUnits.Project(TestUnits.Studio, TestUnits.Core));
+        db.Add(TestUnits.Project(TestUnits.Website, TestUnits.Core));
         await db.SaveChangesAsync(cancellationToken);
     }
 }

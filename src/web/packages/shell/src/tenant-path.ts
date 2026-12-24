@@ -22,12 +22,12 @@ export function tenantBaseOf(tenantPath: string | undefined, pathname: string): 
   return matches ? base.join('/') : '';
 }
 
-/** The API and the BFF of that tenant: both under its path. */
-export const inTenant = (config: RuntimeConfig, base: string): RuntimeConfig =>
-  base === ''
+/** The API and the BFF of that tenant: both under its path. The API also under that of the unit; a session has no unit. */
+export const inTenant = (config: RuntimeConfig, base: string, unitBase = ''): RuntimeConfig =>
+  base + unitBase === ''
     ? config
     : {
         ...config,
-        apiBaseUrl: config.apiBaseUrl.replace(/\/$/, '') + base,
+        apiBaseUrl: config.apiBaseUrl.replace(/\/$/, '') + base + unitBase,
         bffBaseUrl: config.bffBaseUrl + base,
       };

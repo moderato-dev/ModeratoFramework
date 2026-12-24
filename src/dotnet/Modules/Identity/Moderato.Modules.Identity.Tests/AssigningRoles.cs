@@ -52,7 +52,7 @@ public sealed class AssigningRoles(
         using var unknownUnit = await admin.AssignAsync(admin.Id, "auditor", Guid.NewGuid());
 
         await tellerOnUnit.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "identity.role-level");
-        await unknownUnit.AssertProblemAsync(HttpStatusCode.NotFound, "identity.unit-not-found");
+        await unknownUnit.AssertProblemAsync(HttpStatusCode.NotFound, "units.not-found");
     }
 
     [Fact]

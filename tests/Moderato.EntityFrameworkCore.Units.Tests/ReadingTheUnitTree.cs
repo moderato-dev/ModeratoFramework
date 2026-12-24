@@ -75,8 +75,8 @@ public sealed class ReadingTheUnitTree(
     public async Task Holds_the_units_of_its_own_tenant_with_their_parents()
     {
         var (acme, project, globex) = (NewId(), NewId(), NewId());
-        await AddAsync(TestUnits.Acme, new Workspace { Id = acme }, new Project { Id = project, ParentId = acme });
-        await AddAsync(TestUnits.Globex, new Workspace { Id = globex });
+        await AddAsync(TestUnits.Acme, TestUnits.Workspace(acme), TestUnits.Project(project, acme));
+        await AddAsync(TestUnits.Globex, TestUnits.Workspace(globex));
 
         var tree = await TreeOfAsync(TestUnits.Acme);
 
@@ -92,7 +92,7 @@ public sealed class ReadingTheUnitTree(
         var workspace = NewId();
         var before = await TreeOfAsync(TestUnits.Acme);
 
-        await AddAsync(TestUnits.Acme, new Workspace { Id = workspace });
+        await AddAsync(TestUnits.Acme, TestUnits.Workspace(workspace));
 
         Assert.Null(before.Find(workspace));
         Assert.NotNull((await TreeOfAsync(TestUnits.Acme)).Find(workspace));
@@ -104,9 +104,9 @@ public sealed class ReadingTheUnitTree(
         var (from, to, project) = (NewId(), NewId(), NewId());
         await AddAsync(
             TestUnits.Acme,
-            new Workspace { Id = from },
-            new Workspace { Id = to },
-            new Project { Id = project, ParentId = from });
+            TestUnits.Workspace(from),
+            TestUnits.Workspace(to),
+            TestUnits.Project(project, from));
         Assert.True((await TreeOfAsync(TestUnits.Acme)).IsAtOrBelow(project, from));
 
         await InTenantAsync(TestUnits.Acme, async services =>

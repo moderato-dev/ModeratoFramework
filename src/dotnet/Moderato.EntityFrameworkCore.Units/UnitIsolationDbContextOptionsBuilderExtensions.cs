@@ -22,6 +22,7 @@ public static class UnitIsolationDbContextOptionsBuilderExtensions
                 new UnitIsolationOptionsExtension());
             optionsBuilder.AddInterceptors(
                 UnitWriteGuard.Instance,
+                ArchivedUnitGuard.Instance,
                 IgnoreUnitFilterGuard.Instance,
                 UnitTreeEvictor.Instance);
         }

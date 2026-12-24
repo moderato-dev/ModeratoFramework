@@ -3,12 +3,13 @@
 Who may see and do what on which unit (ADR-0061). The units themselves: [units.md](units.md).
 
 ## Roles per unit
-With `ManageRoles` of the [identity module](../../packages/references/Moderato.Modules.Identity.md) a user has roles on the tenant and on units. A role on a unit also counts for every unit below it; `RoleLevels.ThisLevelOnly` opts out. The module that stores the units registers them once: `services.AddUnitTree<BankingDbContext>()`.
+With `ManageRoles` of the [identity module](../../packages/references/Moderato.Modules.Identity.md) a user has roles on the tenant and on units. A role on a unit also counts for every unit below it; `RoleLevels.ThisLevelOnly` opts out. The module that stores the units registers them once: `services.AddUnitTree<BankingDbContext>(units => units.ReserveOldSlugs())` ([old slugs](units-lifecycle.md#create-rename-archive-restore)).
 
 |Question|Ask|
 |-|-|
 |Which units have this permission?|`await access.GetAsync(BankingPermissions.BoxesRead, ct)` → `VisibleUnits` (`IUnitAccess`)|
-|May the user do this in unit X?|`visible.Contains(x)` in the handler; no → the error of the use case. The endpoint: `RequireAuthorization()`, a permission policy sees the tenant level only|
+|May the user do this in unit X?|`visible.Contains(x)` in the handler; no → the error of the use case. The endpoint: `RequireAuthorization()`|
+|May the user do this in the unit of the request?|`RequireAuthorization(permission)` on the endpoint: asked on the unit in the path, outside a unit on the tenant|
 |May the user create a unit below X?|The same, asked for X: one permission per unit type (`banking.branches.create`). A unit on the highest level: `RequireAuthorization(permission)`|
 |Which units show in a list?|`db.Set<Branch>().WhereVisible(visible)`: the app chooses the permission, e.g. at least read|
 

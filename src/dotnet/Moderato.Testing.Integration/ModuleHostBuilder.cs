@@ -10,6 +10,7 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.AspNetCore.Units;
 using Moderato.Auditing;
 using Moderato.Jobs;
 using Moderato.Jobs.InMemory;
@@ -218,10 +219,15 @@ public sealed class ModuleHostBuilder
             .AddSupportedCultures(_cultures)
             .AddSupportedUICultures(_cultures));
         app.UseModeratoProblemDetails();
+        var hasUnits = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(UnitLinks));
+        if (hasUnits)
+            app.UseModeratoUnitAddress();
         app.UseAuthentication();
         app.UseModeratoCurrentUser();
         if (_isMultiTenant)
             app.UseModeratoTenantResolution();
+        if (hasUnits)
+            app.UseModeratoUnitResolution();
         app.UseAuthorization();
         app.UseModeratoIdempotency();
         app.MapModules();

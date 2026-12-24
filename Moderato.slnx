@@ -74,6 +74,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
@@ -99,6 +100,7 @@
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Units.Tests/Moderato.AspNetCore.Units.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Auditing.Tests/Moderato.EntityFrameworkCore.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Combined.Tests/Moderato.EntityFrameworkCore.Combined.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
