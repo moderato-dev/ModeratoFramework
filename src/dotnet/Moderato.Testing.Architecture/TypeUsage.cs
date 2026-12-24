@@ -18,6 +18,13 @@ internal static class TypeUsage
 
     public static IEnumerable<Type> Of(Type type) => Direct(type).SelectMany(Parts).Distinct();
 
+    // Calls in lambdas and async methods included: they compile to nested types.
+    public static IEnumerable<MethodBase> Calls(Type type) =>
+        type.GetMethods(Declared).Cast<MethodBase>()
+            .Concat(type.GetConstructors(Declared))
+            .SelectMany(CallsOf)
+            .Concat(type.GetNestedTypes(BindingFlags.NonPublic).SelectMany(Calls));
+
     // A lambda or an async method compiles to a nested type.
     public static Type Outermost(Type type)
     {
@@ -63,11 +70,20 @@ internal static class TypeUsage
         ];
     }
 
-    private static IEnumerable<Type?> OfToken(MethodBase method, int token)
+    private static IEnumerable<MethodBase> CallsOf(MethodBase method) =>
+        Tokens(method.GetMethodBody()?.GetILAsByteArray() ?? [])
+            .Select(token => Resolve(method, token))
+            .OfType<MethodBase>();
+
+    private static MemberInfo? Resolve(MethodBase method, int token)
     {
         var typeArguments = method.DeclaringType is { IsGenericType: true } type ? type.GetGenericArguments() : null;
         var methodArguments = method.IsGenericMethod ? method.GetGenericArguments() : null;
-        return method.Module.ResolveMember(token, typeArguments, methodArguments) switch
+        return method.Module.ResolveMember(token, typeArguments, methodArguments);
+    }
+
+    private static IEnumerable<Type?> OfToken(MethodBase method, int token) =>
+        Resolve(method, token) switch
         {
             Type used => [used],
             FieldInfo field => [field.DeclaringType, field.FieldType],
@@ -77,7 +93,6 @@ internal static class TypeUsage
             { } member => [member.DeclaringType],
             null => [],
         };
-    }
 
     private static IEnumerable<int> Tokens(byte[] il)
     {

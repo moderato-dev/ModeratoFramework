@@ -12,3 +12,5 @@
 - [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.
 - [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.
 - [ ] New package: license and maintenance checked.
+- [ ] Does this open a door (a way in, extra rights, data for someone new)? Then one visible `Add…()` line in the module or `Program.cs`, in the framework also its own package; never only a configuration switch (ADR-0063).
+- [ ] No package without its line: no "is in the app, but its feature is off" warning at start (ADR-0063).

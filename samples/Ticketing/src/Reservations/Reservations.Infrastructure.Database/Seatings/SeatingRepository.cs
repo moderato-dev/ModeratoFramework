@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.Messaging.Abstractions;
 using Moderato.Results;
+using Reservations.Domain.Orders;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Seatings;
@@ -23,6 +24,16 @@ public sealed class SeatingRepository(
     {
         await dispatcher.DispatchAsync(seating.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(seating, cancellationToken);
+    }
+
+    public async Task<Result<ConcurrencyConflictError>> SaveWithOrderAsync(
+        Seating seating,
+        Order placed,
+        CancellationToken cancellationToken)
+    {
+        await dispatcher.DispatchAsync(placed.DequeueEvents(), outbox, cancellationToken);
+        db.AddAggregate(placed);
+        return await SaveAsync(seating, cancellationToken);
     }
 
     public async Task<IReadOnlyList<PerformanceId>> ListSellingAsync(

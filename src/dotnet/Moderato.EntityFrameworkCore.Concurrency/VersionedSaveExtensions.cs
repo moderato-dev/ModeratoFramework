@@ -102,6 +102,25 @@ public static class VersionedSaveExtensions
         }
     }
 
+    /// <summary>Adds a new, directly mapped aggregate without saving: the save of the aggregate the use case changes
+    /// (<c>SaveAggregateAsync</c>) stores both, this one as version 1. For a repository method that saves a change and
+    /// the aggregate created with it in one transaction (ADR-0021).</summary>
+    /// <exception cref="InvalidOperationException">The aggregate is stored already (a bug).</exception>
+    public static void AddAggregate<TAggregate>(this DbContext context, TAggregate aggregate)
+        where TAggregate : AggregateRoot
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(aggregate);
+        if (aggregate.Version != 0)
+        {
+            throw new InvalidOperationException(
+                $"The {typeof(TAggregate).Name} aggregate (version {aggregate.Version}) is not new: load it with this "
+                + "context and save it.");
+        }
+
+        VersionOf(context.Add(aggregate)).CurrentValue = 1;
+    }
+
     /// <summary>Saves all changes of <paramref name="context"/> only if the stored version is still
     /// <paramref name="loadedVersion"/>; the row then gets <c>loadedVersion + 1</c> (1 for a new aggregate).</summary>
     /// <exception cref="InvalidOperationException">The row is not tracked, or its type has no version (a

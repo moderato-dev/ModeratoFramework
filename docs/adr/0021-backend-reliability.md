@@ -2,7 +2,7 @@
 
 Accepted · backend · 2026-12-10
 
-Amendment decided 2026-12-16: one-SaveChanges analyzer (#24)
+Amended 2026-12-24: one `SaveChanges` per use case is checked (#24)
 
 ## Context
 - Every hop can fail or repeat: HTTP clients retry, relays crash between send and mark, brokers redeliver, jobs rerun.
@@ -19,6 +19,8 @@ Amendment decided 2026-12-16: one-SaveChanges analyzer (#24)
 ### Rules and where they are enforced
 |Rule|Enforced by|Proven by|
 |-|-|-|
+|One `SaveChanges` per use case|MOD0405 (two saves on one path), `HandlersWriteThroughOneRepository()`; a created aggregate joins the save with `AddAggregate`|`SavingOncePerUseCase`, `HandlersAndRepositories`|
+|A repeated side effect at an external service has one effect: `MessageId` (or a key of the aggregate) as idempotency key where the provider supports it|Review|-|
 |Outbox row in the caller's transaction; nothing sent before commit|`IOutbox` → `IOutboxStore.Append` (EF outbox)|`OutboxStoreContract`; EF outbox tests|
 |Marked sent only after the transport confirmed; crash ⇒ resend (at least once)|`OutboxRelay`|`RelayingTheOutbox`, `FlowingFromAggregateToSubscribers`|
 |Lease per batch: no double send in the happy path; lease expiry = takeover|`IOutboxStore.LeaseBatchAsync`|`OutboxStoreContract` (concurrent relays, takeover)|
