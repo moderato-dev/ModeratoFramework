@@ -44,6 +44,23 @@ public sealed class DefiningSettings
     public void Code_and_configuration_are_not_listed(SettingLayer layer) =>
         Assert.Throws<ArgumentException>(() => Definition(settings => settings.Setting(s => s.MaxTickets, layer)));
 
+    [Theory]
+    [InlineData(SettingLayer.Plan)]
+    [InlineData(SettingLayer.Unit)]
+    [InlineData(SettingLayer.User)]
+    public void A_layer_that_is_only_modelled_is_refused_even_with_a_permission(SettingLayer layer)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => Definition(settings => settings
+            .Setting(s => s.MaxTickets, layer)
+            .Setting(s => s.Greeting)
+            .Setting(s => s.Delivery)
+            .Setting(s => s.Countries)
+            .Setting(s => s.Hold)
+            .ChangedWith(layer, "shop.settings.manage")));
+
+        Assert.Contains($"the {layer} layer", exception.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_setting_defined_twice_is_refused() =>
         Assert.Throws<ArgumentException>(

@@ -21,8 +21,8 @@ public sealed class SettingsBuilder<TSettings>
     /// <summary>Defines a setting and the layers that may set it while the app runs; no layers: only code and
     /// configuration.</summary>
     /// <param name="setting">The property: <c>s =&gt; s.MaxTickets</c>.</param>
-    /// <param name="layers">From <see cref="SettingLayer.Platform"/> on; code and configuration always may.</param>
-    /// <exception cref="ArgumentException">Defined twice, or the code or configuration layer is listed.</exception>
+    /// <param name="layers"><see cref="SettingLayer.Platform"/>, <see cref="SettingLayer.Tenant"/> or both.</param>
+    /// <exception cref="ArgumentException">Defined twice, or another layer is listed.</exception>
     public SettingsBuilder<TSettings> Setting<TValue>(
         Expression<Func<TSettings, TValue>> setting,
         params IEnumerable<SettingLayer> layers)
@@ -34,6 +34,14 @@ public sealed class SettingsBuilder<TSettings>
         {
             throw new ArgumentException(
                 $"'{property}': code and configuration always set a default; list only the layers after them.",
+                nameof(layers));
+        }
+
+        if (allowed.Find(layer => layer is not (SettingLayer.Platform or SettingLayer.Tenant)) is var other
+            && other != default)
+        {
+            throw new ArgumentException(
+                $"'{property}': nothing can be stored in the {other} layer yet; list only Platform and Tenant.",
                 nameof(layers));
         }
 
