@@ -31,6 +31,7 @@ export default {
 (Story) => <UiProvider navigate={() => undefined}><ToastProvider><main><Story /></main></ToastProvider></UiProvider>
 ```
 - `contractStories()` = the folder of the base contracts + a fixed pattern, no path into another package; `relativeTo`: the Vitest add-on finds no story by an absolute path. Of a UI module: `contractStories({ relativeTo: import.meta.dirname, components: import.meta.resolve('@acme/ui-map-contracts/components') })`.
+- `Docs/<Name>` in that Storybook: purpose, behaviour, props and events of each component, from its contract.
 - Own stories (adapter-only states) in `src/**/*.stories.tsx`.
 
 ## 3. Tests: conformance + a11y
@@ -38,7 +39,7 @@ export default {
 - A11y: copy `ui-tailwind/src/stories.test.tsx`: it loads `contractStories()` plus your own stories, renders each through `.storybook/preview` and runs axe (WCAG 2.2 AA, no violations).
 - In a browser (contrast, focus, look; ADR-0060): each story light and dark, axe and an approved screenshot. In this repository: `vitest.stories.config.ts` + script `test:stories` as in `ui-tailwind`, `node scripts/story-tests.mjs`; elsewhere copy `ui-story-tests/src`.
 - `NumberField` never moves a typed number to its limits or step (React Aria: `commitBehavior="validate"`): the schema must see it.
-- Per component: behaviour the contract promises (keyboard, focus, `aria-invalid`, `onChange` values) in `<Name>.test.tsx`.
+- Per component: behaviour the contract promises (its `@keyboard`, `@a11y` and `@behaviour` tags: [components.md](components.md); `onChange` values) in `<Name>.test.tsx`.
 
 ## 4. Size budget
 `size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (14 kB script with `"together": true`, 8 kB CSS gzipped) is the bar.
@@ -50,6 +51,7 @@ A large special (map, Markdown) = two packages; an app without it installs neith
 // src/components.ts
 export const Map: ComponentType<MapProps> = unboundComponent('Map');   // from '@moderato-dev/ui-contracts'; throws until bound
 ```
+- Text and tags on every contract, as in the base ([ui-and-styling.md](ui-and-styling.md)).
 - Implementation `@acme/ui-map-leaflet`: exports `Map`; no library type in a contract. A contract name is used once over all contract packages.
 - Stories: beside the contracts, shipped by the contract package (`copy-stories.mjs`); the implementation has the `.storybook` that renders them and the script `test:stories` (test: `scripts/tests/story-tests.test.mjs`).
 - A module that needs it: peer dependency on the contract package, `import { Map } from '@acme/ui-map-contracts/components'`. The app: `combine: [..., '@acme/ui-map-leaflet']`, or an own set with its own `Map`.

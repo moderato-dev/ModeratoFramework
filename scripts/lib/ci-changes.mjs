@@ -18,7 +18,7 @@ const NOT_DOTNET = [
   'samples/**', 'src/devcontainer/**', '.devcontainer/**',
   '.github/ISSUE_TEMPLATE/**', '.github/dependabot.yml', '.github/workflows/**',
   'scripts/tests/**', 'scripts/dev/**',
-  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
+  'scripts/docs-check.mjs', 'scripts/build-llms-txt.mjs', 'scripts/snippets.mjs', 'scripts/component-docs.mjs', 'scripts/evals.mjs', 'scripts/sync-version.mjs', 'scripts/new-package.mjs', 'scripts/cli-smoke.mjs', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs',
   'scripts/release.mjs', 'scripts/lib/release.mjs',
 ];
 

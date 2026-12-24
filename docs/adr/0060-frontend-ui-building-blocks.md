@@ -30,7 +30,7 @@ Accepted · frontend · 2026-12-23
 
 **The contract is the spec**
 - Every component, prop and event has TSDoc in the contract; behaviour goes in the tags `@keyboard`, `@a11y`, `@behaviour`. A check fails on a missing one.
-- Docs for people and AI are generated from the contract and its stories, never written twice (#339).
+- Docs for people and AI are generated from the contract and its stories, never written twice (#339): `scripts/component-docs.mjs`, in docs-check. The AI path is skill → catalogue (one line per component) → one page. Storybook shows the same texts as `Docs/<Name>` stories, without an extra package.
 
 **Done bar, per component (base and specials)**
 - [ ] Contract with complete TSDoc, and its implementation.

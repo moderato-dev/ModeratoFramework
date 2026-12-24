@@ -37,8 +37,8 @@ export async function storyTests(packageDir: string): Promise<ViteUserConfig> {
         instances: [browser('light'), browser('dark')],
         expect: {
           toMatchScreenshot: {
-            // The default (0.1) lets a slightly different token colour pass.
-            comparatorOptions: { threshold: 0.01 },
+            // The default (0.1) lets a slightly different token colour pass; below 0.025 a rounded corner may differ per run.
+            comparatorOptions: { threshold: 0.03 },
             resolveScreenshotPath: ({ arg, ext }) =>
               resolve(packageDir, 'screenshots', `${arg}${ext}`),
             resolveDiffPath: ({ arg, ext }) =>

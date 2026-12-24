@@ -9,6 +9,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |-|-|-|
 |Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`; docs-check (examples: bundled errors, `Match` one argument per line); `scripts/tests`|
 |Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
+|UI contracts: TSDoc, tags (`src/web/packages/*-contracts`)|`react-frontend/references/components.md` + `components/<Name>.md`, `llms.txt` (Components), Storybook docs (`component-docs.gen.ts`, `Docs.gen.stories.tsx`; base package only): `node scripts/component-docs.mjs` writes them; examples = the first two uses in `<Name>.stories.tsx`|`component-docs --check` (in docs-check): no text or tag missing, nothing out of date|
 |Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing; app template parameters → `moderato-app.schema.json`|`template-smoke`, `cli-smoke`; harness change requests (#61)|
 |`version.json` (committed: `0.0.0-dev`, ADR-0038)|SDK, `@moderato-dev/*`, plugins, templates, devcontainer tag|`sync-version --check` (also fails on a committed real version)|
@@ -39,7 +40,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 ### Stories in a real browser
 Job `stories` (ADR-0060) = `node scripts/story-tests.mjs`, the same on every machine with Docker. It starts Chromium in the Playwright container, `test:stories` of each `ui-*` package connects to it: each story, light and dark.
 - axe (WCAG 2.2 AA, contrast included): a violation fails the story. Fix the token or the component; a fix bigger than a token gets its own issue.
-- Screenshot: compared with `<package>/screenshots/<light or dark>/<story>.png`. A changed look fails; old, new and difference: artifact `stories` of the run, locally `<package>/test-results/stories/` (`-reference`, `-actual`, `-diff`).
+- Screenshot: compared with `<package>/screenshots/<light or dark>/<story>.png`. A changed look fails, the generated `Docs/<Name>` pages included: another text in a contract = new images. Old, new and difference: artifact `stories` of the run, locally `<package>/test-results/stories/` (`-reference`, `-actual`, `-diff`).
 - New images (new story, wanted change, newer Playwright): `node scripts/story-tests.mjs --update`, look at them, commit. Approving = committing. There is no other way: without the container (`pnpm --filter @moderato-dev/ui-tailwind test:stories`, needs `playwright install chromium`) only axe runs.
 - Shared set-up: `src/web/packages/ui-story-tests` (private). The container follows its `playwright` version.
 

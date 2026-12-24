@@ -32,6 +32,18 @@ describe('Table', () => {
     ).toEqual(['Daily', 'Savings']);
   });
 
+  it('renders a row whose id is the same as the id of a column', () => {
+    renderUi(
+      <Table
+        caption="Accounts"
+        columns={columns}
+        rows={[{ id: 'name', name: 'Daily', balance: 10 }]}
+        getRowId={(a) => a.id}
+      />,
+    );
+    expect(screen.getByRole('rowheader')).toHaveTextContent('Daily');
+  });
+
   it('exposes the sort order and asks for the other direction', async () => {
     const onSortChange = vi.fn();
     renderUi(

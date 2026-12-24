@@ -1,4 +1,4 @@
-import type { ComponentType, ReactElement, ReactNode } from 'react';
+import type { ComponentType, ReactElement } from 'react';
 import type { ButtonProps } from './actions/Button/Button.contract.js';
 import type { LinkProps } from './actions/Link/Link.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
@@ -7,6 +7,7 @@ import type { AlertProps } from './feedback/Alert/Alert.contract.js';
 import type { BadgeProps } from './feedback/Badge/Badge.contract.js';
 import type { ProgressProps } from './feedback/Progress/Progress.contract.js';
 import type { SpinnerProps } from './feedback/Spinner/Spinner.contract.js';
+import type { ToastProviderProps } from './feedback/ToastProvider/ToastProvider.contract.js';
 import type { CheckboxProps } from './fields/Checkbox/Checkbox.contract.js';
 import type { ComboboxProps } from './fields/Combobox/Combobox.contract.js';
 import type { DateFieldProps } from './fields/DateField/DateField.contract.js';
@@ -58,7 +59,7 @@ export interface UiComponents {
   Alert: ComponentType<AlertProps>;
   Badge: ComponentType<BadgeProps>;
   /** Hosts the toast region and provides `useToast` (via `ToastContext`). */
-  ToastProvider: ComponentType<{ children: ReactNode }>;
+  ToastProvider: ComponentType<ToastProviderProps>;
   Stack: ComponentType<StackProps>;
   Grid: ComponentType<GridProps>;
   Card: ComponentType<CardProps>;

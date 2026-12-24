@@ -66,8 +66,10 @@ describe('contractStories()', () => {
     expect(directory).toBe('../../ui-contracts/src');
   });
 
-  it('finds the stories next to their contracts', () => {
-    const stories = globSync(entry.files, { cwd: entry.directory });
+  it('finds the stories next to their contracts, and the generated docs page of each', () => {
+    const all = globSync(entry.files, { cwd: entry.directory });
+    const stories = all.filter((story) => story !== 'Docs.gen.stories.tsx');
+    expect(stories).toHaveLength(all.length - 1);
     expect(stories.length).toBeGreaterThanOrEqual(20);
     for (const story of stories) {
       const folder = story.replace(/[^/]+$/, '');

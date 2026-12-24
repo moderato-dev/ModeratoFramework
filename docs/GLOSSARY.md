@@ -54,6 +54,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Table engine|The headless table state inside the `Table` adapter: `@tanstack/react-table` with manual (server-side) sorting; the contract stays `columns/rows/sort/onSortChange`, no TanStack types in pages|TanStack Table `useTable`|ADR-0056|
 |UI binding|At build time `moderatoUi()` turns `<contract package>/components` into the components of the combined sets; `ui.gen.ts` is its type check|Vite plugin (`resolveId`, `load`)|ADR-0040|
 |Contract package|A package with component contracts (`moderato.uiContracts` in `package.json`): `ui-contracts` (base) or `ui-<topic>-contracts` of a UI module|-|ADR-0040, ADR-0060|
+|Component catalogue|One line per UI component with what it is for (`react-frontend` components.md, also in `llms.txt`), linking to its page; generated from the contracts|-|ADR-0060|
 |Combined set|An implementation listed under `combine`: an adapter, the implementation package of a UI module, or the app's own components|-|ADR-0040|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|

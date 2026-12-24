@@ -1,4 +1,4 @@
-import { Button } from '../../components.js';
+import { Button, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn, userEvent } from 'storybook/test';
 
@@ -10,6 +10,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const SaveAndCancel: Story = {
+  render: () => (
+    <Stack direction="row">
+      <Button type="submit" variant="primary">
+        Save
+      </Button>
+      <Button variant="ghost" onPress={() => undefined}>
+        Cancel
+      </Button>
+    </Stack>
+  ),
+};
 export const Primary: Story = { args: { variant: 'primary' } };
 export const Secondary: Story = { args: { variant: 'secondary' } };
 export const Danger: Story = { args: { variant: 'danger', children: 'Close account' } };

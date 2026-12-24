@@ -66,8 +66,8 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       isPreview = env.isPreview ?? false;
       const appRoot = resolve(user.root ?? '.');
       const contracts = findContractPackages(appRoot);
-      // Every package that imports contract components goes through Vite, else Node loads the unbound ones.
-      const users = [...new Set(contracts.flatMap((c) => c.usedBy))];
+      // The contract packages and every package that uses them go through Vite, else Node loads the unbound components.
+      const inlined = [...new Set(contracts.flatMap((c) => [c.name, ...c.usedBy]))];
       const installed = [...options.combine, ...contracts.map((c) => c.name)].filter(
         (name) => !name.startsWith('.') && findPackage(name, appRoot)?.includes('node_modules'),
       );
@@ -81,8 +81,8 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
           exclude: contracts.map((c) => `${c.name}/components`),
           include: installed,
         },
-        ssr: { noExternal: users },
-        test: { server: { deps: { inline: users } } },
+        ssr: { noExternal: inlined },
+        test: { server: { deps: { inline: inlined } } },
       };
     },
     configResolved(config) {
