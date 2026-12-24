@@ -53,7 +53,7 @@ Accepted · backend · 2026-12-23
 - Configuration outside a limit in code: error at start.
 
 **Settled in #430**
-- A platform change that leaves tenants with a value that no longer fits is refused until it names the correction.
+- A platform change that leaves tenants with a value that no longer fits is refused until it names the correction. A change that keeps the limit (a lock) is not: the choice was made before.
 - One path for both: the change, or the app's Migrator, stores a correction; a job of the settings module (every 5 minutes) does it. So a correction from code is audited too, shortly after the deploy instead of during it.
 - A correction from code carries its limit: a host of the previous version may pick it up. It runs once per name.
 - A correction the settings class refuses (a rule over more settings) is skipped and logged; the value in use stays within the limit.

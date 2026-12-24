@@ -16,6 +16,6 @@ public sealed record ChangePlatformOrderSettingsRequest
     public bool IsLocked { get; init; }
 
     /// <summary>What to do with the tenants above the limit; required when there are any.</summary>
-    /// <example>nearest</example>
+    /// <example>Nearest</example>
     public OrderSettingsCorrection? Correction { get; init; }
 }
