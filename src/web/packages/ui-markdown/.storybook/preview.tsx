@@ -1,0 +1,30 @@
+import '@moderato-dev/ui-tailwind/styles.css';
+import type { Preview } from '@storybook/react-vite';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { ToastProvider } from '@moderato-dev/ui-contracts/components';
+
+const preview: Preview = {
+  parameters: {
+    // WCAG 2.2 AA: an axe violation fails the story (in Storybook and in the Vitest a11y run).
+    a11y: {
+      test: 'error',
+      options: {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+      },
+    },
+    layout: 'padded',
+  },
+  decorators: [
+    (Story) => (
+      <UiProvider navigate={() => undefined}>
+        <ToastProvider>
+          <main>
+            <Story />
+          </main>
+        </ToastProvider>
+      </UiProvider>
+    ),
+  ],
+};
+
+export default preview;

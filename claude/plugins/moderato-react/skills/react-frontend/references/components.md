@@ -2,7 +2,7 @@
 
 <!-- Generated from the contracts: node scripts/component-docs.mjs -->
 
-Choose here, then open the page of that component only: props, events, behaviour, examples. Not in the list: [ui-and-styling.md](ui-and-styling.md), Known gaps.
+Choose here, then open the page of that component only: props, events, behaviour, examples. Not in the list: [ui-and-styling.md](ui-and-styling.md), Known gaps. A UI module is installed on its own: same page, UI modules.
 
 - [Button](components/Button.md): Starts an action: save, open a dialog, submit a form. To go to another page: `Link`.
 - [Link](components/Link.md): Goes to another page of the app or to another site. To start an action: `Button`.
@@ -39,3 +39,5 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Table](components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
 - [Tree](components/Tree.md): Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.
 - [SidePanel](components/SidePanel.md): Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.
+- [Markdown](components/Markdown.md): Text that a user or an AI wrote in Markdown (an article, a description), shown with headings, lists, tables, code and diagrams. A text of the app itself: `Text`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+- [Mermaid](components/Mermaid.md): A diagram described in Mermaid text: a flow, a sequence, states. A diagram inside a longer text: a `mermaid` code block in `Markdown`. (UI module: `@moderato-dev/ui-markdown-contracts`)

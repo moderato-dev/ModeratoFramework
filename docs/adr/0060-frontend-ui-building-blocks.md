@@ -38,6 +38,16 @@ Accepted · frontend · 2026-12-23
 
 - So: virtualise from about 200 visible rows. The open react-aria bug (adobe/react-spectrum#11175: cost grows with the siblings of a row) is not felt at these sizes; more than 10,000 siblings was not measured.
 
+- Markdown and Mermaid are one UI module (`ui-markdown-contracts` + `ui-markdown`): a diagram is mostly a code block in a text. Mermaid 13 draws without the DOM and reads its colours from CSS variables, which take the design tokens; links in a diagram are off, on top of `strict`.
+
+|Measured 2026-12-24 (#343), playground, gzip|Extra|
+|-|-|
+|App without the UI module|0 kB, no files|
+|First load of an app with it|0.3 kB (styles 0.6 kB)|
+|Page that shows Markdown|51 kB|
+|First code block with a known language|54 kB + the language (C#: 12 kB)|
+|First diagram|about 150 kB (a flowchart)|
+
 **The contract is the spec**
 - Every component, prop and event has TSDoc in the contract; behaviour goes in the tags `@keyboard`, `@a11y`, `@behaviour`. A check fails on a missing one.
 - Docs for people and AI are generated from the contract and its stories, never written twice (#339): `scripts/component-docs.mjs`, in docs-check. The AI path is skill → catalogue (one line per component) → one page. Storybook shows the same texts as `Docs/<Name>` stories, without an extra package.

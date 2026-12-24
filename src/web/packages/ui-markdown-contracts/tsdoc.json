@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
+  "tagDefinitions": [
+    { "tagName": "@keyboard", "syntaxKind": "block", "allowMultiple": true },
+    { "tagName": "@a11y", "syntaxKind": "block", "allowMultiple": true },
+    { "tagName": "@behaviour", "syntaxKind": "block", "allowMultiple": true }
+  ],
+  "supportForTags": {
+    "@defaultValue": true,
+    "@keyboard": true,
+    "@a11y": true,
+    "@behaviour": true
+  }
+}
