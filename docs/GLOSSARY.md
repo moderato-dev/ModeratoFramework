@@ -25,7 +25,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Access resolver|Loads what the current user may do on every level, once per request|-|ADR-0061 (`IAccessResolver`)|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
-|Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|
+|Platform user|An app user in no tenant: the sign-in named none; with an app-wide role a platform admin (`tenants.read`: tenant list, chooser, switcher), without one the no-tenant page|-|ADR-0062|
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|

@@ -61,6 +61,10 @@ Moderato.Modules.Identity.Contracts.InvalidRoleNameError.Equals(Moderato.Modules
 Moderato.Modules.Identity.Contracts.InvalidRoleNameError.InvalidRoleNameError() -> void
 Moderato.Modules.Identity.Contracts.IRoleUnits
 Moderato.Modules.Identity.Contracts.IRoleUnits.ExistsAsync(System.Guid unitId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.Modules.Identity.Contracts.ITenantUsers
+Moderato.Modules.Identity.Contracts.ITenantUsers.DisableAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.SwitchTenantUserError>>!
+Moderato.Modules.Identity.Contracts.ITenantUsers.EnableAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.SwitchTenantUserError>>!
+Moderato.Modules.Identity.Contracts.ITenantUsers.SearchAsync(Moderato.Modules.Identity.Contracts.UsersQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Contracts.PagedResult<Moderato.Modules.Identity.Contracts.UserListItem!>!>!
 Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent
 Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent!
 Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.AppUserId.get -> System.Guid
@@ -185,6 +189,12 @@ Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Equals(Moderato.Modu
 Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Role.get -> string!
 Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Role.init -> void
 Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.StaticRoleReadOnlyError(string! Role) -> void
+Moderato.Modules.Identity.Contracts.SwitchTenantUserError
+Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError() -> void
+Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError(Moderato.Modules.Identity.Contracts.LastTenantAdminError! value) -> void
+Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError(Moderato.Modules.Identity.Contracts.UserNotFoundError! value) -> void
+Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError(Moderato.Results.ConcurrencyConflictError! value) -> void
+Moderato.Modules.Identity.Contracts.SwitchTenantUserError.Value.get -> object?
 Moderato.Modules.Identity.Contracts.TooManyRolesError
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Deconstruct(out int Maximum) -> void
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(Moderato.Modules.Identity.Contracts.TooManyRolesError? other) -> bool

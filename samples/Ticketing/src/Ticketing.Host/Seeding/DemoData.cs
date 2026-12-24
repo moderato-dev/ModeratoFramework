@@ -61,6 +61,7 @@ public static partial class DemoData
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DemoData));
         var time = services.GetRequiredService<TimeProvider>();
         await CreateTenantsAsync(services, cancellationToken);
+        await PlatformAdmin.CreateAsync(services, cancellationToken);
         foreach (var tenant in await services.GetRequiredService<ITenantCatalog>().GetAllAsync(cancellationToken))
         {
             await using var scope = services.CreateAsyncScope();

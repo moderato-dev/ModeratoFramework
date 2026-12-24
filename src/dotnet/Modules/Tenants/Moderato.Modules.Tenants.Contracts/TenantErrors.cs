@@ -17,6 +17,10 @@ public sealed record InvalidTenantNameError() : InvalidError("tenants.name-inval
 /// <summary>The app keeps no tenant admins: no identity module with <c>ManageRoles</c>.</summary>
 public sealed record FirstAdminNotSupportedError() : RuleViolationError("tenants.first-admin-not-supported");
 
+/// <summary>The app keeps no users per tenant: no identity module with <c>ManageRoles</c> and
+/// <c>UseUsersPerTenant</c>.</summary>
+public sealed record TenantUsersNotSupportedError() : RuleViolationError("tenants.users-not-supported");
+
 /// <summary>Another tenant uses the slug, or still holds it after a rename.</summary>
 /// <param name="Slug">The slug.</param>
 public sealed record TenantSlugTakenError(TenantSlug Slug) : StateConflictError("tenants.slug-taken");

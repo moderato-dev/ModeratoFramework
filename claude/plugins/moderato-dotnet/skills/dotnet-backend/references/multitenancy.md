@@ -17,7 +17,8 @@
 |Domain events|None (same module, same tenant)|
 |Integration events|`tenant-id` header in the envelope, restored in the subscriber's scope|
 |Background jobs|Captured on schedule, restored on execute; `RecurringScope.PerTenant` runs once per catalog tenant|
-|Cross-tenant administration|`RequirePlatformUser()` + a permission: a user of a tenant gets 403|
+|Cross-tenant administration|`RequirePlatformUser()` + a permission: a user of a tenant gets 403. List, chooser, switcher and the users of one tenant: [Moderato.Modules.Tenants](../../packages/references/Moderato.Modules.Tenants.md#screens)|
+|Signed in without a tenant|A platform user has an app-wide role and no tenant data; anyone else has no permission and gets the shell's no-tenant page|
 |Webhooks|`SkipTenantResolution()` + `TenantSelection.TrySelectAsync(payload tenant)`, then `RunAsSystem(SystemActors.Integration("github"))` ([Moderato.Context](../../packages/references/Moderato.Context.md))|
 |System actor|Everything within its tenant, nothing in another; no tenant management (ADR-0068)|
 

@@ -21,7 +21,7 @@ import { ShellProvider, type ShellProviderProps } from './shell-provider.js';
 
 export interface StartAppOptions extends Pick<
   ShellProviderProps,
-  'i18n' | 'messages' | 'layout' | 'loading' | 'refreshApp' | 'environmentBanner'
+  'i18n' | 'messages' | 'layout' | 'noTenantPage' | 'loading' | 'refreshApp' | 'environmentBanner'
 > {
   /** The app's router (`createAppRouter(routeTree, queryClient)`), registered for type-safe links. */
   router: AnyRouter;

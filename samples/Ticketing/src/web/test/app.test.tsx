@@ -81,6 +81,41 @@ describe('The app', () => {
   });
 });
 
+describe('A user without a tenant', () => {
+  const visitor: BffUserResponse = {
+    sub: 'n',
+    name: 'Nora',
+    isTenantMissing: true,
+    permissions: [],
+    logoutUrl: '/bff/logout?sid=n',
+  };
+
+  it('gets a page that says so', async () => {
+    server.use(http.get('*/bff/user', () => HttpResponse.json(visitor)));
+    await renderApp('/');
+
+    expect(await screen.findByTestId('no-tenant')).toBeInTheDocument();
+    expect(screen.queryByTestId('navigation')).not.toBeInTheDocument();
+  });
+
+  it('chooses a tenant at the start page as platform administrator', async () => {
+    const acme = { tenantId: 't-1', slug: 'acme-events', name: 'Acme Events', isSuspended: false };
+    server.use(
+      http.get('*/bff/user', () =>
+        HttpResponse.json({ ...visitor, permissions: ['tenants.read', 'tenants.users.read'] }),
+      ),
+      http.all('*/api/moderato/tenants', () =>
+        HttpResponse.json({ items: [acme], page: 1, pageSize: 20, totalCount: 1 }),
+      ),
+    );
+    await renderApp('/');
+
+    expect(await screen.findByTestId('tenant-acme-events')).toHaveTextContent('Acme Events');
+    expect(screen.getByTestId('tenant-switcher')).toBeInTheDocument();
+    expect(screen.getByTestId('nav-tenants')).toHaveTextContent('Organisations');
+  });
+});
+
 describe('The layout', () => {
   it('shows who is signed in and for which tenant', async () => {
     await renderApp('/');

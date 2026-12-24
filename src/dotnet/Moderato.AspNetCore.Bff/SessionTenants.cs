@@ -22,6 +22,11 @@ internal static class SessionTenants
     // The browser session decides the tenant of a request that names none itself.
     public static bool IsTenantInSession(HttpContext context) => Options(context).IsTenantInSession;
 
+    // The session or the address of the page decides the tenant of every call the page makes.
+    public static bool IsTenantOfPage(HttpContext context) =>
+        IsTenantInSession(context)
+        || context.RequestServices.GetServices<ITenantResolver>().Any(resolver => resolver.IsAddress);
+
     public static string NameOf(TenantId? tenant) => tenant?.ToString() ?? NoTenant;
 
     public static string NameOf(HttpContext context, ClaimsPrincipal session)

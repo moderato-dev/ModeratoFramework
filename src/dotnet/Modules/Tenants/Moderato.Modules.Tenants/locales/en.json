@@ -12,5 +12,7 @@
   "tenants.slug-in-use": "This short name is in use. Only a former one can be released.",
   "@tenants.slug-in-use": { "description": "TenantSlugInUseError." },
   "tenants.first-admin-not-supported": "This app does not keep tenant admins, so none can be named.",
-  "@tenants.first-admin-not-supported": { "description": "FirstAdminNotSupportedError: a named first admin needs the identity module." }
+  "@tenants.first-admin-not-supported": { "description": "FirstAdminNotSupportedError: a named first admin needs the identity module." },
+  "tenants.users-not-supported": "This app does not keep users per tenant.",
+  "@tenants.users-not-supported": { "description": "TenantUsersNotSupportedError: needs the identity module with ManageRoles and users per tenant." }
 }

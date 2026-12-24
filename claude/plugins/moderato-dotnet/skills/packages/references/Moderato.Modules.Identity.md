@@ -66,6 +66,8 @@ Host: add `IdentityModule.ModuleName` to `AuditedModules(...)`. Not with roles f
 |`Tenant`|The users of one tenant. Every tenant has its own roles, switches and default roles|
 |`Unit`|One unit; `IRoleUnits.ExistsAsync(unitId)` says which exist in the tenant|
 
+A static role grants nothing outside its levels: a user without a tenant who holds a `Tenant` role (such as a default role) has no permission.
+
 |Endpoint (`/api/moderato/identity`)|Permission `identity.…`|What|
 |-|-|-|
 |`GET /roles` · `/roles/{role}` · `/roles/permissions`|`roles.read`|Static and own roles with their number of users · one · the permissions a role can have, `isHeld` = the caller may give it|

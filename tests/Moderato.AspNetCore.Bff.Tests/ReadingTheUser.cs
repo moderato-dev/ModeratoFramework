@@ -76,6 +76,14 @@ public sealed class ReadingTheUser
     }
 
     [Fact]
+    public async Task At_an_address_without_a_tenant_the_user_misses_a_tenant()
+    {
+        await using var app = await BffApp.StartAsync(tenants: tenants => tenants.UsePath("/t/{tenant}"));
+
+        Assert.True(await IsTenantMissingAsync(app));
+    }
+
+    [Fact]
     public async Task When_the_request_names_the_tenant_the_user_says_nothing_about_a_missing_tenant()
     {
         await using var app = await BffApp.StartAsync(tenants: tenants => tenants.UseHeader());
