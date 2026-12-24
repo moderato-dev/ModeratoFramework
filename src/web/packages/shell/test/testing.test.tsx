@@ -27,8 +27,7 @@ describe('testApp', () => {
     const fetch = (request: Request) =>
       Promise.resolve(Response.json({ text: `Hello from ${new URL(request.url).pathname}` }));
     render(
-      testApp({ features: [feature], fetch, user: { permissions: ['greeting.edit'] } })
-        .element,
+      testApp({ features: [feature], fetch, user: { permissions: ['greeting.edit'] } }).element,
     );
     expect(await screen.findByText('Hello from /api/greeting (editable)')).toBeInTheDocument();
   });

@@ -117,10 +117,7 @@ export function ShellProvider({
   );
   const content = (
     <ShellContext value={shell}>
-      <UiProvider
-        navigate={navigate}
-        {...(messages?.ui ? { messages: messages.ui } : {})}
-      >
+      <UiProvider navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
         <ErrorBoundary onError={onError}>
           <QueryClientProvider client={queryClient}>
             <ToastProvider>

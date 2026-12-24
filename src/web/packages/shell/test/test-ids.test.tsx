@@ -28,9 +28,7 @@ const shell = {
 const show = (children: ReactNode) =>
   render(
     <ShellContext value={shell}>
-      <UiProvider navigate={vi.fn()}>
-        {children}
-      </UiProvider>
+      <UiProvider navigate={vi.fn()}>{children}</UiProvider>
     </ShellContext>,
   );
 
