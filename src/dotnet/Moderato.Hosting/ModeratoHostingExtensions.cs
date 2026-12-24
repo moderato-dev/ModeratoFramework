@@ -15,7 +15,7 @@ using Moderato.ServiceDefaults;
 namespace Moderato.Hosting;
 
 /// <summary>The web host in three parts (ADR-0051): <see cref="AddModeratoDefaults"/>, one line per capability
-/// (<c>AddModeratoMultiTenancy()</c>, <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>,
+/// (<c>AddModeratoMultiTenancy(...)</c>, <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>,
 /// <see cref="ModeratoFrontendExtensions.AddModeratoFrontend"/>), then <see cref="UseModerato"/>. The eject (the calls
 /// <see cref="UseModerato"/> makes, in order) is on the package page, section "What UseModerato does".</summary>
 public static class ModeratoHostingExtensions
@@ -76,11 +76,13 @@ public static class ModeratoHostingExtensions
         var hasFrontend = ModeratoFrontendExtensions.IsRegistered(app.Services);
         var isMultiTenant = app.Services
             .GetRequiredService<IServiceProviderIsService>()
-            .IsService(typeof(ITenantResolver));
+            .IsService(typeof(TenantSelection));
 
         app.UseModeratoServiceDefaults();
         app.UseRequestLocalization();
         app.UseModeratoProblemDetails();
+        if (isMultiTenant)
+            app.UseModeratoTenantAddress();
         if (hasFrontend)
             app.UseModeratoFrontend();
         beforeAuthentication?.Invoke(app);

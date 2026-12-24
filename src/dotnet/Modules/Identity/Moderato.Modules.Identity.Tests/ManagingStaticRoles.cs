@@ -30,7 +30,7 @@ public sealed class ManagingStaticRoles(
     [Fact]
     public async Task An_app_without_own_roles_has_no_way_to_make_or_copy_one()
     {
-        await using var app = await StartAsync(ownRoles: false);
+        await using var app = await StartAsync(hasOwnRoles: false);
         using var admin = await app.SignInAsync("static-admin", tenant: null, "admin");
 
         using var created = await admin.TryCreateAsync("Own");
@@ -57,8 +57,8 @@ public sealed class ManagingStaticRoles(
         Assert.Equal(HttpStatusCode.Forbidden, assigned.StatusCode);
     }
 
-    private Task<RolesApp> StartAsync(bool ownRoles = true) => RolesApp.StartAsync(
+    private Task<RolesApp> StartAsync(bool hasOwnRoles = true) => RolesApp.StartAsync(
         database.Database.ConnectionString,
         hasTenants: false,
-        allowsOwnRoles: ownRoles);
+        hasOwnRoles: hasOwnRoles);
 }

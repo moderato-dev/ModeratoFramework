@@ -93,9 +93,10 @@ public sealed class SigningInAsAPersona
         var logoutUrl = (await UserAsync(browser)).GetProperty("logoutUrl").GetString();
 
         using var logout = await browser.NavigateAsync(logoutUrl + "&returnUrl=%2Fbye");
+        using var user = await browser.FetchAsync(BffDefaults.UserPath);
 
         Assert.Equal("/bye", logout.Headers.Location!.OriginalString);
-        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        Assert.Equal(HttpStatusCode.Unauthorized, user.StatusCode);
     }
 
     [Theory]

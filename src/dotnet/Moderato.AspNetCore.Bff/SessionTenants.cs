@@ -1,0 +1,92 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
+
+namespace Moderato.AspNetCore.Bff;
+
+// Which session of the browser belongs to which tenant (ADR-0064).
+internal static class SessionTenants
+{
+    private const string NoTenant = "-";
+    private const string InvalidTenant = "invalid";
+    private const string RequestItem = "Moderato.Bff.RequestTenant";
+
+    public static bool IsMultiTenant(HttpContext context) =>
+        context.RequestServices.GetService<TenantLinks>() is not null;
+
+    // The browser session decides the tenant of a request that names none itself.
+    public static bool IsTenantInSession(HttpContext context) => Options(context).IsTenantInSession;
+
+    public static string NameOf(TenantId? tenant) => tenant?.ToString() ?? NoTenant;
+
+    public static string NameOf(HttpContext context, ClaimsPrincipal session)
+    {
+        if (!IsMultiTenant(context) || session.FindFirst(ClaimType(context))?.Value is not { } text)
+            return NoTenant;
+
+        return TenantId.TryParse(text, null, out var tenant) ? NameOf(tenant) : InvalidTenant;
+    }
+
+    public static async ValueTask<string> NameOfRequestAsync(
+        HttpContext context,
+        string chosen,
+        CancellationToken ct)
+    {
+        if (!IsMultiTenant(context))
+            return chosen;
+
+        var named = await NamedByRequestAsync(context, ct);
+        if (named.ProblemCode is not null)
+            return InvalidTenant;
+
+        return named.Tenant is { } tenant ? NameOf(tenant.Id) : IsTenantInSession(context) ? chosen : NoTenant;
+    }
+
+    public static async ValueTask<TenantInfo?> TenantOfRequestAsync(HttpContext context, CancellationToken ct) =>
+        IsMultiTenant(context) ? (await NamedByRequestAsync(context, ct)).Tenant : null;
+
+    public static TenantId? RequestedIn(AuthenticationProperties? properties) =>
+        properties?.Items.TryGetValue(BffDefaults.RequestedTenantItem, out var text) == true
+        && TenantId.TryParse(text, null, out var tenant)
+            ? tenant
+            : null;
+
+    // The requested tenant when the identity provider names it, its first one when none was requested.
+    public static bool TryChoose(IEnumerable<string> tenants, TenantId? requested, out string? tenant)
+    {
+        tenant = requested is null
+            ? tenants.FirstOrDefault()
+            : tenants.FirstOrDefault(text => TenantId.TryParse(text, null, out var id) && id == requested);
+        return requested is null || tenant is not null;
+    }
+
+    // To where a sign-in goes back: in an app with the tenant in the path, the same page of that tenant.
+    public static ValueTask<string> UrlInTenantAsync(HttpContext context, TenantId? tenant, string localUrl) =>
+        tenant is { } id && context.RequestServices.GetService<TenantLinks>() is { } links
+            ? links.PathOfAsync(id, localUrl, context.RequestAborted)
+            : ValueTask.FromResult(localUrl);
+
+    public static TenantId? TenantOf(HttpContext context, ClaimsPrincipal? session) =>
+        TenantId.TryParse(session?.FindFirst(ClaimType(context))?.Value, null, out var tenant) ? tenant : null;
+
+    // The first answer counts: once the user is signed in, the session names a tenant too.
+    private static async ValueTask<RequestTenant> NamedByRequestAsync(HttpContext context, CancellationToken ct)
+    {
+        if (context.Items[RequestItem] is RequestTenant known)
+            return known;
+
+        var named = await context.RequestServices.GetRequiredService<RequestTenantFinder>().FindAsync(context, ct);
+        context.Items[RequestItem] = named;
+        return named;
+    }
+
+    private static string ClaimType(HttpContext context) => Options(context).ClaimType;
+
+    private static TenantResolutionOptions Options(HttpContext context) =>
+        context.RequestServices.GetRequiredService<IOptions<TenantResolutionOptions>>().Value;
+}

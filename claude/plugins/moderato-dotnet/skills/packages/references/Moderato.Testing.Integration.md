@@ -74,7 +74,7 @@ var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page,
 |`TestUser`|Header|Claim (`TestAuthenticationOptions`)|
 |-|-|-|
 |`WithId("u1")`, default `test-user`|`Moderato-Test-User-Id`|`ClaimTypes.NameIdentifier`, also the name|
-|`InTenant("<tenant id, a GUID>")`|`Moderato-Test-Tenant-Id`|`tenant_id`|
+|`InTenant("<tenant id, a GUID>")`|`Moderato-Test-Tenant-Id`|`tenant_id`; names the tenant next to the resolvers of the app, so test URLs have none|
 |`WithPermissions("accounts.open")`|`Moderato-Test-Permissions`|`permission`, one per value (permission = policy name)|
 |`WithRoles("teller")`|`Moderato-Test-Roles`|`ClaimTypes.Role`, so `IsInRole` works|
 
@@ -97,7 +97,7 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 |-|-|
 |`Issuer`|Default `http://localhost:5290`; endpoints under its path (`/authorize`, `/token`, `/jwks`, `/logout`)|
 |`ClientId`, `ClientSecret`|The one client (`client_secret_post`); no secret: public client|
-|`RedirectUris`, `PostLogoutRedirectUris`|Exact matches; others are refused (400)|
+|`RedirectUris`, `PostLogoutRedirectUris`|Exact matches, or `https://*.localhost:7180/...` for a subdomain per tenant; others are refused (400)|
 |`PersonasPath`|`personas.json`: `[{ "id", "name", "tenant", "tenantId", "roles": [], "email" }]`; `id` → `sub`, `tenantId` → the tenant claim, `tenant` = the slug on the button|
 |`RoleClaimType`, `TenantClaimType`|Default `roles`, `tenant_id`; a dotted path nests (`realm_access.roles`)|
 

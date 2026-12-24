@@ -1,4 +1,5 @@
 import { environmentTones, type AppEnvironment, type EnvironmentTone } from './environment.js';
+import { isTenantPath } from './tenant-path.js';
 
 /** The settings an app reads at startup from `/config.json`: one build, any environment. */
 export interface RuntimeConfig {
@@ -12,6 +13,8 @@ export interface RuntimeConfig {
   telemetryEndpoint?: string;
   /** The host's environment and its banner settings (ADR-0054). Absent: the shell reads the `Moderato-Environment` header of API responses. */
   environment?: AppEnvironment;
+  /** Where the URL names the tenant (`/t/{tenant}`, ADR-0064); the host adds it. Absent: not in the path. */
+  tenantPath?: string;
   /** App-specific settings, validated by the app. */
   [key: string]: unknown;
 }
@@ -35,6 +38,7 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
     idleTimeoutMinutes = 0,
     telemetryEndpoint,
     environment,
+    tenantPath,
   } = raw;
   if (typeof apiBaseUrl !== 'string' || apiBaseUrl === '') {
     problems.push('apiBaseUrl must be a non-empty string');
@@ -51,6 +55,9 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
   }
   if (telemetryEndpoint !== undefined && typeof telemetryEndpoint !== 'string') {
     problems.push('telemetryEndpoint must be a string');
+  }
+  if (tenantPath !== undefined && !isTenantPath(tenantPath)) {
+    problems.push('tenantPath must be a path with one {tenant} segment, such as /t/{tenant}');
   }
   if (environment !== undefined) {
     problems.push(...environmentProblems(environment));

@@ -53,6 +53,10 @@ internal sealed class AppSchema
                 .Select(m => $"modules: '{m}' is the name of the app or a framework module"));
         }
 
+        if ((string?)answers["tenantResolvers"] is { } resolvers && resolvers.Split(',').Contains("session")
+            && ((string?)answers["auth"] == "none" || (string?)answers["apiAuth"] == "bearer"))
+            problems.Add("tenantResolvers: 'session' needs the cookie BFF (not --auth none or --api-auth bearer)");
+
         if (isComplete)
             problems.AddRange(Required.Where(r => answers[r] is null).Select(r => $"{r}: required{Find(r)!.Pass()}"));
         return problems;
@@ -69,7 +73,8 @@ internal sealed record SchemaProperty(
     string? Pattern,
     string? Ask,
     string? TemplateParameter,
-    bool IsUniqueList
+    bool IsUniqueList,
+    IReadOnlyList<string> Examples
 )
 {
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
@@ -86,7 +91,8 @@ internal sealed record SchemaProperty(
         (string?)node["pattern"],
         (string?)node["x-ask"],
         (string?)node["x-template-parameter"],
-        (bool?)node["x-unique-list"] ?? false);
+        (bool?)node["x-unique-list"] ?? false,
+        node["examples"]?.AsArray().Select(v => (string)v!).ToArray() ?? []);
 
     public string? Problem(JsonNode? value)
     {
@@ -113,7 +119,11 @@ internal sealed record SchemaProperty(
         return null;
     }
 
-    public string Pass() => Flag is not null && Enum.Count > 0 ? $"; pass {Flag} {string.Join('|', Enum)}" : "";
+    public string Pass() => Flag is null
+        ? ""
+        : Enum.Count > 0
+            ? $"; pass {Flag} {string.Join('|', Enum)}"
+            : Examples.Count > 0 ? $"; pass {Flag}, such as {string.Join(" or ", Examples)}" : "";
 
     public string? Title(string value) => EnumTitles.GetValueOrDefault(value);
 

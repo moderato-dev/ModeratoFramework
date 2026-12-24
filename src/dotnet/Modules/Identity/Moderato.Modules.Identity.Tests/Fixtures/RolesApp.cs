@@ -14,8 +14,7 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.Identity.Tests;
 
-/// <summary>An app that manages its roles: static roles <c>admin</c> (everything), <c>helper</c> (manages roles, reads
-/// accounts only), <c>teller</c> and <c>auditor</c>; one unit, <see cref="Unit"/>.</summary>
+// Static roles: admin (everything), helper (manages roles, reads accounts only), teller and auditor. One unit.
 internal sealed class RolesApp(
     IdentityApp app
 ) : IAsyncDisposable
@@ -32,13 +31,16 @@ internal sealed class RolesApp(
     public static async Task<RolesApp> StartAsync(
         string connectionString,
         bool hasTenants = true,
-        bool allowsOwnRoles = true,
+        bool hasOwnRoles = true,
         Action<ManagedRolesBuilder>? roles = null)
     {
         var level = hasTenants ? RoleLevels.Tenant : RoleLevels.App;
         return new RolesApp(await IdentityApp.StartAsync(
             identity => identity
-                .AddRole("admin", level, [.. IdentityPermissions.All, IdentityApp.ReadAccounts, IdentityApp.OpenAccounts])
+                .AddRole(
+                    "admin",
+                    level,
+                    [.. IdentityPermissions.All, IdentityApp.ReadAccounts, IdentityApp.OpenAccounts])
                 .AddRole("helper", level, [.. IdentityPermissions.All, IdentityApp.ReadAccounts])
                 .AddRole("teller", level)
                 .AddRole("auditor", level | RoleLevels.Unit)
@@ -53,7 +55,7 @@ internal sealed class RolesApp(
                     identity.UseSqlServer(connectionString).ManageRoles(managed =>
                     {
                         managed.UseUnits<OneUnit>();
-                        if (allowsOwnRoles)
+                        if (hasOwnRoles)
                             managed.AllowOwnRoles(level | RoleLevels.Unit);
                         roles?.Invoke(managed);
                     });
@@ -77,7 +79,6 @@ internal sealed class RolesApp(
             isMultiTenant: hasTenants));
     }
 
-    /// <summary>A signed-in user with these roles.</summary>
     public async Task<RolesUser> SignInAsync(string subject, string? tenant = TestTenants.Acme, params string[] roles)
     {
         var browser = await app.SignedInBrowserAsync(tenant is null
@@ -102,7 +103,12 @@ internal sealed class RolesApp(
 
     public ValueTask DisposeAsync() => app.DisposeAsync();
 
-    public sealed record Access(bool Everywhere, bool OnUnit, bool OnAnyLevel, IReadOnlyList<Guid> Units);
+    public sealed record Access(
+        bool IsEverywhere,
+        bool IsOnUnit,
+        bool IsOnAnyLevel,
+        IReadOnlyList<Guid> Units
+    );
 
     public sealed class RolesUser(
         Browser browser,
@@ -179,10 +185,10 @@ internal sealed class RolesApp(
             return (await response.Content.ReadFromJsonAsync<T>(Cancel))!;
         }
     }
+}
 
-    private sealed class OneUnit : IRoleUnits
-    {
-        public ValueTask<bool> ExistsAsync(Guid unitId, CancellationToken cancellationToken) =>
-            ValueTask.FromResult(unitId == Unit);
-    }
+public sealed class OneUnit : IRoleUnits
+{
+    public ValueTask<bool> ExistsAsync(Guid unitId, CancellationToken cancellationToken) =>
+        ValueTask.FromResult(unitId == RolesApp.Unit);
 }

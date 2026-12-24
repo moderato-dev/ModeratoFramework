@@ -5,7 +5,7 @@
   "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "auth"],
+  "required": ["name", "auth", "tenantResolvers"],
   "properties": {
     "$schema": {
       "type": "string",
@@ -81,6 +81,15 @@
       "x-template-parameter": "tenants",
       "x-unique-list": true,
       "x-ask": "When the tenants are known (customers, organisations); otherwise the example tenants stay."
+    },
+    "tenantResolvers": {
+      "type": "string",
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required, no default. path: /t/acme, one URL per tenant without DNS work, a tab per tenant. subdomain: acme.app.com (acme.localhost locally), needs wildcard DNS and a wildcard certificate. header: tenant-id, for API and service calls. session: the last tenant signed in to in this browser, clean URLs but every tab the same tenant; with the cookie BFF only. claim: the one tenant in the identity provider's token. Two that disagree in one request are refused. Lines in the host's Program.cs: switch later by changing them.",
+      "pattern": "^(path|subdomain|header|session|claim)(,(path|subdomain|header|session|claim))*$",
+      "examples": ["path", "path,header", "session"],
+      "x-template-parameter": "tenantResolvers",
+      "x-unique-list": true,
+      "x-ask": "Always: it decides the URLs users see and share; never guess it."
     },
     "languages": {
       "type": "string",

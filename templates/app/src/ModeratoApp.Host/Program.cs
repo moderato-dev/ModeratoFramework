@@ -17,7 +17,25 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
-builder.AddModeratoMultiTenancy();
+// How a request names its tenant (ADR-0064): one or more. Two that disagree are refused.
+builder.AddModeratoMultiTenancy(tenants =>
+{
+#if (byPath)
+    tenants.UsePath("/t/{tenant}");
+#endif
+#if (bySubdomain)
+    tenants.UseSubdomain("localhost", "example.com");   // your domain instead of example.com
+#endif
+#if (byHeader)
+    tenants.UseHeader();
+#endif
+#if (bySession && bff)
+    tenants.UseSessionChoice();
+#endif
+#if (byClaim)
+    tenants.UseClaim();
+#endif
+});
 #if (bff)
 builder.AddModeratoBff();
 // Server-side session (ADR-0047) in bff.Sessions (the Migrator creates it), in every environment: without it

@@ -73,12 +73,15 @@ public static class ModeratoFrontendExtensions
 
         var config = Path.Combine(folder, "config.json");
         var environmentJson = EnvironmentJson(options, environment);
+        var tenantPath = app.Services.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.PathFormat;
         app.MapGet("/config.json", async (HttpContext context) =>
         {
             var json = File.Exists(config)
                 ? JsonNode.Parse(await File.ReadAllTextAsync(config, context.RequestAborted))?.AsObject() ?? []
                 : [];
             json["environment"] = environmentJson.DeepClone();
+            if (tenantPath is not null)
+                json["tenantPath"] = tenantPath;
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
         }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();

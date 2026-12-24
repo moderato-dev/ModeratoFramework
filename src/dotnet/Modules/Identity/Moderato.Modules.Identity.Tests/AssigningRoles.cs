@@ -25,10 +25,10 @@ public sealed class AssigningRoles(
         var after = await user.AccessAsync(RolesApp.Unit);
 
         await assigned.AssertStatusAsync(HttpStatusCode.NoContent);
-        Assert.Equal((false, true, true), (here.Everywhere, here.OnUnit, here.OnAnyLevel));
+        Assert.Equal((false, true, true), (here.IsEverywhere, here.IsOnUnit, here.IsOnAnyLevel));
         Assert.Equal([RolesApp.Unit], here.Units);
-        Assert.False(elsewhere.OnUnit);
-        Assert.False(after.OnAnyLevel);
+        Assert.False(elsewhere.IsOnUnit);
+        Assert.False(after.IsOnAnyLevel);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class AssigningRoles(
 
         var access = await user.AccessAsync(RolesApp.Unit);
 
-        Assert.Equal((true, true), (access.Everywhere, access.OnUnit));
+        Assert.Equal((true, true), (access.IsEverywhere, access.IsOnUnit));
         Assert.Empty(access.Units);
     }
 

@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 
@@ -9,21 +8,23 @@ public sealed class MappingClaimsToRoles
     private const string Mapping = "Moderato:Identity:ClaimMappings:0";
 
     [Theory]
-    [InlineData("roles", "bank-teller", HttpStatusCode.NoContent)]
-    [InlineData("groups", "bank-teller", HttpStatusCode.Forbidden)]
-    [InlineData("roles", "BANK-TELLER", HttpStatusCode.Forbidden)]
+    [InlineData("roles", "bank-teller", true)]
+    [InlineData("groups", "bank-teller", false)]
+    [InlineData("roles", "BANK-TELLER", false)]
     public async Task A_claim_gives_the_role_when_its_type_and_value_both_match(
         string claimType,
         string value,
-        HttpStatusCode expected)
+        bool isTeller)
     {
         await using var app = await IdentityApp.StartAsync(settings: Settings(claimType, value, "teller"));
         using var browser = await app.SignedInBrowserAsync(
             new FakeOidcUser("mapped", "Mapped") { Roles = ["bank-teller"] });
 
-        using var response = await browser.FetchAsync("/accounts", HttpMethod.Post);
+        var user = await SigningInAsAPersona.UserAsync(browser);
 
-        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(
+            isTeller ? [IdentityApp.OpenAccounts, IdentityApp.ReadAccounts] : [],
+            user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
     }
 
     [Fact]

@@ -6,8 +6,14 @@ public sealed class ValidatingTheAnswers
 {
     private static readonly string[] CheckedTypes = ["string", "boolean"];
 
-    private static IReadOnlyList<string> Validate(string json, bool isComplete = true) =>
-        AppSchema.Load().Validate(JsonNode.Parse(json)!.AsObject(), isComplete);
+    // Answers with a sign-in choose a tenant resolver too, unless the test names one: both are required.
+    private static IReadOnlyList<string> Validate(string json, bool isComplete = true)
+    {
+        var answers = JsonNode.Parse(json)!.AsObject();
+        if (answers.ContainsKey("auth"))
+            answers.TryAdd("tenantResolvers", "path");
+        return AppSchema.Load().Validate(answers, isComplete);
+    }
 
     [Fact]
     public void Complete_answers_in_the_schema_are_valid()
@@ -128,10 +134,36 @@ public sealed class ValidatingTheAnswers
             Validate("""{ "name": "ticketing app", "auth": "fake" }"""));
     }
 
+    [Theory]
+    [InlineData("path")]
+    [InlineData("path,subdomain,header,session,claim")]
+    public void Tenant_resolvers_are_one_or_more_of_the_known_ones(string resolvers) =>
+        Assert.Empty(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenantResolvers": "{{resolvers}}" }"""));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("query")]
+    [InlineData("path,path")]
+    [InlineData("path, header")]
+    public void Other_tenant_resolvers_are_refused(string resolvers) =>
+        Assert.Single(Validate($$"""{ "name": "Ticketing", "auth": "fake", "tenantResolvers": "{{resolvers}}" }"""));
+
+    [Theory]
+    [InlineData("\"none\"")]
+    [InlineData("\"oidc\", \"apiAuth\": \"bearer\"")]
+    public void The_session_names_no_tenant_without_the_cookie_BFF(string auth) => Assert.Equal(
+        ["tenantResolvers: 'session' needs the cookie BFF (not --auth none or --api-auth bearer)"],
+        Validate($$"""{ "name": "Ticketing", "auth": {{auth}}, "tenantResolvers": "header,session" }"""));
+
     [Fact]
     public void A_missing_required_value_fails_only_complete_answers()
     {
-        Assert.Equal(["name: required", "auth: required; pass --auth fake|oidc|windows|local|none"], Validate("{}"));
+        Assert.Equal(
+        [
+            "name: required",
+            "auth: required; pass --auth fake|oidc|windows|local|none",
+            "tenantResolvers: required; pass --tenant-resolvers, such as path or path,header or session",
+        ], Validate("{}"));
         Assert.Empty(Validate("{}", isComplete: false));
     }
 
@@ -145,13 +177,15 @@ public sealed class ValidatingTheAnswers
         Assert.Equal("object", (string?)root["type"]);
         Assert.False((bool)root["additionalProperties"]!);
 
-        string[] propertyKeywords = ["type", "description", "default", "enum", "pattern"];
+        string[] propertyKeywords = ["type", "description", "default", "enum", "pattern", "examples"];
         foreach (var (name, property) in root["properties"]!.AsObject())
         {
             Assert.All(
                 property!.AsObject().Select(k => k.Key).Where(k => !k.StartsWith("x-", StringComparison.Ordinal)),
                 k => Assert.Contains(k, propertyKeywords));
             Assert.Contains((string?)property["type"], CheckedTypes);
+            foreach (var example in property["examples"]?.AsArray() ?? [])
+                Assert.Null(AppSchema.Load().Find(name)!.Problem(example));
             if (property["default"] is { } fallback)
                 Assert.Null(AppSchema.Load().Find(name)!.Problem(fallback));
         }
@@ -164,7 +198,13 @@ public sealed class ValidatingTheAnswers
     [InlineData("localJs", "/packs/npm&more")]
     public void A_local_feed_that_would_break_the_generated_files_is_refused(string property, string folder)
     {
-        var answers = new JsonObject { ["name"] = "Ticketing", ["auth"] = "fake", [property] = folder };
+        var answers = new JsonObject
+        {
+            ["name"] = "Ticketing",
+            ["auth"] = "fake",
+            ["tenantResolvers"] = "path",
+            [property] = folder,
+        };
 
         Assert.Single(AppSchema.Load().Validate(answers, isComplete: true));
     }

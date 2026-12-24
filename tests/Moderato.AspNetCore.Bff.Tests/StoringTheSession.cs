@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -32,7 +33,7 @@ public sealed class StoringTheSession
         using var browser = await app.SignedInBrowserAsync(Jan);
 
         var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
-        Assert.Single(sessions.Keys);
+        Assert.Equal(3, sessions.Keys.Count);   // the key, the browser session and the session of the tenant
         Assert.True(cookie.Value.Length < 400, "a key, not a ticket");
         Assert.DoesNotContain("u-1", cookie.Value, StringComparison.Ordinal);
         Assert.NotNull(cookie.Expires);
@@ -49,7 +50,7 @@ public sealed class StoringTheSession
 
         using var browser = await app.SignedInBrowserAsync(Jan);
 
-        var stored = Encoding.Latin1.GetString(Assert.Single(sessions.Values));
+        var stored = string.Concat(sessions.Values.Select(Encoding.Latin1.GetString));
         Assert.DoesNotContain("u-1", stored, StringComparison.Ordinal);
         Assert.DoesNotContain("Jan", stored, StringComparison.Ordinal);
         Assert.DoesNotContain("id_token", stored, StringComparison.Ordinal);
@@ -69,7 +70,7 @@ public sealed class StoringTheSession
         using var browser = await app.SignedInBrowserAsync(Jan);
 
         Assert.Empty(appCache.Keys);
-        Assert.StartsWith("bff:", Assert.Single(sessions.Keys), StringComparison.Ordinal);
+        Assert.All(sessions.Keys, key => Assert.StartsWith("bff:", key, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -84,8 +85,11 @@ public sealed class StoringTheSession
         using var first = await app.SignedInBrowserAsync(Jan);
         using var second = await app.SignedInBrowserAsync(Jan);
 
-        Assert.Equal(2, sessions.Keys.Distinct().Count());
-        Assert.All(sessions.Keys, key => Assert.Equal(4 + 43, key.Length));   // "bff:" + 256 bits, base64url
+        // "bff:" + 256 bits, base64url
+        Assert.Equal(
+            2,
+            sessions.Keys.Count(
+                key => key.Length == 4 + 43 && !key[4..].Contains(':', StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -104,7 +108,7 @@ public sealed class StoringTheSession
 
         using var logout = await browser.NavigateAsync(logoutUrl + "&returnUrl=%2F");
 
-        Assert.Empty(sessions.Keys);
+        Assert.DoesNotContain(sessions.Keys, key => key.StartsWith("bff:s:", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -116,12 +120,14 @@ public sealed class StoringTheSession
                 BffDefaults.SessionStoreKey,
                 sessions));
         using var browser = await app.SignedInBrowserAsync(Jan);
-        var key = Assert.Single(sessions.Keys);
-        await sessions.SetAsync(
-            key,
-            [1, 2, 3, 4],
-            new DistributedCacheEntryOptions(),
-            TestContext.Current.CancellationToken);
+        foreach (var key in sessions.Keys.ToList())
+        {
+            await sessions.SetAsync(
+                key,
+                [1, 2, 3, 4],
+                new DistributedCacheEntryOptions(),
+                TestContext.Current.CancellationToken);
+        }
 
         using var response = await browser.FetchAsync("/bff/user");
 
@@ -141,12 +147,13 @@ public sealed class StoringTheSession
         ticket.Properties.Items[BffTicketStore.AbsoluteExpiryItem] = time.GetUtcNow().AddHours(1).ToString(
             "O",
             System.Globalization.CultureInfo.InvariantCulture);
-        var key = await store.StoreAsync(ticket);
-        Assert.Single(sessions.Keys);
+        var context = new DefaultHttpContext { RequestServices = new ServiceCollection().BuildServiceProvider() };
+        var ct = TestContext.Current.CancellationToken;
+        var key = await store.StoreAsync(ticket, context, ct);
 
         time.Advance(TimeSpan.FromHours(2));
-        await store.RenewAsync(key, ticket);
+        await store.RenewAsync(key, ticket, context, ct);
 
-        Assert.Empty(sessions.Keys);
+        Assert.DoesNotContain(sessions.Keys, entry => entry.StartsWith("bff:s:", StringComparison.Ordinal));
     }
 }

@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -41,7 +43,7 @@ public sealed class SigningOut
     }
 
     [Fact]
-    public async Task Logout_clears_the_cookie_and_redirects_to_the_end_session_endpoint_with_the_id_token_hint()
+    public async Task Logout_ends_the_session_and_redirects_to_the_end_session_endpoint_with_the_id_token_hint()
     {
         await using var app = await BffApp.StartAsync();
         using var browser = await app.SignedInBrowserAsync(Jan);
@@ -58,10 +60,26 @@ public sealed class SigningOut
         Assert.NotEmpty(query["id_token_hint"].ToString());
         Assert.Equal(BffApp.ClientId, query["client_id"].ToString());
         Assert.Equal("https://app.test/bff/signout-callback-oidc", query["post_logout_redirect_uri"].ToString());
-        Assert.Contains(
-            response.Headers.GetValues("Set-Cookie"),
-            header => header.StartsWith("__Host-bff=;", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.Unauthorized, user.StatusCode);
+    }
+
+    [Fact]
+    public async Task Without_tenants_logout_leaves_nothing_behind()
+    {
+        var sessions = new FakeTimeCache(new Microsoft.Extensions.Time.Testing.FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions),
+            isMultiTenant: false);
+        using var browser = await app.SignedInBrowserAsync(Jan);
+        using var accounts = await browser.FetchAsync("/accounts");
+
+        using var response = await browser.NavigateAsync(await LogoutUrlAsync(browser) + "&returnUrl=%2Fbye");
+
+        Assert.Equal(HttpStatusCode.OK, accounts.StatusCode);
+        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        Assert.Empty(sessions.Keys);
     }
 
     [Fact]

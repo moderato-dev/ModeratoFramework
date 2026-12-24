@@ -239,6 +239,58 @@
       },
       "replaces": "{ \"id\": \"acme-admin\", \"name\": \"acme admin\", \"tenant\": \"acme\", \"tenantId\": \"0193f000-0000-7000-8000-000000000001\", \"roles\": [\"admin\"], \"email\": \"admin@acme.example\" }, { \"id\": \"acme-viewer\", \"name\": \"acme viewer\", \"tenant\": \"acme\", \"tenantId\": \"0193f000-0000-7000-8000-000000000001\", \"roles\": [\"viewer\"], \"email\": \"viewer@acme.example\" }, { \"id\": \"globex-admin\", \"name\": \"globex admin\", \"tenant\": \"globex\", \"tenantId\": \"0193f000-0000-7000-8000-000000000002\", \"roles\": [\"admin\"], \"email\": \"admin@globex.example\" }, { \"id\": \"globex-viewer\", \"name\": \"globex viewer\", \"tenant\": \"globex\", \"tenantId\": \"0193f000-0000-7000-8000-000000000002\", \"roles\": [\"viewer\"], \"email\": \"viewer@globex.example\" }"
     },
+    "tenantResolvers": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "description": "How a request names its tenant (ADR-0064), one or more, comma separated; required, no default: path (/t/acme), subdomain (acme.app.com; acme.localhost locally), header (tenant-id, for API and service calls), session (the last tenant signed in to in this browser; with the cookie BFF only), claim (the one tenant of the identity provider's token). Chosen in code in Program.cs. Spaces around a name are ignored. The CLI validates the names; an app from plain dotnet new without a valid one does not start.",
+      "replaces": "TENANT_RESOLVERS"
+    },
+    "byPath": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "source": "tenantResolvers",
+        "pattern": "(^|,)\\s*path\\s*(,|$)"
+      }
+    },
+    "bySubdomain": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "source": "tenantResolvers",
+        "pattern": "(^|,)\\s*subdomain\\s*(,|$)"
+      }
+    },
+    "byHeader": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "source": "tenantResolvers",
+        "pattern": "(^|,)\\s*header\\s*(,|$)"
+      }
+    },
+    "bySession": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "source": "tenantResolvers",
+        "pattern": "(^|,)\\s*session\\s*(,|$)"
+      }
+    },
+    "byClaim": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "source": "tenantResolvers",
+        "pattern": "(^|,)\\s*claim\\s*(,|$)"
+      }
+    },
     "languages": {
       "type": "parameter",
       "datatype": "text",

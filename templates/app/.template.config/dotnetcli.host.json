@@ -37,6 +37,10 @@
       "longName": "tenants",
       "shortName": ""
     },
+    "tenantResolvers": {
+      "longName": "tenant-resolvers",
+      "shortName": ""
+    },
     "languages": {
       "longName": "languages",
       "shortName": ""

@@ -49,6 +49,7 @@ Accepted · backend · 2026-12-23
 - Every tenant resolver implements one interface (`ITenantResolver`); an app can add its own.
 - Two resolvers that name different tenants in one request: refused, never a silent winner.
 - An unknown tenant gives 404. The user must have a session in that tenant; the URL or header alone grants nothing.
+- Amendment (#275): a user who does not belong to the tenant gets the same 404; two resolvers that disagree get 400. A tenant path becomes the path base before routing, so every endpoint, link and sign-in page works under it unchanged, with one redirect URI for all tenants. A single tenant in the identity provider's token stays a resolver too (claim), chosen like the others.
 - With the choice in the session, all tabs share one tenant; the other resolvers let tabs differ.
 
 **The tenant in code**
@@ -61,6 +62,7 @@ Accepted · backend · 2026-12-23
 - Tabs of different tenants do not affect each other. Blocking a user ends only that tenant's session; signing out everywhere ends all.
 - The platform has its own session next to those of the tenants (ADR-0062).
 - The key is renewed at every sign-in (ADR-0047).
+- Amendment (#422): key, browser session and each tenant's session are entries of their own, so sign-ins at the same moment never overwrite each other. A sign-in that began before another tab renewed the key joins the browser session only as a login already in it (same provider and subject): the old key alone gives nobody a way back in.
 - The cookie belongs to one host name: with subdomains or custom domains each tenant has its own cookie, and one sign-on goes through a shared sign-in address (#246).
 - Ready for later: one sign-on over tenants (#246) lets the same sign-in open the next tenant; a personal and a work account are two sign-ins in one browser session.
 
