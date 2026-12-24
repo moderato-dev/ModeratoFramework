@@ -3239,6 +3239,250 @@
         }
       }
     },
+    "/api/reservations/settings/orders": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the order settings that apply to this tenant.",
+        "operationId": "GetOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the order settings that apply to this tenant.",
+        "operationId": "HeadOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Changes the order settings of this tenant.",
+        "operationId": "ChangeOrderSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOrderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/platform/settings/orders": {
+      "put": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Changes the default order settings of every tenant, and what a tenant may set.",
+        "operationId": "ChangePlatformOrderSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePlatformOrderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/platform/settings/orders/tenants-to-correct": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Counts the tenants whose value no longer fits; takes the values of the change.",
+        "operationId": "CountTenantsToCorrect",
+        "parameters": [
+          {
+            "name": "maxSeatsPerOrder",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "highestMaxSeatsPerOrder",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsToCorrectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Counts the tenants whose value no longer fits; takes the values of the change.",
+        "operationId": "HeadCountTenantsToCorrect",
+        "parameters": [
+          {
+            "name": "maxSeatsPerOrder",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "highestMaxSeatsPerOrder",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsToCorrectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reservations/discount-codes": {
       "post": {
         "tags": [
@@ -4224,6 +4468,72 @@
           }
         },
         "description": "The hall's new seating; replaces the old one (not while performances are still to come in the hall)."
+      },
+      "ChangeOrderSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              6
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most seats one order can hold, 1 to 50; none = follow the default again.",
+            "format": "int32"
+          }
+        },
+        "description": "New order settings."
+      },
+      "ChangePlatformOrderSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The default for every tenant, 1 to 50; none = follow the app's default again.",
+            "format": "int32"
+          },
+          "highestMaxSeatsPerOrder": {
+            "examples": [
+              10
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most a tenant may set, 1 to 50; none = no limit of the platform.",
+            "format": "int32"
+          },
+          "isLocked": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether every tenant follows the platform and cannot change the setting."
+          },
+          "correction": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What to do with the tenants above the limit; required when there are any.",
+                "examples": [
+                  "Nearest"
+                ],
+                "$ref": "#/components/schemas/OrderSettingsCorrection"
+              }
+            ]
+          }
+        },
+        "description": "New order settings of the platform."
       },
       "CreateDiscountCodeRequest": {
         "required": [
@@ -5611,6 +5921,55 @@
           }
         },
         "description": "An order with its lines, discount and totals."
+      },
+      "OrderSettingsCorrection": {
+        "enum": [
+          "Nearest",
+          "Reset",
+          null
+        ]
+      },
+      "OrderSettingsResponse": {
+        "required": [
+          "maxSeatsPerOrder",
+          "highestMaxSeatsPerOrder",
+          "isOwnValue",
+          "isLockedByPlatform"
+        ],
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": "integer",
+            "description": "The most seats one order can hold.",
+            "format": "int32"
+          },
+          "highestMaxSeatsPerOrder": {
+            "examples": [
+              10
+            ],
+            "type": "integer",
+            "description": "The highest value this tenant may set.",
+            "format": "int32"
+          },
+          "isOwnValue": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the tenant set the value itself; otherwise it follows the platform or the app."
+          },
+          "isLockedByPlatform": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the platform locked the setting: show it read-only."
+          }
+        },
+        "description": "The order settings that apply to this tenant now."
       },
       "OrderState": {
         "enum": [
@@ -7215,6 +7574,23 @@
           }
         },
         "description": "A tenant."
+      },
+      "TenantsToCorrectResponse": {
+        "required": [
+          "tenants"
+        ],
+        "type": "object",
+        "properties": {
+          "tenants": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "How many tenants have a value above the limit.",
+            "format": "int32"
+          }
+        },
+        "description": "What a lower limit of the platform means for the tenants."
       },
       "TicketPrice": {
         "required": [

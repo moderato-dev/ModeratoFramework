@@ -65,8 +65,8 @@
           "Microsoft.AspNetCore.OpenApi": "11.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Extensions.Telemetry": "11.1.0",
-          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.ETags": "0.0.0-dev",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.Idempotency": "0.0.0-dev",
           "Moderato.AspNetCore.MultiTenancy": "0.0.0-dev",
           "Moderato.AspNetCore.OpenApi": "0.0.0-dev",
@@ -107,8 +107,8 @@
           "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
           "Microsoft.AspNetCore.OpenApi": "11.0.1",
           "Moderato.AspNetCore.Auditing": "0.0.0-dev",
-          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.ETags": "0.0.0-dev",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.Idempotency": "0.0.0-dev",
           "Moderato.AspNetCore.OpenApi": "0.0.0-dev",
           "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
@@ -188,8 +188,8 @@
           "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
           "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
           "Moderato.AspNetCore.Auditing": "0.0.0-dev",
-          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.ETags": "0.0.0-dev",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.Identity": "0.0.0-dev",
           "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
           "Moderato.Auditing": "0.0.0-dev",
@@ -243,8 +243,8 @@
           "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
           "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
           "Moderato.AspNetCore.Auditing": "0.0.0-dev",
-          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.ETags": "0.0.0-dev",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.MultiTenancy": "0.0.0-dev",
           "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
           "Moderato.Auditing": "0.0.0-dev",
@@ -960,6 +960,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "ZGUCf3KjAPg+0yUoVrYnaGSnlB8eYpqE74S2kDlE7pdYg3T0yQ0u4XX/CucijxfK3QZBnIb/gtdAuL1trih0zQ==",
         "dependencies": {
+          "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Modularity": "0.0.0-dev"
         }
@@ -1045,7 +1046,10 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "w4VaTltGDSfXz8rYcXPO83s4Lxay9a08ZSXE3/bY7/lcvsYhuWvJVmNqTy2Xlkggs0aVAMb2HquWL9j5sB6xKw=="
+        "contentHash": "w4VaTltGDSfXz8rYcXPO83s4Lxay9a08ZSXE3/bY7/lcvsYhuWvJVmNqTy2Xlkggs0aVAMb2HquWL9j5sB6xKw==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev"
+        }
       },
       "Moderato.Context": {
         "type": "CentralTransitive",

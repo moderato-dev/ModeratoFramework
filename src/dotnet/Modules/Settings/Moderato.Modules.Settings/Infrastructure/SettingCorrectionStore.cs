@@ -11,7 +11,7 @@ internal sealed class SettingCorrectionStore(
     public async Task<IReadOnlyList<PendingCorrection>> FindPendingAsync(CancellationToken cancellationToken) =>
         await db.Corrections.AsNoTracking()
             .Where(row => row.CompletedAt == null)
-            .OrderBy(row => row.RequestedAt)
+            .OrderByDescending(row => row.RequestedAt)
             .Select(row => new PendingCorrection(row.Id, row.Key, row.Correction, row.Limit, row.RequestedBy))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
