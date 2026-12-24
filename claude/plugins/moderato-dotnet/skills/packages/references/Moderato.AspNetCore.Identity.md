@@ -35,7 +35,7 @@ builder.AddModeratoIdentity(i => i
 |Known login|Its app user|
 |Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
 |Disabled app user / refused|403 `identity.sign-in-refused`, no session|
-|Roles|Role source at each sign-in, copied onto the app user; personas take the roles of `personas.json`|
+|Roles|Role source at each sign-in; claims and an own source are copied onto the app user, stored roles are never written back; personas take the roles of `personas.json`|
 |Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
 
 Every sign-in scheme goes through the app users: an additional BFF sign-in scheme that does not (only OpenID Connect and `persona` do) stops the host at start, and a cookie sign-in past `AppUserSignIn` throws.

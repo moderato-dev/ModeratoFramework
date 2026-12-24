@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
 
@@ -20,10 +21,10 @@ public sealed class ClaimsRoleSource(
         ClaimsPrincipal? signIn,
         CancellationToken ct)
     {
-        var identity = options.CurrentValue;
-        if (signIn is null || !identity.RoleSource.Schemes.Contains(scheme, StringComparer.Ordinal))
+        if (!ReadsClaims(scheme, signIn))
             return (await store.FindByIdAsync(user, ct).ConfigureAwait(false))?.Roles ?? [];
 
+        var identity = options.CurrentValue;
         return [.. signIn.FindAll(identity.RoleSource.ClaimType)
             .SelectMany(claim => identity.RoleMap.TryGetValue(claim.Value, out var roles) ? roles : [])
             .Concat(identity.ClaimMappings
@@ -31,4 +32,7 @@ public sealed class ClaimsRoleSource(
                 .Select(mapping => mapping.Role))
             .Distinct(StringComparer.Ordinal)];
     }
+
+    internal bool ReadsClaims(string scheme, [NotNullWhen(true)] ClaimsPrincipal? signIn) =>
+        signIn is not null && options.CurrentValue.RoleSource.Schemes.Contains(scheme, StringComparer.Ordinal);
 }
