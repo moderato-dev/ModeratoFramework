@@ -8,5 +8,6 @@
   "tenancy.tenant-suspended-retry": "Opnieuw proberen",
   "tenancy.tenant-no-access": "Je hebt geen toegang tot deze organisatie.",
   "tenancy.tenant-no-access-help": "Je bent aangemeld, maar niet als gebruiker van deze organisatie. Vraag toegang aan de beheerder.",
-  "tenancy.tenant-no-access-retry": "Opnieuw aanmelden"
+  "tenancy.tenant-no-access-retry": "Opnieuw aanmelden",
+  "tenancy.platform-user-required": "Alleen platformbeheerders kunnen dit doen."
 }

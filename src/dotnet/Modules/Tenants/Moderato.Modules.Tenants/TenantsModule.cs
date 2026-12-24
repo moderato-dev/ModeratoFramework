@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -74,7 +73,7 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
     /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
-        var platform = app.MapGroup("").SkipTenantResolution().AddEndpointFilter(new PlatformUsersOnlyFilter());
+        var platform = app.MapGroup("").RequirePlatformUser();
         platform
             .Map<GetTenantEndpoint>()
             .Map<CreateTenantEndpoint>()

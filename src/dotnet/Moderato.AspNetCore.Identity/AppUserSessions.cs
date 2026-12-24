@@ -37,7 +37,16 @@ internal sealed class AppUserSessions(
         await using var scope = scopes.CreateAsyncScope();
         SetOrigin(scope.ServiceProvider, sessionId: null);   // a refused sign-in has no session
         if (!await TryEnterTenantAsync(scope.ServiceProvider, session, ct))
+        {
+            await IdentitySecurityEvents.SignInFailedAsync(
+                scope.ServiceProvider,
+                scheme,
+                "unknown-tenant",
+                tenant: null,
+                user: null,
+                ct);
             return null;
+        }
 
         var signedIn = await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().SignInAsync(
             scheme,

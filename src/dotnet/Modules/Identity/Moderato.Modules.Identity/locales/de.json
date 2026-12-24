@@ -1,5 +1,7 @@
 {
   "audit.security.signed-in": "Angemeldet ({scheme})",
+  "audit.security.signed-out": "Abgemeldet ({scheme})",
+  "audit.security.signed-out-everywhere": "Überall abgemeldet ({scheme})",
   "audit.security.sign-in-failed": "Anmeldung fehlgeschlagen ({scheme}): {reason}",
   "audit.security.roles-changed": "Rollen geändert; hinzugefügt: {added}; entfernt: {removed}",
   "audit.security.key-created": "Schlüssel erstellt",
@@ -7,6 +9,7 @@
   "audit.security.consent-given": "Einer Anwendung Zugriff gegeben",
   "audit.security.consent-withdrawn": "Einer Anwendung den Zugriff entzogen",
   "audit.security.tenant-suspended": "Mandant gesperrt",
+  "audit.security.tenant-resumed": "Sperre des Mandanten aufgehoben",
   "identity.role-not-found": "Diese Rolle existiert nicht.",
   "identity.role-name-invalid": "Geben Sie einen Namen mit höchstens 128 Zeichen ein.",
   "identity.permissions-unknown": "Die App kennt eine oder mehrere dieser Berechtigungen nicht.",

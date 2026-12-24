@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 
@@ -122,7 +123,8 @@ public abstract class RecurringJobsContract : JobsContract
     {
         await StartWithHostTickAsync();
 
-        await Host.Services.GetRequiredService<IRecurringJobs>()
+        await using var scope = Host.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IRecurringJobs>()
             .AddOrUpdateAsync(
                 HostTick,
                 new HostTickArgs(),
@@ -136,11 +138,36 @@ public abstract class RecurringJobsContract : JobsContract
     }
 
     [Fact]
+    public async Task Runs_a_schedule_a_user_added_as_the_job_itself_triggered_by_that_user()
+    {
+        await StartWithHostTickAsync();
+        await using (var request = Host.Services.CreateAsyncScope())
+        {
+            request.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set("user-7");
+            await request.ServiceProvider.GetRequiredService<IRecurringJobs>().AddOrUpdateAsync(
+                HostTick,
+                new HostTickArgs(),
+                EveryMinute,
+                "Etc/UTC",
+                RecurringScope.Host,
+                Cancel);
+        }
+
+        await Host.AdvanceAsync(TimeSpan.FromMinutes(1));
+
+        var run = Assert.Single(Probe.RunsOf(HostTick));
+        Assert.Equal(
+            (null, "system:job:" + HostTick, "user-7"),
+            (run.UserId, run.SystemActor, run.TriggeredByUserId));
+    }
+
+    [Fact]
     public async Task Stops_running_a_removed_recurring_job()
     {
         await StartWithHostTickAsync();
 
-        await Host.Services.GetRequiredService<IRecurringJobs>().RemoveAsync(HostTick, Cancel);
+        await using var scope = Host.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IRecurringJobs>().RemoveAsync(HostTick, Cancel);
         await Host.AdvanceAsync(TimeSpan.FromMinutes(3));
 
         Assert.Empty(Probe.RunsOf(HostTick));

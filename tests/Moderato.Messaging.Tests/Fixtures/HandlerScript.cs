@@ -12,6 +12,8 @@ public sealed record HandlerCall(
     object Message,
     MessageContext? Context,
     string? UserId,
+    string? SystemActor,
+    string? TriggeredByUserId,
     Activity? Activity,
     IServiceProvider? Scope
 );
@@ -42,12 +44,20 @@ public sealed class HandlerScript
         Then(handler, () => throw new InvalidOperationException(message));
 
     public void Record(string handler, object message) =>
-        _calls.Enqueue(new(handler, message, null, null, Activity.Current, null));
+        _calls.Enqueue(new(handler, message, null, null, null, null, Activity.Current, null));
 
     public Task<MessageOutcome> RunAsync(string handler, object message, MessageContext context, IServiceProvider scope)
     {
-        _calls.Enqueue(
-            new(handler, message, context, scope.GetService<ICurrentUser>()?.UserId, Activity.Current, scope));
+        var user = scope.GetService<ICurrentUser>();
+        _calls.Enqueue(new(
+            handler,
+            message,
+            context,
+            user?.UserId,
+            user?.SystemActor,
+            user?.TriggeredByUserId,
+            Activity.Current,
+            scope));
         return Task.FromResult(_steps.TryGetValue(handler, out var steps) && steps.TryDequeue(out var step)
             ? step()
             : MessageOutcome.Handled);

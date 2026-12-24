@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moderato.Auditing.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 
@@ -16,9 +17,12 @@ public sealed class SuspendingATenant
     };
 
     private readonly Tenants _tenants = new();
+    private readonly RecordedSecurityEvents _events = new();
 
     private Task<BffApp> StartAsync() => BffApp.StartAsync(
-        arrange: builder => builder.Services.Replace(ServiceDescriptor.Singleton<ITenantCatalog>(_tenants)));
+        arrange: builder => builder.Services
+            .Replace(ServiceDescriptor.Singleton<ITenantCatalog>(_tenants))
+            .AddSingleton<ISecurityEventRecorder>(_events));
 
     [Fact]
     public async Task Open_sessions_end_and_stay_ended_after_the_suspension_is_lifted()
@@ -33,6 +37,7 @@ public sealed class SuspendingATenant
 
         Assert.Equal(HttpStatusCode.Unauthorized, suspended.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, lifted.StatusCode);
+        Assert.Equal([SecurityEventKeys.SignedIn], _events.All.Select(e => e.Key));
     }
 
     [Fact]
@@ -53,6 +58,10 @@ public sealed class SuspendingATenant
             StringComparison.Ordinal);
         Assert.Equal("no-store", page.Headers.CacheControl!.ToString());
         Assert.Equal(HttpStatusCode.Unauthorized, user.StatusCode);
+        var failed = Assert.Single(_events.All);
+        Assert.Equal(
+            (SecurityEventKeys.SignInFailed, "tenant-suspended", Guid.Parse(TestTenants.Acme), "u-1"),
+            (failed.Key, failed.Parameters["reason"].Value, failed.TenantId!.Value, failed.AccountUserId));
     }
 
     private sealed class Tenants : ITenantCatalog

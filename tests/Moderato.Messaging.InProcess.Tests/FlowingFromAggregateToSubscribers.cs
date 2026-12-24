@@ -102,7 +102,7 @@ public sealed class FlowingFromAggregateToSubscribers : IAsyncDisposable
         Assert.All(Probe(services).Calls, call =>
         {
             Assert.Equal(new OrderPaidIntegrationEvent(1, 25m), call.Message);
-            Assert.Equal("user-42", call.UserId);
+            Assert.Equal("user-42", call.TriggeredByUserId);
         });
         Assert.Equal(OutboxEntryState.Sent, Entry.State);
     }

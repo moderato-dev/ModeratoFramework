@@ -29,6 +29,8 @@ internal sealed class AuditRecordStore(
         ScopeParameters = JsonSerializer.Serialize(record.ScopeParameters, JsonSerializerOptions.Web),
         TraceId = record.TraceId,
         UserId = record.UserId,
+        SystemActor = record.SystemActor,
+        TriggeredByUserId = record.TriggeredByUserId,
         Application = record.Application,
         Channel = record.Channel,
         UnitId = record.UnitId,

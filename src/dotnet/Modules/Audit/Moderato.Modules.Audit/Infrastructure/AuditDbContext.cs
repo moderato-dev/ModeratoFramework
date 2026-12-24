@@ -30,6 +30,8 @@ internal sealed class AuditDbContext(
             record.Property(r => r.ScopeParameters).HasColumnType("nvarchar(max)");
             record.Property(r => r.TraceId).HasMaxLength(AuditRecordConstants.TraceIdLength).IsUnicode(false);
             record.Property(r => r.UserId).HasMaxLength(AuditRecordConstants.UserIdMaxLength);
+            record.Property(r => r.SystemActor).HasMaxLength(AuditRecordConstants.UserIdMaxLength);
+            record.Property(r => r.TriggeredByUserId).HasMaxLength(AuditRecordConstants.UserIdMaxLength);
             record.Property(r => r.Application).HasMaxLength(AuditRecordConstants.ApplicationMaxLength);
             record.Property(r => r.Channel).HasMaxLength(AuditRecordConstants.ChannelMaxLength).IsUnicode(false);
             record.Property(r => r.ActingForUserId).HasMaxLength(AuditRecordConstants.UserIdMaxLength);

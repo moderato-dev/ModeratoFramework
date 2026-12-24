@@ -87,7 +87,8 @@ app.MapPost("/webhooks/payments",
 |Two resolvers name different tenants|400 `tenancy.tenant-conflict`|
 |Former slug after a rename that still redirects|307 to the same page with the new slug (path, subdomain)|
 |Suspended tenant|403 `tenancy.tenant-suspended`, whatever the credential (session, token, key)|
-|Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; tenant management and cross-tenant administration use it too|
+|Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; for webhooks|
+|Endpoint or group with `RequirePlatformUser()`|Host scope, for users of the platform only: a user of a tenant gets 403 `tenancy.platform-user-required`, whatever the permissions. Tenant management and cross-tenant administration; next to `RequireAuthorization(permission)`|
 |`TrySelectAsync` with an invalid or unknown ID, or a suspended tenant|`false`, tenant not set: answer 404|
 |Signed in|`ICurrentUser.UserId` = first of `UserIdClaimTypes` the principal has|
 |No client ID, or a BFF session|`ICurrentOrigin`: the app itself over `web`, with the session ID|

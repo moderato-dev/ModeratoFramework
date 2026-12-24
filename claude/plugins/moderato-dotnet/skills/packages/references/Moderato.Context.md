@@ -30,8 +30,9 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`IContextPropagator`|Runs all carriers: `Capture()` → headers; `Restore(...)` → undone in reverse order on dispose|
 |`ContextHeaders`|Header names, see below|
 |`ContextTelemetry`|`ActivitySourceName` = `Moderato.Context`, `RestoreActivityName` = `context.restore`|
-|`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work. `ClaimsPrincipal Principal`: what a handler authorizes ([Moderato.Authorization](Moderato.Authorization.md))|
-|`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`, or `Set(userId, principal)` (the ASP.NET Core adapter, from the request's principal)|
+|`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work, then `SystemActor` says what does it and `TriggeredByUserId` which user started it. `ClaimsPrincipal Principal`: what a handler authorizes ([Moderato.Authorization](Moderato.Authorization.md))|
+|`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`, or `Set(userId, principal)` (the ASP.NET Core adapter, from the request's principal); `RunAsSystem(actor)` for work without a user|
+|`SystemActors`|Names (max 128): `Job(name)` → `system:job:…`, `Handler(subscription)` → `system:handler:…`, `Integration("github")` → `integration:github`, `Migrator` = `system:migrator`; `Find(principal)`|
 |`IContextGate`|`IsOpenAsync(headers, ct)`: may this work run now? `false` = the outbox relay and the job runtime keep it and ask again after a minute, without counting an attempt; `services.AddContextGate(factory)`|
 |`ContextGates`|For such runtimes: `scope.AreContextGatesOpenAsync(headers, ct)`, `RecheckDelay` (1 minute)|
 |`ICurrentOrigin` · `WorkOrigin`|Where the work comes from: `Application` (the app itself or a client ID), `Channel`, `SessionId`, `UnitId`, `ActingForUserId`; `WorkOrigin.None` = system work|
@@ -44,6 +45,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`TraceParent` · `TraceState`|`traceparent` · `tracestate`|Built in: W3C, from `Activity.Current`; never baggage|
 |`Culture` · `UICulture`|`culture` · `ui-culture`|Built in: `CultureInfo.CurrentCulture` / `CurrentUICulture`|
 |`UserId`|`user-id`|Built in: `ICurrentUser.UserId`, never a token|
+|`SystemActor` · `TriggeredByUserId`|`system-actor` · `triggered-by-user-id`|Built in: of `ICurrentUser`, only the parts that are set|
 |`OriginApplication` · `OriginChannel` · `OriginSessionId` · `OriginUnitId` · `OriginActingForUserId`|`origin-application` · `origin-channel` · `origin-session-id` · `origin-unit-id` · `origin-acting-for-user-id`|Built in: `ICurrentOrigin.Origin`, only the parts that are set|
 |`TenantId`|`tenant-id`|`Moderato.MultiTenancy`: the GUID, never the slug|
 |`AuditScopeId` · `AuditScopeKey` · `AuditScopeExtensions`|`audit-scope-id` · `audit-scope-key` · `audit-scope-extensions`|`Moderato.Auditing`|
@@ -60,11 +62,14 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |User or tenant restored|Set on the new scope; ends with the scope|
 |`CurrentUserAccessor.Set` with another user or principal|`InvalidOperationException` (a scope has one user)|
 |`Principal` over HTTP|A copy of the request's principal, permission claims included, plus one identity with `moderato:user-id` = `UserId` (an app on `oid` gets the same owner answer on every edge); `HttpContext.User` and the session stay unchanged|
-|`Principal` in a message or job|One identity with only the user ID (`NameIdentifier`, `moderato:user-id`): permissions do not travel, so a permission rule denies there|
+|Message handler or job (ADR-0068)|Runs as its system actor, the framework calls `RunAsSystem`: `UserId` `null`, `TriggeredByUserId` = the user behind it, also over several hops|
+|`RunAsSystem` in a scope with a user|That user becomes `TriggeredByUserId`; their claims are gone. `Set` afterwards throws|
+|A token with a claim that names a system actor|Ignored: only `RunAsSystem` and the headers of our own messages and jobs make one|
 |`Principal` without a user|Anonymous|
 |Same carrier type added twice|Registered once|
 
 ## Rules
 - [Observability](../../../../moderato-engineering/skills/observability/SKILL.md)
 - [Architecture: events, jobs](../../dotnet-backend/references/architecture.md)
+- A hosted service or webhook: a scope of its own, its tenant, then `RunAsSystem(SystemActors.Integration("github"))` before the use case; else it is anonymous and refused.
 - Never tokens in messages or the outbox: pass the user ID.

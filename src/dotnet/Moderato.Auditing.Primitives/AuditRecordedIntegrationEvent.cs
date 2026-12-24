@@ -43,8 +43,17 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     /// <summary>The OpenTelemetry trace ID (32 hex characters), if any.</summary>
     public string? TraceId { get; init; }
 
-    /// <summary>The user ID; <see langword="null"/> for system work. Never a name.</summary>
+    /// <summary>The user ID; <see langword="null"/> for system work (<see cref="SystemActor"/>) and anonymous.
+    /// Never a name.</summary>
     public string? UserId { get; init; }
+
+    /// <summary>What did it without a user: <c>system:job:reservations.expire-hold</c>, <c>integration:github</c>;
+    /// <see langword="null"/> for a user.</summary>
+    public string? SystemActor { get; init; }
+
+    /// <summary>The user behind <see cref="SystemActor"/>: who started or scheduled the job, or caused the
+    /// message.</summary>
+    public string? TriggeredByUserId { get; init; }
 
     /// <summary>The tenant ID; <see langword="null"/> in host scope or without multi-tenancy.</summary>
     public Guid? TenantId { get; init; }
@@ -117,6 +126,8 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
             Category = CategoryName(record.Category),
             TraceId = record.TraceId,
             UserId = record.UserId,
+            SystemActor = record.SystemActor,
+            TriggeredByUserId = record.TriggeredByUserId,
             TenantId = record.TenantId,
             Application = record.Application,
             Channel = record.Channel,
@@ -154,6 +165,8 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         },
         TraceId = TraceId,
         UserId = UserId,
+        SystemActor = SystemActor,
+        TriggeredByUserId = TriggeredByUserId,
         TenantId = TenantId,
         Application = Application,
         Channel = Channel,

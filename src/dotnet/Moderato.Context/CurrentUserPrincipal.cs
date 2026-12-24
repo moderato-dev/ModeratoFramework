@@ -9,6 +9,18 @@ internal static class CurrentUserPrincipal
     // ModeratoClaimTypes.CurrentUserId in Moderato.Authorization reads the same claim.
     public const string UserIdClaimType = "moderato:user-id";
 
+    private const string SystemActorClaimType = "moderato:system-actor";
+
+    // Only an identity made here has it: a token or cookie cannot claim to be the system.
+    private const string SystemAuthenticationType = "Moderato.System";
+
+    public static ClaimsPrincipal OfSystem(string actor) =>
+        new(new ClaimsIdentity([new Claim(SystemActorClaimType, actor)], SystemAuthenticationType));
+
+    public static string? FindSystemActor(ClaimsPrincipal principal) =>
+        principal.Identities.FirstOrDefault(identity => identity.AuthenticationType == SystemAuthenticationType)
+            ?.FindFirst(SystemActorClaimType)?.Value;
+
     public static ClaimsPrincipal Of(string? userId) => userId is null
         ? new ClaimsPrincipal(new ClaimsIdentity())
         : new ClaimsPrincipal(

@@ -35,14 +35,17 @@ public abstract class JobContextContract : JobsContract
     }
 
     [Fact]
-    public async Task Restores_the_user_of_the_scheduling_scope()
+    public async Task Runs_as_a_system_actor_that_keeps_who_scheduled_the_job()
     {
         await StartAsync();
 
         await EnqueueAsync("order-42", user: "user-7");
         await Host.RunDueJobsAsync();
 
-        Assert.Equal("user-7", Assert.Single(Probe.Runs).UserId);
+        var run = Assert.Single(Probe.Runs);
+        Assert.Equal(
+            (null, "system:job:" + run.Context.Name, "user-7"),
+            (run.UserId, run.SystemActor, run.TriggeredByUserId));
     }
 
     [Fact]

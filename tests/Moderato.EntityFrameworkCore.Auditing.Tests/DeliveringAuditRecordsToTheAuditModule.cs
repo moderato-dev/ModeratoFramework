@@ -69,7 +69,7 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(
                 received.Record.UserId,
                 received.Record.TenantId,
                 received.Record.ScopeId));
-        Assert.Equal("user-42", received.ConsumerUserId);
+        Assert.Equal("user-42", received.TriggeredByUserId);
     }
 
     private async Task<IServiceProvider> StartAsync()
@@ -97,11 +97,12 @@ public sealed class DeliveringAuditRecordsToTheAuditModule(
 /// <summary>What the audit module's handler received.</summary>
 public sealed class AuditModuleProbe
 {
-    private readonly ConcurrentQueue<(AuditRecord Record, string? ConsumerUserId)> _received = new();
+    private readonly ConcurrentQueue<(AuditRecord Record, string? TriggeredByUserId)> _received = new();
 
-    public IReadOnlyList<(AuditRecord Record, string? ConsumerUserId)> Received => [.. _received];
+    public IReadOnlyList<(AuditRecord Record, string? TriggeredByUserId)> Received => [.. _received];
 
-    public void Add(AuditRecord record, string? consumerUserId) => _received.Enqueue((record, consumerUserId));
+    public void Add(AuditRecord record, string? triggeredByUserId) =>
+        _received.Enqueue((record, triggeredByUserId));
 }
 
 /// <summary>Stands in for the central audit module's handler (built later in <c>Moderato.Modules.Audit</c>).</summary>
@@ -115,7 +116,7 @@ public sealed class StoreAuditRecord(
         MessageContext context,
         CancellationToken cancellationToken)
     {
-        probe.Add(integrationEvent.ToAuditRecord(), user.UserId);
+        probe.Add(integrationEvent.ToAuditRecord(), user.TriggeredByUserId);
         return Task.FromResult(MessageOutcome.Handled);
     }
 }

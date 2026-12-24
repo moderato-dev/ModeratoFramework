@@ -11,6 +11,9 @@ namespace Moderato.AspNetCore.Bff;
 // Without an ISecurityEventRecorder (the identity module's) nothing is recorded.
 internal static class BffSecurityEvents
 {
+    public const string OtherTenant = "other-tenant";
+    public const string TenantSuspended = "tenant-suspended";
+
     public static Task SignedInAsync(HttpContext context, ClaimsPrincipal session, string tenantClaimType)
     {
         var userId = session.FindFirst(BffClaims.Subject)?.Value;
@@ -29,6 +32,44 @@ internal static class BffSecurityEvents
             },
         });
     }
+
+    public static Task SignedOutAsync(
+        HttpContext context,
+        ClaimsPrincipal session,
+        TenantId? tenant,
+        bool isEverywhere)
+    {
+        var userId = session.FindFirst(BffClaims.Subject)?.Value;
+        return RecordAsync(
+            context,
+            new SecurityEvent(isEverywhere ? SecurityEventKeys.SignedOutEverywhere : SecurityEventKeys.SignedOut)
+            {
+                AccountUserId = userId,
+                UserId = userId,
+                TenantId = tenant?.Value,
+                SessionId = session.FindFirst(BffDefaults.SessionIdClaimType)?.Value,
+                Channel = WorkChannels.Web,
+                Parameters = new Dictionary<string, AuditValue>
+                {
+                    ["scheme"] = session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value ?? "",
+                },
+            });
+    }
+
+    // Refused for its tenant: another one than the user's, or a suspended one.
+    public static Task TenantRefusedAsync(
+        HttpContext context,
+        string scheme,
+        string reason,
+        TenantId? tenant,
+        string? userId) =>
+        RecordAsync(context, new SecurityEvent(SecurityEventKeys.SignInFailed)
+        {
+            AccountUserId = userId,
+            TenantId = tenant?.Value,
+            Channel = WorkChannels.Web,
+            Parameters = new Dictionary<string, AuditValue> { ["scheme"] = scheme, ["reason"] = reason },
+        });
 
     // Never the typed user name: people type passwords there.
     public static Task LocalSignInFailedAsync(HttpContext context, LocalSignInOutcome outcome) =>

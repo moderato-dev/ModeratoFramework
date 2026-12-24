@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Authorization;
 
 namespace Moderato.AspNetCore.Endpoints;
 
@@ -25,6 +26,7 @@ public static class PermissionServiceCollectionExtensions
 
         // not AddAuthorization: a worker host has no endpoints; the web host adds the policy evaluator
         services.AddAuthorizationCore();
+        services.AddSystemActorAuthorization();
         services.AddAnyPermissionHandler();
         services.Configure<PermissionOptions>(options => options.Add(declared));
         if (services.All(service => service.ServiceType != typeof(PermissionPolicies)))

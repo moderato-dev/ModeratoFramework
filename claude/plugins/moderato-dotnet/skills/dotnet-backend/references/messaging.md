@@ -20,7 +20,7 @@ public sealed record AccountOpenedIntegrationEvent(
 }
 ```
 - Wire name on the contract: `static string MessageType` from `IIntegrationEvent<TSelf>`, `<module>.<kebab-name>.v<n>` (MOD0601 checks the shape, `Publishes<T>()` the module prefix on start). Publisher and subscribers never repeat it as a string.
-- Body: IDs and facts only (typed IDs serialise as primitives); never tokens. The envelope carries tenant, trace, user ID, audit scope, culture.
+- Body: IDs and facts only (typed IDs serialise as primitives); never tokens. The envelope carries tenant, trace, user ID, audit scope, culture. Permissions do not travel: a handler runs as system actor `system:handler:<subscription>` with full rights within the tenant, `ICurrentUser.UserId` is `null`, `TriggeredByUserId` is the user behind the message (ADR-0068). The use case checks the user's permission before it publishes; an ID the handler needs goes in the body.
 - Breaking body change → new type (`AccountOpenedV2IntegrationEvent`, `.v2`); consumers of v1 keep working until removed. Never rename a published `MessageType`.
 
 ## Publish: domain event → integration event

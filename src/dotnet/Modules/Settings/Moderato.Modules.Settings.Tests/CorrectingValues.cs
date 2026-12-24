@@ -60,8 +60,11 @@ public sealed class CorrectingValues(
         var record = Assert.Single(await CorrectionRecordsAsync());
         var change = Assert.Single(record.Changes);
         Assert.Equal(
-            (AuditAction.Changed, "Tenant/" + MaxTickets, ShopApp.Acme.Value, "admin-1"),
-            (record.Action, record.EntityId, record.TenantId, record.UserId));
+            (AuditAction.Changed, "Tenant/" + MaxTickets, ShopApp.Acme.Value),
+            (record.Action, record.EntityId, record.TenantId));
+        Assert.Equal(
+            (null, "system:job:settings.correct-values", "admin-1"),
+            (record.UserId, record.SystemActor, record.TriggeredByUserId));
         Assert.Equal(("8", "6"), (change.OldValue?.Value as string, change.NewValue?.Value as string));
         await _app.ChangeAsync(null, limits => limits.RemoveLimit(s => s.MaxTickets));
         Assert.Equal((6, 5), (_app.MaxTickets(ShopApp.Acme), _app.MaxTickets(ShopApp.Globex)));

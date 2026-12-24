@@ -114,12 +114,15 @@ public sealed class ContractProbe
     public ContractRun Record(string? key, JobContext context, IServiceProvider scope)
     {
         var audit = scope.GetRequiredService<IAuditContext>().Current;
+        var user = scope.GetRequiredService<ICurrentUser>();
         var run = new ContractRun(
             key,
             context,
             scope,
             scope.GetRequiredService<ITenantContext>().TenantId,
-            scope.GetRequiredService<ICurrentUser>().UserId,
+            user.UserId,
+            user.SystemActor,
+            user.TriggeredByUserId,
             CultureInfo.CurrentCulture.Name,
             CultureInfo.CurrentUICulture.Name,
             audit?.Key,
@@ -148,6 +151,8 @@ public sealed record ContractRun(
     IServiceProvider Scope,
     TenantId? TenantId,
     string? UserId,
+    string? SystemActor,
+    string? TriggeredByUserId,
     string Culture,
     string UICulture,
     string? AuditKey,

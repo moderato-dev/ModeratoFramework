@@ -52,6 +52,25 @@ public sealed class StampingAuditColumns(
     }
 
     [Fact]
+    public async Task Stamps_the_system_actor_when_no_user_did_it()
+    {
+        _services = database.CreateServices(_time);
+        var id = Guid.CreateVersion7(Now);
+        await using (var scope = _services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(
+                SystemActors.Job("nightly-import"));
+            var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
+            db.Notes.Add(new NoteRow { Id = id, Text = "Imported" });
+            await db.SaveChangesAsync(Token);
+        }
+
+        Assert.Equal(
+            (Now, "system:job:nightly-import", Now, "system:job:nightly-import"),
+            await ReadColumnsAsync("Notes", id));
+    }
+
+    [Fact]
     public async Task Keeps_the_creator_when_the_caller_overwrites_it()
     {
         _services = database.CreateServices(_time);

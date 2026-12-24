@@ -243,6 +243,13 @@ public static class BffHostApplicationBuilderExtensions
             var requested = SessionTenants.RequestedIn(context.Properties);
             if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant))
             {
+                // Without who: the subject of an ID token is not the ID of an app user.
+                await BffSecurityEvents.TenantRefusedAsync(
+                    context.HttpContext,
+                    context.Scheme.Name,
+                    BffSecurityEvents.OtherTenant,
+                    requested,
+                    userId: null);
                 context.Response.Redirect(
                     await SessionTenants.UrlInTenantAsync(
                         context.HttpContext,
@@ -285,6 +292,12 @@ public static class BffHostApplicationBuilderExtensions
                 return;
             }
 
+            await BffSecurityEvents.TenantRefusedAsync(
+                context.HttpContext,
+                context.Scheme.Name,
+                BffSecurityEvents.TenantSuspended,
+                tenant,
+                context.Principal?.FindFirst(BffClaims.Subject)?.Value);
             context.Response.Redirect(
                 await SessionTenants.UrlInTenantAsync(context.HttpContext, tenant, BffDefaults.TenantSuspendedPath));
             context.HandleResponse();
