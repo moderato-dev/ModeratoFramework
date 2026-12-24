@@ -12,7 +12,7 @@ With `ManageRoles` of the [identity module](../../packages/references/Moderato.M
 |May the user create a unit below X?|The same, asked for X: one permission per unit type (`banking.branches.create`). A unit on the highest level: `RequireAuthorization(permission)`|
 |Which units show in a list?|`db.Set<Branch>().WhereVisible(visible)`: the app chooses the permission, e.g. at least read|
 
-Without managed roles a permission of the signed-in user counts for every unit.
+Without managed roles a permission of the signed-in user, or of a system actor, counts for every unit.
 
 ## Lists over several units
 The handler asks the access, the read store widens its own rows with it:

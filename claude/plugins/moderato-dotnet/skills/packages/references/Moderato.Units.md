@@ -21,7 +21,6 @@ unitContext.Path?.Find<Workspace>();   // UnitId?; null = the scope is in no wor
 |Another path in a scope that has one|`InvalidOperationException`: create a scope per unit|
 |`UnitTypes.ParentOf(type)` · `UnitTypes.Above(type)`|The declared levels, nearest first|
 
-- `AddModeratoUnits()` also registers `IUnitAccess` ([Moderato.Units.Abstractions](Moderato.Units.Abstractions.md)): a permission of the signed-in user counts for every unit. The identity module with `ManageRoles` replaces it with the roles per unit.
 - Nothing sets the unit from a request yet, and jobs and messages do not carry it: the app sets it.
 
 ## Rules

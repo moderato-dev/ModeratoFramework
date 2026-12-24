@@ -31,7 +31,7 @@ public sealed class BoxesInRegionHandler(
 |`IUnitTree.GetAsync(ct)`|`UnitTree`: `Find`, `WithAbove`, `Below`, `IsAtOrBelow`; empty in the host scope of an app with tenants|
 |`VisibleUnits.Everywhere(tree)` · `VisibleUnits.Of(tree, withBelow, thisLevelOnly)`|For an own `IUnitAccess` and tests; application and infrastructure code never call them (`QueriesKeepTheIsolationFilters`)|
 
-- Who implements `IUnitAccess`: by default a permission of the signed-in user counts for every unit; the identity module with `ManageRoles` uses the roles per unit; an app with its own roles registers its own (scoped, after `AddModeratoUnits()`).
+- Who implements `IUnitAccess`: by default (`AddPermissions`) a permission counts for every unit: the claim `PermissionOptions.ClaimType` of the signed-in user, and a system actor (job, message handler) as in `HasPermission`; the identity module with `ManageRoles` uses the roles per unit; an app with its own roles registers its own (`AddScoped`, in the host after the modules).
 
 ## Rules
 - [Roles per unit and lists over units](../../dotnet-backend/references/units-access.md) · [Units](../../dotnet-backend/references/units.md)
