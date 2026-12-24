@@ -94,6 +94,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
+|`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|
 |`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.
