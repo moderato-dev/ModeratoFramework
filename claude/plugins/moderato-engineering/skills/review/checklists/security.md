@@ -1,6 +1,8 @@
 # Security
 - [ ] Every endpoint has `RequireAuthorization(<permission>)`; `AllowAnonymous()` only in an app without sign-in (`--auth none`) or for a deliberately public endpoint.
 - [ ] `AcceptAccessToken()`/`RequireAccessToken()` only on endpoints other programs need, always with `RequireAuthorization(<permission>)`; permission groups hold the least an application needs, deciding in a group of its own; `IsTrusted` only for the app owner's own applications.
+- [ ] AI products: `McpClientPolicy.All` only when unknown clients are really wanted; the name of an application with `IsVerified` false is always shown as not verified.
+- [ ] The server calls an address a user or client chose: `https`, public addresses only (checked at connecting), no redirects, limits on size and time.
 - [ ] Object-level + tenant check on every access, in the handler (`CanAsync` + resource `AuthorizationHandler`), not the endpoint; 404 where existence is sensitive.
 - [ ] A use case that publishes a message or plans a job checks the user's permission first; the handler or job behind it has full rights within the tenant (ADR-0068). Work of a hosted service or webhook names its system actor (`RunAsSystem`).
 - [ ] Input validated at the edge; no raw input in errors.

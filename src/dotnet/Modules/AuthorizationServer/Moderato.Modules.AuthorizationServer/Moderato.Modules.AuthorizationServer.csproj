@@ -13,6 +13,8 @@
     <!-- IAppUserStore: a blocked user loses every token. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- Which AI products may connect: a setting per platform and tenant. -->
+    <ProjectReference Include="../../../Moderato.Settings/Moderato.Settings.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer.Tests" />

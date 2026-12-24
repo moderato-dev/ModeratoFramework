@@ -14,11 +14,12 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class Applications(
     IServiceScopeFactory scopes,
     PermissionGroups groups,
+    McpClientAccess access,
     IOptions<WorkOriginOptions> origins,
     IHostEnvironment environment
 ) : IApplications
 {
-    private const int ClientIdMaxLength = 100;
+    public const int ClientIdMaxLength = 100;
     private const int MaxSaves = 20;
     private const int MaxPauseMilliseconds = 100;
 
@@ -28,11 +29,17 @@ internal sealed class Applications(
     {
         ArgumentNullException.ThrowIfNull(application);
         Validate(application);
+        await SaveAsync(application.ClientId, descriptor => Fill(descriptor, application), ct);
+    }
+
+    // A scope per try: a failed save leaves the DbContext unusable.
+    public async Task SaveAsync(string clientId, Action<OpenIddictApplicationDescriptor> fill, CancellationToken ct)
+    {
         for (var save = 1; ; save++)
         {
             try
             {
-                await SaveAsync(application, ct);
+                await TrySaveAsync(clientId, fill, ct);
                 return;
             }
             catch (Exception exception) when (save < MaxSaves
@@ -53,8 +60,11 @@ internal sealed class Applications(
         {
             var descriptor = new OpenIddictApplicationDescriptor();
             await manager.PopulateAsync(descriptor, stored, ct);
+            var source = SelfRegistration.In(descriptor.Properties)?.Source ?? ClientSource.App;
             found.Add(new ApplicationRegistration(descriptor.ClientId!, ApplicationKinds.In(descriptor.Properties))
             {
+                IsSelfRegistered = source != ClientSource.App,
+                IsVerified = access.IsVerified(new McpClient(descriptor.ClientId!, source)),
                 DisplayName = descriptor.DisplayName,
                 RedirectUris = [.. descriptor.RedirectUris],
                 PermissionGroups = [.. descriptor.Permissions
@@ -115,16 +125,18 @@ internal sealed class Applications(
     private bool IsOwn(ApplicationRegistration application) =>
         string.Equals(application.ClientId, OwnName, StringComparison.OrdinalIgnoreCase);
 
-    // A scope of its own: a failed save leaves the DbContext unusable.
-    private async Task SaveAsync(ApplicationRegistration application, CancellationToken ct)
+    private async Task TrySaveAsync(
+        string clientId,
+        Action<OpenIddictApplicationDescriptor> fill,
+        CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-        var stored = await manager.FindByClientIdAsync(application.ClientId, ct);
-        var descriptor = new OpenIddictApplicationDescriptor { ClientType = ClientTypes.Public };
+        var stored = await manager.FindByClientIdAsync(clientId, ct);
+        var descriptor = new OpenIddictApplicationDescriptor { ClientId = clientId, ClientType = ClientTypes.Public };
         if (stored is null)
         {
-            Fill(descriptor, application);
+            fill(descriptor);
             await manager.CreateAsync(descriptor, ct);
             return;
         }
@@ -132,32 +144,38 @@ internal sealed class Applications(
         var current = new OpenIddictApplicationDescriptor();
         await manager.PopulateAsync(current, stored, ct);
         await manager.PopulateAsync(descriptor, stored, ct);
-        Fill(descriptor, application);
+        fill(descriptor);
         if (!IsSame(current, descriptor))
             await manager.UpdateAsync(stored, descriptor, ct);
     }
 
-    // Everything that Fill sets.
+    // Everything that is set here or by SelfRegisteredClients.
     private static bool IsSame(OpenIddictApplicationDescriptor current, OpenIddictApplicationDescriptor wanted) =>
-        current.ClientId == wanted.ClientId
-        && current.DisplayName == wanted.DisplayName
+        current.DisplayName == wanted.DisplayName
         && current.ConsentType == wanted.ConsentType
+        && current.ApplicationType == wanted.ApplicationType
+        && SelfRegistration.In(current.Properties) == SelfRegistration.In(wanted.Properties)
         && ApplicationKinds.In(current.Properties) == ApplicationKinds.In(wanted.Properties)
         && current.RedirectUris.SetEquals(wanted.RedirectUris)
         && current.Permissions.SetEquals(wanted.Permissions);
 
     private void Fill(OpenIddictApplicationDescriptor descriptor, ApplicationRegistration application)
     {
-        descriptor.ClientId = application.ClientId;
         descriptor.DisplayName = application.DisplayName;
         descriptor.ConsentType = application.IsTrusted ? ConsentTypes.Implicit : ConsentTypes.Explicit;
         descriptor.RedirectUris.Clear();
         descriptor.RedirectUris.UnionWith(application.RedirectUris);
         ApplicationKinds.Set(descriptor.Properties, application.Kind);
-        descriptor.Permissions.Clear();
+        SelfRegistration.Remove(descriptor.Properties);
         if (IsOwn(application))
-            return;
+            descriptor.Permissions.Clear();
+        else
+            SetPermissions(descriptor, application.PermissionGroups);
+    }
 
+    public static void SetPermissions(OpenIddictApplicationDescriptor descriptor, IEnumerable<string> groups)
+    {
+        descriptor.Permissions.Clear();
         descriptor.Permissions.UnionWith(
         [
             Permissions.Endpoints.Authorization,
@@ -166,7 +184,7 @@ internal sealed class Applications(
             Permissions.GrantTypes.AuthorizationCode,
             Permissions.GrantTypes.RefreshToken,
             Permissions.ResponseTypes.Code,
-            .. application.PermissionGroups.Select(group => Permissions.Prefixes.Scope + group),
+            .. groups.Select(group => Permissions.Prefixes.Scope + group),
         ]);
     }
 }

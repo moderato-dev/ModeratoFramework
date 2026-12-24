@@ -53,7 +53,8 @@ internal sealed class ConnectApp : IAsyncDisposable
         IAppUserStore? users = null,
         Action<AuthorizationServerModuleBuilder>? server = null,
         bool isMultiTenant = true,
-        Action<TenantResolutionBuilder>? tenants = null)
+        Action<TenantResolutionBuilder>? tenants = null,
+        Action<IServiceCollection>? services = null)
     {
         var app = await IdentityApp.StartAsync(
             settings: new Dictionary<string, string?>(IdentityApp.OpenSignIn)
@@ -74,8 +75,10 @@ internal sealed class ConnectApp : IAsyncDisposable
                     module.UseSqlServer(database.Database.ConnectionString)
                         .AddPermissionGroup(Read, IdentityApp.ReadAccounts)
                         .AddPermissionGroup(Open, IdentityApp.OpenAccounts);
+                    module.UseMcpClients(mcp => mcp.Policy = McpClientPolicy.All);
                     server?.Invoke(module);
                 });
+                services?.Invoke(builder.Services);
             },
             map: app =>
             {
@@ -187,9 +190,9 @@ internal sealed class ConnectApp : IAsyncDisposable
         return await TokensInAsync(response);
     }
 
-    public Task<HttpResponseMessage> RefreshAsync(Tokens tokens) => PostTokenAsync(
+    public Task<HttpResponseMessage> RefreshAsync(Tokens tokens, string clientId = ClientId) => PostTokenAsync(
         ("grant_type", "refresh_token"),
-        ("client_id", ClientId),
+        ("client_id", clientId),
         ("refresh_token", tokens.RefreshToken));
 
     public static async Task<Tokens> TokensInAsync(HttpResponseMessage response)

@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-/// <summary>The host's choices for the authorization server: its database, its certificates and the permission groups
-/// of the app.</summary>
+/// <summary>The host's choices for the authorization server: its database, its certificates, the permission groups
+/// of the app and which AI products may connect.</summary>
 public sealed class AuthorizationServerModuleBuilder
 {
     internal AuthorizationServerModuleBuilder()
@@ -19,6 +19,19 @@ public sealed class AuthorizationServerModuleBuilder
     internal Func<IServiceProvider, AuthorizationServerCertificates>? Certificates { get; private set; }
 
     internal PermissionGroups Groups { get; } = new();
+
+    internal Action<McpClientSettings>? McpClients { get; private set; }
+
+    /// <summary>Which AI products may connect: the app's own default. Configuration
+    /// (<see cref="McpClientSettings.Section"/>) and the platform admin can change it, a tenant can only narrow it. The
+    /// host does not start without a <see cref="McpClientSettings.Policy"/> from one of them.</summary>
+    /// <param name="choose">Sets the policy and the allow-list.</param>
+    public AuthorizationServerModuleBuilder UseMcpClients(Action<McpClientSettings> choose)
+    {
+        ArgumentNullException.ThrowIfNull(choose);
+        McpClients = choose;
+        return this;
+    }
 
     /// <summary>Declares a permission group of the app (<c>read</c>, <c>propose</c>, <c>decide</c>): what an
     /// application may ask for, an OAuth scope of that name. A call never gets more than its user may do. A group of

@@ -15,7 +15,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 namespace Moderato.Modules.AuthorizationServer;
 
 // OpenIddict checks the token; this handler checks its user and remembers the answer as long as the host allows. It
-// also serves the protected resource metadata (RFC 9728), which OpenIddict does not.
+// also serves the protected resource metadata (RFC 9728) and client registration (RFC 7591), which OpenIddict does not.
 [SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
 internal sealed class AccessTokenHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -25,6 +25,7 @@ internal sealed class AccessTokenHandler(
     PermissionGroups groups,
     IOptions<PermissionOptions> permissions,
     RememberedTokenChecks remembered,
+    ClientRegistrationEndpoint registration,
     TimeProvider time
 ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder),
     IAuthenticationRequestHandler
@@ -33,6 +34,9 @@ internal sealed class AccessTokenHandler(
 
     public async Task<bool> HandleRequestAsync()
     {
+        if (await registration.TryHandleAsync(Context))
+            return true;
+
         if (!HttpMethods.IsGet(Request.Method)
             || !Request.Path.StartsWithSegments(
                 AuthorizationServerDefaults.ProtectedResourceMetadataPath,

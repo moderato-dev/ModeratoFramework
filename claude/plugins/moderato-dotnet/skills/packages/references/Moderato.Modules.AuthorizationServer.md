@@ -1,6 +1,6 @@
 # Moderato.Modules.AuthorizationServer
 
-Status: connect, refresh, revoke, metadata, one tenant per connection, maximum lifetimes, applications with permission groups. Not yet: MCP clients that register themselves (#256), the consent step (#257): until then only an application with `IsTrusted` connects.
+Status: connect, refresh, revoke, metadata, one tenant per connection, maximum lifetimes, applications with permission groups, AI products (MCP clients) that register themselves. Not yet: the consent step (#257): until then only an application with `IsTrusted` connects, so a product that registers itself is answered `consent_required`.
 
 The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: other programs (API and MCP clients) get access as a user of the app. Opt-in (ADR-0063). The tables come from [`.Migrations`](Moderato.Modules.AuthorizationServer.Migrations.md), certificates from Key Vault with [`.KeyVault`](Moderato.Modules.AuthorizationServer.KeyVault.md). Terms: `docs/GLOSSARY.md`.
 
@@ -15,7 +15,12 @@ builder.AddAuthorizationServerModule(server => server
     .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
         newVersionMakesTokensAfter: TimeSpan.FromDays(30))
     .AddPermissionGroup("read", CatalogPermissions.Read, ReservationsPermissions.Read)
-    .AddPermissionGroup("propose", ReservationsPermissions.OrdersPropose));
+    .AddPermissionGroup("propose", ReservationsPermissions.OrdersPropose)
+    .UseMcpClients(mcp =>   // which AI products may connect: required, no default
+    {
+        mcp.Policy = McpClientPolicy.VerifiedOnly;
+        mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
+    }));
 ```
 ```json
 "Moderato": { "AuthorizationServer": {
@@ -37,6 +42,31 @@ await applications.RegisterAsync(new ApplicationRegistration("reporting", Applic
 - `ApplicationKind`: `WebApplication` · `McpClient` · `ApiClient` → audit channel `web` · `mcp` · `api` (`WorkOriginOptions.ClientChannels` and `WithWorkChannel` go first).
 - The audit and `ICurrentOrigin` name the client ID as `application`. The name of the app itself (`WorkOriginOptions.Application`) is only for its own web application: kind `WebApplication`, no redirect addresses; it uses the session and gets no tokens.
 
+## AI products (MCP clients)
+One client per product, not per user: the product registers itself when a user first connects it. Nobody types a client ID.
+|Way|Client ID|Open when|
+|-|-|-|
+|Metadata document (CIMD): the server reads the document the product publishes|Its `https` address, at most 100 characters|The policy lets that address in|
+|Registration (DCR, RFC 7591): `POST /connect/register`|`mcp-<random>`|The platform's policy is `All`|
+|`IApplications.RegisterAsync` with `McpClient`|Your choice|Always; a policy of `None` or `NamedProducts` counts for it too|
+
+|`McpClientPolicy`|Lets in|
+|-|-|
+|`None`|No AI product|
+|`NamedProducts`|The verified ones that are also in `NamedClients`|
+|`VerifiedOnly`|The allow-list `VerifiedClients` and the ones the app registered|
+|`All`|Every client, also unknown ones|
+
+- `McpClientSettings` is a layered setting (ADR-0058, `Moderato:AuthorizationServer:McpClients`): app code → configuration → platform → tenant. Change it with `ISettingsWriter.ChangeAsync<McpClientSettings>(layer, …)`; permissions: `AuthorizationServerPermissions`.
+- The platform's values and those of the tenant must both let a product in: a tenant only narrows. A looser value of a tenant is stored but has no effect.
+- A product that is no longer let in cannot connect or refresh; an access token it already has works until it expires (`MaximumLifetimes:AccessToken`).
+- **The name proves nothing.** `ApplicationRegistration.IsVerified` is true only for the allow-list and the app's own registrations, never for a client of `/connect/register`. Everywhere you show `DisplayName` of one that is not: write "not verified" and show the client ID or the host of the redirect address.
+- The server reads a document only over `https`, from a public address (checked at connecting), without redirects or proxy, 10 KB and 5 s at most. A host without direct access to the internet can only use the other two ways.
+- A document is used again for as long as it says (15 minutes to 1 day). Redirect addresses match exactly; on `localhost` any port, as RFC 8252 asks.
+- They may ask for every permission group; the user decides (#257).
+- One IP address can add 20 unknown clients per hour (`SelfRegistration`). A client that registered itself is removed after a day without a connection.
+- Claude on the web and desktop calls from Anthropic's servers: the app needs a public address.
+
 ## Permission groups
 - The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions.
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
@@ -57,6 +87,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |Path|What|
 |-|-|
 |`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, then goes back to the client. Authorization code with PKCE (`S256`) only|
+|`/connect/register`|A client registers itself (JSON); 403 unless the policy is `All`|
 |`/connect/token` · `/connect/revoke`|Tokens, refresh tokens (scope `offline_access`) · ends a token|
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|
 |`/.well-known/oauth-protected-resource[/path]`|Protected resource metadata (RFC 9728); a 401 on a `RequireAccessToken()` endpoint names it in `WWW-Authenticate`|
@@ -90,6 +121,8 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |`RememberTokenCheckFor`|required|`00:00:00` = check every call|
 |`MaximumLifetimes:AccessToken` · `:RefreshToken`|required|The app's maximum. `RefreshToken` counts from connecting; refreshing does not extend it|
 |`PlatformMaximumLifetimes` · `TenantMaximumLifetimes:<tenant id>`|—|Can only shorten the level above. Read for every new token; a connection that is over a shorter maximum ends at its next refresh|
+|`McpClients:Policy` · `:VerifiedClients` · `:NamedClients`|required · empty · empty|See AI products; goes over the choice in code|
+|`SelfRegistration:PermitLimit` · `:Window` · `:RemoveUnusedAfter`|20 · 1 hour · 1 day|New clients per IP address, per instance · when an unused one is removed|
 
 The lifetimes are native options (ADR-0058): any options source can fill them. A client's own lifetime (`descriptor.SetAccessTokenLifetime(…)`) counts when it is shorter.
 
