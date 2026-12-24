@@ -56,6 +56,16 @@ describe('contractStories()', () => {
     expect(entry).toEqual({ directory: src, files: '**/*.stories.tsx', titlePrefix: 'Contracts' });
   });
 
+  it('points at another contract package from its components entry', () => {
+    const components = 'file:///repo/ui-map-contracts/dist/components.js';
+    expect(contractStories({ components }).directory).toBe('/repo/ui-map-contracts/dist');
+  });
+
+  it('gives a folder relative to .storybook, for the Vitest add-on', () => {
+    const { directory } = contractStories({ relativeTo: `${src}/../../ui-map/.storybook` });
+    expect(directory).toBe('../../ui-contracts/src');
+  });
+
   it('finds the stories next to their contracts, and the generated docs page of each', () => {
     const all = globSync(entry.files, { cwd: entry.directory });
     const stories = all.filter((story) => story !== 'Docs.gen.stories.tsx');

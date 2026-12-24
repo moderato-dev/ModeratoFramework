@@ -1,0 +1,38 @@
+{
+  "name": "@moderato-dev/ui-story-tests",
+  "version": "0.0.0-dev",
+  "private": true,
+  "description": "Runs every story of a UI package in Chromium, light and dark: axe and a comparison with the approved screenshot.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.0"
+  },
+  "peerDependencies": {
+    "@storybook/addon-vitest": "^11.0.0",
+    "storybook": "^11.0.0",
+    "vitest": "^5.0.0"
+  },
+  "devDependencies": {
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@storybook/addon-vitest": "11.0.4",
+    "@types/node": "24.19.5",
+    "eslint": "9.39.5",
+    "storybook": "11.0.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

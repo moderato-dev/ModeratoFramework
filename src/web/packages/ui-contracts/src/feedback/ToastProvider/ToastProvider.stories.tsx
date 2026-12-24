@@ -1,6 +1,7 @@
 import { useToast } from '../../index.js';
 import { Button, Stack, ToastProvider } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent } from 'storybook/test';
 
 const meta = { title: 'Feedback/ToastProvider' } satisfies Meta;
 export default meta;
@@ -35,4 +36,11 @@ export const Toasts: Story = {
       <ToastDemo />
     </ToastProvider>
   ),
+};
+
+export const ToastShown: Story = {
+  ...Toasts,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getAllByRole('button')[1]!);
+  },
 };

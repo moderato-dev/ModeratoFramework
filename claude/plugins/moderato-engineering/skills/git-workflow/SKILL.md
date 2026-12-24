@@ -38,4 +38,4 @@ A patch never breaks: only fixes and patch updates; no API, event, permission or
 3. No new package or major upgrade.
 4. Patch update, bugfix with a test that fails without the fix, or small change on an existing pattern.
 5. All checks + smoke tests green, comments resolved.
-6. If UI changed: Storybook builds and every story passes the jsdom axe test.
+6. If UI changed: Storybook builds and every story passes the jsdom axe test; no approved screenshot changed (a person looks at a new image).

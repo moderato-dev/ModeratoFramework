@@ -17,6 +17,7 @@
 |A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
 |Frontend files ≤ 150 lines, one component per file|ESLint `max-lines`, `moderato/one-component`|
 |Tests select by test id, never by translated text|ESLint `moderato/test-id-query`|
+|UI component: contract with TSDoc, a story per state, axe + keyboard tests in jsdom, axe + approved screenshot in Chromium, light and dark (done bar, ADR-0060)|`stories.test.tsx`, CI job `stories`; a new image: review|
 |Every failing action shows its server error; no unhandled `mutateAsync` rejection|ESLint `moderato/shown-mutation-error`|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|

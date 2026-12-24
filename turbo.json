@@ -28,6 +28,16 @@
         "coverage/**"
       ]
     },
+    "test:stories": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "passThroughEnv": [
+        "STORY_BROWSER",
+        "STORY_SCREENSHOTS"
+      ]
+    },
     "size": {
       "dependsOn": [
         "build"
