@@ -99,6 +99,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
 |String length|Max length of a text value: shared `StringLengths` (`Code`, `Name`, `Email`, `Description`, `Url`; `Default` for every unconfigured string column), a module constant only where different|`[MaxLength]`, EF Core `HasMaxLength`, pre-convention configuration `Properties<string>().HaveMaxLength`|#215|
 |Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
+|Setting|A value an admin can change while the app runs, defined in code by its module: type, default, layers, permission per layer; key = its configuration path. A value only a deploy changes is an option|Options pattern (`IOptionsSnapshot<T>`)|ADR-0058, `Moderato.Settings`|
+|Setting layer|Who gave a setting its value, weak to strong: code, configuration, platform, plan, tenant, unit, user (`SettingLayer`); the strongest layer with a value wins. Not a module project layer|-|ADR-0058|
 |App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 
 ## Framework work

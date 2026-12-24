@@ -6,12 +6,14 @@
  */
 import type {
   ApplyDiscountCodeRequest,
+  ChangeOrderSettingsRequest,
   CreateDiscountCodeRequest,
   CreateDiscountCodeResponse,
   DiscountCodeResponse,
   FindDiscountCodesQuery,
   FindOrdersQuery,
   OrderResponse,
+  OrderSettingsResponse,
   PagedResultOfDiscountCodeListItem,
   PagedResultOfOrderListItem,
   PlaceOrderRequest,
@@ -268,6 +270,94 @@ export const cancelOrder = async (orderId: string, options?: Parameters<typeof a
     method: 'POST'
 
 
+  }
+);}
+
+
+export const getGetOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/settings/orders`
+}
+
+/**
+ * @summary Reads the order settings that apply to this tenant.
+ */
+export const getOrderSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OrderSettingsResponse> => {
+
+  return apiFetch<OrderSettingsResponse>(getGetOrderSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/settings/orders`
+}
+
+/**
+ * @summary Reads the order settings that apply to this tenant.
+ */
+export const headOrderSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OrderSettingsResponse> => {
+
+  return apiFetch<OrderSettingsResponse>(getHeadOrderSettingsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getChangeOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/settings/orders`
+}
+
+/**
+ * @summary Changes the order settings of this tenant.
+ */
+export const changeOrderSettings = async (changeOrderSettingsRequest: ChangeOrderSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangeOrderSettingsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeOrderSettingsRequest, options?.headers)
+  }
+);}
+
+
+export const getChangePlatformOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/platform/settings/orders`
+}
+
+/**
+ * @summary Changes the default order settings of every tenant.
+ */
+export const changePlatformOrderSettings = async (changeOrderSettingsRequest: ChangeOrderSettingsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangePlatformOrderSettingsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeOrderSettingsRequest, options?.headers)
   }
 );}
 

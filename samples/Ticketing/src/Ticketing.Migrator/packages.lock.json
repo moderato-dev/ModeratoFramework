@@ -70,6 +70,20 @@
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
+      "Moderato.Modules.Settings.Migrations": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "c2BqkuOSgmCy3NwbYURmteKqsaj68IL+LnDtEd/3lV9a5htLtWoaXC8Z0og96020wKDWV4H3k+xsnDqR0WTvGg==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Migrations": "0.0.0-dev",
+          "System.Security.Cryptography.Pkcs": "11.0.1"
+        }
+      },
       "FluentMigrator.Abstractions": {
         "type": "Transitive",
         "resolved": "8.0.1",

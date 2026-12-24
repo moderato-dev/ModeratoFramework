@@ -38,5 +38,6 @@
   "audit.accounts.withdrawn": "Withdrew {amount, number} EUR",
   "audit.accounts.closed": "Closed an account",
   "audit.accounts.welcome-bonus-paid": "Paid the welcome bonus",
+  "audit.account-limits.changed": "Changed the account limits",
   "audit.transfers.started": "Started a transfer of {amount, number} EUR"
 }

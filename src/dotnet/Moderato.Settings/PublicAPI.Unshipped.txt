@@ -1,0 +1,26 @@
+#nullable enable
+abstract Moderato.Settings.SettingsDefinition.SettingsType.get -> System.Type!
+const Moderato.Settings.ISettingValueSource.PlatformScope = "" -> string!
+const Moderato.Settings.SettingDefinition.KeyMaxLength = 190 -> int
+Moderato.Settings.ISettingValueSource
+Moderato.Settings.ISettingValueSource.Find(Moderato.Settings.Abstractions.SettingLayer layer, string! scope, string! key) -> string?
+Moderato.Settings.ISettingValueSource.GetReloadToken() -> Microsoft.Extensions.Primitives.IChangeToken!
+Moderato.Settings.SettingDefinition
+Moderato.Settings.SettingDefinition.CanRead(string! json) -> bool
+Moderato.Settings.SettingDefinition.Key.get -> string!
+Moderato.Settings.SettingDefinition.Layers.get -> System.Collections.Generic.IReadOnlyList<Moderato.Settings.Abstractions.SettingLayer>!
+Moderato.Settings.SettingDefinition.Property.get -> string!
+Moderato.Settings.SettingDefinition.ValueType.get -> System.Type!
+Moderato.Settings.SettingDefinition.Write(object? value) -> string!
+Moderato.Settings.SettingsBuilder<TSettings>
+Moderato.Settings.SettingsBuilder<TSettings>.ChangedWith(Moderato.Settings.Abstractions.SettingLayer layer, string! permission) -> Moderato.Settings.SettingsBuilder<TSettings!>!
+Moderato.Settings.SettingsBuilder<TSettings>.Setting<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting, params System.Collections.Generic.IEnumerable<Moderato.Settings.Abstractions.SettingLayer>! layers) -> Moderato.Settings.SettingsBuilder<TSettings!>!
+Moderato.Settings.SettingsDefinition
+Moderato.Settings.SettingsDefinition.PermissionFor(Moderato.Settings.Abstractions.SettingLayer layer) -> string!
+Moderato.Settings.SettingsDefinition.Section.get -> string!
+Moderato.Settings.SettingsDefinition.Settings.get -> System.Collections.Generic.IReadOnlyList<Moderato.Settings.SettingDefinition!>!
+Moderato.Settings.SettingsDefinition<TSettings>
+Moderato.Settings.SettingsDefinition<TSettings>.Validate(System.IServiceProvider! services, string! optionsName, Moderato.Settings.Abstractions.SettingChanges<TSettings!>! changes) -> Microsoft.Extensions.Options.ValidateOptionsResult!
+Moderato.Settings.SettingsServiceCollectionExtensions
+override Moderato.Settings.SettingsDefinition<TSettings>.SettingsType.get -> System.Type!
+static Moderato.Settings.SettingsServiceCollectionExtensions.AddSettings<TSettings>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! section, System.Action<Moderato.Settings.SettingsBuilder<TSettings!>!>! define) -> Microsoft.Extensions.Options.OptionsBuilder<TSettings!>!

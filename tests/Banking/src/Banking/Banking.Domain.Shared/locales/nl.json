@@ -23,5 +23,6 @@
   "audit.accounts.withdrawn": "{amount, number} EUR opgenomen",
   "audit.accounts.closed": "Rekening afgesloten",
   "audit.accounts.welcome-bonus-paid": "Welkomstbonus uitbetaald",
+  "audit.account-limits.changed": "Rekeninglimieten gewijzigd",
   "audit.transfers.started": "Overschrijving van {amount, number} EUR gestart"
 }

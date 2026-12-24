@@ -98,7 +98,8 @@ public sealed class MovingMoney
     {
         var account = Account.Open(
             StoredCustomers.Active(),
-            0,
+            openAccounts: 0,
+            maxAccounts: 5,
             AccountName.Create("Daily").AssertSuccess(),
             Time).AssertSuccess();
         if (balance > 0)

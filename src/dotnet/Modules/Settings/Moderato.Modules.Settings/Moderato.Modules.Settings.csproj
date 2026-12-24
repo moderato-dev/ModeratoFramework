@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The runtime layers of every module's settings (ADR-0058). No endpoints: each module's own API changes its settings. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <!-- SettingsDefinition, ISettingValueSource: what the modules define and read. -->
+    <ProjectReference Include="../../../Moderato.Settings/Moderato.Settings.csproj" />
+    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <!-- Every change is audited through the module's own outbox. -->
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <!-- BuildTimeDocument: the build has no database to load from. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Settings.Tests" />
+  </ItemGroup>
+</Project>

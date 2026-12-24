@@ -1923,6 +1923,132 @@
         }
       }
     },
+    "/api/reservations/settings/orders": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the order settings that apply to this tenant.",
+        "operationId": "GetOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the order settings that apply to this tenant.",
+        "operationId": "HeadOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Changes the order settings of this tenant.",
+        "operationId": "ChangeOrderSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOrderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/platform/settings/orders": {
+      "put": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Changes the default order settings of every tenant.",
+        "operationId": "ChangePlatformOrderSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOrderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reservations/discount-codes": {
       "post": {
         "tags": [
@@ -2793,6 +2919,23 @@
           }
         },
         "description": "The hall's new seating; replaces the old one (not while performances are still to come in the hall)."
+      },
+      "ChangeOrderSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              6
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most seats one order can hold, 1 to 50; none = follow the default again.",
+            "format": "int32"
+          }
+        },
+        "description": "New order settings."
       },
       "CreateDiscountCodeRequest": {
         "required": [
@@ -4083,6 +4226,23 @@
           }
         },
         "description": "An order with its lines, discount and totals."
+      },
+      "OrderSettingsResponse": {
+        "required": [
+          "maxSeatsPerOrder"
+        ],
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": "integer",
+            "description": "The most seats one order can hold.",
+            "format": "int32"
+          }
+        },
+        "description": "The order settings that apply to this tenant now."
       },
       "OrderState": {
         "enum": [

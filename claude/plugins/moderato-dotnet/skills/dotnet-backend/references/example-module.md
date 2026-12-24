@@ -26,6 +26,8 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
                 AuditLevel.Full,
                 customer => customer.ExcludeValue("name").ExcludeValue("onlineBankingUserId")));
 
+        // … services.AddSettings<T>(section, …): settings.md
+
         services.AddBankingDatabase(configuration);
         services.AddSanctionsScreening(); // outbound integration adapter
         AddHandlers(services);
