@@ -53,7 +53,8 @@ Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 
 |CI, docs/skills only: changes, PR title, checks, gate|~1 min|4|
 |CI, .NET package: + .NET build/tests (5 min) + pack-smoke|~6 min|9|
 |CI, JS package: + frontend (3 min) + E2E-fast (6 min)|~7 min|13|
-|CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|25|
+|CI, UI package (`ui-*`): + stories (2-3 min)|~7 min|16|
+|CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|28|
 |E2E-fast on demand|6 min|6|
 |Devcontainer image (PR touching it, release, or on demand)|5 min|6|
 |Release: plan (1), stamp + pack (~6), publish (~1), image (5), GitHub release (1); not measured yet|~13 min|~14|
