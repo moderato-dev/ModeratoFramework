@@ -65,6 +65,7 @@ internal sealed class RolesApp(
                 .AddRole("auditor", level | RoleLevels.Unit)
                 .AddRole("unit-admin", RoleLevels.Unit, UnitAdminPermissions)
                 .AddRole("local-admin", RoleLevels.Unit | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
+                .AddRole("tenant-only", level | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
                 .AddRole("guest", RoleLevels.Unit | RoleLevels.ThisLevelOnly, IdentityApp.ReadAccounts)
                 .AddRole("operator", RoleLevels.App, IdentityApp.ReadAccounts),
             IdentityApp.OpenSignIn,

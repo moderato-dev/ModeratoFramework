@@ -10,7 +10,7 @@ namespace Moderato.Modules.Identity.Api;
 
 internal static class PermissionOnUnitExtensions
 {
-    // The permission for the tenant (or app), or on the unit the request names (unitId in the route or query).
+    // On the unit the request names (unitId in the route or query); without one, for the tenant (or app).
     public static RouteHandlerBuilder RequirePermissionOnUnit(this RouteHandlerBuilder builder, string permission) =>
         builder.RequireAuthorization(new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
@@ -35,14 +35,18 @@ internal sealed class PermissionOnUnitHandler(
         AuthorizationHandlerContext context,
         PermissionOnUnitRequirement requirement)
     {
-        if (context.User.HasClaim(options.Value.ClaimType, requirement.Permission)
-            || (context.Resource is HttpContext http
-                && Guid.TryParse(Value(http.Request), out var unit)
-                && (await access.GetAsync(http.RequestAborted))
-                    .Has(requirement.Permission, UnitId.From(unit))))
-        {
+        var isHeld = context.Resource is HttpContext http && Guid.TryParse(Value(http.Request), out var unit)
+            ? await IsHeldOnAsync(UnitId.From(unit), requirement.Permission, http.RequestAborted)
+            : context.User.HasClaim(options.Value.ClaimType, requirement.Permission);
+        if (isHeld)
             context.Succeed(requirement);
-        }
+    }
+
+    // Everywhere includes a unit that does not exist: the use case answers 404.
+    private async Task<bool> IsHeldOnAsync(UnitId unit, string permission, CancellationToken cancellationToken)
+    {
+        var units = (await access.GetAsync(cancellationToken)).UnitsWith(permission);
+        return units.IsEverywhere || units.Contains(unit);
     }
 
     private static string? Value(HttpRequest request) =>

@@ -98,6 +98,23 @@ public sealed class UsingRolesOnUnits(
     }
 
     [Fact]
+    public async Task A_role_for_the_tenant_level_only_does_not_show_the_members_of_a_unit()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("tenant-only-admin", roles: "admin");
+        using var user = await app.SignInAsync("tenant-only-user", roles: "tenant-only");
+
+        using var members = await user.TryMembersAsync(RolesApp.Unit);
+        var ownRoles = await user.RolesOfAsync(user.Id);
+        using var _ = await admin.AssignAsync(user.Id, "unit-admin", RolesApp.Branch);
+        using var onUnit = await user.TryMembersAsync(RolesApp.Branch);
+
+        await members.AssertStatusAsync(HttpStatusCode.Forbidden);
+        Assert.Equal(["tenant-only"], ownRoles);
+        await onUnit.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Own_roles_stop_at_their_level_when_the_app_says_so()
     {
         await using var app = await RolesApp.StartAsync(
