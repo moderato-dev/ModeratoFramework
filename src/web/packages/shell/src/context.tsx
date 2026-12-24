@@ -4,6 +4,7 @@ import type { RuntimeConfig } from './config.js';
 import type { ShellMessages } from './messages.js';
 import type { SessionWatch } from './session.js';
 import type { TelemetrySink } from './telemetry.js';
+import type { AppVersionWatch } from './version.js';
 
 export interface ShellContextValue {
   config: RuntimeConfig;
@@ -13,6 +14,10 @@ export interface ShellContextValue {
   /** Whether the session is gone (the session-expired dialog); inert without sign-in. */
   session: SessionWatch;
   telemetry: TelemetrySink;
+  /** Whether the server runs another version than this build (ADR-0046); inert in a local build. */
+  version: AppVersionWatch;
+  /** The refresh action the user chooses after a deploy. */
+  refreshApp: () => void;
 }
 
 export const ShellContext = createContext<ShellContextValue | null>(null);

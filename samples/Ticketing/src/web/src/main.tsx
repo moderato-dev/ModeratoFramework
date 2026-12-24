@@ -9,4 +9,6 @@ await startApp({
   queryClient,
   layout: Layout,
   i18n: await createAppI18n(),
+  // Set from the git tag (ADR-0046); another Moderato-App-Version on a response offers a refresh.
+  appVersion: import.meta.env.VITE_APP_VERSION,
 });

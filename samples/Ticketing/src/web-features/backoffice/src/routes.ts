@@ -1,5 +1,5 @@
-import { listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, lazyRouteComponent, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
+import { createRoute, stripSearchParams } from '@tanstack/react-router';
 
 /** A list page's URL state: `?page=2&pageSize=50` (ADR-0056). */
 const listPage = listSearch();
@@ -9,7 +9,7 @@ export const hallsRoute = createRoute({
   path: 'backoffice/halls',
   validateSearch: listPage,
   search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
-  component: lazyRouteComponent(() => import('./pages/HallsPage/HallsPage.js'), 'HallsPage'),
+  component: lazyPage(() => import('./pages/HallsPage/HallsPage.js'), 'HallsPage'),
 });
 
 export const performancesRoute = createRoute({
@@ -17,7 +17,7 @@ export const performancesRoute = createRoute({
   path: 'backoffice/performances',
   validateSearch: listPage,
   search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import('./pages/PerformancesPage/PerformancesPage.js'),
     'PerformancesPage',
   ),
@@ -26,7 +26,7 @@ export const performancesRoute = createRoute({
 export const performanceRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/performances/$performanceId',
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import('./pages/PerformancePage/PerformancePage.js'),
     'PerformancePage',
   ),
@@ -37,7 +37,7 @@ export const discountCodesRoute = createRoute({
   path: 'backoffice/discount-codes',
   validateSearch: listPage,
   search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import('./pages/DiscountCodesPage/DiscountCodesPage.js'),
     'DiscountCodesPage',
   ),
@@ -48,7 +48,7 @@ export const paymentsRoute = createRoute({
   path: 'backoffice/payments',
   validateSearch: listPage,
   search: { middlewares: [stripSearchParams(listDefaults(listPage))] },
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import('./pages/PaymentsPage/PaymentsPage.js'),
     'PaymentsPage',
   ),

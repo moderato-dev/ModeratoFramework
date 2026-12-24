@@ -7,6 +7,7 @@ import { testAndStoryFiles, tsFiles } from './files.js';
 import {
   e2eConfigs,
   featureConfigs,
+  lazyPageConfig,
   reactConfigs,
   testIdConfig,
   uiAdapterConfig,
@@ -93,7 +94,7 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
     configs.push(...featureConfigs(tsconfigRootDir));
   }
   if (role === 'feature' || role === 'app') {
-    configs.push(testIdConfig(testAndStoryFiles));
+    configs.push(testIdConfig(testAndStoryFiles), lazyPageConfig);
   }
   if (role === 'e2e') {
     configs.push(...e2eConfigs);

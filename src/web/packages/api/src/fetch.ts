@@ -12,8 +12,8 @@ export interface ApiFetchOptions {
   fetch?: (request: Request) => Promise<Response>;
   /** BFF anti-forgery header sent on every call; `false` to disable. Default `X-CSRF: 1`. */
   csrf?: { header: string; value: string } | false;
-  /** Every problem (4xx logging, 401 → login, telemetry). Aborted requests are not problems. */
-  onProblem?: (problem: ApiProblem, request: ApiRequestInfo) => void;
+  /** Every problem (4xx logging, 401 → login, telemetry); no `response`: a network failure. Aborted requests are not problems. */
+  onProblem?: (problem: ApiProblem, request: ApiRequestInfo, response?: Response) => void;
 }
 
 /** The request init of every generated function: `RequestInit` plus the idempotency key of a retryable call. */
@@ -96,12 +96,12 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     const body = await readBody(response);
     if (body === notJson) {
       const problem = ApiProblem.from(response.status, undefined);
-      options.onProblem?.(problem, info);
+      options.onProblem?.(problem, info, response);
       throw problem;
     }
     if (!response.ok) {
       const problem = ApiProblem.from(response.status, body);
-      options.onProblem?.(problem, info);
+      options.onProblem?.(problem, info, response);
       throw problem;
     }
     return body as T;

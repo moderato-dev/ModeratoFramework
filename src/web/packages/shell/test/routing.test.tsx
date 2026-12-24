@@ -1,14 +1,13 @@
 import {
   createMemoryHistory,
   createRoute,
-  lazyRouteComponent,
   Link,
   RouterProvider,
 } from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { createAppRouter, createShellQueryClient, rootRoute } from '../src/index.js';
+import { createAppRouter, createShellQueryClient, lazyPage, rootRoute } from '../src/index.js';
 
 describe('The app router', () => {
   it('loads a lazy page when the user shows intent (hover) on its link, before the click', async () => {
@@ -22,7 +21,7 @@ describe('The app router', () => {
       createRoute({
         getParentRoute: () => rootRoute,
         path: 'reports',
-        component: lazyRouteComponent(loadPage),
+        component: lazyPage(loadPage),
       }),
     ]);
     const router = createAppRouter(routeTree, createShellQueryClient(), {

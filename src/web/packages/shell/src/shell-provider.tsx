@@ -21,7 +21,7 @@ import {
   type EnvironmentWatch,
 } from './environment.js';
 import { NewVersionBanner } from './version-banner.js';
-import { reloadPage, type AppVersionWatch } from './version.js';
+import { createAppVersionWatch, reloadPage, type AppVersionWatch } from './version.js';
 import {
   createTelemetrySink,
   errorLogger,
@@ -43,9 +43,9 @@ export interface ShellProviderProps {
   layout?: LayoutComponent;
   /** Rendered while the user loads (and while redirecting to login). */
   loading?: ReactNode;
-  /** Compares API response versions with the build's; on a mismatch the shell shows the new version banner (ADR-0046). */
+  /** Compares the server's version with the build's (ADR-0046): the new version banner, failed calls, the check. Default: never compares. */
   versionWatch?: AppVersionWatch;
-  /** The banner's refresh action. Default: reload the page. A PWA activates its waiting service worker, then reloads. */
+  /** The refresh action of the banner and of an out-of-date page. Default: reload the page. A PWA activates its waiting service worker, then reloads. */
   refreshApp?: () => void;
   /** The environment: `startApp` passes the one its API client reports to; default: the one of `config.environment`. */
   environmentWatch?: EnvironmentWatch;
@@ -82,6 +82,8 @@ export function ShellProvider({
     () => sessionWatch ?? createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl }),
     [sessionWatch, auth, config.bffBaseUrl],
   );
+  const version = useMemo(() => versionWatch ?? createAppVersionWatch(undefined), [versionWatch]);
+  useEffect(() => version.start(), [version]);
   const language = useLanguage(i18n);
   const shell = useMemo<ShellContextValue>(
     () => ({
@@ -89,13 +91,15 @@ export function ShellProvider({
       auth,
       telemetry,
       session,
+      version,
+      refreshApp,
       // The shell namespace in the current language (`language` re-runs this on a change), else English.
       messages: mergeShellMessages(
         i18n && language ? shellMessagesOf(i18n) : defaultShellMessages,
         messages?.shell,
       ),
     }),
-    [config, auth, telemetry, session, i18n, language, messages?.shell],
+    [config, auth, telemetry, session, version, refreshApp, i18n, language, messages?.shell],
   );
   const onError = useMemo(() => errorLogger(telemetry), [telemetry]);
   // Every failed save (TanStack Query's mutation cache): a validation problem the form's schema let through is logged.
@@ -111,7 +115,7 @@ export function ShellProvider({
     <>
       <EnvironmentBanner watch={environment} options={environmentBanner} />
       {auth && <NoTenantBanner />}
-      {versionWatch && <NewVersionBanner watch={versionWatch} refreshApp={refreshApp} />}
+      <NewVersionBanner />
       <LayoutContext value={layout ?? (({ children: c }) => c)}>{children}</LayoutContext>
     </>
   );

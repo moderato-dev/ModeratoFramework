@@ -58,6 +58,16 @@ describe('apiFetch', () => {
     expect(onProblem).toHaveBeenCalledOnce();
   });
 
+  it('reports a problem with the response, so the shell can read its version header', async () => {
+    const onProblem = vi.fn<NonNullable<ApiFetchOptions['onProblem']>>();
+    const { apiFetch } = setup(
+      { 'GET /api/a': { status: 409, body: { status: 409 }, headers: { 'X-Version': '2' } } },
+      onProblem,
+    );
+    await apiFetch('/a').catch(() => undefined);
+    expect(onProblem.mock.calls[0]?.[2]?.headers.get('X-Version')).toBe('2');
+  });
+
   it('throws a business ApiProblem for a 409 with its code', async () => {
     const { apiFetch } = setup({
       'GET /api/a': { status: 409, body: { status: 409, code: 'concurrency.conflict' } },

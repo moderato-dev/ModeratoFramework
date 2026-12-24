@@ -1,5 +1,5 @@
-import { listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
-import { createRoute, lazyRouteComponent, stripSearchParams } from '@tanstack/react-router';
+import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
+import { createRoute, stripSearchParams } from '@tanstack/react-router';
 import { getPerformanceQuery } from '@ticketing/api/catalog';
 import { findPerformancesOnSale } from './queries.js';
 
@@ -14,7 +14,7 @@ export const catalogListRoute = createRoute({
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) =>
     context.queryClient.query({ ...findPerformancesOnSale(deps), staleTime: 'static' }),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import('./pages/CatalogListPage/CatalogListPage.js'),
     'CatalogListPage',
   ),
@@ -28,7 +28,7 @@ export const catalogDetailRoute = createRoute({
       ...getPerformanceQuery(params.performanceId),
       staleTime: 'static',
     }),
-  component: lazyRouteComponent(
+  component: lazyPage(
     () => import('./pages/CatalogDetailPage/CatalogDetailPage.js'),
     'CatalogDetailPage',
   ),

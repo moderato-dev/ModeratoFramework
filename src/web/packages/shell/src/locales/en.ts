@@ -31,7 +31,10 @@ export const en = {
     'Pages with data of an organisation do not work yet. Ask your administrator to add you.',
   'newVersion.title': 'A new version is available',
   'newVersion.body': 'Save your work, then refresh to use it.',
+  'newVersion.missingPage': 'This page was replaced by the new version. Refresh to open it.',
   'newVersion.refresh': 'Refresh',
+  'outOfDate.title': 'This page is out of date',
+  'outOfDate.body': 'Copy your work and refresh.',
   /** The environment banner (ADR-0054); its title is the label (`ACC`). */
   'environment.body': 'Environment: {name}',
   /** The build-time unsupported browser page (`moderatoBrowserSupport`), followed by the supported browsers. */

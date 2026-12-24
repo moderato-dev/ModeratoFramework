@@ -40,6 +40,7 @@ export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js
 export { ErrorBoundary } from './error-boundary.js';
 export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
+export { lazyPage } from './lazy-page.js';
 export { ProblemView } from './problem-view.js';
 export {
   bindCheckbox,
@@ -95,9 +96,11 @@ export {
 export {
   appVersionHeader,
   createAppVersionWatch,
+  fetchAppVersion,
   reloadPage,
   withAppVersion,
   type AppVersionWatch,
+  type AppVersionWatchOptions,
 } from './version.js';
 export { ShellProvider, type ShellProviderProps } from './shell-provider.js';
 export { startApp, type StartAppOptions } from './start.js';

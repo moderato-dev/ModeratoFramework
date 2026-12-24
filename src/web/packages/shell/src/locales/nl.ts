@@ -34,7 +34,11 @@ export const nl: Record<ShellKey, string> = {
     'Pagina’s met gegevens van een organisatie werken nog niet. Vraag je beheerder om je toe te voegen.',
   'newVersion.title': 'Er is een nieuwe versie beschikbaar',
   'newVersion.body': 'Bewaar je werk en vernieuw dan de pagina.',
+  'newVersion.missingPage':
+    'Deze pagina is vervangen door de nieuwe versie. Vernieuw om ze te openen.',
   'newVersion.refresh': 'Vernieuwen',
+  'outOfDate.title': 'Deze pagina is verouderd',
+  'outOfDate.body': 'Kopieer je werk en vernieuw de pagina.',
   'environment.body': 'Omgeving: {name}',
   'unsupported.title': 'Deze browser wordt niet ondersteund',
   'unsupported.body': 'Gebruik een recente versie van een van deze browsers:',
