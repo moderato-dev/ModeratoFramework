@@ -19,7 +19,7 @@ export const isUnitPath = (value: unknown): value is string => {
   );
 };
 
-/** The start of a path per level of `format` that it names: `/w/core/p/studio/items` → `['/w/core', '/w/core/p/studio']`. */
+// The start of a path per level of `format` that it names: `/w/core/p/studio/items` → `['/w/core', '/w/core/p/studio']`.
 function levelsOf(format: string, pathname: string): string[] {
   const path = pathname.split('/');
   const levels: string[] = [];
@@ -38,7 +38,7 @@ function levelsOf(format: string, pathname: string): string[] {
   return levels;
 }
 
-/** The levels of the format that fits best; as the server chooses it: the one that names most levels. */
+// The levels of the format that fits best; as the server chooses it: the one that names most levels.
 function unitLevels(formats: readonly string[], pathname: string): string[] {
   return formats
     .map((format) => levelsOf(format, pathname))

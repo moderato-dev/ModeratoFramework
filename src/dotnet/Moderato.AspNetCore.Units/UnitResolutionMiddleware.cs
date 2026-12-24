@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
 using Moderato.Units;
 
 namespace Moderato.AspNetCore.Units;
@@ -70,7 +71,12 @@ internal static class UnitResolutionMiddleware
         }
 
         if (named.Path is { } path)
+        {
             context.RequestServices.GetRequiredService<UnitContextAccessor>().Set(path);
+            // The audit log names the unit of the work.
+            var origin = context.RequestServices.GetRequiredService<CurrentOriginAccessor>();
+            origin.Set(origin.Origin with { UnitId = path.Units[^1].Value.Value });
+        }
 
         await next(context);
     };

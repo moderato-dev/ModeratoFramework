@@ -38,7 +38,7 @@ internal sealed class DbContextUnitTree<TDbContext>(
         return Keep(key, units, generation);
     }
 
-    public UnitTree Get()
+    public UnitTree GetNow()
     {
         if (FindKnown(out var key) is { } known)
             return known;

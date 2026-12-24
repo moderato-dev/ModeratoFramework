@@ -13,7 +13,7 @@ internal sealed record StoredUnit(Type UnitType, string Property);
 internal sealed class UnitListFilter<TRow>(
     IReadOnlyList<StoredUnit> stored,
     VisibleUnits visible,
-    bool includeArchived = false
+    bool hasArchived = false
 )
     where TRow : class
 {
@@ -36,7 +36,7 @@ internal sealed class UnitListFilter<TRow>(
     private Expression<Func<TRow, bool>>? Active(UnitNode? higher)
     {
         var tree = visible.Tree;
-        if (includeArchived || (higher is not null && tree.IsArchived(higher.Id)))
+        if (hasArchived || (higher is not null && tree.IsArchived(higher.Id)))
             return null;
 
         var archived = tree.Units

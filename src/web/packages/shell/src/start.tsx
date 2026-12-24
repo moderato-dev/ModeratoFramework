@@ -48,8 +48,8 @@ export interface StartAppOptions extends Pick<
 
 /**
  * Boots an app: loads `/config.json`, wires the API client, colour scheme, language, telemetry and banners, and renders
- * the providers and router; at the path of a tenant or a unit (`tenantPath`, `unitPaths`) all of it works under that path. `signIn: false`: without
- * the BFF.
+ * the providers and router; at the path of a tenant or a unit (`tenantPath`, `unitPaths`) all of it works under that
+ * path. `signIn: false`: without the BFF.
  */
 export async function startApp({
   router,

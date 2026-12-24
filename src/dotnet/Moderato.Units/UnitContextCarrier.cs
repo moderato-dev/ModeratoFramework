@@ -6,6 +6,10 @@ using Moderato.Units.Primitives;
 namespace Moderato.Units;
 
 // Only the ID of the own unit travels (ADR-0065): a unit that moved since works with its new parent.
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection.")]
 internal sealed class UnitContextCarrier(
     UnitContextAccessor unit
 ) : IContextCarrier

@@ -12,13 +12,11 @@ public sealed class UnitResolutionBuilder
     /// <summary>The services.</summary>
     public IServiceCollection Services { get; }
 
-    /// <summary>The slugs in the path, after the tenant: <c>/t/acme/w/core/p/studio/items</c>. The app itself sees
-    /// <c>/items</c>, so pages, API and generated links all stay in the unit. A path may stop at a higher level:
-    /// <c>/w/core/settings</c>.</summary>
+    /// <summary>The slugs in the path, after the tenant. The app itself sees <c>/items</c>. A path may stop at a higher
+    /// level. Call it again for another branch of unit types.</summary>
     /// <typeparam name="TUnit">The unit type of the lowest level.</typeparam>
     /// <param name="format">Every level once, highest first, each after a fixed segment; the placeholder is the unit
-    /// type in camelCase: <c>/w/{workspace}/p/{project}</c>. Call it again for another branch of unit types.</param>
-    /// <exception cref="ArgumentException">The format does not name every level that way.</exception>
+    /// type in camelCase: <c>/w/{workspace}/p/{project}</c>.</param>
     public UnitResolutionBuilder UsePath<TUnit>(string format)
         where TUnit : Unit
     {

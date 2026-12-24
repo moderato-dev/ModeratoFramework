@@ -94,7 +94,7 @@ public sealed class UsingPermissionsOnUnits
 
         public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);
 
-        public UnitTree Get() => Tree;
+        public UnitTree GetNow() => Tree;
 
         public void Evict()
         {

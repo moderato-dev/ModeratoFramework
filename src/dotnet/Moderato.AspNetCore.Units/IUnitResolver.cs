@@ -4,8 +4,8 @@ using Moderato.Units.Primitives;
 namespace Moderato.AspNetCore.Units;
 
 /// <summary>An own way of the app to name the unit of a request, next to or instead of the path: a header, a route
-/// value. Scoped; registered with <c>UseResolver&lt;T&gt;()</c>. It only reads the request: the framework looks the unit
-/// up in the tenant and refuses two answers that differ.</summary>
+/// value. Scoped; registered with <c>UseResolver&lt;T&gt;()</c>. It only reads the request: the framework looks the
+/// unit up in the tenant and refuses two answers that differ.</summary>
 public interface IUnitResolver
 {
     /// <summary>Reads which unit the request names.</summary>

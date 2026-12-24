@@ -13,8 +13,7 @@ public interface IUnits
     /// <param name="cancellationToken">The cancellation token.</param>
     Task<Result<CreateUnitError>> CreateAsync(Unit unit, CancellationToken cancellationToken);
 
-    /// <summary>Changes the slug, the name or both. What happens to the old slug is the choice of the app in
-    /// <c>AddUnitTree</c>.</summary>
+    /// <summary>Changes the slug, the name or both; <c>AddUnitTree</c> chooses what an old slug does.</summary>
     /// <param name="id">The unit.</param>
     /// <param name="slug">The new slug, or the current one.</param>
     /// <param name="name">The new name, or the current one.</param>

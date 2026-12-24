@@ -82,7 +82,7 @@ public sealed class TheUnitOfAJobOrMessage
     {
         public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(tree);
 
-        public UnitTree Get() => tree;
+        public UnitTree GetNow() => tree;
 
         public void Evict()
         {

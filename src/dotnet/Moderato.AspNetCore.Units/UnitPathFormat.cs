@@ -39,8 +39,8 @@ internal sealed class UnitPathFormat
         {
             var example = string.Concat(types.Select(type => $"/{NameOf(type)[0]}/{{{NameOf(type)}}}"));
             throw new ArgumentException(
-                $"'{text}' is not a path of a {unitType.Name}: name every level once, highest first, each after a fixed "
-                + $"segment that tells it from a page, such as {example}.",
+                $"'{text}' is not a path of a {unitType.Name}: name every level once, highest first, each after a "
+                + $"fixed segment that tells it from a page, such as {example}.",
                 nameof(text));
         }
     }
@@ -62,7 +62,9 @@ internal sealed class UnitPathFormat
         {
             var slugAt = next + level.Literals.Length;
             if (slugAt >= segments.Length || segments[slugAt].Length == 0
-                || !level.Literals.SequenceEqual(segments[next..slugAt], StringComparer.OrdinalIgnoreCase))
+                || !level.Literals.SequenceEqual(
+                    segments.Skip(next).Take(level.Literals.Length),
+                    StringComparer.OrdinalIgnoreCase))
                 break;
 
             found.Add(new NamedUnit(level.UnitType, segments[slugAt]));
@@ -70,7 +72,12 @@ internal sealed class UnitPathFormat
         }
 
         if (found.Count > 0)
-            rest = next == segments.Length ? PathString.Empty : new PathString("/" + string.Join('/', segments[next..]));
+        {
+            rest = next == segments.Length
+                ? PathString.Empty
+                : new PathString("/" + string.Join('/', segments[next..]));
+        }
+
         return found;
     }
 

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Context;
 using Moderato.Testing.Integration;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
@@ -60,6 +61,7 @@ internal sealed class TestApp : IAsyncDisposable
         app.UseAuthorization();
         app.MapGet("/where", (HttpContext context, IUnitContext unit) =>
             $"{context.Request.PathBase} {context.Request.Path} {Name(unit.Path)}");
+        app.MapGet("/origin", (ICurrentOrigin origin) => origin.Origin.UnitId);
         app.MapPost("/where", () => "posted");
         app.MapGet("/items", () => "items").RequireAuthorization(Read);
         app.MapGet("/tasks", () => "tasks").RequireUnit<Project>();
@@ -69,6 +71,8 @@ internal sealed class TestApp : IAsyncDisposable
         await app.StartAsync(TestContext.Current.CancellationToken);
         return new TestApp(app);
     }
+
+    public static Uri At(string address) => new(address, UriKind.Relative);
 
     public HttpClient CreateClient(string? userId = "user-1", string permission = Read)
     {
@@ -116,7 +120,7 @@ internal sealed class TestApp : IAsyncDisposable
 
         public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);
 
-        public UnitTree Get() => Tree;
+        public UnitTree GetNow() => Tree;
 
         public void Evict()
         {

@@ -4,6 +4,10 @@ namespace Moderato.Units.Abstractions;
 
 /// <summary>A write in an archived unit, refused when it is saved: in a request (409), a job or a message
 /// handler.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Design",
+    "CA1032:Implement standard exception constructors",
+    Justification = "Always names the unit.")]
 public sealed class UnitArchivedException : InvalidOperationException
 {
     /// <summary>The <c>code</c> of the Problem Details.</summary>

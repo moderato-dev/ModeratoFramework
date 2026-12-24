@@ -48,8 +48,7 @@ public sealed class UnitTree
     /// <summary>The unit; <see langword="null"/> when it does not exist here.</summary>
     public UnitNode? Find(UnitId id) => _units.GetValueOrDefault(id);
 
-    /// <summary>The unit with this slug directly below <paramref name="parentId"/>; else the one that had it before a
-    /// rename and still holds it: compare <see cref="UnitNode.Slug"/> to know which.</summary>
+    /// <summary>The unit with this slug, else the one that still holds it after a rename.</summary>
     /// <param name="unitType">The unit type.</param>
     /// <param name="parentId">The unit one level higher; <see langword="null"/> on the highest level.</param>
     /// <param name="slug">The slug.</param>

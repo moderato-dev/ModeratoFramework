@@ -119,7 +119,7 @@ public sealed class ManagingUnits(
     public async Task Refuses_a_unit_below_one_that_does_not_exist_or_is_archived()
     {
         var core = await CreatedAsync(NewWorkspace(Core));
-        await UnitsAsync(units => units.ArchiveAsync(core, Cancellation));
+        AssertDone(await UnitsAsync(units => units.ArchiveAsync(core, Cancellation)));
 
         var nowhere = await UnitsAsync(
             units => units.CreateAsync(NewProject(UnitId.New(_time), Studio), Cancellation));
@@ -151,7 +151,7 @@ public sealed class ManagingUnits(
     public async Task Goes_back_to_its_own_old_slug()
     {
         var core = await CreatedAsync(NewWorkspace(Core));
-        await UnitsAsync(units => units.RenameAsync(core, UnitSlug.From("engine"), "Engine", Cancellation));
+        AssertDone(await UnitsAsync(units => units.RenameAsync(core, UnitSlug.From("engine"), "Engine", Cancellation)));
 
         var back = await UnitsAsync(units => units.RenameAsync(core, Core, "Core", Cancellation));
 
@@ -179,7 +179,7 @@ public sealed class ManagingUnits(
         var core = await CreatedAsync(NewWorkspace(Core));
         var studio = await CreatedAsync(NewProject(core, Studio));
         var before = await CreatedAsync(NewProject(core, UnitSlug.From("before")));
-        await UnitsAsync(units => units.ArchiveAsync(before, Cancellation));
+        AssertDone(await UnitsAsync(units => units.ArchiveAsync(before, Cancellation)));
 
         var archived = await UnitsAsync(units => units.ArchiveAsync(core, Cancellation));
         var refused = await Assert.ThrowsAsync<UnitArchivedException>(() => WriteItemAsync(core, studio));
@@ -203,7 +203,7 @@ public sealed class ManagingUnits(
         var core = await CreatedAsync(NewWorkspace(Core));
         var studio = await CreatedAsync(NewProject(core, Studio));
         await WriteItemAsync(core, studio);
-        await UnitsAsync(units => units.ArchiveAsync(core, Cancellation));
+        AssertDone(await UnitsAsync(units => units.ArchiveAsync(core, Cancellation)));
         var inStudio = UnitPath.Of<Workspace>(core).Then<Project>(studio);
 
         var items = await RunAsync(services => ItemsOf(services).CountAsync(Cancellation), inStudio);
@@ -221,7 +221,9 @@ public sealed class ManagingUnits(
             {
                 var db = services.GetRequiredService<TenantBoardDbContext>();
                 db.Add(new Item());
+#pragma warning disable CA1849 // The synchronous save is the case under test.
                 return Task.FromResult(db.SaveChanges());
+#pragma warning restore CA1849
             },
             inStudio));
     }
@@ -234,10 +236,10 @@ public sealed class ManagingUnits(
         var website = await CreatedAsync(NewProject(core, UnitSlug.From("website")));
         await WriteItemAsync(core, studio);
         await WriteItemAsync(core, website);
-        await UnitsAsync(units => units.ArchiveAsync(website, Cancellation));
+        AssertDone(await UnitsAsync(units => units.ArchiveAsync(website, Cancellation)));
 
         Assert.Equal(1, await ItemsBelowAsync(core));
-        await UnitsAsync(units => units.ArchiveAsync(core, Cancellation));
+        AssertDone(await UnitsAsync(units => units.ArchiveAsync(core, Cancellation)));
         Assert.Equal(2, await ItemsBelowAsync(core));   // someone who opens the archived workspace itself reads on
     }
 
@@ -250,7 +252,7 @@ public sealed class ManagingUnits(
         await first.ServiceProvider.GetRequiredService<TenantBoardDbContext>().FindAsync<Workspace>(
             [core],
             Cancellation);
-        await UnitsAsync(units => units.RenameAsync(core, UnitSlug.From("second"), "Second", Cancellation));
+        AssertDone(await UnitsAsync(units => units.RenameAsync(core, UnitSlug.From("second"), "Second", Cancellation)));
 
         var late = await first.ServiceProvider.GetRequiredService<IUnits>().RenameAsync(
             core,
@@ -260,6 +262,10 @@ public sealed class ManagingUnits(
 
         Assert.True(late.Error is ConcurrencyConflictError);
     }
+
+    private static void AssertDone<TError>(Result<TError> result)
+        where TError : notnull =>
+        Assert.True(result.IsSuccess);
 
     private static DbSet<Item> ItemsOf(IServiceProvider services) =>
         services.GetRequiredService<TenantBoardDbContext>().Items;

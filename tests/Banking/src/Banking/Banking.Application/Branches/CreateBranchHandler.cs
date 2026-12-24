@@ -9,7 +9,8 @@ namespace Banking.Application.Branches;
 // <snippet:create-unit>
 public sealed class CreateBranchHandler(
     IUnitAccess access,
-    IUnits units
+    IUnits units,
+    TimeProvider time
 )
 {
     public async Task<Result<CreateBranchResponse, CreateUnitError>> HandleAsync(
@@ -22,13 +23,7 @@ public sealed class CreateBranchHandler(
         if (!visible.Contains(regionId))
             return (CreateUnitError)new UnitNotFoundError(regionId);
 
-        var branch = new Branch
-        {
-            Id = UnitId.From(Guid.CreateVersion7()),
-            ParentId = regionId,
-            Slug = request.Slug,
-            Name = request.Name,
-        };
+        var branch = request.ToBranch(UnitId.New(time), regionId);
         var created = await units.CreateAsync(branch, cancellationToken);
         if (created.IsFailure)
             return created.Error;

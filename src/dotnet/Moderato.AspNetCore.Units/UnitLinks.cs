@@ -4,8 +4,8 @@ using Moderato.Units.Primitives;
 
 namespace Moderato.AspNetCore.Units;
 
-/// <summary>Links into a unit from outside a request of that unit (a mail, a job, a list over units). Store the ID, make
-/// the link when it is shown: it then has the current slugs. Scoped.</summary>
+/// <summary>Links into a unit from outside a request of that unit (a mail, a job, a list over units). Store the ID,
+/// make the link when it is shown: it then has the current slugs. Scoped.</summary>
 /// <param name="options">The path formats.</param>
 /// <param name="units">The units of the tenant (or app).</param>
 public sealed class UnitLinks(

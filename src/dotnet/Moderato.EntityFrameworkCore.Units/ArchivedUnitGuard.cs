@@ -19,7 +19,7 @@ internal sealed class ArchivedUnitGuard : DbCommandInterceptor
     {
         var written = WrittenUnits(context);
         if (written.Count > 0 && TreeOf(context!) is { } tree)
-            Refuse(tree.Get(), written);
+            Refuse(tree.GetNow(), written);
     }
 
     public static async ValueTask CheckAsync(DbContext? context, CancellationToken cancellationToken)
@@ -36,7 +36,7 @@ internal sealed class ArchivedUnitGuard : DbCommandInterceptor
     {
         var written = WrittenUnits(command, eventData);
         if (written.Count > 0 && TreeOf(eventData.Context!) is { } tree)
-            Refuse(tree.Get(), written);
+            Refuse(tree.GetNow(), written);
 
         return result;
     }

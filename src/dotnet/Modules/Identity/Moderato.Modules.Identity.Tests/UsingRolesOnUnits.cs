@@ -94,7 +94,7 @@ public sealed class UsingRolesOnUnits(
             branch.Items.Where(member => users.Contains(member.UserId))
                 .Select(member => (member.UserId, Assert.Single(member.Roles).UnitId!.Value)));
         await refused.AssertStatusAsync(HttpStatusCode.Forbidden);
-        await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "identity.unit-not-found");
+        await unknown.AssertProblemAsync(HttpStatusCode.NotFound, "units.not-found");
     }
 
     [Fact]

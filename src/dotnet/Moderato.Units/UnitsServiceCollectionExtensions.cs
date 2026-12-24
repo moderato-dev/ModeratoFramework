@@ -10,7 +10,8 @@ namespace Moderato.Units;
 public static class UnitsServiceCollectionExtensions
 {
     /// <summary>Adds the scoped <see cref="IUnitContext"/>, which jobs and messages take along, and the value catalog
-    /// with <see cref="UnitId"/> and <see cref="UnitSlug"/>. From then on every entity of every module declares its level (<c>UnitAssert.EveryEntityDeclaresItsUnit</c>).</summary>
+    /// with <see cref="UnitId"/> and <see cref="UnitSlug"/>. From then on every entity of every module declares its
+    /// level (<c>UnitAssert.EveryEntityDeclaresItsUnit</c>).</summary>
     /// <param name="services">The services.</param>
     public static IServiceCollection AddModeratoUnits(this IServiceCollection services)
     {

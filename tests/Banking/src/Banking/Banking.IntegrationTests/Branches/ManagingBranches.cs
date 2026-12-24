@@ -25,8 +25,9 @@ public sealed class ManagingBranches(
     private async Task<UnitId> RegionAsync()
     {
         var region = TestBranches.Region(TestBranches.NewId());
-        await api.InTenantAsync(BankingApi.Acme, services =>
+        var created = await api.InTenantAsync(BankingApi.Acme, services =>
             services.GetRequiredService<IUnits>().CreateAsync(region, Cancellation));
+        Assert.True(created.IsSuccess);
         return region.Id;
     }
 
@@ -40,8 +41,8 @@ public sealed class ManagingBranches(
             .BranchId;
     }
 
-    private static string InBranch(UnitId region, string slug, string path) =>
-        $"/r/{TestBranches.SlugOf(region)}/b/{slug}{path}";
+    private static Uri InBranch(UnitId region, string slug, string path) =>
+        new($"/r/{TestBranches.SlugOf(region)}/b/{slug}{path}", UriKind.Relative);
 
     [Fact]
     public async Task A_new_branch_has_its_own_address()
@@ -97,7 +98,7 @@ public sealed class ManagingBranches(
         Assert.Equal(HttpStatusCode.TemporaryRedirect, old.StatusCode);
         Assert.Equal(
             InBranch(region, "ghent-centre", $"/api/banking/customers/{customer}"),
-            old.Headers.Location!.OriginalString);
+            old.Headers.Location);
     }
 
     [Fact]

@@ -48,7 +48,7 @@ public sealed class UnitContextAccessor : IUnitContext
             ? throw new InvalidOperationException(
                 $"This work is in unit '{unitId}', but this app does not say where its units are stored: "
                 + "services.AddUnitTree<TDbContext>().")
-            : UnitPath.Find(tree.Get(), unitId) ?? throw new InvalidOperationException(
+            : UnitPath.Find(tree.GetNow(), unitId) ?? throw new InvalidOperationException(
                 $"This work is in unit '{unitId}', which does not exist (any more) in its tenant.");
     }
 }

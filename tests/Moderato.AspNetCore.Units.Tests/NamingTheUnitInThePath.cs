@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,22 +18,34 @@ public sealed class NamingTheUnitInThePath
     [InlineData("/w/core/p/studio/where", "/w/core/p/studio /where studio")]
     [InlineData("/w/core/where", "/w/core /where core")]
     [InlineData("/where", " /where none")]
-    public async Task The_app_sees_its_own_path_in_that_unit(string url, string expected)
+    public async Task The_app_sees_its_own_path_in_that_unit(string address, string expected)
     {
         await using var app = await TestApp.StartAsync();
 
-        Assert.Equal(expected, await app.CreateClient().GetStringAsync(url, Cancellation));
+        Assert.Equal(expected, await app.CreateClient().GetStringAsync(TestApp.At(address), Cancellation));
+    }
+
+    [Fact]
+    public async Task The_origin_of_the_work_names_the_unit_for_the_audit_log()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var unit = await app.CreateClient().GetFromJsonAsync<Guid?>(
+            TestApp.At("/w/core/p/studio/origin"),
+            Cancellation);
+
+        Assert.Equal(TestApp.Studio.Value, unit);
     }
 
     [Theory]
     [InlineData("/w/nowhere/where")]
     [InlineData("/w/labs/p/studio/where")]
     [InlineData("/w/Not%20a%20slug/where")]
-    public async Task A_unit_that_does_not_exist_there_is_404(string url)
+    public async Task A_unit_that_does_not_exist_there_is_404(string address)
     {
         await using var app = await TestApp.StartAsync();
 
-        var response = await app.CreateClient().GetAsync(url, Cancellation);
+        var response = await app.CreateClient().GetAsync(TestApp.At(address), Cancellation);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(UnitProblemCodes.UnitUnknown, await CodeAsync(response));
@@ -62,8 +73,8 @@ public sealed class NamingTheUnitInThePath
         await using var app = await TestApp.StartAsync();
         var anonymous = app.CreateClient(userId: null);
 
-        var known = await anonymous.GetAsync("/w/core/items", Cancellation);
-        var unknown = await anonymous.GetAsync("/w/nowhere/items", Cancellation);
+        var known = await anonymous.GetAsync(TestApp.At("/w/core/items"), Cancellation);
+        var unknown = await anonymous.GetAsync(TestApp.At("/w/nowhere/items"), Cancellation);
 
         Assert.Equal(
             (HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized),
@@ -75,11 +86,13 @@ public sealed class NamingTheUnitInThePath
     {
         await using var app = await TestApp.StartAsync();
 
-        var response = await app.CreateClient().GetAsync("/w/core/tasks", Cancellation);
+        var response = await app.CreateClient().GetAsync(TestApp.At("/w/core/tasks"), Cancellation);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(UnitProblemCodes.UnitRequired, await CodeAsync(response));
-        Assert.Equal("tasks", await app.CreateClient().GetStringAsync("/w/core/p/studio/tasks", Cancellation));
+        Assert.Equal(
+            "tasks",
+            await app.CreateClient().GetStringAsync(TestApp.At("/w/core/p/studio/tasks"), Cancellation));
     }
 
     [Fact]
@@ -87,7 +100,10 @@ public sealed class NamingTheUnitInThePath
     {
         await using var app = await TestApp.StartAsync();
 
-        var response = await app.CreateClient().PostAsync("/w/core/p/website/save", content: null, Cancellation);
+        var response = await app.CreateClient().PostAsync(
+            TestApp.At("/w/core/p/website/save"),
+            content: null,
+            Cancellation);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(UnitArchivedException.Code, await CodeAsync(response));
@@ -97,14 +113,14 @@ public sealed class NamingTheUnitInThePath
     [InlineData("/w/core/items", HttpStatusCode.OK)]
     [InlineData("/w/labs/items", HttpStatusCode.Forbidden)]
     public async Task The_permission_of_an_endpoint_is_asked_on_the_unit_of_the_request(
-        string url,
+        string address,
         HttpStatusCode expected)
     {
         await using var app = await TestApp.StartAsync(services: services => services.AddScoped<IUnitAccess>(
             provider => new OnCore(provider.GetRequiredService<IUnitTree>())));
 
         // Signed in without the permission for the whole tenant: a role on the unit gives it.
-        var response = await app.CreateClient(permission: "none").GetAsync(url, Cancellation);
+        var response = await app.CreateClient(permission: "none").GetAsync(TestApp.At(address), Cancellation);
 
         Assert.Equal(expected, response.StatusCode);
     }
@@ -116,9 +132,11 @@ public sealed class NamingTheUnitInThePath
             .UseResolver<QueryResolver>());
         var client = app.CreateClient();
 
-        var response = await client.GetAsync($"/w/core/where?unit={TestApp.Labs}", Cancellation);
+        var response = await client.GetAsync(TestApp.At($"/w/core/where?unit={TestApp.Labs}"), Cancellation);
 
-        Assert.Equal(" /where studio", await client.GetStringAsync($"/where?unit={TestApp.Studio}", Cancellation));
+        Assert.Equal(
+            " /where studio",
+            await client.GetStringAsync(TestApp.At($"/where?unit={TestApp.Studio}"), Cancellation));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(UnitProblemCodes.UnitConflict, await CodeAsync(response));
     }
@@ -164,12 +182,14 @@ public sealed class NamingTheUnitInThePath
     ) : IUnitAccess
     {
         public ValueTask<VisibleUnits> GetAsync(string permission, CancellationToken cancellationToken) =>
-            ValueTask.FromResult(VisibleUnits.Of(tree.Get(), [TestApp.Core]));
+            ValueTask.FromResult(VisibleUnits.Of(tree.GetNow(), [TestApp.Core]));
     }
 
+#pragma warning disable CA1812 // Created by dependency injection.
     private sealed class QueryResolver : IUnitResolver
     {
         public ValueTask<UnitId?> ResolveAsync(HttpContext context, CancellationToken cancellationToken) =>
             ValueTask.FromResult(UnitId.TryParse(context.Request.Query["unit"], null, out var id) ? id : (UnitId?)null);
     }
+#pragma warning restore CA1812
 }

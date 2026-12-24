@@ -52,6 +52,3 @@ public sealed record TooManyRolesError(int Maximum) : RuleViolationError("identi
 /// <param name="AppUserId">The ID.</param>
 public sealed record UserNotFoundError(Guid AppUserId) : NotFoundError("identity.user-not-found");
 
-/// <summary>No unit has this ID.</summary>
-/// <param name="UnitId">The ID.</param>
-public sealed record UnitNotFoundError(Guid UnitId) : NotFoundError("identity.unit-not-found");

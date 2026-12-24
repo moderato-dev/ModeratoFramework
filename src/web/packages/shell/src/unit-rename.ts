@@ -5,16 +5,17 @@
 export function withUnitRename(
   apiBasePath: string,
   isInUnit: boolean,
-  fetch: (request: Request) => Promise<Response>,
+  fetchImpl: typeof fetch,
   open: (url: string) => void = (url) => {
     window.location.replace(url);
   },
-): (request: Request) => Promise<Response> {
+): typeof fetch {
   let isFirst = isInUnit;
-  return async (request) => {
+  return async (input, init) => {
+    const request = new Request(input, init);
     const mayMove = isFirst;
     isFirst = false;
-    const response = await fetch(request);
+    const response = await fetchImpl(request);
     const { pathname, search, hash } = window.location;
     const current =
       mayMove && response.redirected ? newBase(apiBasePath, request.url, response.url) : undefined;
@@ -25,7 +26,7 @@ export function withUnitRename(
   };
 }
 
-/** The base the server answered at; `undefined` when only the base did not change, or more than the base did. */
+// The base the server answered at; `undefined` when only the base did not change, or more than the base did.
 function newBase(base: string, requested: string, answered: string): string | undefined {
   const from = new URL(requested).pathname;
   const to = new URL(answered).pathname;
