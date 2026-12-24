@@ -15,6 +15,7 @@
 - [ ] Comments: none by default; a `//` only for a constraint, invariant, workaround (+ issue) or surprise, ≤ 2 lines; XML docs only on `*.Application.Contracts` (+ the `Domain.Shared` enums it exposes) (length MOD0904, XML docs MOD0905; review: is the comment needed); a package: short docs on its public API or exports only.
 - [ ] Frontend style: `pnpm format:check` and lint clean (`curly`, `max-lines` 150; no `eslint-disable` for either), `src/e2e` included; component blocks hooks · derived · handlers · return; comments only for a constraint, invariant or workaround; JSDoc only on package public API.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
+- [ ] Unique value: index in the migration and, by the same name, in the DbContext; the repository maps its violation to a domain error (`SaveErrors.OnUniqueIndex`), with a test of two creates at once.
 - [ ] Read stores: optional filters with `WhereIf` (MOD0404), stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
 - [ ] Tenant, trace context, audit scope handled by infrastructure.

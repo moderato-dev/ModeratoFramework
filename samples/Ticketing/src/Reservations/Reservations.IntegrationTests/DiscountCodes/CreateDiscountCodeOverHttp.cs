@@ -61,6 +61,19 @@ public sealed class CreateDiscountCodeOverHttp(
     }
 
     [Fact]
+    public async Task Of_two_creates_of_one_code_at_once_the_second_gets_the_same_conflict()
+    {
+        using var marketing = api.Marketing();
+        var code = ReservationsCalls.UniqueCode("RACE");
+        api.ConcurrentCodes.Before(code);
+
+        using var second = await marketing.PostWithKeyAsync(Route, Request(code));
+
+        var problem = await second.AssertProblemAsync(HttpStatusCode.Conflict, "discount-codes.not-available");
+        Assert.Equal(code, problem.GetParameter<string>("enteredCode"));
+    }
+
+    [Fact]
     public async Task A_malformed_code_and_a_validity_that_ends_before_it_starts_are_invalid_per_field()
     {
         using var marketing = api.Marketing();

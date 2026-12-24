@@ -7,8 +7,10 @@ using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;
+using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared;
+using Reservations.Infrastructure.Database.DiscountCodes;
 using Reservations.Infrastructure.Database.Seatings;
 using Ticketing.Host;
 using Ticketing.Migrator;
@@ -24,6 +26,7 @@ public sealed class ReservationsApi(
 
     protected override string ConnectionStringName => ReservationsNames.ConnectionStringName;
     public ConcurrentHolds ConcurrentHolds => Factory.Services.GetRequiredService<ConcurrentHolds>();
+    public ConcurrentCodes ConcurrentCodes => Factory.Services.GetRequiredService<ConcurrentCodes>();
 
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
@@ -56,6 +59,9 @@ public sealed class ReservationsApi(
             services.AddSingleton<ConcurrentHolds>();
             services.AddScoped<SeatingRepository>();
             services.AddScoped<ISeatingRepository, InterleavingSeatingRepository>();
+            services.AddSingleton<ConcurrentCodes>();
+            services.AddScoped<DiscountCodeRepository>();
+            services.AddScoped<IDiscountCodeRepository, InterleavingDiscountCodeRepository>();
             // Payments (same host) opens a PSP session on every checkout: the in-memory PSP, not psp.example.com.
             services.AddHttpClient("fake-psp").ConfigurePrimaryHttpMessageHandler(() => Psp);
         });
