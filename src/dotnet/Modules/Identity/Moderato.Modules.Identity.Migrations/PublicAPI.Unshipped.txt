@@ -21,3 +21,11 @@ Moderato.Modules.Identity.Migrations.StoreEveryAppUser
 Moderato.Modules.Identity.Migrations.StoreEveryAppUser.StoreEveryAppUser() -> void
 override Moderato.Modules.Identity.Migrations.StoreEveryAppUser.Down() -> void
 override Moderato.Modules.Identity.Migrations.StoreEveryAppUser.Up() -> void
+Moderato.Modules.Identity.Migrations.AddManagedRoles
+Moderato.Modules.Identity.Migrations.AddManagedRoles.AddManagedRoles() -> void
+Moderato.Modules.Identity.Migrations.AddManagedRolesPerTenant
+Moderato.Modules.Identity.Migrations.AddManagedRolesPerTenant.AddManagedRolesPerTenant() -> void
+override Moderato.Modules.Identity.Migrations.AddManagedRoles.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddManagedRoles.Up() -> void
+override Moderato.Modules.Identity.Migrations.AddManagedRolesPerTenant.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddManagedRolesPerTenant.Up() -> void

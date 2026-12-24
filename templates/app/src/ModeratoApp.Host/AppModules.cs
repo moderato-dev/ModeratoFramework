@@ -86,11 +86,13 @@ public static class AppModules
 
         // The audit module records the changes of the app's modules; it refuses to run without one.
 #if (authLocal)
-        // The identity module is not an app module: it adds the sign-ins and other security events.
+        // The identity module adds the sign-ins and other security events; it is a registered module only with
+        // ManageRoles.
         string[] audited =
         [
-            .. builder.GetModuleRegistry().Modules.Select(module => module.Name),
-            IdentityModuleTables.Schema,
+            .. builder.GetModuleRegistry().Modules
+                .Select(module => module.Name)
+                .Union([IdentityModuleTables.Schema]),
         ];
 #else
         string[] audited = [.. builder.GetModuleRegistry().Modules.Select(module => module.Name)];

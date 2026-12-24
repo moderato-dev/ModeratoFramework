@@ -6,5 +6,18 @@
   "audit.security.key-revoked": "Schlüssel widerrufen",
   "audit.security.consent-given": "Einer Anwendung Zugriff gegeben",
   "audit.security.consent-withdrawn": "Einer Anwendung den Zugriff entzogen",
-  "audit.security.tenant-suspended": "Mandant gesperrt"
+  "audit.security.tenant-suspended": "Mandant gesperrt",
+  "identity.role-not-found": "Diese Rolle existiert nicht.",
+  "identity.role-name-invalid": "Geben Sie einen Namen mit höchstens 128 Zeichen ein.",
+  "identity.permissions-unknown": "Die App kennt eine oder mehrere dieser Berechtigungen nicht.",
+  "identity.role-name-taken": "Eine andere Rolle hat diesen Namen. Wählen Sie einen anderen.",
+  "identity.role-read-only": "Diese Rolle ist fest vorgegeben. Kopieren Sie sie in eine neue Rolle, um sie zu ändern.",
+  "identity.role-not-static": "Nur eine feste Rolle kann abgeschaltet werden. Löschen Sie diese Rolle stattdessen.",
+  "identity.role-disabled": "Diese Rolle ist abgeschaltet.",
+  "identity.role-level": "Diese Rolle kann hier nicht vergeben werden.",
+  "identity.permissions-not-held": "Sie können keine Berechtigungen vergeben, die Sie selbst nicht haben.",
+  "identity.default-role-users-changed": "Die Anzahl der Benutzer hat sich geändert. Prüfen Sie sie erneut und bestätigen Sie.",
+  "identity.too-many-roles": "Dieser Benutzer hat hier die maximale Anzahl an Rollen. Vergeben Sie eine Rolle auf einer höheren Ebene.",
+  "identity.user-not-found": "Dieser Benutzer existiert nicht.",
+  "identity.unit-not-found": "Diese Einheit existiert nicht."
 }

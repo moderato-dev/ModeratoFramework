@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Moderato.Modules.Identity.Domain;
 using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Modules.Identity;
@@ -14,18 +15,13 @@ internal sealed class PerTenantIdentityModuleDbContext(
 {
     private Guid? CurrentTenantId => tenant.TenantId?.Value;
 
-    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    protected override void BeforeSave()
     {
-        StampTenant();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
-    }
-
-    public override Task<int> SaveChangesAsync(
-        bool acceptAllChangesOnSuccess,
-        CancellationToken cancellationToken = default)
-    {
-        StampTenant();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        foreach (var added in ChangeTracker.Entries().Where(entry => entry.State == EntityState.Added))
+        {
+            if (added.Metadata.FindProperty(IdentityModuleTables.TenantIdColumn) is not null)
+                added.Property(IdentityModuleTables.TenantIdColumn).CurrentValue = CurrentTenantId;
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -52,7 +48,25 @@ internal sealed class PerTenantIdentityModuleDbContext(
                 .IsUnique()
                 .HasFilter(null);
         });
-        builder.Entity<AppUserRoleRow>(IsInTenant);
+        builder.Entity<AppUserRoleRow>(role =>
+        {
+            IsInTenant(role);
+            role.ToTable(table => table.HasCheckConstraint(
+                "CK_AppUserRoles_UnitInTenant",
+                "[UnitId] IS NULL OR [TenantId] IS NOT NULL"));
+        });
+        builder.Entity<Role>(role =>
+        {
+            IsInTenant(role);
+            foreach (var index in role.Metadata.GetIndexes().ToList())
+                role.Metadata.RemoveIndex(index);
+            role.HasIndex([tenantId, nameof(Role.Key)], IdentityModuleTables.RoleKeyIndex)
+                .IsUnique()
+                .HasFilter(null);
+            role.HasIndex([tenantId, nameof(Role.Name)], IdentityModuleTables.RoleNameIndex)
+                .IsUnique()
+                .HasFilter("[Name] IS NOT NULL");
+        });
     }
 
     private void IsInTenant<TRow>(EntityTypeBuilder<TRow> row)
@@ -60,14 +74,5 @@ internal sealed class PerTenantIdentityModuleDbContext(
     {
         row.Property<Guid?>(IdentityModuleTables.TenantIdColumn);
         row.HasQueryFilter(r => EF.Property<Guid?>(r, IdentityModuleTables.TenantIdColumn) == CurrentTenantId);
-    }
-
-    private void StampTenant()
-    {
-        foreach (var added in ChangeTracker.Entries().Where(entry => entry.State == EntityState.Added))
-        {
-            if (added.Metadata.FindProperty(IdentityModuleTables.TenantIdColumn) is not null)
-                added.Property(IdentityModuleTables.TenantIdColumn).CurrentValue = CurrentTenantId;
-        }
     }
 }

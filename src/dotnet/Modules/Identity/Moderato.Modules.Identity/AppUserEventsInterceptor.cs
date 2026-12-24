@@ -43,7 +43,7 @@ internal sealed class AppUserEventsInterceptor(
 
         var entries = tracker.Entries().ToList();
         var changes = Changes(entries).ToList();
-        if (changes.Count == 0)
+        if (changes.Count == 0 && !UsersWithChangedRoles(entries).Any())
             return;
 
         var outbox = services.GetRequiredKeyedService<IOutbox>(IdentityModuleTables.Schema);
@@ -82,10 +82,12 @@ internal sealed class AppUserEventsInterceptor(
         foreach (var login in Of<IdentityUserLogin<Guid>>(entries, EntityState.Deleted))
             yield return Event(login.UserId, new LoginRemovedIntegrationEvent(login.UserId, login.LoginProvider));
 
-        // Who changes roles loads all roles of that user (IdentityAppUserStore), so the tracked ones are all of them.
-        foreach (var user in UsersWithChangedRoles(entries))
+        // Who changes roles loads all roles of that user for the same level, so the tracked ones are all of them. The
+        // event lists the roles of the tenant (or the app), not those on a unit.
+        var rows = entries.Where(entry => entry.Entity is not AppUserRoleRow { UnitId: not null }).ToList();
+        foreach (var user in UsersWithChangedRoles(rows))
         {
-            var roles = RolesOf(user, entries, EntityState.Added, EntityState.Unchanged);
+            var roles = RolesOf(user, rows, EntityState.Added, EntityState.Unchanged);
             yield return Event(user, new AppUserRolesChangedIntegrationEvent(user, roles));
         }
     }
@@ -100,7 +102,7 @@ internal sealed class AppUserEventsInterceptor(
         [
             .. states.SelectMany(state => Of<AppUserRoleRow>(entries, state))
                 .Where(role => role.UserId == user)
-                .Select(role => role.Role)
+                .Select(role => role.UnitId is { } unit ? $"{role.Role}@{unit}" : role.Role)
                 .Order(StringComparer.Ordinal),
         ];
 

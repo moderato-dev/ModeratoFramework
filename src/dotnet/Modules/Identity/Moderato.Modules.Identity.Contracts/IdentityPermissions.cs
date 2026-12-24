@@ -1,0 +1,54 @@
+namespace Moderato.Modules.Identity.Contracts;
+
+/// <summary>The identity module's permissions, one per action (<c>ManageRoles</c>).</summary>
+public static class IdentityPermissions
+{
+    /// <summary>Read the roles and the permissions a role can have.</summary>
+    public const string RolesRead = "identity.roles.read";
+
+    /// <summary>Create an own role.</summary>
+    public const string RolesCreate = "identity.roles.create";
+
+    /// <summary>Copy a role to a new own role.</summary>
+    public const string RolesCopy = "identity.roles.copy";
+
+    /// <summary>Change the name, description and permissions of an own role.</summary>
+    public const string RolesEdit = "identity.roles.edit";
+
+    /// <summary>Delete an own role; its users lose it.</summary>
+    public const string RolesDelete = "identity.roles.delete";
+
+    /// <summary>Switch a static role off.</summary>
+    public const string RolesDisable = "identity.roles.disable";
+
+    /// <summary>Switch a static role on again.</summary>
+    public const string RolesEnable = "identity.roles.enable";
+
+    /// <summary>Choose which roles every user gets.</summary>
+    public const string RolesSetDefault = "identity.roles.set-default";
+
+    /// <summary>Read the roles of a user.</summary>
+    public const string RoleAssignmentsRead = "identity.role-assignments.read";
+
+    /// <summary>Give a role to a user.</summary>
+    public const string RoleAssignmentsAssign = "identity.role-assignments.assign";
+
+    /// <summary>Take a role from a user.</summary>
+    public const string RoleAssignmentsRemove = "identity.role-assignments.remove";
+
+    /// <summary>Every permission of the module.</summary>
+    public static IReadOnlyList<string> All { get; } =
+    [
+        RolesRead,
+        RolesCreate,
+        RolesCopy,
+        RolesEdit,
+        RolesDelete,
+        RolesDisable,
+        RolesEnable,
+        RolesSetDefault,
+        RoleAssignmentsRead,
+        RoleAssignmentsAssign,
+        RoleAssignmentsRemove,
+    ];
+}

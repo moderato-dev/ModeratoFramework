@@ -17,6 +17,9 @@ public static class IdentityModuleTables
     public const int ProviderKeyMaxLength = 256;
 
     internal const string RolesTableName = "AppUserRoles";
+    internal const string ManagedRolesTableName = "Roles";
+    internal const string RoleKeyIndex = "UX_Roles_Key";
+    internal const string RoleNameIndex = "UX_Roles_Name";
     internal const string TenantIdColumn = "TenantId";
 
     // An OpenID Connect sub is case sensitive: two subjects that differ in case only are two people.

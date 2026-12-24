@@ -24,6 +24,10 @@ public sealed class ModeratoIdentityOptions
     public IDictionary<string, IList<string>> RoleMap { get; } =
         new Dictionary<string, IList<string>>(StringComparer.Ordinal);
 
+    /// <summary>External claim type and value → a Moderato role, next to <see cref="RoleMap"/>: for claims of several
+    /// types, such as Entra ID groups and app roles.</summary>
+    public IList<ClaimMapping> ClaimMappings { get; } = [];
+
     /// <summary>
     /// Role → permissions, the Configuration role provider (<c>"teller": ["banking.accounts.open"]</c>). Unmapped roles
     /// grant nothing.
@@ -51,6 +55,19 @@ public sealed class ModeratoIdentityOptions
             ? SignInPolicyKind.Open
             : SignInPolicyKind.InviteOnly
         };
+}
+
+/// <summary>One claim that gives a role (<c>Moderato:Identity:ClaimMappings</c>).</summary>
+public sealed class ClaimMapping
+{
+    /// <summary>The claim type, e.g. <c>groups</c>.</summary>
+    public string ClaimType { get; set; } = "";
+
+    /// <summary>The claim value, compared exactly, e.g. the object id of the group.</summary>
+    public string Value { get; set; } = "";
+
+    /// <summary>The role it gives.</summary>
+    public string Role { get; set; } = "";
 }
 
 /// <summary>One sign-in scheme's sign-in policy (<c>Moderato:Identity:Schemes:&lt;scheme&gt;</c>).</summary>
@@ -142,6 +159,12 @@ internal sealed class ModeratoIdentityOptionsValidator : IValidateOptions<Modera
         if (options.RoleSource.Kind == RoleSourceKind.Claims && options.RoleSource.Schemes.Count == 0)
             failures.Add(
                 $"{IdentityDefaults.SectionName}:RoleSource:Schemes must list the sign-in schemes whose claims count.");
+        failures.AddRange(options.ClaimMappings.Index()
+            .Where(mapping => string.IsNullOrWhiteSpace(mapping.Item.ClaimType)
+                || string.IsNullOrWhiteSpace(mapping.Item.Value)
+                || string.IsNullOrWhiteSpace(mapping.Item.Role))
+            .Select(mapping => $"{IdentityDefaults.SectionName}:ClaimMappings:{mapping.Index} needs ClaimType, Value "
+                + "and Role."));
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 }

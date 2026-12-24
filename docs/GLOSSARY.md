@@ -16,6 +16,11 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
+|Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
+|Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
+|Role level|Where a role is given: the app, a tenant or a unit; code says which fit|-|ADR-0061 (`RoleLevels`)|
+|Default role|A role every user of the tenant gets: existing users when it becomes default, new users when they join|-|ADR-0062|
+|Access resolver|Loads what the current user may do on every level, once per request|-|ADR-0061 (`IAccessResolver`)|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
 |Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|

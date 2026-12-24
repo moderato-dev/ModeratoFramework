@@ -16,3 +16,14 @@ Moderato.Modules.Identity.IdentityModuleUser.IdentityModuleUser() -> void
 Moderato.Modules.Identity.IdentityModuleUser.IdentityModuleUser(string! userName) -> void
 Moderato.Modules.Identity.IdentityModuleUser.IsEnabled.get -> bool
 Moderato.Modules.Identity.IdentityModuleUser.IsEnabled.set -> void
+Moderato.Modules.Identity.IdentityModule
+Moderato.Modules.Identity.IdentityModule.IdentityModule() -> void
+Moderato.Modules.Identity.IdentityModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modules.Identity.IdentityModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+Moderato.Modules.Identity.IdentityModule.Name.get -> string!
+Moderato.Modules.Identity.IdentityModuleBuilder.ManageRoles(System.Action<Moderato.Modules.Identity.ManagedRolesBuilder!>? configure = null) -> Moderato.Modules.Identity.IdentityModuleBuilder!
+Moderato.Modules.Identity.ManagedRolesBuilder
+Moderato.Modules.Identity.ManagedRolesBuilder.AllowOwnRoles(Moderato.AspNetCore.Identity.RoleLevels levels) -> Moderato.Modules.Identity.ManagedRolesBuilder!
+Moderato.Modules.Identity.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.ManagedRolesBuilder!
+Moderato.Modules.Identity.ManagedRolesBuilder.UseUnits<TUnits>() -> Moderato.Modules.Identity.ManagedRolesBuilder!
+const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!

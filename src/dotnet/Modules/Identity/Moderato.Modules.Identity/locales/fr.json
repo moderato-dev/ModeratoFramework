@@ -6,5 +6,18 @@
   "audit.security.key-revoked": "Clé révoquée",
   "audit.security.consent-given": "Accès accordé à une application",
   "audit.security.consent-withdrawn": "Accès retiré à une application",
-  "audit.security.tenant-suspended": "Locataire suspendu"
+  "audit.security.tenant-suspended": "Locataire suspendu",
+  "identity.role-not-found": "Ce rôle n'existe pas.",
+  "identity.role-name-invalid": "Saisissez un nom de 128 caractères au maximum.",
+  "identity.permissions-unknown": "L'application ne connaît pas une ou plusieurs de ces autorisations.",
+  "identity.role-name-taken": "Un autre rôle porte ce nom. Choisissez-en un autre.",
+  "identity.role-read-only": "Ce rôle est fixe. Copiez-le dans un nouveau rôle pour le modifier.",
+  "identity.role-not-static": "Seul un rôle fixe peut être désactivé. Supprimez plutôt ce rôle.",
+  "identity.role-disabled": "Ce rôle est désactivé.",
+  "identity.role-level": "Ce rôle ne peut pas être attribué ici.",
+  "identity.permissions-not-held": "Vous ne pouvez pas donner des autorisations que vous n'avez pas.",
+  "identity.default-role-users-changed": "Le nombre d'utilisateurs a changé. Vérifiez et confirmez à nouveau.",
+  "identity.too-many-roles": "Cet utilisateur a ici le nombre maximal de rôles. Attribuez un rôle à un niveau supérieur.",
+  "identity.user-not-found": "Cet utilisateur n'existe pas.",
+  "identity.unit-not-found": "Cette unité n'existe pas."
 }

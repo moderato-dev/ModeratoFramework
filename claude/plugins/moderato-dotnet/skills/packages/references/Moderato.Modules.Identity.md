@@ -2,7 +2,7 @@
 
 Status: stores the app users of `oidc` and `persona` sign-ins and the in-app accounts of `local`. Not yet: `windows` and `local` accounts as logins of an app user (#165), one user across tenants, passkeys (Identity schema version 3), register/reset endpoints.
 
-The identity module (ADR-0062): ASP.NET Core Identity on EF Core, in the module's own schema `identity`, is the app user store of [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md). One record per app user (`IdentityModuleUser : IdentityUser<Guid>`); its `Id` is the app user id, kept over restarts. No Identity roles: roles come from the role source. The tables come from [`.Migrations`](Moderato.Modules.Identity.Migrations.md). Terms: `docs/GLOSSARY.md`.
+The identity module (ADR-0062): ASP.NET Core Identity on EF Core, in the module's own schema `identity`, is the app user store of [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md). One record per app user (`IdentityModuleUser : IdentityUser<Guid>`); its `Id` is the app user id, kept over restarts. No Identity roles: roles come from the role source, or are managed in the app with `ManageRoles` (ADR-0061). The tables come from [`.Migrations`](Moderato.Modules.Identity.Migrations.md). Terms: `docs/GLOSSARY.md`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity" />` in the host; `Moderato.Modules.Identity.Migrations` in the Migrator.
@@ -37,20 +37,55 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 |-|-|
 |Sign-in (every BFF scheme)|User, tenant and session (the session keeps IP and device), scheme|
 |Refused sign-in (local form, app users)|A known user by ID; else nobody: never the typed name. Scheme, reason, time. No session: there is none yet|
-|Role change of an app user: `IAppUserStore` (`SetRolesAsync`, `UpdateAsync`), sign-in or refresh|Roles added and removed, tenant, the user who did it (none at a sign-in or refresh); stored in the transaction of the change. Not role claims of local accounts (`AddClaimAsync`): record those yourself|
+|Role change of an app user: `IAppUserStore` (`SetRolesAsync`, `UpdateAsync`), sign-in, refresh or the endpoints of `ManageRoles`|Roles added and removed (on a unit: `role@unitId`), tenant, the user who did it (none at a sign-in or refresh); stored in the transaction of the change. Not role claims of local accounts (`AddClaimAsync`): record those yourself|
 
 An e-mail never links a login: an unknown login with a known e-mail is a new app user. Linking = `IAppUserResolver` with verified claims.
 
 Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in form knows no tenant: create local accounts outside a tenant.
+
+## Manage roles in the app
+```csharp
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString("Identity", fallbackName: "Default")
+    .UseUsersPerTenant()
+    .ManageRoles(roles => roles
+        .AllowOwnRoles(RoleLevels.Tenant)     // opt-in; leave out: static roles only, no create or copy endpoints
+        .UseUnits<Classes>()));               // IRoleUnits, only when a role fits RoleLevels.Unit
+builder.AddModeratoIdentity(i => i
+    .AddRole("admin", RoleLevels.App | RoleLevels.Tenant, [.. IdentityPermissions.All, .. SchoolPermissions.All])
+    .AddRole("teacher", RoleLevels.Tenant | RoleLevels.Unit, SchoolPermissions.ListsRead));
+```
+Host: add `IdentityModule.ModuleName` to `AuditedModules(...)`. Not with roles from claims (one role source): the host does not start; nor with a static role without a level.
+
+|Level|Who|
+|-|-|
+|`App`|Every user of an app without tenants; with tenants the platform users|
+|`Tenant`|The users of one tenant. Every tenant has its own roles, switches and default roles|
+|`Unit`|One unit; `IRoleUnits.ExistsAsync(unitId)` says which exist in the tenant|
+
+|Endpoint (`/api/moderato/identity`)|Permission `identity.…`|What|
+|-|-|-|
+|`GET /roles` · `/roles/{role}` · `/roles/permissions`|`roles.read`|Static and own roles with their number of users · one · the permissions a role can have, `isHeld` = the caller may give it|
+|`POST /roles` · `POST /roles/{role}/copy`|`roles.create` · `roles.copy`|A new own role · from a static or own role; 409 `identity.role-name-taken`|
+|`PUT /roles/{role}` with `If-Match` · `DELETE /roles/{role}`|`roles.edit` · `roles.delete`|Own roles only (422 `identity.role-read-only`); a deleted role is taken from its users|
+|`POST /roles/{role}/disable` · `/enable`|`roles.disable` · `roles.enable`|Static roles: off = grants nothing, assignments stay|
+|`GET /roles/{role}/default` · `POST` · `DELETE`|`roles.set-default`|Number of existing users that would get it · make default with that number as `confirmedUsers` (409 `identity.default-role-users-changed` when it changed) · no longer default, nobody loses it|
+|`GET /users/{userId}/roles` · `PUT` · `DELETE /users/{userId}/roles/{role}?unitId=`|`role-assignments.read` · `.assign` · `.remove`|Without `unitId`: the whole tenant (or app)|
+
+- Nobody gives what they do not have: a permission added to a role, a role assigned, removed, made default or switched on needs all of those permissions with the caller (422 `identity.permissions-not-held`).
+- At most 500 roles per user and level, `LimitRolesPerUser(n)` up to 1,000 (422 `identity.too-many-roles`: give one role on a higher level).
+- A change works from the next request: `RoleRefresh` becomes `EveryRequest` unless the configuration sets it. Role → permissions: at most one query per tenant per second and instance.
+- `IAccessResolver` (`.Contracts`): the current user's permissions for the tenant and per unit, loaded once per request. Endpoint policies see the tenant (or app) level only; for a unit ask `access.Has(permission, unitId)` in the handler, for a menu `HasOnAnyLevel`.
+- Audit: entities `role` and `role-assignment`, scopes `audit.identity.role-…`; each role change of a user is a security event too.
 
 ## Events
 Published through the module's outbox, in the transaction of the change, also for a change with `UserManager`; a change that fails or rolls back publishes nothing. The host needs messaging (`AddModeratoMessaging`), else it does not start. Contracts: [`.Contracts`](Moderato.Modules.Identity.Contracts.md).
 
 |Event|When|
 |-|-|
-|`AppUserCreated`|A new app user (first sign-in, or `CreateAsync`)|
+|`AppUserCreated`|A new app user (first sign-in, or `CreateAsync`); it has the default roles|
 |`LoginAdded` · `LoginRemoved`|A login is added, the first one included · removed (`UserManager.RemoveLoginAsync`)|
-|`AppUserRolesChanged`|The roles differ after a sign-in, refresh or change; the first roles of a new user too. Same roles: nothing|
+|`AppUserRolesChanged`|The roles differ after a sign-in, refresh or change; the first roles of a new user too. Same roles: nothing. Not for a role on a unit|
 |`AppUsersMerged`|Contract only; merging is #231|
 
 The tenant is the message's `tenant-id` header, not in the body. Partition key: the app user id, so one user's events stay in order.
@@ -60,9 +95,10 @@ The tenant is the message's `tenant-id` header, not in the body. Partition key: 
 |-|-|-|
 |`UseSqlServer(connectionString)` · `UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|required|The module's database (convention: connection string `Identity`, else `Default` = the app's database, one schema per module); the name is read when the first DbContext is built|
 |`UseUsersPerTenant()`|none: an app with tenants must choose|The user scope|
+|`ManageRoles(roles => …)`|off|Roles managed in the app; `AllowOwnRoles(levels)`, `UseUnits<T>()`, `LimitRolesPerUser(n)`|
 |`IdentityOptions`|ASP.NET Core's|Password rules, lockout (5 failures → 5 min), `RequireConfirmedAccount`, user name characters|
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0062 · ADR-0036 · ADR-0005 (module migrations)
-- Other modules key on the app user id and follow the events, never these tables. Roles in the `AppUserRoles` table change only through `IAppUserStore` (the event lists all roles of the user).
+- Other modules key on the app user id and follow the events, never these tables. Roles in the `AppUserRoles` table change only through `IAppUserStore` or the endpoints of `ManageRoles` (the event lists all roles of the user).
 - Login keys: provider 128, key 256 characters (`IdentityModuleTables`): fits a SQL Server index key and an OpenID Connect `sub`. Other text columns: `StringLengths.Default`; password hash, stamps, phone number, claims, tokens and the provider display name are explicitly `nvarchar(max)`, as ASP.NET Core Identity maps them.
