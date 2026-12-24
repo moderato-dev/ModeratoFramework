@@ -108,7 +108,7 @@ public sealed class StoringTheSession
 
         using var logout = await browser.NavigateAsync(logoutUrl + "&returnUrl=%2F");
 
-        Assert.DoesNotContain(sessions.Keys, key => key.StartsWith("bff:s:", StringComparison.Ordinal));
+        Assert.DoesNotContain(sessions.Keys, IsSession);
     }
 
     [Fact]
@@ -154,6 +154,51 @@ public sealed class StoringTheSession
         time.Advance(TimeSpan.FromHours(2));
         await store.RenewAsync(key, ticket, context, ct);
 
-        Assert.DoesNotContain(sessions.Keys, entry => entry.StartsWith("bff:s:", StringComparison.Ordinal));
+        Assert.DoesNotContain(sessions.Keys, IsSession);
     }
+
+    [Fact]
+    public async Task A_renewed_session_still_expires_90_days_after_the_sign_in()
+    {
+        var sessions = new FakeTimeCache(new FakeTimeProvider());
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddKeyedSingleton<IDistributedCache>(
+                BffDefaults.SessionStoreKey,
+                sessions));
+        var expiry = app.Time.GetUtcNow().AddDays(90);
+        using var browser = await app.SignedInBrowserAsync(Jan);
+        var session = Assert.Single(sessions.Keys, IsSession);
+        var issued = (await app.StoredTicketAsync(browser)).Properties.IssuedUtc;
+        Assert.Equal(expiry, sessions.AbsoluteExpirationOf(session));
+
+        app.Time.Advance(TimeSpan.FromDays(20));   // past half the idle timeout: this request renews the session
+        using var response = await browser.FetchAsync("/bff/user");
+
+        Assert.NotEqual(issued, (await app.StoredTicketAsync(browser)).Properties.IssuedUtc);
+        Assert.Equal(expiry, sessions.AbsoluteExpirationOf(session));
+    }
+
+    [Fact]
+    public async Task Signing_in_again_in_the_same_browser_removes_the_old_key()
+    {
+        var time = new FakeTimeProvider();
+        var sessions = new FakeTimeCache(time);
+        var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new BffOptions(), time);
+        var ticket = new AuthenticationTicket(
+            new ClaimsPrincipal(new ClaimsIdentity("test")),
+            new AuthenticationProperties(),
+            "cookie");
+        var context = new DefaultHttpContext { RequestServices = new ServiceCollection().BuildServiceProvider() };
+        var ct = TestContext.Current.CancellationToken;
+        var oldKey = await store.StoreAsync(ticket, context, ct);
+        await store.RetrieveAsync(oldKey, context, ct);   // the browser sends its cookie along with the new sign-in
+
+        var newKey = await store.StoreAsync(ticket, context, ct);
+
+        Assert.DoesNotContain(BffTicketStore.KeyPrefix + oldKey, sessions.Keys);
+        Assert.Contains(BffTicketStore.KeyPrefix + newKey, sessions.Keys);
+        Assert.Single(sessions.Keys, IsSession);
+    }
+
+    private static bool IsSession(string key) => key.StartsWith("bff:s:", StringComparison.Ordinal);
 }
