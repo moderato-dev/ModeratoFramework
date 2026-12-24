@@ -60,6 +60,7 @@ public sealed class AuditingEveryAggregate(
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Folder (= namespace) per aggregate: events `Events/`, errors `Errors/` (each `DomainError` nested in a static `<Aggregate>Errors`), event handlers `EventHandlers/`, jobs + args `Jobs/`; no folder per use case in Application/Api|`FoldersFollowTheAggregate()`|ADR-0001|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
+|Enums in contracts are strings on the wire|`EnumsAreStringsOnTheWire()`|[api.md](../../dotnet-backend/references/api.md)|
 |Permissions are `<module>.<area>.<action>`, kebab-case (`hrModule` → `hr-module.…`)|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
