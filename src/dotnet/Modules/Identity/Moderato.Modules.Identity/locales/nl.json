@@ -1,0 +1,15 @@
+{
+  "identity.role-not-found": "Deze rol bestaat niet.",
+  "identity.role-name-invalid": "Vul een naam in van hoogstens 128 tekens.",
+  "identity.permissions-unknown": "De app kent een of meer van deze rechten niet.",
+  "identity.role-name-taken": "Een andere rol heeft deze naam al. Kies een andere.",
+  "identity.role-read-only": "Deze rol ligt vast. Kopieer ze naar een nieuwe rol om ze te wijzigen.",
+  "identity.role-not-static": "Alleen een vaste rol kan worden uitgeschakeld. Verwijder deze rol.",
+  "identity.role-disabled": "Deze rol is uitgeschakeld.",
+  "identity.role-level": "Deze rol kan hier niet worden gegeven.",
+  "identity.permissions-not-held": "Je kunt geen rechten geven die je zelf niet hebt.",
+  "identity.default-role-users-changed": "Het aantal gebruikers is veranderd. Kijk opnieuw en bevestig.",
+  "identity.too-many-roles": "Deze gebruiker heeft hier het maximale aantal rollen. Geef één rol op een hoger niveau.",
+  "identity.user-not-found": "Deze gebruiker bestaat niet.",
+  "identity.unit-not-found": "Deze eenheid bestaat niet."
+}

@@ -24,6 +24,7 @@ builder.AddModeratoIdentity(i => i
   "Schemes": { "Moderato.Bff.OpenIdConnect": { "SignIn": "Open", "DefaultRoles": [ "customer" ] } },
   "RoleSource": { "Kind": "Claims", "Schemes": [ "Moderato.Bff.OpenIdConnect" ], "ClaimType": "roles" },
   "RoleMap": { "bank-teller": [ "teller" ] },
+  "ClaimMappings": [ { "ClaimType": "groups", "Value": "<group object id>", "Role": "teller" } ],
   "RolePermissions": { "teller": [ "banking.accounts.read", "banking.accounts.open" ] } } }
 ```
 
@@ -34,7 +35,7 @@ builder.AddModeratoIdentity(i => i
 |Known login|Its app user|
 |Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
 |Disabled app user / refused|403 `identity.sign-in-refused`, no session|
-|Roles|Role source at each sign-in, copied onto the app user; personas take the roles of `personas.json`|
+|Roles|Role source at each sign-in; claims and an own source are copied onto the app user, stored roles are never written back; personas take the roles of `personas.json`|
 |Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|
 
 Every sign-in scheme goes through the app users: an additional BFF sign-in scheme that does not (only OpenID Connect and `persona` do) stops the host at start, and a cookie sign-in past `AppUserSignIn` throws.
@@ -51,7 +52,7 @@ Tenant: sign-in and role refresh run in a scope of their own, in the tenant the 
 |Mode|In code|What happens|
 |-|-|-|
 |The identity provider|`i.UseProviderManagedUsers(roleMap, claimType?, scheme?)`|Everyone the provider lets in gets a minimal stored app user (id, login, name) at the first sign-in; claims become static roles through `roleMap` at every sign-in; no management endpoints. A policy in `Schemes:<scheme>` or `UseSignInPolicy<T>` stays|
-|The app|Default (`RoleSource:Kind = Database`)|Roles are kept in the store; management module: #230, #99|
+|The app|Default (`RoleSource:Kind = Database`)|Roles are kept in the store. Endpoints to manage them: `ManageRoles` of the [identity module](Moderato.Modules.Identity.md); screens: #442|
 
 ```csharp
 builder.AddModeratoIdentity(i => i
@@ -66,12 +67,14 @@ One role source per app; never two together.
 |`RoleSource:Kind`|Roles from|
 |-|-|
 |`Database` (default)|`AppUser.Roles` in the store, managed in the app|
-|`Claims`|`ClaimType` values of a sign-in through a scheme in `Schemes`, mapped by `RoleMap`; other schemes and refreshes keep the roles copied at the last sign-in|
+|`Claims`|`ClaimType` values of a sign-in through a scheme in `Schemes`, mapped by `RoleMap`, and the claims of `ClaimMappings`; other schemes and refreshes keep the roles copied at the last sign-in|
 |Own (`UseRoleSource<T>()`)|Anything else; wins over `Kind`|
 
 `GetRolesAsync(user, scheme, signIn, ct)`: `scheme` is set by the framework (never an identity provider claim); `signIn` is the scheme's principal at sign-in, `null` at a refresh.
 
 Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min, re-issues the cookie each check) or `EveryRequest` (re-issues the cookie only when the claims changed). A changed role reaches the session then; a deleted or disabled app user loses the session.
+
+Static roles: `AddRole(role, permissions)`, or `AddRole(role, RoleLevels.Tenant | RoleLevels.Unit, permissions)` in an app that manages its roles; all of them: `IStaticRoles`. `IRolePermissions.GetAsync(roles)` = the permissions over all role providers; a provider that answers `true` to `IsRoleDisabledAsync` switches the role off for all.
 
 ## Persona sign-in
 `personas.json` in the content root (the fake OIDC provider reads the same file): `[{ "id", "name", "tenant", "tenantId", "roles": [], "email" }]` (`tenant` = the slug, shown; `tenantId` = the GUID, issued as claim; a tenant without its tenantId refuses to start). `GET /bff/login?scheme=persona&persona=<id>&returnUrl=/x` signs in and redirects; unknown id 400 `identity.unknown-persona`. Allowed only in `Personas:Environments` (default `Development`, `Testing`) and never in Production, whatever the list says: elsewhere the host refuses to start (`OptionsValidationException`). The sign-in is a plain `GET`, so a link on another site can sign a test environment's browser in as a persona (login CSRF): acceptable for test environments only, one more reason it never runs in Production.
@@ -82,7 +85,8 @@ Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (de
 |`Schemes:<scheme>:SignIn`|`InviteOnly` (`persona`: `Open`)|Sign-in policy of a first sign-in|
 |`Schemes:<scheme>:DefaultRoles`|—|Roles of an app user `Open` creates|
 |`RoleSource:Kind` · `ClaimType` · `Schemes`|`Database` · `roles` · —|The role source; `Claims` needs `Schemes`|
-|`RoleMap`|—|External role → Moderato roles|
+|`RoleMap`|—|External role (value of `ClaimType`) → Moderato roles|
+|`ClaimMappings`|—|`ClaimType` + `Value` → `Role`, for claims of other types, such as Entra ID groups; an incomplete one stops the start|
 |`RolePermissions`|—|Configuration role provider: role → permissions|
 |`RoleRefresh` · `RoleRefreshInterval`|`Interval` · 15 min|Role refresh|
 |`Personas:Environments` · `Personas:File`|`Development`, `Testing` · `personas.json`|Persona sign-in (Production never)|

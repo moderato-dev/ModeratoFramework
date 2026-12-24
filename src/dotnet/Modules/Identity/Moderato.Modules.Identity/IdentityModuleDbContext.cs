@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.EntityFrameworkCore.Concurrency;
 using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Modules.Identity.Domain;
 
 namespace Moderato.Modules.Identity;
 
@@ -22,6 +25,34 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
     }
 
     public DbSet<AppUserRoleRow> AppUserRoles => Set<AppUserRoleRow>();
+
+    public DbSet<Role> ManagedRoles => Set<Role>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        var joining = Joining();
+        if (joining.Count > 0)
+            AddDefaultRoles(joining, [.. DefaultRoles()]);
+
+        BeforeSave();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override async Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        var joining = Joining();
+        if (joining.Count > 0)
+            AddDefaultRoles(joining, await DefaultRoles().ToListAsync(cancellationToken));
+
+        BeforeSave();
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    protected virtual void BeforeSave()
+    {
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -66,11 +97,49 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
         builder.Entity<AppUserRoleRow>(role =>
         {
             role.ToTable(IdentityModuleTables.RolesTableName);
-            role.HasKey(r => new { r.UserId, r.Role });
+            role.HasKey(r => r.Id).IsClustered(false);
+            role.HasIndex(r => new { r.UserId, r.UnitId, r.Role }).IsUnique().IsClustered().HasFilter(null);
+            role.HasIndex(r => r.Role);
             role.Property(r => r.Role)
                 .HasMaxLength(StringLengths.Default)
                 .UseCollation(IdentityModuleTables.KeyCollation);
             role.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(r => r.UserId);
         });
+        builder.Entity<Role>(role =>
+        {
+            role.ToTable(IdentityModuleTables.ManagedRolesTableName);
+            role.Property(r => r.Id).ValueGeneratedNever();
+            role.Property(r => r.Key).UseCollation(IdentityModuleTables.KeyCollation);
+            role.Property(r => r.Name).HasMaxLength(StringLengths.Name);
+            role.Property(r => r.PermissionList).HasColumnType(Unbounded);
+            role.Ignore(r => r.Permissions);
+            role.HasIndex(r => r.Key, IdentityModuleTables.RoleKeyIndex).IsUnique();
+            role.HasIndex(r => r.Name, IdentityModuleTables.RoleNameIndex).IsUnique().HasFilter("[Name] IS NOT NULL");
+            role.HasVersion();
+            role.HasAuditColumns();
+        });
+    }
+
+    // Here, not in the app user store: a user made with UserManager gets the default roles too.
+    private List<IdentityModuleUser> Joining() =>
+    [
+        .. ChangeTracker.Entries<IdentityModuleUser>()
+            .Where(user => user.State == EntityState.Added)
+            .Select(user => user.Entity),
+    ];
+
+    private IQueryable<string> DefaultRoles() => ManagedRoles.AsNoTracking().Where(r => r.IsDefault).Select(r => r.Key);
+
+    private void AddDefaultRoles(List<IdentityModuleUser> joining, List<string> roles)
+    {
+        foreach (var user in joining)
+        {
+            var given = AppUserRoles.Local
+                .Where(row => row.UserId == user.Id && row.UnitId is null)
+                .Select(row => row.Role);
+            AppUserRoles.AddRange(
+                roles.Except([.. given], StringComparer.Ordinal).Select(
+                    role => new AppUserRoleRow { UserId = user.Id, Role = role }));
+        }
     }
 }

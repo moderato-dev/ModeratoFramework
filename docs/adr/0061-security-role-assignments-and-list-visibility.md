@@ -54,6 +54,7 @@ Accepted · security · 2026-12-23
 |Always store all higher keys|Impossible with levels a tenant defines; the app decides|
 
 ## Consequences
+- Built in #230: a role row has a tenant column and one unit column for every unit type (a unit id is unique over all types), so a new unit type needs no migration.
 - #230 builds the database role provider, #297 members, inheritance and the list filter, #295 settles the unit model.
 - The skill for lists carries the choice table above.
 - An app that outgrows the 1,000 ids needs a migration that fills the higher key.
