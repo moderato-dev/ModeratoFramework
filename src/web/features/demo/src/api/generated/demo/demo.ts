@@ -9,7 +9,7 @@ import type {
   DemoResponse,
   ListDemoParams,
   PagedResultOfDemoResponse
-} from '../model/index.js';
+} from './model/index.js';
 
 import { apiFetch } from '../fetch.js';
 
