@@ -1,4 +1,4 @@
-import { Breadcrumb } from '../../components.js';
+import { Breadcrumb, Button, Link, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { userEvent } from 'storybook/test';
@@ -55,6 +55,21 @@ export const Phone: Story = {
   render: () => (
     <div style={{ width: '20rem' }}>
       <BreadcrumbDemo />
+    </div>
+  ),
+};
+export const PhoneHeader: Story = {
+  render: () => (
+    <div style={{ width: '21rem' }}>
+      <Stack direction="row" justify="between" align="center" wrap>
+        <Link to="/desks" variant="standalone">
+          Desks
+        </Link>
+        <BreadcrumbDemo />
+        <Stack direction="row" align="center" wrap>
+          <Button size="sm">Sign out</Button>
+        </Stack>
+      </Stack>
     </div>
   ),
 };

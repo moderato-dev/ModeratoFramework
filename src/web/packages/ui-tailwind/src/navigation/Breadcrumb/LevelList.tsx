@@ -53,6 +53,7 @@ export function LevelList({
         className={styles['list__options']}
         items={options}
         selectionMode="single"
+        escapeKeyBehavior="none"
         selectedKeys={selectedId === undefined ? [] : [selectedId]}
         onSelectionChange={(keys: Selection) => {
           // Choosing the current one again empties the selection: also a jump, up to that level.
