@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { normalizePath, type Plugin, type UserConfig } from 'vite';
 import { bind, type Binding, type BindingOptions } from './binding.js';
 import { componentsModule, lazyModule, lazyPrefix, typesFile } from './generated-code.js';
-import { findContractPackages, findPackage } from './packages.js';
+import { findContractPackages, findPackage, type ContractPackage } from './packages.js';
 
 export interface ModeratoUiOptions extends BindingOptions {
   /** The written file with which `tsc` checks the binding. Default `src/ui.gen.ts`; `false`: none (not an app). */
@@ -38,6 +38,19 @@ function componentChunks(sources: string[], appRoot: string, user: UserConfig): 
   };
 }
 
+// Contract packages and all their users go through Vite: Node would load the unbound components and a second React context.
+// The sets are often development dependencies of a feature, so they are looked up on their own.
+function inlinedPackages(sources: string[], appRoot: string, contracts: ContractPackage[]) {
+  const sets = sources.filter((source) => !source.startsWith('.'));
+  const ofSets = sets.flatMap((source) => {
+    const dir = findPackage(source, appRoot);
+    return dir ? findContractPackages(dir) : [];
+  });
+  return [
+    ...new Set([...sets, ...[...contracts, ...ofSets].flatMap((c) => [c.name, ...c.usedBy])]),
+  ];
+}
+
 /**
  * Binds the UI contracts at build time: `<contract package>/components` becomes the components of the combined sets.
  * A contract without an implementation stops a build; in development only that component shows the error.
@@ -66,14 +79,13 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       isPreview = env.isPreview ?? false;
       const appRoot = resolve(user.root ?? '.');
       const contracts = findContractPackages(appRoot);
-      // The contract packages and every package that uses them go through Vite, else Node loads the unbound components.
-      const inlined = [...new Set(contracts.flatMap((c) => [c.name, ...c.usedBy]))];
+      const sources = [...options.combine, ...Object.values(options.replace ?? {})];
+      const inlined = inlinedPackages(sources, appRoot, contracts);
       const installed = [...options.combine, ...contracts.map((c) => c.name)].filter(
         (name) => !name.startsWith('.') && findPackage(name, appRoot)?.includes('node_modules'),
       );
       // pnpm may install a contract package once per set of peers; React contexts need a single copy.
       const dedupe = contracts.map((c) => c.name).filter((name) => findPackage(name, appRoot));
-      const sources = [...options.combine, ...Object.values(options.replace ?? {})];
       return {
         ...componentChunks(sources, appRoot, user),
         resolve: { dedupe },

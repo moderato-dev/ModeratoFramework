@@ -964,7 +964,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@moderato-dev/api@file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-xSyUbE3+QgHkNxB/ODsS7GRnuOcbTwb1xQ6OZ46mXwZJf8dJwyQx6R4x7MvUVv0R3lToS9owm3hDR6A+kPLs/Q==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-KHR4jw11PIEgYNG3oV2fSOV4HeQH9d8jySMJT5Tww8lVvRwlRVa467BpfLY8vt7Pt9taGfhkkcCCAsr5S0Co1g==, tarball: file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -976,21 +976,21 @@ packages:
         optional: true
 
   '@moderato-dev/eslint-config@file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-/KEkD1S2tk9cZ4NL6FW/+5Gb9CObGPnJiAGGaJRk2Zch4iVWJP/xqeTOKVwUjZqG7AfdacIepdn5dr3nRUsJ6A==, tarball: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-4v+H6f270aXnULZHQcFyEAjDXNpxzHfeRLqMQKVHUlm/IdJbct8QVZubvkvX6d/LQ8Z/X1rKSYXCB1PvG3Sdvg==, tarball: file:../../.npm-local/moderato-dev-eslint-config-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       eslint: ^9.39.0
       typescript: '>=6.0.0 <6.1.0'
 
   '@moderato-dev/generators@file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-Z5Vi4Dulfq9Q1KeTI4eabaAMm36mR98Me9R1H0qYpcnmlYe23ln2yhTKNGXC6A/0J4f+TCP+eUn2tcaJXaGqog==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-GDrIRJtYUney2Fg8j819Yazgtt08Iixi6yi6jeIaaLak56CXOUqLGNQhbOW9nJjzoFulZAJ4snKyzuV5PhPNpQ==, tarball: file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@turbo/gen': ^2.11.0
       typescript: '>=6.0 <6.1'
 
   '@moderato-dev/i18n@file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-Vkm5J9ydiTCK5Mo3ABa6X0eT7YMTGp/4TVjF/H/IK8gKD5ehTbBZkKHPDHQwVCv1O6M2B1RnMsl3x/V0Vn7C/w==, tarball: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-yqkmR1w6DfRJYDwITaDA1R2yuqboAmYggQiMD9aHAX97nvSXzwT/IMxLLzfodrOHxIJHukrkdJc4/CXKhUjeYA==, tarball: file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
     peerDependencies:
@@ -1001,12 +1001,12 @@ packages:
         optional: true
 
   '@moderato-dev/shell@file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-a/ycKabKln+moIVLG1Z6IkDnBuO4va6d1s5P7q9yxEA0Rav5qPoGJ+OdKJYOGq2ofntUUF6F0SajIM12/NWUSw==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-/gjzmNskbP+K2WlXf/3hALsRyDYn1nrFco2LbghfegzlzuvdrrKcoxLtBVkoUUUNU2jh29J8v5+C9KmwR2vIkA==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato-dev/api': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-api-0.0.0-dev.tgz
-      '@moderato-dev/i18n': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
-      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/api': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/lane-e/.npm-local/moderato-dev-api-0.0.0-dev.tgz
+      '@moderato-dev/i18n': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/lane-e/.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/lane-e/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       '@tanstack/react-query': ^5.108.0
       '@tanstack/react-router': ^1.171.0
       react: ^19.0.0
@@ -1017,7 +1017,7 @@ packages:
         optional: true
 
   '@moderato-dev/size-budget@file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-Dv0cDIYdOxScv/WrRmRBS7IvYKYKSICsOwKsCXLIUA9SpSBUD5XpB3HTskD/6lV6O6EV6bR9miM/YWlHHm+9nw==, tarball: file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-G5kn2LyElZJ8anmdzKbKm0y2e7yJpN31LjqEtPaBMRzNmo+HBllTxndmW71Eb7cuA9Zqct7h5HNxX4eIScKNtw==, tarball: file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz}
     version: 0.0.0-dev
     hasBin: true
 
@@ -1026,7 +1026,7 @@ packages:
     version: 0.0.0-dev
 
   '@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-hpZHfUwuJfEpLxN1fcP39KMm01fx+8TtGyHNQoFbxhmA8p7ZEMoVPfiM50ayfExOzK+AeNlQSabj1iXSOOpVxQ==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-C4mYnClfks1R5goKjmIvbFhuhOEYCsl17PR0GVMMBHdXJwUZygKKAYsp0ha16OuiQixmRjsrpMTyI4p2QxgC0w==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       react: ^19.0.0
@@ -1039,10 +1039,10 @@ packages:
         optional: true
 
   '@moderato-dev/ui-tailwind@file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-1QH6FEEgsFSwv77BeNM9+ET7cYa/U7n8O7OX+mxKezBNcouJYV2i+wMmAQXkB7OS7PIKJGeg5zQ0NbBU+uBzMg==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-GbCnLO7Xd1RL1OhSkQ2q13NMjl34pF1kBwade9t2Af63T4r8mjf/saYDsmyDVmLUfY8YMaNRVlddpf9GEB8+mg==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
-      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/wf_9e5cb120-5c2-23/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:/home/azureuser/src/ModeratoFramework/.claude/worktrees/lane-e/.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
       react: ^19.0.0
       react-dom: ^19.0.0
 
