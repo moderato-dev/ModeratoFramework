@@ -30,9 +30,13 @@ internal sealed partial class CorrectSettingValuesJob(
         var waiting = new HashSet<string>(StringComparer.Ordinal);
         while (true)
         {
-            // The revision first: a correction requested after it makes the save fail, and then goes first.
+            // The same revision before and after: the corrections belong to the limits in memory. A later change makes
+            // the save fail.
             var revision = await values.RefreshAsync(cancellationToken).ConfigureAwait(false);
             var pending = await corrections.FindPendingAsync(cancellationToken).ConfigureAwait(false);
+            if (await values.RefreshAsync(cancellationToken).ConfigureAwait(false) != revision)
+                continue;
+
             if (pending.FirstOrDefault(c => !waiting.Contains(c.Id)) is not { } correction)
                 return JobOutcome.Succeeded;
 

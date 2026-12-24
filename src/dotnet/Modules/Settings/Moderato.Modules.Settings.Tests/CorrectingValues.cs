@@ -1,4 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing.Primitives;
+using Moderato.Modules.Settings.Application;
+using Moderato.Modules.Settings.Infrastructure;
 using Moderato.Modules.Settings.Migrations;
 using Moderato.Modules.Settings.Tests.Fixtures;
 using Moderato.Settings.Abstractions;
@@ -114,6 +117,29 @@ public sealed class CorrectingValues(
     }
 
     [Fact]
+    public async Task A_correction_chosen_while_the_job_starts_is_not_lost()
+    {
+        var changes = new Queue<Func<Task>>([
+            () => _app.ChangeAsync(
+                null,
+                change => AtMost(change, 6).Correct(s => s.MaxTickets, SettingCorrection.Nearest)),
+        ]);
+        await using var app = await ShopApp.StartAsync(
+            database.ConnectionString,
+            configure: services => services.AddScoped<ISettingCorrectionStore>(provider => new ChangedBeforeFind(
+                new SettingCorrectionStore(
+                    provider.GetRequiredService<SettingsDbContext>(),
+                    provider.GetRequiredService<TimeProvider>()),
+                changes)));
+
+        await app.RunJobsAsync();
+        await app.ChangeAsync(null, limits => limits.RemoveLimit(s => s.MaxTickets));
+
+        Assert.Empty(changes);
+        Assert.Equal(6, app.MaxTickets(ShopApp.Acme));
+    }
+
+    [Fact]
     public async Task A_value_that_fits_again_before_the_job_runs_is_kept()
     {
         await _app.ChangeAsync(null, change => AtMost(change, 6).Correct(s => s.MaxTickets, SettingCorrection.Nearest));
@@ -183,4 +209,21 @@ public sealed class CorrectingValues(
         (await database.AuditRecordsAsync())
         .Where(record => record.EntityType == SettingsModule.AuditedEntityType)
         .ToList();
+
+    private sealed class ChangedBeforeFind(
+        ISettingCorrectionStore store,
+        Queue<Func<Task>> changes
+    ) : ISettingCorrectionStore
+    {
+        public async Task<IReadOnlyList<PendingCorrection>> FindPendingAsync(CancellationToken cancellationToken)
+        {
+            if (changes.TryDequeue(out var change))
+                await change();
+
+            return await store.FindPendingAsync(cancellationToken);
+        }
+
+        public Task CompleteAsync(string id, CancellationToken cancellationToken) =>
+            store.CompleteAsync(id, cancellationToken);
+    }
 }
