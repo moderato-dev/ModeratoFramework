@@ -86,7 +86,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
-|Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (exact name; `ticket-desk` → `TicketDeskPermissions`): its `public const string`s and its static `All` (ADR-0039)|
+|Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (`customerCare` → `CustomerCarePermissions`, any casing; permissions start with `customer-care.`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
 |Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
 |Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|

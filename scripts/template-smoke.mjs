@@ -40,6 +40,7 @@ for (const args of [['init', '-q'], ['-c', 'user.name=smoke', '-c', 'user.email=
 const APP = 'Ticketing';
 const MODULE = 'Catalog';
 const INTEGRATION = 'Sanctions';
+const WORDS_MODULE = 'HROrders2Go';   // an acronym, more words and a digit: its names, route and client folder must agree (#449)
 const features = [
   { name: 'AddProduct', aggregate: 'Product', area: 'Products', kind: 'command', action: 'add' },
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
@@ -168,30 +169,33 @@ try {
   for (const [cmd, args] of [['install', ['--no-frozen-lockfile', '--prefer-offline']], ['api:generate', []]])
     run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows });
   console.log('   pnpm api:generate: ok (no modules yet, no paths)');
-  dotnetNew(['moderato-module', '-n', MODULE, '--app', 'NoSignIn'], noSignIn());
-  const noSignInModule = (...p) => noSignIn('src', MODULE, ...p);
-  for (const id of ['ProductId', 'SupplierId']) writeFileSync(noSignInModule(`${MODULE}.Domain.Shared`, `${id}.cs`), `namespace Catalog.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ${id}(Guid Value);\n`);
-  const noSignInModuleFile = noSignInModule(`${MODULE}.Module`, `${MODULE}Module.cs`);
-  writeFileSync(noSignInModuleFile, 'using Moderato.StronglyTypedValues;\n' + readFileSync(noSignInModuleFile, 'utf8').replace(`// services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${MODULE}StronglyTypedValues.Catalog);`));
-  const noSignInPermissionsFile = noSignInModule(`${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`);
+  dotnetNew(['moderato-module', '-n', WORDS_MODULE, '--app', 'NoSignIn'], noSignIn());
+  const noSignInModule = (...p) => noSignIn('src', WORDS_MODULE, ...p);
+  for (const id of ['ProductId', 'SupplierId']) writeFileSync(noSignInModule(`${WORDS_MODULE}.Domain.Shared`, `${id}.cs`), `namespace ${WORDS_MODULE}.Domain.Shared;\n\n[Moderato.StronglyTypedValues.StronglyTypedId(Moderato.StronglyTypedValues.GuidKind.SqlServerSequential)]\npublic readonly partial record struct ${id}(Guid Value);\n`);
+  const noSignInModuleFile = noSignInModule(`${WORDS_MODULE}.Module`, `${WORDS_MODULE}Module.cs`);
+  writeFileSync(noSignInModuleFile, 'using Moderato.StronglyTypedValues;\n' + readFileSync(noSignInModuleFile, 'utf8').replace(`// services.AddStronglyTypedValues(${WORDS_MODULE}StronglyTypedValues.Catalog);`, `services.AddStronglyTypedValues(${WORDS_MODULE}StronglyTypedValues.Catalog);`));
+  const noSignInPermissionsFile = noSignInModule(`${WORDS_MODULE}.Application.Contracts`, `${WORDS_MODULE}Permissions.cs`);
   const addNoSignInFeature = (feature, aggregate, allowAnonymous, kind = 'query') => {
-    dotnetNew(['moderato-feature', '-n', feature, '--module', MODULE, '--aggregate', aggregate, '--kind', kind, '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
-    const wired = wireFeatureIntoModule({ module: MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
+    dotnetNew(['moderato-feature', '-n', feature, '--module', WORDS_MODULE, '--aggregate', aggregate, '--kind', kind, '--app', 'NoSignIn', ...(allowAnonymous ? ['--allow-anonymous'] : [])], noSignIn());
+    const wired = wireFeatureIntoModule({ module: WORDS_MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
     writeFileSync(noSignInModuleFile, wired.module);
     writeFileSync(noSignInPermissionsFile, wired.permissions);
     if (kind === 'command') {   // its domain error needs a text in each of the app's languages (default en,nl)
       for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
-        const file = noSignInModule(`${MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
+        const file = noSignInModule(`${WORDS_MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
         writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${kebab(feature)}-not-allowed`, text));
       }
     }
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
-  const anonymousEndpoint = readFileSync(noSignInModule(`${MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
-  if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
+  const anonymousEndpoint = readFileSync(noSignInModule(`${WORDS_MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
+  if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${WORDS_MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
   if (!/\b0 Warning\(s\)/.test(noSignInBuild)) { console.error(noSignInBuild); throw new Error('--auth none app + module + anonymous feature: build has warnings'); }
+  const wordsRoute = `/api/${kebab(WORDS_MODULE)}/products`;
+  if (!readFileSync(noSignIn('src', 'NoSignIn.Host', 'openapi', 'NoSignIn.Host.json'), 'utf8').includes(`"${wordsRoute}`)) throw new Error(`module ${WORDS_MODULE}: the host does not serve ${wordsRoute}, the route its generated tests and features call`);
+  run('dotnet', ['test', ...lockFree, built, '--project', join('src', WORDS_MODULE, `${WORDS_MODULE}.Domain.Tests`), '--filter-class', '*NamingTheModule'], inNoSignIn);
   // The module ships messages and en + nl: write the emulator topology (the app's languages are en, nl), then the conventions pass.
   run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
   const noSignInGreen = run('dotnet', ['test', ...lockFree, ...noSignInConventions], inNoSignIn);
@@ -203,11 +207,14 @@ try {
     const output = run(isWindows ? 'pnpm.cmd' : 'pnpm', [cmd, ...args], { cwd: noSignIn(), shell: isWindows, env: withToken });
     if (cmd === 'build' && /\bWARN|\bwarning\b|chunks are larger/i.test(output)) { console.error(output); throw new Error('the web build of a fresh app warns'); }
   }
+  const wordsClient = ['src', 'web-api', 'src', kebab(WORDS_MODULE), 'index.ts'];   // what `pnpm gen:feature` imports
+  if (!existsSync(noSignIn(...wordsClient))) throw new Error(`module ${WORDS_MODULE}: api:generate did not write ${wordsClient.join('/')}`);
   console.log('   pnpm install, api:generate, build (no warnings), lint, typecheck, test, size: ok (web app without sign-in and feature pages)');
   addNoSignInFeature('ListSuppliers', 'Supplier', false);   // its own area: a second query on /products would need its own route
   run('dotnet', ['build', '-m:1', '--no-restore', ...lockFree], inNoSignIn);
   const noSignInRed = run('dotnet', ['test', ...lockFree, built, ...noSignInConventions], { ...inNoSignIn, expectFailure: true });
   if (!noSignInRed.includes('Every_endpoint_of_the_app_modules_allows_anonymous_access') || !noSignInRed.includes('ListSuppliers')) { console.error(noSignInRed); throw new Error('--auth none: a feature that requires authorization is not named by ServingWithoutSignIn'); }
+  if (/failed.*Permissions_are_module_area_action/.test(noSignInRed)) { console.error(noSignInRed); throw new Error(`module ${WORDS_MODULE}: the generated permission does not follow the format`); }
   console.log('   test: red for a feature without --allow-anonymous, as designed (ServingWithoutSignIn)');
   rmSync(noSignIn(), { recursive: true, force: true });
 
@@ -233,6 +240,13 @@ try {
     if (/\b(contoso|fabrikam|acme|globex)\b/i.test(readFileSync(join(app, file), 'utf8'))) throw new Error(`A tenant name is spelled in ${file}; tests take it from the settings (Tenant, OtherTenant).`);
   run('dotnet', ['build-server', 'shutdown'], { cwd: app });
   buildHasNoWarnings('app, no modules');
+  // Publishing the whole solution works and leaves the local tools and the tests out (#197).
+  run('dotnet', ['publish', `${APP}.slnx`, '-c', 'Debug', built, ...lockFree], { cwd: app });
+  const published = readdirSync(join(app, 'artifacts', 'publish'));
+  const missing = ['Host', 'Migrator', 'Worker'].map((name) => `${APP}.${name}`).filter((name) => !published.includes(name));
+  const unwanted = published.filter((name) => name.endsWith('Tests') || existsSync(join(app, 'tools', name)));
+  if (missing.length > 0 || unwanted.length > 0) throw new Error(`dotnet publish of the solution: missing [${missing}], should be left out [${unwanted}]`);
+  console.log(`   publish: ${published.join(', ')}`);
   // The template ships en and nl: the convention test names the mismatch, its write mode makes the locale files match languages.json.
   const webLocales = ['src', 'web', 'src', 'locales'];
   isRed('locale files of en,fr', [built, '--project', join('tests', `${APP}.ConventionTests`)], ['do not match languages.json', 'fr.json']);
@@ -347,6 +361,9 @@ try {
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
     passes('the placeholder flow of the app (a missing database: Moderato.Migrations.Tests)', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 4);   // + the settings check, the tenant names 2
     isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
+    step('the host of E2E-full (tools/E2eHost) starts');
+    run(process.execPath, [join('scripts', 'e2e', 'run.mjs'), '--check-host'], { cwd: app });
+    console.log('   e2e: tools/E2eHost starts with the host project as content root and is ready');
   } else console.log('\n(no MODERATO_TEST_SQL and no Docker daemon: slow tests of the generated module skipped)');
 
   console.log('\nTemplate smoke test passed: moderato-app, moderato-module and moderato-feature generate a tree that builds and tests against the packed packages.');

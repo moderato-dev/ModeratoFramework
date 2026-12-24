@@ -9,7 +9,7 @@ Extended by ADR-0068 (#221): permissions do not travel; messages and jobs run as
 - **Reusable framework modules** (audit, identity, #21 modules) define **fine-grained** permissions, one per use case or action, so each app maps them onto its own roles.
 - **App modules choose.** The feature template keeps generating one permission per use case; a module that never needs to split them points the endpoint at an existing area permission (`catalog.halls.manage`) and deletes the generated constant.
 - Roles → permissions through the **role providers** (Code, Configuration, Database; #83), never in a module: a module ships permissions, the app owns roles.
-- Names: `<module>.<area>.<action>`, lowercase kebab-case segments, the module prefix = `<Module>Names.Module`; a permission string is stable once shipped.
+- Names: `<module>.<area>.<action>`, lowercase kebab-case segments, the module prefix = `<Module>Names.Module` in kebab-case; a permission string is stable once shipped.
 - Why: granularity is a business choice per app (owner, 2026-12-16); only a module used by several apps cannot know their roles, so it must not bundle use cases.
 
 ## Context
@@ -42,7 +42,7 @@ Extended by ADR-0068 (#221): permissions do not travel; messages and jobs run as
 - A framework module ships permissions (and categories/levels), never roles: the app decides which role gets which permission.
 
 **Names**
-- `<module>.<area>.<action>`: lowercase kebab-case segments; `<module>` = `<Module>Names.Module` (also the route prefix); `<area>` = the resource (plural, as in the route); `<action>` = the use case or verb without the area noun (`open`, `read`, `read-own`, `manage`, `create`): `catalog.halls.create`, not `catalog.halls.create-hall`.
+- `<module>.<area>.<action>`: lowercase kebab-case segments; `<module>` = `<Module>Names.Module` in kebab-case (`hrModule` → `hr-module`; also the route prefix); `<area>` = the resource (plural, as in the route); `<action>` = the use case or verb without the area noun (`open`, `read`, `read-own`, `manage`, `create`): `catalog.halls.create`, not `catalog.halls.create-hall`.
 - A module-wide permission may drop the area (`catalog.read`).
 - Flat constants in `<M>.Application.Contracts` plus `All`; the string is the policy name and the `permission` claim value. Once shipped it is stored in role→permission links: renaming is a breaking change with a migration.
 - Display names: a localization key per permission and per category (#83).

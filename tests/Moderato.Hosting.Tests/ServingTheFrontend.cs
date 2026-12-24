@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Configuration;
+using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.Hosting.Tests;
 
@@ -62,6 +63,21 @@ public sealed class ServingTheFrontend : IDisposable
 
         Assert.Equal(15, config["idleTimeoutMinutes"]!.GetValue<int>());
         Assert.Equal("""{"name":"Testing"}""", config["environment"]!.ToJsonString());
+    }
+
+    [Fact]
+    public async Task A_signed_in_user_without_a_tenant_reads_the_config()
+    {
+        await using var app = await TestHost.StartAsync(builder =>
+        {
+            builder.Services.AddModeratoTestAuthentication();
+            builder.AddModeratoMultiTenancy();
+            builder.AddModeratoFrontend();
+        }, settings: new Dictionary<string, string?> { [PathKey] = _folder });
+
+        using var response = await GetAsync(app.Client(userId: "u-1"), "/config.json");
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
     }
 
     [Fact]
