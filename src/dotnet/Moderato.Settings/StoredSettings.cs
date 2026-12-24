@@ -12,15 +12,23 @@ internal sealed class StoredSettings<TSettings>(
 ) : IPostConfigureOptions<TSettings>
     where TSettings : class, new()
 {
-    public void PostConfigure(string? name, TSettings options)
+    public void PostConfigure(string? name, TSettings options) => PostConfigure(name, options, resets: []);
+
+    // The properties in resets skip the own value of the named layer, as if it were removed already.
+    public void PostConfigure(string? name, TSettings options, IReadOnlyCollection<string> resets)
     {
         var tenant = TenantOf(name);
         if (source is null)
             return;
 
-        Apply(options, source, SettingLayer.Platform, ISettingValueSource.PlatformScope);
+        Apply(
+            options,
+            source,
+            SettingLayer.Platform,
+            ISettingValueSource.PlatformScope,
+            skipped: tenant is null ? resets : []);
         if (tenant is { } tenantId)
-            Apply(options, source, SettingLayer.Tenant, tenantId.ToString());
+            Apply(options, source, SettingLayer.Tenant, tenantId.ToString(), skipped: resets);
     }
 
     private static TenantId? TenantOf(string? name)
@@ -35,9 +43,15 @@ internal sealed class StoredSettings<TSettings>(
                 + "tenant ID.");
     }
 
-    private void Apply(TSettings options, ISettingValueSource values, SettingLayer layer, string scope)
+    private void Apply(
+        TSettings options,
+        ISettingValueSource values,
+        SettingLayer layer,
+        string scope,
+        IReadOnlyCollection<string> skipped)
     {
-        foreach (var setting in definition.Settings.Where(setting => setting.Layers.Contains(layer)))
+        foreach (var setting in definition.Settings.Where(
+            setting => setting.Layers.Contains(layer) && !skipped.Contains(setting.Property)))
         {
             if (values.Find(layer, scope, setting.Key) is { } json)
                 setting.SetStored(options, json);

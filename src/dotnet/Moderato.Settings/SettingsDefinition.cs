@@ -56,8 +56,7 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
     /// <summary>Validates the current values with <paramref name="changes"/> applied.</summary>
     /// <param name="services">The service provider of the scope.</param>
     /// <param name="optionsName">The tenant ID, or <see cref="Options.DefaultName"/> for the platform.</param>
-    /// <param name="changes">The new values; a reset is not applied: the value it falls back to was checked
-    /// before.</param>
+    /// <param name="changes">The new values; a reset setting has the value it falls back to.</param>
     public ValidateOptionsResult Validate(
         IServiceProvider services,
         string optionsName,
@@ -77,8 +76,16 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
                 configure.Configure(candidate);
         }
 
+        var resets = changes.All.Where(change => change.IsReset).Select(change => change.Property)
+            .ToHashSet(StringComparer.Ordinal);
         foreach (var postConfigure in services.GetServices<IPostConfigureOptions<TSettings>>())
-            postConfigure.PostConfigure(optionsName, candidate);
+        {
+            if (postConfigure is StoredSettings<TSettings> stored)
+                stored.PostConfigure(optionsName, candidate, resets);
+            else
+                postConfigure.PostConfigure(optionsName, candidate);
+        }
+
         foreach (var change in changes.All.Where(change => !change.IsReset))
             Settings.Single(setting => setting.Property == change.Property).SetValue(candidate, change.Value);
 

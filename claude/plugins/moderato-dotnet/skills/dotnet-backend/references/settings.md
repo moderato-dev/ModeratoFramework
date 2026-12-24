@@ -43,7 +43,7 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 - Every settable property is defined; a key in the section that is no setting, or a value of the wrong type, stops the host at start.
 - Every layer a setting lists needs its permission: one for the platform, one for the tenant, named `<module>.settings.manage-platform` / `.manage-tenant`. Only platform operators get the platform one.
 - The key is the configuration path (`Banking:AccountLimits:MaxAccountsPerCustomer`) and is stored: a renamed property or section needs a data migration, else the stored values are ignored.
-- `.Validate(...)` and data annotations hold for every layer and are checked again on a change.
+- `.Validate(...)` and data annotations hold for every layer and are checked again on a change, a reset included.
 
 ## Read
 Native options; a module never references `Moderato.Modules.Settings`.
