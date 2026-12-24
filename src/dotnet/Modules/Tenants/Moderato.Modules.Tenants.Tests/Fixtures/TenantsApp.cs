@@ -9,6 +9,7 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Auditing.Abstractions;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modules.Audit;
@@ -24,13 +25,16 @@ public sealed class TenantsApp : IAsyncDisposable
 {
     private readonly WebApplication _app;
 
-    private TenantsApp(WebApplication app, FakeTimeProvider time)
+    private TenantsApp(WebApplication app, FakeTimeProvider time, RecordedSecurityEvents securityEvents)
     {
         _app = app;
+        SecurityEvents = securityEvents;
         Time = time;
     }
 
     public FakeTimeProvider Time { get; }
+
+    public RecordedSecurityEvents SecurityEvents { get; }
 
     public IServiceProvider Services => _app.Services;
 
@@ -53,6 +57,8 @@ public sealed class TenantsApp : IAsyncDisposable
         builder.Services.AddModeratoCurrentUser();
         builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
         builder.Services.AddModeratoEndpoints();
+        var securityEvents = new RecordedSecurityEvents();
+        builder.Services.AddSingleton<ISecurityEventRecorder>(securityEvents);
         builder.AddTenantsModule(tenants =>
         {
             tenants.UseSqlServer(connectionString).CreatedByPlatformAdmins().ReserveOldSlugs();
@@ -71,7 +77,7 @@ public sealed class TenantsApp : IAsyncDisposable
         app.MapModules();
         app.MapGet("/work", () => TypedResults.Ok("work")).RequireAuthorization();
         await app.StartAsync(Token);
-        return new TenantsApp(app, time);
+        return new TenantsApp(app, time, securityEvents);
     }
 
     public HttpClient CreateClient(TenantId? tenantId = null, params string[] permissions)

@@ -60,6 +60,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
 |Work origin (`WorkOrigin`)|Where work comes from: application (the app itself or a client ID), channel, session, unit and the user acted for; set by the edge, carried into messages and jobs, recorded by the audit|-|ADR-0004, #314|
+|System actor|The name of work without a user: a job, a message handler, the Migrator, another system (`system:job:…`, `integration:github`); full rights within its tenant|-|ADR-0068 (`SystemActors`, `ICurrentUser.SystemActor`)|
+|Triggered by|The user who started or planned the work a system actor does|-|ADR-0068 (`ICurrentUser.TriggeredByUserId`)|
 |Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
 |Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
 |Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|

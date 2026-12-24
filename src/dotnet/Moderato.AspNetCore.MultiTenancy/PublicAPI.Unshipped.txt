@@ -75,3 +75,5 @@ Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.SessionIdClaimType.get -> str
 Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.SessionIdClaimType.set -> void
 Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.WorkOriginOptions() -> void
 static Moderato.AspNetCore.MultiTenancy.WorkChannelEndpointConventionBuilderExtensions.WithWorkChannel<TBuilder>(this TBuilder builder, string! channel) -> TBuilder
+const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.PlatformUserRequired = "tenancy.platform-user-required" -> string!
+static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.RequirePlatformUser<TBuilder>(this TBuilder builder) -> TBuilder

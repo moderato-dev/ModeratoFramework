@@ -145,8 +145,8 @@ internal sealed class AuditSaveChangesInterceptor(
 
         var time = scope.GetRequiredService<TimeProvider>();
         var now = time.GetUtcNow();
-        var userId = scope.GetService<ICurrentUser>()?.UserId;
-        StampAuditColumns(entries, now, userId);
+        var user = scope.GetService<ICurrentUser>();
+        StampAuditColumns(entries, now, user?.UserId ?? user?.SystemActor);
 
         var policy = scope.GetRequiredService<IAuditPolicy>();
         var changes = new List<PendingAudit>();
@@ -170,7 +170,7 @@ internal sealed class AuditSaveChangesInterceptor(
             return null;
 
         var sink = Sink(context);
-        var header = AuditRecordHeader.Of(scope, now, userId);
+        var header = AuditRecordHeader.Of(scope, now, user);
         foreach (var change in changes.Where(c => !c.IsWaitingForTheSave))
         {
             sink.Add(change.ToRecord(header, Guid.CreateVersion7(now)));
@@ -229,7 +229,7 @@ internal sealed class AuditSaveChangesInterceptor(
     private static void StampAuditColumns(
         List<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry> entries,
         DateTimeOffset now,
-        string? userId)
+        string? actor)
     {
         foreach (var entry in entries)
         {
@@ -239,7 +239,7 @@ internal sealed class AuditSaveChangesInterceptor(
             if (entry.State == EntityState.Added)
             {
                 entry.Property(AuditColumns.CreatedAt).CurrentValue = now;
-                entry.Property(AuditColumns.CreatedBy).CurrentValue = userId;
+                entry.Property(AuditColumns.CreatedBy).CurrentValue = actor;
             }
             else if (entry.State == EntityState.Modified)
             {
@@ -258,7 +258,7 @@ internal sealed class AuditSaveChangesInterceptor(
             }
 
             entry.Property(AuditColumns.ChangedAt).CurrentValue = now;
-            entry.Property(AuditColumns.ChangedBy).CurrentValue = userId;
+            entry.Property(AuditColumns.ChangedBy).CurrentValue = actor;
         }
     }
 

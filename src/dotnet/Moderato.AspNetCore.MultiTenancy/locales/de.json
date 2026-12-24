@@ -8,5 +8,6 @@
   "tenancy.tenant-suspended-retry": "Erneut versuchen",
   "tenancy.tenant-no-access": "Sie haben keinen Zugriff auf diese Organisation.",
   "tenancy.tenant-no-access-help": "Sie sind angemeldet, aber nicht als Benutzer dieser Organisation. Bitten Sie den Administrator um Zugriff.",
-  "tenancy.tenant-no-access-retry": "Erneut anmelden"
+  "tenancy.tenant-no-access-retry": "Erneut anmelden",
+  "tenancy.platform-user-required": "Nur Plattformadministratoren können das."
 }

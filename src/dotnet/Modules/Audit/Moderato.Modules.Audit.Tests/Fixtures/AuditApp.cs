@@ -87,11 +87,12 @@ public sealed class AuditApp : IAsyncDisposable
         return new AuditApp(app, time);
     }
 
-    public HttpClient CreateClient(string tenantId, string userId = "auditor-1", params string[] permissions)
+    public HttpClient CreateClient(string? tenantId, string userId = "auditor-1", params string[] permissions)
     {
         var client = _app.GetTestClient();
         client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.UserId, userId);
-        client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
+        if (tenantId is not null)
+            client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.TenantId, tenantId);
         if (permissions.Length > 0)
             client.DefaultRequestHeaders.Add(TestAuthenticationHeaders.Permissions, string.Join(',', permissions));
         return client;

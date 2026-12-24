@@ -19,4 +19,7 @@ public static class TenancyProblemCodes
 
     /// <summary>The title of the page after a sign-in as a user who does not belong to the requested tenant.</summary>
     public const string TenantNoAccess = "tenancy.tenant-no-access";
+
+    /// <summary>403: a user of a tenant on an endpoint for the platform, whatever the permissions.</summary>
+    public const string PlatformUserRequired = "tenancy.platform-user-required";
 }

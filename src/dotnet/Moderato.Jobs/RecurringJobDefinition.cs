@@ -18,6 +18,10 @@ public sealed record RecurringJobDefinition(
     RecurringScope Scope
 )
 {
+    /// <summary>The user who added or changed it while the app ran (<see cref="IRecurringJobs"/>): the audit shows its
+    /// occurrences as triggered by this user. <see langword="null"/> for a declared one.</summary>
+    public string? TriggeredByUserId { get; init; }
+
     /// <summary>The first occurrence strictly after <paramref name="after"/>, daylight saving time included (see
     /// <see cref="JobSchedule"/>).</summary>
     /// <param name="after">The instant to start from.</param>

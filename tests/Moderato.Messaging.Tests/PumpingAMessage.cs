@@ -91,7 +91,12 @@ public sealed class PumpingAMessage : IDisposable
             (await DeliverAsync(PaymentSucceeded(headers: new() { [ContextHeaders.UserId] = "user-42" }))).Status);
         Assert.Equal(DeliveryStatus.Handled, (await DeliverAsync(PaymentSucceeded())).Status);
 
-        Assert.Equal(["user-42", null], _script.Calls.Select(call => call.UserId));
+        Assert.Equal(["user-42", null], _script.Calls.Select(call => call.TriggeredByUserId));
+        Assert.All(_script.Calls, call =>
+        {
+            Assert.Null(call.UserId);
+            Assert.StartsWith("system:handler:", call.SystemActor, StringComparison.Ordinal);
+        });
         Assert.NotSame(_script.Calls[0].Scope, _script.Calls[1].Scope);
     }
 

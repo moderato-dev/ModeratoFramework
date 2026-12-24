@@ -39,7 +39,8 @@ public sealed class TheAuditRecordsQuery
         var query = JsonSerializer.Deserialize<AuditRecordsQuery>(
             """
             { "application": "assistant", "channel": "mcp", "unitId": "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48",
-              "actingForUserId": "user-7", "sessionId": "session-1", "module": "banking", "entityType": "customer", "entityId": "17", "userId": "user-42",
+              "actingForUserId": "user-7", "sessionId": "session-1",
+              "systemActor": "system:migrator", "triggeredByUserId": "user-8", "module": "banking", "entityType": "customer", "entityId": "17", "userId": "user-42",
               "scopeId": "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47", "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
               "occurredFrom": "2026-12-01T00:00:00+00:00", "occurredBefore": "2026-12-11T00:00:00+00:00", "action": "changed",
               "page": 2, "pageSize": 10 }
@@ -70,6 +71,7 @@ public sealed class TheAuditRecordsQuery
         Assert.Equal(
             ("assistant", "mcp", Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"), "user-7", "session-1"),
             (query.Application, query.Channel, query.UnitId, query.ActingForUserId, query.SessionId));
+        Assert.Equal(("system:migrator", "user-8"), (query.SystemActor, query.TriggeredByUserId));
         Assert.Equal(
             (
                 new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),

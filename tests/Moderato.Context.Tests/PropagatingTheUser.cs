@@ -56,6 +56,44 @@ public sealed class PropagatingTheUser : IDisposable
     }
 
     [Fact]
+    public void Carries_a_system_actor_and_who_triggered_it()
+    {
+        using var job = _provider.CreateScope();
+        var actor = job.ServiceProvider.GetRequiredService<CurrentUserAccessor>();
+        actor.Set("user-42");
+        actor.RunAsSystem(SystemActors.Job("shop.export"));
+
+        var headers = job.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
+        using var next = _provider.CreateScope();
+        using var restored = next.ServiceProvider.GetRequiredService<IContextPropagator>()
+            .Restore(headers, next.ServiceProvider);
+
+        Assert.False(headers.ContainsKey(ContextHeaders.UserId));
+        var user = next.ServiceProvider.GetRequiredService<ICurrentUser>();
+        Assert.Equal(
+            (null, "system:job:shop.export", "user-42"),
+            (user.UserId, user.SystemActor, user.TriggeredByUserId));
+    }
+
+    [Fact]
+    public void Keeps_the_first_user_when_a_job_sends_a_message()
+    {
+        using var handler = _provider.CreateScope();
+        using var restored = handler.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
+            new Dictionary<string, string>
+            {
+                [ContextHeaders.SystemActor] = "system:job:shop.export",
+                [ContextHeaders.TriggeredByUserId] = "user-42"
+            },
+            handler.ServiceProvider);
+        var user = handler.ServiceProvider.GetRequiredService<CurrentUserAccessor>();
+
+        user.RunAsSystem(SystemActors.Handler("shop.exported.v1"));
+
+        Assert.Equal(("system:handler:shop.exported.v1", "user-42"), (user.SystemActor, user.TriggeredByUserId));
+    }
+
+    [Fact]
     public void Leaves_the_new_scope_anonymous_without_a_user_id()
     {
         using var scope = _provider.CreateScope();

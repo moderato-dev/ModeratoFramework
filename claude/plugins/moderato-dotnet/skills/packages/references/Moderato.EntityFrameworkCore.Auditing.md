@@ -44,7 +44,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Column|Type|Null|Stamped|
 |-|-|-|-|
 |`CreatedAt`|`datetimeoffset`|no|Insert; never changed afterwards (an overwrite is reverted)|
-|`CreatedBy`|`nvarchar(128)`|yes|Insert; `ICurrentUser.UserId`, `NULL` = system work|
+|`CreatedBy`|`nvarchar(128)`|yes|Insert; `ICurrentUser.UserId`, else its `SystemActor` (`system:job:…`); `NULL` = nobody|
 |`ChangedAt`|`datetimeoffset`|no|Insert and every update|
 |`ChangedBy`|`nvarchar(128)`|yes|Insert and every update|
 
@@ -77,7 +77,7 @@ Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAud
 { "recordId": "guid", "scopeId": "guid", "parentScopeId": "guid|null", "scopeKey": "audit.customers.registered",
   "category": "change|read|security|custom",
   "scopeParameters": { "customerName": { "kind": "text", "value": "Ada" } },
-  "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "0193f000-…|null",
+  "traceId": "32 hex|null", "userId": "user-42|null", "systemActor": "system:job:…|null", "triggeredByUserId": "user-42|null", "tenantId": "0193f000-…|null",
   "application": "assistant", "channel": "web|api|mobile|mcp|null", "unitId": "guid|null", "actingForUserId": "user-7|null", "sessionId": "…|null", "occurredAt": "2026-12-10T09:00:00+00:00",
   "module": "banking", "entityType": "customer", "entityId": "17", "action": "created|changed|deleted|read|recorded", "eventKey": null,
   "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false, "row": null },

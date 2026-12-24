@@ -74,3 +74,17 @@ override Moderato.Context.WorkOrigin.ToString() -> string!
 static Moderato.Context.WorkOrigin.None.get -> Moderato.Context.WorkOrigin!
 static Moderato.Context.WorkOrigin.operator !=(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool
 static Moderato.Context.WorkOrigin.operator ==(Moderato.Context.WorkOrigin? left, Moderato.Context.WorkOrigin? right) -> bool
+Moderato.Context.CurrentUserAccessor.RunAsSystem(string! actor) -> void
+Moderato.Context.CurrentUserAccessor.SystemActor.get -> string?
+Moderato.Context.CurrentUserAccessor.TriggeredByUserId.get -> string?
+Moderato.Context.ICurrentUser.SystemActor.get -> string?
+Moderato.Context.ICurrentUser.TriggeredByUserId.get -> string?
+Moderato.Context.SystemActors
+const Moderato.Context.ContextHeaders.SystemActor = "system-actor" -> string!
+const Moderato.Context.ContextHeaders.TriggeredByUserId = "triggered-by-user-id" -> string!
+const Moderato.Context.SystemActors.MaxLength = 128 -> int
+const Moderato.Context.SystemActors.Migrator = "system:migrator" -> string!
+static Moderato.Context.SystemActors.Find(System.Security.Claims.ClaimsPrincipal! principal) -> string?
+static Moderato.Context.SystemActors.Handler(string! subscription) -> string!
+static Moderato.Context.SystemActors.Integration(string! name) -> string!
+static Moderato.Context.SystemActors.Job(string! jobName) -> string!

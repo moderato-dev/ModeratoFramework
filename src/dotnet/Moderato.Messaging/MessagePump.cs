@@ -121,6 +121,8 @@ internal sealed class MessagePump(
         {
             var services = scope.ServiceProvider;
             using var restored = services.GetRequiredService<IContextPropagator>().Restore(envelope.Headers, services);
+            services.GetRequiredService<CurrentUserAccessor>().RunAsSystem(
+                SystemActors.Handler(entry.Descriptor.Name));
             using var activity = MessagingActivities.StartConsume(entry, envelope, context.DeliveryCount);
             try
             {

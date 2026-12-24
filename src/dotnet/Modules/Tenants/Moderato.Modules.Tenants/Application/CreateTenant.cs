@@ -1,3 +1,4 @@
+using Moderato.Context;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.MultiTenancy.Abstractions;
@@ -9,7 +10,8 @@ namespace Moderato.Modules.Tenants.Application;
 internal sealed class CreateTenant(
     ITenantStore tenants,
     ITenantScopes scopes,
-    TimeProvider time
+    TimeProvider time,
+    ICurrentUser user
 ) : ITenants
 {
     public async Task<Result<TenantResponse, CreateTenantError>> CreateAsync(
@@ -17,6 +19,13 @@ internal sealed class CreateTenant(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(tenant);
+        if (user.SystemActor is { } actor)
+        {
+            throw new InvalidOperationException(
+                $"'{actor}' has rights within its tenant only and cannot create one (ADR-0068): create it in the "
+                + "request of the user.");
+        }
+
         if (!Tenant.IsValidName(tenant.Name))
             return (CreateTenantError)new InvalidTenantNameError();
 

@@ -28,7 +28,7 @@ audit.Record("audit.statements.exported", new Dictionary<string, AuditValue> { [
 |`IAuditRecorder` (keyed per module)|`Record(key, parameters?, category = Custom, subject?)`: with the module's next save. `RecordAndSaveAsync(...)`: at once, in a scope of its own; other pending changes stay pending|
 |`ISecurityEventRecorder`|`RecordAsync(SecurityEvent, ct)`: at once, also when the request fails. Implemented by [Moderato.Modules.Identity](Moderato.Modules.Identity.md); without it nothing is recorded (`GetService`)|
 |`SecurityEvent(Key)`|`AccountUserId` (whose account), `UserId` (who did it), `TenantId`, `SessionId`, `Channel`, `Parameters`. IDs only, never what somebody typed|
-|`SecurityEventKeys`|`SignedIn`, `SignInFailed`, `RolesChanged` (recorded by the framework); `KeyCreated`, `KeyRevoked`, `ConsentGiven`, `ConsentWithdrawn`, `TenantSuspended` (for the feature that has them)|
+|`SecurityEventKeys`|`SignedIn`, `SignInFailed`, `SignedOut`, `SignedOutEverywhere`, `RolesChanged`, `TenantSuspended`, `TenantResumed` (recorded by the framework); `KeyCreated`, `KeyRevoked`, `ConsentGiven`, `ConsentWithdrawn` (for the feature that has them)|
 
 ## Rules
 - [Audit and personal data](../../dotnet-backend/references/audit.md)

@@ -11,6 +11,8 @@ public sealed class ControllingWhatLeavesTheProcess
         {
             [ContextHeaders.TraceParent] = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
             [ContextHeaders.UserId] = "user-7",
+            [ContextHeaders.SystemActor] = "system:job:shop.export",
+            [ContextHeaders.TriggeredByUserId] = "user-8",
             [ContextHeaders.TenantId] = TestTenants.Acme,
             [ContextHeaders.Culture] = "nl-BE",
         };
@@ -31,6 +33,8 @@ public sealed class ControllingWhatLeavesTheProcess
 
         var sent = outbound.Network.Headers.Single();
         Assert.DoesNotContain(ContextHeaders.UserId, sent.Keys);
+        Assert.DoesNotContain(ContextHeaders.SystemActor, sent.Keys);
+        Assert.DoesNotContain(ContextHeaders.TriggeredByUserId, sent.Keys);
         Assert.DoesNotContain(ContextHeaders.TenantId, sent.Keys);
         Assert.DoesNotContain(ContextHeaders.Culture, sent.Keys);
         Assert.DoesNotContain("baggage", sent.Keys);
