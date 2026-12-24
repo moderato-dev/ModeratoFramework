@@ -32,7 +32,7 @@ Load the own plugins while working here: `claude --plugin-dir ./claude/plugins`;
 
 ## Workflow
 - Backlog: GitHub Issues. A milestone is a release (`0.1.0-preview.N`, or a phase until sliced); issue field Priority; labels `area/*`, `type/*`, `adr/NNNN`, `status/*`. Work the oldest open release, highest priority first. Git and releases: `docs/MAINTAINING.md`.
-- One issue = one closed step, test first, on `fix/<issue>` from the release branch; `#<issue>` in every commit. Delete merged branches.
+- One issue = one closed step, with its tests, on `fix/<issue>` from the release branch; `#<issue>` in every commit. Delete merged branches.
 - Status: `status/in-progress` while working → comment the commits and how it was verified → `status/implemented`; the owner confirms and closes. `status/blocked` + a comment when the owner must decide.
 - End of a release: summary on its tracking issue, self-review, publish the preview, then the next release.
 - Issue title = PR title = changelog line (Conventional Commits). Open choice → `type/decision` issue; the ADR settles it.
@@ -62,7 +62,7 @@ node scripts/evals.mjs --only <id>        # skill eval with token counts (claude
 
 ## Rules
 - Before coding: read `.claude/workflows/review-lessons.md` (findings reviews keep raising); get it right first, not at review.
-- TDD always: failing test first. Class + test names read as a specification.
+- Tests: new behaviour has good tests, in any order, same commit is fine; a bug fix shows once that its test fails without the fix; docs, moves and clean-up need no new test. Reviewers judge the tests, not the commit order. Class + test names read as a specification.
 - Follow the plugins' conventions; this repo eats its own cooking.
 - One version for everything: `version.json` + `node scripts/sync-version.mjs`; committed it stays `0.0.0-dev`, only `release.yml` makes a version (ADR-0038).
 - Docs: one home per fact (`docs/README.md`), same commit as the code, short. Run `node scripts/docs-check.mjs` before committing.

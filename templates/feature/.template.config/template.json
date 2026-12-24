@@ -9,7 +9,7 @@
   ],
   "identity": "Moderato.Template.Feature",
   "name": "Moderato feature",
-  "description": "A use case (vertical slice) in a module: contract, error union, handler, endpoint and tests that fail first, on purpose. Run it in the app root.",
+  "description": "A use case (vertical slice) in a module: contract, error union, handler, endpoint and tests that fail until you implement it, on purpose. Run it in the app root.",
   "shortName": "moderato-feature",
   "tags": {
     "language": "C#",
@@ -191,7 +191,7 @@
       "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
       "manualInstructions": [
         {
-          "text": "Next: wire the use case into the module (handler, endpoint, permission, translations): the exact lines are the comment at the top of the generated *Endpoint.cs. Then dotnet build; the new tests fail first, on purpose."
+          "text": "Next: wire the use case into the module (handler, endpoint, permission, translations): the exact lines are the comment at the top of the generated *Endpoint.cs. Then dotnet build; the new tests fail until you implement the use case, on purpose."
         }
       ]
     }

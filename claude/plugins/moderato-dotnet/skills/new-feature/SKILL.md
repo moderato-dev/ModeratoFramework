@@ -1,6 +1,6 @@
 ---
 name: new-feature
-description: Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, test-driven, from the dotnet new template. Use when asked to add a feature, use case, endpoint or operation to a module.
+description: Scaffolds and implements a new backend use case (vertical slice) in a Moderato module, with its tests, from the dotnet new template. Use when asked to add a feature, use case, endpoint or operation to a module.
 argument-hint: "<Module> <UseCase> <Aggregate> command|query"
 ---
 
@@ -13,7 +13,7 @@ argument-hint: "<Module> <UseCase> <Aggregate> command|query"
    - Template missing: copy the shape from `dotnet-backend/references/example-application-api.md` and tell the user.
 2. **Wire** (the comment atop the generated endpoint lists it; delete the comment after): `services.AddScoped<<UseCase>Handler>()` in `Install` and `.Map<<UseCase>Endpoint>()` in `MapEndpoints` of `<Module>Module`; add `<UseCase>Permissions.Required` to `<Module>Permissions.All` (one entry per line: a one-line list soon breaks MOD0903); command: add the placeholder error's translation to every `locales/*.json`; later your own `audit.*` keys; a migration when the mapped aggregate or its child tables change (ADR-0050).
 3. **Clarify**: list rules, errors and the one aggregate that changes. Ask if unclear.
-4. **TDD**: replace the failing `<UseCase>Rules` by one failing domain test per rule → code → green (`FakeTimeProvider`, `AssertFailure().Is<T>()`); then make `<UseCase>OverHttp` pass.
+4. **Implement and test**, in any order: the rules in the domain, one domain test per rule instead of the placeholder `<UseCase>Rules` (`FakeTimeProvider`, `AssertFailure().Is<T>()`); `<UseCase>OverHttp` passes.
 5. **Complete**, as a checklist:
    - [ ] each error a `sealed record` nested in the aggregate's `<Aggregate>Errors` class (`<Aggregate>Errors.cs`; replace the placeholder part `<Aggregate>Errors.<UseCase>.cs`), of its kind (`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`), in the use-case `union`, one cast per return; no `ThrowIfNull` in handler or domain; endpoint one expression: inline lambda, `[FromRoute]`/`[FromBody]`/`[FromServices]`/... on every parameter (MOD0801/MOD0802), `.ToOk()`/`.ToCreated(...)`/`.ToNoContent()`; overrides (field names) in `error => error switch { ... _ => Problems.From(error) }`
    - [ ] data annotations + `/// <example>` on contracts, text lengths from `StringLengths` (`[MaxLength(StringLengths.Name)]`; a module constant only where different); `[StronglyTypedId]` types, not primitives, in routes and contracts

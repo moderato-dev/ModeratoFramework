@@ -32,7 +32,7 @@ pnpm install && pnpm turbo build
 
 ## Workflow
 1. `feature/<ticket>-<summary>` from `develop`.
-2. Generate, then implement test-driven.
+2. Generate, then implement with tests, in any order.
 3. `/moderato-engineering:review` before the PR.
 4. General feedback → `/moderato-engineering:framework-feedback`.
 
