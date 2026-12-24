@@ -4,6 +4,7 @@ export { Button } from './actions/Button/Button.js';
 export { Link } from './actions/Link/Link.js';
 export { DescriptionList } from './data/DescriptionList/DescriptionList.js';
 export { Table } from './data/Table/Table.js';
+export { Tree } from './data/Tree/Tree.js';
 export { Alert } from './feedback/Alert/Alert.js';
 export { Badge } from './feedback/Badge/Badge.js';
 export { Progress } from './feedback/Progress/Progress.js';

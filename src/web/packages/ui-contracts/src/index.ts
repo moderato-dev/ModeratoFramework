@@ -3,6 +3,7 @@ export * from './actions/Button/Button.contract.js';
 export * from './actions/Link/Link.contract.js';
 export * from './data/DescriptionList/DescriptionList.contract.js';
 export * from './data/Table/Table.contract.js';
+export * from './data/Tree/Tree.contract.js';
 export * from './feedback/Alert/Alert.contract.js';
 export * from './feedback/Badge/Badge.contract.js';
 export * from './feedback/Progress/Progress.contract.js';

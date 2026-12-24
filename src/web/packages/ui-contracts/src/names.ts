@@ -3,6 +3,7 @@ import type { ButtonProps } from './actions/Button/Button.contract.js';
 import type { LinkProps } from './actions/Link/Link.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
+import type { TreeProps } from './data/Tree/Tree.contract.js';
 import type { AlertProps } from './feedback/Alert/Alert.contract.js';
 import type { BadgeProps } from './feedback/Badge/Badge.contract.js';
 import type { ProgressProps } from './feedback/Progress/Progress.contract.js';
@@ -54,6 +55,7 @@ export interface UiComponents {
   Tabs: ComponentType<TabsProps>;
   Pagination: ComponentType<PaginationProps>;
   Table: <T>(props: TableProps<T>) => ReactElement | null;
+  Tree: ComponentType<TreeProps>;
   DescriptionList: ComponentType<DescriptionListProps>;
   Spinner: ComponentType<SpinnerProps>;
   Progress: ComponentType<ProgressProps>;
@@ -108,6 +110,7 @@ export const contractNames = [
   'Text',
   'EmptyState',
   'PageHeader',
+  'Tree',
 ] as const satisfies readonly ContractName[];
 
 // Compile-time check: `contractNames` lists every key of `UiComponents`.

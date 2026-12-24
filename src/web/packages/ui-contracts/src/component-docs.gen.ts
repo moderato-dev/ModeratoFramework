@@ -2253,5 +2253,103 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "/** The sorted column and its order. */\nexport interface TableSort {\n  /** `id` of the column. */\n  column: string;\n  /** Lowest or highest value first. */\n  direction: SortDirection;\n}",
       "/** One column of a table. */\nexport interface TableColumn<T> {\n  /** Unique in the table; `TableSort.column` refers to it. */\n  id: string;\n  /** Text above the column. */\n  header: string;\n  /** Content of the cell for one row. */\n  cell: (row: T) => ReactNode;\n  /** The user can sort on this column. @defaultValue `false` */\n  isSortable?: boolean;\n  /** The column that names the row (screen readers announce it). One per table. @defaultValue `false` */\n  isRowHeader?: boolean;\n  /** `end` for numbers and amounts. @defaultValue `'start'` */\n  align?: 'start' | 'end';\n}"
     ]
+  },
+  "Tree": {
+    "text": "Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.",
+    "keyboard": [
+      "Up and Down move; Right opens a group, Left closes it or goes to its parent; Home and End the first or last; letters jump to a label; Space or Enter chooses."
+    ],
+    "a11y": [
+      "A `treegrid` named by `aria-label`, one tab stop; every row tells its level, position and whether it is open."
+    ],
+    "behaviour": [
+      "`multiple` shows checkboxes: a group chooses everything under it and shows a dash when only a part is chosen.",
+      "Without `selectionMode` a click on a group opens or closes it.",
+      "`isVirtualized` draws only the visible rows, in an area of fixed height that scrolls."
+    ],
+    "props": [
+      {
+        "name": "aria-label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Accessible name of the tree.",
+        "defaultValue": ""
+      },
+      {
+        "name": "nodes",
+        "isRequired": true,
+        "type": "readonly TreeNode[]",
+        "text": "The items of the first level. Keep the same array between renders: a new one is read again completely.",
+        "defaultValue": ""
+      },
+      {
+        "name": "expandedIds",
+        "isRequired": false,
+        "type": "ReadonlySet<string>",
+        "text": "Ids of the open groups: controlled. Without it the tree keeps them itself.",
+        "defaultValue": ""
+      },
+      {
+        "name": "defaultExpandedIds",
+        "isRequired": false,
+        "type": "ReadonlySet<string>",
+        "text": "Groups that are open at the start, when `expandedIds` is not given.",
+        "defaultValue": ""
+      },
+      {
+        "name": "selectionMode",
+        "isRequired": false,
+        "type": "'none' | 'single' | 'multiple'",
+        "text": "`single`: one item or group, e.g. the page to show. `multiple`: checkboxes.",
+        "defaultValue": "`'none'`"
+      },
+      {
+        "name": "selectedIds",
+        "isRequired": false,
+        "type": "ReadonlySet<string>",
+        "text": "Ids of what is chosen: controlled. With `multiple` only items without children; a group follows from them.",
+        "defaultValue": ""
+      },
+      {
+        "name": "isVirtualized",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "For trees that can show more than about 200 rows at once; a long label is cut off instead of wrapped.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "emptyState",
+        "isRequired": false,
+        "type": "ReactNode",
+        "text": "Shown when `nodes` is empty: an `EmptyState`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onExpandedChange",
+        "isRequired": false,
+        "type": "(ids: ReadonlySet<string>) => void",
+        "text": "The user opened or closed a group; gets the ids of all open groups.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onSelectionChange",
+        "isRequired": false,
+        "type": "(ids: ReadonlySet<string>) => void",
+        "text": "The user changed the selection; gets all chosen ids, in the form of `selectedIds`.",
+        "defaultValue": ""
+      }
+    ],
+    "types": [
+      "/** One item of a tree; with `children` it is a group. */\nexport interface TreeNode {\n  /** Unique in the whole tree; selection and expansion refer to it. */\n  id: string;\n  /** The translated name; typing letters jumps to it. */\n  label: string;\n  /** Short extra content at the end of the row: a count, a `StatusBadge`. Nothing interactive. */\n  detail?: ReactNode;\n  /** The items under it, in the order shown. None or empty: a plain item. */\n  children?: readonly TreeNode[];\n  /** Visible, but it and everything under it cannot be chosen; it still opens. @defaultValue `false` */\n  isDisabled?: boolean;\n}"
+    ]
   }
 };

@@ -39,3 +39,4 @@ export const Text: Story = { render: () => <ContractDocs name="Text" /> };
 export const EmptyState: Story = { render: () => <ContractDocs name="EmptyState" /> };
 export const PageHeader: Story = { render: () => <ContractDocs name="PageHeader" /> };
 export const Table: Story = { render: () => <ContractDocs name="Table" /> };
+export const Tree: Story = { render: () => <ContractDocs name="Tree" /> };
