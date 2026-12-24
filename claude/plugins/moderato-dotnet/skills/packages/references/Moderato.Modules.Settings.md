@@ -30,7 +30,7 @@ Optional module (ADR-0058) that stores the platform and tenant values of the set
 |Start|All stored values are in memory before the first request; database unreachable → the host does not start|
 |Change|Saved with its audit record and a higher revision in one transaction; this instance uses it at once|
 |Other instances|Read the revision (one row) every `Interval`, load the values when it moved|
-|A secret changes|The value goes to the secret store before the commit: a store that fails leaves everything unchanged|
+|A secret changes|The value goes to the secret store before the commit: when the store fails or the request is cancelled, the change rolls back and secrets already written are restored. Not restored: a failed commit or a stopped process, or a store that refuses the restore (logged as an error): set the secret again|
 |Refresh fails|Keeps the last known values, logs, tries again|
 |Not built|Limits and locks (#429), correcting values (#430), admin screens (#365)|
 

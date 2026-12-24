@@ -77,7 +77,9 @@ public sealed class SettingsModule : IFrameworkModule
         services.AddScoped<ISettingValueStore>(provider => new SettingValueStore(
             provider.GetRequiredService<SettingsDbContext>(),
             provider.GetRequiredService<SettingValues>(),
-            provider.GetService<ISecretStore>));
+            new SecretChanges(
+                provider.GetService<ISecretStore>,
+                provider.GetRequiredService<ILogger<SecretChanges>>())));
         services.Replace(ServiceDescriptor.Scoped<ISettingsWriter>(provider => new SettingsWriter(
             provider,
             provider.GetServices<SettingsDefinition>(),

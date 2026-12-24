@@ -54,7 +54,7 @@ Accepted · backend · 2026-12-23
 - The host chooses the store, no default; a host with a secret setting and no store does not start.
 - Reading is asynchronous, so not part of the options: the options give the reference, `ISecretReader` the value.
 - Name in the store = layer, tenant and key. A replaced secret keeps its name, so other instances read the new value at once; the reference gets a new version, so the change is audited.
-- The store is called inside the database transaction, before the commit: when it fails, nothing changes. Only a commit that fails after it can leave a new value without its audit record.
+- The store is called inside the database transaction, before the commit: when it fails or the request is cancelled, the settings roll back and the secrets already written get their previous value back. A new value without its audit record can remain only when the commit itself fails, the process stops in between, or the store also refuses the restore (logged as an error with the name).
 - A secret in the configuration is a starting default like any other; the options then refer to its configuration key.
 - The database adapter also refuses a key ring in a database and a leftover unprotected key.
 

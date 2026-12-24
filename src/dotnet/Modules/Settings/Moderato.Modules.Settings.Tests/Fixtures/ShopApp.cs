@@ -27,6 +27,8 @@ public sealed class ShopSettings
     public string Greeting { get; set; } = "Hello";
 
     public SecretReference? ApiKey { get; set; }
+
+    public SecretReference? SigningKey { get; set; }
 }
 
 // One instance of an app: two of them on the same database are two instances.
@@ -54,7 +56,7 @@ public sealed class ShopApp : IAsyncDisposable
 
     public IServiceProvider Services => _host.Services;
 
-    public static async Task<ShopApp> StartAsync(string connectionString)
+    public static async Task<ShopApp> StartAsync(string connectionString, ISecretStore? secretStore = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero));
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings());
@@ -68,12 +70,18 @@ public sealed class ShopApp : IAsyncDisposable
                 .Setting(s => s.MaxTickets, SettingLayer.Platform, SettingLayer.Tenant)
                 .Setting(s => s.Greeting, SettingLayer.Tenant)
                 .Setting(s => s.ApiKey, SettingLayer.Platform, SettingLayer.Tenant)
+                .Setting(s => s.SigningKey, SettingLayer.Tenant)
                 .ChangedWith(SettingLayer.Platform, ShopSettings.ManagePlatform)
                 .ChangedWith(SettingLayer.Tenant, ShopSettings.ManageTenant))
             .Validate(settings => settings.MaxTickets > 0, "MaxTickets must be positive.");
-        builder.AddSettingsModule(settings => settings.UseSqlServer(
-            connectionString,
-            sql => sql.EnableRetryOnFailure()).UseDatabaseSecretStore());
+        if (secretStore is not null)
+            builder.Services.AddSecretStore(_ => secretStore);
+        builder.AddSettingsModule(settings =>
+        {
+            settings.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure());
+            if (secretStore is null)
+                settings.UseDatabaseSecretStore();
+        });
         builder.AddModeratoMessaging(
             messaging => messaging.UseInProcess().ConfigureRelay(relay => relay.IsEnabled = false));
         var host = builder.Build();
@@ -96,7 +104,8 @@ public sealed class ShopApp : IAsyncDisposable
         TenantId? tenantId,
         Action<SettingChanges<ShopSettings>> change,
         string? permission = null,
-        SettingLayer? layer = null)
+        SettingLayer? layer = null,
+        CancellationToken? cancellationToken = null)
     {
         using var scope = Scope(tenantId);
         permission ??= tenantId is null ? ShopSettings.ManagePlatform : ShopSettings.ManageTenant;
@@ -106,7 +115,7 @@ public sealed class ShopApp : IAsyncDisposable
         return await scope.ServiceProvider.GetRequiredService<ISettingsWriter>().ChangeAsync(
             layer ?? (tenantId is null ? SettingLayer.Platform : SettingLayer.Tenant),
             change,
-            TestContext.Current.CancellationToken);
+            cancellationToken ?? TestContext.Current.CancellationToken);
     }
 
     public async ValueTask DisposeAsync()
