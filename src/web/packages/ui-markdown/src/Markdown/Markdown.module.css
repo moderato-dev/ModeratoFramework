@@ -1,0 +1,88 @@
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+  overflow-wrap: anywhere;
+}
+.markdown > * {
+  min-width: 0;
+}
+.markdown ul,
+.markdown ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+  padding-inline-start: calc(var(--spacing) * 6);
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown li > ul,
+.markdown li > ol {
+  margin-block-start: var(--spacing);
+}
+.markdown .markdown__task {
+  list-style: none;
+  margin-inline-start: calc(var(--spacing) * -6);
+}
+.markdown__task input {
+  margin-inline-end: calc(var(--spacing) * 2);
+  accent-color: var(--color-primary);
+}
+.markdown blockquote {
+  padding-inline-start: calc(var(--spacing) * 4);
+  border-inline-start: var(--spacing) solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+}
+.markdown hr {
+  border-color: var(--color-border-subtle);
+}
+.markdown :not(pre) > code {
+  padding-inline: var(--spacing);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+}
+.markdown img {
+  max-width: 100%;
+  height: auto;
+}
+.markdown table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.markdown th,
+.markdown td {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-block-end: thin solid var(--color-border-subtle);
+  text-align: start;
+  overflow-wrap: normal;
+}
+.markdown th {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+.markdown section {
+  padding-block-start: calc(var(--spacing) * 4);
+  border-block-start: thin solid var(--color-border-subtle);
+  font-size: var(--text-sm);
+}
+.token--keyword {
+  color: var(--color-primary);
+}
+.token--string {
+  color: var(--color-success);
+}
+.token--constant {
+  color: var(--color-danger);
+}
+.token--function {
+  color: var(--color-warning);
+}
+.token--comment,
+.token--punctuation {
+  color: var(--color-text-muted);
+}

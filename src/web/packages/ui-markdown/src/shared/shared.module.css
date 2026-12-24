@@ -1,0 +1,14 @@
+.scroll-box {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.code {
+  width: max-content;
+  min-width: 100%;
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}

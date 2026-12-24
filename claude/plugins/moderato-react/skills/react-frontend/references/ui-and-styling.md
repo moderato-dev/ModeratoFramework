@@ -23,6 +23,16 @@ moderatoUi({
 - `src/ui.gen.ts` (written in development, committed) lets `tsc` check that every contract is filled in with the right props. Outdated (also when `tsc` fails on it): `pnpm build` rewrites it and stops once; build again and commit it. `build` runs `vite build` before `tsc`: keep that order.
 - UI module (a large special, e.g. a map; ADR-0060): contract package `ui-<topic>-contracts` + implementation package. A module depends on the contract package only: [write-a-ui-adapter.md](write-a-ui-adapter.md#ui-module).
 
+## UI modules
+Optional: an app without one installs and loads nothing of it.
+|UI module|Components|For|
+|-|-|-|
+|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|`Markdown`, `Mermaid`|Text that a user or an AI wrote; safe by default, so never sanitise it yourself or render it as HTML|
+
+- Feature: the contract package in `peerDependencies`, `import { Markdown } from '@moderato-dev/ui-markdown-contracts/components'`; the implementation in `devDependencies` and in `combine` of its `vitest.config.ts`.
+- App: both packages in `dependencies`; the implementation in `combine` of `vite.config.ts`; `import '@moderato-dev/ui-markdown/styles.css'` in `main.tsx`, below that of `ui-tailwind`.
+- Images of another site in a text: the app's content security policy blocks them (`Moderato.ServiceDefaults`, CSP).
+
 ## Styling rule
 Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); components style BEM-named classes in CSS modules with `@apply` of token-backed utilities or `var(--token)`; TSX never contains utility classes.
 ```css

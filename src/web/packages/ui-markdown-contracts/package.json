@@ -1,0 +1,53 @@
+{
+  "name": "@moderato-dev/ui-markdown-contracts",
+  "version": "0.0.0-dev",
+  "description": "Component contracts of the Markdown UI module: formatted text and diagrams. Optional: only for apps and modules that show Markdown.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "moderato": {
+    "uiContracts": true
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components.d.ts",
+      "default": "./dist/components.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node copy-stories.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "@moderato-dev/ui-contracts": "workspace:*",
+    "react": "^19.0.0",
+    "storybook": "^11.0.0"
+  },
+  "devDependencies": {
+    "@moderato-dev/eslint-config": "workspace:*",
+    "@moderato-dev/tsconfig": "workspace:*",
+    "@moderato-dev/ui-contracts": "workspace:*",
+    "@storybook/react-vite": "11.0.4",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "eslint": "9.39.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.4",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  },
+  "peerDependenciesMeta": {
+    "storybook": {
+      "optional": true
+    }
+  }
+}

@@ -45,7 +45,7 @@ export default {
 `size-budget.json` + `moderato-size` (`@moderato-dev/size-budget`): ui-tailwind's budget (17 kB script with `"together": true`, 8 kB CSS gzipped) is the bar.
 
 ## UI module
-A large special (map, Markdown) = two packages; an app without it installs neither (ADR-0060).
+A large special (map, Markdown) = two packages; an app without it installs neither (ADR-0060). Example to copy: `src/web/packages/ui-markdown-contracts` + `ui-markdown`.
 - Contracts `@acme/ui-map-contracts`: `package.json` has `"moderato": { "uiContracts": true }` and two exports. `.`: the types (`MapProps`). `./components`: one export per contract, nothing else:
 ```ts
 // src/components.ts
@@ -53,5 +53,6 @@ export const Map: ComponentType<MapProps> = unboundComponent('Map');   // from '
 ```
 - Text and tags on every contract, as in the base ([ui-and-styling.md](ui-and-styling.md)).
 - Implementation `@acme/ui-map-leaflet`: exports `Map`; no library type in a contract. A contract name is used once over all contract packages.
-- Stories: beside the contracts, shipped by the contract package (`copy-stories.mjs`); the implementation has the `.storybook` that renders them and the script `test:stories` (test: `scripts/tests/story-tests.test.mjs`).
+- Stories: beside the contracts, shipped by the contract package (`copy-stories.mjs`); the implementation has the `.storybook` that renders them and the script `test:stories` (test: `scripts/tests/story-tests.test.mjs`); its `vitest.stories.config.ts` names the base adapter in `optimizeDeps.entries`.
+- Use the base components (`Link`, `Heading`) through `@moderato-dev/ui-contracts/components`, never an adapter; load a heavy library with `import()` when it is first shown.
 - A module that needs it: peer dependency on the contract package, `import { Map } from '@acme/ui-map-contracts/components'`. The app: `combine: [..., '@acme/ui-map-leaflet']`, or an own set with its own `Map`.

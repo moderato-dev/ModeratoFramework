@@ -103,6 +103,20 @@ describe('The other outputs', () => {
     run();
     assert.match(read(catalogue), /\n- \[Chip\]\(components\/Chip\.md\): A short label the user can remove\. For a state that never changes: `Badge`\.\n/);
   }));
+  test('the catalogue names the package of a component of a UI module, and only of those', () => {
+    const module = 'src/web/packages/ui-map-contracts';
+    const files = {
+      [`${module}/package.json`]: '{ "name": "@moderato-dev/ui-map-contracts", "moderato": { "uiContracts": true } }\n',
+      [`${module}/src/components.ts`]: "export const Map = unboundComponent('Map');\n",
+      [`${module}/src/Map/Map.contract.ts`]: '/**\n * A map.\n * @keyboard None.\n * @a11y None.\n * @behaviour None.\n */\nexport interface MapProps {}\n',
+      [`${module}/src/Map/Map.stories.tsx`]: 'export const Basic = { render: () => <Map /> };\n',
+    };
+    inRepo(files, ({ run, read }) => {
+      run();
+      assert.match(read(catalogue), /\n- \[Map\]\(components\/Map\.md\): A map\. \(UI module: `@moderato-dev\/ui-map-contracts`\)\n/);
+      assert.equal(read(catalogue).match(/UI module: /g).length, 1);
+    });
+  });
   test('Storybook gets the texts and a docs page per component', () => inRepo({}, ({ run, read }) => {
     run();
     assert.match(read(paths.data), /Delete removes the chip\./);

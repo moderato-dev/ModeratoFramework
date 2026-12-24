@@ -91,6 +91,7 @@ One per module project; multitenancy packages come through `ModeratoMultiTenancy
 |`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier compat, `curly`, `max-lines` 150, one component per file, tests select by test id, feature boundaries; roles `library`, `feature`, `ui-adapter`, `app`, `node`, `e2e`|
 |`@moderato-dev/api`|Fetch mutator of the generated client (ProblemDetails, idempotency key, `ifMatch`), query scope, `useApiMutation`, `moderato-api` generator (orval)|
 |`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts, bound to an adapter at build time (`moderatoUi`, `/vite`); reference adapter (Tailwind tokens, BEM CSS modules)|
+|`@moderato-dev/ui-markdown-contracts` · `ui-markdown`|Optional UI module: Markdown and Mermaid diagrams, safe for text of anyone (ADR-0060)|
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|

@@ -49,7 +49,7 @@ const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 // The frontend of a framework module: `@moderato-dev/module-<module>` (ADR-0012).
 const MODULE_PACKAGE = /^@moderato-dev\/module-/;
 const JS_LEVEL = {
-  'ui-contracts': 0, api: 1, i18n: 1, 'ui-tailwind': 2, shell: 2,
+  'ui-contracts': 0, 'ui-markdown-contracts': 1, api: 1, i18n: 1, 'ui-tailwind': 2, 'ui-markdown': 2, shell: 2,
   tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling', 'ui-story-tests': 'tooling',
 };
 
