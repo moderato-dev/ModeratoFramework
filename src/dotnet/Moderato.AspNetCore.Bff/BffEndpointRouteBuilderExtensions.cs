@@ -188,7 +188,7 @@ public static class BffEndpointRouteBuilderExtensions
         return state;
     }
 
-    private static IResult LocalSignInForm(
+    private static async Task<IResult> LocalSignInForm(
         HttpContext context,
         IAntiforgery antiforgery,
         string? returnUrl,
@@ -196,7 +196,11 @@ public static class BffEndpointRouteBuilderExtensions
     {
         var target = LocalPath(returnUrl);
         if (IsSignedIn(context.User))
-            return TypedResults.LocalRedirect(target);
+            return TypedResults.LocalRedirect(
+                await SessionTenants.UrlInTenantAsync(
+                    context,
+                    SessionTenants.TenantOf(context, context.User),
+                    target));
 
         var tokens = antiforgery.GetAndStoreTokens(context);
         context.Response.Headers.CacheControl = "no-store";

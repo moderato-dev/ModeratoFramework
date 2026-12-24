@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff.Tests;
@@ -76,6 +78,25 @@ public sealed class SigningInUnderATenantPath
             "href=\"/t/globex/bff/login\"",
             await page.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_sign_in_form_returns_a_signed_in_user_to_the_tenants_page()
+    {
+        await using var app = await BffApp.StartAsync(
+            arrange: builder =>
+            {
+                builder.Services.AddSingleton<IUserStore<TestAccount>, InMemoryUserStore>();
+                builder.Services.AddIdentityCore<TestAccount>().AddSignInManager();
+                builder.AddModeratoBffLocalSignIn<TestAccount>();
+            },
+            tenants: tenants => tenants.UsePath("/t/{tenant}"));
+        using var browser = app.CreateBrowser();
+        using var callback = await app.SignInAsync(browser, Eva, at: "/t/acme");
+
+        using var form = await browser.NavigateAsync("/t/acme/bff/login/local?returnUrl=/orders");
+
+        Assert.Equal("/t/acme/orders", form.Headers.Location!.ToString());
     }
 
     [Fact]
