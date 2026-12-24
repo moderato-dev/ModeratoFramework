@@ -1,3 +1,5 @@
+import type { ApiTransport } from '@moderato-dev/api';
+
 /** The header with the host's environment on every response (`Moderato.Hosting` `AddModeratoFrontend`, ADR-0054). */
 export const appEnvironmentHeader = 'Moderato-Environment';
 
@@ -103,12 +105,9 @@ export function createEnvironmentWatch(fromConfig: AppEnvironment | undefined): 
 }
 
 /** Wraps the API client's fetch so every response passes the watch. */
-export function withEnvironment(
-  watch: EnvironmentWatch,
-  fetch: (request: Request) => Promise<Response>,
-): (request: Request) => Promise<Response> {
-  return async (request) => {
-    const response = await fetch(request);
+export function withEnvironment(watch: EnvironmentWatch, fetch: ApiTransport): ApiTransport {
+  return async (request, upload) => {
+    const response = await fetch(request, upload);
     watch.observe(response);
     return response;
   };

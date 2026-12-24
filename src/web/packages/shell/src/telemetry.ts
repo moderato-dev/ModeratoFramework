@@ -1,4 +1,4 @@
-import { isApiProblem, type ApiProblem } from '@moderato-dev/api';
+import { isApiProblem, type ApiProblem, type ApiTransport } from '@moderato-dev/api';
 import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
 
 export type TelemetryEvent =
@@ -134,12 +134,11 @@ const hex = (bytes: number) => {
 export const newTraceparent = (): string => `00-${hex(16)}-${hex(8)}-01`;
 
 /** Wraps fetch to send a `traceparent` with every request that does not carry one. */
-export function withTraceparent(fetchImpl: typeof fetch): typeof fetch {
-  return (input, init) => {
-    const request = new Request(input, init);
+export function withTraceparent(fetch: ApiTransport): ApiTransport {
+  return (request, upload) => {
     if (!request.headers.has('traceparent')) {
       request.headers.set('traceparent', newTraceparent());
     }
-    return fetchImpl(request);
+    return fetch(request, upload);
   };
 }

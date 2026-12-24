@@ -14,6 +14,11 @@ export const nl: Record<ShellKey, string> = {
     'Een deel van de gegevens werd niet aanvaard. Controleer het formulier en probeer opnieuw.',
   'error.conflict':
     'Dit is gewijzigd sinds je het opende. Laad de pagina opnieuw en probeer het nog eens.',
+  'file.typeNotAllowed': 'Dit soort bestand wordt niet aanvaard.',
+  'file.tooLarge': 'Dit bestand is te groot.',
+  'file.empty': 'Dit bestand is leeg.',
+  'file.infected': 'Dit bestand bevat een virus en kan niet gebruikt worden.',
+  'file.scanFailed': 'De viruscontrole gaf geen antwoord. Probeer opnieuw.',
   'unsavedChanges.title': 'Weggaan zonder te bewaren?',
   'unsavedChanges.body': 'Je wijzigingen gaan verloren.',
   'unsavedChanges.stay': 'Blijven',
