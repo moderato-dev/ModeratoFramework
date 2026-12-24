@@ -41,7 +41,7 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </Stack>
           </nav>
-          <Stack direction="row" align="center">
+          <Stack direction="row" align="center" wrap>
             <TenantSwitcher />
             <Text weight="bold" testId="user-name">
               {user.name}

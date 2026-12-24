@@ -97,17 +97,50 @@ it('marks the current unit in the list', async () => {
   );
 });
 
-it('closes with Escape and gives the focus back', async () => {
+it('closes with Escape without a jump and gives the focus back', async () => {
   const user = userEvent.setup();
-  renderUi(<Breadcrumb levels={levels} options={options} testId="units" />);
+  const onSelect = vi.fn();
+  renderUi(
+    <Breadcrumb
+      levels={levels}
+      options={options}
+      selectedId="studio"
+      onSelect={onSelect}
+      testId="units"
+    />,
+  );
   await user.click(screen.getByTestId('units-project'));
 
   await user.keyboard('{Escape}');
 
   expect(screen.queryByTestId('units-project-search')).toBeNull();
+  expect(onSelect).not.toHaveBeenCalled();
   await waitFor(() => {
     expect(screen.getByTestId('units-project')).toHaveFocus();
   });
+});
+
+it('clears the search text with the first Escape and closes with the second, without a jump', async () => {
+  const user = userEvent.setup();
+  const onSelect = vi.fn();
+  renderUi(
+    <Breadcrumb
+      levels={levels}
+      options={options}
+      selectedId="studio"
+      onSelect={onSelect}
+      testId="units"
+    />,
+  );
+  await user.click(screen.getByTestId('units-project'));
+  await user.keyboard('st{ArrowDown}');
+
+  await user.keyboard('{Escape}');
+  expect(screen.getByTestId('units-project-search')).toHaveValue('');
+
+  await user.keyboard('{Escape}');
+  expect(screen.queryByTestId('units-project-search')).toBeNull();
+  expect(onSelect).not.toHaveBeenCalled();
 });
 
 it('reaches the levels in between through the button with three dots', async () => {
