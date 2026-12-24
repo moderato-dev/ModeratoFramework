@@ -46,6 +46,7 @@ jobs:
       - name: Test (slow + Service Bus emulator, the runner has Docker)
         run: dotnet test --solution Moderato.slnx -c Release --no-restore -p:ModeratoSlowTests=true -p:ModeratoServiceBusTests=true
       - run: node scripts/pack-smoke.mjs
+      - run: dotnet dev-certs https   # template-smoke starts the generated tools/E2eHost
       - run: node scripts/template-smoke.mjs
       - run: node scripts/cli-smoke.mjs
 

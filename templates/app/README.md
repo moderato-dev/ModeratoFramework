@@ -102,6 +102,9 @@ client let everything through. Adding sign-in later: regenerate with `--auth oid
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
 node scripts/e2e/run.mjs --affected     # Playwright flows (src/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
+<!--#if (hangfire || serviceBus) -->
+node scripts/e2e/run.mjs --check-host   # tools/E2eHost (the host on its production adapters, for --full) starts: MODERATO_TEST_SQL
+<!--#endif -->
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; `start-sql.sh` sets it.
 

@@ -131,6 +131,12 @@ describe('the Playwright scaffold of the app template (#58)', () => {
     assert.match(run, /if \(hasFakeOidc\) start\('fake-oidc'/);
   });
 
+  test('the pull request gates start the host of E2E-full, whose flows run only in the nightly (#210)', () => {
+    const repo = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    assert.match(repo('.github/workflows/e2e-fast.yml'), /run: node scripts\/e2e\/run\.mjs --check-host/);
+    assert.match(repo('scripts/template-smoke.mjs'), /'run\.mjs'\), '--check-host'/);
+  });
+
   test('the Ticketing harness and the template share the affected-tags logic', () =>
     assert.equal(file('scripts/e2e/affected-tags.mjs'), sample('scripts/e2e/affected-tags.mjs')));
 });
