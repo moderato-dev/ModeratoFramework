@@ -19,7 +19,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |JavaScript packages `@moderato-dev/*` (api, i18n, shell, ui-contracts, ui-tailwind, eslint-config, tsconfig, generators, size-budget; not published: ui-story-tests)|`src/web/`|Built; `playground`, `features/demo`|
 |`dotnet new moderato-app / -module / -feature`, `turbo gen moderato-feature`|`templates/`, `src/web/packages/generators`|Built, gated by `template-smoke`|
 |Start CLI `dnx Moderato.Cli new <App>` (empty repository → app that builds)|`src/dotnet/Moderato.Cli`|Built, gated by `cli-smoke`|
-|Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI document (`Banking.Host/openapi/`) is checked in|
+|Banking snippet library (compiled, tested source of the skill code)|`tests/Banking/`|Built: two aggregates with their endpoints, messaging, jobs, audit; its OpenAPI documents (`Banking.Host/openapi/`) are checked in|
 |Ticketing sample (built with the templates and the plugins)|`samples/Ticketing/`|Built: three modules (Catalog, Reservations, Payments), frontend, Playwright flows, ADRs; gap log in `samples/Ticketing/docs/framework-gaps.md`|
 |Project template (copyable files)|`templates/project/`|Built|
 |Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt` (made at a release, attached to it), `CHANGELOG.md`|Built|

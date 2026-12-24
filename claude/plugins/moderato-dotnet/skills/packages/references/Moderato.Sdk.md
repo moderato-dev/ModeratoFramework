@@ -11,7 +11,7 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 
 |Ships|Detail|
 |-|-|
-|Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off; `InterceptorsNamespaces` for the native OpenAPI XML comment generator), deterministic|
+|Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off; `InterceptorsNamespaces` for the native OpenAPI XML comment generator), build-time OpenAPI documents of modules named `<module>.json`, deterministic|
 |Versions|Commit hash (`AssemblyInformationalVersion`, SourceLink) only in CI (`CI`/`TF_BUILD` → `ContinuousIntegrationBuild`): local builds stay incremental across commits, released builds stay traceable|
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|

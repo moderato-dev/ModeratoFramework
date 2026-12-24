@@ -22,7 +22,7 @@ public static class ModeratoHostingExtensions
 {
     /// <summary>Registers what every web host has: service defaults, auditing, localization, Problem Details,
     /// endpoints, ETags, idempotency, OpenAPI and the current user. The first of <paramref name="cultures"/> is the
-    /// base language. The host still calls <c>builder.Services.AddOpenApi("v1")</c> itself.</summary>
+    /// base language. The host adds the documents after its modules (<c>AddModeratoOpenApiDocuments</c>).</summary>
     public static IHostApplicationBuilder AddModeratoDefaults(
         this IHostApplicationBuilder builder,
         IReadOnlyList<string> cultures)

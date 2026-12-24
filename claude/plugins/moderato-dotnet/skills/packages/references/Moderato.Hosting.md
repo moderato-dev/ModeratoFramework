@@ -13,8 +13,9 @@ builder.AddModeratoDefaults(HostSettings.Cultures);   // languages.json: the fir
 builder.AddModeratoMultiTenancy();                     // tenants from Moderato:MultiTenancy:Tenants, tenant per request
 builder.AddModeratoBff();                              // or builder.AddModeratoBearer(); without sign-in: builder.Services.AddModeratoNoSignIn()
 builder.AddModeratoFrontend();                         // the built web app, its /config.json and the environment (Moderato:Frontend)
-builder.Services.AddOpenApi("v1");                     // in the host project: the XML comment generator intercepts this call
 builder.AddAppModules();
+// after the modules: an OpenAPI document per module and a combined one; the XML comment generator intercepts AddOpenApi here
+builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
 
 var app = builder.Build();
 app.UseModerato();

@@ -51,8 +51,9 @@ stages:
               MODERATO_TEST_SQL: Server=localhost,1433;User Id=sa;Password=$(SQL_SA_PASSWORD);TrustServerCertificate=True
           - script: |
               dotnet build ModeratoApp.slnx -c Release
-              git diff --exit-code -- 'src/ModeratoApp.Host/openapi/*.json'
-            displayName: OpenAPI drift (build regenerates the document)
+              git add --intent-to-add -- src/ModeratoApp.Host/openapi   # a new module's document counts too
+              git diff --exit-code -- src/ModeratoApp.Host/openapi
+            displayName: OpenAPI drift (build regenerates the documents)
             env: { MODERATO_PACKAGES_TOKEN: $(MODERATO_PACKAGES_TOKEN) }
 
       - job: Frontend

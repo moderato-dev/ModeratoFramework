@@ -5,7 +5,7 @@ Accepted · backend · 2026-12-11
 Amendment decided 2026-12-16: check native XML comments (#86)
 
 ## Context
-- `dotnet build` starts the host (mock server) to write `openapi/<Host>.json`, without secrets or deployed settings. `ValidateOnStart` of a required secret or of `Moderato:Http:Clients:<name>:BaseAddress` broke the build.
+- `dotnet build` starts the host (mock server) to write `openapi/*.json`, without secrets or deployed settings. `ValidateOnStart` of a required secret or of `Moderato:Http:Clients:<name>:BaseAddress` broke the build.
 
 ## Decision
 - `AddModeratoOpenApi` skips the start-up validation of options (`ValidateOnStart`) when `BuildTimeDocument.IsGenerating` (the entry assembly is `GetDocument.Insider`). Other start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` itself or is lazy.

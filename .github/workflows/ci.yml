@@ -88,7 +88,9 @@ jobs:
       - name: Test (fast)
         run: dotnet test --solution Moderato.slnx -c Release --no-build
       - name: OpenAPI documents are committed as built
-        run: git diff --exit-code -- 'tests/Banking/src/Banking.Host/openapi/*.json'
+        run: |
+          git add --intent-to-add -- tests/Banking/src/Banking.Host/openapi
+          git diff --exit-code -- tests/Banking/src/Banking.Host/openapi
       - name: Pack smoke (a package, the SDK or the packing changed)
         if: needs.changes.outputs.pack == 'true'
         run: node scripts/pack-smoke.mjs

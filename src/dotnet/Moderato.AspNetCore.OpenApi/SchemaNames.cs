@@ -17,10 +17,9 @@ internal sealed class SchemaNames
         {
             throw new InvalidOperationException(
                 $"Two contract types share the OpenAPI schema name '{name}': {owner.FullName} and {type.FullName}. A "
-                + "generated client "
-                + "would describe one with the other. Rename one of them (e.g. with its module as prefix), or pass "
-                    + "AddModeratoOpenApi a "
-                + "configure that sets CreateSchemaReferenceId to tell them apart.");
+                + "generated client would describe one with the other. Rename one of them, add a document per module "
+                + "(AddModeratoOpenApiDocuments: two modules may then share a name), or set CreateSchemaReferenceId in "
+                + "the configure of AddModeratoOpenApi.");
         }
 
         return name;

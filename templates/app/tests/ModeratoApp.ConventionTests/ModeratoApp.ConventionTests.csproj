@@ -30,10 +30,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The translations of every module (locales/<Module>/<project>/locales/en.json) and the committed OpenAPI document. -->
+    <!-- The translations of every module (locales/<Module>/<project>/locales/en.json). -->
     <None Include="../../src/**/locales/*.json" Link="locales/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../compose/*.json" Link="compose/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../src/ModeratoApp.Host/openapi/ModeratoApp.Host.json" Link="openapi/ModeratoApp.Host.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!--#if (signIn) -->
 
