@@ -19,6 +19,8 @@ internal sealed class Applications(
 ) : IApplications
 {
     private const int ClientIdMaxLength = 100;
+    private const int MaxSaves = 20;
+    private const int MaxPauseMilliseconds = 100;
 
     private string OwnName => origins.Value.Application ?? environment.ApplicationName;
 
@@ -26,14 +28,19 @@ internal sealed class Applications(
     {
         ArgumentNullException.ThrowIfNull(application);
         Validate(application);
-        try
+        for (var save = 1; ; save++)
         {
-            await SaveAsync(application, ct);
-        }
-        catch (Exception exception) when (exception is DbUpdateException or ConcurrencyException or ValidationException)
-        {
-            // Another instance may have registered it at the same moment.
-            await SaveAsync(application, ct);
+            try
+            {
+                await SaveAsync(application, ct);
+                return;
+            }
+            catch (Exception exception) when (save < MaxSaves
+                && exception is (DbUpdateException or ConcurrencyException or ValidationException))
+            {
+                // Another instance may have registered it at the same moment.
+                await Task.Delay(Pause(), ct);
+            }
         }
     }
 
@@ -72,6 +79,12 @@ internal sealed class Applications(
         return true;
     }
 
+    [SuppressMessage(
+        "Security",
+        "CA5394:Do not use insecure randomness",
+        Justification = "Spreads the instances; not a secret.")]
+    private static int Pause() => Random.Shared.Next(MaxPauseMilliseconds);
+
     private void Validate(ApplicationRegistration application)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(application.ClientId);
@@ -109,15 +122,29 @@ internal sealed class Applications(
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var stored = await manager.FindByClientIdAsync(application.ClientId, ct);
         var descriptor = new OpenIddictApplicationDescriptor { ClientType = ClientTypes.Public };
-        if (stored is not null)
-            await manager.PopulateAsync(descriptor, stored, ct);
-
-        Fill(descriptor, application);
         if (stored is null)
+        {
+            Fill(descriptor, application);
             await manager.CreateAsync(descriptor, ct);
-        else
+            return;
+        }
+
+        var current = new OpenIddictApplicationDescriptor();
+        await manager.PopulateAsync(current, stored, ct);
+        await manager.PopulateAsync(descriptor, stored, ct);
+        Fill(descriptor, application);
+        if (!IsSame(current, descriptor))
             await manager.UpdateAsync(stored, descriptor, ct);
     }
+
+    // Everything that Fill sets.
+    private static bool IsSame(OpenIddictApplicationDescriptor current, OpenIddictApplicationDescriptor wanted) =>
+        current.ClientId == wanted.ClientId
+        && current.DisplayName == wanted.DisplayName
+        && current.ConsentType == wanted.ConsentType
+        && ApplicationKinds.In(current.Properties) == ApplicationKinds.In(wanted.Properties)
+        && current.RedirectUris.SetEquals(wanted.RedirectUris)
+        && current.Permissions.SetEquals(wanted.Permissions);
 
     private void Fill(OpenIddictApplicationDescriptor descriptor, ApplicationRegistration application)
     {

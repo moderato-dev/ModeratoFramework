@@ -1,6 +1,8 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OpenIddict.Abstractions;
+using OpenIddict.EntityFrameworkCore.Models;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
@@ -45,6 +47,32 @@ public sealed class RegisteringApplications(
         Assert.Single(
             await app.Applications.ListAsync(Cancel),
             application => application.ClientId == "at-once");
+    }
+
+    [Fact]
+    public async Task Several_instances_change_the_same_application_at_once()
+    {
+        var app = fixture.App;
+
+        await Task.WhenAll(Enumerable.Range(0, 8).Select(instance => app.RegisterAsync(
+            ConnectApp.Desktop with { ClientId = "changed-at-once", DisplayName = $"Version {instance}" })));
+
+        Assert.Single(
+            await app.Applications.ListAsync(Cancel),
+            application => application.ClientId == "changed-at-once");
+    }
+
+    [Fact]
+    public async Task Registering_the_same_again_writes_nothing()
+    {
+        var app = fixture.App;
+        var same = ConnectApp.Desktop with { ClientId = "same" };
+        await app.RegisterAsync(same);
+        var before = await ConcurrencyTokenAsync("same");
+
+        await app.RegisterAsync(same);
+
+        Assert.Equal(before, await ConcurrencyTokenAsync("same"));
     }
 
     [Fact]
@@ -99,6 +127,14 @@ public sealed class RegisteringApplications(
         await AssertRefusedAsync(ConnectApp.Desktop with { RedirectUris = [] });
         await AssertRefusedAsync(ConnectApp.Desktop with { Kind = (ApplicationKind)9 });
         await AssertRefusedAsync(ConnectApp.Desktop with { ClientId = new string('a', 101) });
+    }
+
+    private async Task<string?> ConcurrencyTokenAsync(string clientId)
+    {
+        await using var scope = fixture.App.App.Services.CreateAsyncScope();
+        var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        var stored = await manager.FindByClientIdAsync(clientId, Cancel);
+        return Assert.IsType<OpenIddictEntityFrameworkCoreApplication<Guid>>(stored).ConcurrencyToken;
     }
 
     private async Task AssertRefusedAsync(ApplicationRegistration application) =>
