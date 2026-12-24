@@ -25,7 +25,24 @@ describe('Feature names', () => {
       pascal: 'CustomerNotes',
       camel: 'customerNotes',
       title: 'Customer notes',
+      item: { kebab: 'customer-note', pascal: 'CustomerNote', camel: 'customerNote' },
     });
+  });
+
+  it.each([
+    ['categories', 'category'],
+    ['addresses', 'address'],
+    ['branches', 'branch'],
+    ['boxes', 'box'],
+    ['statuses', 'status'],
+    ['purchases', 'purchase'],
+    ['warehouses', 'warehouse'],
+    ['menus', 'menu'],
+    ['status', 'status'],
+    ['analysis', 'analysis'],
+    ['stock', 'stock'],
+  ])('name one item of %s %s', (name, item) => {
+    expect(featureNames(name).item.kebab).toBe(item);
   });
 
   it('drop a features- prefix', () => {
@@ -78,7 +95,7 @@ describe('The feature template', () => {
     expect(pkg.devDependencies['orval']).toBeUndefined();
     expect(Object.keys(template.files).filter((f) => f.startsWith('src/api/'))).toEqual([]);
     expect(template.files['src/queries.ts']).toContain(
-      "import { listCustomerNotesQuery } from '@acme/api/notes';",
+      "import { getCustomerNoteQuery, listCustomerNotesQuery } from '@acme/api/notes';",
     );
     expect(template.files['src/index.ts']).not.toContain('Queries');
   });
@@ -157,17 +174,17 @@ describe('The feature template', () => {
     expect(template.files['src/routes.ts']).toContain(
       "lazyPage(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
     );
-    expect(template.files['src/index.ts']).toContain("permission: 'customer-notes.read'");
+    expect(template.files['src/index.ts']).toContain("permission: 'notes.customer-notes.list'");
   });
 
   it('calls its module under /api/<module>/<feature>, as the host mounts it (ADR-0044)', () => {
-    expect(
-      template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx'],
-    ).toContain("url.pathname === '/api/notes/customer-notes'");
+    expect(template.files['test/app.tsx']).toContain(
+      "url.pathname === '/api/notes/customer-notes'",
+    );
   });
 
   it('fakes a page of the default size, not a literal number', () => {
-    const test = template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx'];
+    const test = template.files['test/app.tsx'];
     expect(test).toContain('pageSize: defaultPageSize');
     expect(test).toContain("import { defaultPageSize } from '@moderato-dev/api';");
   });
@@ -184,11 +201,25 @@ describe('The feature template', () => {
     );
   });
 
-  it('calls the list operation with the Page and PageSize the backend takes, and has no detail page', () => {
-    expect(template.files['src/queries.ts']).toContain('{ Page: page, PageSize: pageSize }');
-    expect(template.files['src/queries.ts']).not.toContain('search:');
-    expect(Object.keys(template.files).filter((f) => f.includes('DetailPage'))).toEqual([]);
-    expect(template.files['src/routes.ts']).not.toContain('Detail');
+  it('searches the list with the ?q= of the URL', () => {
+    const page = template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx'];
+    expect(page).toContain('value={list.filters.q}');
+    expect(page).toContain('list.setFilters({ q })');
+    expect(page).toContain('testId="customer-notes-search"');
+    expect(template.files['src/queries.ts']).toContain('Search: q');
+  });
+
+  it('opens the detail page of an item from the list', () => {
+    expect(template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain(
+      'to={`/customer-notes/${item.id}`}',
+    );
+    expect(template.files['src/routes.ts']).toContain("path: 'customer-notes/$id'");
+    expect(template.files['src/index.ts']).toContain(
+      'routes: [customerNotesListRoute, customerNotesDetailRoute]',
+    );
+    expect(
+      template.files['src/pages/CustomerNotesDetailPage/CustomerNotesDetailPage.tsx'],
+    ).toContain('useSuspenseQuery(getCustomerNote(id))');
   });
 
   it('keeps UI plumbing out: pages use contract components only', () => {
@@ -218,9 +249,7 @@ describe('Rendering a feature', () => {
   ])('module %s is the folder %s of the client and its route', (module, kebab) => {
     const files = featureTemplate({ ...options, module }).files;
     expect(files['src/queries.ts']).toContain(`from '@acme/api/${kebab}'`);
-    expect(files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']).toContain(
-      `url.pathname === '/api/${kebab}/customer-notes'`,
-    );
+    expect(files['test/app.tsx']).toContain(`url.pathname === '/api/${kebab}/customer-notes'`);
   });
 
   it('writeFeature writes the files and refuses an existing feature', async () => {
@@ -242,8 +271,11 @@ describe('Rendering a feature', () => {
 describe('The tests of a generated feature', () => {
   it('locate by role or test id, never by text', () => {
     const files = featureTemplate(options).files;
-    const test = files['src/pages/CustomerNotesListPage/CustomerNotesListPage.test.tsx']!;
-    expect(test).not.toMatch(/By(Label)?Text\(|ByRole\('(?!rowheader)\w+', \{[^}]*name:/);
+    for (const page of ['CustomerNotesListPage', 'CustomerNotesDetailPage']) {
+      expect(files[`src/pages/${page}/${page}.test.tsx`], page).not.toMatch(
+        /By(Label)?Text\(|ByRole\('(?!rowheader)\w+', \{[^}]*name:/,
+      );
+    }
     expect(files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']).toContain(
       'testId="item-count"',
     );

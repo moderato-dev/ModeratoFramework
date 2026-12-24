@@ -1,9 +1,9 @@
-import { kebabOf, type FeatureNames } from '../names.js';
+import type { FeatureNames } from '../names.js';
 
 export function listPage(n: FeatureNames) {
   return `import { useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
-import { Link, PageHeader, Pagination, Stack, Table, Text, EmptyState } from '@moderato-dev/ui-contracts/components';
+import { Link, PageHeader, Pagination, Stack, Table, Text, TextField, EmptyState } from '@moderato-dev/ui-contracts/components';
 import { useListSearch } from '@moderato-dev/shell';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { list${n.pascal} } from '../../queries.js';
@@ -25,6 +25,17 @@ export function ${n.pascal}ListPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('title')} description={t('description')} />
+      <TextField
+        name="q"
+        type="search"
+        testId="${n.kebab}-search"
+        label={t('search')}
+        maxLength={128}
+        value={list.filters.q}
+        onChange={(q) => {
+          list.setFilters({ q });
+        }}
+      />
       {data ? <Text tone="muted" testId="item-count">{t('count', { count: data.totalItems })}</Text> : null}
       <Table
         {...list.table}

@@ -5,7 +5,7 @@ export function queriesModule(n: FeatureNames, apiModule: string) {
 import { get${n.item.pascal}Query, list${n.pascal}Query } from '${apiModule}';
 
 /** The list page's query: the URL state as the operation's parameters. Query and mutation options come from the app's API client. */
-export const list${n.pascal} = ({ page, pageSize }: ListQuery) => list${n.pascal}Query({ Page: page, PageSize: pageSize });
+export const list${n.pascal} = ({ page, pageSize, q }: ListQuery) => list${n.pascal}Query({ Search: q, Page: page, PageSize: pageSize });
 
 export const get${n.item.pascal} = get${n.item.pascal}Query;
 `;

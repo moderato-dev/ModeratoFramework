@@ -15,7 +15,9 @@ const items = [
 function backend(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/${kebabOf(module)}/${n.kebab}') {
-    return Promise.resolve(Response.json({ items, page: 1, pageSize: defaultPageSize, totalItems: items.length, totalPages: 1 }));
+    const search = (url.searchParams.get('Search') ?? '').toLowerCase();
+    const found = items.filter((item) => item.name.toLowerCase().includes(search));
+    return Promise.resolve(Response.json({ items: found, page: 1, pageSize: defaultPageSize, totalItems: found.length, totalPages: 1 }));
   }
   const item = items.find(({ id }) => url.pathname === \`/api/${kebabOf(module)}/${n.kebab}/\${id}\`);
   return Promise.resolve(
@@ -33,7 +35,8 @@ export async function renderAt(path: string) {
 }
 
 export function listPageTest(n: FeatureNames) {
-  return `import { render, screen } from '@testing-library/react';
+  return `import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderAt } from '../../../test/app.js';
 
@@ -44,12 +47,22 @@ describe('${n.title}', () => {
     expect(await screen.findByTestId('item-count')).toHaveTextContent('2');
     expect(screen.getByRole('rowheader', { name: 'Grace' })).toBeInTheDocument();
   });
+
+  it('searches through the URL', async () => {
+    const { element, router } = await renderAt('/${n.kebab}');
+    render(element);
+    await userEvent.type(await screen.findByTestId('${n.kebab}-search'), 'gra');
+    await waitFor(() => {
+      expect(screen.getByTestId('item-count')).toHaveTextContent('1');
+    });
+    expect(router.state.location.search).toEqual({ q: 'gra' });
+  });
 });
 `;
 }
 
 export function detailPageTest(n: FeatureNames) {
-  return `import { render, screen, waitFor, within } from '@testing-library/react';
+  return `import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderAt } from '../../../test/app.js';
@@ -57,8 +70,7 @@ import { renderAt } from '../../../test/app.js';
 describe('${n.title}', () => {
   it('opens the details of an item', async () => {
     render((await renderAt('/${n.kebab}')).element);
-    const name = await screen.findByRole('rowheader', { name: 'Ada' });
-    await userEvent.click(within(name).getByRole('link'));
+    await userEvent.click(await screen.findByTestId('${n.item.kebab}-7c9e6679-7425-40de-944b-e07fc1f90ae7'));
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ada');
     });
