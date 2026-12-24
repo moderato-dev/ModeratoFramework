@@ -5,6 +5,13 @@ import { firstPersona, type Persona } from './personas.js';
 export class SignInPage {
   constructor(private readonly page: Page) {}
 
+  //#if (bff && (authWindows || authLocal))
+  /** More than one way to sign in: the app asks which. */
+  get fakeProvider(): Locator {
+    return this.page.getByTestId('sign-in-Moderato.Bff.OpenIdConnect');
+  }
+
+  //#endif
   persona(id: string): Locator {
     return this.page.getByTestId(`sign-in-${id}`);
   }
@@ -12,7 +19,11 @@ export class SignInPage {
 
 export async function signIn(page: Page, persona: Persona, path = '/'): Promise<void> {
   await page.goto(path);
-  await new SignInPage(page).persona(persona.id).click();
+  const signInPage = new SignInPage(page);
+  //#if (bff && (authWindows || authLocal))
+  await signInPage.fakeProvider.click();
+  //#endif
+  await signInPage.persona(persona.id).click();
   await page.waitForURL((url) => url.pathname.startsWith(path));
 }
 

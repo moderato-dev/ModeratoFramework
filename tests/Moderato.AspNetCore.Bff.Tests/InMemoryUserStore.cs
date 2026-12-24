@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 namespace Moderato.AspNetCore.Bff.Tests;
 
 /// <summary>An account of <see cref="InMemoryUserStore"/>.</summary>
-internal sealed class TestAccount
+internal sealed class TestAccount : IOneTimePasswordAccount
 {
     public string Id { get; init; } = Guid.NewGuid().ToString();
 
@@ -25,6 +25,10 @@ internal sealed class TestAccount
 
     public bool IsTwoFactorEnabled { get; set; }
 
+    public string? SecurityStamp { get; set; }
+
+    public bool HasOneTimePassword { get; set; }
+
     public List<Claim> Claims { get; } = [];
 }
 
@@ -41,7 +45,8 @@ internal sealed class InMemoryUserStore
         IUserLockoutStore<TestAccount>,
         IUserClaimStore<TestAccount>,
         IUserEmailStore<TestAccount>,
-        IUserTwoFactorStore<TestAccount>
+        IUserTwoFactorStore<TestAccount>,
+        IUserSecurityStampStore<TestAccount>
 {
     private readonly ConcurrentDictionary<string, TestAccount> _accounts = new(StringComparer.Ordinal);
 
@@ -159,6 +164,12 @@ internal sealed class InMemoryUserStore
 
     public Task SetTwoFactorEnabledAsync(TestAccount user, bool enabled, CancellationToken cancellationToken) =>
         Set(() => user.IsTwoFactorEnabled = enabled);
+
+    public Task SetSecurityStampAsync(TestAccount user, string stamp, CancellationToken cancellationToken) =>
+        Set(() => user.SecurityStamp = stamp);
+
+    public Task<string?> GetSecurityStampAsync(TestAccount user, CancellationToken cancellationToken) =>
+        Task.FromResult(user.SecurityStamp);
 
     public void Dispose()
     {

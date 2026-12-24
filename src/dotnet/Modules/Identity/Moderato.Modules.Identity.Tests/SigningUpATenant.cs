@@ -242,7 +242,7 @@ public sealed class SigningUpATenant(
             Email = email,
             IsEmailVerified = isVerified,
         });
-        if (callback.StatusCode == HttpStatusCode.Forbidden)
+        if (callback.Headers.Location?.OriginalString == BffDefaults.SignInRefusedPath)
             return null;
 
         using var response = await browser.FetchAsync("/me");

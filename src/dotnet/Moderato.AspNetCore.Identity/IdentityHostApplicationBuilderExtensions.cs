@@ -8,6 +8,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.Identity;
@@ -91,14 +93,25 @@ public static class IdentityHostApplicationBuilderExtensions
                 null,
                 context.HttpContext.RequestAborted) is not { } session)
             {
+                context.Response.Redirect(await RefusedUrlAsync(context));
                 context.HandleResponse();
-                await IdentityProblems.RefuseAsync(context.HttpContext);
                 return;
             }
 
             context.Principal = session;
             AppUserSignIn.Mark(context.Properties!);
         };
+    }
+
+    // The page of the tenant the user asked for: "try again" stays there.
+    private static ValueTask<string> RefusedUrlAsync(TokenValidatedContext context)
+    {
+        string? requested = null;
+        return context.Properties?.Items.TryGetValue(BffDefaults.RequestedTenantItem, out requested) == true
+            && TenantId.TryParse(requested, null, out var tenant)
+            && context.HttpContext.RequestServices.GetService<TenantLinks>() is { } links
+                ? links.PathOfAsync(tenant, BffDefaults.SignInRefusedPath, context.HttpContext.RequestAborted)
+                : ValueTask.FromResult(BffDefaults.SignInRefusedPath);
     }
 
     // After the BFF's absolute-lifetime check.

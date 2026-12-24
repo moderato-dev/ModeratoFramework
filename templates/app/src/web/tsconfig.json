@@ -1,5 +1,5 @@
 {
   "extends": "@moderato-dev/tsconfig/app.json",
   "compilerOptions": { "types": ["vite/client", "node", "@testing-library/jest-dom/vitest"] },
-  "include": ["src", "test", "*.ts"]
+  "include": ["src", "account", "test", "*.ts"]
 }

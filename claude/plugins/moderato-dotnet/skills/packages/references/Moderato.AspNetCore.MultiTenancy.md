@@ -102,7 +102,7 @@ app.MapPost("/webhooks/payments",
 |Setting|Default|Meaning|
 |-|-|-|
 |`TenantResolutionOptions.ClaimType`|`tenant_id`|Claim with the tenant ids of the user (test sign-in: `TestAuthenticationOptions.TenantIdClaimType`)|
-|`TenantResolutionOptions.ReservedNames`|`.well-known`, `api`, `assets`, `bff`, `connect`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
+|`TenantResolutionOptions.ReservedNames`|`.well-known`, `account`, `api`, `assets`, `bff`, `connect`, `health`, `mcp`, `openapi`, `scalar`, `sign-in-refused`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
 |`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
 |`WorkOriginOptions.Application`|host's application name|Name of the app itself in the audit log|
 |`WorkOriginOptions.ClientIdClaimTypes`|`client_id`, `azp`, `appid`|Client ID of a token, tried in order|

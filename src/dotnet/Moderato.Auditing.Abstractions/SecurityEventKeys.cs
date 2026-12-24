@@ -10,6 +10,9 @@ public static class SecurityEventKeys
     /// <summary>A sign-in failed: <c>{scheme}</c>, <c>{reason}</c>.</summary>
     public const string SignInFailed = "audit.security.sign-in-failed";
 
+    /// <summary>A user chose another password.</summary>
+    public const string PasswordChanged = "audit.security.password-changed";
+
     /// <summary>A user signed out: <c>{scheme}</c>.</summary>
     public const string SignedOut = "audit.security.signed-out";
 

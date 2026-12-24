@@ -1,0 +1,110 @@
+import { createI18n, defineNamespace } from '@moderato-dev/i18n';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { AccountProviders } from '../components/AccountProviders.js';
+import type { SignInAnswer, SignInFlow, SignInProblem, SignInState } from '../flow.js';
+import english from '../locales/en.json' with { type: 'json' };
+import dutch from '../locales/nl.json' with { type: 'json' };
+import { RefusedPage } from './RefusedPage.js';
+import { SignInPage } from './SignInPage.js';
+
+// Not through the lazy imports of `accountMessages`: a development server answers those with JavaScript, not JSON.
+const accountMessages = defineNamespace('account', { en: () => english, nl: () => dutch });
+const inEnglish = await createI18n({ language: 'en', namespaces: [accountMessages] });
+const inDutch = await createI18n({ language: 'nl', namespaces: [accountMessages] });
+
+const answered = (answer: SignInAnswer) => () => Promise.resolve(answer);
+
+// A server that stays at one step.
+const at = (step: string, rest: Partial<SignInState> = {}): SignInFlow => {
+  const answer = answered({ state: { step, hasLocalAccounts: true, methods: [], ...rest } });
+  return {
+    show: answer,
+    restart: answer,
+    identify: answer,
+    checkPassword: answer,
+    complete: answer,
+  };
+};
+
+// The step, with the answer to what was sent there.
+const refusing = (flow: SignInFlow, problem: SignInProblem): SignInFlow => ({
+  ...flow,
+  show: async () => ({ ...(await flow.show()), problem }),
+});
+
+const page = (flow: SignInFlow, language = inEnglish) => (
+  <AccountProviders i18n={language} goTo={() => undefined}>
+    <SignInPage appName="Contoso Orders" flow={flow} goTo={() => undefined} />
+  </AccountProviders>
+);
+
+const methods = [
+  { name: 'Moderato.Bff.OpenIdConnect', displayName: 'Contoso', url: '/bff/login' },
+  { name: 'windows', displayName: 'Windows', url: '/bff/login?scheme=windows' },
+];
+const password = at('password', { userName: 'ann@contoso.com' });
+const rules = {
+  minLength: 12,
+  minUniqueCharacters: 1,
+  isDigitRequired: true,
+  isLowercaseRequired: false,
+  isUppercaseRequired: false,
+  isSymbolRequired: false,
+};
+const changePassword = at('change-password', { userName: 'ann@contoso.com', data: rules });
+
+const meta: Meta = { title: 'Sign-in' };
+export default meta;
+
+export const FirstPage: StoryObj = { render: () => page(at('identifier', { methods })) };
+
+export const ContinueAs: StoryObj = {
+  render: () =>
+    page(
+      at('identifier', {
+        methods,
+        hasLocalAccounts: false,
+        continueAs: { name: 'Ann Peeters', url: '/bff/login' },
+      }),
+    ),
+};
+
+export const Password: StoryObj = { render: () => page(password) };
+
+export const PasswordInDutch: StoryObj = { render: () => page(password, inDutch) };
+
+export const WrongPassword: StoryObj = {
+  render: () => page(refusing(password, { code: 'bff.credentials-refused' })),
+};
+
+export const TooManyAttempts: StoryObj = {
+  render: () =>
+    page(refusing(password, { code: 'bff.sign-in-rate-limited', retryAfterSeconds: 42 })),
+};
+
+export const ChangePassword: StoryObj = { render: () => page(changePassword) };
+
+export const ChangePasswordRefused: StoryObj = {
+  render: () =>
+    page(
+      refusing(changePassword, {
+        code: 'bff.password-refused',
+        reasons: [{ code: 'PasswordUnchanged', description: '' }],
+      }),
+    ),
+};
+
+export const NoConnection: StoryObj = {
+  render: () => {
+    const flow = at('identifier');
+    return page({ ...flow, show: answered({ problem: { code: 'unknown' } }) });
+  },
+};
+
+export const Refused: StoryObj = {
+  render: () => (
+    <AccountProviders i18n={inEnglish} goTo={() => undefined}>
+      <RefusedPage appName="Contoso Orders" onStartAgain={() => undefined} />
+    </AccountProviders>
+  ),
+};

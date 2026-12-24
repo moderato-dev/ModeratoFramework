@@ -40,7 +40,7 @@ public sealed class RecordingSecurityEvents
 
         using var refused = await app.SignInAsync(browser, new FakeOidcUser("d-1", "Disabled"));
 
-        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(BffDefaults.SignInRefusedPath, refused.Headers.Location!.OriginalString);
         var failed = Assert.Single(_events.All);
         Assert.Equal(
             (SecurityEventKeys.SignInFailed, user.Id.ToString(), "disabled"),
@@ -72,7 +72,7 @@ public sealed class RecordingSecurityEvents
 
         using var refused = await app.SignInAsync(browser, user, TestTenants.Globex);
 
-        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(BffDefaults.SignInRefusedPath, refused.Headers.Location!.OriginalString);
         var failed = Assert.Single(_events.All);
         Assert.Equal(
             (SecurityEventKeys.SignInFailed, Guid.Parse(TestTenants.Globex)),
@@ -119,7 +119,7 @@ public sealed class RecordingSecurityEvents
             browser,
             new FakeOidcUser("u-9", "Una") { TenantId = Guid.Parse(TestTenants.Initech) });
 
-        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(BffDefaults.SignInRefusedPath, refused.Headers.Location!.OriginalString);
         AssertRefused("unknown-tenant", tenant: null);
     }
 

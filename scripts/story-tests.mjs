@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Every story of every UI package in the browser container of CI, light and dark: axe and the approved screenshots (ADR-0060).
+// Every story of every UI package and of the sign-in pages in the browser container of CI, light and dark: axe and the approved screenshots (ADR-0060).
 //   node scripts/story-tests.mjs            compare; a changed look leaves old, new and difference in <package>/test-results/stories/
 //   node scripts/story-tests.mjs --update   make the images again: look at them and commit
 // Needs Docker. Only the browser runs in the container, so every machine makes the same images.
@@ -14,7 +14,7 @@ const root = repoRoot(import.meta.url);
 const update = process.argv.includes('--update');
 const isWindows = process.platform === 'win32';
 const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8' }).trim();
-const inPackages = (pattern) => globSync(`src/web/packages/ui-*/${pattern}`, { cwd: root }).map((file) => file.replaceAll('\\', '/'));
+const inPackages = (pattern) => globSync(`src/web/packages/{ui-*,account}/${pattern}`, { cwd: root }).map((file) => file.replaceAll('\\', '/'));
 
 const runner = realpathSync(join(root, 'src/web/packages/ui-story-tests/node_modules/playwright'));
 const core = realpathSync(join(runner, '..', 'playwright-core'));

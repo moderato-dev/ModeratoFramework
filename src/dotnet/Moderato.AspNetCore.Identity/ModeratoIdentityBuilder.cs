@@ -136,8 +136,7 @@ public sealed class ModeratoIdentityBuilder
     {
         Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, PersonaAuthenticationHandler>(
             IdentityDefaults.PersonaScheme,
-            "Persona",
-            null);
+            _ => { });   // no display name: the sign-in page does not offer it
         Services.TryAddSingleton<PersonaCatalog>();
         Services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, PersonaEnvironmentValidator>());

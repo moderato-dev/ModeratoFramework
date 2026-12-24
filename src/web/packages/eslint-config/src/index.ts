@@ -5,6 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { testAndStoryFiles, tsFiles } from './files.js';
 import {
+  accountConfig,
   e2eConfigs,
   featureConfigs,
   lazyPageConfig,
@@ -21,11 +22,12 @@ export { shownMutationError } from './rules/shown-mutation-error.js';
 export { testIdQuery } from './rules/test-id-query.js';
 
 /**
- * `library`: shared package; `feature`: `features-*` package, no UI plumbing; `ui-adapter`: implements ui-contracts, no
- * business code; `app`: composes shell, adapter and features; `node`: CLIs, build plugins, configs; `e2e`: Playwright
- * flows.
+ * `library`: shared package; `feature`: `features-*` package, no UI plumbing; `ui-adapter`: implements ui-contracts;
+ * `app`: composes shell, adapter and features; `account`: the sign-in pages; `node`: CLIs, build plugins, configs;
+ * `e2e`: Playwright flows.
  */
-export type ModeratoRole = 'library' | 'feature' | 'ui-adapter' | 'app' | 'node' | 'e2e';
+export type ModeratoRole =
+  'library' | 'feature' | 'ui-adapter' | 'app' | 'account' | 'node' | 'e2e';
 
 export interface ModeratoConfigOptions {
   /** Directory of the package's `tsconfig.json` and `package.json` (usually `import.meta.dirname`). */
@@ -95,6 +97,12 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
   }
   if (role === 'feature' || role === 'app') {
     configs.push(testIdConfig(testAndStoryFiles), lazyPageConfig);
+  }
+  if (role === 'account' || role === 'app') {
+    configs.push(accountConfig(role));
+  }
+  if (role === 'account') {
+    configs.push(testIdConfig(testAndStoryFiles));
   }
   if (role === 'e2e') {
     configs.push(...e2eConfigs);

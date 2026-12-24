@@ -80,7 +80,6 @@ const Moderato.AspNetCore.Bff.BffDefaults.CookieScheme = "Moderato.Bff.Cookie" -
 const Moderato.AspNetCore.Bff.BffDefaults.CsrfHeaderName = "X-CSRF" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.CsrfHeaderValue = "1" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.LocalScheme = "local" -> string!
-const Moderato.AspNetCore.Bff.BffDefaults.LocalSignInPath = "/bff/login/local" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.LoginPath = "/bff/login" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.LogoutPath = "/bff/logout" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.OpenIdConnectScheme = "Moderato.Bff.OpenIdConnect" -> string!
@@ -98,8 +97,6 @@ const Moderato.AspNetCore.Bff.BffDefaults.UserPath = "/bff/user" -> string!
 const Moderato.AspNetCore.Bff.BffDefaults.WindowsScheme = "windows" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.CsrfHeaderRequired = "bff.csrf-header-required" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.LogoutSessionMismatch = "bff.logout-session-mismatch" -> string!
-const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFailed = "bff.sign-in-failed" -> string!
-const Moderato.AspNetCore.Bff.BffProblemCodes.SignInFormInvalid = "bff.sign-in-form-invalid" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInRateLimited = "bff.sign-in-rate-limited" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.UnknownSignInScheme = "bff.unknown-sign-in-scheme" -> string!
 override Moderato.AspNetCore.Bff.BffSchemesResponse.Equals(object? obj) -> bool
@@ -128,3 +125,15 @@ Moderato.AspNetCore.Bff.BffTenantResolutionBuilderExtensions
 static Moderato.AspNetCore.Bff.BffTenantResolutionBuilderExtensions.UseSessionChoice(this Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder! tenants) -> Moderato.AspNetCore.MultiTenancy.TenantResolutionBuilder!
 Moderato.AspNetCore.Bff.ITenantMembership
 Moderato.AspNetCore.Bff.ITenantMembership.IsMemberAsync(System.Security.Claims.ClaimsPrincipal! signIn, string! scheme, Moderato.MultiTenancy.Primitives.TenantId tenant, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Bff.IOneTimePasswordAccount
+Moderato.AspNetCore.Bff.IOneTimePasswordAccount.HasOneTimePassword.get -> bool
+Moderato.AspNetCore.Bff.IOneTimePasswordAccount.HasOneTimePassword.set -> void
+Moderato.AspNetCore.Bff.BffOptions.AuthorityDisplayName.get -> string?
+Moderato.AspNetCore.Bff.BffOptions.AuthorityDisplayName.set -> void
+const Moderato.AspNetCore.Bff.BffDefaults.SignInPagePath = "/account" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SignInRefusedPath = "/sign-in-refused" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.SignInStepsPath = "/bff/sign-in" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.CredentialsRefused = "bff.credentials-refused" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.PasswordRefused = "bff.password-refused" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInStepMismatch = "bff.sign-in-step-mismatch" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInUserNameRequired = "bff.sign-in-user-name-required" -> string!
