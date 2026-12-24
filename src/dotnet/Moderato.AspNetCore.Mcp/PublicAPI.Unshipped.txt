@@ -1,0 +1,13 @@
+#nullable enable
+Moderato.AspNetCore.Mcp.IModuleWithMcp
+Moderato.AspNetCore.Mcp.IModuleWithMcp.AddMcp(Moderato.AspNetCore.Mcp.McpModuleBuilder! mcp) -> void
+Moderato.AspNetCore.Mcp.McpEndpointBuilder
+Moderato.AspNetCore.Mcp.McpEndpointBuilder.AddModule<TModule>(params System.Collections.Generic.IReadOnlyCollection<string!>! names) -> Moderato.AspNetCore.Mcp.McpEndpointBuilder!
+Moderato.AspNetCore.Mcp.McpEndpointBuilder.AddModules() -> Moderato.AspNetCore.Mcp.McpEndpointBuilder!
+Moderato.AspNetCore.Mcp.McpEndpointRouteBuilderExtensions
+Moderato.AspNetCore.Mcp.McpHostApplicationBuilderExtensions
+Moderato.AspNetCore.Mcp.McpModuleBuilder
+Moderato.AspNetCore.Mcp.McpModuleBuilder.AddResources<TResources>() -> Moderato.AspNetCore.Mcp.McpModuleBuilder!
+Moderato.AspNetCore.Mcp.McpModuleBuilder.AddTools<TTools>() -> Moderato.AspNetCore.Mcp.McpModuleBuilder!
+static Moderato.AspNetCore.Mcp.McpEndpointRouteBuilderExtensions.MapModeratoMcp(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app, string! pattern, System.Action<Moderato.AspNetCore.Mcp.McpEndpointBuilder!>! configure) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static Moderato.AspNetCore.Mcp.McpHostApplicationBuilderExtensions.AddModeratoMcp(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.DependencyInjection.IMcpServerBuilder!

@@ -1,6 +1,7 @@
 # Security
 - [ ] Every endpoint has `RequireAuthorization(<permission>)`; `AllowAnonymous()` only in an app without sign-in (`--auth none`) or for a deliberately public endpoint.
 - [ ] `AcceptAccessToken()`/`RequireAccessToken()` only on endpoints other programs need, always with `RequireAuthorization(<permission>)`; permission groups hold the least an application needs, deciding in a group of its own; `IsTrusted` only for the app owner's own applications.
+- [ ] MCP (`MapModeratoMcp`): each endpoint offers only what its audience needs; every tool has `[Authorize(Policy = <permission>)]`, is a thin adapter to one use case and holds no rule or check of its own.
 - [ ] Object-level + tenant check on every access, in the handler (`CanAsync` + resource `AuthorizationHandler`), not the endpoint; 404 where existence is sensitive.
 - [ ] A use case that publishes a message or plans a job checks the user's permission first; the handler or job behind it has full rights within the tenant (ADR-0068). Work of a hosted service or webhook names its system actor (`RunAsSystem`).
 - [ ] Input validated at the edge; no raw input in errors.

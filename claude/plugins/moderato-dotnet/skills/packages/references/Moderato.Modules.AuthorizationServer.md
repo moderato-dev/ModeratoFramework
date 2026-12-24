@@ -48,7 +48,7 @@ await applications.RegisterAsync(new ApplicationRegistration("reporting", Applic
 |On the endpoint|Takes|
 |-|-|
 |`.AcceptAccessToken()` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md), so modules can use it)|The session (with `X-CSRF`) or an access token, same user and permissions|
-|`.RequireAccessToken()`|An access token only|
+|`.RequireAccessToken()` (same package)|An access token only|
 |nothing|The session only; an access token is refused|
 
 An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "signed in" only, an application without any group gets in.

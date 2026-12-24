@@ -46,6 +46,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
 |Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
 |Permission group|Permissions the app offers to applications under one name (`read`, `propose`, `decide`); a call gets those of its groups that its user has too|OAuth scope|ADR-0066 (`AddPermissionGroup`)|
+|MCP endpoint|Address where AI clients find tools and resources of the app; the app chooses which modules are on it|MCP server|ADR-0067 (`MapModeratoMcp`)|
+|Tool (MCP)|One use case an AI client can call, with its own permission|`[McpServerTool]`|ADR-0067 (`IModuleWithMcp`)|
 |Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
 |Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|

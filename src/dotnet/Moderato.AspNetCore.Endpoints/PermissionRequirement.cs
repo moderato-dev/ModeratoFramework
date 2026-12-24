@@ -9,24 +9,24 @@ namespace Moderato.AspNetCore.Endpoints;
 
 // The claim, as RequireClaim; a request in a unit asks the roles on that unit instead (ADR-0061).
 internal sealed class PermissionRequirement(
-    string claimType,
+    PermissionOptions options,
     string permission
-) : ClaimsAuthorizationRequirement(claimType, [permission])
+) : ClaimsAuthorizationRequirement(options.ClaimType, [permission])
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         ClaimsAuthorizationRequirement requirement)
     {
-        if (context.Resource is not HttpContext http
-            || http.RequestServices.GetService<IUnitContext>()?.Path is not { } path)
+        if (options.ServicesOf(context.Resource) is not { } services
+            || services.GetService<IUnitContext>()?.Path is not { } path)
         {
             await base.HandleRequirementAsync(context, requirement);
             return;
         }
 
-        var visible = await http.RequestServices.GetRequiredService<IUnitAccess>().GetAsync(
+        var visible = await services.GetRequiredService<IUnitAccess>().GetAsync(
             permission,
-            http.RequestAborted);
+            (context.Resource as HttpContext)?.RequestAborted ?? CancellationToken.None);
         if (visible.Contains(path.Units[^1].Value))
             context.Succeed(requirement);
     }

@@ -1,5 +1,4 @@
 #nullable enable
-Moderato.Modules.AuthorizationServer.AccessTokenEndpointConventionBuilderExtensions
 Moderato.Modules.AuthorizationServer.ApplicationKind
 Moderato.Modules.AuthorizationServer.ApplicationKind.ApiClient = 2 -> Moderato.Modules.AuthorizationServer.ApplicationKind
 Moderato.Modules.AuthorizationServer.ApplicationKind.McpClient = 1 -> Moderato.Modules.AuthorizationServer.ApplicationKind
@@ -73,7 +72,6 @@ override Moderato.Modules.AuthorizationServer.ApplicationRegistration.ToString()
 override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Equals(object? obj) -> bool
 override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.GetHashCode() -> int
 override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.ToString() -> string!
-static Moderato.Modules.AuthorizationServer.AccessTokenEndpointConventionBuilderExtensions.RequireAccessToken<TBuilder>(this TBuilder endpoint) -> TBuilder
 static Moderato.Modules.AuthorizationServer.ApplicationRegistration.operator !=(Moderato.Modules.AuthorizationServer.ApplicationRegistration? left, Moderato.Modules.AuthorizationServer.ApplicationRegistration? right) -> bool
 static Moderato.Modules.AuthorizationServer.ApplicationRegistration.operator ==(Moderato.Modules.AuthorizationServer.ApplicationRegistration? left, Moderato.Modules.AuthorizationServer.ApplicationRegistration? right) -> bool
 static Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.operator !=(Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? left, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? right) -> bool

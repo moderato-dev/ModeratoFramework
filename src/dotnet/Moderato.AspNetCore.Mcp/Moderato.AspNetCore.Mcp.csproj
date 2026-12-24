@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <AssemblyMetadata Include="Moderato:OpensDoor" Value="builder.AddModeratoMcp()" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <!-- RequireAccessToken and the permission policies. -->
+    <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <!-- WithWorkChannel: calls come in over `mcp`. -->
+    <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
+  </ItemGroup>
+</Project>
