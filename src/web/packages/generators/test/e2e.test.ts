@@ -19,6 +19,7 @@ describe('The end-to-end folder of a feature', () => {
     expect(Object.keys(files).sort()).toEqual([
       'src/e2e/tests/customer-notes/actions.ts',
       'src/e2e/tests/customer-notes/customer-notes.spec.ts',
+      'src/e2e/tests/customer-notes/pages/CustomerNotesDetailPage.ts',
       'src/e2e/tests/customer-notes/pages/CustomerNotesListPage.ts',
     ]);
   });

@@ -20,12 +20,12 @@ export function validateFeatureName(input: string): true | string {
     : 'Use kebab-case: lower-case letters and digits, words separated by "-" (e.g. customer-notes).';
 }
 
-// `categories` → `category`, `addresses` → `address`; an irregular plural stays as it is and is renamed by hand.
+// `categories` → `category`, `addresses` → `address`; the item of an irregular plural is renamed by hand.
 const singularOf = (plural: string) =>
   plural
     .replace(/ies$/, 'y')
-    .replace(/(s|x|z|ch|sh)es$/, '$1')
-    .replace(/(?<!s)s$/, '');
+    .replace(/(ss|x|ch|sh|(?<![ao])us)es$/, '$1')
+    .replace(/(?<!s|i|tu)s$/, '');
 
 const pascalOf = (kebab: string) =>
   kebab
