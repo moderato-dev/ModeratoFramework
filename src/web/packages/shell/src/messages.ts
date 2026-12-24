@@ -25,8 +25,8 @@ export interface ShellMessages {
   colorScheme: { label: string; system: string; light: string; dark: string };
   /** The session-expired dialog: the page and its form stay (ADR-0047). */
   sessionExpired: { title: string; body: string; signIn: string };
-  /** Above every page for a signed-in user without a tenant. */
-  noTenant: { title: string; body: string };
+  /** The page of a signed-in user without a tenant. */
+  noTenant: { title: string; body: string; signOut: string };
   /** The breadcrumb of the units (`UnitBreadcrumb`). */
   units: { tenant: string; archived: string };
   /** The new version banner (ADR-0046). */
@@ -67,7 +67,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
     pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
-    noTenant: group('noTenant', ['title', 'body']),
+    noTenant: group('noTenant', ['title', 'body', 'signOut']),
     units: group('units', ['tenant', 'archived']),
     newVersion: group('newVersion', ['title', 'body', 'missingPage', 'refresh']),
     outOfDate: group('outOfDate', ['title', 'body']),

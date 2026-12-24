@@ -8,6 +8,9 @@ public static class HostSettings
     public const string AuditConnectionStringName = "Audit";
     public const string IdentityConnectionStringName = "Identity";
     public const string JobsConnectionStringName = "Jobs";
+#if (tenantDb)
+    public const string TenantsConnectionStringName = "Tenants";
+#endif
     public const string DefaultConnectionStringName = "Default";
 
     public static string ConnectionString(IConfiguration configuration, string name)

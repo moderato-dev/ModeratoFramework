@@ -61,6 +61,7 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<RenameTenant>();
         services.AddScoped<ChangeTenantStatus>();
         services.AddScoped<ReleaseSlug>();
+        services.AddScoped<ManageTenantUsers>();
         services.AddModeratoLocalization(
             localization => localization.AddFrameworkResources(typeof(TenantsModule).Assembly));
         services.AddAuditPolicy(ModuleName, AuditLevel.Full);
@@ -77,11 +78,15 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
     {
         var platform = app.MapGroup("").RequirePlatformUser();
         platform
+            .Map<SearchTenantsEndpoint>()
             .Map<GetTenantEndpoint>()
             .Map<CreateTenantEndpoint>()
             .Map<RenameTenantEndpoint>()
             .Map<SuspendTenantEndpoint>()
             .Map<ResumeTenantEndpoint>()
-            .Map<ReleaseSlugEndpoint>();
+            .Map<ReleaseSlugEndpoint>()
+            .Map<SearchTenantUsersEndpoint>()
+            .Map<DisableTenantUserEndpoint>()
+            .Map<EnableTenantUserEndpoint>();
     }
 }

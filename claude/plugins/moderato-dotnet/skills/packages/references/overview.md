@@ -103,5 +103,6 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
 |`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|
 |`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
+|`@moderato-dev/module-tenants`|Screens of the tenant module for the platform administrator ([page](Moderato.Modules.Tenants.md#screens))|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

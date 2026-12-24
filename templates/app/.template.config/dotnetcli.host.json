@@ -45,6 +45,14 @@
       "longName": "tenant-resolvers",
       "shortName": ""
     },
+    "tenantCatalog": {
+      "longName": "tenant-catalog",
+      "shortName": ""
+    },
+    "userScope": {
+      "longName": "user-scope",
+      "shortName": ""
+    },
     "languages": {
       "longName": "languages",
       "shortName": ""

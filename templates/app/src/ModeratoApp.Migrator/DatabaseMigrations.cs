@@ -13,8 +13,11 @@ public static class DatabaseMigrations
 #endif
 #if (authLocal && singleTenant)
         .AddIdentity(hasUsersPerTenant: false)
-#elseif (authLocal)
+#elseif (authLocal || appUsers)
         .AddIdentity(hasUsersPerTenant: true)
+#endif
+#if (tenantDb)
+        .AddTenants()
 #endif
 #if (hangfire)
         .AddHangfire()

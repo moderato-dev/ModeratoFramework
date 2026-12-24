@@ -6,12 +6,17 @@ public sealed class ValidatingTheAnswers
 {
     private static readonly string[] CheckedTypes = ["string", "boolean"];
 
-    // Answers with a sign-in choose a tenant resolver too, unless the test names one: both are required.
+    // Answers with a sign-in make the choices about tenants too, unless the test does: all are required.
     private static IReadOnlyList<string> Validate(string json, bool isComplete = true)
     {
         var answers = JsonNode.Parse(json)!.AsObject();
         if (answers.ContainsKey("auth") && !answers.ContainsKey("singleTenant"))
+        {
             answers.TryAdd("tenantResolvers", "path");
+            answers.TryAdd("tenantCatalog", "configuration");
+            answers.TryAdd("userScope", (string?)answers["auth"] == "local" ? "per-tenant" : "provider");
+        }
+
         return AppSchema.Load().Validate(answers, isComplete);
     }
 
@@ -160,8 +165,27 @@ public sealed class ValidatingTheAnswers
         Assert.Empty(Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true }"""));
 
     [Fact]
-    public void An_app_with_tenants_needs_tenant_resolvers() =>
-        Assert.Single(Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": false }"""));
+    public void An_app_with_tenants_chooses_how_they_are_named_where_they_live_and_who_keeps_the_users() =>
+        Assert.Equal(
+        [
+            "tenantResolvers: required; pass --tenant-resolvers, such as path or path,header or session, "
+                + "or --single-tenant",
+            "tenantCatalog: required; pass --tenant-catalog configuration|database, or --single-tenant",
+            "userScope: required; pass --user-scope per-tenant|provider, or --single-tenant",
+        ], Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": false }"""));
+
+    [Theory]
+    [InlineData("\"none\"")]
+    [InlineData("\"windows\"")]
+    [InlineData("\"oidc\", \"apiAuth\": \"bearer\"")]
+    public void The_app_keeps_no_users_without_a_sign_in_that_stores_them(string auth) => Assert.Equal(
+        ["userScope: 'per-tenant' needs the cookie BFF with --auth fake, oidc or local"],
+        Validate($$"""{ "name": "Ticketing", "auth": {{auth}}, "userScope": "per-tenant" }"""));
+
+    [Fact]
+    public void Local_accounts_are_not_users_of_the_identity_provider() => Assert.Equal(
+        ["userScope: 'provider' does not go with --auth local, whose accounts are in the app"],
+        Validate("""{ "name": "Ticketing", "auth": "local", "userScope": "provider" }"""));
 
     [Fact]
     public void A_single_tenant_app_refuses_tenants_and_tenant_resolvers() => Assert.Equal(
@@ -181,6 +205,8 @@ public sealed class ValidatingTheAnswers
             "auth: required; pass --auth fake|oidc|windows|local|none",
             "tenantResolvers: required; pass --tenant-resolvers, such as path or path,header or session, "
                 + "or --single-tenant",
+            "tenantCatalog: required; pass --tenant-catalog configuration|database, or --single-tenant",
+            "userScope: required; pass --user-scope per-tenant|provider, or --single-tenant",
         ], Validate("{}"));
         Assert.Empty(Validate("{}", isComplete: false));
     }
@@ -221,6 +247,8 @@ public sealed class ValidatingTheAnswers
             ["name"] = "Ticketing",
             ["auth"] = "fake",
             ["tenantResolvers"] = "path",
+            ["tenantCatalog"] = "configuration",
+            ["userScope"] = "provider",
             [property] = folder,
         };
 

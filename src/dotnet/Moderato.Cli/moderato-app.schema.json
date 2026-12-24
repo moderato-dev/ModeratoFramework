@@ -100,6 +100,24 @@
       "x-unique-list": true,
       "x-ask": "Always: it decides the URLs users see and share; never guess it."
     },
+    "tenantCatalog": {
+      "type": "string",
+      "description": "Where the tenants live (ADR-0064); required unless singleTenant, no default. configuration: the list tenants in Moderato:MultiTenancy:Tenants; a new tenant is a deployment. database: the tenant module (Moderato.Modules.Tenants): tenants are created, renamed and suspended while the app runs, with the cookie BFF also screens for a platform administrator; the seed command creates the list tenants. Later: add the module to the host and the Migrator.",
+      "enum": ["configuration", "database"],
+      "x-enum-titles": { "configuration": "Configuration (fixed list)", "database": "Database (tenant module)" },
+      "x-template-parameter": "tenantCatalog",
+      "x-unless": "singleTenant",
+      "x-ask": "Always: do new customers or organisations join while the app runs? Then database; never guess it."
+    },
+    "userScope": {
+      "type": "string",
+      "description": "Who keeps the users (ADR-0062); required unless singleTenant, no default. per-tenant: the app stores them per tenant (identity module, UseUsersPerTenant()): one person in two tenants is two users, each with own roles, given in the app; with the cookie BFF and auth fake, oidc or local. provider: the identity provider: the app stores no users, their roles come with the sign-in; not with auth local, whose accounts are in the app. Changing it later concerns every user reference.",
+      "enum": ["per-tenant", "provider"],
+      "x-enum-titles": { "per-tenant": "Users per tenant, stored in the app", "provider": "The identity provider's users" },
+      "x-template-parameter": "userScope",
+      "x-unless": "singleTenant",
+      "x-ask": "Always: who gives people access and roles, an administrator in the app or the identity provider? Never guess it."
+    },
     "languages": {
       "type": "string",
       "description": "Languages of the app, comma separated language tags, the first is the base (fallback and source of the typed keys): languages.json, read by the host, the web app, the feature generator and the convention tests. A language later: add it to languages.json and run MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests.",

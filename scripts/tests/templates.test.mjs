@@ -164,6 +164,23 @@ describe('moderato-app --tenants (#197)', () => {
     assert.deepEqual(generated('tenantsJson', 'acme corp').map((tenant) => tenant.Slug), ['acme corp']));
 });
 
+describe('moderato-app --tenant-catalog and --user-scope (#273)', () => {
+  const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
+  test('are required without a default, unless --single-tenant', () => {
+    for (const symbol of [symbols.tenantCatalog, symbols.userScope]) {
+      assert.equal(symbol.isRequired, '(!singleTenant)');
+      assert.equal(symbol.defaultValue, undefined);
+    }
+  });
+  test('the seed creates the tenants with the ids of the personas', () => {
+    const apply = (symbol, value) => symbols[symbol].parameters.steps.reduce((text, { regex, replacement }) => text.replace(new RegExp(regex, 'g'), replacement), value);
+    const named = apply('tenantsWithIds', 'acme, globex');
+    const seeded = [...apply('tenantsCode', named).matchAll(/Tenant\("([^"]+)", "([^"]+)"\)/g)].map(([, id, slug]) => `${id} ${slug}`);
+    const personas = JSON.parse(`[${apply('personasJson', named)}]`).map((persona) => `${persona.tenantId} ${persona.tenant}`);
+    assert.deepEqual(seeded, [...new Set(personas)]);
+  });
+});
+
 describe('moderato-app --tenant-resolvers (ADR-0064)', () => {
   const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
   const chosen = (value) =>
@@ -211,7 +228,7 @@ test('operationOf cuts one operation with the schemas it uses out of an OpenAPI 
 
 for (const app of ['templates/app/src/web', 'samples/Ticketing/src/web', 'src/web/playground']) {
   test(`${app}: the build runs Vite before tsc, so a stale ui.gen.ts is rewritten before it is checked (ADR-0040)`, () => {
-    const { scripts } = JSON.parse(readFileSync(new URL(`../../${app}/package.json`, import.meta.url), 'utf8'));
+    const { scripts } = JSON.parse(readFileSync(new URL(`../../${app}/package.json`, import.meta.url), 'utf8').replace(/^\/\/#.*$/gm, ''));
     assert.match(scripts.build, /vite build && tsc -p tsconfig\.json$/);
   });
 }

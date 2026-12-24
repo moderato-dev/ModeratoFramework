@@ -1,7 +1,9 @@
 using System.Transactions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Concurrency;
+using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
@@ -20,6 +22,30 @@ internal sealed class TenantStore(
 
     public Task<Tenant?> GetAsync(TenantId tenantId, CancellationToken cancellationToken) =>
         db.Tenants.SingleOrDefaultAsync(tenant => tenant.Id == tenantId, cancellationToken);
+
+    public Task<PagedResult<TenantListItem>> SearchAsync(TenantsQuery query, CancellationToken cancellationToken)
+    {
+        var search = query.Search?.Trim();
+        return db.Tenants.AsNoTracking()
+            .WhereIf(
+                !string.IsNullOrEmpty(search),
+                tenant => tenant.Name.Contains(search!) || ((string)(object)tenant.Slug).Contains(search!))
+            .WhereIf(
+                query.IsSuspended is not null,
+                tenant => (tenant.Status == TenantStatus.Suspended) == query.IsSuspended)
+            .OrderBy(tenant => tenant.Name)
+            .ThenBy(tenant => tenant.Id)
+            .ToPagedResultAsync(
+                query,
+                tenant => new TenantListItem
+                {
+                    TenantId = tenant.Id,
+                    Slug = tenant.Slug,
+                    Name = tenant.Name,
+                    IsSuspended = tenant.Status == TenantStatus.Suspended,
+                },
+                cancellationToken);
+    }
 
     public Task<SlugClaim?> GetClaimAsync(TenantSlug slug, CancellationToken cancellationToken) =>
         db.SlugClaims.SingleOrDefaultAsync(claim => claim.Slug == slug, cancellationToken);

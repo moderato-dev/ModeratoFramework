@@ -66,6 +66,8 @@ Host: add `IdentityModule.ModuleName` to `AuditedModules(...)`. Not with roles f
 |`Unit`|One unit and every unit below it; needs `services.AddUnitTree<TDbContext>()` ([units.md](../../dotnet-backend/references/units.md))|
 |`ThisLevelOnly`|Next to a level: the role does not count for the units below (`RoleLevels.Unit \| RoleLevels.ThisLevelOnly`); for own roles in `AllowOwnRoles`|
 
+A static role grants nothing outside its levels: a user without a tenant who holds a `Tenant` role (such as a default role) has no permission.
+
 |Endpoint (`/api/moderato/identity`)|Permission `identity.…`|What|
 |-|-|-|
 |`GET /roles` · `/roles/{role}` · `/roles/permissions`|`roles.read`|Static and own roles with their number of users · one · the permissions a role can have, `isHeld` = the caller may give it|

@@ -26,9 +26,10 @@ export const en = {
   'sessionExpired.body':
     'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
   'sessionExpired.signIn': 'Sign in',
-  'noTenant.title': 'Your account is not linked to an organisation',
+  'noTenant.title': 'You do not belong to an organisation yet',
   'noTenant.body':
-    'Pages with data of an organisation do not work yet. Ask your administrator to add you.',
+    'Ask the administrator of your organisation to add you, or open the address of your organisation.',
+  'noTenant.signOut': 'Sign out',
   /** The breadcrumb of the units: what a screen reader calls the first level, and the state of a read-only unit. */
   'units.tenant': 'Organisation',
   'units.archived': 'Archived',

@@ -226,6 +226,25 @@
       },
       "replaces": "{ \"Id\": \"0193f000-0000-7000-8000-000000000001\", \"Slug\": \"acme\", \"Name\": \"acme\" }, { \"Id\": \"0193f000-0000-7000-8000-000000000002\", \"Slug\": \"globex\", \"Name\": \"globex\" }"
     },
+    "tenantsCode": {
+      "type": "generated",
+      "generator": "regex",
+      "dataType": "string",
+      "parameters": {
+        "source": "tenantsWithIds",
+        "steps": [
+          {
+            "regex": "([^,=]+)=?([^,]*)",
+            "replacement": "Tenant(\"$2\", \"$1\")"
+          },
+          {
+            "regex": "\\),Tenant",
+            "replacement": "),\n        Tenant"
+          }
+        ]
+      },
+      "replaces": "Tenant(\"0193f000-0000-7000-8000-000000000001\", \"acme\"), Tenant(\"0193f000-0000-7000-8000-000000000002\", \"globex\")"
+    },
     "personasJson": {
       "type": "generated",
       "generator": "regex",
@@ -296,6 +315,38 @@
         "source": "tenantResolvers",
         "pattern": "(^|,)\\s*claim\\s*(,|$)"
       }
+    },
+    "tenantCatalog": {
+      "type": "parameter",
+      "datatype": "choice",
+      "isRequired": "(!singleTenant)",
+      "description": "Where the tenants live (ADR-0064); required unless --single-tenant, no default.",
+      "choices": [
+        {
+          "choice": "configuration",
+          "description": "Moderato:MultiTenancy:Tenants of the host and the worker: a fixed list, a new tenant is a deployment."
+        },
+        {
+          "choice": "database",
+          "description": "The tenant module (Moderato.Modules.Tenants): tenants are created, renamed and suspended while the app runs; with the cookie BFF also the screens of the platform admin (@moderato-dev/module-tenants) and a persona for it. Seeding creates --tenants."
+        }
+      ]
+    },
+    "userScope": {
+      "type": "parameter",
+      "datatype": "choice",
+      "isRequired": "(!singleTenant)",
+      "description": "Who keeps the users (ADR-0062); required unless --single-tenant, no default.",
+      "choices": [
+        {
+          "choice": "per-tenant",
+          "description": "The app, per tenant (identity module, UseUsersPerTenant()): one person in two tenants is two users; roles are given in the app. With the cookie BFF and --auth fake, oidc or local."
+        },
+        {
+          "choice": "provider",
+          "description": "The identity provider: the app stores no users, their roles come with the sign-in. Not with --auth local."
+        }
+      ]
     },
     "languages": {
       "type": "parameter",
@@ -381,6 +432,14 @@
       "type": "computed",
       "value": "(auth != \"none\" && !(apiAuth == \"bearer\" && (auth == \"fake\" || auth == \"oidc\")))"
     },
+    "tenantDb": {
+      "type": "computed",
+      "value": "(!singleTenant && tenantCatalog == \"database\")"
+    },
+    "appUsers": {
+      "type": "computed",
+      "value": "(!singleTenant && userScope == \"per-tenant\" && apiAuth != \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"
+    },
     "hasLocalJs": {
       "type": "computed",
       "value": "localJs != \"\""
@@ -410,6 +469,32 @@
             "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs",
             "tests/ModeratoApp.FlowTests/Fixtures/ConfiguredTenants.cs",
             "tests/ModeratoApp.FlowTests/NamingTheTenantsOnce.cs"
+          ]
+        },
+        {
+          "condition": "(tenantDb)",
+          "exclude": [
+            "tests/ModeratoApp.ConventionTests/ServingTheSameTenantsInTheWorker.cs",
+            "tests/ModeratoApp.FlowTests/Fixtures/ConfiguredTenants.cs",
+            "tests/ModeratoApp.FlowTests/NamingTheTenantsOnce.cs"
+          ]
+        },
+        {
+          "condition": "(!appUsers)",
+          "exclude": [
+            "src/ModeratoApp.Host/AppRoles.cs"
+          ]
+        },
+        {
+          "condition": "(!appUsers || !tenantDb)",
+          "exclude": [
+            "src/ModeratoApp.Host/Seeding/PlatformAdmin.cs"
+          ]
+        },
+        {
+          "condition": "(!tenantDb && !appUsers)",
+          "exclude": [
+            "tests/ModeratoApp.FlowTests/Seeding/**"
           ]
         },
         {
