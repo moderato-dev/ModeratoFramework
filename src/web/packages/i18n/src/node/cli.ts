@@ -1,6 +1,11 @@
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { isUpToDate, resolveLocaleProject, writeMessageTypes } from './project.js';
+import {
+  appBackendLocales,
+  isUpToDate,
+  resolveLocaleProject,
+  writeMessageTypes,
+} from './project.js';
 import { validateLocales } from './validate.js';
 
 const usage = `Usage: moderato-i18n <command> [options]
@@ -8,7 +13,8 @@ const usage = `Usage: moderato-i18n <command> [options]
 Commands:
   generate   Write typed keys + ICU parameters (messages.gen.ts) from the base language file
   check      Exit 1 when messages.gen.ts is out of date (CI)
-  validate   Check every language against the base: keys, placeholders, ICU, metadata (CI)
+  validate   Check every language against the base: keys, placeholders, ICU, metadata, and
+             messages shared with the backend (a key of a module's Domain.Shared/locales) (CI)
 
 Options:
   --cwd <dir>        Package root (default: current directory)
@@ -71,6 +77,7 @@ export function main(argv: string[]): number {
           dir: project.dir,
           baseLanguage: project.baseLanguage,
           sources,
+          shared: appBackendLocales(resolve(cwd)),
         });
         const strict = values.strict === true;
         for (const w of warnings) {

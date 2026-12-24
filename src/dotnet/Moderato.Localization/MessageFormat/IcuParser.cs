@@ -26,6 +26,8 @@ internal static class IcuParser
         private readonly string _text = text;
         private readonly StringBuilder _literal = new();
         private readonly List<IcuArgumentReference> _arguments = [];
+        private readonly List<int> _poundsInSelect = [];
+        private bool _isInSelect;
         private int _position;
 
         public IcuParseError? Error { get; private set; }
@@ -69,6 +71,7 @@ internal static class IcuParser
                 else if (character == '#' && isInPlural)
                 {
                     Flush(nodes, start);
+                    AddPoundInSelect(_position);
                     nodes.Add(IcuPound.Instance);
                     _position++;
                 }
@@ -84,8 +87,9 @@ internal static class IcuParser
             }
 
             Flush(nodes, start);
-            var arguments = depth == 0 ? _arguments.ToArray() : [];
-            return new IcuMessage(nodes.ToArray(), arguments);
+            return depth == 0
+                ? new IcuMessage(nodes.ToArray(), _arguments.ToArray(), _poundsInSelect.ToArray())
+                : new IcuMessage(nodes.ToArray(), [], []);
         }
 
         // ICU apostrophe mode DOUBLE_OPTIONAL: an apostrophe quotes only before a syntax character; two are one
@@ -105,6 +109,11 @@ internal static class IcuParser
                 _ = _literal.Append('\'');
                 _position++;
                 return;
+            }
+
+            if (next == '#')
+            {
+                AddPoundInSelect(_position + 1);
             }
 
             _position++;
@@ -149,7 +158,6 @@ internal static class IcuParser
                 return Fail<IcuNode>(_position, "Expected a placeholder name (letters, digits, '_')");
             }
 
-            AddArgument(name, nameStart);
             SkipWhiteSpace();
             if (IsAtEnd || (Current != '}' && Current != ','))
             {
@@ -159,6 +167,7 @@ internal static class IcuParser
             if (Current == '}')
             {
                 _position++;
+                _arguments.Add(new IcuArgumentReference(name, nameStart, IcuArgumentType.Simple));
                 return new IcuArgument(name, IcuArgumentType.Simple, IcuStyle.Default);
             }
 
@@ -166,6 +175,7 @@ internal static class IcuParser
             SkipWhiteSpace();
             var typeStart = _position;
             var type = Read(IsNameCharacter);
+            _arguments.Add(new IcuArgumentReference(name, nameStart, TypeOf(type)));
             SkipWhiteSpace();
             return type switch
             {
@@ -309,7 +319,7 @@ internal static class IcuParser
                     return Fail<IcuPlural>(keyStart, $"Duplicate case '{key}'");
                 }
 
-                var message = ParseCaseMessage(isInPlural: true, depth);
+                var message = ParseCaseMessage(isInPlural: true, isInSelect: false, depth);
                 if (message is null)
                 {
                     return null;
@@ -368,7 +378,7 @@ internal static class IcuParser
                     return Fail<IcuSelect>(keyStart, $"Duplicate case '{key}'");
                 }
 
-                var message = ParseCaseMessage(isInPlural, depth);
+                var message = ParseCaseMessage(isInPlural, isInSelect: true, depth);
                 if (message is null)
                 {
                     return null;
@@ -389,7 +399,7 @@ internal static class IcuParser
                 : new IcuSelect(name, cases.ToArray(), other);
         }
 
-        private IcuMessage? ParseCaseMessage(bool isInPlural, int depth)
+        private IcuMessage? ParseCaseMessage(bool isInPlural, bool isInSelect, int depth)
         {
             SkipWhiteSpace();
             if (IsAtEnd || Current != '{')
@@ -398,7 +408,10 @@ internal static class IcuParser
             }
 
             _position++;
+            var wasInSelect = _isInSelect;
+            _isInSelect = isInSelect;
             var message = ParseMessage(isInPlural, isSubMessage: true, depth + 1);
+            _isInSelect = wasInSelect;
             if (message is null)
             {
                 return null;
@@ -477,18 +490,21 @@ internal static class IcuParser
             }
         }
 
-        private void AddArgument(string name, int position)
+        private void AddPoundInSelect(int position)
         {
-            foreach (var argument in _arguments)
+            if (_isInSelect)
             {
-                if (string.Equals(argument.Name, name, StringComparison.Ordinal))
-                {
-                    return;
-                }
+                _poundsInSelect.Add(position);
             }
-
-            _arguments.Add(new IcuArgumentReference(name, position));
         }
+
+        private static IcuArgumentType? TypeOf(string type) => type switch
+        {
+            "number" or "plural" or "selectordinal" => IcuArgumentType.Number,
+            "date" => IcuArgumentType.Date,
+            "time" => IcuArgumentType.Time,
+            _ => null,
+        };
 
         private T? Fail<T>(int position, string reason)
             where T : class

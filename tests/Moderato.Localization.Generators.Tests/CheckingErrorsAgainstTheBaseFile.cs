@@ -57,7 +57,7 @@ public sealed class CheckingErrorsAgainstTheBaseFile
     public void MODL002_error_code_without_a_key_in_the_base_file()
     {
         var run = Samples.Run(
-            english: """{ "accounts.max-reached": "At most {maximum}; you have {actual}." }""",
+            english: """{ "accounts.max-reached": "At most {maximum, number}; you have {actual, number}." }""",
             dutch: "{}");
 
         var diagnostic = run.Single("MODL002");
@@ -90,7 +90,7 @@ public sealed class CheckingErrorsAgainstTheBaseFile
     public void MODL003_message_placeholder_the_error_does_not_have()
     {
         var run = Samples.Run(
-            english: Samples.English.Replace("you have {actual}", "you have {current}", StringComparison.Ordinal));
+            english: Samples.English.Replace("{actual, number}", "{current, number}", StringComparison.Ordinal));
 
         var diagnostic = Assert.Single(run.GeneratorDiagnostics, diagnostic => diagnostic.Id == "MODL003");
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
@@ -106,8 +106,8 @@ public sealed class CheckingErrorsAgainstTheBaseFile
     public void MODL004_error_parameter_not_used_in_the_message_is_only_information()
     {
         var run = Samples.Run(
-            english: Samples.English.Replace("; you have {actual}", string.Empty, StringComparison.Ordinal),
-            dutch: Samples.Dutch.Replace("; u hebt er {actual}", string.Empty, StringComparison.Ordinal));
+            english: Samples.English.Replace("; you have {actual, number}", string.Empty, StringComparison.Ordinal),
+            dutch: Samples.Dutch.Replace("; u hebt er {actual, number}", string.Empty, StringComparison.Ordinal));
 
         var diagnostic = run.Single("MODL004");
         Assert.Equal(DiagnosticSeverity.Info, diagnostic.Severity);
@@ -120,7 +120,7 @@ public sealed class CheckingErrorsAgainstTheBaseFile
     {
         var run = Samples.Run(
             english: Samples.English.Replace(
-                "At most {maximum} accounts; you have {actual}.",
+                "At most {maximum, number} accounts; you have {actual, number}.",
                 "{maximum, plural, one {At most # account} other {At most # accounts}}{actual, select, other {.}}",
                 StringComparison.Ordinal));
 

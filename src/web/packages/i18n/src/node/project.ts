@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { backendLocaleDirs } from './shared-messages.js';
 import { generateMessageTypes, namespaceFromPackageName } from './generate.js';
 
 export interface LocaleProjectOptions {
@@ -49,16 +50,29 @@ interface LanguagesFile {
   extra?: string[];
 }
 
-function languagesFile(dir: string): LanguagesFile | undefined {
+/** The nearest directory at or above `dir` with a `languages.json`. */
+function appRoot(dir: string): string | undefined {
   for (let current = dir; ; current = dirname(current)) {
-    const file = join(current, 'languages.json');
-    if (existsSync(file)) {
-      return JSON.parse(readFileSync(file, 'utf8')) as LanguagesFile;
+    if (existsSync(join(current, 'languages.json'))) {
+      return current;
     }
     if (dirname(current) === current) {
       return undefined;
     }
   }
+}
+
+function languagesFile(dir: string): LanguagesFile | undefined {
+  const root = appRoot(dir);
+  return root
+    ? (JSON.parse(readFileSync(join(root, 'languages.json'), 'utf8')) as LanguagesFile)
+    : undefined;
+}
+
+/** The `locales` directories of the app's backend modules; none outside an app. */
+export function appBackendLocales(dir: string): string[] {
+  const root = appRoot(dir);
+  return root ? backendLocaleDirs(root) : [];
 }
 
 /** The `base` of the nearest `languages.json` at or above `dir`. */

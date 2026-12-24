@@ -184,7 +184,8 @@ internal static class ErrorParser
                 placeholder,
                 null,
                 EquatableArray<string>.Empty,
-                IsNullableEnum: false);
+                IsNullableEnum: false,
+                FormatOf(type));
         }
 
         var members = enumType.GetMembers().OfType<IFieldSymbol>().Where(field => field.HasConstantValue).Select(
@@ -194,8 +195,29 @@ internal static class ErrorParser
             placeholder,
             enumType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
             new EquatableArray<string>(members),
-            isNullable);
+            isNullable,
+            Format: null);
     }
+
+    private static IcuArgumentType? FormatOf(ITypeSymbol type) => type switch
+    {
+        {
+            SpecialType: SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16
+                or SpecialType.System_UInt16 or SpecialType.System_Int32 or SpecialType.System_UInt32
+                or SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_Single
+                or SpecialType.System_Double or SpecialType.System_Decimal
+        } => IcuArgumentType.Number,
+        { SpecialType: SpecialType.System_DateTime } => IcuArgumentType.Date,
+        {
+            Name: "DateTimeOffset" or "DateOnly",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+        } => IcuArgumentType.Date,
+        {
+            Name: "TimeOnly",
+            ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true }
+        } => IcuArgumentType.Time,
+        _ => null,
+    };
 
     private static bool IsReadable(INamedTypeSymbol type)
     {

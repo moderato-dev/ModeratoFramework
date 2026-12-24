@@ -4,9 +4,16 @@
   "globalDependencies": ["languages.json"],
   "globalPassThroughEnv": ["MODERATO_PACKAGES_TOKEN"],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/*.Host/openapi/*.json"], "outputs": ["dist/**"] },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/*.Host/openapi/*.json"],
+      "outputs": ["dist/**"]
+    },
     "typecheck": { "dependsOn": ["^build"] },
-    "lint": { "dependsOn": ["^build"] },
+    "lint": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/*/*.Domain.Shared/**/locales/*.json"]
+    },
     "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "size": { "dependsOn": ["build"] }
   }

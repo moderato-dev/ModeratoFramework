@@ -17,3 +17,5 @@ MODL009 | Moderato.Localization | Error | Duplicate key
 MODL010 | Moderato.Localization | Error | Locale file is not a flat JSON object of strings
 MODL011 | Moderato.Localization | Error | Two domain errors use the same code
 MODL012 | Moderato.Localization | Error | No base-language locale file
+MODL013 | Moderato.Localization | Error | Number or date in a message without its format
+MODL014 | Moderato.Localization | Error | '#' in a select inside a plural

@@ -1,9 +1,9 @@
 {
-  "accounts.max-reached": "At most {maximum} accounts; you have {actual}.",
+  "accounts.max-reached": "At most {maximum, number} accounts; you have {actual, number}.",
   "accounts.name-invalid": "{reason, select, empty {The account name is required.} tooLong {The account name is too long.} other {The account name is not valid.}}",
-  "customers.not-found": "Customer {customerId} does not exist.",
-  "customers.blocked": "Customer {customerId} is blocked.",
-  "accounts.closed": "Account {accountId} is closed.",
+  "customers.not-found": "Customer {customerId, number} does not exist.",
+  "customers.blocked": "Customer {customerId, number} is blocked.",
+  "accounts.closed": "Account {accountId, number} is closed.",
   "branches.unknown": "Branch {branchCode} does not exist.",
   "tests.kindless": "An error without a kind."
 }

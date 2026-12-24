@@ -28,7 +28,7 @@ internal static class Samples
 
     public const string English = """
         {
-          "accounts.max-reached": "At most {maximum} accounts; you have {actual}.",
+          "accounts.max-reached": "At most {maximum, number} accounts; you have {actual, number}.",
           "@accounts.max-reached": { "description": "Too many accounts.", "placeholders": { "maximum": { "type": "int" } } },
           "accounts.name-invalid": "{reason, select, empty {Required.} tooLong {Too long.} other {Invalid.}}",
           "audit.accounts.opened": "Opened account {accountName}"
@@ -37,7 +37,7 @@ internal static class Samples
 
     public const string Dutch = """
         {
-          "accounts.max-reached": "Maximaal {maximum} rekeningen; u hebt er {actual}.",
+          "accounts.max-reached": "Maximaal {maximum, number} rekeningen; u hebt er {actual, number}.",
           "accounts.name-invalid": "{reason, select, empty {Verplicht.} tooLong {Te lang.} other {Ongeldig.}}",
           "audit.accounts.opened": "Rekening {accountName} geopend"
         }

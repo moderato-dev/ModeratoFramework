@@ -1,5 +1,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
+using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Generators;
 
@@ -19,7 +20,8 @@ internal sealed record ParameterModel(
     string Placeholder,
     string? EnumType,
     EquatableArray<string> EnumMembers,
-    bool IsNullableEnum
+    bool IsNullableEnum,
+    IcuArgumentType? Format
 );
 
 internal sealed record LocaleFileModel(
@@ -37,7 +39,8 @@ internal sealed record LocaleEntry(
     bool IsValid
 );
 
-internal sealed record PlaceholderInfo(string Name, LocationInfo Location);
+// One use of a placeholder: Simple = bare {name}, null = select.
+internal sealed record PlaceholderInfo(string Name, LocationInfo Location, IcuArgumentType? Type);
 
 internal sealed record MessagesModel(
     string Namespace,
