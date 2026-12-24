@@ -1,4 +1,4 @@
-import { Button, Dialog } from '@moderato-dev/ui-contracts';
+import { Button, Dialog } from '@moderato-dev/ui-contracts/components';
 import { fireEvent, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';

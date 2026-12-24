@@ -5,7 +5,7 @@ Fixtures for module integration tests (`<M>.IntegrationTests`): SQL Server resol
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration" />` in the `<M>.IntegrationTests` project (xUnit v3).
 2. Once per test assembly: `[assembly: AssemblyFixture(typeof(TestSqlServer))]`.
-3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host); no app: [the module host](Moderato.Testing.Integration.ModuleHost.md) (`ModuleHostBuilder`, `ModuleFixture<TModule>`, `DeliverAsync`).
+3. One fixture per app: derive from `ApiFixture<Program>` (or `DatabaseFixture` without a host); no app: [the module host](Moderato.Testing.Integration.ModuleHost.md) (`ModuleHostBuilder`, `ModuleFixture<TModule>`, `DeliverAsync`). An app with a [secret setting](../../dotnet-backend/references/settings-secrets.md): `factory.ReplaceService<ISecretStore>(new InMemorySecretStore())` in its fixture (a module host has it).
 
 ## Use
 ```csharp
@@ -31,7 +31,7 @@ public sealed class HostingTheAppOnItsOwnDatabase(
     [Fact]
     public async Task Clients_sign_in_as_test_users()
     {
-        using var client = api.CreateClientAs(user => user.WithId("u1").InTenant("acme").WithPermissions(TestAppSettings.ReadAccounts));
+        using var client = api.CreateClientAs(user => user.WithId("u1").InTenant(Acme).WithPermissions(TestAppSettings.ReadAccounts));
 
         using var response = await client.GetAsync(new Uri("/accounts", UriKind.Relative), Cancellation);
 
@@ -74,7 +74,7 @@ var page = await response.ReadPageAsync<string>(Cancellation);   // Items, Page,
 |`TestUser`|Header|Claim (`TestAuthenticationOptions`)|
 |-|-|-|
 |`WithId("u1")`, default `test-user`|`Moderato-Test-User-Id`|`ClaimTypes.NameIdentifier`, also the name|
-|`InTenant("acme")`|`Moderato-Test-Tenant-Id`|`tenant_id`|
+|`InTenant("<tenant id, a GUID>")`|`Moderato-Test-Tenant-Id`|`tenant_id`|
 |`WithPermissions("accounts.open")`|`Moderato-Test-Permissions`|`permission`, one per value (permission = policy name)|
 |`WithRoles("teller")`|`Moderato-Test-Roles`|`ClaimTypes.Role`, so `IsInRole` works|
 
@@ -90,7 +90,7 @@ builder.AddFakeOidcProvider();   // on WebApplication.CreateSlimBuilder(args)
 app.MapFakeOidcProvider();       // GET /authorize: a button per user (data-testid="sign-in-<id>"), POST: form post to the app
 // In-process (BFF tests): back channel + the browser's part as a method
 oidc.BackchannelHttpHandler = provider.CreateBackchannelHandler();
-var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["teller"] });
+var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "Jan") { Tenant = "acme", TenantId = acmeId, Roles = ["teller"] });
 ```
 
 |`FakeOidc:`|Meaning|
@@ -98,7 +98,7 @@ var authorization = provider.Authorize(loginRedirect, new FakeOidcUser("u-1", "J
 |`Issuer`|Default `http://localhost:5290`; endpoints under its path (`/authorize`, `/token`, `/jwks`, `/logout`)|
 |`ClientId`, `ClientSecret`|The one client (`client_secret_post`); no secret: public client|
 |`RedirectUris`, `PostLogoutRedirectUris`|Exact matches; others are refused (400)|
-|`PersonasPath`|`personas.json`: `[{ "id", "name", "tenant", "roles": [], "email" }]`; `id` → `sub`|
+|`PersonasPath`|`personas.json`: `[{ "id", "name", "tenant", "tenantId", "roles": [], "email" }]`; `id` → `sub`, `tenantId` → the tenant claim, `tenant` = the slug on the button|
 |`RoleClaimType`, `TenantClaimType`|Default `roles`, `tenant_id`; a dotted path nests (`realm_access.roles`)|
 
 ## Host

@@ -8,7 +8,7 @@ namespace Moderato.Testing.Integration.Tests;
 
 public sealed class DeliveringAnEventToAModuleHost
 {
-    private const string Acme = "acme";
+    private const string Acme = TestTenants.Acme;
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 

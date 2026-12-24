@@ -20,9 +20,10 @@ public static class PaymentsDatabaseServiceCollectionExtensions
         // connection strings.
         services.AddDbContext<PaymentsDbContext>(options => options
             .UseSqlServer(configuration.GetConnectionString(PaymentsNames.ConnectionStringName)
-                ?? configuration.GetConnectionString("Default")
+                ?? configuration.GetConnectionString(PaymentsNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException(
-                    $"Connection string '{PaymentsNames.ConnectionStringName}' (or 'Default') is missing."))
+                    $"Connection string '{PaymentsNames.ConnectionStringName}' (or "
+                    + $"'{PaymentsNames.DefaultConnectionStringName}') is missing."))
             .UseTenantIsolation());
         services.AddEntityFrameworkIdempotency<PaymentsDbContext>(PaymentsNames.Module);
         services.AddScoped<IPaymentRepository, PaymentRepository>();

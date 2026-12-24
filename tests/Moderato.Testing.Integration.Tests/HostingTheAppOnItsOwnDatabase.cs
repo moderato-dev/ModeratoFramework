@@ -48,7 +48,7 @@ public sealed class HostingTheAppOnItsOwnDatabase(
     public async Task Clients_sign_in_as_test_users()
     {
         using var client = api.CreateClientAs(
-            user => user.WithId("u1").InTenant("acme").WithPermissions(TestAppSettings.ReadAccounts));
+            user => user.WithId("u1").InTenant(TestTenants.Acme).WithPermissions(TestAppSettings.ReadAccounts));
 
         using var response = await client.GetAsync(new Uri("/accounts", UriKind.Relative), Cancellation);
 

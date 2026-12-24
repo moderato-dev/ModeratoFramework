@@ -1,4 +1,4 @@
-import { Select, Stack } from '../../index.js';
+import { Select, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Controlled } from '../../story-helpers.js';
 

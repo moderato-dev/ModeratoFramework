@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Moderato.Auditing.Abstractions;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -330,6 +331,51 @@ public sealed partial class SigningInWithLocalAccounts
         using var signIn = await SignInAsync(browser, UserName, Password);
 
         Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_sign_in_is_a_security_event_of_the_user_with_the_session()
+    {
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(
+            builder => builder.Services.AddSingleton<ISecurityEventRecorder>(events));
+        using var browser = app.CreateBrowser();
+
+        using var signIn = await SignInAsync(browser, UserName, Password);
+
+        var recorded = Assert.Single(events.All);
+        var alice = await AliceIdAsync(app);
+        Assert.Equal(
+            (SecurityEventKeys.SignedIn, alice, alice, "web"),
+            (recorded.Key, recorded.AccountUserId, recorded.UserId, recorded.Channel));
+        Assert.NotEmpty(recorded.SessionId!);
+        Assert.Equal("local", recorded.Parameters["scheme"].Value);
+    }
+
+    [Theory]
+    [InlineData(UserName, WrongPassword, true, "wrong-password")]
+    [InlineData(Stranger, Password, false, "unknown-user")]
+    public async Task A_failed_sign_in_names_a_known_user_by_ID_and_never_holds_what_was_typed(
+        string userName,
+        string password,
+        bool isKnown,
+        string reason)
+    {
+        var events = new RecordedSecurityEvents();
+        await using var app = await StartAsync(
+            builder => builder.Services.AddSingleton<ISecurityEventRecorder>(events));
+        using var browser = app.CreateBrowser();
+
+        using var signIn = await SignInAsync(browser, userName, password);
+
+        var recorded = Assert.Single(events.All);
+        Assert.Equal(
+            (SecurityEventKeys.SignInFailed, isKnown ? await AliceIdAsync(app) : null, (string?)null),
+            (recorded.Key, recorded.AccountUserId, recorded.UserId));
+        Assert.Equal(reason, recorded.Parameters["reason"].Value);
+        var text = JsonSerializer.Serialize(recorded.Parameters.ToDictionary(p => p.Key, p => p.Value.Value));
+        Assert.DoesNotContain(userName, text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(password, text, StringComparison.Ordinal);
     }
 
     [Fact]

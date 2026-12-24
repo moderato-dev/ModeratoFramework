@@ -15,7 +15,7 @@ import {
   NumberField,
   Stack,
   TextField,
-} from '@moderato-dev/ui-contracts';
+} from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { createDiscountCodeMutation, reservationsQueries } from '@ticketing/api/reservations';

@@ -35,6 +35,7 @@ jobs:
       template: ${{ steps.changes.outputs.template }}
       e2e: ${{ steps.changes.outputs.e2e }}
       cli: ${{ steps.changes.outputs.cli }}
+      stories: ${{ steps.changes.outputs.stories }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,6 +113,30 @@ jobs:
       - run: pnpm test
       - run: pnpm size
 
+  stories:
+    needs: changes
+    if: needs.changes.outputs.stories == 'true'
+    name: Stories in a real browser (axe, screenshots)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/story-tests.mjs
+      - name: Old, new and difference image of every changed look
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stories
+          path: src/web/packages/*/test-results/stories/
+          if-no-files-found: ignore
+          retention-days: 7
+
   template-smoke:
     needs: changes
     if: needs.changes.outputs.template == 'true'
@@ -184,7 +209,7 @@ jobs:
           [[ "$TITLE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|decide)(\([a-z0-9/-]+\))?!?:\ .+ ]] || { echo "::error::PR title is not a Conventional Commit (ADR-0015)"; exit 1; }
 
   gate:
-    needs: [changes, pr-title, checks, dotnet, frontend, template-smoke, cli-smoke, e2e-fast]
+    needs: [changes, pr-title, checks, dotnet, frontend, stories, template-smoke, cli-smoke, e2e-fast]
     # Skipped on a draft like every other job (no billed minute per draft push); marking it ready runs CI again.
     # always(), not !cancelled(): a job over its timeout-minutes ends as failure (cancelled in some runner versions), which
     # both conditions catch, but a cancelled run (by hand) would skip the gate under !cancelled(), and a skipped required

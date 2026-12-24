@@ -5,7 +5,7 @@
 <!-- 1–2 sentences -->
 
 ## Definition of Done
-- [ ] TDD (red → green); test names describe behaviour
+- [ ] New behaviour has good tests; a bug fix shows once that its test fails without the fix; test names describe behaviour
 - [ ] `CancellationToken` everywhere; lists paged
 - [ ] OpenAPI examples; events in AsyncAPI
 - [ ] Error codes documented and translated; texts translated

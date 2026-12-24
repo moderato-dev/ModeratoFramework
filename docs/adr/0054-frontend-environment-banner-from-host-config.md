@@ -1,6 +1,6 @@
 # ADR-0054: Environment banner from the host's config.json, header fallback
 
-Proposed · frontend · 2026-12-21
+Accepted · frontend · 2026-12-21
 
 ## Context
 - Frontend review (#285, item 20, #293): users mix up Acceptance and Production; the app did not show its environment.

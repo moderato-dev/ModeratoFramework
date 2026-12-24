@@ -17,9 +17,9 @@ namespace Moderato.AspNetCore.Identity.Tests;
 
 /// <summary>
 /// The app as the template wires it with identity: the BFF (OpenID Connect against <see cref="FakeOidcProvider"/>,
-/// claim <c>roles</c>), <c>AddModeratoIdentity</c> with the in-memory app user store, role permissions in configuration
-/// (<c>teller</c>, <c>auditor</c>), tenants <c>acme</c> and <c>globex</c>, and <c>/me</c> returning
-/// <see cref="ICurrentUser.UserId"/>.
+/// claim <c>roles</c>), <c>AddModeratoIdentity</c> with the in-memory app user store (or the test's <c>store</c>), role
+/// permissions in configuration (<c>teller</c>, <c>auditor</c>), tenants <c>acme</c> and <c>globex</c>, and <c>/me</c>
+/// returning <see cref="ICurrentUser.UserId"/>.
 /// </summary>
 internal sealed class IdentityApp : IAsyncDisposable
 {
@@ -64,7 +64,9 @@ internal sealed class IdentityApp : IAsyncDisposable
         IReadOnlyDictionary<string, string?>? settings = null,
         string environment = "Testing",
         Action<WebApplicationBuilder>? arrange = null,
-        Action<WebApplication>? map = null)
+        Action<WebApplication>? map = null,
+        Action<WebApplicationBuilder>? store = null,
+        bool isMultiTenant = true)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(), time);
@@ -79,16 +81,19 @@ internal sealed class IdentityApp : IAsyncDisposable
             ["Moderato:Identity:RolePermissions:teller:0"] = ReadAccounts,
             ["Moderato:Identity:RolePermissions:teller:1"] = OpenAccounts,
             ["Moderato:Identity:RolePermissions:auditor:0"] = ReadAccounts,
-            ["Moderato:MultiTenancy:Tenants:0:Id"] = "acme",
+            ["Moderato:MultiTenancy:Tenants:0:Id"] = TestTenants.Acme,
+            ["Moderato:MultiTenancy:Tenants:0:Slug"] = "acme",
             ["Moderato:MultiTenancy:Tenants:0:Name"] = "Acme",
-            ["Moderato:MultiTenancy:Tenants:1:Id"] = "globex",
+            ["Moderato:MultiTenancy:Tenants:1:Id"] = TestTenants.Globex,
+            ["Moderato:MultiTenancy:Tenants:1:Slug"] = "globex",
             ["Moderato:MultiTenancy:Tenants:1:Name"] = "Globex",
         });
         if (settings is not null)
             builder.Configuration.AddInMemoryCollection(settings);
 
         builder.Services.AddSingleton<TimeProvider>(time);
-        builder.Services.AddModeratoMultiTenancy(builder.Configuration);
+        if (isMultiTenant)
+            builder.Services.AddModeratoMultiTenancy(builder.Configuration);
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddPermissions(ReadAccounts, OpenAccounts);
@@ -99,9 +104,11 @@ internal sealed class IdentityApp : IAsyncDisposable
                 Microsoft.Extensions.Options.Options.Create(
                     new Microsoft.Extensions.Caching.Memory.MemoryDistributedCacheOptions())));
         builder.AddModeratoBff();
+        store?.Invoke(builder);
         builder.AddModeratoIdentity(i =>
         {
-            i.UseInMemoryAppUserStore();
+            if (store is null)
+                i.UseInMemoryAppUserStore();
             identity?.Invoke(i);
         });
         builder.Services.Configure<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme, options =>
@@ -119,7 +126,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        if (isMultiTenant)
+            builder.Services.AddModeratoTenantResolution();
         arrange?.Invoke(builder);
 
         var app = builder.Build();
@@ -127,7 +135,8 @@ internal sealed class IdentityApp : IAsyncDisposable
         app.UseAuthentication();
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
-        app.UseModeratoTenantResolution();
+        if (isMultiTenant)
+            app.UseModeratoTenantResolution();
         app.UseAuthorization();
 
         app.MapModeratoBff();

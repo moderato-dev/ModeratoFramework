@@ -46,33 +46,29 @@ internal sealed class PersonaAuthenticationHandler(
         var claims = new List<Claim> { new("sub", persona.Id), new(BffClaimNames.Name, persona.Name) };
         if (persona.Email is { Length: > 0 } email)
             claims.Add(new Claim(BffClaimNames.Email, email));
-        if (persona.Tenant is { Length: > 0 } tenant)
-            claims.Add(new Claim(tenancy.Value.ClaimType, tenant));
+        if (persona.TenantId is { } tenantId)
+            claims.Add(new Claim(tenancy.Value.ClaimType, tenantId.ToString()));
         var signIn = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name, BffClaimNames.Name, ClaimTypes.Role));
 
-        var appUsers = Context.RequestServices.GetRequiredService<AppUserSignIn>();
-        var login = new UserLoginInfo(Scheme.Name, persona.Id, Scheme.DisplayName);
-        if (await appUsers.SignInAsync(
+        var sessionClaims = claims.Where(claim => claim.Type != "sub").Append(
+            new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
+            .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
+        if (await Context.RequestServices.GetRequiredService<AppUserSessions>().SignInAsync(
+            new ClaimsPrincipal(
+                new ClaimsIdentity(sessionClaims, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)),
             Scheme.Name,
-            login,
+            new UserLoginInfo(Scheme.Name, persona.Id, Scheme.DisplayName),
             persona.Name,
             signIn,
             persona.Roles ?? [],
-            Context.RequestAborted) is not { } signedIn)
+            Context.RequestAborted) is not { } session)
         {
             await IdentityProblems.RefuseAsync(Context);
             return;
         }
 
-        var session = claims.Where(claim => claim.Type != "sub").Append(
-            new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
-            .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
-        var principal = appUsers.SessionFor(
-            new ClaimsPrincipal(
-                new ClaimsIdentity(session, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)),
-            signedIn);
         AppUserSignIn.Mark(properties);
-        await Context.SignInAsync(BffDefaults.CookieScheme, principal, properties);
+        await Context.SignInAsync(BffDefaults.CookieScheme, session, properties);
         Response.Redirect(properties.RedirectUri ?? "/");
     }
 }
@@ -99,6 +95,13 @@ internal sealed class PersonaCatalog(
             var personas = JsonSerializer.Deserialize<List<Persona>>(
                 File.ReadAllText(path),
                 JsonSerializerOptions.Web) ?? [];
+            if (personas.Find(persona => persona is { Tenant.Length: > 0, TenantId: null }) is { } textOnly)
+            {
+                throw new InvalidOperationException(
+                    $"Persona '{textOnly.Id}' in {path} has tenant '{textOnly.Tenant}' without its tenantId (the GUID "
+                    + "of Moderato:MultiTenancy:Tenants).");
+            }
+
             return personas.ToDictionary(
                 persona => persona is { Id.Length: > 0, Name.Length: > 0 }
                     ? persona.Id
@@ -122,6 +125,7 @@ internal sealed record Persona(
     string Id,
     string Name,
     string? Tenant,
+    Guid? TenantId,
     IReadOnlyList<string>? Roles,
     string? Email
 );
@@ -139,7 +143,7 @@ internal static class IdentityProblems
             context,
             StatusCodes.Status403Forbidden,
             IdentityProblemCodes.SignInRefused,
-            "The sign-in policy refused the login, or the app user is disabled.");
+            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known.");
 
     public static Task WriteAsync(HttpContext context, int status, string code, string detail) =>
         TypedResults.Problem(

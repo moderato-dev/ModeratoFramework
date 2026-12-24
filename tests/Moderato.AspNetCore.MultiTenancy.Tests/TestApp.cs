@@ -27,7 +27,7 @@ internal sealed class TestApp : IAsyncDisposable
         builder.Services.AddProblemDetails();
         builder.Services.AddModeratoTestAuthentication(authentication);
         builder.Services.AddAuthorization();
-        builder.Services.AddSingleton<ITenantCatalog>(new TestTenants());
+        builder.Services.AddSingleton<ITenantCatalog>(new TwoTenants());
         builder.Services.AddModeratoCurrentUser();
         builder.Services.AddModeratoTenantResolution();
         services?.Invoke(builder.Services);
@@ -42,7 +42,7 @@ internal sealed class TestApp : IAsyncDisposable
         return new TestApp(app);
     }
 
-    public HttpClient CreateClient(string? userId = "user-1", string? tenantId = "acme")
+    public HttpClient CreateClient(string? userId = "user-1", string? tenantId = TestTenants.Acme)
     {
         var client = _app.GetTestClient();
         if (userId is not null)
@@ -54,11 +54,11 @@ internal sealed class TestApp : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
 
-    private sealed class TestTenants : ITenantCatalog
+    private sealed class TwoTenants : ITenantCatalog
     {
         private static readonly TenantInfo[] Tenants = [
-            new(TenantId.From("acme"), "Acme"),
-            new(TenantId.From("globex"), "Globex")
+            new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From("acme"), "Acme"),
+            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex")
         ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>

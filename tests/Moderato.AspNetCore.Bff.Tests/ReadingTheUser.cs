@@ -28,6 +28,7 @@ public sealed class ReadingTheUser
             {
                 Email = "jan@example.test",
                 Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
                 Roles = ["teller"]
             });
 
@@ -39,12 +40,13 @@ public sealed class ReadingTheUser
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var user = json.RootElement;
         Assert.Equal(
-            ["sub", "name", "email", "tenantId", "permissions", "logoutUrl"],
+            ["sub", "name", "email", "tenantId", "tenantSlug", "permissions", "logoutUrl"],
             user.EnumerateObject().Select(property => property.Name));
         Assert.Equal("u-1", user.GetProperty("sub").GetString());
         Assert.Equal("Jan Janssens", user.GetProperty("name").GetString());
         Assert.Equal("jan@example.test", user.GetProperty("email").GetString());
-        Assert.Equal("acme", user.GetProperty("tenantId").GetString());
+        Assert.Equal(TestTenants.Acme, user.GetProperty("tenantId").GetString());
+        Assert.Equal("acme", user.GetProperty("tenantSlug").GetString());
         Assert.Equal(
             [BffApp.OpenAccounts, BffApp.ReadAccounts],
             user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
@@ -97,7 +99,11 @@ public sealed class ReadingTheUser
     public async Task With_a_session_a_request_without_the_csrf_header_is_rejected()
     {
         await using var app = await BffApp.StartAsync();
-        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan Janssens") { Tenant = "acme" });
+        using var browser = await app.SignedInBrowserAsync(new FakeOidcUser("u-1", "Jan Janssens")
+        {
+            Tenant = "acme",
+            TenantId = Guid.Parse(TestTenants.Acme),
+        });
 
         using var response = await browser.FetchAsync("/bff/user", hasCsrfHeader: false);
 

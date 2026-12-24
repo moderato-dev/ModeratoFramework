@@ -1,6 +1,6 @@
 # ADR-0053: Form validation with a hand-written Zod 4 mini schema per form
 
-Proposed · frontend · 2026-12-21
+Accepted · frontend · 2026-12-21
 
 ## Context
 - Frontend review (#285, item 18; #291): the shell's own `rules` (`required`, `maxLength`, `pattern`) were a small custom validation library; length limits were literals in JSX (`maxLength={128}`), repeated beside the rule.

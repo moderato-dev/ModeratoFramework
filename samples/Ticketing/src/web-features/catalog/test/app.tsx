@@ -1,6 +1,5 @@
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render } from '@testing-library/react';
 import { catalogFeature, catalogMessages } from '../src/index.js';
 
@@ -70,7 +69,6 @@ export async function renderAt(
   const i18n = await createI18n({ language, namespaces: [catalogMessages] });
   const app = testApp({
     features: [catalogFeature],
-    components: tailwindComponents,
     fetch: respond(performances),
     path,
     i18n,

@@ -1,0 +1,18 @@
+{
+  "audit.security.signed-in": "Signed in ({scheme})",
+  "@audit.security.signed-in": { "description": "SecurityEventKeys.SignedIn: a user signed in." },
+  "audit.security.sign-in-failed": "Sign-in failed ({scheme}): {reason}",
+  "@audit.security.sign-in-failed": { "description": "SecurityEventKeys.SignInFailed: a sign-in failed; reason is a code." },
+  "audit.security.roles-changed": "Roles changed; added: {added}; removed: {removed}",
+  "@audit.security.roles-changed": { "description": "SecurityEventKeys.RolesChanged: role keys, separated by commas; one of them can be empty." },
+  "audit.security.key-created": "Created a key",
+  "@audit.security.key-created": { "description": "SecurityEventKeys.KeyCreated." },
+  "audit.security.key-revoked": "Revoked a key",
+  "@audit.security.key-revoked": { "description": "SecurityEventKeys.KeyRevoked." },
+  "audit.security.consent-given": "Gave an application access",
+  "@audit.security.consent-given": { "description": "SecurityEventKeys.ConsentGiven." },
+  "audit.security.consent-withdrawn": "Took the access of an application away",
+  "@audit.security.consent-withdrawn": { "description": "SecurityEventKeys.ConsentWithdrawn." },
+  "audit.security.tenant-suspended": "Suspended the tenant",
+  "@audit.security.tenant-suspended": { "description": "SecurityEventKeys.TenantSuspended." }
+}

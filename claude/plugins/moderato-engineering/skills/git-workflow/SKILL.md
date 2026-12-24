@@ -21,6 +21,7 @@ No code without a ticket; every PR links one.
 - The pipeline deploys the tag per environment.
 
 ## Hotfix
+A patch never breaks: only fixes and patch updates; no API, event, permission or setting others must follow, no migration the live version cannot run with. Else → next release.
 1. `hotfix/2026.3` from the live tag `v2026.3.0`.
 2. Fix on `bugfix/<ticket>-…` → PR into `hotfix/2026.3`; tag `v2026.3.1` deploys it.
 3. Cascade: every newer hotfix branch still deployed somewhere (oldest first), then `develop`. Mandatory; a pipeline may open the next PR.
@@ -35,6 +36,6 @@ No code without a ticket; every PR links one.
 1. One module, under agreed size.
 2. No contracts, auth, migrations, Bicep, pipelines, framework files.
 3. No new package or major upgrade.
-4. Patch update, bugfix with red→green test, or small change on an existing pattern.
+4. Patch update, bugfix with a test that fails without the fix, or small change on an existing pattern.
 5. All checks + smoke tests green, comments resolved.
-6. If UI changed: Storybook builds and every story passes the jsdom axe test.
+6. If UI changed: Storybook builds and every story passes the jsdom axe test; no approved screenshot changed (a person looks at a new image).

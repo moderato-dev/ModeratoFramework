@@ -6,6 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Auditing.Abstractions;
+using Moderato.Auditing.Primitives;
+using Moderato.Context;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Identity;
 
@@ -20,6 +25,8 @@ internal sealed class AppUserSignIn(
     IServiceProvider services,
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
+    IOptions<TenantResolutionOptions> tenancy,
+    IOptions<BffOptions> bff,
     TimeProvider time
 )
 {
@@ -41,7 +48,20 @@ internal sealed class AppUserSignIn(
             login.ProviderKey,
             ct) ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, ct);
         if (user is not { IsEnabled: true })
+        {
+            await RecordAsync(new SecurityEvent(SecurityEventKeys.SignInFailed)
+            {
+                AccountUserId = user?.Id.ToString(),
+                TenantId = TenantOf(signIn),
+                Channel = WorkChannels.Web,
+                Parameters = new Dictionary<string, AuditValue>
+                {
+                    ["scheme"] = scheme,
+                    ["reason"] = user is null ? "refused" : "disabled",
+                },
+            }, ct);
             return null;
+        }
 
         user = await CopyRolesAsync(
             user,
@@ -61,16 +81,16 @@ internal sealed class AppUserSignIn(
             return null;
 
         if (scheme != IdentityDefaults.PersonaScheme)
-            user = await CopyRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, null, ct), ct);
+            user = await CopyRolesAsync(
+                user,
+                await roleSource.GetRolesAsync(user.Id, scheme, null, ct),
+                ct);
         return SessionClaims.ForAppUser(
             session,
             user.Id,
             await PermissionsAsync(user.Roles, ct),
             permissions.Value.ClaimType);
     }
-
-    public ClaimsPrincipal SessionFor(ClaimsPrincipal session, SignedIn signedIn) =>
-        SessionClaims.ForAppUser(session, signedIn.User.Id, signedIn.Permissions, permissions.Value.ClaimType);
 
     private async Task<AppUser?> ResolveOrCreateAsync(
         string scheme,
@@ -84,7 +104,7 @@ internal sealed class AppUserSignIn(
             && await store.FindByIdAsync(resolved, ct) is { } existing)
         {
             if (!existing.IsEnabled)
-                return null;
+                return existing;
 
             return await store.AddLoginAsync(existing.Id, login, ct) ? existing : await FindByLoginAsync(login, ct);
         }
@@ -103,16 +123,33 @@ internal sealed class AppUserSignIn(
     private ValueTask<AppUser?> FindByLoginAsync(UserLoginInfo login, CancellationToken ct) =>
         store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct);
 
-    private async Task<AppUser> CopyRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
+    private async Task<AppUser> CopyRolesAsync(
+        AppUser user,
+        IReadOnlyList<string> roles,
+        CancellationToken ct)
     {
         var normalized = Normalize(roles);
         if (normalized.SequenceEqual(user.Roles, StringComparer.Ordinal))
             return user;
 
-        var changed = user with { Roles = normalized };
-        await store.UpdateAsync(changed, ct);
-        return changed;
+        await store.SetRolesAsync(user.Id, normalized, ct);
+        return user with { Roles = normalized };
     }
+
+    // Without an ISecurityEventRecorder (the identity module's) nothing is recorded.
+    private Task RecordAsync(SecurityEvent securityEvent, CancellationToken ct) =>
+        services.GetService<ISecurityEventRecorder>() is { } recorder
+            ? recorder.RecordAsync(securityEvent, ct)
+            : Task.CompletedTask;
+
+    // The ID token has the provider's claim type, a session or persona the app's.
+    private Guid? TenantOf(ClaimsPrincipal user) =>
+        TenantId.TryParse(
+            (user.FindFirst(tenancy.Value.ClaimType) ?? user.FindFirst(bff.Value.TenantClaimType))?.Value,
+            null,
+            out var tenant)
+            ? tenant.Value
+            : null;
 
     private async Task<IReadOnlyList<string>> PermissionsAsync(IReadOnlyList<string> roles, CancellationToken ct)
     {

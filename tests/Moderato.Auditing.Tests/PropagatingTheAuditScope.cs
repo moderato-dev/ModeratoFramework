@@ -68,6 +68,40 @@ public sealed class PropagatingTheAuditScope : IDisposable
     }
 
     [Fact]
+    public void Restores_the_extensions_of_the_captured_scope()
+    {
+        IReadOnlyDictionary<string, string> headers;
+        using (var audit = _provider.GetRequiredService<IAuditScopeFactory>().Begin("audit.texts.suggested"))
+        {
+            audit.Extend("aiModel", "claude");
+            audit.Extend("tokens", 1200);
+            headers = Capture();
+        }
+
+        using var scope = _provider.CreateScope();
+        using var restored = Restore(scope, new(headers));
+
+        Assert.Equal(
+            new Dictionary<string, AuditValue> { ["aiModel"] = "claude", ["tokens"] = 1200 },
+            Context.Current!.Extensions);
+    }
+
+    [Fact]
+    public void Refuses_unreadable_extensions()
+    {
+        using var scope = _provider.CreateScope();
+
+        Assert.Throws<FormatException>(() => Restore(
+            scope,
+            new()
+            {
+                [ContextHeaders.AuditScopeId] = ScopeId,
+                [ContextHeaders.AuditScopeKey] = "audit.accounts.opened",
+                [ContextHeaders.AuditScopeExtensions] = "{",
+            }));
+    }
+
+    [Fact]
     public void Restores_no_scope_without_a_scope_header()
     {
         using var scope = _provider.CreateScope();
@@ -97,12 +131,12 @@ public sealed class PropagatingTheAuditScope : IDisposable
     }
 
     [Fact]
-    public void Carries_the_scope_after_the_trace_context_culture_and_user()
+    public void Carries_the_scope_after_the_trace_context_culture_user_and_origin()
     {
         var carriers = new ServiceCollection().AddModeratoAuditing().Where(
             d => d.ServiceType == typeof(IContextCarrier)).ToList();
 
-        Assert.Equal(4, carriers.Count);
+        Assert.Equal(5, carriers.Count);
         Assert.Equal("AuditScopeContextCarrier", carriers[^1].ImplementationFactory?.Method.ReturnType.Name);
     }
 }

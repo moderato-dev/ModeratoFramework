@@ -1,6 +1,4 @@
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   createBffAuth,
@@ -8,28 +6,8 @@ import {
   parseRuntimeConfig,
   ShellProvider,
 } from '../src/index.js';
-import { testComponents } from './ui.js';
 
-const components = {
-  ...testComponents,
-  Alert: ({
-    testId,
-    title,
-    children,
-  }: {
-    testId?: string;
-    title?: string;
-    children: ReactNode;
-  }) => (
-    <div role="status" data-testid={testId}>
-      <strong>{title}</strong>
-      {children}
-    </div>
-  ),
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
-
-const renderAs = (user: { tenantId?: string; isTenantMissing?: boolean }) =>
+const renderAs = (user: { tenantId?: string; tenantSlug?: string; isTenantMissing?: boolean }) =>
   render(
     <ShellProvider
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
@@ -47,7 +25,6 @@ const renderAs = (user: { tenantId?: string; isTenantMissing?: boolean }) =>
           ),
       })}
       queryClient={createShellQueryClient()}
-      components={components}
       navigate={() => undefined}
     >
       <p data-testid="page">page</p>
@@ -73,7 +50,7 @@ describe('A signed-in user without a tenant', () => {
   });
 
   it('sees no message with a tenant', async () => {
-    renderAs({ tenantId: 'acme' });
+    renderAs({ tenantId: '0193f000-0000-7000-8000-00000000000a', tenantSlug: 'acme' });
 
     await screen.findByTestId('page');
 

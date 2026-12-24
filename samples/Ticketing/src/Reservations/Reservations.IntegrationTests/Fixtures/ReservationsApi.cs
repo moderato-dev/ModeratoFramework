@@ -7,8 +7,10 @@ using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;
+using Reservations.Domain.DiscountCodes;
 using Reservations.Domain.Seatings;
 using Reservations.Domain.Shared;
+using Reservations.Infrastructure.Database.DiscountCodes;
 using Reservations.Infrastructure.Database.Seatings;
 using Ticketing.Host;
 using Ticketing.Migrator;
@@ -19,16 +21,17 @@ public sealed class ReservationsApi(
     TestSqlServer sqlServer
 ) : ApiFixture<Program>(sqlServer)
 {
-    public const string Acme = "acme-events";
-    public const string Globex = "globex-live";
+    public const string Acme = "0193f000-0000-7000-8000-000000000001";
+    public const string Globex = "0193f000-0000-7000-8000-000000000002";
 
     protected override string ConnectionStringName => ReservationsNames.ConnectionStringName;
     public ConcurrentHolds ConcurrentHolds => Factory.Services.GetRequiredService<ConcurrentHolds>();
+    public ConcurrentCodes ConcurrentCodes => Factory.Services.GetRequiredService<ConcurrentCodes>();
 
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
         var scope = Factory.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         return scope;
     }
 
@@ -56,6 +59,9 @@ public sealed class ReservationsApi(
             services.AddSingleton<ConcurrentHolds>();
             services.AddScoped<SeatingRepository>();
             services.AddScoped<ISeatingRepository, InterleavingSeatingRepository>();
+            services.AddSingleton<ConcurrentCodes>();
+            services.AddScoped<DiscountCodeRepository>();
+            services.AddScoped<IDiscountCodeRepository, InterleavingDiscountCodeRepository>();
             // Payments (same host) opens a PSP session on every checkout: the in-memory PSP, not psp.example.com.
             services.AddHttpClient("fake-psp").ConfigurePrimaryHttpMessageHandler(() => Psp);
         });

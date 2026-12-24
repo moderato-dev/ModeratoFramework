@@ -39,6 +39,21 @@ test.describe('The back office', { tag: '@backoffice' }, () => {
     await expect(halls.hall(name)).toBeVisible();
   });
 
+  test('more seats per row than allowed is refused and stays in the field', async ({ page }) => {
+    const name = `Too wide ${String(Date.now())}`;
+    await signIn(page, alice, '/backoffice/halls');
+
+    const halls = await createHall(page, { name, zone: 'Floor', rows: 1, seatsPerRow: 9999 });
+
+    await expect(halls.seatsPerRow).toHaveAttribute('aria-invalid', 'true');
+    await expect(halls.seatsPerRow).toHaveValue('9,999');
+
+    await halls.seatsPerRow.press('Enter');
+
+    await expect(halls.seatsPerRow).toHaveValue('9,999');
+    await expect(halls.hall(name)).toBeHidden();
+  });
+
   test('Enter in the last field saves a correctly filled form', async ({ page }) => {
     const name = `Entered ${String(Date.now())}`;
     await signIn(page, alice, '/backoffice/halls');

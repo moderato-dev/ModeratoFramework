@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { DescriptionList, PageHeader, Stack } from '@moderato-dev/ui-contracts';
+import { DescriptionList, PageHeader, Stack } from '@moderato-dev/ui-contracts/components';
 import { useRouteParams } from '@moderato-dev/shell';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { getDemo } from '../../api/index.js';

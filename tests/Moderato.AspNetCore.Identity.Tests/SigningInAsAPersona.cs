@@ -28,7 +28,7 @@ public sealed class SigningInAsAPersona
         Assert.NotNull(appUser);
         Assert.Equal(appUser.Id.ToString(), user.GetProperty("sub").GetString());
         Assert.Equal("Tess Teller", user.GetProperty("name").GetString());
-        Assert.Equal("acme", user.GetProperty("tenantId").GetString());
+        Assert.Equal(TestTenants.Acme, user.GetProperty("tenantId").GetString());
         Assert.Equal(
             [IdentityApp.OpenAccounts, IdentityApp.ReadAccounts],
             user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));
@@ -212,6 +212,9 @@ public sealed class SigningInAsAPersona
             inner.CreateAsync(user, login, ct);
 
         public ValueTask UpdateAsync(AppUser user, CancellationToken ct) => inner.UpdateAsync(user, ct);
+
+        public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
+            inner.SetRolesAsync(user, roles, ct);
 
         public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct) =>
             inner.AddLoginAsync(user, login, ct);

@@ -31,7 +31,11 @@ public static void MigrateUp(string connectionString) =>
 
 // The module's first migration: its own tables, then the framework's
 Execute.Sql(OutboxTableScripts.CreateV1(SchemaName));
-Execute.Sql(IdempotencyTableScripts.CreateV1(SchemaName));
+Execute.Sql(IdempotencyTableScripts.CreateV2(SchemaName));
+
+// Only a module that ever stored text tenant ids: varchar "acme" → the GUID of tenant "acme" (ADR-0064)
+[Migration(2026_12_23_0001, "banking: tenant ids become GUIDs")]
+public sealed class ConvertTenantIds() : TenantIdMigration(BankingNames.Schema);
 ```
 Full migration: [example-infrastructure.md](../../dotnet-backend/references/example-infrastructure.md).
 
@@ -40,16 +44,17 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |`ModeratoMigrator.RunAsync(args, configure)`|The process: `Host.CreateApplicationBuilder(args)` (appsettings, environment variables, user secrets, command line), console logging, Ctrl+C and SIGTERM stop between steps. Exit code 0: every database is up to date; 1: a migration failed, a connection string is missing, or the run was stopped. Development: creates a missing database first|
 |`ModeratoMigrator.MigrateAsync(configuration, configure, ct, isCreatingMissingDatabases?, loggerFactory?)`|The steps without the process (test fixtures); a missing database is created only with `isCreatingMissingDatabases` (a deployed database is the infrastructure's)|
 |`ModeratoMigrator.ConnectionString(configuration, name)`|`ConnectionStrings:<name>`, else `ConnectionStrings:Default`, else `InvalidOperationException` naming both|
-|`MigratorBuilder.Add(connectionStringName, migrate)`|One step: `migrate(connectionString, loggerFactory)` or the async form with a `CancellationToken`. `AddBffSessions()`: the BFF session table in `Default`. `AddAudit()` · `AddIdentity()`: the framework modules (their `*.Migrations` packages)|
-|`ModuleMigrations.MigrateUp(connectionString, schema, assembly, loggerFactory?)`|Applies every pending `[Migration]` of the assembly, with the history `<schema>.VersionInfo`; idempotent; logs the module and each applied migration. Runs of one module take turns: `sp_getapplock` on `Moderato.Migrations:<schema>` (session, own connection, `LockTimeout` 10 min, then `TimeoutException`)|
+|`MigratorBuilder.Add(connectionStringName, migrate)`|One step: `migrate(connectionString, loggerFactory)` or the async form with a `CancellationToken`. `AddBffSessions()`: the BFF session table in `Default`. `AddAudit()` · `AddIdentity(hasUsersPerTenant)`: the framework modules (their `*.Migrations` packages)|
+|`ModuleMigrations.MigrateUp(connectionString, schema, assembly, loggerFactory?, tags?)`|Applies every pending `[Migration]` of the assembly, with the history `<schema>.VersionInfo` (one marked `[Tags("x")]` only when `tags` has `x`: columns only some apps need); idempotent; logs the module and each applied migration. Runs of one module take turns: `sp_getapplock` on `Moderato.Migrations:<schema>` (session, own connection, `LockTimeout` 10 min, then `TimeoutException`)|
 |`[assembly: ModuleMigrationsAssembly(migrations, connectionStringName)]`|Marks `<M>.Database.Migrations` for the Migrator's generated `AddReferencedModules()`: one step `migrations.MigrateUp` in the database `connectionStringName`; an unmarked assembly is not run|
 |`ModuleVersionTable(schema)`|FluentMigrator's `IVersionTableMetaData` for that history; owns the schema (creates it before the first migration)|
 |`OutboxTableScripts.CreateV1(schema)`|Outbox, inbox and their HiLo sequence (`Moderato.EntityFrameworkCore.Outbox`); frozen|
-|`IdempotencyTableScripts.CreateV1(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen|
+|`IdempotencyTableScripts.CreateV2(schema)`|Idempotency records (`Moderato.EntityFrameworkCore.Idempotency`); frozen. `CreateV1`: text tenant ids, for migrations that already ran|
+|`TenantIdMigration(schema)`|Base of a module migration, one transaction: every text column `TenantId` of the schema becomes `uniqueidentifier` (indexes, primary key and unique constraints rebuilt), waiting outbox messages and idempotency records follow. Reads slug → id from the Migrator's `Moderato:MultiTenancy:Tenants`, only when old rows exist; a text without a tenant stops it and changes nothing. A foreign key on `TenantId` is not handled: override `Up`|
 |`BffSessionStoreMigrations.MigrateUp(connectionString)`|The BFF session table `bff.Sessions` (layout of `dotnet sql-cache create`, [Moderato.AspNetCore.Bff.SqlServer](Moderato.AspNetCore.Bff.SqlServer.md)), history `bff.VersionInfo`; in the Migrator: `.AddBffSessions()`|
 
 ## Connection strings
-- One per database: `ConnectionStrings:<Module>` (the name in `<M>Names.ConnectionStringName`; `Audit`, `Identity`, `Jobs` for the framework), else `ConnectionStrings:Default`. One database for the whole app: only `Default`. The host reads the same names.
+- One per database: `ConnectionStrings:<Module>` (the name in `<M>Names.ConnectionStringName`; `Audit`, `Identity`, `Jobs` for the framework), else `ConnectionStrings:Default`. One database for the whole app: only `Default`. The host reads the same names: every registration passes the fallback (`UseHangfire("Jobs", fallbackName: "Default")`, `UseSqlServerConnectionString("Audit", fallbackName: "Default")`).
 - Authentication is part of the connection string, native to SqlClient; no code per kind:
 
 |Runner|Connection string|
@@ -58,7 +63,7 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |Windows, domain account|`Server=sql01;Database=app;Integrated Security=true`|
 |Azure (pipeline, Container Apps job) with a managed identity|`Server=tcp:<server>.database.windows.net;Database=app;Authentication=Active Directory Managed Identity;User Id=<client id of a user-assigned identity>`|
 
-- The runner supplies them as environment variables (`ConnectionStrings__Catalog`) or from Key Vault; never in a committed appsettings file; locally `start-sql.sh` writes them into the user secrets.
+- The runner supplies them as environment variables (`ConnectionStrings__Catalog`) or from Key Vault; never in a committed appsettings file; locally `start-sql.sh` writes `Default` into the user secrets.
 - The Migrator's identity needs DDL and data rights (`db_ddladmin` + `db_datareader` + `db_datawriter`, or `db_owner`): it creates the schemas and tables and writes `<schema>.VersionInfo`. The host's identity needs data rights only. Creating a missing database (Development only) needs `CREATE DATABASE` on the server.
 
 ## Rules

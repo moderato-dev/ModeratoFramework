@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
@@ -16,15 +17,28 @@ internal sealed class AmbientAuditScopes(
 
     public IAuditScope? Current => _current.Value;
 
-    public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null) =>
-        Begin(key, parameters, _current.Value?.Id);
+    public IAuditScope Begin(
+        string key,
+        IReadOnlyDictionary<string, AuditValue>? parameters = null,
+        AuditCategory category = AuditCategory.Change) =>
+        Begin(key, parameters, category, _current.Value?.Id, _current.Value?.Extensions);
 
-    public IAuditScope BeginChildOf(AuditScopeId parentId, string key) => Begin(key, parameters: null, parentId);
+    public IAuditScope BeginChildOf(
+        AuditScopeId parentId,
+        string key,
+        AuditCategory category,
+        IReadOnlyDictionary<string, AuditValue>? extensions) =>
+        Begin(key, parameters: null, category, parentId, extensions);
 
     public static bool IsKey(string? key) =>
         key is not null && key.Length > KeyPrefix.Length && key.StartsWith(KeyPrefix, StringComparison.Ordinal);
 
-    private AuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters, AuditScopeId? parentId)
+    private AuditScope Begin(
+        string key,
+        IReadOnlyDictionary<string, AuditValue>? parameters,
+        AuditCategory category,
+        AuditScopeId? parentId,
+        IReadOnlyDictionary<string, AuditValue>? extensions)
     {
         if (!IsKey(key))
         {
@@ -40,8 +54,8 @@ internal sealed class AmbientAuditScopes(
             copy.Add(name, value);
         }
 
-        var scope = new AuditScope(this, _current.Value, AuditScopeId.New(time), parentId, key, copy,
-            Activity.Current?.TraceId.ToHexString());
+        var scope = new AuditScope(this, _current.Value, AuditScopeId.New(time), parentId, key, category, copy,
+            Activity.Current?.TraceId.ToHexString(), extensions);
         _current.Value = scope;
         return scope;
     }
@@ -52,19 +66,36 @@ internal sealed class AmbientAuditScopes(
         AuditScopeId id,
         AuditScopeId? parentId,
         string key,
+        AuditCategory category,
         IReadOnlyDictionary<string, AuditValue> parameters,
-        string? traceId
+        string? traceId,
+        IReadOnlyDictionary<string, AuditValue>? extensions
     ) : IAuditScope
     {
+        // Replaced as a whole: parallel work in one scope may read while another adds.
+        private ImmutableDictionary<string, AuditValue> _extensions =
+            extensions?.ToImmutableDictionary(StringComparer.Ordinal)
+            ?? ImmutableDictionary.Create<string, AuditValue>(StringComparer.Ordinal);
+
         public AuditScopeId Id { get; } = id;
 
         public AuditScopeId? ParentId { get; } = parentId;
 
         public string Key { get; } = key;
 
+        public AuditCategory Category { get; } = category;
+
         public IReadOnlyDictionary<string, AuditValue> Parameters { get; } = parameters;
 
         public string? TraceId { get; } = traceId;
+
+        public IReadOnlyDictionary<string, AuditValue> Extensions => _extensions;
+
+        public void Extend(string name, AuditValue value)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            ImmutableInterlocked.AddOrUpdate(ref _extensions, name, value, (_, _) => value);
+        }
 
         // Like Activity.Stop: only the current scope hands over to the one before it; ending twice changes nothing.
         public void Dispose()

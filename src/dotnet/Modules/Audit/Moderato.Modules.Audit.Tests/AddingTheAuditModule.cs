@@ -71,16 +71,18 @@ public sealed class AddingTheAuditModule
     }
 
     [Fact]
-    public void Declares_the_read_permission_as_a_policy()
+    public void Declares_a_right_for_the_changes_and_one_for_the_reads_of_every_module()
     {
         var builder = Builder();
 
         builder.AddAuditModule(audit => audit.AuditedModules("banking").UseSqlServer(ConnectionString));
 
         using var services = builder.Services.BuildServiceProvider();
-        Assert.NotNull(
-            services.GetRequiredService<IOptions<AuthorizationOptions>>().Value.GetPolicy(
-                AuditPermissions.RecordsRead));
+        var policies = services.GetRequiredService<IOptions<AuthorizationOptions>>().Value;
+        Assert.NotNull(policies.GetPolicy("banking.audit.read-changes"));
+        Assert.NotNull(policies.GetPolicy("banking.audit.read-views"));
+        Assert.NotNull(policies.GetPolicy(AuditPermissions.SecurityRead));
+        Assert.Null(policies.GetPolicy(AuditPermissions.PlatformSecurityRead));
     }
 
     [Fact]

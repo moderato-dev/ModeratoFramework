@@ -19,7 +19,7 @@ Amendment decided 2026-12-16: devDependency minors automerge on green CI (ADR-00
 |FluentAssertions|xUnit `Assert` + extensions|
 |Polly directly|`Microsoft.Extensions.Http.Resilience`|
 |ArchUnitNET / NetArchTest|Analyzers + `Moderato.Testing.Architecture`|
-|Duende BFF / IdentityServer|`Microsoft.Identity.Web`, own BFF on the ASP.NET Core cookie + OpenID Connect handlers (`Moderato.AspNetCore.Bff`; YARP only for a separately hosted API), own token `DelegatingHandler`|
+|Duende BFF / IdentityServer|`Microsoft.Identity.Web`, own BFF on the ASP.NET Core cookie + OpenID Connect handlers (`Moderato.AspNetCore.Bff`; YARP only for a separately hosted API), own token `DelegatingHandler`; OpenIddict as authorization server (ADR-0066)|
 
 - Patch updates auto-merge when green; minor later; major always human.
 

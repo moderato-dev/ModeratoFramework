@@ -10,7 +10,7 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Hosting|<App Service / Container Apps / Functions>; background work in the web host (`Host:BackgroundWork`) or the worker host|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/ModeratoApp.Migrator` before the host starts (never at app start); expand → contract|
-|Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
+|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|
@@ -45,7 +45,7 @@ pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API
 
 ## Workflow
 1. `feature/<ticket>-<summary>` from `develop`.
-2. Generate, then implement test-driven (the generated tests fail first, on purpose).
+2. Generate, then implement with tests, in any order (the generated tests fail until you do, on purpose).
 3. `/moderato-engineering:review` before the PR.
 4. General feedback → `/moderato-engineering:framework-feedback`.
 

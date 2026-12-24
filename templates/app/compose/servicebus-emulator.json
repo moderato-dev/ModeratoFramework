@@ -4,7 +4,45 @@
       {
         "Name": "sbemulatorns",
         "Queues": [],
+        //#if (authLocal)
+        "Topics": [
+          {
+            "Name": "identity",
+            "Properties": {
+              "DefaultMessageTimeToLive": "PT1H",
+              "DuplicateDetectionHistoryTimeWindow": "PT5M",
+              "RequiresDuplicateDetection": true
+            },
+            "Subscriptions": [
+              {
+                "Name": "audit.identity.audit-recorded.v1",
+                "Properties": {
+                  "DeadLetteringOnMessageExpiration": true,
+                  "DefaultMessageTimeToLive": "PT1H",
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 10,
+                  "ForwardDeadLetteredMessagesTo": "",
+                  "ForwardTo": "",
+                  "RequiresSession": true
+                },
+                "Rules": [
+                  {
+                    "Name": "$Default",
+                    "Properties": {
+                      "FilterType": "Correlation",
+                      "CorrelationFilter": {
+                        "Label": "identity.audit-recorded.v1"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+        //#else
         "Topics": []
+        //#endif
       }
     ],
     "Logging": {

@@ -46,7 +46,7 @@ const features = [
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 10 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 10 (web host 8, with the worker 2); worker tenants = host tenants: 1; module folders: 1
+const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -85,7 +85,7 @@ function passes(label, args, expected) {
 function isRed(label, args, mustMention) {
   const [out, took] = timed(() => run('dotnet', ['test', ...lockFree, ...args], { cwd: app, expectFailure: true }));
   for (const text of mustMention) if (!out.includes(text)) { console.error(out); throw new Error(`${label}: red, but the output lacks "${text}"`); }
-  console.log(`   test: red first, as designed (${label})${took}`);
+  console.log(`   test: red until implemented, as designed (${label})${took}`);
 }
 const hasDocker = () => spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
 let sqlContainer;
@@ -136,8 +136,10 @@ try {
   if (existsSync(join(work, 'NoSignIn', 'src', 'NoSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth none generates the start-up guard');
   dotnetNew(['moderato-app', '-n', 'LocalSignIn', '--auth', 'local', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const localHost = readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'Program.cs'), 'utf8');
-  if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
-  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity()')) throw new Error('--auth local does not migrate the identity module');
+  if (!localHost.includes('AddModeratoBffLocalSignIn<IdentityModuleUser>()') || !localHost.includes('AddIdentityModule(')) throw new Error('--auth local does not add the identity module and the local sign-in scheme');
+  if (!readFileSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Migrator', 'DatabaseMigrations.cs'), 'utf8').includes('.AddIdentity(hasUsersPerTenant: true)')) throw new Error('--auth local does not migrate the identity module');
+  const localTopics = JSON.parse(readFileSync(join(work, 'LocalSignIn', 'compose', 'servicebus-emulator.json'), 'utf8')).UserConfig.Namespaces[0].Topics;
+  if (localTopics.map((topic) => topic.Name).join() !== 'identity') throw new Error('--auth local: the emulator config lacks the topic of the identity module');
   if (existsSync(join(work, 'LocalSignIn', 'src', 'LocalSignIn.Host', 'SignInSchemeGuard.cs'))) throw new Error('--auth local still generates the start-up guard');
   // --api-auth bearer (#207): one line in Program.cs, no BFF package.
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);

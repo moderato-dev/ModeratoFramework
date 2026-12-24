@@ -23,7 +23,7 @@ Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live
 check out, open `redirectUrl` of `GET /api/payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
 back office of `acme-events` (`QUERY /api/payments`, refunds, `QUERY /api/moderato/audit/records`). Stop: `docker compose down`.
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
-user secrets `dotnet-Ticketing` (shared by all projects, written by `start-sql.sh`): `Default` for every database that has none of its own, plus `Jobs`.
+user secrets `dotnet-Ticketing` (shared by all projects, written by `start-sql.sh`): `Default` for every database, jobs included, that has no connection string of its own.
 No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?
 `SQL_PASSWORD=x docker compose down -v`, which deletes the local data, and start again). A secret two processes share: `builder.AddModeratoSharedSecret("<key>")` in both generates it in Development;
 any other environment fails to start without it.
@@ -43,10 +43,13 @@ The host answers every GET outside `/api`, `/assets`, `/bff`, `/health`, `/opena
 ## Sign-in
 The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (a frontend hosted elsewhere): `builder.AddModeratoBearer()` instead, without the `Moderato.AspNetCore.Bff` package.
 - BFF (Moderato.AspNetCore.Bff): the frontend navigates to `/bff/login`, reads `/bff/user` and calls the API on this host with the
-  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
-  `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
+  `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles become app roles in
+  `HostSettings.RoleMap`, their permissions are `Moderato:Identity:RolePermissions`.
+- App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
+  after a restart (`ICurrentUser.UserId`, the customer of an order). The provider manages users and roles (`UseProviderManagedUsers`): no user screens.
+  Reservations cancels the unpaid orders of a user who signs in without any role left.
 - Locally: the fake OpenID Connect provider (`tools/FakeOidc`, ADR-0036; no Keycloak): the real code flow + PKCE, no passwords,
-  a button per persona of `personas.json` (`{ id, name, tenant, roles }`; `id` → `sub`, roles → `roles`, tenant → `tenant_id`).
+  a button per persona of `personas.json` (`{ id, name, tenant, tenantId, roles }`; `id` → `sub`, roles → `roles`, `tenantId` → `tenant_id`).
 
 |Persona|Role, tenant|
 |-|-|
@@ -67,6 +70,10 @@ dotnet test -p:ModeratoSlowTests=true   # + integration tests: MODERATO_TEST_SQL
 
 ## Migrate
 `src/Ticketing.Migrator` (`dotnet Ticketing.Migrator.dll` in a pipeline step or a container job) migrates every database before the new version of the host starts, with an identity that may run DDL. Each module has its own version table.
+
+A local database from before GUID tenant ids (#421): add per tenant `--Moderato:MultiTenancy:Tenants:<n>:Id=<guid> --Moderato:MultiTenancy:Tenants:<n>:Slug=<old id>` with the values of `src/Ticketing.Host/appsettings.json`, or drop it.
+
+Orders in a local database from before the stored app users (#419) belong to the provider's user id, so *My orders* does not show them: drop that database.
 
 ## Add
 ```bash

@@ -1,6 +1,7 @@
-import { Stack, TextField } from '../../index.js';
+import { Stack, TextField } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Controlled } from '../../story-helpers.js';
+import { fn, userEvent } from 'storybook/test';
 
 const meta = { title: 'Fields/TextField' } satisfies Meta;
 export default meta;
@@ -55,4 +56,11 @@ export const TextFieldStates: Story = {
       </Controlled>
     </Stack>
   ),
+};
+
+export const TextFieldFocused: Story = {
+  render: () => <TextField name="focused" label="Account name" value="" onChange={fn()} />,
+  play: async () => {
+    await userEvent.tab();
+  },
 };

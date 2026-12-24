@@ -26,7 +26,8 @@ export function ErrorSummary({ title, errors, focusOnChange = true, testId }: Er
   const signature = errors.map((e) => `${e.name}:${e.message}`).join('|');
   useEffect(() => {
     if (focusOnChange && signature) {
-      ref.current?.focus();
+      // Leaving a number field commits its value with flushSync, which React refuses inside an effect.
+      queueMicrotask(() => ref.current?.focus());
     }
   }, [focusOnChange, signature]);
   if (errors.length === 0) {

@@ -16,7 +16,7 @@ public sealed class MappingTheIdempotencyTable : IDisposable
 
     [Theory]
     [InlineData("Id", "char(64)", false)]
-    [InlineData("TenantId", "nvarchar(64)", true)]
+    [InlineData("TenantId", "uniqueidentifier", true)]
     [InlineData("UserId", "nvarchar(256)", true)]
     [InlineData("Endpoint", "nvarchar(450)", false)]
     [InlineData("IdempotencyKey", "nvarchar(255)", false)]

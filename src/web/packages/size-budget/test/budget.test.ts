@@ -62,6 +62,23 @@ describe('The size budget', () => {
     );
   });
 
+  it('measures the files as one when the budget says "together": a library built with one file per component', () => {
+    const code = random(2000);
+    const files = { 'dist/A.js': code, 'dist/B.js': code };
+    const total = project({ budgets: [{ files: 'dist/*.js', maxGzipKb: 2 }] }, files);
+    const together = project(
+      { budgets: [{ files: 'dist/*.js', maxGzipKb: 2, together: true }] },
+      files,
+    );
+
+    expect(checkBudget(total).ok).toBe(false);
+    const result = checkBudget(together);
+    expect(result.ok).toBe(true);
+    expect(formatReport(result)).toMatch(
+      /✓ dist\/\*\.js: together \d+\.\d kB gzip ≤ 2 kB \(2 files\)/,
+    );
+  });
+
   it('names the files over an "each" limit', () => {
     const root = project(
       { budgets: [{ files: 'dist/*.js', maxGzipKb: 1, each: true }] },

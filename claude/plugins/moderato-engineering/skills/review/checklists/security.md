@@ -5,8 +5,10 @@
 - [ ] Unexpected errors: generic 500 + `traceId`.
 - [ ] Message-template logging; no personal data, tokens or secrets in logs, events, outbox, audit values.
 - [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
+- [ ] A password or key an admin sets is a secret setting (`SecretReference`), never a text setting or column; no response returns it, only whether it is set.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.
+- [ ] With app users: one role source; `UseProviderManagedUsers` only when the provider restricts who gets in; a resolver matches verified claims only.
 - [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.
 - [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.
 - [ ] New package: license and maintenance checked.

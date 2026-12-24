@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { useAuth, useNavigation } from '@moderato-dev/shell';
-import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts';
+import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type { ReactNode } from 'react';
 import { features } from './features.js';
 
@@ -44,9 +44,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <Text weight="bold" testId="user-name">
               {user.name}
             </Text>
-            {user.tenantId ? (
+            {user.tenantSlug ? (
               <Text tone="muted" testId="user-tenant">
-                {user.tenantId}
+                {user.tenantSlug}
               </Text>
             ) : null}
             <Button size="sm" onPress={logout} testId="sign-out">

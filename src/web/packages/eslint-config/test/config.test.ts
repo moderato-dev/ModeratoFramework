@@ -48,7 +48,7 @@ describe('a feature package', () => {
       'feature',
       'features-accounts',
       'test/AccountsPage.test.tsx',
-      "export { tailwindComponents } from '@moderato-dev/ui-tailwind';\n",
+      "export { visiblePages } from '@moderato-dev/ui-tailwind';\n",
     );
     expect(rules).not.toContain('moderato/feature-boundaries');
   });
@@ -100,6 +100,29 @@ describe('a UI adapter package', () => {
     const code = "export { Button } from 'react-aria-components';\n";
     expect(await lint('ui-adapter', 'ui-acme', 'src/index.ts', code)).toEqual([]);
   });
+});
+
+describe('pages of a feature or an app', () => {
+  const lazy = (from: string, name: string) =>
+    `import { ${name} } from '${from}';\nexport const page = ${name}(() => import('./Page.js'), 'Page');\n`;
+
+  it.each<ModeratoRole>(['feature', 'app'])(
+    'load with lazyPage: lazyRouteComponent reloads the tab by itself when the file is gone (%s)',
+    async (role) => {
+      const code = lazy('@tanstack/react-router', 'lazyRouteComponent');
+      expect(await lint(role, 'features-accounts', 'src/routes.ts', code)).toContain(
+        'no-restricted-imports',
+      );
+      expect(
+        await lint(
+          role,
+          'features-accounts',
+          'src/routes.ts',
+          lazy('@moderato-dev/shell', 'lazyPage'),
+        ),
+      ).not.toContain('no-restricted-imports');
+    },
+  );
 });
 
 describe('every React package', () => {

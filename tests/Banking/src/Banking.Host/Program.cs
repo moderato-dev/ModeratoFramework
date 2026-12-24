@@ -12,6 +12,7 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.Settings.AzureKeyVault;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,15 +45,24 @@ builder.AddModeratoJobs(jobs =>
     if (isLocal)
         jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
     else
-        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
+        jobs.UseHangfire(
+            HostSettings.JobsConnectionStringName,
+            fallbackName: BankingNames.DefaultConnectionStringName);
 });
 // </snippet:adapters-chosen-in-code>
+
+// <snippet:secret-store-chosen-in-code>
+// The values of secret settings. The vault is first called for a key an admin set: one in user secrets needs none.
+builder.Services.AddAzureKeyVaultSecretStore();
+// </snippet:secret-store-chosen-in-code>
 
 // Modules.
 builder.AddModule<BankingModule>();
 builder.AddAuditModule(audit => audit
     .AuditedModules(BankingNames.Module)
-    .UseSqlServerConnectionString(HostSettings.AuditConnectionStringName));
+    .UseSqlServerConnectionString(
+        HostSettings.AuditConnectionStringName,
+        fallbackName: BankingNames.DefaultConnectionStringName));
 
 var app = builder.Build();
 

@@ -2,6 +2,8 @@
 
 Accepted · security · 2026-12-16
 
+Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants)
+
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
 - Every scheme ends in the one BFF cookie: ADR-0026 stays the session mechanism.
@@ -104,7 +106,7 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 - User ↔ tenant (one, several, switchable) is per app and comes from the app user's tenant membership in the identity module, never directly from an IdP claim: Google, Windows and local logins carry no tenant. An IdP claim (`tid`) is only an input to a `Rule` policy or an `IAppUserResolver`. ADR-0024's tenant claim in the session is filled from that membership.
 
 **Persona test login:**
-- `personas.json` in the app: `{ id, name, tenant, roles[] }` per persona; roles taken from the file, bypassing the role source.
+- `personas.json` in the app: `{ id, name, tenant, tenantId, roles[] }` per persona (`tenant` the slug, `tenantId` the GUID of the claim, ADR-0064); roles taken from the file, bypassing the role source.
 - `Moderato:Identity:Personas:Environments` (default `["Development", "Testing"]`; `Testing` is Moderato's environment name for automated tests, not a .NET built-in) lists where it runs; enabled in any other environment → the host refuses to start. Not registered → no endpoint.
 - A persona is a login like any other (provider `persona`, key = persona id).
 - **Which tests use what:** integration tests (`WebApplicationFactory`) sign in through the `persona` scheme, no browser; E2E signs in through the fake OIDC provider below, so the real code flow runs. Both read the same `personas.json`.

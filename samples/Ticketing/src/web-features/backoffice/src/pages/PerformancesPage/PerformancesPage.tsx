@@ -1,5 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { useListSearch } from '@moderato-dev/shell';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
   Badge,
   EmptyState,
@@ -8,8 +9,7 @@ import {
   Pagination,
   Stack,
   Table,
-  type TableColumn,
-} from '@moderato-dev/ui-contracts';
+} from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/model';
 import { findPerformances } from '../../queries.js';

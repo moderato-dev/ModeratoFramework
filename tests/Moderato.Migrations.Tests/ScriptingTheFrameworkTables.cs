@@ -96,6 +96,14 @@ public sealed class ScriptingTheIdempotencyTable
         """,
         IdempotencyTableScripts.CreateV1("banking"));
 
+    [Fact]
+    public void Version_2_differs_from_version_1_only_in_the_tenant_id_which_is_a_guid() => Assert.Equal(
+        IdempotencyTableScripts.CreateV1("banking").Replace(
+            "[TenantId] nvarchar(64) NULL",
+            "[TenantId] uniqueidentifier NULL",
+            StringComparison.Ordinal),
+        IdempotencyTableScripts.CreateV2("banking"));
+
     [Theory]
     [InlineData("")]
     [InlineData("banking]; DROP TABLE x; --")]

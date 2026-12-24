@@ -794,6 +794,138 @@
         }
       }
     },
+    "/api/banking/settings/account-limits": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Changes the account limits of this tenant.",
+        "operationId": "ChangeAccountLimits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAccountLimitsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/platform/settings/account-limits": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Changes the default account limits of every tenant.",
+        "operationId": "ChangePlatformAccountLimits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeAccountLimitsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/settings/sanctions/api-key": {
+      "put": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Sets or replaces this tenant's key for the sanctions screening.",
+        "operationId": "SetSanctionsApiKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSanctionsApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/banking/accounts/{accountId}/deposits": {
       "post": {
         "tags": [
@@ -997,6 +1129,222 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/transfers": {
+      "post": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Starts a transfer between two accounts.",
+        "operationId": "StartTransfer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/banking/transfers/{transferId}": {
+      "get": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads a transfer and how far it is.",
+        "operationId": "GetTransfer",
+        "parameters": [
+          {
+            "name": "transferId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads a transfer and how far it is.",
+        "operationId": "HeadTransfer",
+        "parameters": [
+          {
+            "name": "transferId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1228,13 +1576,13 @@
           "recordId",
           "scopeId",
           "scopeKey",
+          "category",
           "scopeParameters",
           "occurredAt",
           "module",
-          "entityType",
-          "entityId",
           "action",
-          "changes"
+          "changes",
+          "extensions"
         ],
         "type": "object",
         "properties": {
@@ -1272,6 +1620,13 @@
             "type": "string",
             "description": "The scope's key; `audit.unscoped` for changes outside a scope."
           },
+          "category": {
+            "examples": [
+              "change"
+            ],
+            "type": "string",
+            "description": "The category: `change`, `read`, `security` or `custom`."
+          },
           "scopeParameters": {
             "type": "object",
             "additionalProperties": {
@@ -1299,6 +1654,68 @@
             ],
             "description": "The user ID; `null` for system work."
           },
+          "tenantId": {
+            "examples": [
+              "0193f000-0000-7000-8000-00000000000a"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The tenant ID; `null` without a tenant.",
+            "format": "uuid"
+          },
+          "application": {
+            "examples": [
+              "Ticketing.Host"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The calling application: the app itself or an API or MCP client ID; `null` on records from before this column."
+          },
+          "channel": {
+            "examples": [
+              "web"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The channel: `web`, `api`, `mobile` or `mcp`; `null` for system work."
+          },
+          "unitId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the unit the work belongs to, if any.",
+            "format": "uuid"
+          },
+          "actingForUserId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any."
+          },
+          "sessionId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the sign-in session, if any; the session keeps the IP address and the device."
+          },
           "occurredAt": {
             "examples": [
               "2026-12-10T09:00:00+00:00"
@@ -1318,14 +1735,20 @@
             "examples": [
               "customer"
             ],
-            "type": "string",
-            "description": "The entity type key."
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity type key; `null` for an event that is not about one entity."
           },
           "entityId": {
             "examples": [
               "17"
             ],
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The entity ID as invariant text."
           },
           "action": {
@@ -1333,7 +1756,7 @@
               "created"
             ],
             "type": "string",
-            "description": "`created`, `changed`, `deleted` or `read`."
+            "description": "`created`, `changed`, `deleted`, `read` or `recorded`."
           },
           "eventKey": {
             "examples": [
@@ -1351,9 +1774,16 @@
               "$ref": "#/components/schemas/AuditWireFieldChange"
             },
             "description": "The field changes (keys, typed old and new values); empty below level `Full`."
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AuditWireValue"
+            },
+            "description": "App-specific data (the model of an AI call); empty when the app adds none."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name)."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -1406,6 +1836,65 @@
             ],
             "description": "The user who made the changes (user ID, never a name)."
           },
+          "application": {
+            "examples": [
+              "Ticketing.Host"
+            ],
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The calling application: the app itself or an API or MCP client ID."
+          },
+          "channel": {
+            "examples": [
+              "web"
+            ],
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The channel: `web`, `api`, `mobile` or `mcp`."
+          },
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit the work belongs to.",
+            "format": "uuid"
+          },
+          "actingForUserId": {
+            "examples": [
+              "user-7"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user someone else, or an AI, acted for (user ID)."
+          },
+          "sessionId": {
+            "examples": [
+              "q8Zk1vXl0R2mWc7TnB5yQA"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The sign-in session."
+          },
           "scopeId": {
             "examples": [
               "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
@@ -1450,16 +1939,27 @@
             "description": "Records before this moment (exclusive), so consecutive ranges never overlap.",
             "format": "date-time"
           },
-          "action": {
+          "category": {
             "examples": [
-              "changed"
+              "change"
             ],
-            "pattern": "^(created|changed|deleted|read)$",
+            "pattern": "^(change|read|security|custom)$",
             "type": [
               "null",
               "string"
             ],
-            "description": "`created`, `changed`, `deleted` or `read`."
+            "description": "The category: `change`, `read`, `security` or `custom`."
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "pattern": "^(created|changed|deleted|read|recorded)$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`created`, `changed`, `deleted`, `read` or `recorded`."
           },
           "page": {
             "examples": [
@@ -1482,7 +1982,34 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+        "description": "The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+      },
+      "AuditWireChildRow": {
+        "required": [
+          "id",
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "3"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the row within its aggregate; `null` when left out."
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "type": "string",
+            "description": "`created`, `changed` or `deleted`."
+          }
+        },
+        "description": "The child row of an aggregate a field change is about, on the wire."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -1528,6 +2055,17 @@
             ],
             "type": "boolean",
             "description": "Personal data: only the field is recorded, never its values."
+          },
+          "row": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The child row the field belongs to (an order line); `null` for a field of the entity\n            itself.",
+                "$ref": "#/components/schemas/AuditWireChildRow"
+              }
+            ]
           }
         },
         "description": "A field change on the wire."
@@ -1590,6 +2128,23 @@
           }
         },
         "description": "An account's balance after money moved."
+      },
+      "ChangeAccountLimitsRequest": {
+        "type": "object",
+        "properties": {
+          "maxAccountsPerCustomer": {
+            "examples": [
+              5
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most open accounts of one customer, 1 to 100; none = follow the default again.",
+            "format": "int32"
+          }
+        },
+        "description": "New account limits."
       },
       "CustomerLookupItem": {
         "required": [
@@ -2228,6 +2783,143 @@
           }
         },
         "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "SetSanctionsApiKeyRequest": {
+        "required": [
+          "apiKey"
+        ],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "examples": [
+              "the key from the screening provider"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The new key."
+          }
+        },
+        "description": "The bank's own key for the sanctions screening. No response ever returns it."
+      },
+      "StartTransferRequest": {
+        "required": [
+          "fromAccountId",
+          "toAccountId",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "fromAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account that pays.",
+            "format": "uuid"
+          },
+          "toAccountId": {
+            "examples": [
+              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
+            ],
+            "type": "string",
+            "description": "The account that receives; another one than the paying account.",
+            "format": "uuid"
+          },
+          "amount": {
+            "examples": [
+              40.00
+            ],
+            "maximum": 1000000,
+            "minimum": 0.01,
+            "type": "number",
+            "description": "The amount in euro, in whole cents.",
+            "format": "double"
+          }
+        },
+        "description": "Moves money from one account to another."
+      },
+      "TransferResponse": {
+        "required": [
+          "transferId",
+          "fromAccountId",
+          "toAccountId",
+          "amount",
+          "status",
+          "startedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "examples": [
+              "0193a6f2-9e63-7f40-9d32-7b5e4c30af69"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "fromAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account that pays.",
+            "format": "uuid"
+          },
+          "toAccountId": {
+            "examples": [
+              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
+            ],
+            "type": "string",
+            "description": "The account that receives.",
+            "format": "uuid"
+          },
+          "amount": {
+            "examples": [
+              40.00
+            ],
+            "type": "number",
+            "description": "The amount in euro.",
+            "format": "double"
+          },
+          "status": {
+            "description": "How far the transfer is.",
+            "examples": [
+              "Completed"
+            ],
+            "$ref": "#/components/schemas/TransferStatus"
+          },
+          "startedAt": {
+            "examples": [
+              "2026-03-02T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it was started.",
+            "format": "date-time"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`.",
+            "format": "int64"
+          }
+        },
+        "description": "A transfer and how far it is."
+      },
+      "TransferStatus": {
+        "enum": [
+          "Withdrawing",
+          "Depositing",
+          "Completed",
+          "Refused",
+          "Expired",
+          "Refunding",
+          "Refunded",
+          "RefundRefused"
+        ],
+        "description": "Where a transfer is: Withdrawing → Depositing → Completed, or back through Refunding."
       }
     }
   },

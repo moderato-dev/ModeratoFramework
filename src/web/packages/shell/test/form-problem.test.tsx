@@ -1,15 +1,8 @@
 import { ApiProblem, useApiMutation } from '@moderato-dev/api';
-import {
-  Button,
-  Form,
-  TextField,
-  type AlertProps,
-  type UiComponents,
-} from '@moderato-dev/ui-contracts';
+import { Button, Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   bindField,
@@ -19,18 +12,6 @@ import {
   ShellProvider,
   type TelemetryEvent,
 } from '../src/index.js';
-import { testComponents } from './ui.js';
-
-const components = {
-  ...testComponents,
-  Alert: ({ children, testId }: AlertProps) => (
-    <div role="alert" data-testid={testId}>
-      {children}
-    </div>
-  ),
-  Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
 
 type Save = (values: { name: string }) => Promise<void>;
 
@@ -63,7 +44,6 @@ function renderForm(save: Save) {
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
       auth={false}
       queryClient={createShellQueryClient()}
-      components={components}
       navigate={vi.fn()}
       telemetry={telemetry}
     >

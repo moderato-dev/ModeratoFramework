@@ -63,6 +63,7 @@ The scheduler is not transactional with the database. A job caused by a state ch
 // Banking.Module/BankingModule.cs
 services.AddJobs(Name, jobs => jobs
     .AddJob<PayWelcomeBonusJob>()
+    .AddJob<ExpireTransferJob>()
     .AddJob<PublishDailyBalanceSummaryJob>()
     .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
         JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
@@ -75,7 +76,7 @@ services.AddJobs(Name, jobs => jobs
 - Declarations are applied at start; recurring IDs of this module no longer declared are removed. No run-time recurring jobs.
 
 ## Host adapter (chosen in code)
-`builder.AddModeratoJobs(jobs => …)`: `UseInMemory()` (Development and Testing; non-durable; `Host:IsJobsWorkerEnabled=false` (`WebHostOptions`) stops the worker) or `UseHangfire("Jobs")` (durable; `HangfireJobsSchema.InstallAsync` in the app's Migrator). Exactly one. An explicit environment branch in the host, no `Host:*` key; the host references only the production adapter it chose (`dotnet new moderato-app --jobs hangfire`). A test on the production adapter replaces it in its fixture: `services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("Jobs"))`.
+`builder.AddModeratoJobs(jobs => …)`: `UseInMemory()` (Development and Testing; non-durable; `Host:IsJobsWorkerEnabled=false` (`WebHostOptions`) stops the worker) or `UseHangfire("Jobs", fallbackName: "Default")` (durable; connection string `Jobs`, else `Default`; `HangfireJobsSchema.InstallAsync` in the app's Migrator). Exactly one. An explicit environment branch in the host, no `Host:*` key; the host references only the production adapter it chose (`dotnet new moderato-app --jobs hangfire`). A test on the production adapter replaces it in its fixture: `services.ReplaceModeratoJobsAdapter(jobs => jobs.UseHangfire("Jobs", fallbackName: "Default"))`.
 
 <!-- snippet: adapters-chosen-in-code -->
 ```csharp
@@ -98,7 +99,9 @@ builder.AddModeratoJobs(jobs =>
     if (isLocal)
         jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
     else
-        jobs.UseHangfire(HostSettings.JobsConnectionStringName);
+        jobs.UseHangfire(
+            HostSettings.JobsConnectionStringName,
+            fallbackName: BankingNames.DefaultConnectionStringName);
 });
 ```
 

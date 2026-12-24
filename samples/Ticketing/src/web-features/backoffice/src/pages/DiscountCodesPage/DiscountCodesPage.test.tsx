@@ -1,7 +1,22 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fakeHost, renderAt } from '../../../test/app.js';
+
+async function typeDate(testId: string, digits: string) {
+  const [first] = within(screen.getByTestId(testId)).getAllByRole('spinbutton');
+  await userEvent.click(first!);
+  await userEvent.keyboard(digits); // month, day, year: each segment moves on by itself
+}
+
+async function fillCode(validFrom: string, validUntil: string) {
+  await userEvent.type(await screen.findByTestId('code-code'), 'WRONGDATES');
+  await userEvent.type(screen.getByTestId('code-percentage'), '10');
+  await typeDate('code-from', validFrom);
+  await typeDate('code-until', validUntil);
+  await userEvent.type(screen.getByTestId('code-max'), '5');
+  await userEvent.click(screen.getByTestId('create-code'));
+}
 
 describe('Discount codes', () => {
   it('lists codes with their redemptions and deactivates one', async () => {
@@ -44,6 +59,33 @@ describe('Discount codes', () => {
     const code = await screen.findByTestId('code-code');
     await waitFor(() => {
       expect(code).toHaveAttribute('aria-invalid', 'true');
+    });
+  });
+
+  it('refuses a valid-until date before valid-from at the field and sends nothing', async () => {
+    const { host } = await renderAt('/backoffice/discount-codes');
+
+    await fillCode('01202027', '01102027');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('code-until')).toHaveTextContent(
+        'Valid until must be on or after Valid from.',
+      );
+    });
+    expect(host.calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it('accepts a code that is valid for one day', async () => {
+    const { host } = await renderAt('/backoffice/discount-codes');
+
+    await fillCode('01202027', '01202027');
+
+    await waitFor(() => {
+      expect(
+        host.calls.some(
+          (c) => c.method === 'POST' && c.path === '/api/reservations/discount-codes',
+        ),
+      ).toBe(true);
     });
   });
 });

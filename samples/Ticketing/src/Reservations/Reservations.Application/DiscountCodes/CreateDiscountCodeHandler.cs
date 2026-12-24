@@ -28,9 +28,10 @@ public sealed class CreateDiscountCodeHandler(
         if (await discountCodes.FindByCodeAsync(created.Value.Code, cancellationToken) is not null)
             return (CreateDiscountCodeError)new DiscountCodeErrors.NotAvailable(created.Value.Code);
 
-        var saved = await discountCodes.SaveAsync(created.Value, cancellationToken);
-        return saved.IsFailure
-            ? throw new InvalidOperationException("A new discount code cannot conflict: its ID is new.")
-            : new CreateDiscountCodeResponse { DiscountCodeId = created.Value.Id, Code = created.Value.Code };
+        var added = await discountCodes.AddAsync(created.Value, cancellationToken);
+        if (added.IsFailure)
+            return (CreateDiscountCodeError)added.Error;
+
+        return new CreateDiscountCodeResponse { DiscountCodeId = created.Value.Id, Code = created.Value.Code };
     }
 }

@@ -4,6 +4,7 @@ using Banking.Domain.Shared.Accounts;
 using Banking.Domain.Shared.Accounts.Errors;
 using Banking.Domain.Shared.Customers;
 using Banking.Domain.Shared.Customers.Errors;
+using Banking.Domain.Shared.Transfers;
 using Moderato.Domain;
 using Moderato.Results;
 
@@ -47,14 +48,13 @@ public sealed class Account : AggregateRoot
     // </snippet-hide>
 
     public static Result<Account, OpenAccountRuleError> Open(
-        Customer customer, int openAccounts, AccountName name, TimeProvider time)
+        Customer customer, int openAccounts, int maxAccounts, AccountName name, TimeProvider time)
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
 
-        if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new AccountErrors.MaxReached(
-                openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+        if (openAccounts >= maxAccounts)
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, maxAccounts);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
@@ -73,7 +73,7 @@ public sealed class Account : AggregateRoot
         return Result.Ok();
     }
 
-    // <snippet-hide> Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus
+    // <snippet-hide> Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus, BookTransferEntry
     public Result<WithdrawRuleError> Withdraw(Amount amount)
     {
         if (IsClosed)
@@ -123,6 +123,13 @@ public sealed class Account : AggregateRoot
 
         Balance += AccountConstants.WelcomeBonus;
         IsWelcomeBonusPaid = true;
+    }
+
+    // Always answers, also when it refuses: the transfer waits for it.
+    public void BookTransferEntry(TransferId transferId, TransferEntry entry, Amount amount)
+    {
+        var isBooked = entry == TransferEntry.Withdrawal ? Withdraw(amount).IsSuccess : Deposit(amount).IsSuccess;
+        Raise(new TransferEntryAnswered(transferId, entry, isBooked));
     }
     // </snippet-hide>
 }

@@ -176,6 +176,6 @@ public sealed class AContextPropagator
 
         services.AddModeratoContext().AddModeratoContext();
 
-        Assert.Equal(3, services.Count(d => d.ServiceType == typeof(IContextCarrier)));
+        Assert.Equal(4, services.Count(d => d.ServiceType == typeof(IContextCarrier)));
     }
 }

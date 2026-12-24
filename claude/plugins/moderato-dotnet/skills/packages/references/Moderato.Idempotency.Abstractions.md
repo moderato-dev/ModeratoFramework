@@ -11,7 +11,7 @@ For store adapters (Infrastructure): the idempotency store port `IIdempotencySto
 Task<IdempotencyClaim> BeginAsync(IdempotencyRequest request, CancellationToken cancellationToken);   // Claimed | Completed(response) | InFlight | KeyReused
 Task CompleteAsync(IdempotencyKey key, IdempotentResponse response, CancellationToken cancellationToken);
 Task AbandonAsync(IdempotencyKey key, CancellationToken cancellationToken);
-// IdempotencyRequest(Key, RequestHash, ExpiresAt) · IdempotencyKey(TenantId?, UserId?, Endpoint, Key).Id = 64 hex (PK)
+// IdempotencyRequest(Key, RequestHash, ExpiresAt) · IdempotencyKey(Guid? tenantId, UserId?, Endpoint, Key).Id = 64 hex (PK)
 // IdempotentResponse(StatusCode, IReadOnlyDictionary<string,string> Headers, ReadOnlyMemory<byte> Body)
 ```
 

@@ -102,6 +102,11 @@ describe('scriptCommentViolations', () => {
   });
   test('TSDoc of six lines is a violation', () =>
     assert.deepEqual(scriptCommentViolations('a.ts', '/**\n * a\n * b\n * c\n * d\n */\nexport const a = 1;'), ['a.ts:1 TSDoc of 6 lines (max 5)']));
+  test('the behaviour tags of a component contract document its behaviour, so they do not count', () => {
+    const doc = `/**\n * a\n${' * @behaviour b\n'.repeat(6)} */\nexport interface A {}`;
+    assert.deepEqual(scriptCommentViolations('src/A/A.contract.ts', doc), []);
+    assert.deepEqual(scriptCommentViolations('a.ts', doc), ['a.ts:1 TSDoc of 9 lines (max 5)']);
+  });
   test('a line over 120 characters counts as the lines it would take', () =>
     assert.deepEqual(scriptCommentViolations('a.ts', `// ${'a'.repeat(250)}`), ['a.ts:1 comment of 3 lines (max 2)']));
   test('any other comment of three lines is a violation', () => {

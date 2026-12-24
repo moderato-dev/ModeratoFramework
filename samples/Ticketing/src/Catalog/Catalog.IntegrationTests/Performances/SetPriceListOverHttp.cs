@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.IntegrationTests.Fixtures;
@@ -30,6 +31,46 @@ public sealed class SetPriceListOverHttp(
             performance.Prices,
             p => p is { Zone: "Balcony", TicketType: TicketType.Senior, PriceInCents: 1800 });
     }
+
+    [Fact]
+    public async Task Changing_adding_and_removing_a_price_audits_those_prices_only()
+    {
+        using var manager = api.Manager();
+        var performanceId = await DraftAsync(manager);
+        using var first = await manager.SetPricesAsync(
+            performanceId,
+            1,
+            [Stalls(TicketType.Adult, 4500), Stalls(TicketType.Child, 2000), Stalls(TicketType.Senior, 3000)]);
+        await first.AssertStatusAsync(HttpStatusCode.OK);
+
+        using var second = await manager.SetPricesAsync(
+            performanceId,
+            2,
+            [Stalls(TicketType.Adult, 5000), Stalls(TicketType.Child, 2000), Stalls(TicketType.Student, 2500)]);
+        await second.AssertStatusAsync(HttpStatusCode.OK);
+
+        var record = (await CatalogTables.ReadOutboxAsync(
+            api.Database.ConnectionString,
+            $"performance:{performanceId.Value}"))
+            .Where(row => row.Type == "catalog.audit-recorded.v1").Select(row => row.BodyJson)
+            .Last(body => body.GetProperty("scopeKey").GetString() == "audit.performances.price-list-set");
+        var amounts = record.GetProperty("changes").EnumerateArray()
+            .Where(change => change.GetProperty("field").GetString() == "prices.amountInCents")
+            .Select(change => (
+                change.GetProperty("row").GetProperty("action").GetString(),
+                ValueOf(change, "oldValue"),
+                ValueOf(change, "newValue")))
+            .Order();
+        Assert.Equal([("changed", "4500", "5000"), ("created", null, "2500"), ("deleted", "3000", null)], amounts);
+    }
+
+    private static TicketPrice Stalls(TicketType type, int cents) =>
+        new() { Zone = "Stalls", TicketType = type, PriceInCents = cents };
+
+    private static string? ValueOf(JsonElement change, string side) =>
+        change.TryGetProperty(side, out var value) && value.ValueKind == JsonValueKind.Object
+            ? value.GetProperty("value").GetString()
+            : null;
 
     [Fact]
     public async Task A_price_list_naming_a_zone_and_ticket_type_twice_is_a_validation_problem_on_the_prices()

@@ -90,6 +90,9 @@
     <PackageVersion Include="Moderato.Modules.Audit.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Identity.Contracts" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Settings" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Settings.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
@@ -107,5 +110,8 @@
     <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Authorization" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Settings.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Settings" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Settings.AzureKeyVault" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

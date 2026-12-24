@@ -1923,6 +1923,250 @@
         }
       }
     },
+    "/api/reservations/settings/orders": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the order settings that apply to this tenant.",
+        "operationId": "GetOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the order settings that apply to this tenant.",
+        "operationId": "HeadOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Changes the order settings of this tenant.",
+        "operationId": "ChangeOrderSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOrderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/platform/settings/orders": {
+      "put": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Changes the default order settings of every tenant, and what a tenant may set.",
+        "operationId": "ChangePlatformOrderSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePlatformOrderSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/platform/settings/orders/tenants-to-correct": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Counts the tenants whose value no longer fits; takes the values of the change.",
+        "operationId": "CountTenantsToCorrect",
+        "parameters": [
+          {
+            "name": "maxSeatsPerOrder",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "highestMaxSeatsPerOrder",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsToCorrectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Counts the tenants whose value no longer fits; takes the values of the change.",
+        "operationId": "HeadCountTenantsToCorrect",
+        "parameters": [
+          {
+            "name": "maxSeatsPerOrder",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "highestMaxSeatsPerOrder",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsToCorrectResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reservations/discount-codes": {
       "post": {
         "tags": [
@@ -2232,13 +2476,13 @@
           "recordId",
           "scopeId",
           "scopeKey",
+          "category",
           "scopeParameters",
           "occurredAt",
           "module",
-          "entityType",
-          "entityId",
           "action",
-          "changes"
+          "changes",
+          "extensions"
         ],
         "type": "object",
         "properties": {
@@ -2276,6 +2520,13 @@
             "type": "string",
             "description": "The scope's key; `audit.unscoped` for changes outside a scope."
           },
+          "category": {
+            "examples": [
+              "change"
+            ],
+            "type": "string",
+            "description": "The category: `change`, `read`, `security` or `custom`."
+          },
           "scopeParameters": {
             "type": "object",
             "additionalProperties": {
@@ -2303,6 +2554,68 @@
             ],
             "description": "The user ID; `null` for system work."
           },
+          "tenantId": {
+            "examples": [
+              "0193f000-0000-7000-8000-00000000000a"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The tenant ID; `null` without a tenant.",
+            "format": "uuid"
+          },
+          "application": {
+            "examples": [
+              "Ticketing.Host"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The calling application: the app itself or an API or MCP client ID; `null` on records from before this column."
+          },
+          "channel": {
+            "examples": [
+              "web"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The channel: `web`, `api`, `mobile` or `mcp`; `null` for system work."
+          },
+          "unitId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the unit the work belongs to, if any.",
+            "format": "uuid"
+          },
+          "actingForUserId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any."
+          },
+          "sessionId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the sign-in session, if any; the session keeps the IP address and the device."
+          },
           "occurredAt": {
             "examples": [
               "2026-12-10T09:00:00+00:00"
@@ -2322,14 +2635,20 @@
             "examples": [
               "customer"
             ],
-            "type": "string",
-            "description": "The entity type key."
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity type key; `null` for an event that is not about one entity."
           },
           "entityId": {
             "examples": [
               "17"
             ],
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The entity ID as invariant text."
           },
           "action": {
@@ -2337,7 +2656,7 @@
               "created"
             ],
             "type": "string",
-            "description": "`created`, `changed`, `deleted` or `read`."
+            "description": "`created`, `changed`, `deleted`, `read` or `recorded`."
           },
           "eventKey": {
             "examples": [
@@ -2355,9 +2674,16 @@
               "$ref": "#/components/schemas/AuditWireFieldChange"
             },
             "description": "The field changes (keys, typed old and new values); empty below level `Full`."
+          },
+          "extensions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/AuditWireValue"
+            },
+            "description": "App-specific data (the model of an AI call); empty when the app adds none."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name). The tenant is not repeated: a query only sees its own tenant's records."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name)."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -2410,6 +2736,65 @@
             ],
             "description": "The user who made the changes (user ID, never a name)."
           },
+          "application": {
+            "examples": [
+              "Ticketing.Host"
+            ],
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The calling application: the app itself or an API or MCP client ID."
+          },
+          "channel": {
+            "examples": [
+              "web"
+            ],
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The channel: `web`, `api`, `mobile` or `mcp`."
+          },
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit the work belongs to.",
+            "format": "uuid"
+          },
+          "actingForUserId": {
+            "examples": [
+              "user-7"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user someone else, or an AI, acted for (user ID)."
+          },
+          "sessionId": {
+            "examples": [
+              "q8Zk1vXl0R2mWc7TnB5yQA"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The sign-in session."
+          },
           "scopeId": {
             "examples": [
               "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
@@ -2454,16 +2839,27 @@
             "description": "Records before this moment (exclusive), so consecutive ranges never overlap.",
             "format": "date-time"
           },
-          "action": {
+          "category": {
             "examples": [
-              "changed"
+              "change"
             ],
-            "pattern": "^(created|changed|deleted|read)$",
+            "pattern": "^(change|read|security|custom)$",
             "type": [
               "null",
               "string"
             ],
-            "description": "`created`, `changed`, `deleted` or `read`."
+            "description": "The category: `change`, `read`, `security` or `custom`."
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "pattern": "^(created|changed|deleted|read|recorded)$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`created`, `changed`, `deleted`, `read` or `recorded`."
           },
           "page": {
             "examples": [
@@ -2486,7 +2882,34 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /audit/records`: every filter is optional and they combine (AND). Only the caller's tenant's records are searched (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+        "description": "The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+      },
+      "AuditWireChildRow": {
+        "required": [
+          "id",
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "3"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the row within its aggregate; `null` when left out."
+          },
+          "action": {
+            "examples": [
+              "changed"
+            ],
+            "type": "string",
+            "description": "`created`, `changed` or `deleted`."
+          }
+        },
+        "description": "The child row of an aggregate a field change is about, on the wire."
       },
       "AuditWireFieldChange": {
         "required": [
@@ -2532,6 +2955,17 @@
             ],
             "type": "boolean",
             "description": "Personal data: only the field is recorded, never its values."
+          },
+          "row": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The child row the field belongs to (an order line); `null` for a field of the entity\n            itself.",
+                "$ref": "#/components/schemas/AuditWireChildRow"
+              }
+            ]
           }
         },
         "description": "A field change on the wire."
@@ -2566,6 +3000,7 @@
           "ByBackOffice",
           "PaymentFailed",
           "PerformanceCancelled",
+          "AccessLost",
           null
         ]
       },
@@ -2602,6 +3037,72 @@
           }
         },
         "description": "The hall's new seating; replaces the old one (not while performances are still to come in the hall)."
+      },
+      "ChangeOrderSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              6
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most seats one order can hold, 1 to 50; none = follow the default again.",
+            "format": "int32"
+          }
+        },
+        "description": "New order settings."
+      },
+      "ChangePlatformOrderSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The default for every tenant, 1 to 50; none = follow the app's default again.",
+            "format": "int32"
+          },
+          "highestMaxSeatsPerOrder": {
+            "examples": [
+              10
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most a tenant may set, 1 to 50; none = no limit of the platform.",
+            "format": "int32"
+          },
+          "isLocked": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether every tenant follows the platform and cannot change the setting."
+          },
+          "correction": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What to do with the tenants above the limit; required when there are any.",
+                "examples": [
+                  "Nearest"
+                ],
+                "$ref": "#/components/schemas/OrderSettingsCorrection"
+              }
+            ]
+          }
+        },
+        "description": "New order settings of the platform."
       },
       "CreateDiscountCodeRequest": {
         "required": [
@@ -3893,6 +4394,55 @@
         },
         "description": "An order with its lines, discount and totals."
       },
+      "OrderSettingsCorrection": {
+        "enum": [
+          "Nearest",
+          "Reset",
+          null
+        ]
+      },
+      "OrderSettingsResponse": {
+        "required": [
+          "maxSeatsPerOrder",
+          "highestMaxSeatsPerOrder",
+          "isOwnValue",
+          "isLockedByPlatform"
+        ],
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": "integer",
+            "description": "The most seats one order can hold.",
+            "format": "int32"
+          },
+          "highestMaxSeatsPerOrder": {
+            "examples": [
+              10
+            ],
+            "type": "integer",
+            "description": "The highest value this tenant may set.",
+            "format": "int32"
+          },
+          "isOwnValue": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the tenant set the value itself; otherwise it follows the platform or the app."
+          },
+          "isLockedByPlatform": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the platform locked the setting: show it read-only."
+          }
+        },
+        "description": "The order settings that apply to this tenant now."
+      },
       "OrderState": {
         "enum": [
           "Pending",
@@ -5121,6 +5671,23 @@
           }
         },
         "description": "The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once."
+      },
+      "TenantsToCorrectResponse": {
+        "required": [
+          "tenants"
+        ],
+        "type": "object",
+        "properties": {
+          "tenants": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "How many tenants have a value above the limit.",
+            "format": "int32"
+          }
+        },
+        "description": "What a lower limit of the platform means for the tenants."
       },
       "TicketPrice": {
         "required": [

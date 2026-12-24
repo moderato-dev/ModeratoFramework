@@ -261,7 +261,9 @@ public sealed class AuditingEntityChanges(
         await CreateCustomerAsync(userId: "user-42");
 
         var record = Assert.Single(await database.ReadAuditTrailAsync());
-        Assert.Equal(("user-42", "acme", Now), (record.UserId, record.TenantId, record.OccurredAt));
+        Assert.Equal(
+            ("user-42", (Guid?)Guid.Parse(TestTenants.Acme), Now),
+            (record.UserId, record.TenantId, record.OccurredAt));
     }
 
     [Fact]

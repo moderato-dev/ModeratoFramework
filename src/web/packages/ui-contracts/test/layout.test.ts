@@ -25,9 +25,9 @@ describe('Component folders', () => {
     expect(families).toContain(file?.split('/')[0]);
   });
 
-  it('use only the families, no atomic levels or other groupings', () => {
-    const folders = readdirSync(src, { withFileTypes: true }).filter((entry) =>
-      entry.isDirectory(),
+  it('use only the families (vite/ is the plugin), no atomic levels or other groupings', () => {
+    const folders = readdirSync(src, { withFileTypes: true }).filter(
+      (entry) => entry.isDirectory() && entry.name !== 'vite',
     );
     expect(folders.map((folder) => folder.name).sort()).toEqual([...families].sort());
   });
@@ -56,8 +56,20 @@ describe('contractStories()', () => {
     expect(entry).toEqual({ directory: src, files: '**/*.stories.tsx', titlePrefix: 'Contracts' });
   });
 
-  it('finds the stories next to their contracts', () => {
-    const stories = globSync(entry.files, { cwd: entry.directory });
+  it('points at another contract package from its components entry', () => {
+    const components = 'file:///repo/ui-map-contracts/dist/components.js';
+    expect(contractStories({ components }).directory).toBe('/repo/ui-map-contracts/dist');
+  });
+
+  it('gives a folder relative to .storybook, for the Vitest add-on', () => {
+    const { directory } = contractStories({ relativeTo: `${src}/../../ui-map/.storybook` });
+    expect(directory).toBe('../../ui-contracts/src');
+  });
+
+  it('finds the stories next to their contracts, and the generated docs page of each', () => {
+    const all = globSync(entry.files, { cwd: entry.directory });
+    const stories = all.filter((story) => story !== 'Docs.gen.stories.tsx');
+    expect(stories).toHaveLength(all.length - 1);
     expect(stories.length).toBeGreaterThanOrEqual(20);
     for (const story of stories) {
       const folder = story.replace(/[^/]+$/, '');

@@ -1,5 +1,4 @@
 import type { I18n } from '@moderato-dev/i18n';
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createMemoryHistory,
@@ -16,7 +15,6 @@ import { ShellProvider } from './shell-provider.js';
 
 export interface TestAppOptions {
   features: readonly Feature[];
-  components: UiComponents;
   /** Start address; default `/`. */
   path?: string;
   /** Answers the feature's API calls (a fake fetch, or MSW's `fetch`): `http://localhost` + the OpenAPI path (`/api/orders/42`). */
@@ -39,7 +37,6 @@ export interface TestApp {
 
 export function testApp({
   features,
-  components,
   path = '/',
   fetch,
   user,
@@ -62,6 +59,7 @@ export function testApp({
     name: 'Test User',
     email: undefined,
     tenantId: undefined,
+    tenantSlug: undefined,
     logoutUrl: '/bff/logout',
     ...user,
     permissions: new Set(user?.permissions ?? []),
@@ -76,7 +74,6 @@ export function testApp({
       config={parseRuntimeConfig({ apiBaseUrl: 'http://localhost', idleTimeoutMinutes: 0 })}
       auth={auth}
       queryClient={queryClient}
-      components={components}
       navigate={(to) => void router.navigate({ to })}
       telemetry={() => undefined}
       {...(i18n ? { i18n } : {})}

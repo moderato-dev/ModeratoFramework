@@ -51,6 +51,41 @@ describe('Halls', () => {
     });
   });
 
+  it.each([
+    ['Enter', '9999{Enter}'],
+    ['a click on the button', '9999'],
+  ])('refuses more seats per row than allowed on %s', async (how, seats) => {
+    const { host } = await renderAt('/backoffice/halls');
+    await userEvent.type(await screen.findByTestId('hall-name'), 'Studio');
+    await userEvent.type(screen.getByTestId('hall-zone'), 'Floor');
+    await userEvent.type(screen.getByTestId('hall-rows'), '1');
+    await userEvent.type(screen.getByTestId('hall-seats'), seats);
+    if (how !== 'Enter') {
+      await userEvent.click(screen.getByTestId('create-hall'));
+    }
+
+    await waitFor(() => {
+      expect(screen.getByTestId('hall-seats')).toHaveAccessibleDescription(
+        'Enter how many seats per row (1 to 50).',
+      );
+    });
+    expect(screen.getByTestId('hall-seats')).toHaveValue('9,999');
+    expect(host.calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it('reports a number of rows below the minimum on leaving the field', async () => {
+    await renderAt('/backoffice/halls');
+    await userEvent.type(await screen.findByTestId('hall-rows'), '0');
+    await userEvent.tab();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('hall-rows')).toHaveAccessibleDescription(
+        'Enter how many rows (1 to 26).',
+      );
+    });
+    expect(screen.getByTestId('hall-rows')).toHaveValue('0');
+  });
+
   it('shows what is missing inline, without browser balloons, and sends nothing', async () => {
     const { host } = await renderAt('/backoffice/halls');
     await userEvent.click(await screen.findByTestId('create-hall'));

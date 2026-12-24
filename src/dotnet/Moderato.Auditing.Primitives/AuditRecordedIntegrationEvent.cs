@@ -7,6 +7,8 @@ namespace Moderato.Auditing.Primitives;
 /// text. Not sealed: each module publishes its own derived type.</summary>
 public record AuditRecordedIntegrationEvent : IIntegrationEvent
 {
+    private readonly string? _category;
+
     /// <summary>The message type after the module name.</summary>
     public const string MessageTypeSuffix = "audit-recorded.v1";
 
@@ -30,6 +32,14 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     public IReadOnlyDictionary<string, AuditWireValue> ScopeParameters { get; init; } =
         new Dictionary<string, AuditWireValue>();
 
+    /// <summary>The category of the scope: <c>change</c>, <c>read</c>, <c>security</c> or <c>custom</c>. A message from
+    /// before the categories is a read or a change.</summary>
+    public string Category
+    {
+        get => _category ?? (Action == "read" ? "read" : "change");
+        init => _category = value;
+    }
+
     /// <summary>The OpenTelemetry trace ID (32 hex characters), if any.</summary>
     public string? TraceId { get; init; }
 
@@ -37,7 +47,23 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     public string? UserId { get; init; }
 
     /// <summary>The tenant ID; <see langword="null"/> in host scope or without multi-tenancy.</summary>
-    public string? TenantId { get; init; }
+    public Guid? TenantId { get; init; }
+
+    /// <summary>The calling application: the app itself or the client ID of an API or MCP client.</summary>
+    public string? Application { get; init; }
+
+    /// <summary>The channel: <c>web</c>, <c>api</c>, <c>mobile</c> or <c>mcp</c>; <see langword="null"/> for system
+    /// work.</summary>
+    public string? Channel { get; init; }
+
+    /// <summary>The ID of the unit the work belongs to; <see langword="null"/> without units.</summary>
+    public Guid? UnitId { get; init; }
+
+    /// <summary>The ID of the user <see cref="UserId"/> acted for (AI, impersonation).</summary>
+    public string? ActingForUserId { get; init; }
+
+    /// <summary>The ID of the sign-in session, which keeps the IP address and the device.</summary>
+    public string? SessionId { get; init; }
 
     /// <summary>When the change was saved (UTC from <see cref="TimeProvider"/>).</summary>
     public required DateTimeOffset OccurredAt { get; init; }
@@ -45,13 +71,14 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
     /// <summary>The module that owns the entity (<c>banking</c>).</summary>
     public required string Module { get; init; }
 
-    /// <summary>The audited entity type key (<c>account</c>).</summary>
-    public required string EntityType { get; init; }
+    /// <summary>The audited entity type key (<c>account</c>); <see langword="null"/> for an event that is not about one
+    /// entity.</summary>
+    public string? EntityType { get; init; }
 
     /// <summary>The entity ID as invariant text.</summary>
-    public required string EntityId { get; init; }
+    public string? EntityId { get; init; }
 
-    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c> or <c>read</c>.</summary>
+    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c>, <c>read</c> or <c>recorded</c>.</summary>
     public required string Action { get; init; }
 
     /// <summary>The domain event's meaning as a key, if any.</summary>
@@ -59,6 +86,11 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
 
     /// <summary>The field changes; empty below <see cref="AuditLevel.Full"/>.</summary>
     public IReadOnlyList<AuditWireFieldChange> Changes { get; init; } = [];
+
+    /// <summary>App-specific data the framework has no field for (<c>aiModel</c>), from
+    /// <c>IAuditScope.Extend</c>.</summary>
+    public IReadOnlyDictionary<string, AuditWireValue> Extensions { get; init; } =
+        new Dictionary<string, AuditWireValue>();
 
     /// <summary>The message type a module publishes its audit records under.</summary>
     /// <param name="module">The module name (<c>banking</c>).</param>
@@ -81,20 +113,24 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
             ScopeId = record.ScopeId.Value,
             ParentScopeId = record.ParentScopeId?.Value,
             ScopeKey = record.ScopeKey,
-            ScopeParameters = record.ScopeParameters.ToDictionary(
-                p => p.Key,
-                p => AuditWireValue.From(p.Value),
-                StringComparer.Ordinal),
+            ScopeParameters = AuditWireValue.From(record.ScopeParameters),
+            Category = CategoryName(record.Category),
             TraceId = record.TraceId,
             UserId = record.UserId,
             TenantId = record.TenantId,
+            Application = record.Application,
+            Channel = record.Channel,
+            UnitId = record.UnitId,
+            ActingForUserId = record.ActingForUserId,
+            SessionId = record.SessionId,
             OccurredAt = record.OccurredAt,
             Module = record.ModuleName,
             EntityType = record.EntityType,
             EntityId = record.EntityId,
-            Action = ActionName(record.Action),
+            Action = AuditWireAction.NameOf(record.Action),
             EventKey = record.EventKey,
             Changes = [.. record.Changes.Select(AuditWireFieldChange.From)],
+            Extensions = AuditWireValue.From(record.Extensions),
         };
     }
 
@@ -107,32 +143,39 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         ScopeId = new AuditScopeId(ScopeId),
         ParentScopeId = ParentScopeId is { } parent ? new AuditScopeId(parent) : null,
         ScopeKey = ScopeKey,
-        ScopeParameters = ScopeParameters.ToDictionary(p => p.Key, p => p.Value.ToAuditValue(), StringComparer.Ordinal),
+        ScopeParameters = AuditWireValue.ToAuditValues(ScopeParameters),
+        Category = Category switch
+        {
+            "change" => AuditCategory.Change,
+            "read" => AuditCategory.Read,
+            "security" => AuditCategory.Security,
+            "custom" => AuditCategory.Custom,
+            _ => throw new FormatException($"'{Category}' is not an audit category."),
+        },
         TraceId = TraceId,
         UserId = UserId,
         TenantId = TenantId,
+        Application = Application,
+        Channel = Channel,
+        UnitId = UnitId,
+        ActingForUserId = ActingForUserId,
+        SessionId = SessionId,
         OccurredAt = OccurredAt,
         ModuleName = Module,
         EntityType = EntityType,
         EntityId = EntityId,
-        Action = Action switch
-        {
-            "created" => AuditAction.Created,
-            "changed" => AuditAction.Changed,
-            "deleted" => AuditAction.Deleted,
-            "read" => AuditAction.Read,
-            _ => throw new FormatException($"'{Action}' is not an audit action."),
-        },
+        Action = AuditWireAction.Parse(Action),
         EventKey = EventKey,
         Changes = [.. Changes.Select(change => change.ToAuditFieldChange())],
+        Extensions = AuditWireValue.ToAuditValues(Extensions),
     };
 
-    private static string ActionName(AuditAction action) => action switch
+    private static string CategoryName(AuditCategory category) => category switch
     {
-        AuditAction.Created => "created",
-        AuditAction.Changed => "changed",
-        AuditAction.Deleted => "deleted",
-        AuditAction.Read => "read",
-        _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown audit action."),
+        AuditCategory.Change => "change",
+        AuditCategory.Read => "read",
+        AuditCategory.Security => "security",
+        AuditCategory.Custom => "custom",
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, "Unknown audit category."),
     };
 }

@@ -1,14 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The identity module (ADR-0036), first slice (#161): ASP.NET Core Identity accounts on EF Core (SQL Server) in schema
-    `identity`; its migrations are in Moderato.Modules.Identity.Migrations. App users and logins follow (#123).
+    The identity module (ADR-0062): ASP.NET Core Identity on EF Core (SQL Server) in schema `identity` stores the app users of
+    every sign-in scheme; its migrations are in Moderato.Modules.Identity.Migrations.
   -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
+    <!-- Publishes the app user events; the outbox lives in the module's own DbContext. -->
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <!-- IAppUserStore, AppUserId. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <!-- The tenant of the scope: users per tenant. -->
+    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <!-- StringLengths. -->
     <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- Security events: audit records through the module's own outbox (ADR-0004). -->
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <!-- Translations of the security events (locales/*.json). -->
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />

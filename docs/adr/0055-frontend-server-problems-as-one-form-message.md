@@ -1,6 +1,6 @@
 # ADR-0055: A failed save is one message above the form; uncaught server validation is logged
 
-Proposed · frontend · 2026-12-21
+Accepted · frontend · 2026-12-21
 
 ## Context
 - Frontend review (#285, item 16; #289): every form copied the same `catch` (`applyServerErrors`, `if (unmatched.length > 0 || isBusinessProblem(error)) setFailure(problemText(…))`) plus a `useState` for the message: 5 pages and the order page.

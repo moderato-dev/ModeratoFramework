@@ -7,7 +7,12 @@ namespace Moderato.AspNetCore.Bff.Tests;
 /// </summary>
 public sealed class ProtectingTheApi
 {
-    private static readonly FakeOidcUser Auditor = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
+    private static readonly FakeOidcUser Auditor = new("u-1", "Jan")
+    {
+        Tenant = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
+        Roles = ["auditor"],
+    };
 
     [Fact]
     public async Task Without_a_session_the_api_answers_401_problem_details_not_a_redirect()

@@ -2,6 +2,8 @@
 
 Accepted · security · 2026-12-16
 
+Extended by ADR-0068 (#221): permissions do not travel; messages and jobs run as system work
+
 ## In short
 - The framework supports **any granularity**: a permission is a string and an authorization policy (`AddPermissions`, `RequireAuthorization`); nothing assumes one per use case or one per area.
 - **Reusable framework modules** (audit, identity, #21 modules) define **fine-grained** permissions, one per use case or action, so each app maps them onto its own roles.
@@ -14,7 +16,7 @@ Accepted · security · 2026-12-16
 - #71 asked: coarse per area (`catalog.halls.manage`) or one per use case, as the feature template generates (`<module>.<area>.<feature>`)?
 - Owner, 2026-12-15: permissions per use case, defined in code per module with display-name keys, grouped in *permission categories* (like Azure DevOps PAT scopes), optional *permission levels* only where permissions depend on each other (presets; storage stays explicit permissions, no implicit inheritance). Roles and role→permission links in the database through the identity module (#83).
 - Owner, 2026-12-16: "This is for the app or modules to decide how fine grained they want to go. And it depends. For our modules: I would go quite fine grained, as different applications could use them and configure roles for them."
-- Today: Banking (snippets) is per action (`banking.accounts.open`, `banking.accounts.read-own`, `banking.accounts.manage`); Ticketing is mostly coarse per area (`catalog.halls.manage`, `catalog.read`), with a few per action (`reservations.orders.place`, `payments.refund`); `Moderato.Modules.Audit` has `audit.records.read`; the feature template generates `<module>.<area>.<action>` per use case (#112).
+- Today: Banking (snippets) is per action (`banking.accounts.open`, `banking.accounts.read-own`, `banking.accounts.manage`); Ticketing is mostly coarse per area (`catalog.halls.manage`, `catalog.read`), with a few per action (`reservations.orders.place`, `payments.refund`); `Moderato.Modules.Audit` declares two per audited module (`<module>.audit.read-changes`, `<module>.audit.read-views`) and `identity.audit.read-security` (#315); the feature template generates `<module>.<area>.<action>` per use case (#112).
 - A role can always combine fine permissions; a coarse permission can never be split for one app without changing the module.
 
 ## Decision

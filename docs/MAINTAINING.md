@@ -9,6 +9,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |-|-|-|
 |Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`; docs-check (examples: bundled errors, `Match` one argument per line); `scripts/tests`|
 |Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
+|UI contracts: TSDoc, tags (`src/web/packages/*-contracts`)|`react-frontend/references/components.md` + `components/<Name>.md`, `llms.txt` (Components), Storybook docs (`component-docs.gen.ts`, `Docs.gen.stories.tsx`; base package only): `node scripts/component-docs.mjs` writes them; examples = the first two uses in `<Name>.stories.tsx`|`component-docs --check` (in docs-check): no text or tag missing, nothing out of date|
 |Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing; app template parameters → `moderato-app.schema.json`|`template-smoke`, `cli-smoke`; harness change requests (#61)|
 |`version.json` (committed: `0.0.0-dev`, ADR-0038)|SDK, `@moderato-dev/*`, plugins, templates, devcontainer tag|`sync-version --check` (also fails on a committed real version)|
@@ -30,11 +31,18 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
-|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend (`src/web`, `src/dotnet/Modules/*/web`) Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); `cli-smoke` (`Moderato.Cli`, the app template's parameters, `CLAUDE.md` and `.claude/`; other template files: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates). `template-smoke` and E2E-fast also start `tools/E2eHost` (`run.mjs --check-host`), the host of E2E-full|
+|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend (`src/web`, `src/dotnet/Modules/*/web`) Prettier/typecheck/lint/test/size; the stories in a real browser (`src/web/packages/ui-*`, [below](#stories-in-a-real-browser)); `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); `cli-smoke` (`Moderato.Cli`, the app template's parameters, `CLAUDE.md` and `.claude/`; other template files: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates). `template-smoke` and E2E-fast also start `tools/E2eHost` (`run.mjs --check-host`), the host of E2E-full|
 |On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, `cli-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |On demand|harness change requests on Ticketing (#61)|
 |Dispatched (`release.yml`, no schedule, no tag trigger)|the release: version, stamp, pack, publish, image, GitHub release ([Releases](#releases))|
+
+### Stories in a real browser
+Job `stories` (ADR-0060) = `node scripts/story-tests.mjs`, the same on every machine with Docker. It starts Chromium in the Playwright container, `test:stories` of each `ui-*` package connects to it: each story, light and dark.
+- axe (WCAG 2.2 AA, contrast included): a violation fails the story. Fix the token or the component; a fix bigger than a token gets its own issue.
+- Screenshot: compared with `<package>/screenshots/<light or dark>/<story>.png`. A changed look fails, the generated `Docs/<Name>` pages included: another text in a contract = new images. Old, new and difference: artifact `stories` of the run, locally `<package>/test-results/stories/` (`-reference`, `-actual`, `-diff`).
+- New images (new story, wanted change, newer Playwright): `node scripts/story-tests.mjs --update`, look at them, commit. Approving = committing. There is no other way: without the container (`pnpm --filter @moderato-dev/ui-tailwind test:stories`, needs `playwright install chromium`) only axe runs.
+- Shared set-up: `src/web/packages/ui-story-tests` (private). The container follows its `playwright` version.
 
 ### Actions minutes (Free plan: 2,000 private Linux minutes/month, #133)
 Guards: `cancel-in-progress` per workflow and PR/ref, no push triggers, drafts run nothing, path-based jobs, NuGet + pnpm store caches, `timeout-minutes` on every job. Branch protection requires only `PR gate`: a skipped (unaffected) job counts as passed, a failed or cancelled one (also the change detection) fails the gate.
@@ -46,7 +54,8 @@ Billed per job, rounded up to the minute (Linux 1x). Durations from the runs of 
 |CI, docs/skills only: changes, PR title, checks, gate|~1 min|4|
 |CI, .NET package: + .NET build/tests (5 min) + pack-smoke|~6 min|9|
 |CI, JS package: + frontend (3 min) + E2E-fast (6 min)|~7 min|13|
-|CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|25|
+|CI, UI package (`ui-*`): + stories (2-3 min)|~7 min|16|
+|CI, everything (`ci.yml`, change detection, SDK + templates + JS)|~8 min|28|
 |E2E-fast on demand|6 min|6|
 |Devcontainer image (PR touching it, release, or on demand)|5 min|6|
 |Release: plan (1), stamp + pack (~6), publish (~1), image (5), GitHub release (1); not measured yet|~13 min|~14|
@@ -82,14 +91,14 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 ## Cadence
 |When|What|
 |-|-|
-|Every issue|test first; `status/implemented` with commits + how it was verified; owner closes|
+|Every issue|tests (rule: `dotnet-testing` skill, "When a test is needed"); `status/implemented` with commits + how it was verified; the deliver workflow closes it at release, once its tester passed it|
 |Every milestone|summary on its lead issue, self-review, questions to the owner|
 |Weekly|patch release; the weekly dependency PRs (Monday; Renovate, ADR-0037); triage new issues and gap entries|
 |Critical CVE|patch release as fast as possible|
 |Feature|ships with the next weekly release once verified|
 |.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
 
-Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
+Versions, support window (one month for the previous major) and breaking third-party packages: ADR-0038. App versions: ADR-0046.
 
 ## Dependency updates
 - Dependency updates: Renovate (`renovate.json`, ADR-0037); dashboard issue in the repo. Dependabot only for alerts (repository setting, no `.github/dependabot.yml`; never dismissed). Never both bots.

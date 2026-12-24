@@ -47,7 +47,7 @@ public sealed class CatalogEventsProbeHandler(
 
     private Task<MessageOutcome> Record(IIntegrationEvent integrationEvent, MessageContext context)
     {
-        probe.Record(integrationEvent, context, tenant.TenantId?.Value);
+        probe.Record(integrationEvent, context, tenant.TenantId?.ToString());
         return Task.FromResult(MessageOutcome.Handled);
     }
 }

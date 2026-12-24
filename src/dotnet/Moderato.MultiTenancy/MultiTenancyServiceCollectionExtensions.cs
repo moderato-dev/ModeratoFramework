@@ -13,8 +13,8 @@ namespace Moderato.MultiTenancy;
 public static class MultiTenancyServiceCollectionExtensions
 {
     /// <summary>Adds the scoped <see cref="ITenantContext"/>, the tenant carrier and the value catalog with
-    /// <see cref="TenantId"/>. Adds no tenant catalog: use the overload with configuration, or register the
-    /// <see cref="ITenantCatalog"/> of a tenant management module.</summary>
+    /// <see cref="TenantId"/> and <see cref="TenantSlug"/>. Adds no tenant catalog: use the overload with
+    /// configuration, or register the <see cref="ITenantCatalog"/> of a tenant management module.</summary>
     /// <param name="services">The services.</param>
     public static IServiceCollection AddModeratoMultiTenancy(this IServiceCollection services)
     {
@@ -58,6 +58,7 @@ public static class MultiTenancyServiceCollectionExtensions
             options.Tenants.Add(new TenantOptions
             {
                 Id = tenant[nameof(TenantOptions.Id)] ?? string.Empty,
+                Slug = tenant[nameof(TenantOptions.Slug)] ?? string.Empty,
                 Name = tenant[nameof(TenantOptions.Name)] ?? string.Empty,
             });
         }

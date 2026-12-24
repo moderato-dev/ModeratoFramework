@@ -8,7 +8,7 @@ import {
   DescriptionList,
   PageHeader,
   Stack,
-} from '@moderato-dev/ui-contracts';
+} from '@moderato-dev/ui-contracts/components';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   getHallQuery,

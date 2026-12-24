@@ -25,6 +25,10 @@
   "@accounts.withdrawal-limit-invalid": { "description": "AccountErrors.InvalidWithdrawalLimit: 422 from PATCH." },
   "accounts.not-empty": "Withdraw the balance ({balance, number} EUR) before closing the account.",
   "@accounts.not-empty": { "description": "AccountErrors.NotEmpty: 422." },
+  "transfers.not-found": "Transfer {transferId} does not exist.",
+  "@transfers.not-found": { "description": "TransferErrors.NotFound: 404." },
+  "transfers.same-account": "Choose another account than the one that pays.",
+  "@transfers.same-account": { "description": "TransferErrors.SameAccount: 400 on ToAccountId." },
   "audit.customers.registered": "Registered a customer",
   "audit.customers.blocked": "Blocked a customer",
   "audit.accounts.opened": "Opened account {accountName}",
@@ -33,5 +37,8 @@
   "audit.accounts.deposited": "Deposited {amount, number} EUR",
   "audit.accounts.withdrawn": "Withdrew {amount, number} EUR",
   "audit.accounts.closed": "Closed an account",
-  "audit.accounts.welcome-bonus-paid": "Paid the welcome bonus"
+  "audit.accounts.welcome-bonus-paid": "Paid the welcome bonus",
+  "audit.account-limits.changed": "Changed the account limits",
+  "audit.sanctions.api-key-set": "Set the key of the sanctions screening",
+  "audit.transfers.started": "Started a transfer of {amount, number} EUR"
 }

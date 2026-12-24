@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { repoRoot, relPosix } from './lib/paths.mjs';
 import { walk } from './lib/walk.mjs';
 import { parseFrontmatter, markdownTitle } from './lib/frontmatter.mjs';
-import { isReference, isAdr } from './lib/classify.mjs';
+import { isReference, isComponentPage, isAdr } from './lib/classify.mjs';
 
 const root = process.env.MODERATO_REPO_ROOT ?? repoRoot(import.meta.url);
 const check = process.argv.includes('--check');
@@ -37,8 +37,13 @@ for (const plugin of readdirSync(pluginsDir).sort()) {
   }
 }
 lines.push('', '## References');
-for (const file of walk(pluginsDir).map((f) => `claude/plugins/${f}`).filter(isReference))
+for (const file of walk(pluginsDir).map((f) => `claude/plugins/${f}`).filter((f) => isReference(f) && !isComponentPage(f)))
   lines.push(`- [${title(file)}](${file})`);
+// The component catalogue (component-docs.mjs), one line per component, its links made relative to the root.
+lines.push('', '## Components');
+for (const file of walk(pluginsDir).map((f) => `claude/plugins/${f}`).filter((f) => f.endsWith('/references/components.md')))
+  for (const [, name, page, text] of readFileSync(join(root, file), 'utf8').matchAll(/^- \[(\w+)\]\((components\/\w+\.md)\): (.+)$/gm))
+    lines.push(`- [${name}](${file.replace(/components\.md$/, page)}): ${text}`);
 lines.push('', '## Decisions');
 for (const file of walk(join(root, 'docs/adr')).map((f) => `docs/adr/${f}`).filter(isAdr))
   lines.push(`- [${title(file)}](${file})`);

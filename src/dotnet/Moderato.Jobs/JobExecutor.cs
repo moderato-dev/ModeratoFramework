@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging;
 using Moderato.Context;
 using Moderato.Jobs.Abstractions;
 using Moderato.MultiTenancy.Abstractions;
-using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Jobs;
 
@@ -129,11 +128,11 @@ internal sealed class JobExecutor(
         {
             var tenantContext = new Dictionary<string, string>(context, StringComparer.Ordinal)
             {
-                [ContextHeaders.TenantId] = tenant.Id.Value
+                [ContextHeaders.TenantId] = tenant.Id.ToString()
             };
             await EnqueueForTenantAsync(
                 definition,
-                tenant.Id,
+                tenant,
                 new JobEnvelope(definition.JobName, definition.ArgsJson, tenantContext, occurrence),
                 cancellationToken);
         }
@@ -145,7 +144,7 @@ internal sealed class JobExecutor(
         Justification = "One tenant's failure must not stop the others; it is logged.")]
     private async Task EnqueueForTenantAsync(
         RecurringJobDefinition definition,
-        TenantId tenant,
+        TenantInfo tenant,
         JobEnvelope envelope,
         CancellationToken cancellationToken)
     {
@@ -154,12 +153,12 @@ internal sealed class JobExecutor(
             await backend.EnqueueAsync(
                 envelope,
                 runAt: null,
-                DeduplicationKeys.ForRecurring(tenant, definition.Id),
+                DeduplicationKeys.ForRecurring(tenant.Id, definition.Id),
                 cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            JobsLog.OccurrenceFailed(logger, exception, definition.Id, tenant.Value);
+            JobsLog.OccurrenceFailed(logger, exception, definition.Id, tenant.Slug.Value, tenant.Id.Value);
         }
     }
 

@@ -10,9 +10,10 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 |Hosting|<App Service / Container Apps / Functions>|
 |Database|Azure SQL; one database, one schema per module|
 |Migrations|FluentMigrator per module (`<Module>.Database.Migrations`), run by `src/Ticketing.Migrator` before the host starts (never at app start); expand → contract|
-|Multitenancy|tenant column; tenants in `Moderato:MultiTenancy:Tenants`|
+|Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in `Moderato:MultiTenancy:Tenants`|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
-|Languages|base en; nl (`locales/*.json` per module)|
+|App users|identity module, one per tenant; users and roles managed by the provider (`UseProviderManagedUsers`), role map in `HostSettings.RoleMap`|
+|Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature|
 |Default time zone|Europe/Brussels|
 |Tickets|<Azure Boards>, key <1234>|
 
@@ -46,7 +47,7 @@ pnpm --filter @ticketing/web dev   # Vite dev server; proxies /bff and the API t
 
 ## Workflow
 1. `feature/<ticket>-<summary>` from `develop`.
-2. Generate, then implement test-driven (the generated tests fail first, on purpose).
+2. Generate, then implement with tests, in any order (the generated tests fail until you do, on purpose).
 3. `/moderato-engineering:review` before the PR.
 4. General feedback → `/moderato-engineering:framework-feedback`.
 

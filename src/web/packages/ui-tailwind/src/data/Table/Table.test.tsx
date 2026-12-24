@@ -1,4 +1,5 @@
-import { Table, type TableColumn } from '@moderato-dev/ui-contracts';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
+import { Table } from '@moderato-dev/ui-contracts/components';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -29,6 +30,18 @@ describe('Table', () => {
         .getAllByRole('rowheader')
         .map((c) => c.textContent),
     ).toEqual(['Daily', 'Savings']);
+  });
+
+  it('renders a row whose id is the same as the id of a column', () => {
+    renderUi(
+      <Table
+        caption="Accounts"
+        columns={columns}
+        rows={[{ id: 'name', name: 'Daily', balance: 10 }]}
+        getRowId={(a) => a.id}
+      />,
+    );
+    expect(screen.getByRole('rowheader')).toHaveTextContent('Daily');
   });
 
   it('exposes the sort order and asks for the other direction', async () => {

@@ -31,7 +31,8 @@ public sealed partial class ModuleConventions
         ["System.", "Microsoft.VisualBasic.", "Microsoft.Win32.", "Microsoft.Bcl."];
 
     /// <summary>Rule: a module references another module only through that module's <c>Application.Contracts</c> (its
-    /// <c>Domain.Shared</c> only next to them). Checks the direct assembly references of every configured assembly.
+    /// <c>Domain.Shared</c> only next to them), a framework module only through its <c>.Contracts</c>, the audit module
+    /// never. Checks the direct assembly references of every configured assembly.
     /// Also enforced while typing by analyzer MOD0502.</summary>
     /// <returns>This object, to chain.</returns>
     public ModuleConventions ModulesReferenceOnlyContracts()
@@ -45,6 +46,14 @@ public sealed partial class ModuleConventions
             var references = assembly.GetReferencedAssemblies();
             foreach (var reference in references)
             {
+                if (IsForbiddenFrameworkModule(reference.Name))
+                {
+                    offenders.Add(
+                        $"{self.Name} references {reference.Name}; a framework module may only be used through its "
+                        + ".Contracts, the audit module not at all: audit through Moderato.Auditing (ADR-0004)");
+                    continue;
+                }
+
                 if (ModuleAssemblyName.TryParse(reference.Name) is not { } target
                     || string.Equals(target.Module, self.Module, StringComparison.Ordinal))
                 {
@@ -104,6 +113,13 @@ public sealed partial class ModuleConventions
         Convention.Require(BclOnlyRule, offenders);
         return this;
     }
+
+    // The same rule as FrameworkModuleReferences in Moderato.Analyzers: change both together.
+    private static bool IsForbiddenFrameworkModule(string? name) =>
+        name is not null
+        && name.StartsWith("Moderato.Modules.", StringComparison.Ordinal)
+        && (name.Split('.')[2] == "Audit"
+            || !name.EndsWith(".Contracts", StringComparison.Ordinal));
 
     private bool IsBclOnly(string name) =>
         BclOnlyNames.Contains(name)

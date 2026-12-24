@@ -1,7 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
 import { bindField, FormProblem, schemaValidation } from '@moderato-dev/shell';
-import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts';
+import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';

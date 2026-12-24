@@ -10,7 +10,7 @@ dotnet run --project src/ModeratoApp.Migrator
 dotnet run --project src/ModeratoApp.Host
 ```
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
-user secrets `dotnet-ModeratoApp` (shared by all projects, written by `start-sql.sh`): `Default` for every database that has none of its own, plus `Jobs`.
+user secrets `dotnet-ModeratoApp` (shared by all projects, written by `start-sql.sh`): `Default` for every database, jobs included, that has no connection string of its own.
 No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?
 `SQL_PASSWORD=x docker compose down -v`, which deletes the local data, and start again). A secret two processes share: `builder.AddModeratoSharedSecret("<key>")` in both generates it in Development;
 any other environment fails to start without it.
@@ -50,7 +50,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 - Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
   only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
-  Personas: `personas.json` (`<tenant>-admin` (`admin`) and `<tenant>-viewer` (`viewer`) per tenant; the tenants come from `--tenants`, default `acme,globex`); a convention test keeps their tenants
+  Personas: `personas.json` (`<tenant>-admin` (`admin`) and `<tenant>-viewer` (`viewer`) per tenant; the tenants come from `--tenants` (slugs, default `acme,globex`); their ids are generated GUIDs, replace them with `Guid.CreateVersion7()` values before the first real tenant); a convention test keeps their tenants
   and roles equal to the host's configuration, and the fake provider's client and redirects equal to `appsettings.Development.json`.
   `appsettings.Testing.json` points the Testing environment (integration, flow and E2E tests) at the same fake provider.
   `tools/FakeOidc` is a dev tool (it references `Moderato.Testing.Integration`), never deployed.
@@ -70,10 +70,11 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 <!--#endif -->
 <!--#if (authLocal) -->
 - Local accounts: `AddIdentityModule(...)` (ASP.NET Core Identity accounts on EF Core, connection string `Identity`, else `Default`, schema `identity`;
-  the Migrator runs `IdentityMigrations`) and `AddModeratoBffLocalSignIn<IdentityUser>()`. `/bff/login?scheme=local` serves the BFF's
+  the Migrator runs `AddIdentity(hasUsersPerTenant: true)`, the same choice as the host's `UseUsersPerTenant()`) and `AddModeratoBffLocalSignIn<IdentityModuleUser>()`.
+  The sign-in form knows no tenant yet: create local accounts outside a tenant (an account made in a tenant's request cannot sign in). `/bff/login?scheme=local` serves the BFF's
   sign-in form and signs the account into the same session cookie (`sub` = its Identity user id); `/bff/schemes` lists it. Production:
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
-  fake provider. Accounts: create them with `UserManager<IdentityUser>.CreateAsync(user, password)` (your register endpoint, a seed);
+  fake provider. Accounts: create them with `UserManager<IdentityModuleUser>.CreateAsync(user, password)` (your register endpoint, a seed);
   role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
   `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The sign-in post limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
 <!--#endif -->
@@ -131,7 +132,7 @@ dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder;
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Export it in your shell profile: without it every `pnpm` call warns `Failed to replace env in config: ${MODERATO_PACKAGES_TOKEN}` (the GitHub Packages `.npmrc` reads it). Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
-`renovate.json`: weekly update PRs on `develop` and `release/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral). The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a secret: a Mend app repo or org secret on GitHub, `RENOVATE_SECRETS` in the Azure DevOps pipeline (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
+`renovate.json`: weekly update PRs on `develop` and `hotfix/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral). The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a secret: a Mend app repo or org secret on GitHub, `RENOVATE_SECRETS` in the Azure DevOps pipeline (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
 
 `azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.
 `.github/workflows/security.yml`: gitleaks, Trivy, PSRule for Azure (Semgrep and ZAP optional via repository variables); triage in `.gitleaksignore`, `.trivyignore`, `ps-rule.yaml`, every entry with reason and expiry. `renovate.json` keeps actions and tools pinned.

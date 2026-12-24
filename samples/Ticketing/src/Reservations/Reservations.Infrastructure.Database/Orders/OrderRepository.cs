@@ -36,4 +36,14 @@ public sealed class OrderRepository(
             .OrderBy(o => o.PlacedAt).ThenBy(o => o.Id)
             .Select(o => o.Id)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OrderId>> ListUnpaidAsync(
+        string customerId,
+        CancellationToken cancellationToken) =>
+        await db.Orders.AsNoTracking()
+            .Where(o => o.CustomerId == customerId
+                && (o.State == OrderState.Pending || o.State == OrderState.AwaitingPayment))
+            .OrderBy(o => o.PlacedAt).ThenBy(o => o.Id)
+            .Select(o => o.Id)
+            .ToListAsync(cancellationToken);
 }

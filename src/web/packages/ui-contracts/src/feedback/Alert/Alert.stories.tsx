@@ -1,4 +1,4 @@
-import { Alert, Button, Stack } from '../../index.js';
+import { Alert, Button, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback/Alert' } satisfies Meta;

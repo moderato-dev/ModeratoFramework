@@ -20,28 +20,28 @@ public sealed class AuditingAModuleEndToEnd(
     public async Task A_change_in_a_module_is_found_by_its_tenant_only()
     {
         await using var app = await AuditApp.StartAsync(database.ConnectionString);
-        var noteId = await app.WriteNoteAsync("acme", "user-42", "Hello");
+        var noteId = await app.WriteNoteAsync(TestTenants.Acme, "user-42", "Hello");
 
         await app.RelayAsync();
 
-        var acme = await SearchNoteAsync(app, "acme", noteId);
+        var acme = await SearchNoteAsync(app, TestTenants.Acme, noteId);
         var record = Assert.Single(acme.Items);
         Assert.Equal(
             ("notes", "note", "created", "user-42"),
             (record.Module, record.EntityType, record.Action, record.UserId));
         Assert.Contains(record.Changes, change => change is { Field: "text", NewValue.Value: "Hello" });
-        Assert.Empty((await SearchNoteAsync(app, "globex", noteId)).Items);
+        Assert.Empty((await SearchNoteAsync(app, TestTenants.Globex, noteId)).Items);
     }
 
     [Fact]
     public async Task A_record_delivered_twice_is_stored_once()
     {
         await using var app = await AuditApp.StartAsync(database.ConnectionString, isDeliveredTwice: true);
-        var noteId = await app.WriteNoteAsync("acme", "user-42", "Twice");
+        var noteId = await app.WriteNoteAsync(TestTenants.Acme, "user-42", "Twice");
 
         await app.RelayAsync();
 
-        Assert.Single((await SearchNoteAsync(app, "acme", noteId)).Items);
+        Assert.Single((await SearchNoteAsync(app, TestTenants.Acme, noteId)).Items);
         Assert.Equal(1, await database.ScalarAsync<int>(
             "SELECT COUNT(*) FROM audit.AuditRecords WHERE Module = 'notes' AND EntityId = @id",
             ("@id", noteId.ToString(CultureInfo.InvariantCulture))));

@@ -84,7 +84,7 @@ public abstract class JobsContract : IAsyncDisposable
         await using var scope = Host.Services.CreateAsyncScope();
         if (tenant is not null)
         {
-            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenant));
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         }
 
         if (user is not null)

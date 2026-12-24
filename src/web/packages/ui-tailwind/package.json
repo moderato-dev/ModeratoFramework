@@ -23,6 +23,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:stories": "vitest run --config vitest.stories.config.ts",
     "size": "moderato-size",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build --quiet -o storybook-static"
@@ -42,7 +43,9 @@
     "@moderato-dev/size-budget": "workspace:*",
     "@moderato-dev/tsconfig": "workspace:*",
     "@moderato-dev/ui-contracts": "workspace:*",
+    "@moderato-dev/ui-story-tests": "workspace:*",
     "@storybook/addon-a11y": "11.0.4",
+    "@storybook/addon-vitest": "11.0.4",
     "@storybook/react-vite": "11.0.4",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",

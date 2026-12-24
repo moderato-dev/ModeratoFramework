@@ -1,0 +1,3 @@
+# The browsers this app supports (ADR-0052): sets the build target; any other browser gets /unsupported.html.
+# Baseline "widely available": in every major browser for 30 months. Another list, e.g. "last 2 versions": https://browsersl.ist
+baseline widely available

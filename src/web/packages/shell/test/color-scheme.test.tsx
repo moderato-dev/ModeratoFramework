@@ -1,4 +1,4 @@
-import { UiProvider, type SelectProps, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,27 +12,6 @@ import {
 } from '../src/index.js';
 
 const root = document.documentElement;
-
-const components = {
-  Select: ({ name, label, options, value, onChange }: SelectProps) => (
-    <>
-      <label htmlFor={name}>{label}</label>
-      <select
-        id={name}
-        value={value ?? ''}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </>
-  ),
-} as unknown as UiComponents;
 
 afterEach(() => {
   localStorage.clear();
@@ -121,7 +100,7 @@ describe('The colour scheme', () => {
     const shell = { messages: defaultShellMessages } as ShellContextValue;
     render(
       <ShellContext value={shell}>
-        <UiProvider components={components} navigate={vi.fn()}>
+        <UiProvider navigate={vi.fn()}>
           <ColorSchemeSelect />
         </UiProvider>
       </ShellContext>,

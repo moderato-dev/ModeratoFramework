@@ -13,18 +13,32 @@ public static class AppModules
     private const string AuditConnectionStringName = "Audit";
     private const string DefaultConnectionStringName = "Default";
     private const string JobsConnectionStringName = "Jobs";
+#if (authLocal)
+    private const string IdentityModuleName = "identity";
+#endif
 
     public static IHostApplicationBuilder AddAppModules(this IHostApplicationBuilder builder)
     {
         builder.AddModeratoMessaging(messaging => messaging.UseAzureServiceBus());
-        builder.AddModeratoJobs(jobs => jobs.UseHangfire(JobsConnectionStringName));
+        builder.AddModeratoJobs(jobs => jobs.UseHangfire(
+            JobsConnectionStringName,
+            fallbackName: DefaultConnectionStringName));
 
         // Generated: every referenced module (AppModules.g.cs). A subset: paste the generated lines and delete the ones
         // this host does not run (the convention tests check every subscription and job still has a host).
         builder.AddReferencedModules();
 
         // The audit module records the changes of the modules; it refuses to run without one.
+#if (authLocal)
+        // The identity module is not an app module: it adds the sign-ins and other security events.
+        string[] audited =
+        [
+            .. builder.GetModuleRegistry().Modules.Select(module => module.Name),
+            IdentityModuleName,
+        ];
+#else
         string[] audited = [.. builder.GetModuleRegistry().Modules.Select(module => module.Name)];
+#endif
         if (audited.Length > 0)
             builder.AddAuditModule(audit => audit
                 .AuditedModules(audited)

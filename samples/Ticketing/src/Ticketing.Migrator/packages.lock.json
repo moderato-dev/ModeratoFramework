@@ -32,7 +32,8 @@
           "FluentMigrator": "8.0.1",
           "FluentMigrator.Runner.SqlServer": "8.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
-          "Microsoft.Data.SqlClient": "7.1.2"
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Idempotency.Abstractions": "0.0.0-dev"
         }
       },
       "Moderato.Modularity.Generators": {
@@ -52,6 +53,35 @@
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
           "Moderato.Migrations": "0.0.0-dev",
+          "System.Security.Cryptography.Pkcs": "11.0.1"
+        }
+      },
+      "Moderato.Modules.Identity.Migrations": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "Jmbmx74sY685XLLHciz87TJUlY9eiEYc4h+B1ayC4HRV632DQGLt2z5bieAQJXZuctgS8v5NO18UNdNlqakYog==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Migrations": "0.0.0-dev",
+          "System.Security.Cryptography.Pkcs": "11.0.1"
+        }
+      },
+      "Moderato.Modules.Settings.Migrations": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "c2BqkuOSgmCy3NwbYURmteKqsaj68IL+LnDtEd/3lV9a5htLtWoaXC8Z0og96020wKDWV4H3k+xsnDqR0WTvGg==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Migrations": "0.0.0-dev",
+          "Moderato.Settings.Abstractions": "0.0.0-dev",
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
@@ -335,6 +365,12 @@
         "resolved": "0.0.0-dev",
         "contentHash": "+Cl7tProEHdltnCgdEDNfCvwQZ7/YFEu+SY0adAa9TN0KRz3z4NHXWFw7lQhqD6vMpsb5clljNA57/IHDvVM/Q=="
       },
+      "Moderato.Idempotency.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "GkL9Qje+o1TB6p87gk9H7an6P1ta2YyizE9Dqdhjw5ZZR7UrUU6zKy+E0uimh6V23sOoi6lw5ZlxtcHJ+FNOdg=="
+      },
       "Moderato.Jobs": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
@@ -406,6 +442,15 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "ZOncCPTvQGM3FTL7qpfTpINhHUjczkdCw56jSBG/mDdR4CLOGVDlTsbco13dF9GLBX3cqVF1waODseFgz6KdXw=="
+      },
+      "Moderato.Settings.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "boq6FsCxMNgDQTNi6kkFSIFdCFQErfXQPyom+rx/Wr2Ls72DnAcBRTHzw9X+T8vggeezvn+YhBIsY02X0JtcPw==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev"
+        }
       },
       "Moderato.StronglyTypedValues": {
         "type": "CentralTransitive",

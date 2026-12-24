@@ -1,7 +1,6 @@
 # Example: domain (Banking: customers and accounts)
 
-Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports.
-Framework types: the error kinds (`NotFoundError`, `RuleViolationError`, `InvalidError`, …), `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.StronglyTypedValues`).
+Source: `tests/Banking/src/Banking/Banking.Domain.Shared`, `Banking.Domain`. Contents: names · IDs · errors · translations · value object · aggregates · ports. Framework types: the error kinds (`NotFoundError`, `RuleViolationError`, `InvalidError`, …), `Result`, `ConcurrencyConflictError` (`Moderato.Results`), `AggregateRoot`, `IDomainEvent` (`Moderato.Domain`), `[StronglyTypedId]` (`Moderato.StronglyTypedValues`).
 
 <!-- snippet: banking-names customer-id account-id -->
 ```csharp
@@ -11,6 +10,7 @@ public static class BankingNames
     public const string Module = "banking";
     public const string Schema = "banking";
     public const string ConnectionStringName = "Banking";
+    public const string DefaultConnectionStringName = "Default";
 }
 
 // Banking.Domain.Shared/Customers/CustomerId.cs — default: long identity.
@@ -101,14 +101,13 @@ public sealed class Account : AggregateRoot
     // … private constructor (EF Core binds it), properties with private setters
 
     public static Result<Account, OpenAccountRuleError> Open(
-        Customer customer, int openAccounts, AccountName name, TimeProvider time)
+        Customer customer, int openAccounts, int maxAccounts, AccountName name, TimeProvider time)
     {
         if (customer.IsBlocked)
             return (OpenAccountRuleError)new CustomerErrors.Blocked(customer.Id); // one cast: case → union
 
-        if (openAccounts >= AccountConstants.MaxAccountsPerCustomer)
-            return (OpenAccountRuleError)new AccountErrors.MaxReached(
-                openAccounts + 1, AccountConstants.MaxAccountsPerCustomer);
+        if (openAccounts >= maxAccounts)
+            return (OpenAccountRuleError)new AccountErrors.MaxReached(openAccounts + 1, maxAccounts);
 
         var openedAt = time.GetUtcNow();
         var account = new Account(
@@ -127,7 +126,7 @@ public sealed class Account : AggregateRoot
         return Result.Ok();
     }
 
-    // … Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus
+    // … Withdraw, Rename, ChangeWithdrawalLimit, Close, PayWelcomeBonus, BookTransferEntry
 }
 
 // Banking.Domain/Accounts/Events/AccountOpened.cs — domain event: stays in the module.

@@ -1,4 +1,10 @@
-import { Button, ErrorSummary, Form, TextField } from '@moderato-dev/ui-contracts';
+import {
+  Button,
+  ErrorSummary,
+  Form,
+  NumberField,
+  TextField,
+} from '@moderato-dev/ui-contracts/components';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
@@ -29,6 +35,29 @@ function OpenAccount({ onSubmit }: { onSubmit: () => void }) {
   );
 }
 
+function CreateHall() {
+  const [seats, setSeats] = useState<number | null>(null);
+  const [errors, setErrors] = useState<{ name: string; message: string }[]>([]);
+  return (
+    <Form
+      aria-label="Create hall"
+      onSubmit={() => {
+        setErrors([{ name: 'seats', message: 'At most 50 seats.' }]);
+      }}
+      summary={<ErrorSummary title="There is a problem" errors={errors} />}
+    >
+      <NumberField
+        name="seats"
+        label="Seats"
+        value={seats}
+        onChange={setSeats}
+        maxValue={50}
+        testId="seats"
+      />
+    </Form>
+  );
+}
+
 describe('ErrorSummary', () => {
   it('after a failed submit is announced, takes focus and lists each error', async () => {
     renderUi(<OpenAccount onSubmit={vi.fn()} />);
@@ -43,6 +72,19 @@ describe('ErrorSummary', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
     await userEvent.click(screen.getByRole('link', { name: 'Enter an account name.' }));
     expect(screen.getByRole('textbox', { name: 'Account name' })).toHaveFocus();
+  });
+
+  it('takes focus from a number field on Enter without an error of React', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    renderUi(<CreateHall />);
+
+    await userEvent.type(screen.getByTestId('seats'), '9999{Enter}');
+
+    await vi.waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveFocus();
+    });
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it('without errors renders nothing', () => {

@@ -5,7 +5,12 @@ namespace Moderato.AspNetCore.Bff.Tests;
 /// <summary>Idle timeout (sliding, default 30 days) and absolute lifetime (default 90 days), ADR-0047.</summary>
 public sealed class ExpiringTheSession
 {
-    private static readonly FakeOidcUser Jan = new("u-1", "Jan") { Tenant = "acme", Roles = ["auditor"] };
+    private static readonly FakeOidcUser Jan = new("u-1", "Jan")
+    {
+        Tenant = "acme",
+        TenantId = Guid.Parse(TestTenants.Acme),
+        Roles = ["auditor"],
+    };
 
     [Fact]
     public async Task The_session_ends_after_the_idle_timeout_without_requests()

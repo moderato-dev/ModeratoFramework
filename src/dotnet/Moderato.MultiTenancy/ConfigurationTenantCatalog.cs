@@ -10,8 +10,11 @@ internal sealed class ConfigurationTenantCatalog(
     private readonly TenantInfo[] _tenants =
     [
         .. options.Tenants
-            .Select(tenant => new TenantInfo(TenantId.From(tenant.Id), tenant.Name))
-            .OrderBy(tenant => tenant.Id.Value, StringComparer.Ordinal),
+            .Select(tenant => new TenantInfo(
+                TenantId.Parse(tenant.Id, null),
+                TenantSlug.From(tenant.Slug),
+                tenant.Name))
+            .OrderBy(tenant => tenant.Id.Value),
     ];
 
     public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>

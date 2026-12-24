@@ -15,7 +15,12 @@ public sealed class MappingTheIdentityProviderClaims
     {
         await using var app = await BffApp.StartAsync();
         using var browser = await app.SignedInBrowserAsync(
-            new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["auditor", "teller", "offline_access"] });
+            new FakeOidcUser("u-1", "Jan")
+            {
+                Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
+                Roles = ["auditor", "teller", "offline_access"],
+            });
 
         Assert.Equal([BffApp.OpenAccounts, BffApp.ReadAccounts], await PermissionsAsync(browser));
     }
@@ -25,7 +30,12 @@ public sealed class MappingTheIdentityProviderClaims
     {
         await using var app = await BffApp.StartAsync();
         using var browser = await app.SignedInBrowserAsync(
-            new FakeOidcUser("u-1", "Jan") { Tenant = "acme", Roles = ["default-roles-test"] });
+            new FakeOidcUser("u-1", "Jan")
+            {
+                Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
+                Roles = ["default-roles-test"],
+            });
 
         Assert.Empty(await PermissionsAsync(browser));
     }
@@ -39,6 +49,7 @@ public sealed class MappingTheIdentityProviderClaims
             new FakeOidcUser("u-1", "Jan")
             {
                 Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
                 Roles = ["teller"],
                 Claims = new JsonObject { ["roles"] = new JsonArray("auditor") }
             });
@@ -54,6 +65,7 @@ public sealed class MappingTheIdentityProviderClaims
             new FakeOidcUser("u-8", "Jan")
             {
                 Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
                 Claims = new JsonObject { [BffDefaults.SignInSchemeClaimType] = "persona" }
             });
 
@@ -69,14 +81,19 @@ public sealed class MappingTheIdentityProviderClaims
     {
         await using var app = await BffApp.StartAsync();
         using var browser = await app.SignedInBrowserAsync(
-            new FakeOidcUser("u-7", "Jan") { Tenant = "globex", Roles = ["auditor"] });
+            new FakeOidcUser("u-7", "Jan")
+            {
+                Tenant = "globex",
+                TenantId = Guid.Parse(TestTenants.Globex),
+                Roles = ["auditor"],
+            });
 
         using var response = await browser.FetchAsync("/accounts");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var accounts = await response.Content.ReadFromJsonAsync<BffApp.AccountsResponse>(
             TestContext.Current.CancellationToken);
-        Assert.Equal(new BffApp.AccountsResponse("globex", "u-7"), accounts);
+        Assert.Equal(new BffApp.AccountsResponse(TestTenants.Globex, "u-7"), accounts);
     }
 
     [Fact]
@@ -85,13 +102,18 @@ public sealed class MappingTheIdentityProviderClaims
         await using var app = await BffApp.StartAsync(
             configure: options => options.TenantClaimType = "preferred_username");
         using var browser = await app.SignedInBrowserAsync(
-            new FakeOidcUser("acme", "Jan") { Tenant = "globex", Roles = ["auditor"] });
+            new FakeOidcUser(TestTenants.Acme, "Jan")
+            {
+                Tenant = "globex",
+                TenantId = Guid.Parse(TestTenants.Globex),
+                Roles = ["auditor"],
+            });
 
         using var response = await browser.FetchAsync("/accounts");
 
         var accounts = await response.Content.ReadFromJsonAsync<BffApp.AccountsResponse>(
             TestContext.Current.CancellationToken);
-        Assert.Equal("acme", accounts!.TenantId);
+        Assert.Equal(TestTenants.Acme, accounts!.TenantId);
     }
 
     private static async Task<IEnumerable<string?>> PermissionsAsync(Browser browser)

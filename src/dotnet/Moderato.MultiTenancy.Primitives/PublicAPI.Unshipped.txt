@@ -1,34 +1,54 @@
 #nullable enable
+Moderato.MultiTenancy.Primitives.InvalidTenantSlugError
+Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.Equals(Moderato.MultiTenancy.Primitives.InvalidTenantSlugError? other) -> bool
+Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.InvalidTenantSlugError() -> void
 ~override Moderato.MultiTenancy.Primitives.TenantId.Equals(object obj) -> bool
-const Moderato.MultiTenancy.Primitives.TenantId.Pattern = "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" -> string!
-Moderato.MultiTenancy.Primitives.InvalidTenantIdError
-Moderato.MultiTenancy.Primitives.InvalidTenantIdError.Equals(Moderato.MultiTenancy.Primitives.InvalidTenantIdError? other) -> bool
-Moderato.MultiTenancy.Primitives.InvalidTenantIdError.InvalidTenantIdError() -> void
 Moderato.MultiTenancy.Primitives.MultiTenancyStronglyTypedValues
 Moderato.MultiTenancy.Primitives.MultiTenancyStronglyTypedValues.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
 Moderato.MultiTenancy.Primitives.TenantId
+Moderato.MultiTenancy.Primitives.TenantId.Deconstruct(out System.Guid Value) -> void
 Moderato.MultiTenancy.Primitives.TenantId.Equals(Moderato.MultiTenancy.Primitives.TenantId other) -> bool
-Moderato.MultiTenancy.Primitives.TenantId.IsDefault.get -> bool
 Moderato.MultiTenancy.Primitives.TenantId.TenantId() -> void
-Moderato.MultiTenancy.Primitives.TenantId.Value.get -> string!
+Moderato.MultiTenancy.Primitives.TenantId.TenantId(System.Guid Value) -> void
+Moderato.MultiTenancy.Primitives.TenantId.Value.get -> System.Guid
+Moderato.MultiTenancy.Primitives.TenantId.Value.init -> void
 Moderato.MultiTenancy.Primitives.TenantIdJsonConverter
 Moderato.MultiTenancy.Primitives.TenantIdJsonConverter.TenantIdJsonConverter() -> void
-override Moderato.MultiTenancy.Primitives.InvalidTenantIdError.<Clone>$() -> Moderato.MultiTenancy.Primitives.InvalidTenantIdError!
-override Moderato.MultiTenancy.Primitives.InvalidTenantIdError.Equals(object? obj) -> bool
-override Moderato.MultiTenancy.Primitives.InvalidTenantIdError.GetHashCode() -> int
-override Moderato.MultiTenancy.Primitives.InvalidTenantIdError.ToString() -> string!
+Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.MultiTenancy.Primitives.TenantSlug.Equals(Moderato.MultiTenancy.Primitives.TenantSlug other) -> bool
+Moderato.MultiTenancy.Primitives.TenantSlug.IsDefault.get -> bool
+Moderato.MultiTenancy.Primitives.TenantSlug.TenantSlug() -> void
+Moderato.MultiTenancy.Primitives.TenantSlug.Value.get -> string!
+Moderato.MultiTenancy.Primitives.TenantSlugJsonConverter
+Moderato.MultiTenancy.Primitives.TenantSlugJsonConverter.TenantSlugJsonConverter() -> void
+const Moderato.MultiTenancy.Primitives.TenantSlug.Pattern = "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" -> string!
+override Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.<Clone>$() -> Moderato.MultiTenancy.Primitives.InvalidTenantSlugError!
+override Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.Equals(object? obj) -> bool
+override Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.GetHashCode() -> int
+override Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.ToString() -> string!
 override Moderato.MultiTenancy.Primitives.TenantId.GetHashCode() -> int
 override Moderato.MultiTenancy.Primitives.TenantId.ToString() -> string!
-override sealed Moderato.MultiTenancy.Primitives.InvalidTenantIdError.Equals(Moderato.Results.InvalidError? other) -> bool
-static Moderato.MultiTenancy.Primitives.InvalidTenantIdError.operator !=(Moderato.MultiTenancy.Primitives.InvalidTenantIdError? left, Moderato.MultiTenancy.Primitives.InvalidTenantIdError? right) -> bool
-static Moderato.MultiTenancy.Primitives.InvalidTenantIdError.operator ==(Moderato.MultiTenancy.Primitives.InvalidTenantIdError? left, Moderato.MultiTenancy.Primitives.InvalidTenantIdError? right) -> bool
+override Moderato.MultiTenancy.Primitives.TenantSlug.GetHashCode() -> int
+override Moderato.MultiTenancy.Primitives.TenantSlug.ToString() -> string!
+override sealed Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.Equals(Moderato.Results.InvalidError? other) -> bool
+static Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.operator !=(Moderato.MultiTenancy.Primitives.InvalidTenantSlugError? left, Moderato.MultiTenancy.Primitives.InvalidTenantSlugError? right) -> bool
+static Moderato.MultiTenancy.Primitives.InvalidTenantSlugError.operator ==(Moderato.MultiTenancy.Primitives.InvalidTenantSlugError? left, Moderato.MultiTenancy.Primitives.InvalidTenantSlugError? right) -> bool
 static Moderato.MultiTenancy.Primitives.MultiTenancyStronglyTypedValues.Catalog.get -> Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!
-static Moderato.MultiTenancy.Primitives.TenantId.Create(string! value) -> Moderato.Results.Result<Moderato.MultiTenancy.Primitives.TenantId, Moderato.MultiTenancy.Primitives.InvalidTenantIdError!>
-static Moderato.MultiTenancy.Primitives.TenantId.From(string! value) -> Moderato.MultiTenancy.Primitives.TenantId
+static Moderato.MultiTenancy.Primitives.TenantId.From(System.Guid value) -> Moderato.MultiTenancy.Primitives.TenantId
+static Moderato.MultiTenancy.Primitives.TenantId.New(System.TimeProvider! time) -> Moderato.MultiTenancy.Primitives.TenantId
 static Moderato.MultiTenancy.Primitives.TenantId.operator !=(Moderato.MultiTenancy.Primitives.TenantId left, Moderato.MultiTenancy.Primitives.TenantId right) -> bool
 static Moderato.MultiTenancy.Primitives.TenantId.operator ==(Moderato.MultiTenancy.Primitives.TenantId left, Moderato.MultiTenancy.Primitives.TenantId right) -> bool
 static Moderato.MultiTenancy.Primitives.TenantId.Parse(string! s, System.IFormatProvider? provider) -> Moderato.MultiTenancy.Primitives.TenantId
 static Moderato.MultiTenancy.Primitives.TenantId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.MultiTenancy.Primitives.TenantId
-static Moderato.MultiTenancy.Primitives.TenantId.TryCreate(string! value, out Moderato.MultiTenancy.Primitives.TenantId result, out Moderato.Results.DomainError? domainError) -> bool
 static Moderato.MultiTenancy.Primitives.TenantId.TryParse(string? s, System.IFormatProvider? provider, out Moderato.MultiTenancy.Primitives.TenantId result) -> bool
 static Moderato.MultiTenancy.Primitives.TenantId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.MultiTenancy.Primitives.TenantId result) -> bool
+static Moderato.MultiTenancy.Primitives.TenantSlug.Create(string! value) -> Moderato.Results.Result<Moderato.MultiTenancy.Primitives.TenantSlug, Moderato.MultiTenancy.Primitives.InvalidTenantSlugError!>
+static Moderato.MultiTenancy.Primitives.TenantSlug.From(string! value) -> Moderato.MultiTenancy.Primitives.TenantSlug
+static Moderato.MultiTenancy.Primitives.TenantSlug.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.MultiTenancy.Primitives.TenantSlug
+static Moderato.MultiTenancy.Primitives.TenantSlug.Parse(string! s, System.IFormatProvider? provider) -> Moderato.MultiTenancy.Primitives.TenantSlug
+static Moderato.MultiTenancy.Primitives.TenantSlug.TryCreate(string! value, out Moderato.MultiTenancy.Primitives.TenantSlug result, out Moderato.Results.DomainError? domainError) -> bool
+static Moderato.MultiTenancy.Primitives.TenantSlug.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.MultiTenancy.Primitives.TenantSlug result) -> bool
+static Moderato.MultiTenancy.Primitives.TenantSlug.TryParse(string? s, System.IFormatProvider? provider, out Moderato.MultiTenancy.Primitives.TenantSlug result) -> bool
+static Moderato.MultiTenancy.Primitives.TenantSlug.operator !=(Moderato.MultiTenancy.Primitives.TenantSlug left, Moderato.MultiTenancy.Primitives.TenantSlug right) -> bool
+static Moderato.MultiTenancy.Primitives.TenantSlug.operator ==(Moderato.MultiTenancy.Primitives.TenantSlug left, Moderato.MultiTenancy.Primitives.TenantSlug right) -> bool
+~override Moderato.MultiTenancy.Primitives.TenantSlug.Equals(object obj) -> bool

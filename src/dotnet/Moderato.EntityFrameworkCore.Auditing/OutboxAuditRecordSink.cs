@@ -16,6 +16,6 @@ internal sealed class OutboxAuditRecordSink<TDbContext>(
         ArgumentNullException.ThrowIfNull(record);
         outbox.Publish(
             new ModuleAuditRecorded<TDbContext>(AuditRecordedIntegrationEvent.From(record)),
-            $"{record.EntityType}:{record.EntityId}");
+            record.EntityId is null ? null : $"{record.EntityType}:{record.EntityId}");
     }
 }

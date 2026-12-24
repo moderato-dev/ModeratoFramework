@@ -1,4 +1,4 @@
-import { Checkbox, Stack, Switch } from '../../index.js';
+import { Checkbox, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Controlled } from '../../story-helpers.js';
 
@@ -6,7 +6,7 @@ const meta = { title: 'Fields/Checkbox' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const CheckboxAndSwitch: Story = {
+export const CheckboxStates: Story = {
   render: () => (
     <Stack gap="lg">
       <Controlled initial={false}>
@@ -34,17 +34,6 @@ export const CheckboxAndSwitch: Story = {
         onChange={() => undefined}
       />
       <Checkbox name="disabled" label="Disabled" isSelected onChange={() => undefined} isDisabled />
-      <Controlled initial={true}>
-        {(v, set) => (
-          <Switch
-            name="notifications"
-            label="Email notifications"
-            description="Applies immediately."
-            isSelected={v}
-            onChange={set}
-          />
-        )}
-      </Controlled>
     </Stack>
   ),
 };

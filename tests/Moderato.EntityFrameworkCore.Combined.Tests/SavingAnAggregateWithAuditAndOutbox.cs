@@ -137,7 +137,8 @@ public sealed class SavingAnAggregateWithAuditAndOutbox(
         var messagesBefore = (await database.ReadOutboxAsync()).Count;
         var order = new Order();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => app.InTenantAsync("acme", async (db, services) =>
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => app.InTenantAsync(TestTenants.Acme, async (db, services) =>
         {
             var row = new OrderRow { Customer = "Rolled back" };
             db.Orders.Add(row);
@@ -157,7 +158,7 @@ public sealed class SavingAnAggregateWithAuditAndOutbox(
     }
 
     private static Task<(OrderId OrderId, Order Order)> PlaceAsync(OrdersApp app, string customer, int lines) =>
-        app.InTenantAsync("acme", async (db, services) =>
+        app.InTenantAsync(TestTenants.Acme, async (db, services) =>
         {
             var order = new Order();
             var row = new OrderRow { Customer = customer };
@@ -176,7 +177,7 @@ public sealed class SavingAnAggregateWithAuditAndOutbox(
     /// </summary>
     private static Task<(Result<ConcurrencyConflictError> Result, Order Order)> ChangeAsync(
         OrdersApp app, OrderId orderId, long loadedVersion, Action<OrderRow> change, bool isPublishing = false) =>
-        app.InTenantAsync("acme", async (db, services) =>
+        app.InTenantAsync(TestTenants.Acme, async (db, services) =>
         {
             var order = new Order(loadedVersion);
             var row = await db.Orders.Include(o => o.Lines).SingleAsync(o => o.Id == orderId, Token);

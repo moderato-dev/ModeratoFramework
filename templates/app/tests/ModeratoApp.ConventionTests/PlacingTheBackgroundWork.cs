@@ -43,6 +43,17 @@ public sealed class PlacingTheBackgroundWork
 
         Assert.Equal((true, true), Runs(web));
     }
+#if (hangfire)
+
+    // The Migrator falls back to Default too: a host that does not would start on another database, or not at all.
+    [Fact]
+    public void The_jobs_run_on_the_Default_connection_string_without_one_of_their_own()
+    {
+        using var web = Web("Production", ProductionSettings());
+
+        Assert.NotNull(web.Services.GetRequiredService<IJobBackend>());
+    }
+#endif
 #if (hangfire && serviceBus)
 
     [Fact]
@@ -116,6 +127,14 @@ public sealed class PlacingTheBackgroundWork
         HostConventions.EverySubscriptionAndJobHasAHost(web.Services, worker.Services);
     }
 
+    [Fact]
+    public void The_worker_runs_the_jobs_on_the_Default_connection_string_too()
+    {
+        using var worker = Worker();
+
+        Assert.NotNull(worker.Services.GetRequiredService<IJobBackend>());
+    }
+
     private static IHost Worker()
     {
         // Command-line settings: the test output holds the web host's appsettings.json too.
@@ -125,7 +144,6 @@ public sealed class PlacingTheBackgroundWork
             $"--{ServiceBusConnectionStringNameKey}={ServiceBusConnectionStringName}",
             $"--{ConnectionString(ServiceBusConnectionStringName)}={ServiceBus}",
             $"--{ConnectionString(HostSettings.DefaultConnectionStringName)}={Unused}",
-            $"--{ConnectionString(HostSettings.JobsConnectionStringName)}={Unused}",
         ];
         return ModeratoApp.Worker.Program.CreateBuilder(args).Build();
     }
@@ -139,7 +157,6 @@ public sealed class PlacingTheBackgroundWork
             [ServiceBusConnectionStringNameKey] = ServiceBusConnectionStringName,
             [ConnectionString(ServiceBusConnectionStringName)] = ServiceBus,
 #endif
-            [ConnectionString(HostSettings.JobsConnectionStringName)] = Unused,
         };
         foreach (var (key, value) in more)
             settings[key] = value;

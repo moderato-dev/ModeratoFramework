@@ -1,11 +1,11 @@
-import { Form, TextField, UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
 import { bindField, schemaValidation, type SchemaValidationOptions } from '../src/form.js';
-import { testComponents } from './ui.js';
 
 const zoneSchema = z.object({
   name: z.string().check(z.minLength(1, 'Enter a name.')),
@@ -50,7 +50,7 @@ function CodeForm({ options }: { options?: SchemaValidationOptions }) {
 
 const renderForm = (options?: SchemaValidationOptions) =>
   render(
-    <UiProvider components={testComponents as UiComponents} navigate={vi.fn()}>
+    <UiProvider navigate={vi.fn()}>
       <CodeForm options={options} />
     </UiProvider>,
   );
@@ -87,7 +87,7 @@ describe('schemaValidation', () => {
   it('submit what was filled in on Enter, though leaving an earlier field found the last one empty', async () => {
     const onSubmit = vi.fn();
     render(
-      <UiProvider components={testComponents as UiComponents} navigate={vi.fn()}>
+      <UiProvider navigate={vi.fn()}>
         <ZoneForm onSubmit={onSubmit} />
       </UiProvider>,
     );
@@ -103,7 +103,7 @@ describe('schemaValidation', () => {
   it('refuse a wrong value on Enter and show it', async () => {
     const onSubmit = vi.fn();
     render(
-      <UiProvider components={testComponents as UiComponents} navigate={vi.fn()}>
+      <UiProvider navigate={vi.fn()}>
         <ZoneForm onSubmit={onSubmit} />
       </UiProvider>,
     );

@@ -13,10 +13,13 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Operation (authorization)|What a caller does with one resource (`OrderOperations.Read`); a resource handler decides who may, the use-case handler asks `CanAsync`|`OperationAuthorizationRequirement`, `AuthorizationHandler<TRequirement, TResource>`|#211, `Moderato.Authorization`|
 |Permission category / level|Display group of permissions (like Azure DevOps PAT scopes) / optional preset of dependent permissions; storage stays explicit permissions|-|ADR-0039, #83|
 |Role source|The one origin of an app user's roles per app/environment (claims, groups, database, own)|-|ADR-0036 (`IRoleSource`)|
-|Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`)|
+|Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
+|Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
-|App user store|Where app users and their logins live (`IAppUserStore`): the identity module's database; in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0036, `Moderato.AspNetCore.Identity`|
-|Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
+|App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
+|User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
+|Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|
+|Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
@@ -32,11 +35,18 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Shared secret|A secret two processes of one app share, declared in both with `AddModeratoSharedSecret(key)`: generated in Development, required elsewhere|User secrets (`UserSecretsId`)|ADR-0017|
 |Fake OIDC provider|Local OIDC provider for tests (`FakeOidcProvider`), real code flow, reads `personas.json`; replaces Keycloak|-|ADR-0036, #95|
 |`IAppUserResolver`|Extension point that resolves (finds or creates) the app user for an unknown login|-|ADR-0036|
-|Tenant / tenant id|Customer partition of data / its DNS-label id; null = host scope|-|ADR-0024 (`ITenantContext`)|
+|Tenant / tenant id|Customer partition of data / its key (`TenantId`): a time-ordered GUID that never changes, on every tenant-owned row, in headers, messages and jobs; null = host scope|-|ADR-0064, ADR-0024 (`ITenantContext`)|
+|Tenant slug|The readable name of a tenant (`TenantSlug`, a DNS label such as `acme`): for people, URLs and logs; never a key|-|ADR-0064|
 
 ## Architecture
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
+|Work origin (`WorkOrigin`)|Where work comes from: application (the app itself or a client ID), channel, session, unit and the user acted for; set by the edge, carried into messages and jobs, recorded by the audit|-|ADR-0004, #314|
+|Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
+|Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
+|Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|
+|Security event|Something that happened to an account or its access: sign-in, roles, keys, consent, tenant suspended; an audit record of the identity module (`ISecurityEventRecorder`)|-|ADR-0004, #315|
+|Audit extensions|App-specific data on an audit record (`IAuditScope.Extend("aiModel", …)`), where the framework has no field|-|ADR-0004, #314|
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
 |Edge|What a host serves from a module: web edge = its endpoints (`IModuleWithEndpoints`), worker edge = the subscriptions and jobs its core declares; raw input → typed values, errors → responses. Core = `IModule.Install`, needed by every host|Minimal API endpoints|ADR-0002, ADR-0012, ADR-0044|
 |Host (web host, worker host)|Process that runs modules: HTTP host (`<App>.Host`) / optional background worker (`<App>.Worker`); zero modules is valid|`WebApplication`, `IHost`|ADR-0001, ADR-0033, ADR-0044|
@@ -51,6 +61,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Form problem|A failed save shown as one message above the form (`FormProblem`, from `mutation.error`); a server validation problem the form schema missed is a client/server mismatch: generic message + `validation-mismatch` telemetry event|`Alert` contract, TanStack Query mutation cache|ADR-0055, `react-frontend` forms-and-errors.md|
 |List search|The URL state of a list page: page, page size, text `q`, sort, direction, filters. Route schema `listSearch(...)` (Zod mini, `z.catch` defaults, other params kept), defaults left out of the URL (`listDefaults`); the page reads and writes it with `useListSearch(route)`: page/sort push history, typing replaces it (debounced), any sort or filter change goes to page 1, a page beyond the last one to the last page|TanStack Router `validateSearch` (Standard Schema), `stripSearchParams`|ADR-0056, `react-frontend` shell.md|
 |Table engine|The headless table state inside the `Table` adapter: `@tanstack/react-table` with manual (server-side) sorting; the contract stays `columns/rows/sort/onSortChange`, no TanStack types in pages|TanStack Table `useTable`|ADR-0056|
+|UI binding|At build time `moderatoUi()` turns `<contract package>/components` into the components of the combined sets; `ui.gen.ts` is its type check|Vite plugin (`resolveId`, `load`)|ADR-0040|
+|Contract package|A package with component contracts (`moderato.uiContracts` in `package.json`): `ui-contracts` (base) or `ui-<topic>-contracts` of a UI module|-|ADR-0040, ADR-0060|
+|Component catalogue|One line per UI component with what it is for (`react-frontend` components.md, also in `llms.txt`), linking to its page; generated from the contracts|-|ADR-0060|
+|Combined set|An implementation listed under `combine`: an adapter, the implementation package of a UI module, or the app's own components|-|ADR-0040|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
@@ -67,7 +81,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Choreography|Long-running process without a coordinator: aggregates own their state, modules react to integration events|-|ADR-0041|
 |Timeout (process)|Delayed job scheduled from an event that calls an idempotent aggregate method at a deadline (hold expiry)|-|ADR-0041, ADR-0020|
 |Timeout subscription|A subscription without a handler class that schedules the module's job: `m.On<TEvent>().ScheduleTimeout<TJob, TArgs>(args, dueAt, correlation)`, deduplication key `<job name>:<correlation>`; `MessageSubscription.TimeoutJob`|`IJobScheduler.ScheduleAsync`|ADR-0041|
-|Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes `…Requested` integration events (as `OrderCheckoutRequested`). Not called saga here: "saga" means different things per library|-|ADR-0041|
+|Process manager|Aggregate per process instance, keyed by a correlation ID; reacts to integration events and publishes `…Requested` integration events (as `OrderCheckoutRequested`); example: Banking's `Transfer`. Not called saga here: "saga" means different things per library|-|ADR-0041|
 |Durable workflow|Orchestration as code replayed from its history by an engine (Durable Task, Durable Functions, Dapr Workflow, Temporal)|Durable Task SDK (`Microsoft.DurableTask`)|ADR-0041|
 |Error kinds|`NotFoundError`, `InvalidReferenceError`, `StateConflictError`, `RuleViolationError`, `InvalidError`, `ConcurrencyError`: base of every domain error; the boundary maps kind → status (`Problems.From`) or retry/reject (`MessageOutcome.From`)|Problem Details (`IProblemDetailsService`)|ADR-0018, #15|
 |Errors class|`public static partial class <Aggregate>Errors` in `Domain.Shared/<Aggregate>/Errors/`: one per aggregate, a nested sealed record per domain error (`OrderErrors.NotFound`); MODS0003 suppresses CA1034 on them|Nested types|`dotnet-backend`, #218|
@@ -85,6 +99,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
 |String length|Max length of a text value: shared `StringLengths` (`Code`, `Name`, `Email`, `Description`, `Url`; `Default` for every unconfigured string column), a module constant only where different|`[MaxLength]`, EF Core `HasMaxLength`, pre-convention configuration `Properties<string>().HaveMaxLength`|#215|
 |Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
+|Setting|A value an admin can change while the app runs, defined in code by its module: type, default, layers, permission per layer; key = its configuration path. A value only a deploy changes is an option|Options pattern (`IOptionsSnapshot<T>`)|ADR-0058, `Moderato.Settings`|
+|Setting limit · lock|What a layer allows for a setting in itself and later layers (range or choices) · later layers follow this layer's value and cannot change it|-|ADR-0058|
+|Secret setting|A setting whose value is a password or key: the setting holds a `SecretReference`, the value lies in the secret store of the host (`ISecretStore`). Not a shared secret|Data Protection, Azure Key Vault|ADR-0058|
+|Setting layer|Who gave a setting its value, weak to strong: code, configuration, platform, plan, tenant, unit, user (`SettingLayer`); the strongest layer with a value wins. Not a module project layer|-|ADR-0058|
 |App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 
 ## Framework work
@@ -116,7 +134,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
 |Release branch|`release/N.x`: the previous major, patched during its support window; never merged back|-|ADR-0038|
-|Upstream first|A fix lands on `main` with a test first, then is backported|-|ADR-0038|
+|Upstream first|A fix lands on `main` with a test, then is backported|-|ADR-0038|
 |Backport|Cherry-pick of a merged `main` fix onto a release branch, opened by `korthout/backport-action` on the label `backport release/N.x`|-|ADR-0038|
 |Preview|Pre-release `vX.Y.0-preview.N` from `main`; npm `next`, image `edge`|NuGet prerelease version|ADR-0038|
 |Dev version|`0.0.0-dev`: the version every committed file and local pack carries; only the release workflow stamps a real one|-|ADR-0038|
@@ -127,6 +145,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |App version|An app's version: its git tag `vYYYY.N.P` (CalVer: year, release number, patch) computed by MinVer; `service.version` in telemetry|`AssemblyInformationalVersionAttribute`, MinVer|ADR-0046|
 |App version header|`Moderato-App-Version` on every API response; the shell compares it with the frontend build version (`VITE_APP_VERSION`)|-|ADR-0046|
 |New version banner|The shell's non-blocking "new version available – refresh" notice on a version mismatch; refresh goes through `refreshApp` (PWA hook)|-|ADR-0046|
+|Out-of-date page|An open tab whose failed call was answered by another app version: "copy your work and refresh" instead of the error|-|ADR-0046|
 |Environment banner|The shell's polite notice of the host's environment (`ACC`) above every page and as document title prefix; all but Production by default|-|ADR-0054|
 |Environment header|`Moderato-Environment` on every response of a host with `AddModeratoFrontend`: the environment for a web app hosted apart|-|ADR-0054|
 |Hotfix branch|`hotfix/YYYY.N` from the live tag `vYYYY.N.0`; its next patch tag deploys the fix|-|ADR-0046|

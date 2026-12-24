@@ -27,7 +27,7 @@ public sealed class FakePspClient(
         {
             Content = JsonContent.Create(new FakePspSessionRequest(
                 payment.Id.ToString(),
-                tenant.RequiredTenantId.Value,
+                tenant.RequiredTenantId.ToString(),
                 payment.AmountInCents,
                 payment.Currency,
                 $"Order {payment.OrderId}"), options: Json),

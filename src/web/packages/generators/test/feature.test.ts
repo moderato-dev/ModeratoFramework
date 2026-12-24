@@ -54,6 +54,12 @@ describe('The feature template', () => {
     expect(pkg.devDependencies['@moderato-dev/ui-tailwind']).toBe('0.1.0');
   });
 
+  it('tests its pages with the components of the Tailwind adapter', () => {
+    expect(template.files['vitest.config.ts']).toContain(
+      "moderatoUi({ combine: ['@moderato-dev/ui-tailwind'], typesFile: false })",
+    );
+  });
+
   it('pins every tool version exactly', () => {
     for (const [name, version] of Object.entries(pkg.devDependencies)) {
       if (!name.startsWith('@moderato-dev/')) {
@@ -149,7 +155,7 @@ describe('The feature template', () => {
 
   it('loads its pages lazily and guards navigation with a permission', () => {
     expect(template.files['src/routes.ts']).toContain(
-      "lazyRouteComponent(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
+      "lazyPage(() => import('./pages/CustomerNotesListPage/CustomerNotesListPage.js'), 'CustomerNotesListPage')",
     );
     expect(template.files['src/index.ts']).toContain("permission: 'customer-notes.read'");
   });
@@ -187,7 +193,7 @@ describe('The feature template', () => {
 
   it('keeps UI plumbing out: pages use contract components only', () => {
     const page = template.files['src/pages/CustomerNotesListPage/CustomerNotesListPage.tsx']!;
-    expect(page).toContain("from '@moderato-dev/ui-contracts'");
+    expect(page).toContain("from '@moderato-dev/ui-contracts/components'");
     expect(page).not.toMatch(/className=|<div|<table/);
   });
 });

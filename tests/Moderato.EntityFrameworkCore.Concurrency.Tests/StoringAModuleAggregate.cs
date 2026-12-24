@@ -18,7 +18,7 @@ public sealed class StoringAModuleAggregate(
     BankingDatabase database
 ) : IClassFixture<BankingDatabase>
 {
-    private static readonly TenantId Acme = TenantId.From("acme");
+    private static readonly TenantId Acme = TenantId.Parse(TestTenants.Acme, null);
     private static readonly FakeTimeProvider Time = new(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
@@ -81,6 +81,6 @@ public sealed class StoringAModuleAggregate(
     {
         var customerId = await AddCustomerAsync(Acme);
 
-        Assert.Null(await GetAsync(TenantId.From("globex"), customerId));
+        Assert.Null(await GetAsync(TenantId.Parse(TestTenants.Globex, null), customerId));
     }
 }

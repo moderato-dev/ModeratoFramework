@@ -12,6 +12,8 @@
   "accounts.withdrawal-limit-exceeded": "U kunt van deze rekening hoogstens {limit, number} EUR in één keer opnemen.",
   "accounts.withdrawal-limit-invalid": "De opnamelimiet moet tussen 0,01 en {maximum, number} EUR liggen.",
   "accounts.not-empty": "Neem het saldo ({balance, number} EUR) op voor u de rekening afsluit.",
+  "transfers.not-found": "Overschrijving {transferId} bestaat niet.",
+  "transfers.same-account": "Kies een andere rekening dan de rekening die betaalt.",
   "audit.customers.registered": "Klant geregistreerd",
   "audit.customers.blocked": "Klant geblokkeerd",
   "audit.accounts.opened": "Rekening {accountName} geopend",
@@ -20,5 +22,8 @@
   "audit.accounts.deposited": "{amount, number} EUR gestort",
   "audit.accounts.withdrawn": "{amount, number} EUR opgenomen",
   "audit.accounts.closed": "Rekening afgesloten",
-  "audit.accounts.welcome-bonus-paid": "Welkomstbonus uitbetaald"
+  "audit.accounts.welcome-bonus-paid": "Welkomstbonus uitbetaald",
+  "audit.account-limits.changed": "Rekeninglimieten gewijzigd",
+  "audit.sanctions.api-key-set": "Sleutel van de sanctiescreening ingesteld",
+  "audit.transfers.started": "Overschrijving van {amount, number} EUR gestart"
 }

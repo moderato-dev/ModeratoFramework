@@ -1,10 +1,27 @@
 # UI and styling
 
 ## Contracts and adapters
-- `@moderato-dev/ui-contracts`: props/events of every component (`contractNames`), layout primitives (`Stack`, `PageHeader`, `Table`, `Form`, `TextField`, …), `UiProvider`. Features import contracts only; the app picks the adapter (`tailwindComponents`) and passes it to `startApp`.
+- `@moderato-dev/ui-contracts`: props/events of every component (`contractNames`), layout primitives (`Stack`, `PageHeader`, `Table`, `Form`, `TextField`, …), `UiProvider` (navigation, texts). Features import types and `useToast` from it, components from `@moderato-dev/ui-contracts/components`; never from an adapter.
+- Which component, which props: the catalogue [components.md](components.md), then the page of that one component. Both are generated from the contracts; never read the `.d.ts` files or guess a prop.
 - `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + story (in `ui-contracts`) + adapter implementation: [write-a-ui-adapter.md](write-a-ui-adapter.md).
+- The contract is the spec (ADR-0060): TSDoc on every component, prop, event and type, defaults in `@defaultValue`; behaviour on the component in `@keyboard`, `@a11y`, `@behaviour` (nothing to say: "None: not interactive."). First sentence = what it is for and which component to take instead. In this repo `node scripts/component-docs.mjs` checks them and writes the catalogue, the pages and the Storybook docs (`Docs/<Name>`).
 - Folder rule: family folders, no atomic levels (no atoms/molecules/organisms: no debates about a component's level; ADR-0040). One folder per component, grouped by family (`actions`, `fields`, `form`, `overlays`, `navigation`, `data`, `feedback`, `layout`). `ui-contracts`: `src/<family>/<Name>/<Name>.contract.ts` + `<Name>.stories.tsx`; a family root holds only shared contract types. Adapter: `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; a family root holds only its CSS module `<family>.module.css`; a helper used by two components sits in the folder of the one it belongs to. Enforced by `ui-contracts/test/layout.test.ts` and `ui-tailwind/src/conformance.test.tsx`.
 - Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, toast.
+
+## Binding at build time (ADR-0040)
+```ts
+// src/web/vite.config.ts
+moderatoUi({
+  combine: ['@moderato-dev/ui-tailwind', '@moderato-dev/ui-map-leaflet', './src/ui/index.ts'],   // base, UI modules, own components: one set
+  replace: { Button: './src/ui/Button.tsx' },   // swap one on purpose; the file exports `Button`
+  lazy: ['DateField'],                           // heavy and shown on demand: loaded on first render
+})
+```
+- Only the components a page uses are shipped, in `ui-*.js` chunks beside the page chunk (page chunk = page code: ≤ 5 kB). Theming stays at run time: design tokens.
+- Required: every contract of `ui-contracts` and of each contract package that the app or a module depends on. Missing: an error in its place in development; the type check and the release build stop, naming the module and the contract. In Vitest: the error in its place.
+- The same name in two combined sets is an error: choose one under `replace`.
+- `src/ui.gen.ts` (written in development, committed) lets `tsc` check that every contract is filled in with the right props. Outdated (also when `tsc` fails on it): `pnpm build` rewrites it and stops once; build again and commit it. `build` runs `vite build` before `tsc`: keep that order.
+- UI module (a large special, e.g. a map; ADR-0060): contract package `ui-<topic>-contracts` + implementation package. A module depends on the contract package only: [write-a-ui-adapter.md](write-a-ui-adapter.md#ui-module).
 
 ## Styling rule
 Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); components style BEM-named classes in CSS modules with `@apply` of token-backed utilities or `var(--token)`; TSX never contains utility classes.
@@ -24,8 +41,8 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
-- Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 12 kB script, 8 kB CSS gzipped.
+- Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 14 kB script (its files `together`), 8 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
 No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.

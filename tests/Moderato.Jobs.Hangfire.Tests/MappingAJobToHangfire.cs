@@ -10,7 +10,11 @@ public sealed class MappingAJobToHangfire
     private static readonly JobEnvelope Envelope = new(
         "contract.probe",
         """{"key":"order-42"}""",
-        new Dictionary<string, string>(StringComparer.Ordinal) { ["tenant-id"] = "acme", ["user-id"] = "user-7" },
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["tenant-id"] = TestTenants.Acme,
+            ["user-id"] = "user-7",
+        },
         new DateTimeOffset(2026, 6, 1, 12, 0, 30, TimeSpan.FromHours(2)));
 
     [Fact]

@@ -12,6 +12,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Bff;
 
@@ -147,6 +149,7 @@ public static class BffEndpointRouteBuilderExtensions
             localSignIn.NormalizeUserName(userName),
             out var retryAfter))
         {
+            // Only logged: an audit record per refused attempt would let an attacker fill the audit log.
             BffLog.LocalSignInFailed(log, "rate-limited");
             context.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(
                 CultureInfo.InvariantCulture);
@@ -163,6 +166,7 @@ public static class BffEndpointRouteBuilderExtensions
         if (outcome.Account is not { } account)
         {
             BffLog.LocalSignInFailed(log, outcome.FailureReason ?? "unknown");
+            await BffSecurityEvents.LocalSignInFailedAsync(context, outcome);
             return TypedResults.LocalRedirect(
                 $"{context.Request.PathBase}{BffDefaults.LocalSignInPath}?error={Bff.LocalSignInForm.FailedError}"
                 + $"&returnUrl={Uri.EscapeDataString(target)}");
@@ -223,7 +227,7 @@ public static class BffEndpointRouteBuilderExtensions
             canSignOut ? [BffDefaults.CookieScheme, signInScheme] : [BffDefaults.CookieScheme]);
     }
 
-    private static IResult User(
+    private static async Task<IResult> User(
         HttpContext context,
         IOptions<TenantResolutionOptions> tenancy,
         IOptions<PermissionOptions> permissions)
@@ -241,6 +245,7 @@ public static class BffEndpointRouteBuilderExtensions
             user.Identity?.Name ?? sub,
             user.FindFirst(BffClaims.Email)?.Value,
             tenantId,
+            await TenantSlugOfAsync(context, tenantId),
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
             new Uri(
                 $"{context.Request.PathBase}{BffDefaults.LogoutPath}?sid={Uri.EscapeDataString(sessionId)}",
@@ -251,6 +256,12 @@ public static class BffEndpointRouteBuilderExtensions
                 && context.RequestServices.GetService<ITenantResolver>() is ClaimTenantResolver,
         });
     }
+
+    private static async Task<string?> TenantSlugOfAsync(HttpContext context, string? tenantId) =>
+        context.RequestServices.GetService<ITenantCatalog>() is { } catalog
+            && TenantId.TryParse(tenantId, null, out var id)
+            ? (await catalog.FindAsync(id, context.RequestAborted))?.Slug.Value
+            : null;
 
     private static bool IsSignedIn(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true;
 

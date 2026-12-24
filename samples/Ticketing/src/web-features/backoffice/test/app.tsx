@@ -1,7 +1,6 @@
 import { defaultPageSize } from '@moderato-dev/api';
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render } from '@testing-library/react';
 import { backofficeFeature, backofficeMessages } from '../src/index.js';
 
@@ -144,7 +143,6 @@ export async function renderAt(
   const i18n = await createI18n({ language, namespaces: [backofficeMessages] });
   const app = testApp({
     features: [backofficeFeature],
-    components: tailwindComponents,
     fetch: host.fetch,
     path,
     i18n,

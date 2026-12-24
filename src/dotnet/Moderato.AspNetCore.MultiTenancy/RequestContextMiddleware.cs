@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Moderato.Context;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
@@ -9,8 +10,14 @@ namespace Moderato.AspNetCore.MultiTenancy;
 
 internal static class CurrentUserMiddleware
 {
-    public static RequestDelegate Create(RequestDelegate next, CurrentUserOptions options) => context =>
+    public static RequestDelegate Create(
+        RequestDelegate next,
+        CurrentUserOptions options,
+        WorkOriginOptions origins,
+        string ownApplication) => context =>
     {
+        context.RequestServices.GetRequiredService<CurrentOriginAccessor>().Set(
+            origins.OriginOf(context, ownApplication));
         if (context.User.Identity?.IsAuthenticated == true
             && options.UserIdClaimTypes.Select(type => context.User.FindFirst(type)?.Value).FirstOrDefault(
                 id => !string.IsNullOrWhiteSpace(id)) is { } userId)
@@ -26,13 +33,17 @@ internal static class TenantResolutionMiddleware
 {
     public static RequestDelegate Create(RequestDelegate next, TenantResolutionOptions options) => async context =>
     {
+        var services = context.RequestServices;
+        var accessor = services.GetRequiredService<TenantContextAccessor>();
+        // Also for an endpoint that skips resolution: it may select a tenant itself (TenantSelection).
+        using var logScope = accessor.BeginLogScope(
+            services.GetRequiredService<ILogger<TenantContextAccessor>>());
         if (context.GetEndpoint()?.Metadata.GetMetadata<SkipTenantResolutionMetadata>() is not null)
         {
             await next(context);
             return;
         }
 
-        var services = context.RequestServices;
         var raw = await services.GetRequiredService<ITenantResolver>().ResolveAsync(context, context.RequestAborted);
         if (raw is null)
         {
@@ -48,14 +59,16 @@ internal static class TenantResolutionMiddleware
         }
 
         if (!TenantId.TryParse(raw, null, out var tenantId)
-            || await services.GetRequiredService<ITenantCatalog>().FindAsync(tenantId, context.RequestAborted) is null)
+            || await services.GetRequiredService<ITenantCatalog>().FindAsync(
+                tenantId,
+                context.RequestAborted) is not { } tenant)
         {
             await Problems.Create(options.UnknownTenantStatusCode, TenancyProblemCodes.TenantUnknown,
                 "The tenant of this request is not known.").ExecuteAsync(context);
             return;
         }
 
-        services.GetRequiredService<TenantContextAccessor>().Set(tenantId);
+        accessor.Set(tenant);
         await next(context);
     };
 }

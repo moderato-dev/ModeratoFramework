@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Moderato.Context;
 using Moderato.Results;
 using Reservations.Application.Contracts.Orders;
@@ -14,6 +15,7 @@ public sealed class PlaceOrderHandler(
     ISeatingRepository seatings,
     IOrderRepository orders,
     CatalogPriceLists priceLists,
+    IOptionsSnapshot<OrderSettings> settings,
     ICurrentUser user,
     TimeProvider time
 )
@@ -42,6 +44,7 @@ public sealed class PlaceOrderHandler(
             orderId,
             [.. request.Seats.Select(seat => new SeatRequest(seat.Seat, seat.TicketType))],
             priceList.Prices,
+            settings.Value.MaxSeatsPerOrder,
             time);
         if (held.IsFailure)
             return (PlaceOrderError)held.Error;

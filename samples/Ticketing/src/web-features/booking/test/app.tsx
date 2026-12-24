@@ -1,6 +1,5 @@
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { render, screen } from '@testing-library/react';
 import { bookingFeature, bookingMessages } from '../src/index.js';
 import { createBackend, orderOf, seatMapOf, type FakeState } from './backend.js';
@@ -20,7 +19,6 @@ export async function renderAt(path: string, state: FakeState, language = 'en') 
   const i18n = await createI18n({ language, namespaces: [bookingMessages] });
   const app = testApp({
     features: [bookingFeature],
-    components: tailwindComponents,
     fetch: backend.fetch,
     path,
     i18n,

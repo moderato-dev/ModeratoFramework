@@ -89,8 +89,8 @@ internal sealed partial class IdempotencyMiddleware(
     private static bool IsValidKey(string? key) =>
         key is { Length: > 0 and <= MaxKeyLength } && key.All(character => character is >= '!' and <= '~');
 
-    private static string? TenantOf(HttpContext context) =>
-        context.RequestServices.GetService<ITenantContext>()?.TenantId is { } tenantId ? tenantId.Value : null;
+    private static Guid? TenantOf(HttpContext context) =>
+        context.RequestServices.GetService<ITenantContext>()?.TenantId?.Value;
 
     // ICurrentUser when the user middleware ran; otherwise the principal, so keys never cross users.
     private static string? UserOf(HttpContext context) =>

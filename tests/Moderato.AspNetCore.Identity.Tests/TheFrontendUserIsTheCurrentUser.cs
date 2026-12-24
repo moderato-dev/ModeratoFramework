@@ -13,7 +13,11 @@ public sealed class TheFrontendUserIsTheCurrentUser
     {
         await using var app = await IdentityApp.StartAsync(settings: IdentityApp.OpenSignIn);
         using var browser = await app.SignedInBrowserAsync(
-            new FakeOidcUser("idp-subject-1", "Jan Janssens") { Tenant = "acme" });
+            new FakeOidcUser("idp-subject-1", "Jan Janssens")
+            {
+                Tenant = "acme",
+                TenantId = Guid.Parse(TestTenants.Acme),
+            });
 
         var sub = (await SigningInAsAPersona.UserAsync(browser)).GetProperty("sub").GetString();
 

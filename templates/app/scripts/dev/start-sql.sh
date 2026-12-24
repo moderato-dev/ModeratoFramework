@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the local SQL Server (ADR-0017): the one installed in the devcontainer image, on a Docker host the one of
-# compose.yaml. Writes the app's connection strings into its user secrets and prints the `export MODERATO_TEST_SQL=...`
+# compose.yaml. Writes the app's connection string into its user secrets and prints the `export MODERATO_TEST_SQL=...`
 # line. The sa password is generated once on this machine: per container, or into the git-ignored .env.
 # In the devcontainer new shells pick the line up via ~/.moderato/test-sql.env.
 #   eval "$(bash scripts/dev/start-sql.sh)"   start (idempotent)
@@ -20,11 +20,9 @@ log() { echo "start-sql: $*" >&2; }
 # Upper + lower + digit + symbol, as SQL Server requires.
 new_password() { echo "Mo$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)9!"; }
 connection() { echo "Server=localhost,$1;User ID=sa;Password=$2;Encrypt=True;TrustServerCertificate=True"; }
-# The app's own databases: Default for every one without a connection string of its own, Jobs for Hangfire.
+# One database for the app: the modules, the audit trail and the jobs fall back to Default.
 save_for_app() {
-  for name in Default Jobs; do
-    dotnet user-secrets set "ConnectionStrings:$name" "${1%;};Database=$database" --id "$user_secrets_id" >&2
-  done
+  dotnet user-secrets set "ConnectionStrings:Default" "${1%;};Database=$database" --id "$user_secrets_id" >&2
 }
 query() { SQLCMDPASSWORD="$(cat "$password_file")" sqlcmd -S localhost -U sa -C -b -l 2 -Q "$1"; }
 

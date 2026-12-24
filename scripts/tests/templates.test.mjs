@@ -143,15 +143,25 @@ describe('the Playwright scaffold of the app template (#58)', () => {
 
 describe('moderato-app --tenants (#197)', () => {
   const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
-  const generated = (symbol, value) => JSON.parse(`[${symbols[symbol].parameters.steps.reduce((text, { regex, replacement }) => text.replace(new RegExp(regex, 'g'), replacement), value)}]`);
-  test('plain dotnet new trims the entries: spaces around a comma are not part of a tenant id', () => {
+  const apply = (symbol, value) => symbols[symbol].parameters.steps.reduce((text, { regex, replacement }) => text.replace(new RegExp(regex, 'g'), replacement), value);
+  const generated = (symbol, value) => JSON.parse(`[${apply(symbol, apply('tenantsWithIds', value))}]`);
+  test('each tenant gets its own GUID next to its slug, the same in the settings and the personas', () => {
+    const slugs = Array.from({ length: 10 }, (_, index) => `tenant-${index}`);
+    const tenants = generated('tenantsJson', slugs.join(','));
+    assert.deepEqual(tenants.map((tenant) => tenant.Slug), slugs);
+    assert.equal(new Set(tenants.map((tenant) => tenant.Id)).size, 10);
+    for (const { Id } of tenants) assert.match(Id, /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/);
+    const personas = generated('personasJson', slugs.join(','));
+    for (const { Id, Slug } of tenants) assert.equal(personas.filter((persona) => persona.tenant === Slug && persona.tenantId === Id).length, 2);
+  });
+  test('plain dotnet new trims the entries: spaces around a comma are not part of a slug', () => {
     for (const value of ['acme,globex', 'acme, globex', '  acme ,\tglobex ']) {
-      assert.deepEqual(generated('tenantsJson', value).map((tenant) => tenant.Id), ['acme', 'globex'], value);
+      assert.deepEqual(generated('tenantsJson', value).map((tenant) => tenant.Slug), ['acme', 'globex'], value);
       assert.deepEqual(generated('personasJson', value).map((persona) => persona.id), ['acme-admin', 'acme-viewer', 'globex-admin', 'globex-viewer'], value);
     }
   });
-  test('a space inside an id is kept, so the start-up validation of the host names it', () =>
-    assert.deepEqual(generated('tenantsJson', 'acme corp').map((tenant) => tenant.Id), ['acme corp']));
+  test('a space inside a slug is kept, so the start-up validation of the host names it', () =>
+    assert.deepEqual(generated('tenantsJson', 'acme corp').map((tenant) => tenant.Slug), ['acme corp']));
 });
 
 describe('local tools in the solution (#197)', () => {
@@ -180,3 +190,10 @@ test('operationOf cuts one operation with the schemas it uses out of an OpenAPI 
   });
   assert.throws(() => operationOf(document, 'Missing'), /Missing/);
 });
+
+for (const app of ['templates/app/src/web', 'samples/Ticketing/src/web', 'src/web/playground']) {
+  test(`${app}: the build runs Vite before tsc, so a stale ui.gen.ts is rewritten before it is checked (ADR-0040)`, () => {
+    const { scripts } = JSON.parse(readFileSync(new URL(`../../${app}/package.json`, import.meta.url), 'utf8'));
+    assert.match(scripts.build, /vite build && tsc -p tsconfig\.json$/);
+  });
+}

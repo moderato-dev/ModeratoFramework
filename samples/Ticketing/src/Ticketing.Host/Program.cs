@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.OpenApi;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Hosting;
+using Moderato.Modules.Identity;
 using Moderato.ServiceDefaults;
 using Ticketing.Host;
 using Ticketing.Host.Seeding;
@@ -12,6 +14,12 @@ builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy();
 builder.AddModeratoBff();
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString(
+        HostSettings.IdentityConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant());
+builder.AddModeratoIdentity(identity => identity.UseProviderManagedUsers(HostSettings.RoleMap));
 builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).
 builder.AddModeratoSharedSecret(HostSettings.FakePspWebhookSecretKey);

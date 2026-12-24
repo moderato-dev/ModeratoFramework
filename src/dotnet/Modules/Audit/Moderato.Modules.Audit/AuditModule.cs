@@ -62,9 +62,21 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
 
             m.UseEntityFrameworkOutbox<AuditDbContext>();
         });
-        services.AddPermissions(AuditPermissions.All);
+        services.AddSingleton(new AuditedModules(settings.Modules));
+        services.AddPermissions(AuditRights.Permissions(settings.Modules));
+        if (settings.HasPlatformSecurityEvents)
+            services.AddPermissions([AuditPermissions.PlatformSecurityRead]);
     }
 
     /// <inheritdoc />
-    public void MapEndpoints(IEndpointRouteBuilder app) => app.Map<SearchAuditRecordsEndpoint>();
+    public void MapEndpoints(IEndpointRouteBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var settings = app.ServiceProvider.GetRequiredService<AuditModuleBuilder>();
+        app.Map<SearchAuditRecordsEndpoint>();
+        if (settings.HasPlatformSecurityEvents)
+            app.Map<SearchPlatformSecurityEventsEndpoint>();
+        if (settings.HasOwnSecurityEvents)
+            app.Map<SearchOwnSecurityEventsEndpoint>();
+    }
 }

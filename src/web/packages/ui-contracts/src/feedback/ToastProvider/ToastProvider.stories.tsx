@@ -1,5 +1,7 @@
-import { Button, Stack, useToast } from '../../index.js';
+import { useToast } from '../../index.js';
+import { Button, Stack, ToastProvider } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent } from 'storybook/test';
 
 const meta = { title: 'Feedback/ToastProvider' } satisfies Meta;
 export default meta;
@@ -28,4 +30,17 @@ function ToastDemo() {
   );
 }
 
-export const Toasts: Story = { render: () => <ToastDemo /> };
+export const Toasts: Story = {
+  render: () => (
+    <ToastProvider>
+      <ToastDemo />
+    </ToastProvider>
+  ),
+};
+
+export const ToastShown: Story = {
+  ...Toasts,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getAllByRole('button')[1]!);
+  },
+};

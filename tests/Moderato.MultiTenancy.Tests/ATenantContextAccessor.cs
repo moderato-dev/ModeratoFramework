@@ -6,7 +6,7 @@ namespace Moderato.MultiTenancy.Tests;
 
 public sealed class ATenantContextAccessor
 {
-    private static readonly TenantId Acme = TenantId.From("acme");
+    private static readonly TenantId Acme = TenantId.Parse(TestTenants.Acme, null);
 
     [Fact]
     public void Is_in_host_scope_until_a_tenant_is_set() => Assert.True(new TenantContextAccessor().IsHostScope);
@@ -27,7 +27,7 @@ public sealed class ATenantContextAccessor
         var accessor = new TenantContextAccessor();
         accessor.Set(Acme);
 
-        accessor.Set(TenantId.From("acme"));
+        accessor.Set(TenantId.Parse(TestTenants.Acme, null));
 
         Assert.Equal(Acme, accessor.TenantId);
     }
@@ -38,12 +38,12 @@ public sealed class ATenantContextAccessor
         var accessor = new TenantContextAccessor();
         accessor.Set(Acme);
 
-        Assert.Throws<InvalidOperationException>(() => accessor.Set(TenantId.From("globex")));
+        Assert.Throws<InvalidOperationException>(() => accessor.Set(TenantId.Parse(TestTenants.Globex, null)));
     }
 
     [Fact]
     public void Rejects_the_default_tenant_id() =>
-        Assert.Throws<ArgumentException>(() => new TenantContextAccessor().Set(default));
+        Assert.Throws<ArgumentException>(() => new TenantContextAccessor().Set(default(TenantId)));
 
     [Fact]
     public void Is_the_tenant_context_of_its_scope_only()

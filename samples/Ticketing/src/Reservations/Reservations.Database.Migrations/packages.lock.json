@@ -18,7 +18,7 @@
           "FluentMigrator.Runner.SqlServer": "8.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
-          "System.Security.Cryptography.Pkcs": "11.0.1"
+          "Moderato.Idempotency.Abstractions": "0.0.0-dev"
         }
       },
       "FluentMigrator.Abstractions": {
@@ -219,12 +219,25 @@
           "System.Threading.RateLimiting": "9.0.21"
         }
       },
+      "Moderato.Contracts": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "WpsNLDFgcajXne45Hcwg6dnHalN98piVU8ciWVxQjWfaZGT8oUcebzwtUifw0VIF9nQW43P8EARxPHA9gk4KpA=="
+      },
+      "Moderato.Idempotency.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "ahStLjg3hjmiYVsvme1ScIlb3Emq/jz82Z6aEqkixpyd3kirwr2X1yj5RxWfdMBZWpysCKr95wJxl/9RtlELOQ=="
+      },
       "Moderato.Layer.Domain.Shared": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "E1jM2saCHqpOA77/F8Kr77BzIBkAzSL5dC1NU4JkO7/jWWeWV6JJKP1jJ4WqMpXM3w/o+uP1hvMS7sxId3u+ZQ==",
         "dependencies": {
+          "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Localization.Generators": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev",
           "Moderato.StronglyTypedValues": "0.0.0-dev",

@@ -1,11 +1,20 @@
 import { ifMatch, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { canSave, FormProblem, UnsavedChangesGuard } from '@moderato-dev/shell';
-import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts';
+import {
+  bindField,
+  canSave,
+  FormErrorSummary,
+  FormProblem,
+  schemaValidation,
+  UnsavedChangesGuard,
+} from '@moderato-dev/shell';
+import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
+import { useMemo } from 'react';
 import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';
 import { currency } from '@ticketing/shared';
+import { priceListSchema, priceMax } from './priceListSchema.js';
 
 type TicketType = Model.TicketType;
 const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student'];
@@ -28,6 +37,7 @@ export function PriceListForm({
       setData: () => getPerformanceQuery(performance.performanceId).queryKey,
     },
   );
+  const schema = useMemo(() => priceListSchema(t), [t]);
   const form = useForm({
     defaultValues: {
       prices: cells.map<number | null>(({ zone, type }) => {
@@ -35,6 +45,7 @@ export function PriceListForm({
         return price ? price.priceInCents / 100 : null;
       }),
     },
+    ...schemaValidation(schema),
     onSubmit: ({ value, formApi }) => {
       const prices = cells.flatMap(({ zone, type }, i) => {
         const euros = value.prices[i];
@@ -57,31 +68,31 @@ export function PriceListForm({
       <Form
         aria-label={t('prices.title')}
         onSubmit={() => void form.handleSubmit()}
-        summary={<FormProblem error={save.error} />}
+        summary={
+          <>
+            <FormProblem error={save.error} />
+            <FormErrorSummary form={form} title={t('prices.title')} />
+          </>
+        }
       >
         <Stack gap="md">
-          <form.Field name="prices">
-            {(field) => (
-              <Stack direction="row" wrap>
-                {cells.map(({ zone, type }, i) => (
+          <Stack direction="row" wrap>
+            {cells.map(({ zone, type }, i) => (
+              <form.Field key={`${zone}/${type}`} name={`prices[${i}]`}>
+                {(field) => (
                   <NumberField
-                    key={`${zone}/${type}`}
-                    name={`price-${String(i)}`}
+                    {...bindField<number | null>(field)}
                     label={t('prices.cell', { zone, type: t(`ticketType.${type}`) })}
-                    value={field.state.value[i] ?? null}
                     minValue={0}
+                    maxValue={priceMax}
                     step={0.5}
                     formatOptions={{ style: 'currency', currency }}
-                    onChange={(euros) => {
-                      field.handleChange(field.state.value.map((v, j) => (j === i ? euros : v)));
-                    }}
-                    onBlur={field.handleBlur}
                     testId={`price-${zone}-${type}`}
                   />
-                ))}
-              </Stack>
-            )}
-          </form.Field>
+                )}
+              </form.Field>
+            ))}
+          </Stack>
           <Stack direction="row">
             <form.Subscribe selector={(s) => [s.values, s.isSubmitting]}>
               {() => (

@@ -1,4 +1,5 @@
-import { Button, Dialog, Text } from '../../index.js';
+import type { DialogProps } from '../../index.js';
+import { Button, Dialog, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
@@ -7,14 +8,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function DialogDemo({
-  role,
-  isDismissable,
   open = false,
-}: {
-  role?: 'dialog' | 'alertdialog';
-  isDismissable?: boolean;
-  open?: boolean;
-}) {
+  ...props
+}: Pick<DialogProps, 'role' | 'isDismissable'> & { open?: boolean }) {
   const [isOpen, setOpen] = useState(open);
   return (
     <>
@@ -29,8 +25,6 @@ function DialogDemo({
         isOpen={isOpen}
         onOpenChange={setOpen}
         title="Close this account?"
-        {...(role ? { role } : {})}
-        {...(isDismissable === undefined ? {} : { isDismissable })}
         actions={
           <>
             <Button
@@ -50,6 +44,7 @@ function DialogDemo({
             </Button>
           </>
         }
+        {...props}
       >
         <Text>The balance must be zero. This cannot be undone.</Text>
       </Dialog>

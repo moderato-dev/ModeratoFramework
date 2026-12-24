@@ -1,6 +1,5 @@
 import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { demoFeature, demoMessages } from '../src/index.js';
 
 export const items = [
@@ -35,7 +34,6 @@ export async function renderAt(path: string) {
   const i18n = await createI18n({ language: 'en', namespaces: [demoMessages] });
   return testApp({
     features: [demoFeature],
-    components: tailwindComponents,
     fetch: backend,
     path,
     i18n,

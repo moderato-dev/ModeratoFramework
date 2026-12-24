@@ -8,6 +8,7 @@
     "src/e2e/playwright.config.ts",
     "src/e2e/package.json",
     "scripts/e2e/",
+    "languages.json",
     "personas.json",
     "tools/",
     "Directory.Build.props",
@@ -34,6 +35,7 @@
       "src/web-features/backoffice/",
       "src/e2e/tests/backoffice/"
     ],
-    "@browser": ["src/e2e/tests/browser-support/"]
+    "@browser": ["src/e2e/tests/browser-support/"],
+    "@version": ["src/e2e/tests/new-version/"]
   }
 }

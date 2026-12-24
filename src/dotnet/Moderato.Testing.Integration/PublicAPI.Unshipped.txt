@@ -92,8 +92,15 @@ Moderato.Testing.Integration.FakeOidcUser.Roles.get -> System.Collections.Generi
 Moderato.Testing.Integration.FakeOidcUser.Roles.init -> void
 Moderato.Testing.Integration.FakeOidcUser.Tenant.get -> string?
 Moderato.Testing.Integration.FakeOidcUser.Tenant.init -> void
+Moderato.Testing.Integration.FakeOidcUser.TenantId.get -> System.Guid?
+Moderato.Testing.Integration.FakeOidcUser.TenantId.init -> void
 Moderato.Testing.Integration.HttpRequestExtensions
 Moderato.Testing.Integration.HttpResponseAssertions
+Moderato.Testing.Integration.InMemorySecretStore
+Moderato.Testing.Integration.InMemorySecretStore.DeleteAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Testing.Integration.InMemorySecretStore.FindAsync(string! name, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+Moderato.Testing.Integration.InMemorySecretStore.InMemorySecretStore() -> void
+Moderato.Testing.Integration.InMemorySecretStore.SetAsync(string! name, string! value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.ConfigureServices(System.Action<Microsoft.Extensions.DependencyInjection.IServiceCollection!>! configure) -> Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint!>!
 Moderato.Testing.Integration.ModeratoWebApplicationFactory<TEntryPoint>.Jobs.get -> Moderato.Jobs.InMemory.InMemoryJobs!

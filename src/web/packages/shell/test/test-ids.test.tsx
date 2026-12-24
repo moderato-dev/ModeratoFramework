@@ -1,5 +1,5 @@
 import { ApiProblem } from '@moderato-dev/api';
-import { UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
 import { createMemoryHistory, createRoute, RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -16,46 +16,28 @@ import { ShellContext, type ShellContextValue } from '../src/context.js';
 import { EnvironmentBanner } from '../src/environment-banner.js';
 import { createEnvironmentWatch } from '../src/environment.js';
 import { defaultShellMessages } from '../src/messages.js';
+import { OutOfDateProblem } from '../src/out-of-date-problem.js';
 import { PageNotFound } from '../src/page-not-found.js';
 import { SessionExpiredDialog } from '../src/session-expired-dialog.js';
+import { appVersionHeader, createAppVersionWatch } from '../src/version.js';
 import { NewVersionBanner } from '../src/version-banner.js';
 
-interface Props {
-  testId?: string;
-  children?: ReactNode;
-  actions?: ReactNode;
-  action?: ReactNode;
-}
-const box = ({ testId, children, actions, action }: Props) => (
-  <div data-testid={testId}>
-    {children}
-    {actions}
-    {action}
-  </div>
-);
-const components = {
-  Alert: box,
-  Button: box,
-  Dialog: ({ isOpen, ...props }: Props & { isOpen: boolean }) => (isOpen ? box(props) : null),
-  EmptyState: box,
-  Select: box,
-  Text: box,
-} as unknown as UiComponents;
+const version = createAppVersionWatch('2026.3.0');
+version.observe(new Response(null, { headers: { [appVersionHeader]: '2026.3.1' } }));
+
 const shell = {
   messages: defaultShellMessages,
   session: { subscribe: () => () => undefined, isExpired: () => true, signIn: vi.fn() },
+  version,
+  refreshApp: vi.fn(),
 } as unknown as ShellContextValue;
 
 const show = (children: ReactNode) =>
   render(
     <ShellContext value={shell}>
-      <UiProvider components={components} navigate={vi.fn()}>
-        {children}
-      </UiProvider>
+      <UiProvider navigate={vi.fn()}>{children}</UiProvider>
     </ShellContext>,
   );
-
-const newVersion = { subscribe: () => () => undefined, isNewVersionAvailable: () => true };
 
 describe('What the shell renders itself has fixed test ids, so an app test needs no translated text', () => {
   it.each<[string, ReactNode, string[]]>([
@@ -66,11 +48,8 @@ describe('What the shell renders itself has fixed test ids, so an app test needs
       <ProblemView error={new ApiProblem(500, {})} onRetry={vi.fn()} />,
       ['problem', 'problem-retry'],
     ],
-    [
-      'new version',
-      <NewVersionBanner watch={newVersion as never} refreshApp={vi.fn()} />,
-      ['new-version', 'new-version-refresh'],
-    ],
+    ['new version', <NewVersionBanner />, ['new-version', 'new-version-refresh']],
+    ['out-of-date page', <OutOfDateProblem />, ['problem', 'problem-refresh']],
     [
       'environment',
       <EnvironmentBanner watch={createEnvironmentWatch({ name: 'Acceptance' })} />,

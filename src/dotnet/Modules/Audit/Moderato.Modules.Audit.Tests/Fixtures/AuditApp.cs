@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -11,7 +13,7 @@ using Moderato.Context;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
-using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
@@ -22,6 +24,14 @@ namespace Moderato.Modules.Audit.Tests.Fixtures;
 public sealed class AuditApp : IAsyncDisposable
 {
     public const string AuditedSubscription = "audit.notes.audit-recorded.v1";
+
+    public const string TokenClaimsHeader = "Test-Token-Claims";
+
+    public const string ReadChanges = "notes.audit.read-changes";
+
+    public const string ReadViews = "notes.audit.read-views";
+
+    public const string UnitHeader = "Test-Unit";
 
     private readonly WebApplication _app;
 
@@ -36,7 +46,10 @@ public sealed class AuditApp : IAsyncDisposable
     public IServiceProvider Services => _app.Services;
 
     // isDeliveredTwice: a relay that crashed after sending, before marking.
-    public static async Task<AuditApp> StartAsync(string connectionString, bool isDeliveredTwice = false)
+    public static async Task<AuditApp> StartAsync(
+        string connectionString,
+        bool isDeliveredTwice = false,
+        Action<AuditModuleBuilder>? configureAudit = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -46,12 +59,17 @@ public sealed class AuditApp : IAsyncDisposable
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddAuthorization();
-        builder.Services.AddSingleton<ITenantCatalog>(new TestTenants());
+        builder.Services.AddSingleton<ITenantCatalog>(new TenantCatalog());
         builder.Services.AddModeratoCurrentUser();
+        builder.Services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType = "sid");
         builder.Services.AddModeratoTenantResolution();
         builder.Services.AddModeratoEndpoints();
         builder.AddModule<NotesModule>();
-        builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
+        builder.AddAuditModule(audit =>
+        {
+            audit.AuditedModules(NotesModule.ModuleName, "invoices", "identity").UseSqlServer(connectionString);
+            configureAudit?.Invoke(audit);
+        });
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
         if (isDeliveredTwice)
             DeliverTwice(builder.Services);
@@ -59,7 +77,9 @@ public sealed class AuditApp : IAsyncDisposable
         var app = builder.Build();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
+        app.Use(AddTokenClaims);
         app.UseModeratoCurrentUser();
+        app.Use(SetUnit);
         app.UseModeratoTenantResolution();
         app.UseAuthorization();
         app.MapModules();
@@ -80,12 +100,12 @@ public sealed class AuditApp : IAsyncDisposable
     public HttpClient CreateAnonymousClient() => _app.GetTestClient();
 
     public HttpClient CreateAuditor(string tenantId) =>
-        CreateClient(tenantId, "auditor-1", AuditPermissions.RecordsRead);
+        CreateClient(tenantId, "auditor-1", ReadChanges, ReadViews);
 
     public async Task<long> WriteNoteAsync(string tenantId, string userId, string text)
     {
         await using var scope = _app.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.From(tenantId));
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenantId, null));
         scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(userId);
         var db = scope.ServiceProvider.GetRequiredService<NotesDbContext>();
         var note = new NoteRow { Text = text };
@@ -100,14 +120,15 @@ public sealed class AuditApp : IAsyncDisposable
     public Task<DeliveryResult> DeliverAsync(
         AuditRecordedIntegrationEvent record,
         string? tenantId,
-        Guid? messageId = null) =>
+        Guid? messageId = null,
+        string publisher = NotesModule.ModuleName) =>
         _app.Services.GetRequiredService<IMessagePump>().DeliverAsync(
-            AuditedSubscription,
+            $"audit.{AuditRecordedIntegrationEvent.MessageTypeOf(publisher)}",
             new MessageEnvelope
             {
                 MessageId = messageId ?? Guid.CreateVersion7(Time.GetUtcNow()),
-                Type = AuditRecordedIntegrationEvent.MessageTypeOf(NotesModule.ModuleName),
-                Source = NotesModule.ModuleName,
+                Type = AuditRecordedIntegrationEvent.MessageTypeOf(publisher),
+                Source = publisher,
                 OccurredAt = record.OccurredAt,
                 Body = JsonSerializer.SerializeToUtf8Bytes(record, JsonSerializerOptions.Web),
                 Headers = tenantId is null
@@ -119,6 +140,30 @@ public sealed class AuditApp : IAsyncDisposable
             TestContext.Current.CancellationToken);
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
+
+    // "client_id=assistant,acting_for=user-7": claims of a token, which the test sign-in does not issue.
+    private static Task AddTokenClaims(HttpContext context, RequestDelegate next)
+    {
+        if (context.Request.Headers[TokenClaimsHeader].ToString() is { Length: > 0 } claims)
+        {
+            ((ClaimsIdentity)context.User.Identity!).AddClaims(
+                claims.Split(',').Select(claim => claim.Split('=')).Select(claim => new Claim(claim[0], claim[1])));
+        }
+
+        return next(context);
+    }
+
+    // Stands in for the unit of the request until the framework resolves it (ADR-0065).
+    private static Task SetUnit(HttpContext context, RequestDelegate next)
+    {
+        if (Guid.TryParse(context.Request.Headers[UnitHeader], out var unitId))
+        {
+            var origin = context.RequestServices.GetRequiredService<CurrentOriginAccessor>();
+            origin.Set(origin.Origin with { UnitId = unitId });
+        }
+
+        return next(context);
+    }
 
     private static void DeliverTwice(IServiceCollection services)
     {
@@ -141,11 +186,11 @@ public sealed class AuditApp : IAsyncDisposable
         }
     }
 
-    private sealed class TestTenants : ITenantCatalog
+    private sealed class TenantCatalog : ITenantCatalog
     {
         private static readonly TenantInfo[] Tenants = [
-            new(TenantId.From("acme"), "Acme"),
-            new(TenantId.From("globex"), "Globex")
+            new(TenantId.Parse(TestTenants.Acme, null), TenantSlug.From("acme"), "Acme"),
+            new(TenantId.Parse(TestTenants.Globex, null), TenantSlug.From("globex"), "Globex")
         ];
 
         public Task<IReadOnlyList<TenantInfo>> GetAllAsync(CancellationToken cancellationToken) =>

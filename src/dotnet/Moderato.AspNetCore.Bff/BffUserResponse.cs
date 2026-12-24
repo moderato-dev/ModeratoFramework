@@ -6,7 +6,8 @@ namespace Moderato.AspNetCore.Bff;
 /// <param name="Sub">The user id (<c>sub</c>).</param>
 /// <param name="Name">The display name.</param>
 /// <param name="Email">The e-mail address; left out when unknown.</param>
-/// <param name="TenantId">The tenant id; left out when the user has none.</param>
+/// <param name="TenantId">The tenant id (a GUID); left out when the user has none.</param>
+/// <param name="TenantSlug">The tenant's readable name, to show; left out when the user has no known tenant.</param>
 /// <param name="Permissions">The permissions, ordered (partial authorization in the UI; the API enforces).</param>
 /// <param name="LogoutUrl">The logout URL with this session's id; the shell appends <c>&amp;returnUrl=</c>.</param>
 public sealed record BffUserResponse(
@@ -14,6 +15,7 @@ public sealed record BffUserResponse(
     string Name,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Email,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TenantId,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TenantSlug,
     IReadOnlyList<string> Permissions,
     Uri LogoutUrl
 )

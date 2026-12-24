@@ -1,4 +1,4 @@
-import { Button, ErrorSummary, Form, Stack, TextField } from '../../index.js';
+import { Button, ErrorSummary, Form, Stack, TextField } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
