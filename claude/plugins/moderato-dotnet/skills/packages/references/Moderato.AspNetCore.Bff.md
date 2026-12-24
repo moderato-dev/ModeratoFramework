@@ -40,7 +40,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first (when `Authority` is set), then `AdditionalSignInSchemes` (`no-store`)|
 |`GET /bff/signed-in`|The page the shell's session-expired dialog signs in to (`/bff/login?returnUrl=/bff/signed-in`, a new tab): posts `signed-in` on `BroadcastChannel('moderato-session')` and closes itself; static, `no-store`, CSP allows only its own script by hash (ADR-0047)|
 |Callback `POST /bff/signin-oidc`|Session cookie, 302 to `returnUrl`; not a local path (`//host`, `/\host`, absolute, control characters) → `/`|
-|`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl }` (`no-store`); no session 401. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
+|`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing? }` (`no-store`); no session 401. `isTenantMissing: true`: the tenant is a claim of the session (default strategy) and this user has none; the shell shows a message. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
 |`GET /bff/logout?sid=<id>&returnUrl=/x`|Clears the cookie, 302 to `end_session_endpoint` (`id_token_hint`, `client_id`, `post_logout_redirect_uri`), then to `/x`. Signs out the current login's scheme only (`bff_scheme` claim, default OpenID Connect), and only when it can sign out (a persona: cookie only, 302 to `/x`)|
 |Logout with a missing or other `sid`|400 `bff.logout-session-mismatch`, session kept; without a session: 302 to `returnUrl`|
 |Endpoint with `RequireBffCsrfHeader()`, cookie present, no `X-CSRF: 1`|400 `bff.csrf-header-required`, any method (GET and `QUERY` too)|
@@ -76,7 +76,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).
 
 ## Not built
-- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the problem codes. Local sign-in: two-factor, passkeys, register/reset UI, an app's own sign-in page (the form needs the antiforgery token), security-stamp re-validation.
+- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. Server-side session store. Translations of the problem codes. Local sign-in: the tenant of an account (membership: #270; until then a local user in a multi-tenant app has no tenant, a `tenant_id` claim on the account is not read, and tenant data answers 403), two-factor, passkeys, register/reset UI, an app's own sign-in page (the form needs the antiforgery token), security-stamp re-validation.
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · [Shell](../../../../moderato-react/skills/react-frontend/references/shell.md) · ADR-0006 · ADR-0017 (Keycloak in compose, tests use a fake identity provider)

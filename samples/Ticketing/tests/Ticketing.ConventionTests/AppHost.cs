@@ -10,7 +10,7 @@ public sealed class AppHost : ModeratoWebApplicationFactory<Program>
     private const string Unused = "Server=unused;Database=unused;Integrated Security=true;TrustServerCertificate=true";
 
     public AppHost() =>
-        this.WithConnectionString("Default", Unused)
+        this.WithConnectionString(HostSettings.DefaultConnectionStringName, Unused)
             .WithSetting(
                 ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
                 "false")

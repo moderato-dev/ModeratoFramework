@@ -18,4 +18,10 @@ public sealed record BffUserResponse(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TenantSlug,
     IReadOnlyList<string> Permissions,
     Uri LogoutUrl
-);
+)
+{
+    /// <summary>The app finds the tenant in the session and this user has none: the shell says so. Left out when
+    /// false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsTenantMissing { get; init; }
+}

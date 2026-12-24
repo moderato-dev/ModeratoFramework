@@ -1,8 +1,9 @@
+import { ApiProblem } from '@moderato-dev/api';
 import type { UiComponents } from '@moderato-dev/ui-contracts';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery, type QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { createMemoryHistory, createRoute } from '@tanstack/react-router';
+import { createMemoryHistory, createRoute, RouterProvider } from '@tanstack/react-router';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -41,6 +42,9 @@ const components = {
         {actions}
       </div>
     ) : null,
+  Alert: ({ testId, children }: { testId?: string; children: ReactNode }) => (
+    <div data-testid={testId}>{children}</div>
+  ),
   Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
   ToastProvider: ({ children }: { children: ReactNode }) => children,
 } as unknown as UiComponents;
@@ -95,12 +99,35 @@ function OrdersPage({ loadOrders }: { loadOrders: () => Promise<string> }) {
   );
 }
 
+// A page whose first load throws: in the route's loader, or while it renders.
+function ordersRouter(
+  loadOrders: () => Promise<string>,
+  loadsIn: 'loader' | 'component',
+  queryClient: QueryClient,
+) {
+  const ordersQuery = { queryKey: ['orders'], queryFn: loadOrders };
+  const orders = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/',
+    ...(loadsIn === 'loader' && {
+      loader: () => queryClient.query({ ...ordersQuery, staleTime: 'static' }),
+    }),
+    component: function SuspenseOrdersPage() {
+      return <p>{useSuspenseQuery(ordersQuery).data}</p>;
+    },
+  });
+  const router = createAppRouter(rootRoute.addChildren([orders]), queryClient, {
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+  return <RouterProvider router={router} />;
+}
+
 // `responses`: what `/bff/user` answers per call; the last one repeats.
 function setup(
   responses: (() => Response | Promise<Response>)[],
   channel?: SessionChannel,
   standalone = false,
-  page: ReactNode = <Editor />,
+  page: ReactNode | ((queryClient: QueryClient) => ReactNode) = <Editor />,
 ) {
   const fetch = vi.fn(() => (responses.length > 1 ? responses.shift()! : responses[0]!)());
   const assign = vi.fn();
@@ -128,7 +155,7 @@ function setup(
       telemetry={() => undefined}
       sessionWatch={watch}
     >
-      {page}
+      {typeof page === 'function' ? page(queryClient) : page}
     </ShellProvider>,
   );
   return { fetch, assign, open, watch, queryClient };
@@ -413,6 +440,43 @@ describe('Signing in again in another tab', () => {
     expect(screen.getByLabelText('Note')).toHaveValue('draft');
     expect(loadOrders).toHaveBeenCalledTimes(1);
   });
+
+  it('as the same user loads what the ended session refused', async () => {
+    const [here, other] = channelPair();
+    const loadOrders = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new ApiProblem(401, {}))
+      .mockResolvedValue("Ada's orders");
+    setup([() => json(user)], here, false, <OrdersPage loadOrders={loadOrders} />);
+    await waitFor(() => {
+      expect(loadOrders).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByText('Loading orders')).toBeTruthy();
+
+    other.postMessage('signed-in');
+
+    expect(await screen.findByText("Ada's orders")).toBeTruthy();
+  });
+
+  it.each(['loader', 'component'] as const)(
+    'as the same user shows the page whose %s the ended session refused',
+    async (loadsIn) => {
+      const [here, other] = channelPair();
+      const loadOrders = vi
+        .fn<() => Promise<string>>()
+        .mockRejectedValueOnce(new ApiProblem(401, {}))
+        .mockResolvedValue("Ada's orders");
+      setup([() => json(user)], here, false, (queryClient) =>
+        ordersRouter(loadOrders, loadsIn, queryClient),
+      );
+      expect(await screen.findByTestId('problem')).toBeTruthy();
+
+      other.postMessage('signed-in');
+
+      expect(await screen.findByText("Ada's orders")).toBeTruthy();
+      expect(screen.queryByTestId('problem')).toBeNull();
+    },
+  );
 });
 
 describe('startApp', () => {

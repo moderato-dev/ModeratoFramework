@@ -1,6 +1,5 @@
 # Example: repository, DbContext, registration, migration
 Source: `tests/Banking/src/Banking/Banking.Infrastructure.Database` and `Banking.Database.Migrations`. Contents: repository · DbContext · registration · migration. Module wiring: [example-module.md](example-module.md).
-
 <!-- snippet: account-repository -->
 ```csharp
 // Banking.Infrastructure.Database/Accounts/AccountRepository.cs — EF Core maps the aggregate itself (ADR-0050): load tracked, change, SaveAggregateAsync; schema "banking", PascalCase tables and columns.
@@ -48,7 +47,7 @@ public sealed class BankingDbContext(
         modelBuilder.HasDefaultSchema(BankingNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
-        // … Customer: the same shape, PrimaryAccount as a complex property
+        // … Customer (PrimaryAccount as a complex property) and Transfer: the same shape
         modelBuilder.Entity<Account>(account =>
         {
             account.ToTable("Accounts");
@@ -93,12 +92,13 @@ public static IServiceCollection AddBankingDatabase(this IServiceCollection serv
     // Read at the first DbContext, not now: build-time OpenAPI generation runs Program without connection strings.
     services.AddDbContext<BankingDbContext>(options => options
         .UseSqlServer(configuration.GetConnectionString(BankingNames.ConnectionStringName)
-            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName}."))
+            ?? configuration.GetConnectionString(BankingNames.DefaultConnectionStringName)
+            ?? throw new InvalidOperationException($"No connection string {BankingNames.ConnectionStringName} "
+                + $"or {BankingNames.DefaultConnectionStringName}."))
         .UseTenantIsolation());
     services.AddScoped<ICustomerRepository, CustomerRepository>();
     services.AddScoped<IAccountRepository, AccountRepository>();
-    services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
-    services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
+    // … the transfer repository and the read stores: the same shape
     services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
     return services;
 }
@@ -108,7 +108,8 @@ public static ModuleMessagingBuilder UseBankingDatabase(this ModuleMessagingBuil
     .UseEntityFrameworkOutbox<BankingDbContext>()
     .UseEntityFrameworkAuditing<BankingDbContext>(audit => audit
         .Entity<Customer>("customer", customer => customer.Id)
-        .Entity<Account>("account", account => account.Id));
+        .Entity<Account>("account", account => account.Id)
+        .Entity<Transfer>("transfer", transfer => transfer.Id));
 ```
 
 <!-- snippet: create-banking-tables -->

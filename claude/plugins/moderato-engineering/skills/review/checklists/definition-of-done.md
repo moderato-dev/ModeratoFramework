@@ -23,5 +23,6 @@
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|
 |Docs updated in their one home, same PR (ADR-0014)|`docs-check.mjs` (links, sizes, index) + review|
 |PR title conventional, readable as changelog line|PR title check|
+|A patch on `hotfix/*` breaks nothing: only fixes and patch updates (ADR-0046)|Review|
 |Breaking change has an upgrade guide (+ code fix where possible)|Review|
 |General feedback captured|Human + review|

@@ -247,7 +247,12 @@ public static class BffEndpointRouteBuilderExtensions
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
             new Uri(
                 $"{context.Request.PathBase}{BffDefaults.LogoutPath}?sid={Uri.EscapeDataString(sessionId)}",
-                UriKind.Relative)));
+                UriKind.Relative))
+        {
+            // Another strategy (path, header) may still find a tenant on the API calls.
+            IsTenantMissing = tenantId is null
+                && context.RequestServices.GetService<ITenantResolver>() is ClaimTenantResolver,
+        });
     }
 
     private static async Task<string?> TenantSlugOfAsync(HttpContext context, string? tenantId) =>

@@ -102,6 +102,9 @@ client let everything through. Adding sign-in later: regenerate with `--auth oid
 dotnet test                       # domain and convention tests: nothing needed
 dotnet test -p:ModeratoSlowTests=true   # + integration and flow tests (tests/ModeratoApp.FlowTests: flows across modules): MODERATO_TEST_SQL or Docker
 node scripts/e2e/run.mjs --affected     # Playwright flows (src/e2e) against the running app: MODERATO_TEST_SQL; npx playwright install chromium once
+<!--#if (hangfire || serviceBus) -->
+node scripts/e2e/run.mjs --check-host   # tools/E2eHost (the host on its production adapters, for --full) starts: MODERATO_TEST_SQL
+<!--#endif -->
 ```
 `MODERATO_TEST_SQL` is a server-level connection string; `start-sql.sh` sets it.
 
@@ -128,7 +131,7 @@ dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder;
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Export it in your shell profile: without it every `pnpm` call warns `Failed to replace env in config: ${MODERATO_PACKAGES_TOKEN}` (the GitHub Packages `.npmrc` reads it). Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
-`renovate.json`: weekly update PRs on `develop` and `release/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral). The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a secret: a Mend app repo or org secret on GitHub, `RENOVATE_SECRETS` in the Azure DevOps pipeline (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
+`renovate.json`: weekly update PRs on `develop` and `hotfix/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral). The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a secret: a Mend app repo or org secret on GitHub, `RENOVATE_SECRETS` in the Azure DevOps pipeline (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
 
 `azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.
 `.github/workflows/security.yml`: gitleaks, Trivy, PSRule for Azure (Semgrep and ZAP optional via repository variables); triage in `.gitleaksignore`, `.trivyignore`, `ps-rule.yaml`, every entry with reason and expiry. `renovate.json` keeps actions and tools pinned.

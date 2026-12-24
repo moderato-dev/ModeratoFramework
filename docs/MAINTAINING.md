@@ -30,7 +30,7 @@ A rule lives in a skill (prevention in the plan) and in a check (catching). Chea
 |-|-|
 |IDE / every build|compiler, warnings as errors, `MOD` rules, CA rules, code style|
 |Gate: CI builds, local verify (`dotnet build Moderato.slnx -p:ModeratoStrictAnalysis=true`)|+ gate-only analyzer rules (`Moderato.Strict.globalconfig`, none yet; `ContinuousIntegrationBuild` turns it on)|
-|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend (`src/web`, `src/dotnet/Modules/*/web`) Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); `cli-smoke` (`Moderato.Cli`, the app template's parameters, `CLAUDE.md` and `.claude/`; other template files: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates)|
+|CI = PR gate, ready (non-draft) pull requests or on demand (`ci.yml`, fresh clone; never on push)|always: PR title (Conventional Commits, ADR-0015), version/docs/script checks (incl. package levels, ADR-0042). By changed path (`scripts/lib/ci-changes.mjs`): whitespace, strict .NET build + fast tests, OpenAPI drift (+ `pack-smoke` for packages/SDK/packing); frontend (`src/web`, `src/dotnet/Modules/*/web`) Prettier/typecheck/lint/test/size; `template-smoke` (templates, SDK, generator, packages the templates reference directly; deeper dependencies: nightly); `cli-smoke` (`Moderato.Cli`, the app template's parameters, `CLAUDE.md` and `.claude/`; other template files: nightly); E2E-fast (`e2e-fast.yml`, called: frontend, a module API, the sign-in, templates). `template-smoke` and E2E-fast also start `tools/E2eHost` (`run.mjs --check-host`), the host of E2E-full|
 |On demand before a milestone ends or a release (`nightly.yml`, no schedule)|slow tests (SQL Server), Service Bus emulator, `pack-smoke`, `template-smoke`, `cli-smoke`, Ticketing (build, all tests, frontend), E2E-full (Service Bus + Hangfire)|
 |On demand (`evals.yml`, capped)|skill evals with token counts per story (`claude/EVALS.md`): after a batch of skill/template changes, before a release, when trying another model|
 |On demand|harness change requests on Ticketing (#61)|
@@ -89,7 +89,7 @@ Only `release.yml` makes a version (ADR-0038, #106); committed files stay at `0.
 |Feature|ships with the next weekly release once verified|
 |.NET / Node release|bump `global.json`, `DOTNET_SDK_VERSION`/`NODE_VERSION` in `src/devcontainer/Dockerfile` (the workflow publishes the image), CI|
 
-Versions: framework SemVer, minors never break, apps get one month to move to a new major (decision issue, M4).
+Versions, support window (one month for the previous major) and breaking third-party packages: ADR-0038. App versions: ADR-0046.
 
 ## Dependency updates
 - Dependency updates: Renovate (`renovate.json`, ADR-0037); dashboard issue in the repo. Dependabot only for alerts (repository setting, no `.github/dependabot.yml`; never dismissed). Never both bots.

@@ -63,6 +63,7 @@ The scheduler is not transactional with the database. A job caused by a state ch
 // Banking.Module/BankingModule.cs
 services.AddJobs(Name, jobs => jobs
     .AddJob<PayWelcomeBonusJob>()
+    .AddJob<ExpireTransferJob>()
     .AddJob<PublishDailyBalanceSummaryJob>()
     .AddRecurring(PublishDailyBalanceSummaryJob.Name, new PublishDailyBalanceSummaryArgs(),
         JobSchedule.Cron("0 6 * * *"), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.PerTenant)
