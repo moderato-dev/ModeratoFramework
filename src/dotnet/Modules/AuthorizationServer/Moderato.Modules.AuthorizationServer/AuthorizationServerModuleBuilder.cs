@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.Modules.AuthorizationServer;
 
@@ -20,6 +21,8 @@ public sealed class AuthorizationServerModuleBuilder
 
     internal PermissionGroups Groups { get; } = new();
 
+    internal Action<PermissionOptions> Effects { get; private set; } = _ => { };
+
     /// <summary>Declares a permission group of the app (<c>read</c>, <c>propose</c>, <c>decide</c>): what an
     /// application may ask for, an OAuth scope of that name. A call never gets more than its user may do. A group of
     /// one permission gives access to one use case or tool; the same name again adds to the group.</summary>
@@ -29,6 +32,23 @@ public sealed class AuthorizationServerModuleBuilder
     {
         ArgumentNullException.ThrowIfNull(permissions);
         Groups.Add(name, permissions);
+        return this;
+    }
+
+    /// <summary>As <see cref="AddPermissionGroup(string, IEnumerable{string})"/>, and says what the group does at most:
+    /// AI clients show it with each tool (read-only, destructive) and ask their user first.</summary>
+    /// <param name="name">The name; stored with every connection, so renaming ends the access it gave.</param>
+    /// <param name="effect">What the use cases behind the permissions do at most.</param>
+    /// <param name="permissions">Permissions the modules declare.</param>
+    public AuthorizationServerModuleBuilder AddPermissionGroup(
+        string name,
+        PermissionEffect effect,
+        params IEnumerable<string> permissions)
+    {
+        ArgumentNullException.ThrowIfNull(permissions);
+        string[] added = [.. permissions];
+        Groups.Add(name, added);
+        Effects += options => options.SetEffect(effect, added);
         return this;
     }
 

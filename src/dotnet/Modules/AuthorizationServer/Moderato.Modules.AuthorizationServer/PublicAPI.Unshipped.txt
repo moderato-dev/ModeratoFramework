@@ -33,6 +33,7 @@ Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.get
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.init -> void
 Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.AddPermissionGroup(string! name, Moderato.AspNetCore.Endpoints.PermissionEffect effect, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.AddPermissionGroup(string! name, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseCertificates(System.Func<System.IServiceProvider!, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates!>! certificates) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!

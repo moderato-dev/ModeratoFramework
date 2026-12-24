@@ -40,6 +40,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         var hasTestKeys = settings.Certificates is null
             && (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment(TestingEnvironment));
         services.AddSingleton(settings.Groups);
+        services.Configure(settings.Effects);
         services.Configure<WorkOriginOptions>(origins => origins.ChannelClaimType = ApplicationKinds.ChannelClaimType);
         services.AddOptions<AuthorizationServerOptions>()
             .BindConfiguration(AuthorizationServerDefaults.SectionName)

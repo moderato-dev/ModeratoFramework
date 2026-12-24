@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
+using Moderato.Contracts;
 using Moderato.Modularity;
 
 namespace Moderato.AspNetCore.Mcp.Tests;
@@ -24,6 +25,14 @@ public sealed class StartingWithAMistake
     [Fact]
     public async Task A_class_without_tools_stops_the_start() =>
         await FailsAsync<OtherModule<NoTools>>("NoTools has no method with [McpServerTool]");
+
+    [Fact]
+    public async Task A_tool_that_answers_with_a_whole_list_stops_the_start() =>
+        await FailsAsync<OtherModule<WholeList>>("WholeList.Find answers with a list: return PagedResult<T>");
+
+    [Fact]
+    public async Task A_page_the_client_cannot_choose_stops_the_start() =>
+        await FailsAsync<OtherModule<OnlyTheFirstPage>>("take a PageRequest");
 
     [Fact]
     public async Task An_endpoint_without_tools_stops_the_start() =>
@@ -106,3 +115,17 @@ public sealed class SameName
 }
 
 public sealed class NoTools;
+
+public sealed class WholeList
+{
+    [McpServerTool]
+    [Authorize(Policy = Permissions.AccountsRead)]
+    public static IReadOnlyList<int> Find() => [1, 2];
+}
+
+public sealed class OnlyTheFirstPage
+{
+    [McpServerTool]
+    [Authorize(Policy = Permissions.AccountsRead)]
+    public static PagedResult<int> Find() => PagedResult.Create([1, 2], page: 1, pageSize: 2, totalItems: 9);
+}

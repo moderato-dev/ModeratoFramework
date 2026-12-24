@@ -8,6 +8,7 @@ namespace Moderato.AspNetCore.Endpoints;
 public sealed class PermissionOptions
 {
     private readonly List<string> _permissions = [];
+    private readonly Dictionary<string, PermissionEffect> _effects = new(StringComparer.Ordinal);
     private readonly List<Func<object, IServiceProvider?>> _requests = [];
 
     /// <summary>
@@ -31,6 +32,22 @@ public sealed class PermissionOptions
         ArgumentNullException.ThrowIfNull(services);
         _requests.Add(resource => resource is TRequest request ? services(request) : null);
     }
+
+    /// <summary>Says what the use cases behind these permissions do at most; the permission groups of the authorization
+    /// server do it for theirs. A permission named twice keeps the smallest effect: it is the same permission in a
+    /// larger group.</summary>
+    /// <param name="effect">What they do at most.</param>
+    /// <param name="permissions">The permissions.</param>
+    public void SetEffect(PermissionEffect effect, params IEnumerable<string> permissions)
+    {
+        ArgumentNullException.ThrowIfNull(permissions);
+        foreach (var permission in permissions)
+            _effects[permission] = EffectOf(permission) is { } known && known < effect ? known : effect;
+    }
+
+    /// <summary>What the use cases behind <paramref name="permission"/> do at most; <c>null</c>: nobody said.</summary>
+    public PermissionEffect? EffectOf(string permission) =>
+        _effects.TryGetValue(permission, out var effect) ? effect : null;
 
     internal IServiceProvider? ServicesOf(object? resource) =>
         resource switch

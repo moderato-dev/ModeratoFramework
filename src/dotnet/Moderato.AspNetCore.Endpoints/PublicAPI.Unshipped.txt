@@ -40,12 +40,18 @@ Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleEndpointMetadata(stri
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleName.get -> string!
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleName.init -> void
 Moderato.AspNetCore.Endpoints.PageDefaults
+Moderato.AspNetCore.Endpoints.PermissionEffect
+Moderato.AspNetCore.Endpoints.PermissionEffect.Changes = 1 -> Moderato.AspNetCore.Endpoints.PermissionEffect
+Moderato.AspNetCore.Endpoints.PermissionEffect.Destroys = 2 -> Moderato.AspNetCore.Endpoints.PermissionEffect
+Moderato.AspNetCore.Endpoints.PermissionEffect.Reads = 0 -> Moderato.AspNetCore.Endpoints.PermissionEffect
 Moderato.AspNetCore.Endpoints.PermissionOptions
 Moderato.AspNetCore.Endpoints.PermissionOptions.AddRequest<TRequest>(System.Func<TRequest!, System.IServiceProvider?>! services) -> void
 Moderato.AspNetCore.Endpoints.PermissionOptions.ClaimType.get -> string!
 Moderato.AspNetCore.Endpoints.PermissionOptions.ClaimType.set -> void
+Moderato.AspNetCore.Endpoints.PermissionOptions.EffectOf(string! permission) -> Moderato.AspNetCore.Endpoints.PermissionEffect?
 Moderato.AspNetCore.Endpoints.PermissionOptions.PermissionOptions() -> void
 Moderato.AspNetCore.Endpoints.PermissionOptions.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Endpoints.PermissionOptions.SetEffect(Moderato.AspNetCore.Endpoints.PermissionEffect effect, params System.Collections.Generic.IEnumerable<string!>! permissions) -> void
 Moderato.AspNetCore.Endpoints.PermissionServiceCollectionExtensions
 Moderato.AspNetCore.Endpoints.RequiresAccessTokenMetadata
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata

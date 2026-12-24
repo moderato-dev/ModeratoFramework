@@ -1,9 +1,15 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Validation;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Server;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Localization;
+using Moderato.StronglyTypedValues;
 
 namespace Moderato.AspNetCore.Mcp;
 
@@ -24,10 +30,26 @@ public static class McpHostApplicationBuilderExtensions
             return mcp;
 
         services.AddSingleton(_ => new McpEndpoints());
-        services.AddSingleton(provider => new PrimitiveFactory(provider));
+        services.AddSingleton(provider => new McpJson(
+            provider.GetRequiredService<IOptions<JsonOptions>>(),
+            provider.GetServices<IStronglyTypedValueCatalog>()));
+        services.AddSingleton(provider => new PrimitiveFactory(
+            provider,
+            provider.GetRequiredService<McpJson>(),
+            provider.GetRequiredService<IOptions<PermissionOptions>>()));
+        services.AddSingleton(provider => new ProblemText(
+            provider.GetRequiredService<DomainErrorLocalizer>(),
+            provider.GetRequiredService<JsonStringLocalizerFactory>()));
+        services.AddSingleton(provider => new ToolArguments(
+            provider.GetRequiredService<McpJson>(),
+            provider.GetRequiredService<ProblemText>(),
+            provider.GetRequiredService<IOptions<ValidationOptions>>()));
         services.AddSingleton<IHostedService>(
             provider => new McpEndpointCheck(provider, provider.GetRequiredService<McpEndpoints>()));
         services.AddModeratoEndpoints();
+        services.AddModeratoProblemDetails();
+        services.Configure<ModeratoLocalizationOptions>(
+            options => options.AddFrameworkResources(typeof(IModuleWithMcp).Assembly));
         services.Configure<PermissionOptions>(options => options.AddRequest<MessageContext>(call => call.Services));
         services.PostConfigure<HttpServerTransportOptions>(options =>
         {
@@ -41,6 +63,9 @@ public static class McpHostApplicationBuilderExtensions
         });
         return mcp
             .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
-            .AddAuthorizationFilters();
+            .AddAuthorizationFilters()
+            .WithRequestFilters(filters => filters
+                .AddCallToolFilter(AnswerErrors.OfTool)
+                .AddReadResourceFilter(AnswerErrors.OfResource));
     }
 }

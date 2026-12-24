@@ -14,8 +14,8 @@ builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
     .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
         newVersionMakesTokensAfter: TimeSpan.FromDays(30))
-    .AddPermissionGroup("read", CatalogPermissions.Read, ReservationsPermissions.Read)
-    .AddPermissionGroup("propose", ReservationsPermissions.OrdersPropose));
+    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read, ReservationsPermissions.Read)
+    .AddPermissionGroup("propose", PermissionEffect.Changes, ReservationsPermissions.OrdersPropose));
 ```
 ```json
 "Moderato": { "AuthorizationServer": {
@@ -40,6 +40,7 @@ await applications.RegisterAsync(new ApplicationRegistration("reporting", Applic
 ## Permission groups
 - The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions.
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
+- The effect (`Reads`, `Changes`, `Destroys`) is optional: AI clients show it with each tool ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md#annotations)).
 - A group taken from an application stops at its next token. A new one needs a new connection.
 - One permission in a group = access to one use case or tool. A permission no module declares: the host does not start.
 - Own code that reads the user's rights past the principal (an own `IUnitAccess`) also asks `Principal.IsWithinPermissionLimit(permission)`.

@@ -1,0 +1,14 @@
+{
+  "mcp.argument-missing": "Cet argument est obligatoire.",
+  "mcp.argument-unknown": "Cet outil n’a pas cet argument.",
+  "mcp.value-invalid": "La valeur n’a pas le type de cet argument.",
+  "mcp.solution-add-argument": "Appelez à nouveau l’outil avec cet argument.",
+  "mcp.solution-known-arguments": "{count, plural, =0 {Omettez-le.} other {Omettez-le ou utilisez l’un de ceux-ci : {arguments}.}}",
+  "mcp.solution-follow-schema": "Appelez à nouveau l’outil avec une valeur conforme à son schéma d’entrée.",
+  "mcp.solution-correct-value": "Corrigez la valeur et réessayez.",
+  "mcp.solution-correct-reference": "Cherchez l’élément visé avec un outil qui le liste ou le trouve, puis réessayez.",
+  "mcp.solution-find-it": "Cherchez le bon identifiant avec un outil qui le liste ou le trouve. Il est peut-être invisible pour cet utilisateur.",
+  "mcp.solution-read-state": "Lisez d’abord l’état actuel. Ne répétez pas le même appel : il ne fonctionne que dans un autre état.",
+  "mcp.solution-follow-rule": "Modifiez l’appel pour respecter la règle, ou expliquez à l’utilisateur pourquoi c’est impossible.",
+  "mcp.solution-read-again": "Quelqu’un l’a modifié entre-temps : relisez-le, puis répétez l’appel sur les nouvelles données."
+}

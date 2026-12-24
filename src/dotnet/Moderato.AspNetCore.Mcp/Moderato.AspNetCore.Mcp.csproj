@@ -9,6 +9,15 @@
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- WithWorkChannel: calls come in over `mcp`. -->
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- Data annotations of the arguments, as for endpoints. -->
+    <ProjectReference Include="../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
+    <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <ProjectReference Include="../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <!-- The rule and the solution of an error in the language of the call (locales/*.json). -->
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
   </ItemGroup>

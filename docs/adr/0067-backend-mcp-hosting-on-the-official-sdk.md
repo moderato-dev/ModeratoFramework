@@ -13,6 +13,7 @@ Accepted · backend · 2026-12-23
 - Transport: Streamable HTTP, stateless. Everything a tool needs comes with each call (tenant and unit from the address or token, ids as parameters).
 - Tools use the SDK attributes: `[McpServerToolType]`, `[McpServerTool]`, `[Authorize(Policy = ...)]`. A tool is a thin adapter to one use case and holds no rules.
 - Moderato adds only what the SDK lacks, as SDK filters: `Result` → MCP answer with field, rule and solution (#307), audit and metrics (#308).
+- An error is text, not structured content: clients check structured content against the output schema of the tool.
 - Modules register their tools explicitly. The client app chooses the address (under the tenant, an own host, or one for the whole app) and how tools are grouped into endpoints (#306); no default.
 
 |Use|Later (#311, #312)|Do not use|

@@ -11,6 +11,9 @@
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
     <!-- Test sign-in with permission and tenant claims. -->
     <ProjectReference Include="../../src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <!-- The ID in Orders.cs is real generator output. -->
+    <ProjectReference Include="../../src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
