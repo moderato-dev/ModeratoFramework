@@ -83,7 +83,9 @@ internal sealed class UnitFilterConvention(
             entityType.Builder.HasIndex([.. tenant, UnitOwnership.KeyOf(stored)]);
         }
 
-        entityType.Builder.HasQueryFilter(UnitOwnership.QueryFilterName, FilterOf(entityType.ClrType, owner));
+        entityType.Builder.HasQueryFilter(
+            UnitOwnership.FilterNameOf(entityType.Name),
+            FilterOf(entityType.ClrType, owner));
     }
 
     private void CheckTenant(IConventionEntityType entityType)

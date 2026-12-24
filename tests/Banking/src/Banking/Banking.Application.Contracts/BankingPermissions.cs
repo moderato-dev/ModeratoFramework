@@ -31,6 +31,9 @@ public static class BankingPermissions
     /// <summary>Deposit and withdraw.</summary>
     public const string AccountsTransact = "banking.accounts.transact";
 
+    /// <summary>Read the safe deposit boxes of the branches the user has it on.</summary>
+    public const string BoxesRead = "banking.boxes.read";
+
     /// <summary>Every permission of the module, for <c>AddPermissions</c>.</summary>
     public static IReadOnlyList<string> All { get; } =
         [
@@ -41,6 +44,7 @@ public static class BankingPermissions
             AccountsRead,
             AccountsReadOwn,
             AccountsManage,
-            AccountsTransact
+            AccountsTransact,
+            BoxesRead
         ];
 }

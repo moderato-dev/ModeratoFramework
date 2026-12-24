@@ -27,6 +27,15 @@ public sealed class KeepingTheIsolationFilters : IDisposable
                     public static int SetCommandTimeout(this string database, int seconds) => 0;
                 }
             }
+            namespace Moderato.Units.Abstractions
+            {
+                public sealed class VisibleUnits
+                {
+                    public static VisibleUnits Everywhere() => new();
+                    public static VisibleUnits Of(params int[] units) => new();
+                    public bool Contains(int unit) => true;
+                }
+            }
             """);
 
     public void Dispose() => _sample.Dispose();
@@ -61,6 +70,10 @@ public sealed class KeepingTheIsolationFilters : IDisposable
         var infrastructure = Infrastructure("""
             public sealed class EveryFilter { public string Read() => "Items".IgnoreQueryFilters(); }
             public sealed class TheUnitFilter { public string Read() => "Items".IgnoreQueryFilters(["Moderato.Unit"]); }
+            public sealed class OneUnitFilter
+            {
+                public string Read() => "Items".IgnoreQueryFilters(["Moderato.Unit:Board.Item"]);
+            }
             public sealed class TheTenantFilter
             {
                 public string Read() => "Items".IgnoreQueryFilters(["Moderato.Tenant"]);
@@ -77,8 +90,53 @@ public sealed class KeepingTheIsolationFilters : IDisposable
             ModuleConventions.For(module => module.Infrastructure(infrastructure)).QueriesKeepTheIsolationFilters());
 
         Assert.All(
-            ["EveryFilter", "TheUnitFilter", "TheTenantFilter", "RawWrite", "RawRead", "OwnConnection"],
+            [
+                "EveryFilter",
+                "TheUnitFilter",
+                "OneUnitFilter",
+                "TheTenantFilter",
+                "RawWrite",
+                "RawRead",
+                "OwnConnection",
+            ],
             name => Assert.Contains($"Board.Infrastructure.{name} calls", message, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_list_over_units_never_makes_its_own_filter_on_what_the_user_may_see()
+    {
+        var infrastructure = Infrastructure("""
+            public sealed class AskedAccess
+            {
+                public bool Read(Moderato.Units.Abstractions.VisibleUnits visible) => visible.Contains(1);
+            }
+            public sealed class EveryUnit
+            {
+                public object Read() => Moderato.Units.Abstractions.VisibleUnits.Everywhere();
+            }
+            public sealed class ChosenUnits
+            {
+                public object Read() => Moderato.Units.Abstractions.VisibleUnits.Of(1, 2);
+            }
+            """);
+        var application = _sample.Add("Board.Application", """
+            namespace Board.Application
+            {
+                public sealed class EveryItemHandler
+                {
+                    public object Handle() => Moderato.Units.Abstractions.VisibleUnits.Everywhere();
+                }
+            }
+            """);
+
+        var message = Violations.Of(() => ModuleConventions
+            .For(module => module.Application(application).Infrastructure(infrastructure))
+            .QueriesKeepTheIsolationFilters());
+
+        Assert.All(
+            ["Infrastructure.EveryUnit", "Infrastructure.ChosenUnits", "Application.EveryItemHandler"],
+            name => Assert.Contains($"Board.{name} calls VisibleUnits.", message, StringComparison.Ordinal));
+        Assert.DoesNotContain("AskedAccess", message, StringComparison.Ordinal);
     }
 
     [Fact]

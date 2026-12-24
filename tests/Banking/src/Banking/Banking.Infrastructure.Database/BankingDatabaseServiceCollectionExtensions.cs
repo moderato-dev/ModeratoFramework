@@ -1,11 +1,13 @@
 using Banking.Application.Accounts;
 using Banking.Application.Customers;
+using Banking.Application.SafeDepositBoxes;
 using Banking.Domain.Accounts;
 using Banking.Domain.Customers;
 using Banking.Domain.Shared;
 using Banking.Domain.Transfers;
 using Banking.Infrastructure.Database.Accounts;
 using Banking.Infrastructure.Database.Customers;
+using Banking.Infrastructure.Database.SafeDepositBoxes;
 using Banking.Infrastructure.Database.Transfers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +38,8 @@ public static class BankingDatabaseServiceCollectionExtensions
         services.AddScoped<ITransferRepository, TransferRepository>();
         services.AddScoped<IEligibleCustomersReadStore, EligibleCustomersReadStore>();
         services.AddScoped<ICustomerAccountsReadStore, CustomerAccountsReadStore>();
+        services.AddScoped<IBoxesInRegionReadStore, BoxesInRegionReadStore>();
+        services.AddUnitTree<BankingDbContext>();
         // </snippet-hide>
         services.AddEntityFrameworkIdempotency<BankingDbContext>(BankingNames.Module);
         return services;

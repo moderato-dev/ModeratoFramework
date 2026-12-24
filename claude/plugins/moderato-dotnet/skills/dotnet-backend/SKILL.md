@@ -42,6 +42,7 @@ paths:
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Units below the tenant (workspace, branch): own data per unit|[units.md](references/units.md)|
+|Roles per unit, lists over several units|[units-access.md](references/units-access.md)|
 |Audit, personal data|[audit.md](references/audit.md)|
 |Build, packages, code layout, dates, config, DI, health, limits, authz|[platform.md](references/platform.md)|
 |Example: domain, errors, translations|[example-domain.md](references/example-domain.md)|

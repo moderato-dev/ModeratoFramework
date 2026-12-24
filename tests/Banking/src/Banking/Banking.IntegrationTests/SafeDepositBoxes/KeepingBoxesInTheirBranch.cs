@@ -1,4 +1,6 @@
 using Banking.Application.Contracts.Branches;
+using Banking.Application.Contracts.SafeDepositBoxes;
+using Banking.Application.SafeDepositBoxes;
 using Banking.Domain.Customers;
 using Banking.Domain.SafeDepositBoxes;
 using Banking.Domain.Shared.Customers;
@@ -7,7 +9,9 @@ using Banking.Infrastructure.Database;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 using Moderato.Units;
+using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Banking.IntegrationTests.SafeDepositBoxes;
@@ -51,6 +55,17 @@ public sealed class KeepingBoxesInTheirBranch(
         return box.Id;
     }
 
+    private Task<PagedResult<BoxListItem>> InRegionAsync(UnitId region, Func<UnitTree, VisibleUnits> access) =>
+        api.InTenantAsync(BankingApi.Acme, async services =>
+        {
+            services.GetRequiredService<UnitContextAccessor>().Set(UnitPath.Of<Region>(region));
+            var tree = await services.GetRequiredService<IUnitTree>().GetAsync(Cancellation);
+            return await new BoxesInRegionHandler(
+                    new FixedAccess(access(tree)),
+                    services.GetRequiredService<IBoxesInRegionReadStore>())
+                .HandleAsync(new PageRequest(), Cancellation);
+        });
+
     private Task<bool> IsVisibleAsync(UnitId region, UnitId branch, SafeDepositBoxId box) =>
         InBranchAsync(
             region,
@@ -89,5 +104,29 @@ public sealed class KeepingBoxesInTheirBranch(
 
         Assert.Equal(1, region);
         Assert.Equal(coast, stored);
+    }
+
+    [Fact]
+    public async Task A_list_over_a_region_shows_the_branches_the_user_may_see()
+    {
+        var (region, ghent, bruges, elsewhere) = (NewId(), NewId(), NewId(), NewId());
+        var box = await RentAsync(region, ghent, bruges);
+        await RentAsync(elsewhere, NewId());
+
+        var everything = await InRegionAsync(region, VisibleUnits.Everywhere);
+        var ofGhent = await InRegionAsync(region, tree => VisibleUnits.Of(tree, [ghent]));
+        var ofBruges = await InRegionAsync(region, tree => VisibleUnits.Of(tree, [bruges]));
+
+        Assert.Equal((box, ghent), everything.Items.Select(item => (item.Id, item.BranchId)).Single());
+        Assert.Equal(box, ofGhent.Items.Single().Id);
+        Assert.Empty(ofBruges.Items);
+    }
+
+    private sealed class FixedAccess(
+        VisibleUnits visible
+    ) : IUnitAccess
+    {
+        public ValueTask<VisibleUnits> GetAsync(string permission, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(visible);
     }
 }

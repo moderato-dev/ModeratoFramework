@@ -9,6 +9,7 @@ using Banking.Application.Contracts;
 using Banking.Application.Contracts.Accounts;
 using Banking.Application.Contracts.Transfers;
 using Banking.Application.Customers;
+using Banking.Application.SafeDepositBoxes;
 using Banking.Application.Customers.EventHandlers;
 using Banking.Application.Transfers;
 using Banking.Application.Transfers.EventHandlers;
@@ -147,6 +148,7 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<WithdrawHandler>()
         .AddScoped<StartTransferHandler>()
         .AddScoped<GetTransferHandler>()
+        .AddScoped<BoxesInRegionHandler>()
         // </snippet-hide>
         .AddScoped<CloseAccountHandler>();
 }
