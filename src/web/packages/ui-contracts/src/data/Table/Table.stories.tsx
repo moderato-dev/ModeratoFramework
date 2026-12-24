@@ -1,4 +1,4 @@
-import type { TableColumn, TableSort } from '../../index.js';
+import type { TableColumn, TableProps, TableSort } from '../../index.js';
 import { Badge, EmptyState, Table } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
@@ -40,7 +40,22 @@ const columns: TableColumn<Account>[] = [
   },
 ];
 
-function SortableTable({ selection }: { selection?: boolean }) {
+export const Basic: Story = {
+  render: () => (
+    <Table
+      caption="Accounts"
+      columns={[
+        { id: 'name', header: 'Name', cell: (account) => account.name, isRowHeader: true },
+        { id: 'iban', header: 'IBAN', cell: (account) => account.iban },
+      ]}
+      rows={accounts}
+      getRowId={(account) => account.id}
+      emptyState={<EmptyState title="No accounts yet" />}
+    />
+  ),
+};
+
+function SortableTable(props: Pick<TableProps<Account>, 'selectionMode' | 'onRowAction'>) {
   const [sort, setSort] = useState<TableSort>({ column: 'name', direction: 'ascending' });
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const rows = [...accounts].sort((a, b) => {
@@ -55,15 +70,15 @@ function SortableTable({ selection }: { selection?: boolean }) {
       getRowId={(a) => a.id}
       sort={sort}
       onSortChange={setSort}
-      {...(selection
-        ? { selectionMode: 'multiple' as const, selectedIds, onSelectionChange: setSelectedIds }
-        : { onRowAction: fn() })}
+      selectedIds={selectedIds}
+      onSelectionChange={setSelectedIds}
+      {...props}
     />
   );
 }
 
-export const Sortable: Story = { render: () => <SortableTable /> };
-export const WithSelection: Story = { render: () => <SortableTable selection /> };
+export const Sortable: Story = { render: () => <SortableTable onRowAction={fn()} /> };
+export const WithSelection: Story = { render: () => <SortableTable selectionMode="multiple" /> };
 export const Loading: Story = {
   render: () => (
     <Table caption="Accounts" columns={columns} rows={[]} getRowId={(a) => a.id} isLoading />

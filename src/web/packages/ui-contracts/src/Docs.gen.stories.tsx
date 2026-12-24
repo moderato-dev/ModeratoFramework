@@ -1,0 +1,40 @@
+// Generated from the contracts: node scripts/component-docs.mjs
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ContractDocs } from './contract-docs.js';
+
+const meta = { title: 'Docs' } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Button: Story = { render: () => <ContractDocs name="Button" /> };
+export const Link: Story = { render: () => <ContractDocs name="Link" /> };
+export const TextField: Story = { render: () => <ContractDocs name="TextField" /> };
+export const NumberField: Story = { render: () => <ContractDocs name="NumberField" /> };
+export const Select: Story = { render: () => <ContractDocs name="Select" /> };
+export const Checkbox: Story = { render: () => <ContractDocs name="Checkbox" /> };
+export const Switch: Story = { render: () => <ContractDocs name="Switch" /> };
+export const RadioGroup: Story = { render: () => <ContractDocs name="RadioGroup" /> };
+export const DateField: Story = { render: () => <ContractDocs name="DateField" /> };
+export const Combobox: Story = { render: () => <ContractDocs name="Combobox" /> };
+export const Form: Story = { render: () => <ContractDocs name="Form" /> };
+export const Field: Story = { render: () => <ContractDocs name="Field" /> };
+export const ErrorSummary: Story = { render: () => <ContractDocs name="ErrorSummary" /> };
+export const Dialog: Story = { render: () => <ContractDocs name="Dialog" /> };
+export const Popover: Story = { render: () => <ContractDocs name="Popover" /> };
+export const Menu: Story = { render: () => <ContractDocs name="Menu" /> };
+export const Tabs: Story = { render: () => <ContractDocs name="Tabs" /> };
+export const Pagination: Story = { render: () => <ContractDocs name="Pagination" /> };
+export const DescriptionList: Story = { render: () => <ContractDocs name="DescriptionList" /> };
+export const Spinner: Story = { render: () => <ContractDocs name="Spinner" /> };
+export const Progress: Story = { render: () => <ContractDocs name="Progress" /> };
+export const Alert: Story = { render: () => <ContractDocs name="Alert" /> };
+export const Badge: Story = { render: () => <ContractDocs name="Badge" /> };
+export const ToastProvider: Story = { render: () => <ContractDocs name="ToastProvider" /> };
+export const Stack: Story = { render: () => <ContractDocs name="Stack" /> };
+export const Grid: Story = { render: () => <ContractDocs name="Grid" /> };
+export const Card: Story = { render: () => <ContractDocs name="Card" /> };
+export const Heading: Story = { render: () => <ContractDocs name="Heading" /> };
+export const Text: Story = { render: () => <ContractDocs name="Text" /> };
+export const EmptyState: Story = { render: () => <ContractDocs name="EmptyState" /> };
+export const PageHeader: Story = { render: () => <ContractDocs name="PageHeader" /> };
+export const Table: Story = { render: () => <ContractDocs name="Table" /> };

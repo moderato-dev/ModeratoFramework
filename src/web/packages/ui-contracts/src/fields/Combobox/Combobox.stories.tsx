@@ -1,3 +1,4 @@
+import type { ComboboxProps } from '../../index.js';
 import { Combobox, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ const customers = [
   { id: 'c3', label: 'Alan Turing', description: 'CUST-003' },
 ];
 
-function SearchingCombobox({ error, isLoading }: { error?: string; isLoading?: boolean }) {
+function SearchingCombobox(props: Partial<ComboboxProps>) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState('');
   const items = customers.filter((c) => c.label.toLowerCase().includes(inputValue.toLowerCase()));
@@ -20,14 +21,13 @@ function SearchingCombobox({ error, isLoading }: { error?: string; isLoading?: b
     <Combobox
       name="customer"
       label="Customer"
-      items={isLoading ? [] : items}
+      items={items}
       selectedId={selectedId}
       onSelectionChange={setSelectedId}
       inputValue={inputValue}
       onInputChange={setInputValue}
       emptyText="No customers found."
-      {...(isLoading ? { isLoading } : {})}
-      {...(error ? { error, isRequired: true } : {})}
+      {...props}
     />
   );
 }
@@ -36,8 +36,8 @@ export const ComboboxStates: Story = {
   render: () => (
     <Stack gap="lg">
       <SearchingCombobox />
-      <SearchingCombobox error="Choose a customer." />
-      <SearchingCombobox isLoading />
+      <SearchingCombobox error="Choose a customer." isRequired />
+      <SearchingCombobox items={[]} isLoading />
     </Stack>
   ),
 };
