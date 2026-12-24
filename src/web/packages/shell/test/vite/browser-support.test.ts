@@ -19,7 +19,10 @@ describe('The browser support plugin', () => {
     rmSync(work, { recursive: true, force: true });
   });
 
-  async function run(browserslist: string[], file: 'package.json' | '.browserslistrc' = 'package.json') {
+  async function run(
+    browserslist: string[],
+    file: 'package.json' | '.browserslistrc' = 'package.json',
+  ) {
     work = mkdtempSync(join(tmpdir(), 'moderato-browser-support-'));
     const inPackage = file === 'package.json';
     writeFileSync(
