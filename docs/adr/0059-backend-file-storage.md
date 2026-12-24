@@ -36,6 +36,7 @@ events.MapFileUpload("/{id}/floorplan/upload", Floorplan).RequireAuthorization(E
 - States: `Pending` → `Scanning` → `Clean` / `Infected` / `ScanFailed`. Only `Clean` is usable. The framework's record is the verdict, not storage tags; it stores the signature version.
 - Infected: to the container `quarantine`, kept 30 days (adjustable) as evidence, security audit; administrators are alerted through a metric and an error log.
 - Defender: the index tags of the blob are read once as its answer, not kept as the verdict. No Event Grid: that needs a public endpoint or another SDK. Only Defender may write tags; the upload link cannot.
+- A verdict counts only for the accepted bytes: content in the zone is written once and never replaced, and after a clean answer its SHA-256 must still match, else `ScanFailed`.
 - Fail closed: scanner down or late → retries, then `ScanFailed`. Deadline 15 minutes, adjustable per action.
 - Scanner port with adapters: Defender for Storage, an explicit "none", and Dev (EICAR; Development and Testing only). An app with uploads does not start without a choice, in any environment. ClamAV and GuardDuty fit the port and come later (#336).
 

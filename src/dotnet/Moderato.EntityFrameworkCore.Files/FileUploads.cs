@@ -89,8 +89,12 @@ internal sealed class FileUploads(
         {
             try
             {
-                await storage.WriteAsync(FileUploadOptions.ZoneContainer, path, hashing, cancellationToken)
-                    .ConfigureAwait(false);
+                // Never replaced: what is judged later are the bytes that were accepted.
+                if (!await storage.TryCreateAsync(FileUploadOptions.ZoneContainer, path, hashing, cancellationToken)
+                    .ConfigureAwait(false))
+                {
+                    return (FileContentError)new FileErrors.AlreadyUploaded();
+                }
             }
             catch (Exception) when (hashing.IsTooLong)
             {
@@ -142,16 +146,16 @@ internal sealed class FileUploads(
     {
         if (read.Count != file.Size)
         {
-            await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);
-            return (FileContentError)new FileErrors.SizeMismatch(file.Size);
+            return await RefuseAsync(file, path, new FileErrors.SizeMismatch(file.Size), cancellationToken)
+                .ConfigureAwait(false);
         }
 
         var extension = FileType.ExtensionOf(file.Name);
         var type = upload.Types.FirstOrDefault(type => type.Extensions.Contains(extension));
         if (type?.Fits(read.Start) is not true)
         {
-            await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);
-            return (FileContentError)new FileErrors.ContentMismatch(extension);
+            return await RefuseAsync(file, path, new FileErrors.ContentMismatch(extension), cancellationToken)
+                .ConfigureAwait(false);
         }
 
         var now = time.GetUtcNow();
@@ -165,12 +169,33 @@ internal sealed class FileUploads(
         }
         catch (DbUpdateConcurrencyException)
         {
-            // Two requests sent the content; the pick-up compares the hash, so whichever bytes stayed are checked.
+            // Another request accepted or refused the content first.
             return (FileContentError)new FileErrors.AlreadyUploaded();
         }
 
         scans.Notify();
         return file.ToStoredFile();
+    }
+
+    // The record first, guarded by its version: content that was accepted is never deleted, so never replaced either.
+    private async Task<Result<StoredFile, FileContentError>> RefuseAsync(
+        FileRow file,
+        FilePath path,
+        FileContentError error,
+        CancellationToken cancellationToken)
+    {
+        records.Db.Remove(file);
+        try
+        {
+            await records.Db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return (FileContentError)new FileErrors.AlreadyUploaded();
+        }
+
+        await storage.DeleteAsync(FileUploadOptions.ZoneContainer, path, cancellationToken).ConfigureAwait(false);
+        return error;
     }
 
     // Until the action is saved only the uploader has rights, and only to follow the upload.

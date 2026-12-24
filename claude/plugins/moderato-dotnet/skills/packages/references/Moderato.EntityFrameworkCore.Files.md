@@ -44,7 +44,7 @@ public sealed class CleanUpFilesJob(
 ## Behaviour
 |Step|What happens|
 |-|-|
-|Content received|SHA-256 and size in the record; another size than announced, or a start that does not fit the type (`FileType.Signatures`), is refused|
+|Content received|SHA-256 and size in the record; another size than announced, or a start that does not fit the type (`FileType.Signatures`), is refused and ends the upload: start again. Accepted content is never replaced|
 |Pick-up|The handler checks uploader, purpose and state; after the commit the message copies the content from zone to final container and compares the SHA-256: content changed after the check never leaves the zone|
 |Same file, same owner again|No error, nothing changes|
 |Remove, owner deleted|Record and content go after the commit, through the outbox|
@@ -57,6 +57,7 @@ Runs in every host with `HostEntityFrameworkFiles`; hosts never scan the same fi
 |Answer of the scanner|File|
 |-|-|
 |Clean|`Clean`; scanner, time and signature version in the record|
+|Clean, but the zone holds other content than was accepted (SHA-256)|`ScanFailed`|
 |Threat|`Infected`: to the container `quarantine`, security audit (threat, hash, purpose, uploader, scanner), error log, metric `moderato.files.infected`|
 |Waiting, failure or exception|Asked again after 2 seconds, then less often, at most a minute apart|
 |None before the `ScanDeadline` of the definition (15 minutes)|`ScanFailed`: security audit, error log, metric `moderato.files.scan_failed`; the user uploads again|

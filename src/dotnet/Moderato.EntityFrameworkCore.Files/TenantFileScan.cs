@@ -46,7 +46,7 @@ internal sealed partial class TenantFileScan(
 
     private async Task JudgeAsync(FileRow file, CancellationToken cancellationToken)
     {
-        FileScanResult result = time.GetUtcNow() < file.ScanDeadline
+        FileScanResult? result = time.GetUtcNow() < file.ScanDeadline
             ? await AskAsync(file, cancellationToken).ConfigureAwait(false)
             : new ScanWaiting();
         var now = time.GetUtcNow();
@@ -58,6 +58,10 @@ internal sealed partial class TenantFileScan(
             case ScanThreat threat:
                 file.Threat = Shorten(threat.Threat, FilesModelBuilderExtensions.ThreatMaxLength);
                 Judge(file, FileState.Infected, threat.SignatureVersion, now);
+                break;
+            case null:
+                LogContentChanged(logger, file.Id);
+                Judge(file, FileState.ScanFailed, signatureVersion: null, now);
                 break;
             case ScanFailure failure:
                 LogNoVerdict(logger, file.Id, scanner.Name, failure.Reason);
@@ -77,25 +81,53 @@ internal sealed partial class TenantFileScan(
         Alert(file);
     }
 
+    // Null: clean, but the zone no longer holds the content that was accepted.
     [SuppressMessage("Design", "CA1031", Justification = "Whatever the scanner throws is no verdict.")]
-    private async Task<FileScanResult> AskAsync(FileRow file, CancellationToken cancellationToken)
+    private async Task<FileScanResult?> AskAsync(FileRow file, CancellationToken cancellationToken)
     {
         using var timeout = new CancellationTokenSource(AttemptOf(file, time.GetUtcNow()), time);
         using var attempt = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, cancellationToken);
         try
         {
             // WaitAsync: also for a scanner that does not look at the token.
-            return await storage.ScanAsync(
+            var result = await storage.ScanAsync(
                 FileUploadOptions.ZoneContainer,
                 FilePath.Parse(file.Path, null),
                 file.Size,
                 file.ReceivedAt!.Value,
                 attempt.Token).WaitAsync(attempt.Token).ConfigureAwait(false);
+            if (result is not ScanClean || await HoldsAcceptedContentAsync(file, attempt.Token).ConfigureAwait(false))
+                return result;
+
+            return null;
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogAttemptFailed(logger, exception, file.Id, scanner.Name);
             return new ScanWaiting();
+        }
+    }
+
+    // After the verdict: a scanner names a place, not the bytes it saw.
+    private async Task<bool> HoldsAcceptedContentAsync(FileRow file, CancellationToken cancellationToken)
+    {
+        if (await storage.OpenReadAsync(
+            FileUploadOptions.ZoneContainer,
+            FilePath.Parse(file.Path, null),
+            cancellationToken).ConfigureAwait(false) is not { } content)
+        {
+            return false;
+        }
+
+        await using var stream = content.Stream.ConfigureAwait(false);
+        if (content.Length != file.Size)
+            return false;
+
+        var hashing = new HashingStream(content.Stream, file.Size);
+        await using (hashing.ConfigureAwait(false))
+        {
+            await hashing.CopyToAsync(Stream.Null, cancellationToken).ConfigureAwait(false);
+            return hashing.Hash() == file.Hash;
         }
     }
 
@@ -170,12 +202,15 @@ internal sealed partial class TenantFileScan(
     [LoggerMessage(LogLevel.Warning, "Scanner {Scanner} has no verdict on file {FileId}: {Reason}")]
     private static partial void LogNoVerdict(ILogger logger, Guid fileId, string scanner, string reason);
 
+    [LoggerMessage(LogLevel.Error, "The content of file {FileId} changed after it was accepted.")]
+    private static partial void LogContentChanged(ILogger logger, Guid fileId);
+
     [LoggerMessage(LogLevel.Error, "File {FileId} ({Purpose}) holds malware ({Threat}); it goes to the quarantine.")]
     private static partial void LogInfected(ILogger logger, Guid fileId, string purpose, string? threat);
 
     [LoggerMessage(
         LogLevel.Error,
-        "File {FileId} ({Purpose}) got no verdict of {Scanner} before its deadline; it counts as unsafe.")]
+        "File {FileId} ({Purpose}) got no usable verdict of {Scanner}; it counts as unsafe.")]
     private static partial void LogScanFailed(ILogger logger, Guid fileId, string purpose, string scanner);
 
     [LoggerMessage(LogLevel.Warning, "Infected file {FileId} has no content any more: nothing to keep as evidence.")]

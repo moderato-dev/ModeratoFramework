@@ -17,6 +17,9 @@ internal sealed class InMemoryBlobStore : IBlobStore
 
     public bool IsReadOnly { get; set; }
 
+    /// <summary>Runs in the next write, when its bytes are in but not stored yet.</summary>
+    public Func<Task>? OnceWhileWriting { get; set; }
+
     public bool CanCreateLinks { get; init; } = true;
 
     public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
@@ -24,10 +27,18 @@ internal sealed class InMemoryBlobStore : IBlobStore
         if (IsReadOnly)
             throw new IOException("The storage is read only.");
 
-        using var bytes = new MemoryStream();
-        await content.CopyToAsync(bytes, cancellationToken);
-        Blobs[blob] = bytes.ToArray();
+        Blobs[blob] = await ReadAsync(content, cancellationToken);
         WrittenAt[blob] = Time.GetUtcNow();
+    }
+
+    public async Task<bool> TryCreateAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
+    {
+        using var bytes = new MemoryStream(await ReadAsync(content, cancellationToken));
+        if (Blobs.ContainsKey(blob))
+            return false;
+
+        await WriteAsync(blob, bytes, cancellationToken);
+        return true;
     }
 
     public Task<FileContent?> OpenReadAsync(BlobLocation blob, CancellationToken cancellationToken) =>
@@ -74,5 +85,18 @@ internal sealed class InMemoryBlobStore : IBlobStore
     {
         Containers.Add(container);
         return Task.CompletedTask;
+    }
+
+    private async Task<byte[]> ReadAsync(Stream content, CancellationToken cancellationToken)
+    {
+        using var bytes = new MemoryStream();
+        await content.CopyToAsync(bytes, cancellationToken);
+        if (OnceWhileWriting is { } meanwhile)
+        {
+            OnceWhileWriting = null;
+            await meanwhile();
+        }
+
+        return bytes.ToArray();
     }
 }

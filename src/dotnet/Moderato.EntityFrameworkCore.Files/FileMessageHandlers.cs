@@ -48,7 +48,7 @@ internal sealed class PickUpFile<TDbContext>(
         return MessageOutcome.Handled;
     }
 
-    // An upload link can still work after the scan: only the bytes that were scanned leave the zone.
+    // Only the bytes that were accepted and scanned leave the zone, whatever happened to it since.
     private async Task<bool> CopyAsync(FileRow file, FilePath path, CancellationToken cancellationToken)
     {
         if (await storage.OpenReadAsync(FileUploadOptions.ZoneContainer, path, cancellationToken)

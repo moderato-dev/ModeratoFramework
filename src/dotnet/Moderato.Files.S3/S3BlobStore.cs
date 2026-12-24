@@ -11,22 +11,26 @@ internal sealed class S3BlobStore(
     S3Accounts accounts
 ) : IBlobStore
 {
+    // "If-None-Match: *": only when there is no object yet.
+    private const string AnyVersion = "*";
+
     public bool CanCreateLinks => true;
 
-    public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
+    public Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken) =>
+        UploadAsync(blob, content, ifNoneMatch: null, cancellationToken);
+
+    public async Task<bool> TryCreateAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
     {
-        // Not PutObject: that needs the length up front, which an upload stream does not have.
-        using var transfer = new TransferUtility(ClientOf(blob));
-        await transfer.UploadAsync(
-            new TransferUtilityUploadRequest
-            {
-                BucketName = blob.Container.Name,
-                Key = blob.Key,
-                InputStream = content,
-                AutoCloseStream = false,
-                AutoResetStreamPosition = false,
-            },
-            cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await UploadAsync(blob, content, AnyVersion, cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (AmazonS3Exception exception) when (
+            exception.ErrorCode is "PreconditionFailed" or "ConditionalRequestConflict")
+        {
+            return false;
+        }
     }
 
     public async Task<FileContent?> OpenReadAsync(BlobLocation blob, CancellationToken cancellationToken)
@@ -81,10 +85,15 @@ internal sealed class S3BlobStore(
             ContentType = link.ContentType,
         };
         request.Headers.ContentLength = link.Length;
+        request.Headers["If-None-Match"] = AnyVersion;
         var url = await client.GetPreSignedURLAsync(request).ConfigureAwait(false);
         return new SignedUpload(
             new Uri(url),
-            new Dictionary<string, string> { ["Content-Type"] = link.ContentType });
+            new Dictionary<string, string>
+            {
+                ["Content-Type"] = link.ContentType,
+                ["If-None-Match"] = AnyVersion,
+            });
     }
 
     public async IAsyncEnumerable<StoredBlob> ListAsync(
@@ -145,6 +154,27 @@ internal sealed class S3BlobStore(
         {
             // Another instance of the app created it meanwhile.
         }
+    }
+
+    private async Task UploadAsync(
+        BlobLocation blob,
+        Stream content,
+        string? ifNoneMatch,
+        CancellationToken cancellationToken)
+    {
+        // Not PutObject: that needs the length up front, which an upload stream does not have.
+        using var transfer = new TransferUtility(ClientOf(blob));
+        await transfer.UploadAsync(
+            new TransferUtilityUploadRequest
+            {
+                BucketName = blob.Container.Name,
+                Key = blob.Key,
+                InputStream = content,
+                AutoCloseStream = false,
+                AutoResetStreamPosition = false,
+                IfNoneMatch = ifNoneMatch,
+            },
+            cancellationToken).ConfigureAwait(false);
     }
 
     private static Protocol ProtocolOf(AmazonS3Client client) =>

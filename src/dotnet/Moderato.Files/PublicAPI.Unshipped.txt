@@ -81,6 +81,7 @@ Moderato.Files.IBlobStore.CreateUploadLinkAsync(Moderato.Files.BlobLocation! blo
 Moderato.Files.IBlobStore.DeleteAsync(Moderato.Files.BlobLocation! blob, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.IBlobStore.ListAsync(Moderato.Files.BlobContainer! container, string! prefix, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<Moderato.Files.StoredBlob!>!
 Moderato.Files.IBlobStore.OpenReadAsync(Moderato.Files.BlobLocation! blob, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.FileContent?>!
+Moderato.Files.IBlobStore.TryCreateAsync(Moderato.Files.BlobLocation! blob, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Files.IBlobStore.WriteAsync(Moderato.Files.BlobLocation! blob, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.IFileContainers
 Moderato.Files.IFileContainers.CreateForTenantAsync(Moderato.MultiTenancy.Primitives.TenantId tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -95,6 +96,7 @@ Moderato.Files.IFileStorage.DownloadAsync(string! container, Moderato.Files.File
 Moderato.Files.IFileStorage.ListAsync(string! container, string! folder, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<Moderato.Files.ListedFile!>!
 Moderato.Files.IFileStorage.OpenReadAsync(string! container, Moderato.Files.FilePath! path, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.Abstractions.FileContent?>!
 Moderato.Files.IFileStorage.ScanAsync(string! container, Moderato.Files.FilePath! path, long size, System.DateTimeOffset receivedAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.FileScanResult>!
+Moderato.Files.IFileStorage.TryCreateAsync(string! container, Moderato.Files.FilePath! path, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Files.IFileStorage.WriteAsync(string! container, Moderato.Files.FilePath! path, System.IO.Stream! content, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Files.ITenantFileIsolation
 Moderato.Files.ITenantFileIsolation.FindAsync(Moderato.MultiTenancy.Primitives.TenantId tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Files.TenantFileIsolation>!

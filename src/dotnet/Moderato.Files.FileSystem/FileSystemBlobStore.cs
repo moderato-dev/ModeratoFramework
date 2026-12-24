@@ -13,31 +13,19 @@ internal sealed class FileSystemBlobStore(
 
     public bool CanCreateLinks => false;
 
-    public async Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
-    {
-        var path = PathOf(blob);
-        RequireContainer(blob.Container);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    public Task WriteAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken) =>
+        WriteAsync(blob, content, canReplace: true, cancellationToken);
 
-        // Beside the target: a move within one directory replaces the file at once, a reader never sees half of it.
-        var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
+    public async Task<bool> TryCreateAsync(BlobLocation blob, Stream content, CancellationToken cancellationToken)
+    {
         try
         {
-            var file = new FileStream(
-                temporaryPath,
-                FileMode.CreateNew,
-                FileAccess.Write,
-                FileShare.None,
-                BufferSize,
-                FileOptions.Asynchronous);
-            await using (file.ConfigureAwait(false))
-                await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
-
-            File.Move(temporaryPath, path, overwrite: true);
+            await WriteAsync(blob, content, canReplace: false, cancellationToken).ConfigureAwait(false);
+            return true;
         }
-        finally
+        catch (IOException) when (File.Exists(PathOf(blob)))
         {
-            File.Delete(temporaryPath);
+            return false;
         }
     }
 
@@ -117,6 +105,38 @@ internal sealed class FileSystemBlobStore(
     {
         Directory.CreateDirectory(PathOf(container));
         return Task.CompletedTask;
+    }
+
+    private async Task WriteAsync(
+        BlobLocation blob,
+        Stream content,
+        bool canReplace,
+        CancellationToken cancellationToken)
+    {
+        var path = PathOf(blob);
+        RequireContainer(blob.Container);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        // Beside the target: a move within one directory replaces the file at once, a reader never sees half of it.
+        var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            var file = new FileStream(
+                temporaryPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                BufferSize,
+                FileOptions.Asynchronous);
+            await using (file.ConfigureAwait(false))
+                await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
+
+            File.Move(temporaryPath, path, overwrite: canReplace);
+        }
+        finally
+        {
+            File.Delete(temporaryPath);
+        }
     }
 
     // Without it a write creates the missing root silently, e.g. when the shared drive is not mounted.

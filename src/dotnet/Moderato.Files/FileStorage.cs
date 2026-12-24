@@ -27,6 +27,16 @@ internal sealed class FileStorage(
         await store.WriteAsync(blob, content, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<bool> TryCreateAsync(
+        string container,
+        FilePath path,
+        Stream content,
+        CancellationToken cancellationToken)
+    {
+        var blob = await LocateAsync(container, path, cancellationToken).ConfigureAwait(false);
+        return await store.TryCreateAsync(blob, content, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<FileContent?> OpenReadAsync(
         string container,
         FilePath path,

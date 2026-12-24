@@ -32,9 +32,10 @@ return download switch
 |Call|Behaviour|
 |-|-|
 |`WriteAsync`|Replaces an existing file; visible only when all bytes are in. The stream needs no length|
+|`TryCreateAsync`|Writes a new file, never replaces one: `false` when it is already there|
 |`OpenReadAsync`|Always the content, for the server itself (scan, preview); `null` = no such file|
 |`DownloadAsync`|Union: content or redirect, by the container's `Delivery`, or `FileMissing` (a redirect does not check)|
-|`CreateUploadLinkAsync`|A signed link for one new file; `null` = this storage has no links|
+|`CreateUploadLinkAsync`|A signed link for one new file, never replaces one; `null` = this storage has no links|
 |`ListAsync`|The files in a folder of the tenant, with the time they were written|
 |`ScanAsync`|Asks the scanner once; for file packages|
 |`DeleteAsync`|No error when already gone|

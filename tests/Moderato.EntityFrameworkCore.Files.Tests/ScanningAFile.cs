@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using System.Net;
 using System.Text.Json;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 using Moderato.Files;
@@ -89,6 +90,28 @@ public sealed class ScanningAFile(
         Assert.Single(app.BlobsIn("quarantine"));
         Assert.Empty(app.BlobsIn("uploads"));
         Assert.Equal(1, app.Scanner.Attempts);
+    }
+
+    [Fact]
+    public async Task A_clean_verdict_on_other_content_than_was_accepted_does_not_count()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var fileId = await EventsApp.UploadAsync(client, "%PDF-evil");
+        var zone = app.Store.Blobs.Keys.Single();
+        var accepted = app.Store.Blobs[zone];
+
+        app.Store.Blobs[zone] = "%PDF-good"u8.ToArray();
+        await app.ScanAsync();
+        app.Store.Blobs[zone] = accepted;
+        app.Time.Advance(TimeSpan.FromMinutes(1));
+        await app.ScanAsync();
+
+        Assert.Equal(FileState.ScanFailed, await EventsApp.StateOfAsync(client, fileId));
+        using var used = await client.PostAsync(EventsApp.Url($"?floorplanId={fileId}"), null, Token);
+        Assert.Equal(HttpStatusCode.Conflict, used.StatusCode);
+        await app.RelayAsync();
+        Assert.Empty(app.BlobsIn("documents"));
     }
 
     [Fact]

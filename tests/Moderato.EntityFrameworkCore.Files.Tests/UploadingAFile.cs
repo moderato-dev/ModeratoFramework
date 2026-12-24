@@ -114,6 +114,40 @@ public sealed class UploadingAFile(
     }
 
     [Fact]
+    public async Task A_second_upload_that_was_already_running_never_replaces_the_accepted_content()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var started = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
+        var first = HttpStatusCode.Unused;
+        app.Store.OnceWhileWriting = async () =>
+        {
+            using var response = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-plan");
+            first = response.StatusCode;
+        };
+
+        using var refused = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-othr");
+
+        Assert.Equal(HttpStatusCode.OK, first);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal("%PDF-plan"u8.ToArray(), app.Store.Blobs.Values.Single());
+    }
+
+    [Fact]
+    public async Task Refused_content_ends_the_upload()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var started = await EventsApp.StartUploadAsync(client, "plan.pdf", 9);
+        using var refused = await EventsApp.SendContentAsync(client, started.FileId, "PK\u0003\u0004-plan");
+
+        using var again = await EventsApp.SendContentAsync(client, started.FileId, "%PDF-plan");
+
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        Assert.Empty(app.Store.Blobs);
+    }
+
+    [Fact]
     public async Task Only_the_uploader_sees_and_fills_an_upload()
     {
         await using var app = await EventsApp.StartAsync(database.ConnectionString);
