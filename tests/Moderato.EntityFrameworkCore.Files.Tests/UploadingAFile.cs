@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Moderato.AspNetCore.Files;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 using Moderato.Files.Abstractions;

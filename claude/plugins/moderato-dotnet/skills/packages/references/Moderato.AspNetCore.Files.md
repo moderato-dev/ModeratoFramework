@@ -1,21 +1,28 @@
 # Moderato.AspNetCore.Files
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+The upload endpoints of an action and the answer of a download endpoint (ADR-0059). How to build with it: [Files](../../dotnet-backend/references/files.md).
 
 ## Install
-1. `<PackageReference Include="Moderato.AspNetCore.Files" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.AspNetCore.Files" />` in `<M>.Api` (not in a layer package).
+2. The module registers its files: [Moderato.EntityFrameworkCore.Files](Moderato.EntityFrameworkCore.Files.md).
 
 ## Use
 ```csharp
-// minimal example; Banking code: a region + `<!-- snippet: name -->` (docs/MAINTAINING.md, Snippets)
+app.MapFileUpload("/{id}/floorplan/upload", EventFiles.Floorplan).RequireAuthorization(EventPermissions.Edit);
 ```
 
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Endpoint|Does|
+|-|-|
+|`POST <pattern>` `{ fileName, size }`|Starts: `{ fileId, expiresAt, location, headers }`. `location` `null` = send to the app|
+|`PUT <pattern>/{fileId}/content`|The raw bytes, any content type; streamed, no request timeout|
+|`PUT <location>` with `headers`|`DirectToStorage`: straight to the storage, without cookies|
+|`POST <pattern>/{fileId}/complete`|Only after a direct upload: checks the content|
+|`GET <pattern>/{fileId}`|`{ fileId, name, size, state }`, for the uploader only|
+
+- The body limit of the content endpoint is the definition's `MaxSize`, instead of the host's 1 MiB.
+- Operation names come from the purpose: `events.floorplan` → `StartEventsFloorplanUpload`.
+- `Task<DeliveredFile?>.ToFileResult()`: streams the file as attachment, redirects to the storage link, or 404 for `null`.
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- `RequireAuthorization` on the returned group: it has no rule of its own.
+- [ADR-0059](../../../../../../docs/adr/0059-backend-file-storage.md) · [API](../../dotnet-backend/references/api.md)

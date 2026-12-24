@@ -111,7 +111,7 @@ public abstract class BlobStoreContract
     public async Task A_list_gives_the_files_under_a_prefix_and_nothing_else()
     {
         var first = await NewBlobAsync();
-        var folder = first.Key[..(first.Key.LastIndexOf('/') + 1)];
+        var folder = first.Key[..(first.Key.LastIndexOf('/', StringComparison.Ordinal) + 1)];
         var second = first with { Key = $"{folder}{Guid.NewGuid()}" };
         var elsewhere = first with { Key = $"other/{Guid.NewGuid()}" };
         foreach (var blob in new[] { first, second, elsewhere })

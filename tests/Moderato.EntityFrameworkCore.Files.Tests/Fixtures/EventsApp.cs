@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -155,7 +154,8 @@ internal sealed class EventsApp : IAsyncDisposable
     }
 
     // The verdict of the scan, which is not part of these tests.
-    public Task MarkCleanAsync(Guid fileId) => ExecuteAsync($"UPDATE {_host}.Files SET State = 'Clean' WHERE Id = '{fileId}'");
+    public Task MarkCleanAsync(Guid fileId) =>
+        ExecuteAsync($"UPDATE {_host}.Files SET State = 'Clean' WHERE Id = '{fileId}'");
 
     public Task ExecuteAsync(string statement) => FilesDatabase.ExecuteAsync(_connectionString, statement, Token);
 

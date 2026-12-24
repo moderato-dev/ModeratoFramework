@@ -33,7 +33,8 @@ public sealed class FilesModule : IModule
 
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<FilesDbContext>(options => options.UseSqlServer(configuration.GetConnectionString("app")));
+        services.AddDbContext<FilesDbContext>(
+            options => options.UseSqlServer(configuration.GetConnectionString("app")));
         services.AddMessaging(ModuleName, m => m
             .UseEntityFrameworkOutbox<FilesDbContext>()
             .UseEntityFrameworkAuditing<FilesDbContext>(_ => { })

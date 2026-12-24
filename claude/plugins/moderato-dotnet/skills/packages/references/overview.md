@@ -42,6 +42,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Jobs.InMemory`|In-memory job adapter (tests, local)|
 |`Moderato.Messaging.Abstractions` · `Moderato.Messaging`|`IOutbox`, handlers, `MessageOutcome` · registration, relay, pump, adapter ports (`IMessageTransport`, `IOutboxStore`, `IMessagingRegistry`)|
 |`Moderato.Messaging.InProcess`|In-process transport (modular monolith, tests)|
+|`Moderato.Files.Abstractions`|`FileUpload`, `IFiles`, `IFileUploads`, file errors: what a module's Application sees; opt-in|
 |`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter port `IBlobStore`; opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 
@@ -56,6 +57,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
+|`Moderato.EntityFrameworkCore.Files` · `Moderato.AspNetCore.Files`|File records, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
@@ -72,6 +74,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |-|-|
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
 
 ## Layer packages (bundles, outside the levels)
 One per module project; multitenancy packages come through `ModeratoMultiTenancy`, not the bundles.

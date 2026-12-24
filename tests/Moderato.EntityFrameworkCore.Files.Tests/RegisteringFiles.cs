@@ -2,8 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.Files.Abstractions;
-using Moderato.Files.Tests.Fixtures;
-using Moderato.Files;
 using Moderato.Messaging;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 

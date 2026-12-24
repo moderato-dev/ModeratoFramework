@@ -7,14 +7,14 @@ File storage: bytes in and out by key, in containers the host configures, with t
 2. Host: `builder.AddModeratoFiles(files => files.UseAzureBlob())`.
 3. Configure the containers (below). The app does not start without a choice for `ContainerCreation` and every `Delivery`.
 
-|Adapter|Choose for|Download links|
+|Adapter|Choose for|Links (download, upload)|
 |-|-|-|
 |[Moderato.Files.AzureBlob](Moderato.Files.AzureBlob.md)|Azure|Yes|
 |[Moderato.Files.S3](Moderato.Files.S3.md)|AWS, or a storage that speaks the S3 API|Yes|
 |[Moderato.Files.FileSystem](Moderato.Files.FileSystem.md)|Local development, one server or a shared directory|No: `Stream` only|
 
 ## Use
-`IFileStorage` (scoped) works for the tenant of the scope. It is for file packages and adapters of a module, not for handlers; it checks no permissions, the owning module does.
+`IFileStorage` (scoped) works for the tenant of the scope. It is for file packages and adapters of a module, not for handlers; it checks no permissions, the owning module does. A module uses [Files](../../dotnet-backend/references/files.md).
 
 ```csharp
 var path = storage.CreatePath("floorplans", fileId);           // <tenant>/floorplans/<file id>; keep path.ToString() in the file record
@@ -34,6 +34,8 @@ return download switch
 |`WriteAsync`|Replaces an existing file; visible only when all bytes are in. The stream needs no length|
 |`OpenReadAsync`|Always the content, for the server itself (scan, preview); `null` = no such file|
 |`DownloadAsync`|Union: content or redirect, by the container's `Delivery`, or `FileMissing` (a redirect does not check)|
+|`CreateUploadLinkAsync`|A signed link for one new file; `null` = this storage has no links|
+|`ListAsync`|The files in a folder of the tenant, with the time they were written|
 |`DeleteAsync`|No error when already gone|
 |Path of another tenant, or a tenant's path in host scope|`InvalidOperationException`|
 |Missing container|Throws; never "no such file"|
@@ -43,6 +45,7 @@ return download switch
 "Moderato": { "Files": {
   "ContainerCreation": "Check",
   "Containers": {
+    "uploads": { "Delivery": "Stream" },
     "documents": { "Delivery": "Redirect", "StorageName": "shop-documents" },
     "contracts": { "Delivery": "Stream", "Account": "legal" }
   }
@@ -56,6 +59,8 @@ return download switch
 |`Containers:<name>:StorageName`|`<name>`|Real container, bucket or directory: 3 to 63 lowercase letters, digits, single hyphens|
 |`Containers:<name>:Account`|default account|A named account of the adapter (`Accounts:<name>`)|
 |`DownloadLinkLifetime`|`00:01:00`|1 second to 1 hour|
+
+Uploads through `Moderato.EntityFrameworkCore.Files` need the container `uploads` (the upload zone).
 
 ## Tenants
 |Database|Files|How|
