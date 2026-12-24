@@ -25,6 +25,8 @@ export function useSidePanel(param: string): SidePanelState {
     void navigate({
       to: '.',
       search: (prev: Record<string, unknown>) => ({ ...prev, [param]: next }),
+      // Else the router scrolls to the top, away from the row that opened the panel.
+      resetScroll: false,
     } as never);
   };
   return {

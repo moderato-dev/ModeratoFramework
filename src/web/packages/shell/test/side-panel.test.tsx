@@ -1,7 +1,7 @@
 import { createMemoryHistory, createRoute, RouterProvider } from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createAppRouter,
   createShellQueryClient,
@@ -30,6 +30,13 @@ function HallsPage() {
         data-testid="open"
         onClick={() => {
           hall.open('42');
+        }}
+      />
+      <button
+        type="button"
+        data-testid="open-other"
+        onClick={() => {
+          hall.open('43');
         }}
       />
       <button
@@ -88,6 +95,26 @@ describe('useSidePanel', () => {
     });
     expect(router.state.location.search).not.toHaveProperty('hall');
     expect(router.state.location.search).toMatchObject({ page: 2 });
+  });
+
+  it('leaves the page where it is scrolled on opening, switching and closing', async () => {
+    const router = renderAt('/halls');
+    await screen.findByTestId('open');
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const rendered = vi.fn();
+    // The router scrolls in its own `onRendered` listener, which runs before this one.
+    router.subscribe('onRendered', rendered);
+    try {
+      for (const [index, button] of ['open', 'open-other', 'close'].entries()) {
+        await userEvent.click(screen.getByTestId(button));
+        await waitFor(() => {
+          expect(rendered).toHaveBeenCalledTimes(index + 1);
+        });
+        expect(scrollTo, button).not.toHaveBeenCalled();
+      }
+    } finally {
+      scrollTo.mockRestore();
+    }
   });
 
   it('is no filter of the list', async () => {
