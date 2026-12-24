@@ -38,6 +38,19 @@ describe('Halls', () => {
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
 
+  it('creates the hall on Enter in the last field', async () => {
+    const { host } = await renderAt('/backoffice/halls');
+    await userEvent.type(await screen.findByTestId('hall-name'), 'Studio');
+    await userEvent.type(screen.getByTestId('hall-zone'), 'Floor');
+    await userEvent.type(screen.getByTestId('hall-rows'), '4');
+    await userEvent.type(screen.getByTestId('hall-seats'), '8{Enter}');
+    await waitFor(() => {
+      expect(host.calls.some((c) => c.method === 'POST' && c.path === '/api/catalog/halls')).toBe(
+        true,
+      );
+    });
+  });
+
   it('shows what is missing inline, without browser balloons, and sends nothing', async () => {
     const { host } = await renderAt('/backoffice/halls');
     await userEvent.click(await screen.findByTestId('create-hall'));

@@ -38,4 +38,19 @@ test.describe('The back office', { tag: '@backoffice' }, () => {
 
     await expect(halls.hall(name)).toBeVisible();
   });
+
+  test('Enter in the last field saves a correctly filled form', async ({ page }) => {
+    const name = `Entered ${String(Date.now())}`;
+    await signIn(page, alice, '/backoffice/halls');
+    const halls = new HallsPage(page);
+    await halls.name.fill(name);
+    await halls.zone.fill('Floor');
+    await halls.rows.fill('4');
+    await halls.seatsPerRow.fill('8');
+
+    await halls.seatsPerRow.press('Enter');
+
+    await expect(halls.hall(name)).toBeVisible();
+    await expect(halls.seatsPerRow).toBeFocused();
+  });
 });
