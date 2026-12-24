@@ -104,6 +104,17 @@ describe('List search: the state of a list page lives in the URL', () => {
     expect(router.state.location.search).toEqual({});
   });
 
+  it('clears a filter whose text was just emptied: the old text does not come back', async () => {
+    const { router } = renderAt('/halls?q=ada&status=open');
+    const input = await screen.findByRole('textbox', { name: 'Search' });
+    await userEvent.clear(input);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({});
+    });
+    expect(input).toHaveValue('');
+  });
+
   it('has nothing to clear without an active filter: page, sort and other params are none', async () => {
     renderAt('/halls?tab=history&page=2&sort=capacity');
     await query();

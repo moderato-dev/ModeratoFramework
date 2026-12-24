@@ -116,13 +116,14 @@ export function useListSearch<R extends AnyRoute>(
 
   const fields = fieldsOf(route);
   const filters = { ...query, ...pending };
-  const activeFilters = fields.filter(
-    (field) =>
-      !noFilterFields.includes(field) && ![undefined, null, ''].includes(filters[field] as never),
+  const filterFields = fields.filter((field) => !noFilterFields.includes(field));
+  const hasActiveFilter = filterFields.some(
+    (field) => ![undefined, null, ''].includes(filters[field] as never),
   );
   const clearFilters = (): void => {
+    // Every field, also one just emptied: its own write is still pending and is dropped here.
     const cleared = Object.fromEntries(
-      activeFilters.map((field) => [field, field === 'q' ? '' : undefined]),
+      filterFields.map((field) => [field, field === 'q' ? '' : undefined]),
     ) as Partial<S>;
     clearTimeout(timer.current);
     setPending(cleared);
@@ -139,7 +140,7 @@ export function useListSearch<R extends AnyRoute>(
           },
         }
       : {}),
-    ...(activeFilters.length > 0 ? { onClearFilters: clearFilters } : {}),
+    ...(hasActiveFilter ? { onClearFilters: clearFilters } : {}),
   };
 
   return {
