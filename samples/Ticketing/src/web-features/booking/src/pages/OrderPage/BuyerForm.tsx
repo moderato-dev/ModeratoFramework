@@ -8,7 +8,7 @@ import {
   schemaValidation,
   useAuth,
 } from '@moderato-dev/shell';
-import { Button, Card, Form, Stack, TextField } from '@moderato-dev/ui-contracts';
+import { Button, Card, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';

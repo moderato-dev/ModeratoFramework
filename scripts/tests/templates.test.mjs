@@ -190,3 +190,10 @@ test('operationOf cuts one operation with the schemas it uses out of an OpenAPI 
   });
   assert.throws(() => operationOf(document, 'Missing'), /Missing/);
 });
+
+for (const app of ['templates/app/src/web', 'samples/Ticketing/src/web', 'src/web/playground']) {
+  test(`${app}: the build runs Vite before tsc, so a stale ui.gen.ts is rewritten before it is checked (ADR-0040)`, () => {
+    const { scripts } = JSON.parse(readFileSync(new URL(`../../${app}/package.json`, import.meta.url), 'utf8'));
+    assert.match(scripts.build, /vite build && tsc -p tsconfig\.json$/);
+  });
+}

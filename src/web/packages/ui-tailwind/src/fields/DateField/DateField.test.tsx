@@ -1,4 +1,4 @@
-import { DateField } from '@moderato-dev/ui-contracts';
+import { DateField } from '@moderato-dev/ui-contracts/components';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

@@ -3,7 +3,7 @@
 ## Packages
 |Package|Role|
 |-|-|
-|`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling|
+|`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling. `/components`: what features render; `/vite`: `moderatoUi`, binds them|
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
 |`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
@@ -19,7 +19,7 @@ Source of truth: `src/web/packages/*/src`.
 ```
 package.json  pnpm-workspace.yaml  turbo.json  .npmrc  turbo/generators/config.ts
 src/web/       index.html vite.config.ts size-budget.json public/config.json
-  src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts locales/{en,nl}.json
+  src/  main.tsx router.ts features.ts home.tsx Layout.tsx i18n.ts ui.gen.ts locales/{en,nl}.json
   test/ setup.ts (MSW, tests only) app.test.tsx
 src/e2e/        Playwright flows: areas.json, tests/<feature>/ + tests/shared/ (frontend-testing)
 src/web-api/    @<app>/api: the API client, generated (below)
@@ -110,4 +110,4 @@ export const router = createAppRouter(routeTree, queryClient);
 - Pages read URL state with `useRouteSearch(route)` / `useRouteParams(route)` (typed without a registered router); a list page with `useListSearch(route)` (shell).
 
 ## Micro-frontends
-- Real micro-frontends → shared singletons through an import map by default, Module Federation only for version negotiation (ADR-0040; skill text follows with #40); until then feature packages, keep switching easy. Keep typing; mind versioning; React only.
+- Real micro-frontends → every package with a React context or the UI binding is a shared singleton (`react`, `react-dom`, `ui-contracts` with `/components` and the adapter, `shell`, `i18n`, TanStack Query and Router), through an import map by default, Module Federation only for version negotiation (ADR-0040); until then feature packages, keep switching easy. Keep typing; mind versioning; React only.

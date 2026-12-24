@@ -1,7 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { FormProblem } from '@moderato-dev/shell';
 import { useTranslation } from '@moderato-dev/i18n';
-import { Button, Dialog } from '@moderato-dev/ui-contracts';
+import { Button, Dialog } from '@moderato-dev/ui-contracts/components';
 import { useState } from 'react';
 import { cancelPerformanceMutation, getPerformanceQuery } from '@ticketing/api/catalog';
 

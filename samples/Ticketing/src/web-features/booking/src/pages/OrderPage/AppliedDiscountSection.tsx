@@ -1,7 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem } from '@moderato-dev/shell';
-import { Button, Stack, Text } from '@moderato-dev/ui-contracts';
+import { Button, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type * as Model from '@ticketing/api/model';
 import { getOrderQuery, removeDiscountCodeMutation } from '@ticketing/api/reservations';
 

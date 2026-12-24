@@ -1,4 +1,4 @@
-import { Button, Card, Grid, PageHeader, Stack, Text } from '../../index.js';
+import { Button, Card, Grid, PageHeader, Stack, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Layout/PageHeader' } satisfies Meta;

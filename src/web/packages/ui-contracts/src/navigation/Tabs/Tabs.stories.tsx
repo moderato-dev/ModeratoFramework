@@ -1,4 +1,4 @@
-import { Tabs, Text } from '../../index.js';
+import { Tabs, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Navigation/Tabs' } satisfies Meta;

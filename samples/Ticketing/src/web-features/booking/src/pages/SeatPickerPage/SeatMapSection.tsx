@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { Card, Checkbox, Stack, Text } from '@moderato-dev/ui-contracts';
+import { Card, Checkbox, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type * as Model from '@ticketing/api/model';
 
 type Seat = Model.SeatMapSeat;

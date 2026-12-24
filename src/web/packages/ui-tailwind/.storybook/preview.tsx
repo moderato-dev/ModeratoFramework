@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-vite';
-import { ToastProvider, UiProvider } from '@moderato-dev/ui-contracts';
-import { tailwindComponents } from '../src/index.js';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { ToastProvider } from '@moderato-dev/ui-contracts/components';
 
 const preview: Preview = {
   parameters: {
@@ -15,7 +15,7 @@ const preview: Preview = {
   },
   decorators: [
     (Story) => (
-      <UiProvider components={tailwindComponents} navigate={() => undefined}>
+      <UiProvider navigate={() => undefined}>
         <ToastProvider>
           <main>
             <Story />

@@ -25,9 +25,9 @@ describe('Component folders', () => {
     expect(families).toContain(file?.split('/')[0]);
   });
 
-  it('use only the families, no atomic levels or other groupings', () => {
-    const folders = readdirSync(src, { withFileTypes: true }).filter((entry) =>
-      entry.isDirectory(),
+  it('use only the families (vite/ is the plugin), no atomic levels or other groupings', () => {
+    const folders = readdirSync(src, { withFileTypes: true }).filter(
+      (entry) => entry.isDirectory() && entry.name !== 'vite',
     );
     expect(folders.map((folder) => folder.name).sort()).toEqual([...families].sort());
   });

@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { Alert } from '@moderato-dev/ui-contracts';
+import { Alert } from '@moderato-dev/ui-contracts/components';
 import type * as Model from '@ticketing/api/model';
 
 export function OrderStatusAlert({ order }: { order: Model.OrderResponse }) {

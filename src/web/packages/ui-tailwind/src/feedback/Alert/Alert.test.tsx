@@ -1,4 +1,4 @@
-import { Alert } from '@moderato-dev/ui-contracts';
+import { Alert } from '@moderato-dev/ui-contracts/components';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderUi } from '../../testing/render.js';

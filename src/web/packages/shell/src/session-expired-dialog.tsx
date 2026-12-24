@@ -1,4 +1,4 @@
-import { Button, Dialog, Text } from '@moderato-dev/ui-contracts';
+import { Button, Dialog, Text } from '@moderato-dev/ui-contracts/components';
 import { useSyncExternalStore } from 'react';
 import { useShell } from './context.js';
 

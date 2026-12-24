@@ -1,4 +1,5 @@
-import { Table, type TableColumn } from '@moderato-dev/ui-contracts';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
+import { Table } from '@moderato-dev/ui-contracts/components';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

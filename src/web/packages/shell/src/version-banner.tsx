@@ -1,4 +1,4 @@
-import { Alert, Button } from '@moderato-dev/ui-contracts';
+import { Alert, Button } from '@moderato-dev/ui-contracts/components';
 import { useSyncExternalStore } from 'react';
 import { useShell } from './context.js';
 import type { AppVersionWatch } from './version.js';

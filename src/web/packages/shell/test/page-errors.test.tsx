@@ -1,4 +1,3 @@
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { createRoute } from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -7,30 +6,6 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { appFetch, defineFeature, rootRoute, type ShellRouterContext } from '../src/index.js';
 import { testApp } from '../src/testing.js';
-
-interface Props {
-  testId?: string;
-  children?: ReactNode;
-  actions?: ReactNode;
-  onPress?: () => void;
-}
-const box = ({ testId, children, actions }: Props) => (
-  <div data-testid={testId}>
-    {children}
-    {actions}
-  </div>
-);
-const components = {
-  Alert: box,
-  EmptyState: box,
-  Text: box,
-  ToastProvider: box,
-  Button: ({ testId, children, onPress }: Props) => (
-    <button type="button" data-testid={testId} onClick={onPress}>
-      {children}
-    </button>
-  ),
-} as unknown as UiComponents;
 
 const orderQuery = {
   queryKey: ['order'],
@@ -97,7 +72,7 @@ const failed = (status: number) => () => Response.json({ status, title: 'Failed'
 
 function renderWith(path: string, answer: (url: string) => Response | Promise<Response>) {
   const fetch = ({ url }: Request) => Promise.resolve(answer(url));
-  const app = testApp({ features: [feature], components, fetch, path, layout: Layout });
+  const app = testApp({ features: [feature], fetch, path, layout: Layout });
   render(app.element);
   return app;
 }

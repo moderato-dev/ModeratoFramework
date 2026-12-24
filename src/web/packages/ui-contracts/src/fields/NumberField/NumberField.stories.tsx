@@ -1,4 +1,4 @@
-import { NumberField, Stack } from '../../index.js';
+import { NumberField, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Controlled } from '../../story-helpers.js';
 

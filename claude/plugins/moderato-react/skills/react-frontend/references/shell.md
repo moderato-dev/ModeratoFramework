@@ -1,10 +1,10 @@
 # Shell (`@moderato-dev/shell`)
 
-Source: `src/web/packages/shell/src`. `startApp({ router, queryClient, components, layout, i18n })` boots an app:
+Source: `src/web/packages/shell/src`. `startApp({ router, queryClient, layout, i18n })` boots an app:
 ```ts
 // templates/app/src/web/src/main.tsx
 const i18n = await createAppI18n();
-await startApp({ router, queryClient, components: tailwindComponents, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION });
+await startApp({ router, queryClient, layout: Layout, i18n, appVersion: import.meta.env.VITE_APP_VERSION });
 ```
 It watches the colour scheme (other tabs' picks), keeps `<html lang>` on the i18n language (WCAG 3.1.1), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
@@ -66,7 +66,7 @@ Fixed, so a test of an app needs no translated text (lint `moderato/test-id-quer
 ```ts
 // src/web/packages/generators/src/feature.ts (generated test)
 import { testApp } from '@moderato-dev/shell/testing';
-const { element, router } = testApp({ features: [ordersFeature], components: tailwindComponents, fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
+const { element, router } = testApp({ features: [ordersFeature], fetch: backend, path: '/orders', i18n, user: { permissions: ['orders.read'] } });
 render(element);
 ```
 Real router, query client and providers; fake `fetch` (or MSW's), fake signed-in user, no retries, `baseUrl` `http://localhost`: the fake sees the OpenAPI path (`/api/orders`).

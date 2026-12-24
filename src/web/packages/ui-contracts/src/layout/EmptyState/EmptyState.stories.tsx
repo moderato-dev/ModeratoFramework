@@ -1,4 +1,4 @@
-import { Button, EmptyState } from '../../index.js';
+import { Button, EmptyState } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Layout/EmptyState' } satisfies Meta;

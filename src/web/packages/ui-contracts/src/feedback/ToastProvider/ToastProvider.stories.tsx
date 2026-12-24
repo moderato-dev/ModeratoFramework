@@ -1,4 +1,5 @@
-import { Button, Stack, useToast } from '../../index.js';
+import { useToast } from '../../index.js';
+import { Button, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback/ToastProvider' } satisfies Meta;

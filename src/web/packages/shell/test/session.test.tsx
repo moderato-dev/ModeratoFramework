@@ -1,5 +1,4 @@
 import { ApiProblem } from '@moderato-dev/api';
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { useQuery, useSuspenseQuery, type QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -21,33 +20,6 @@ import {
   type SessionChannel,
   type SessionMessage,
 } from '../src/index.js';
-import { testComponents } from './ui.js';
-
-const components = {
-  ...testComponents,
-  Dialog: ({
-    isOpen,
-    title,
-    children,
-    actions,
-  }: {
-    isOpen: boolean;
-    title: string;
-    children: ReactNode;
-    actions?: ReactNode;
-  }) =>
-    isOpen ? (
-      <div role="alertdialog" aria-label={title}>
-        {children}
-        {actions}
-      </div>
-    ) : null,
-  Alert: ({ testId, children }: { testId?: string; children: ReactNode }) => (
-    <div data-testid={testId}>{children}</div>
-  ),
-  Text: ({ children }: { children: ReactNode }) => <p>{children}</p>,
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
 
 const user = { sub: 'u1', name: 'Ada', permissions: [], logoutUrl: '/bff/logout?sid=1' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -150,7 +122,6 @@ function setup(
       config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
       auth={auth}
       queryClient={queryClient}
-      components={components}
       navigate={() => undefined}
       telemetry={() => undefined}
       sessionWatch={watch}
@@ -514,7 +485,7 @@ describe('startApp', () => {
       { history: createMemoryHistory({ initialEntries: ['/'] }) },
     );
     const container = document.body.appendChild(document.createElement('div'));
-    await startApp({ router, queryClient, components, container });
+    await startApp({ router, queryClient, container });
     await screen.findByLabelText('Note');
 
     await appFetch('/ping').catch(() => undefined);
