@@ -1,9 +1,9 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import { Card, Select, Stack, Text } from '@moderato-dev/ui-contracts/components';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 import { currency } from '@ticketing/shared';
 
-type TicketType = Model.ReservationsTicketType;
+type TicketType = Model.TicketType;
 type Seat = Model.SeatMapSeat;
 
 interface Props {

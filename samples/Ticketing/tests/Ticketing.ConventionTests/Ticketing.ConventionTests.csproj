@@ -27,9 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The translations of every module (locales/<Module>/<project>/locales/en.json) and the committed OpenAPI document. -->
+    <!-- The translations of every module (locales/<Module>/<project>/locales/en.json). -->
     <None Include="../../src/**/locales/*.json" Link="locales/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../src/Ticketing.Host/openapi/Ticketing.Host.json" Link="openapi/Ticketing.Host.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../compose/servicebus-emulator.json" Link="compose/servicebus-emulator.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -12,7 +12,7 @@ import {
   Table,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import * as Model from '@ticketing/api/model';
+import * as Model from '@ticketing/api/catalog';
 import { findPerformances } from '../../queries.js';
 import { performanceStateKind } from '../../lib/performanceStateKind.js';
 import { performancesRoute as route } from '../../routes.js';

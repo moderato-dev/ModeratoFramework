@@ -10,7 +10,7 @@ import {
   TextField,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 import { listHalls } from '../../queries.js';
 import { hallsRoute as route } from '../../routes.js';
 import { CreateHallForm } from './CreateHallForm.js';

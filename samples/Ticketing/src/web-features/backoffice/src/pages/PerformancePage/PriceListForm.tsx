@@ -12,7 +12,7 @@ import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contrac
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalog';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 import { currency } from '@ticketing/shared';
 import { priceListSchema, priceMax } from './priceListSchema.js';
 

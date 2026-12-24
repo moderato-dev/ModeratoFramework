@@ -27,7 +27,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateHallRequest"
+                "$ref": "#/components/schemas/CatalogCreateHallRequest"
               }
             }
           },
@@ -47,7 +47,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateHallResponse"
+                  "$ref": "#/components/schemas/CatalogCreateHallResponse"
                 }
               }
             }
@@ -114,7 +114,7 @@
             "in": "query",
             "description": "The column to sort on.",
             "schema": {
-              "$ref": "#/components/schemas/HallSort"
+              "$ref": "#/components/schemas/CatalogHallSort"
             },
             "example": "Capacity"
           },
@@ -160,7 +160,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfHallListItem"
+                  "$ref": "#/components/schemas/CatalogPagedResultOfHallListItem"
                 }
               }
             }
@@ -218,7 +218,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HallResponse"
+                  "$ref": "#/components/schemas/CatalogHallResponse"
                 }
               }
             }
@@ -285,7 +285,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HallResponse"
+                  "$ref": "#/components/schemas/CatalogHallResponse"
                 }
               }
             }
@@ -345,7 +345,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeHallLayoutRequest"
+                "$ref": "#/components/schemas/CatalogChangeHallLayoutRequest"
               }
             }
           },
@@ -357,7 +357,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HallResponse"
+                  "$ref": "#/components/schemas/CatalogHallResponse"
                 }
               }
             }
@@ -447,7 +447,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SchedulePerformanceRequest"
+                "$ref": "#/components/schemas/CatalogSchedulePerformanceRequest"
               }
             }
           },
@@ -467,7 +467,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SchedulePerformanceResponse"
+                  "$ref": "#/components/schemas/CatalogSchedulePerformanceResponse"
                 }
               }
             }
@@ -522,7 +522,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FindPerformancesQuery"
+                "$ref": "#/components/schemas/CatalogFindPerformancesQuery"
               }
             }
           },
@@ -534,7 +534,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfPerformanceListItem"
+                  "$ref": "#/components/schemas/CatalogPagedResultOfPerformanceListItem"
                 }
               }
             }
@@ -592,7 +592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PerformanceResponse"
+                  "$ref": "#/components/schemas/CatalogPerformanceResponse"
                 }
               }
             }
@@ -659,7 +659,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PerformanceResponse"
+                  "$ref": "#/components/schemas/CatalogPerformanceResponse"
                 }
               }
             }
@@ -708,7 +708,7 @@
           "content": {
             "application/json-patch+json": {
               "schema": {
-                "$ref": "#/components/schemas/JsonPatchDocument"
+                "$ref": "#/components/schemas/CatalogJsonPatchDocument"
               }
             }
           },
@@ -720,7 +720,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PerformanceResponse"
+                  "$ref": "#/components/schemas/CatalogPerformanceResponse"
                 }
               }
             }
@@ -806,7 +806,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SetPriceListRequest"
+                "$ref": "#/components/schemas/CatalogSetPriceListRequest"
               }
             }
           },
@@ -818,7 +818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PerformanceResponse"
+                  "$ref": "#/components/schemas/CatalogPerformanceResponse"
                 }
               }
             }
@@ -1036,7 +1036,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaymentResponse"
+                  "$ref": "#/components/schemas/PaymentsPaymentResponse"
                 }
               }
             }
@@ -1103,7 +1103,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaymentResponse"
+                  "$ref": "#/components/schemas/PaymentsPaymentResponse"
                 }
               }
             }
@@ -1143,7 +1143,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FindPaymentsQuery"
+                "$ref": "#/components/schemas/PaymentsFindPaymentsQuery"
               }
             }
           },
@@ -1155,7 +1155,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfPaymentListItem"
+                  "$ref": "#/components/schemas/PaymentsPagedResultOfPaymentListItem"
                 }
               }
             }
@@ -1204,7 +1204,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefundPaymentRequest"
+                "$ref": "#/components/schemas/PaymentsRefundPaymentRequest"
               }
             }
           },
@@ -1224,7 +1224,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaymentResponse"
+                  "$ref": "#/components/schemas/PaymentsPaymentResponse"
                 }
               }
             }
@@ -1354,7 +1354,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SeatMapResponse"
+                  "$ref": "#/components/schemas/ReservationsSeatMapResponse"
                 }
               }
             }
@@ -1421,7 +1421,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SeatMapResponse"
+                  "$ref": "#/components/schemas/ReservationsSeatMapResponse"
                 }
               }
             }
@@ -1472,7 +1472,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlaceOrderRequest"
+                "$ref": "#/components/schemas/ReservationsPlaceOrderRequest"
               }
             }
           },
@@ -1492,7 +1492,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlaceOrderResponse"
+                  "$ref": "#/components/schemas/ReservationsPlaceOrderResponse"
                 }
               }
             }
@@ -1547,7 +1547,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FindOrdersQuery"
+                "$ref": "#/components/schemas/ReservationsFindOrdersQuery"
               }
             }
           },
@@ -1559,7 +1559,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfOrderListItem"
+                  "$ref": "#/components/schemas/ReservationsPagedResultOfOrderListItem"
                 }
               }
             }
@@ -1617,7 +1617,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/ReservationsOrderResponse"
                 }
               }
             }
@@ -1684,7 +1684,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/ReservationsOrderResponse"
                 }
               }
             }
@@ -1735,7 +1735,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApplyDiscountCodeRequest"
+                "$ref": "#/components/schemas/ReservationsApplyDiscountCodeRequest"
               }
             }
           },
@@ -1853,7 +1853,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequestCheckoutRequest"
+                "$ref": "#/components/schemas/ReservationsRequestCheckoutRequest"
               }
             }
           },
@@ -1963,7 +1963,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateDiscountCodeRequest"
+                "$ref": "#/components/schemas/ReservationsCreateDiscountCodeRequest"
               }
             }
           },
@@ -1983,7 +1983,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateDiscountCodeResponse"
+                  "$ref": "#/components/schemas/ReservationsCreateDiscountCodeResponse"
                 }
               }
             }
@@ -2038,7 +2038,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FindDiscountCodesQuery"
+                "$ref": "#/components/schemas/ReservationsFindDiscountCodesQuery"
               }
             }
           },
@@ -2050,7 +2050,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfDiscountCodeListItem"
+                  "$ref": "#/components/schemas/ReservationsPagedResultOfDiscountCodeListItem"
                 }
               }
             }
@@ -2137,7 +2137,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DiscountCodeResponse"
+                  "$ref": "#/components/schemas/ReservationsDiscountCodeResponse"
                 }
               }
             }
@@ -2177,7 +2177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DiscountCodeResponse"
+                  "$ref": "#/components/schemas/ReservationsDiscountCodeResponse"
                 }
               }
             }
@@ -2205,7 +2205,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditRecordsQuery"
+                "$ref": "#/components/schemas/AuditAuditRecordsQuery"
               }
             }
           },
@@ -2217,7 +2217,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfAuditRecordItem"
+                  "$ref": "#/components/schemas/AuditPagedResultOfAuditRecordItem"
                 }
               }
             }
@@ -2228,24 +2228,7 @@
   },
   "components": {
     "schemas": {
-      "ApplyDiscountCodeRequest": {
-        "required": [
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "examples": [
-              "SPRING20"
-            ],
-            "maxLength": 32,
-            "type": "string",
-            "description": "The code (case does not matter)."
-          }
-        },
-        "description": "A discount code to apply to a pending order."
-      },
-      "AuditRecordItem": {
+      "AuditAuditRecordItem": {
         "required": [
           "recordId",
           "scopeId",
@@ -2459,7 +2442,7 @@
         },
         "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name)."
       },
-      "AuditRecordsQuery": {
+      "AuditAuditRecordsQuery": {
         "type": "object",
         "properties": {
           "module": {
@@ -2658,6 +2641,61 @@
         },
         "description": "The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
       },
+      "AuditPagedResultOfAuditRecordItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditAuditRecordItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
       "AuditWireChildRow": {
         "required": [
           "id",
@@ -2768,17 +2806,7 @@
         },
         "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
       },
-      "CancellationReason": {
-        "enum": [
-          "ByCustomer",
-          "ByBackOffice",
-          "PaymentFailed",
-          "PerformanceCancelled",
-          "AccessLost",
-          null
-        ]
-      },
-      "ChangeHallLayoutRequest": {
+      "CatalogChangeHallLayoutRequest": {
         "required": [
           "zones"
         ],
@@ -2805,107 +2833,14 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ZoneLayout"
+              "$ref": "#/components/schemas/CatalogZoneLayout"
             },
             "description": "The zones, in order."
           }
         },
         "description": "The hall's new seating; replaces the old one (not while performances are still to come in the hall)."
       },
-      "CreateDiscountCodeRequest": {
-        "required": [
-          "code",
-          "percentage",
-          "validFrom",
-          "validUntil",
-          "maxRedemptions"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "examples": [
-              "SPRING20"
-            ],
-            "maxLength": 32,
-            "type": "string",
-            "description": "The code customers enter: 3–32 letters, digits and inner hyphens (stored upper-case)."
-          },
-          "percentage": {
-            "examples": [
-              20
-            ],
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The percentage off, 1–100 (the total never drops below half).",
-            "format": "int32"
-          },
-          "validFrom": {
-            "examples": [
-              "2026-12-01T00:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "Valid from, inclusive.",
-            "format": "date-time"
-          },
-          "validUntil": {
-            "examples": [
-              "2027-01-01T00:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "Valid until, exclusive; after DateTimeOffset CreateDiscountCodeRequest.ValidFrom.",
-            "format": "date-time"
-          },
-          "maxRedemptions": {
-            "examples": [
-              100
-            ],
-            "maximum": 1000000,
-            "minimum": 1,
-            "type": "integer",
-            "description": "At most this many paid orders may use it.",
-            "format": "int32"
-          },
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The only performance it applies to; absent for every performance.",
-            "format": "uuid"
-          }
-        },
-        "description": "A new discount code."
-      },
-      "CreateDiscountCodeResponse": {
-        "required": [
-          "discountCodeId",
-          "code"
-        ],
-        "type": "object",
-        "properties": {
-          "discountCodeId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
-            ],
-            "type": "string",
-            "description": "Its ID.",
-            "format": "uuid"
-          },
-          "code": {
-            "examples": [
-              "SPRING20"
-            ],
-            "type": "string",
-            "description": "The code as stored (upper-case)."
-          }
-        },
-        "description": "The new discount code."
-      },
-      "CreateHallRequest": {
+      "CatalogCreateHallRequest": {
         "required": [
           "name",
           "zones"
@@ -2941,14 +2876,14 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ZoneLayout"
+              "$ref": "#/components/schemas/CatalogZoneLayout"
             },
             "description": "The zones, in order."
           }
         },
         "description": "A new hall: its name and seating (at most 500 seats, seat labels unique within the hall)."
       },
-      "CreateHallResponse": {
+      "CatalogCreateHallResponse": {
         "required": [
           "hallId"
         ],
@@ -2965,482 +2900,7 @@
         },
         "description": "The created hall."
       },
-      "DiscountCodeListItem": {
-        "required": [
-          "discountCodeId",
-          "code",
-          "percentage",
-          "validFrom",
-          "validUntil",
-          "maxRedemptions",
-          "redemptions",
-          "isActive"
-        ],
-        "type": "object",
-        "properties": {
-          "discountCodeId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
-            ],
-            "type": "string",
-            "description": "Its ID.",
-            "format": "uuid"
-          },
-          "code": {
-            "examples": [
-              "SPRING20"
-            ],
-            "type": "string",
-            "description": "The code."
-          },
-          "percentage": {
-            "examples": [
-              20
-            ],
-            "type": "integer",
-            "description": "The percentage off.",
-            "format": "int32"
-          },
-          "validFrom": {
-            "examples": [
-              "2026-12-01T00:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "Valid from.",
-            "format": "date-time"
-          },
-          "validUntil": {
-            "examples": [
-              "2027-01-01T00:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "Valid until.",
-            "format": "date-time"
-          },
-          "maxRedemptions": {
-            "examples": [
-              100
-            ],
-            "type": "integer",
-            "description": "The maximum of redemptions.",
-            "format": "int32"
-          },
-          "redemptions": {
-            "examples": [
-              12
-            ],
-            "type": "integer",
-            "description": "Redemptions so far (paid orders).",
-            "format": "int32"
-          },
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The only performance it applies to, if any.",
-            "format": "uuid"
-          },
-          "isActive": {
-            "examples": [
-              true
-            ],
-            "type": "boolean",
-            "description": "Whether it can still be applied."
-          }
-        },
-        "description": "A discount code in a list."
-      },
-      "DiscountCodeRedemption": {
-        "required": [
-          "orderId",
-          "totalInCents"
-        ],
-        "type": "object",
-        "properties": {
-          "orderId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d60"
-            ],
-            "type": "string",
-            "description": "The order.",
-            "format": "uuid"
-          },
-          "paidAt": {
-            "examples": [
-              "2026-12-10T19:30:00+00:00"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "When it was paid.",
-            "format": "date-time"
-          },
-          "totalInCents": {
-            "examples": [
-              4000
-            ],
-            "type": "integer",
-            "description": "The order's total after the discount, in cents.",
-            "format": "int32"
-          }
-        },
-        "description": "A paid order that redeemed a discount code."
-      },
-      "DiscountCodeResponse": {
-        "required": [
-          "discountCodeId",
-          "code",
-          "percentage",
-          "validFrom",
-          "validUntil",
-          "maxRedemptions",
-          "redemptions",
-          "remainingRedemptions",
-          "status",
-          "redeemedBy"
-        ],
-        "type": "object",
-        "properties": {
-          "discountCodeId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
-            ],
-            "type": "string",
-            "description": "Its ID.",
-            "format": "uuid"
-          },
-          "code": {
-            "examples": [
-              "SPRING20"
-            ],
-            "type": "string",
-            "description": "The code."
-          },
-          "percentage": {
-            "examples": [
-              20
-            ],
-            "type": "integer",
-            "description": "The percentage off.",
-            "format": "int32"
-          },
-          "validFrom": {
-            "examples": [
-              "2026-12-01T00:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "Valid from (inclusive).",
-            "format": "date-time"
-          },
-          "validUntil": {
-            "examples": [
-              "2027-01-01T00:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "Valid until (exclusive).",
-            "format": "date-time"
-          },
-          "maxRedemptions": {
-            "examples": [
-              100
-            ],
-            "type": "integer",
-            "description": "The maximum of redemptions.",
-            "format": "int32"
-          },
-          "redemptions": {
-            "examples": [
-              12
-            ],
-            "type": "integer",
-            "description": "Redemptions so far (paid orders).",
-            "format": "int32"
-          },
-          "remainingRedemptions": {
-            "examples": [
-              88
-            ],
-            "type": "integer",
-            "description": "Redemptions left.",
-            "format": "int32"
-          },
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The only performance it applies to, if any.",
-            "format": "uuid"
-          },
-          "status": {
-            "description": "Where it stands now.",
-            "examples": [
-              "Active"
-            ],
-            "$ref": "#/components/schemas/DiscountCodeStatus"
-          },
-          "redeemedBy": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DiscountCodeRedemption"
-            },
-            "description": "The paid orders that redeemed it, by payment time."
-          }
-        },
-        "description": "A discount code for the back office: definition, usage, status now and the orders that redeemed it."
-      },
-      "DiscountCodeStatus": {
-        "enum": [
-          "Scheduled",
-          "Active",
-          "Exhausted",
-          "Expired",
-          "Deactivated"
-        ],
-        "description": "Where a discount code stands at a moment, for the back office."
-      },
-      "DiscountKind": {
-        "enum": [
-          "Group",
-          "Code"
-        ],
-        "description": "The discount an order gets: the best single one, never both."
-      },
-      "FindDiscountCodesQuery": {
-        "type": "object",
-        "properties": {
-          "codeStartsWith": {
-            "examples": [
-              "SPR"
-            ],
-            "maxLength": 32,
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only codes starting with this text (case does not matter)."
-          },
-          "isActive": {
-            "examples": [
-              true
-            ],
-            "type": [
-              "null",
-              "boolean"
-            ],
-            "description": "Only active (or only deactivated) codes."
-          },
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only codes restricted to this performance.",
-            "format": "uuid"
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "maximum": 2147483647,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
-            "format": "int32"
-          }
-        },
-        "description": "A page of discount codes (HTTP `QUERY`), by code (then ID); every filter is optional."
-      },
-      "FindOrdersQuery": {
-        "type": "object",
-        "properties": {
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only this performance.",
-            "format": "uuid"
-          },
-          "state": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Only this state.",
-                "examples": [
-                  "AwaitingPayment"
-                ],
-                "$ref": "#/components/schemas/OrderState"
-              }
-            ]
-          },
-          "customerId": {
-            "examples": [
-              "customer-1"
-            ],
-            "maxLength": 128,
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only this customer's orders (user ID)."
-          },
-          "placedFrom": {
-            "examples": [
-              "2026-12-01T00:00:00+00:00"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only orders placed at or after this time.",
-            "format": "date-time"
-          },
-          "placedBefore": {
-            "examples": [
-              "2027-01-01T00:00:00+00:00"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only orders placed before this time.",
-            "format": "date-time"
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "maximum": 2147483647,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
-            "format": "int32"
-          }
-        },
-        "description": "A page of orders (HTTP `QUERY`), newest first (then ID); every filter is optional."
-      },
-      "FindPaymentsQuery": {
-        "type": "object",
-        "properties": {
-          "state": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Only this state.",
-                "examples": [
-                  "Succeeded"
-                ],
-                "$ref": "#/components/schemas/PaymentState"
-              }
-            ]
-          },
-          "orderId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only the payment of this order.",
-            "format": "uuid"
-          },
-          "customerId": {
-            "examples": [
-              "customer-1"
-            ],
-            "maxLength": 128,
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only payments of this customer (user ID)."
-          },
-          "startedFrom": {
-            "examples": [
-              "2026-12-01T00:00:00+00:00"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only payments started at or after this time.",
-            "format": "date-time"
-          },
-          "startedBefore": {
-            "examples": [
-              "2027-01-01T00:00:00+00:00"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Only payments started before this time.",
-            "format": "date-time"
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "maximum": 2147483647,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "maximum": 100,
-            "minimum": 1,
-            "type": "integer",
-            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
-            "format": "int32"
-          }
-        },
-        "description": "A page of payments (HTTP `QUERY`), newest first (then ID); every filter is optional."
-      },
-      "FindPerformancesQuery": {
+      "CatalogFindPerformancesQuery": {
         "type": "object",
         "properties": {
           "hallId": {
@@ -3464,7 +2924,7 @@
                 "examples": [
                   "OnSale"
                 ],
-                "$ref": "#/components/schemas/PerformanceState"
+                "$ref": "#/components/schemas/CatalogPerformanceState"
               }
             ]
           },
@@ -3513,7 +2973,7 @@
         },
         "description": "A page of performances (HTTP `QUERY`), by start (then ID); every filter is optional."
       },
-      "HallListItem": {
+      "CatalogHallListItem": {
         "required": [
           "hallId",
           "name",
@@ -3547,7 +3007,7 @@
         },
         "description": "A hall in a list."
       },
-      "HallResponse": {
+      "CatalogHallResponse": {
         "required": [
           "hallId",
           "name",
@@ -3600,7 +3060,7 @@
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ZoneLayout"
+              "$ref": "#/components/schemas/CatalogZoneLayout"
             },
             "description": "The zones, in order."
           },
@@ -3615,12 +3075,552 @@
         },
         "description": "A hall with its seating; long HallResponse.Version is the ETag."
       },
-      "HallSort": {
+      "CatalogHallSort": {
         "enum": [
           "Name",
           "Capacity"
         ],
         "description": "The columns halls can be sorted on; the first is the default."
+      },
+      "CatalogJsonPatchDocument": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "required": [
+                "op",
+                "path",
+                "value"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "add",
+                    "replace",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "value": { }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path",
+                "from"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "move",
+                    "copy"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "remove"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "CatalogPagedResultOfHallListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogHallListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "CatalogPagedResultOfPerformanceListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogPerformanceListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "CatalogPerformanceListItem": {
+        "required": [
+          "performanceId",
+          "hallId",
+          "title",
+          "startsAt",
+          "endsAt",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance's ID.",
+            "format": "uuid"
+          },
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "Its hall.",
+            "format": "uuid"
+          },
+          "title": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "type": "string",
+            "description": "The title."
+          },
+          "startsAt": {
+            "examples": [
+              "2026-12-24T18:30:00+00:00"
+            ],
+            "type": "string",
+            "description": "The start, UTC.",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "examples": [
+              "2026-12-24T21:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "The end, UTC.",
+            "format": "date-time"
+          },
+          "state": {
+            "description": "Where it is in its life.",
+            "examples": [
+              "OnSale"
+            ],
+            "$ref": "#/components/schemas/CatalogPerformanceState"
+          }
+        },
+        "description": "A performance in a list."
+      },
+      "CatalogPerformanceResponse": {
+        "required": [
+          "performanceId",
+          "hallId",
+          "title",
+          "startsAt",
+          "endsAt",
+          "state",
+          "prices",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance's ID.",
+            "format": "uuid"
+          },
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "Its hall.",
+            "format": "uuid"
+          },
+          "title": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "type": "string",
+            "description": "The title."
+          },
+          "startsAt": {
+            "examples": [
+              "2026-12-24T18:30:00+00:00"
+            ],
+            "type": "string",
+            "description": "The start, UTC.",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "examples": [
+              "2026-12-24T21:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "The end, UTC.",
+            "format": "date-time"
+          },
+          "state": {
+            "description": "Where it is in its life.",
+            "examples": [
+              "Draft"
+            ],
+            "$ref": "#/components/schemas/CatalogPerformanceState"
+          },
+          "prices": {
+            "examples": [
+              [
+                {
+                  "zone": "Stalls",
+                  "ticketType": "Adult",
+                  "priceInCents": 2500
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogTicketPrice"
+            },
+            "description": "The prices."
+          },
+          "version": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The performance's version: send it back in `If-Match` to change the price list.",
+            "format": "int64"
+          }
+        },
+        "description": "A performance; long PerformanceResponse.Version is the ETag."
+      },
+      "CatalogPerformanceState": {
+        "enum": [
+          "Draft",
+          "OnSale",
+          "Cancelled",
+          "Completed"
+        ],
+        "description": "Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too)."
+      },
+      "CatalogRowLayout": {
+        "required": [
+          "label",
+          "seats"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "examples": [
+              "A"
+            ],
+            "maxLength": 10,
+            "type": "string",
+            "description": "The row's label."
+          },
+          "seats": {
+            "examples": [
+              [
+                "A1",
+                "A2",
+                "A3"
+              ]
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The seat labels in order; unique within the hall."
+          }
+        },
+        "description": "A row of seats in a zone."
+      },
+      "CatalogSchedulePerformanceRequest": {
+        "required": [
+          "hallId",
+          "title",
+          "startsAt",
+          "endsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "hallId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The hall.",
+            "format": "uuid"
+          },
+          "title": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The title."
+          },
+          "startsAt": {
+            "examples": [
+              "2026-12-24T19:30:00+01:00"
+            ],
+            "type": "string",
+            "description": "The start (ISO 8601 with offset; stored in UTC).",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "examples": [
+              "2026-12-24T22:00:00+01:00"
+            ],
+            "type": "string",
+            "description": "The end; after the start.",
+            "format": "date-time"
+          }
+        },
+        "description": "A new performance in a hall: in the future, at least 60 minutes from the hall's other performances."
+      },
+      "CatalogSchedulePerformanceResponse": {
+        "required": [
+          "performanceId"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The new performance's ID.",
+            "format": "uuid"
+          }
+        },
+        "description": "The scheduled performance (a draft)."
+      },
+      "CatalogSetPriceListRequest": {
+        "required": [
+          "prices"
+        ],
+        "type": "object",
+        "properties": {
+          "prices": {
+            "examples": [
+              [
+                {
+                  "zone": "Stalls",
+                  "ticketType": "Adult",
+                  "priceInCents": 2500
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogTicketPrice"
+            },
+            "description": "The prices."
+          }
+        },
+        "description": "The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once."
+      },
+      "CatalogTicketPrice": {
+        "required": [
+          "zone",
+          "ticketType",
+          "priceInCents"
+        ],
+        "type": "object",
+        "properties": {
+          "zone": {
+            "examples": [
+              "Stalls"
+            ],
+            "maxLength": 50,
+            "type": "string",
+            "description": "The zone's name, as in the hall's layout."
+          },
+          "ticketType": {
+            "description": "The ticket type.",
+            "examples": [
+              "Adult"
+            ],
+            "$ref": "#/components/schemas/CatalogTicketType"
+          },
+          "priceInCents": {
+            "examples": [
+              2500
+            ],
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "The price in euro cents.",
+            "format": "int32"
+          }
+        },
+        "description": "The price of one ticket type in one zone."
+      },
+      "CatalogTicketType": {
+        "enum": [
+          "Adult",
+          "Child",
+          "Senior",
+          "Student"
+        ],
+        "description": "The kinds of ticket; every zone has a price for each."
+      },
+      "CatalogZoneLayout": {
+        "required": [
+          "name",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Stalls"
+            ],
+            "maxLength": 50,
+            "type": "string",
+            "description": "The zone's name; unique within the hall."
+          },
+          "rows": {
+            "examples": [
+              [
+                {
+                  "label": "A",
+                  "seats": [
+                    "A1",
+                    "A2",
+                    "A3"
+                  ]
+                }
+              ]
+            ],
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogRowLayout"
+            },
+            "description": "The rows in order."
+          }
+        },
+        "description": "A zone of a hall: one price per ticket type, with its rows."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -3726,401 +3726,91 @@
           }
         }
       },
-      "JsonPatchDocument": {
-        "type": "array",
-        "items": {
-          "oneOf": [
-            {
-              "required": [
-                "op",
-                "path",
-                "value"
-              ],
-              "type": "object",
-              "properties": {
-                "op": {
-                  "enum": [
-                    "add",
-                    "replace",
-                    "test"
-                  ],
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "value": { }
-              },
-              "additionalProperties": false
-            },
-            {
-              "required": [
-                "op",
-                "path",
-                "from"
-              ],
-              "type": "object",
-              "properties": {
-                "op": {
-                  "enum": [
-                    "move",
-                    "copy"
-                  ],
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "from": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false
-            },
-            {
-              "required": [
-                "op",
-                "path"
-              ],
-              "type": "object",
-              "properties": {
-                "op": {
-                  "enum": [
-                    "remove"
-                  ],
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false
-            }
-          ]
-        }
-      },
-      "OrderDiscountResponse": {
-        "required": [
-          "kind",
-          "percentage",
-          "amountInCents"
-        ],
+      "PaymentsFindPaymentsQuery": {
         "type": "object",
         "properties": {
-          "kind": {
-            "description": "Group or code.",
-            "examples": [
-              "Code"
-            ],
-            "$ref": "#/components/schemas/DiscountKind"
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only this state.",
+                "examples": [
+                  "Succeeded"
+                ],
+                "$ref": "#/components/schemas/PaymentsPaymentState"
+              }
+            ]
           },
-          "code": {
+          "orderId": {
             "examples": [
-              "SPRING20"
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
             ],
             "type": [
               "null",
               "string"
             ],
-            "description": "The code, for a code discount."
-          },
-          "percentage": {
-            "examples": [
-              20
-            ],
-            "type": "integer",
-            "description": "The percentage.",
-            "format": "int32"
-          },
-          "amountInCents": {
-            "examples": [
-              2000
-            ],
-            "type": "integer",
-            "description": "The amount taken off, in euro cents.",
-            "format": "int32"
-          }
-        },
-        "description": "The discount of an order: the best single one."
-      },
-      "OrderLineResponse": {
-        "required": [
-          "seat",
-          "row",
-          "zone",
-          "ticketType",
-          "unitPriceInCents"
-        ],
-        "type": "object",
-        "properties": {
-          "seat": {
-            "examples": [
-              "A1"
-            ],
-            "type": "string",
-            "description": "The seat's label."
-          },
-          "row": {
-            "examples": [
-              "A"
-            ],
-            "type": "string",
-            "description": "Its row."
-          },
-          "zone": {
-            "examples": [
-              "Stalls"
-            ],
-            "type": "string",
-            "description": "Its zone."
-          },
-          "ticketType": {
-            "description": "The ticket type.",
-            "examples": [
-              "Adult"
-            ],
-            "$ref": "#/components/schemas/ReservationsTicketType"
-          },
-          "unitPriceInCents": {
-            "examples": [
-              2500
-            ],
-            "type": "integer",
-            "description": "The price fixed at the hold, in euro cents.",
-            "format": "int32"
-          }
-        },
-        "description": "A ticket of an order."
-      },
-      "OrderListItem": {
-        "required": [
-          "orderId",
-          "performanceId",
-          "customerId",
-          "state",
-          "tickets",
-          "totalInCents",
-          "placedAt",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "orderId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The order's ID.",
-            "format": "uuid"
-          },
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": "string",
-            "description": "The performance.",
+            "description": "Only the payment of this order.",
             "format": "uuid"
           },
           "customerId": {
             "examples": [
               "customer-1"
             ],
-            "type": "string",
-            "description": "The customer (user ID)."
-          },
-          "state": {
-            "description": "Where the order is.",
-            "examples": [
-              "Paid"
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
             ],
-            "$ref": "#/components/schemas/OrderState"
+            "description": "Only payments of this customer (user ID)."
           },
-          "tickets": {
+          "startedFrom": {
             "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of tickets.",
-            "format": "int32"
-          },
-          "totalInCents": {
-            "examples": [
-              5000
-            ],
-            "type": "integer",
-            "description": "What the buyer pays, in euro cents.",
-            "format": "int32"
-          },
-          "placedAt": {
-            "examples": [
-              "2026-12-11T09:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "When the seats were held, UTC.",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "examples": [
-              "2026-12-11T09:15:00+00:00"
-            ],
-            "type": "string",
-            "description": "When the hold lapses, UTC.",
-            "format": "date-time"
-          }
-        },
-        "description": "An order in a list."
-      },
-      "OrderResponse": {
-        "required": [
-          "orderId",
-          "performanceId",
-          "state",
-          "priceLevel",
-          "lines",
-          "subtotalInCents",
-          "totalInCents",
-          "currency",
-          "placedAt",
-          "expiresAt",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "orderId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The order's ID.",
-            "format": "uuid"
-          },
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": "string",
-            "description": "The performance.",
-            "format": "uuid"
-          },
-          "state": {
-            "description": "Where the order is.",
-            "examples": [
-              "Pending"
-            ],
-            "$ref": "#/components/schemas/OrderState"
-          },
-          "priceLevel": {
-            "description": "The price level the lines were priced at.",
-            "examples": [
-              "Normal"
-            ],
-            "$ref": "#/components/schemas/PriceLevel"
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderLineResponse"
-            },
-            "description": "One line per seat."
-          },
-          "subtotalInCents": {
-            "examples": [
-              10000
-            ],
-            "type": "integer",
-            "description": "The undiscounted total, in euro cents.",
-            "format": "int32"
-          },
-          "discount": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "The discount, when there is one.",
-                "$ref": "#/components/schemas/OrderDiscountResponse"
-              }
-            ]
-          },
-          "totalInCents": {
-            "examples": [
-              9000
-            ],
-            "type": "integer",
-            "description": "What the buyer pays, in euro cents.",
-            "format": "int32"
-          },
-          "currency": {
-            "examples": [
-              "EUR"
-            ],
-            "type": "string",
-            "description": "ISO 4217."
-          },
-          "placedAt": {
-            "examples": [
-              "2026-12-11T09:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "When the seats were held, UTC.",
-            "format": "date-time"
-          },
-          "expiresAt": {
-            "examples": [
-              "2026-12-11T09:15:00+00:00"
-            ],
-            "type": "string",
-            "description": "When the hold lapses, UTC.",
-            "format": "date-time"
-          },
-          "paidAt": {
-            "examples": [
-              "2026-12-11T09:10:00+00:00"
+              "2026-12-01T00:00:00+00:00"
             ],
             "type": [
               "null",
               "string"
             ],
-            "description": "When it was paid, UTC.",
+            "description": "Only payments started at or after this time.",
             "format": "date-time"
           },
-          "cancellationReason": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "description": "Why it was cancelled.",
-                "examples": [
-                  "ByCustomer"
-                ],
-                "$ref": "#/components/schemas/CancellationReason"
-              }
-            ]
+          "startedBefore": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only payments started before this time.",
+            "format": "date-time"
           },
-          "version": {
+          "page": {
             "examples": [
               1
             ],
+            "maximum": 2147483647,
+            "minimum": 1,
             "type": "integer",
-            "description": "The version (also the ETag).",
-            "format": "int64"
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
           }
         },
-        "description": "An order with its lines, discount and totals."
+        "description": "A page of payments (HTTP `QUERY`), newest first (then ID); every filter is optional."
       },
-      "OrderState": {
-        "enum": [
-          "Pending",
-          "AwaitingPayment",
-          "Paid",
-          "Cancelled",
-          "Expired",
-          "Refunded"
-        ],
-        "description": "Where an order is: Pending (seats held) → AwaitingPayment (checkout) → Paid; final: Cancelled, Expired, Refunded."
-      },
-      "PagedResultOfAuditRecordItem": {
+      "PaymentsPagedResultOfPaymentListItem": {
         "required": [
           "items",
           "page",
@@ -4136,7 +3826,7 @@
             ],
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AuditRecordItem"
+              "$ref": "#/components/schemas/PaymentsPaymentListItem"
             },
             "description": "The items on this page."
           },
@@ -4175,282 +3865,7 @@
         },
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
-      "PagedResultOfDiscountCodeListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DiscountCodeListItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PagedResultOfHallListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HallListItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PagedResultOfOrderListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderListItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PagedResultOfPaymentListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PaymentListItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PagedResultOfPerformanceListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PerformanceListItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PaymentListItem": {
+      "PaymentsPaymentListItem": {
         "required": [
           "paymentId",
           "orderId",
@@ -4490,7 +3905,7 @@
             "examples": [
               "Succeeded"
             ],
-            "$ref": "#/components/schemas/PaymentState"
+            "$ref": "#/components/schemas/PaymentsPaymentState"
           },
           "amountInCents": {
             "examples": [
@@ -4518,7 +3933,7 @@
         },
         "description": "A payment in a list."
       },
-      "PaymentResponse": {
+      "PaymentsPaymentResponse": {
         "required": [
           "paymentId",
           "orderId",
@@ -4552,7 +3967,7 @@
             "examples": [
               "Pending"
             ],
-            "$ref": "#/components/schemas/PaymentState"
+            "$ref": "#/components/schemas/PaymentsPaymentState"
           },
           "amountInCents": {
             "examples": [
@@ -4638,7 +4053,7 @@
         },
         "description": "An order's payment: where it is and where the buyer pays."
       },
-      "PaymentState": {
+      "PaymentsPaymentState": {
         "enum": [
           "Pending",
           "Succeeded",
@@ -4648,230 +4063,23 @@
         ],
         "description": "Where a payment is: Pending → Succeeded | Failed | Cancelled; Succeeded → Refunded."
       },
-      "PerformanceListItem": {
+      "PaymentsRefundPaymentRequest": {
         "required": [
-          "performanceId",
-          "hallId",
-          "title",
-          "startsAt",
-          "endsAt",
-          "state"
+          "reason"
         ],
         "type": "object",
         "properties": {
-          "performanceId": {
+          "reason": {
             "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+              "Customer complaint #1234"
             ],
+            "maxLength": 200,
+            "minLength": 1,
             "type": "string",
-            "description": "The performance's ID.",
-            "format": "uuid"
-          },
-          "hallId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "Its hall.",
-            "format": "uuid"
-          },
-          "title": {
-            "examples": [
-              "Swan Lake"
-            ],
-            "type": "string",
-            "description": "The title."
-          },
-          "startsAt": {
-            "examples": [
-              "2026-12-24T18:30:00+00:00"
-            ],
-            "type": "string",
-            "description": "The start, UTC.",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "examples": [
-              "2026-12-24T21:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "The end, UTC.",
-            "format": "date-time"
-          },
-          "state": {
-            "description": "Where it is in its life.",
-            "examples": [
-              "OnSale"
-            ],
-            "$ref": "#/components/schemas/PerformanceState"
+            "description": "Why (kept with the payment and in the audit trail)."
           }
         },
-        "description": "A performance in a list."
-      },
-      "PerformanceResponse": {
-        "required": [
-          "performanceId",
-          "hallId",
-          "title",
-          "startsAt",
-          "endsAt",
-          "state",
-          "prices",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": "string",
-            "description": "The performance's ID.",
-            "format": "uuid"
-          },
-          "hallId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "Its hall.",
-            "format": "uuid"
-          },
-          "title": {
-            "examples": [
-              "Swan Lake"
-            ],
-            "type": "string",
-            "description": "The title."
-          },
-          "startsAt": {
-            "examples": [
-              "2026-12-24T18:30:00+00:00"
-            ],
-            "type": "string",
-            "description": "The start, UTC.",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "examples": [
-              "2026-12-24T21:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "The end, UTC.",
-            "format": "date-time"
-          },
-          "state": {
-            "description": "Where it is in its life.",
-            "examples": [
-              "Draft"
-            ],
-            "$ref": "#/components/schemas/PerformanceState"
-          },
-          "prices": {
-            "examples": [
-              [
-                {
-                  "zone": "Stalls",
-                  "ticketType": "Adult",
-                  "priceInCents": 2500
-                }
-              ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TicketPrice"
-            },
-            "description": "The prices."
-          },
-          "version": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The performance's version: send it back in `If-Match` to change the price list.",
-            "format": "int64"
-          }
-        },
-        "description": "A performance; long PerformanceResponse.Version is the ETag."
-      },
-      "PerformanceState": {
-        "enum": [
-          "Draft",
-          "OnSale",
-          "Cancelled",
-          "Completed"
-        ],
-        "description": "Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too)."
-      },
-      "PlaceOrderRequest": {
-        "required": [
-          "performanceId",
-          "seats"
-        ],
-        "type": "object",
-        "properties": {
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": "string",
-            "description": "The performance.",
-            "format": "uuid"
-          },
-          "seats": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeatSelection"
-            },
-            "description": "The seats, each with a ticket type: at least one, at most 8 (a business rule: 422)."
-          }
-        },
-        "description": "Hold seats of a performance for 15 minutes: creates a pending order with the prices of now."
-      },
-      "PlaceOrderResponse": {
-        "required": [
-          "orderId",
-          "totalInCents",
-          "expiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "orderId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The order's ID.",
-            "format": "uuid"
-          },
-          "totalInCents": {
-            "examples": [
-              5000
-            ],
-            "type": "integer",
-            "description": "The total (with the group discount, when it applies), in euro cents.",
-            "format": "int32"
-          },
-          "expiresAt": {
-            "examples": [
-              "2026-12-11T09:15:00+00:00"
-            ],
-            "type": "string",
-            "description": "When the hold lapses, UTC.",
-            "format": "date-time"
-          }
-        },
-        "description": "The new order."
-      },
-      "PriceLevel": {
-        "enum": [
-          "Low",
-          "Normal",
-          "High",
-          "Peak"
-        ],
-        "description": "The demand level of a performance: a factor on Catalog's base prices (Low 0.90, Normal 1.00, High 1.15, Peak 1.30)."
+        "description": "Refund a succeeded payment in full."
       },
       "ProblemDetails": {
         "type": "object",
@@ -4961,25 +4169,1019 @@
           }
         }
       },
-      "RefundPaymentRequest": {
+      "ReservationsApplyDiscountCodeRequest": {
         "required": [
-          "reason"
+          "code"
         ],
         "type": "object",
         "properties": {
-          "reason": {
+          "code": {
             "examples": [
-              "Customer complaint #1234"
+              "SPRING20"
             ],
-            "maxLength": 200,
-            "minLength": 1,
+            "maxLength": 32,
             "type": "string",
-            "description": "Why (kept with the payment and in the audit trail)."
+            "description": "The code (case does not matter)."
           }
         },
-        "description": "Refund a succeeded payment in full."
+        "description": "A discount code to apply to a pending order."
       },
-      "RequestCheckoutRequest": {
+      "ReservationsCancellationReason": {
+        "enum": [
+          "ByCustomer",
+          "ByBackOffice",
+          "PaymentFailed",
+          "PerformanceCancelled",
+          "AccessLost",
+          null
+        ]
+      },
+      "ReservationsCreateDiscountCodeRequest": {
+        "required": [
+          "code",
+          "percentage",
+          "validFrom",
+          "validUntil",
+          "maxRedemptions"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "examples": [
+              "SPRING20"
+            ],
+            "maxLength": 32,
+            "type": "string",
+            "description": "The code customers enter: 3–32 letters, digits and inner hyphens (stored upper-case)."
+          },
+          "percentage": {
+            "examples": [
+              20
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The percentage off, 1–100 (the total never drops below half).",
+            "format": "int32"
+          },
+          "validFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid from, inclusive.",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid until, exclusive; after DateTimeOffset CreateDiscountCodeRequest.ValidFrom.",
+            "format": "date-time"
+          },
+          "maxRedemptions": {
+            "examples": [
+              100
+            ],
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "At most this many paid orders may use it.",
+            "format": "int32"
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The only performance it applies to; absent for every performance.",
+            "format": "uuid"
+          }
+        },
+        "description": "A new discount code."
+      },
+      "ReservationsCreateDiscountCodeResponse": {
+        "required": [
+          "discountCodeId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "discountCodeId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
+            ],
+            "type": "string",
+            "description": "Its ID.",
+            "format": "uuid"
+          },
+          "code": {
+            "examples": [
+              "SPRING20"
+            ],
+            "type": "string",
+            "description": "The code as stored (upper-case)."
+          }
+        },
+        "description": "The new discount code."
+      },
+      "ReservationsDiscountCodeListItem": {
+        "required": [
+          "discountCodeId",
+          "code",
+          "percentage",
+          "validFrom",
+          "validUntil",
+          "maxRedemptions",
+          "redemptions",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "discountCodeId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
+            ],
+            "type": "string",
+            "description": "Its ID.",
+            "format": "uuid"
+          },
+          "code": {
+            "examples": [
+              "SPRING20"
+            ],
+            "type": "string",
+            "description": "The code."
+          },
+          "percentage": {
+            "examples": [
+              20
+            ],
+            "type": "integer",
+            "description": "The percentage off.",
+            "format": "int32"
+          },
+          "validFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid from.",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid until.",
+            "format": "date-time"
+          },
+          "maxRedemptions": {
+            "examples": [
+              100
+            ],
+            "type": "integer",
+            "description": "The maximum of redemptions.",
+            "format": "int32"
+          },
+          "redemptions": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "Redemptions so far (paid orders).",
+            "format": "int32"
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The only performance it applies to, if any.",
+            "format": "uuid"
+          },
+          "isActive": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether it can still be applied."
+          }
+        },
+        "description": "A discount code in a list."
+      },
+      "ReservationsDiscountCodeRedemption": {
+        "required": [
+          "orderId",
+          "totalInCents"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d60"
+            ],
+            "type": "string",
+            "description": "The order.",
+            "format": "uuid"
+          },
+          "paidAt": {
+            "examples": [
+              "2026-12-10T19:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was paid.",
+            "format": "date-time"
+          },
+          "totalInCents": {
+            "examples": [
+              4000
+            ],
+            "type": "integer",
+            "description": "The order's total after the discount, in cents.",
+            "format": "int32"
+          }
+        },
+        "description": "A paid order that redeemed a discount code."
+      },
+      "ReservationsDiscountCodeResponse": {
+        "required": [
+          "discountCodeId",
+          "code",
+          "percentage",
+          "validFrom",
+          "validUntil",
+          "maxRedemptions",
+          "redemptions",
+          "remainingRedemptions",
+          "status",
+          "redeemedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "discountCodeId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
+            ],
+            "type": "string",
+            "description": "Its ID.",
+            "format": "uuid"
+          },
+          "code": {
+            "examples": [
+              "SPRING20"
+            ],
+            "type": "string",
+            "description": "The code."
+          },
+          "percentage": {
+            "examples": [
+              20
+            ],
+            "type": "integer",
+            "description": "The percentage off.",
+            "format": "int32"
+          },
+          "validFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid from (inclusive).",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "Valid until (exclusive).",
+            "format": "date-time"
+          },
+          "maxRedemptions": {
+            "examples": [
+              100
+            ],
+            "type": "integer",
+            "description": "The maximum of redemptions.",
+            "format": "int32"
+          },
+          "redemptions": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "Redemptions so far (paid orders).",
+            "format": "int32"
+          },
+          "remainingRedemptions": {
+            "examples": [
+              88
+            ],
+            "type": "integer",
+            "description": "Redemptions left.",
+            "format": "int32"
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The only performance it applies to, if any.",
+            "format": "uuid"
+          },
+          "status": {
+            "description": "Where it stands now.",
+            "examples": [
+              "Active"
+            ],
+            "$ref": "#/components/schemas/ReservationsDiscountCodeStatus"
+          },
+          "redeemedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationsDiscountCodeRedemption"
+            },
+            "description": "The paid orders that redeemed it, by payment time."
+          }
+        },
+        "description": "A discount code for the back office: definition, usage, status now and the orders that redeemed it."
+      },
+      "ReservationsDiscountCodeStatus": {
+        "enum": [
+          "Scheduled",
+          "Active",
+          "Exhausted",
+          "Expired",
+          "Deactivated"
+        ],
+        "description": "Where a discount code stands at a moment, for the back office."
+      },
+      "ReservationsDiscountKind": {
+        "enum": [
+          "Group",
+          "Code"
+        ],
+        "description": "The discount an order gets: the best single one, never both."
+      },
+      "ReservationsFindDiscountCodesQuery": {
+        "type": "object",
+        "properties": {
+          "codeStartsWith": {
+            "examples": [
+              "SPR"
+            ],
+            "maxLength": 32,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only codes starting with this text (case does not matter)."
+          },
+          "isActive": {
+            "examples": [
+              true
+            ],
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Only active (or only deactivated) codes."
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only codes restricted to this performance.",
+            "format": "uuid"
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "A page of discount codes (HTTP `QUERY`), by code (then ID); every filter is optional."
+      },
+      "ReservationsFindOrdersQuery": {
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only this performance.",
+            "format": "uuid"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only this state.",
+                "examples": [
+                  "AwaitingPayment"
+                ],
+                "$ref": "#/components/schemas/ReservationsOrderState"
+              }
+            ]
+          },
+          "customerId": {
+            "examples": [
+              "customer-1"
+            ],
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only this customer's orders (user ID)."
+          },
+          "placedFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only orders placed at or after this time.",
+            "format": "date-time"
+          },
+          "placedBefore": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only orders placed before this time.",
+            "format": "date-time"
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "A page of orders (HTTP `QUERY`), newest first (then ID); every filter is optional."
+      },
+      "ReservationsOrderDiscountResponse": {
+        "required": [
+          "kind",
+          "percentage",
+          "amountInCents"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Group or code.",
+            "examples": [
+              "Code"
+            ],
+            "$ref": "#/components/schemas/ReservationsDiscountKind"
+          },
+          "code": {
+            "examples": [
+              "SPRING20"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The code, for a code discount."
+          },
+          "percentage": {
+            "examples": [
+              20
+            ],
+            "type": "integer",
+            "description": "The percentage.",
+            "format": "int32"
+          },
+          "amountInCents": {
+            "examples": [
+              2000
+            ],
+            "type": "integer",
+            "description": "The amount taken off, in euro cents.",
+            "format": "int32"
+          }
+        },
+        "description": "The discount of an order: the best single one."
+      },
+      "ReservationsOrderLineResponse": {
+        "required": [
+          "seat",
+          "row",
+          "zone",
+          "ticketType",
+          "unitPriceInCents"
+        ],
+        "type": "object",
+        "properties": {
+          "seat": {
+            "examples": [
+              "A1"
+            ],
+            "type": "string",
+            "description": "The seat's label."
+          },
+          "row": {
+            "examples": [
+              "A"
+            ],
+            "type": "string",
+            "description": "Its row."
+          },
+          "zone": {
+            "examples": [
+              "Stalls"
+            ],
+            "type": "string",
+            "description": "Its zone."
+          },
+          "ticketType": {
+            "description": "The ticket type.",
+            "examples": [
+              "Adult"
+            ],
+            "$ref": "#/components/schemas/ReservationsTicketType"
+          },
+          "unitPriceInCents": {
+            "examples": [
+              2500
+            ],
+            "type": "integer",
+            "description": "The price fixed at the hold, in euro cents.",
+            "format": "int32"
+          }
+        },
+        "description": "A ticket of an order."
+      },
+      "ReservationsOrderListItem": {
+        "required": [
+          "orderId",
+          "performanceId",
+          "customerId",
+          "state",
+          "tickets",
+          "totalInCents",
+          "placedAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The order's ID.",
+            "format": "uuid"
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance.",
+            "format": "uuid"
+          },
+          "customerId": {
+            "examples": [
+              "customer-1"
+            ],
+            "type": "string",
+            "description": "The customer (user ID)."
+          },
+          "state": {
+            "description": "Where the order is.",
+            "examples": [
+              "Paid"
+            ],
+            "$ref": "#/components/schemas/ReservationsOrderState"
+          },
+          "tickets": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of tickets.",
+            "format": "int32"
+          },
+          "totalInCents": {
+            "examples": [
+              5000
+            ],
+            "type": "integer",
+            "description": "What the buyer pays, in euro cents.",
+            "format": "int32"
+          },
+          "placedAt": {
+            "examples": [
+              "2026-12-11T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the seats were held, UTC.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "examples": [
+              "2026-12-11T09:15:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the hold lapses, UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "An order in a list."
+      },
+      "ReservationsOrderResponse": {
+        "required": [
+          "orderId",
+          "performanceId",
+          "state",
+          "priceLevel",
+          "lines",
+          "subtotalInCents",
+          "totalInCents",
+          "currency",
+          "placedAt",
+          "expiresAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The order's ID.",
+            "format": "uuid"
+          },
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance.",
+            "format": "uuid"
+          },
+          "state": {
+            "description": "Where the order is.",
+            "examples": [
+              "Pending"
+            ],
+            "$ref": "#/components/schemas/ReservationsOrderState"
+          },
+          "priceLevel": {
+            "description": "The price level the lines were priced at.",
+            "examples": [
+              "Normal"
+            ],
+            "$ref": "#/components/schemas/ReservationsPriceLevel"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationsOrderLineResponse"
+            },
+            "description": "One line per seat."
+          },
+          "subtotalInCents": {
+            "examples": [
+              10000
+            ],
+            "type": "integer",
+            "description": "The undiscounted total, in euro cents.",
+            "format": "int32"
+          },
+          "discount": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The discount, when there is one.",
+                "$ref": "#/components/schemas/ReservationsOrderDiscountResponse"
+              }
+            ]
+          },
+          "totalInCents": {
+            "examples": [
+              9000
+            ],
+            "type": "integer",
+            "description": "What the buyer pays, in euro cents.",
+            "format": "int32"
+          },
+          "currency": {
+            "examples": [
+              "EUR"
+            ],
+            "type": "string",
+            "description": "ISO 4217."
+          },
+          "placedAt": {
+            "examples": [
+              "2026-12-11T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the seats were held, UTC.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "examples": [
+              "2026-12-11T09:15:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the hold lapses, UTC.",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "examples": [
+              "2026-12-11T09:10:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was paid, UTC.",
+            "format": "date-time"
+          },
+          "cancellationReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Why it was cancelled.",
+                "examples": [
+                  "ByCustomer"
+                ],
+                "$ref": "#/components/schemas/ReservationsCancellationReason"
+              }
+            ]
+          },
+          "version": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The version (also the ETag).",
+            "format": "int64"
+          }
+        },
+        "description": "An order with its lines, discount and totals."
+      },
+      "ReservationsOrderState": {
+        "enum": [
+          "Pending",
+          "AwaitingPayment",
+          "Paid",
+          "Cancelled",
+          "Expired",
+          "Refunded"
+        ],
+        "description": "Where an order is: Pending (seats held) → AwaitingPayment (checkout) → Paid; final: Cancelled, Expired, Refunded."
+      },
+      "ReservationsPagedResultOfDiscountCodeListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationsDiscountCodeListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "ReservationsPagedResultOfOrderListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationsOrderListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "ReservationsPlaceOrderRequest": {
+        "required": [
+          "performanceId",
+          "seats"
+        ],
+        "type": "object",
+        "properties": {
+          "performanceId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The performance.",
+            "format": "uuid"
+          },
+          "seats": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReservationsSeatSelection"
+            },
+            "description": "The seats, each with a ticket type: at least one, at most 8 (a business rule: 422)."
+          }
+        },
+        "description": "Hold seats of a performance for 15 minutes: creates a pending order with the prices of now."
+      },
+      "ReservationsPlaceOrderResponse": {
+        "required": [
+          "orderId",
+          "totalInCents",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The order's ID.",
+            "format": "uuid"
+          },
+          "totalInCents": {
+            "examples": [
+              5000
+            ],
+            "type": "integer",
+            "description": "The total (with the group discount, when it applies), in euro cents.",
+            "format": "int32"
+          },
+          "expiresAt": {
+            "examples": [
+              "2026-12-11T09:15:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the hold lapses, UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "The new order."
+      },
+      "ReservationsPriceLevel": {
+        "enum": [
+          "Low",
+          "Normal",
+          "High",
+          "Peak"
+        ],
+        "description": "The demand level of a performance: a factor on Catalog's base prices (Low 0.90, Normal 1.00, High 1.15, Peak 1.30)."
+      },
+      "ReservationsRequestCheckoutRequest": {
         "required": [
           "buyerEmail",
           "buyerName"
@@ -5005,49 +5207,7 @@
         },
         "description": "Who pays: fixes the amount and asks Payments to start a payment."
       },
-      "ReservationsTicketType": {
-        "enum": [
-          "Adult",
-          "Child",
-          "Senior",
-          "Student"
-        ],
-        "description": "The kind of ticket on an order line: the same names as Catalog's price list (Adult, Child, Senior, Student)."
-      },
-      "RowLayout": {
-        "required": [
-          "label",
-          "seats"
-        ],
-        "type": "object",
-        "properties": {
-          "label": {
-            "examples": [
-              "A"
-            ],
-            "maxLength": 10,
-            "type": "string",
-            "description": "The row's label."
-          },
-          "seats": {
-            "examples": [
-              [
-                "A1",
-                "A2",
-                "A3"
-              ]
-            ],
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The seat labels in order; unique within the hall."
-          }
-        },
-        "description": "A row of seats in a zone."
-      },
-      "SalesClosedReason": {
+      "ReservationsSalesClosedReason": {
         "enum": [
           "Cancelled",
           "Completed",
@@ -5055,68 +5215,7 @@
           null
         ]
       },
-      "SchedulePerformanceRequest": {
-        "required": [
-          "hallId",
-          "title",
-          "startsAt",
-          "endsAt"
-        ],
-        "type": "object",
-        "properties": {
-          "hallId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The hall.",
-            "format": "uuid"
-          },
-          "title": {
-            "examples": [
-              "Swan Lake"
-            ],
-            "maxLength": 128,
-            "type": "string",
-            "description": "The title."
-          },
-          "startsAt": {
-            "examples": [
-              "2026-12-24T19:30:00+01:00"
-            ],
-            "type": "string",
-            "description": "The start (ISO 8601 with offset; stored in UTC).",
-            "format": "date-time"
-          },
-          "endsAt": {
-            "examples": [
-              "2026-12-24T22:00:00+01:00"
-            ],
-            "type": "string",
-            "description": "The end; after the start.",
-            "format": "date-time"
-          }
-        },
-        "description": "A new performance in a hall: in the future, at least 60 minutes from the hall's other performances."
-      },
-      "SchedulePerformanceResponse": {
-        "required": [
-          "performanceId"
-        ],
-        "type": "object",
-        "properties": {
-          "performanceId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
-            ],
-            "type": "string",
-            "description": "The new performance's ID.",
-            "format": "uuid"
-          }
-        },
-        "description": "The scheduled performance (a draft)."
-      },
-      "SeatMapPrice": {
+      "ReservationsSeatMapPrice": {
         "required": [
           "zone",
           "ticketType",
@@ -5149,7 +5248,7 @@
         },
         "description": "The current price of a ticket type in a zone: Catalog's base price × the level's factor."
       },
-      "SeatMapResponse": {
+      "ReservationsSeatMapResponse": {
         "required": [
           "performanceId",
           "startsAt",
@@ -5183,7 +5282,7 @@
             "examples": [
               "Normal"
             ],
-            "$ref": "#/components/schemas/PriceLevel"
+            "$ref": "#/components/schemas/ReservationsPriceLevel"
           },
           "occupancyPercentage": {
             "examples": [
@@ -5211,21 +5310,21 @@
                 "examples": [
                   "Cancelled"
                 ],
-                "$ref": "#/components/schemas/SalesClosedReason"
+                "$ref": "#/components/schemas/ReservationsSalesClosedReason"
               }
             ]
           },
           "seats": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SeatMapSeat"
+              "$ref": "#/components/schemas/ReservationsSeatMapSeat"
             },
             "description": "Every seat, in layout order; a lapsed hold shows as free."
           },
           "prices": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SeatMapPrice"
+              "$ref": "#/components/schemas/ReservationsSeatMapPrice"
             },
             "description": "The price per zone and ticket type at the current level."
           },
@@ -5240,7 +5339,7 @@
         },
         "description": "The seat map of a performance: every seat with its state, and the current price of every ticket type per zone."
       },
-      "SeatMapSeat": {
+      "ReservationsSeatMapSeat": {
         "required": [
           "seat",
           "row",
@@ -5275,12 +5374,12 @@
             "examples": [
               "Free"
             ],
-            "$ref": "#/components/schemas/SeatState"
+            "$ref": "#/components/schemas/ReservationsSeatState"
           }
         },
         "description": "A seat on the seat map."
       },
-      "SeatSelection": {
+      "ReservationsSeatSelection": {
         "required": [
           "seat",
           "ticketType"
@@ -5305,7 +5404,7 @@
         },
         "description": "A seat to hold and the ticket type for it."
       },
-      "SeatState": {
+      "ReservationsSeatState": {
         "enum": [
           "Free",
           "Held",
@@ -5313,30 +5412,14 @@
         ],
         "description": "Where a seat of a performance is: free, held by an order until a time, or sold. A hold that has lapsed counts as free."
       },
-      "SetPriceListRequest": {
-        "required": [
-          "prices"
+      "ReservationsTicketType": {
+        "enum": [
+          "Adult",
+          "Child",
+          "Senior",
+          "Student"
         ],
-        "type": "object",
-        "properties": {
-          "prices": {
-            "examples": [
-              [
-                {
-                  "zone": "Stalls",
-                  "ticketType": "Adult",
-                  "priceInCents": 2500
-                }
-              ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TicketPrice"
-            },
-            "description": "The prices."
-          }
-        },
-        "description": "The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once."
+        "description": "The kind of ticket on an order line: the same names as Catalog's price list (Adult, Child, Senior, Student)."
       },
       "SortDirection": {
         "enum": [
@@ -5344,89 +5427,6 @@
           "Descending"
         ],
         "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
-      },
-      "TicketPrice": {
-        "required": [
-          "zone",
-          "ticketType",
-          "priceInCents"
-        ],
-        "type": "object",
-        "properties": {
-          "zone": {
-            "examples": [
-              "Stalls"
-            ],
-            "maxLength": 50,
-            "type": "string",
-            "description": "The zone's name, as in the hall's layout."
-          },
-          "ticketType": {
-            "description": "The ticket type.",
-            "examples": [
-              "Adult"
-            ],
-            "$ref": "#/components/schemas/TicketType"
-          },
-          "priceInCents": {
-            "examples": [
-              2500
-            ],
-            "maximum": 1000000,
-            "minimum": 0,
-            "type": "integer",
-            "description": "The price in euro cents.",
-            "format": "int32"
-          }
-        },
-        "description": "The price of one ticket type in one zone."
-      },
-      "TicketType": {
-        "enum": [
-          "Adult",
-          "Child",
-          "Senior",
-          "Student"
-        ],
-        "description": "The kinds of ticket; every zone has a price for each."
-      },
-      "ZoneLayout": {
-        "required": [
-          "name",
-          "rows"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "examples": [
-              "Stalls"
-            ],
-            "maxLength": 50,
-            "type": "string",
-            "description": "The zone's name; unique within the hall."
-          },
-          "rows": {
-            "examples": [
-              [
-                {
-                  "label": "A",
-                  "seats": [
-                    "A1",
-                    "A2",
-                    "A3"
-                  ]
-                }
-              ]
-            ],
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RowLayout"
-            },
-            "description": "The rows in order."
-          }
-        },
-        "description": "A zone of a hall: one price per ticket type, with its rows."
       }
     }
   },

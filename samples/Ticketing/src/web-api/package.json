@@ -2,7 +2,7 @@
   "name": "@ticketing/api",
   "version": "0.1.0",
   "private": true,
-  "description": "The app's API client, generated once from the host's OpenAPI document: a folder per module (functions, query and mutation options), shared models.",
+  "description": "The app's API client, generated from the host's OpenAPI document of each module: a folder per module (functions, query and mutation options, models).",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -15,8 +15,8 @@
     "dist"
   ],
   "scripts": {
-    "api:generate": "moderato-api generate --input ../Ticketing.Host/openapi/Ticketing.Host.json --output src",
-    "api:check": "moderato-api check --input ../Ticketing.Host/openapi/Ticketing.Host.json --output src",
+    "api:generate": "moderato-api generate --input ../Ticketing.Host/openapi --output src",
+    "api:check": "moderato-api check --input ../Ticketing.Host/openapi --output src",
     "build": "pnpm run api:check && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

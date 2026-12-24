@@ -1,6 +1,6 @@
 import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
 import { createRoute, stripSearchParams } from '@tanstack/react-router';
-import { PerformanceState } from '@ticketing/api/model';
+import { PerformanceState } from '@ticketing/api/catalog';
 import { z } from 'zod/mini';
 
 /** A list page's URL state: `?page=2&pageSize=50` (ADR-0056). */
