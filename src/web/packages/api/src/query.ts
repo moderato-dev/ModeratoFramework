@@ -60,8 +60,8 @@ export interface ApiMutationOptions<Data, Variables> extends Omit<
 
 /**
  * A mutation on generated mutation options, or on `fn(variables, init)`. It chooses the `Idempotency-Key`: the same
- * request again while its answer is unknown (network, 5xx) is the same attempt and keeps its key; another request, or
- * an answer, starts a new attempt.
+ * request again while its answer is unknown (network, 5xx, 401, 429) is the same attempt and keeps its key; another
+ * request, a success or another 4xx starts a new attempt.
  */
 export function useApiMutation<Data, Variables extends object>(
   mutation:

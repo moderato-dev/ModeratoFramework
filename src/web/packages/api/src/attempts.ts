@@ -1,13 +1,16 @@
 import type { ApiRequestInit } from './fetch.js';
 import { isApiProblem } from './problem.js';
 
-// Nobody knows whether the server did it: no answer, a 5xx of a server or proxy, or the first call still runs.
+// Nobody knows whether the server did it: no answer, a 5xx of a server or proxy, or the first call still runs. A 401 or
+// 429 comes before the server looks at the key, so it says nothing about an earlier call with that key.
 function isAnswerUnknown(error: unknown): boolean {
   return (
     !isApiProblem(error) ||
     error.kind === 'network' ||
     error.kind === 'server' ||
+    error.status === 401 ||
     error.status === 408 ||
+    error.status === 429 ||
     error.code === 'idempotency.in-flight'
   );
 }
@@ -41,7 +44,7 @@ export function createAttempts() {
       return data;
     } catch (error) {
       if (isAnswerUnknown(error)) {
-        unanswered = keys;
+        unanswered = new Map([...(unanswered ?? []), ...keys]);
       } else {
         end();
       }

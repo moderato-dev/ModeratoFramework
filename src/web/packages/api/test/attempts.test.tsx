@@ -66,6 +66,26 @@ describe('Pressing again after a failed save', () => {
     expect(third).toBe(first);
   });
 
+  it.each([
+    ['the session had expired (401)', problem(401)],
+    ['there were too many requests (429)', problem(429)],
+  ])('is the same attempt when the answer was lost and then %s', async (_, answer) => {
+    const { press, keys } = setup([lost, answer, placed]);
+    await press('A1');
+    await press('A1');
+    await press('A1');
+    expect(new Set(keys()).size).toBe(1);
+  });
+
+  it('is the same attempt when another request got a 401 in between', async () => {
+    const { press, keys } = setup([lost, problem(401), placed]);
+    await press('A1');
+    await press('A1', 'A2');
+    await press('A1');
+    expect(keys()[1]).not.toBe(keys()[0]);
+    expect(keys()[2]).toBe(keys()[0]);
+  });
+
   it('is the same attempt when the connection broke while reading the answer', async () => {
     const broken = () =>
       new Response(
