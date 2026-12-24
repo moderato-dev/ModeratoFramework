@@ -1,0 +1,15 @@
+namespace Moderato.Modules.Settings.Infrastructure;
+
+/// <summary>The settings module's tables in schema <c>settings</c>, as its DbContext maps them. The app's Migrator
+/// creates them (<c>Moderato.Modules.Settings.Migrations</c>).</summary>
+public static class SettingsTables
+{
+    /// <summary>The module's schema.</summary>
+    public const string Schema = "settings";
+
+    /// <summary>The stored values, one row per setting, layer and scope.</summary>
+    public const string ValuesTableName = "SettingValues";
+
+    /// <summary>One row that every change increases: how an instance sees that another one changed a value.</summary>
+    public const string RevisionTableName = "SettingsRevision";
+}

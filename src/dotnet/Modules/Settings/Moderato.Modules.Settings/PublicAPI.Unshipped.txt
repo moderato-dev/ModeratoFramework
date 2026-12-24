@@ -1,0 +1,17 @@
+#nullable enable
+const Moderato.Modules.Settings.Infrastructure.SettingsTables.RevisionTableName = "SettingsRevision" -> string!
+const Moderato.Modules.Settings.Infrastructure.SettingsTables.Schema = "settings" -> string!
+const Moderato.Modules.Settings.Infrastructure.SettingsTables.ValuesTableName = "SettingValues" -> string!
+const Moderato.Modules.Settings.SettingsModule.AuditedEntityType = "setting" -> string!
+const Moderato.Modules.Settings.SettingsModule.ModuleName = "settings" -> string!
+Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder
+Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder.RefreshEvery(System.TimeSpan interval) -> Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!
+Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!
+Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!
+Moderato.Modules.Settings.Infrastructure.SettingsTables
+Moderato.Modules.Settings.SettingsModule
+Moderato.Modules.Settings.SettingsModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modules.Settings.SettingsModule.Name.get -> string!
+Moderato.Modules.Settings.SettingsModule.SettingsModule() -> void
+Moderato.Modules.Settings.SettingsModuleHostApplicationBuilderExtensions
+static Moderato.Modules.Settings.SettingsModuleHostApplicationBuilderExtensions.AddSettingsModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Settings.Infrastructure.SettingsModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

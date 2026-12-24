@@ -11,6 +11,7 @@
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Jobs/Moderato.Jobs.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" PrivateAssets="none" />
+    <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" PrivateAssets="none" />
     <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" PrivateAssets="none" />
   </ItemGroup>
 </Project>

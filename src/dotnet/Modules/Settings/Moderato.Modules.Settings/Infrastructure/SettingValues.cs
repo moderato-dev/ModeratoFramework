@@ -1,0 +1,132 @@
+using System.Data.Common;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Primitives;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
+
+namespace Moderato.Modules.Settings.Infrastructure;
+
+// All stored values of this instance in memory: options are read synchronously, so nothing is loaded on first use.
+internal sealed partial class SettingValues : ISettingValueSource, IDisposable
+{
+    private readonly IServiceScopeFactory _scopes;
+    private readonly Dictionary<string, SettingDefinition> _definitions;
+    private readonly ILogger<SettingValues> _logger;
+    private readonly SemaphoreSlim _refreshing = new(1, 1);
+    private volatile Loaded _loaded = new(Revision: -1, new Dictionary<ValueKey, string>());
+    private CancellationTokenSource _reload = new();
+
+    public SettingValues(
+        IServiceScopeFactory scopes,
+        IEnumerable<SettingsDefinition> definitions,
+        ILogger<SettingValues> logger)
+    {
+        _scopes = scopes;
+        _definitions = definitions.SelectMany(definition => definition.Settings).ToDictionary(
+            setting => setting.Key,
+            StringComparer.Ordinal);
+        _logger = logger;
+    }
+
+    public string? Find(SettingLayer layer, string scope, string key) =>
+        _loaded.Values.GetValueOrDefault(new ValueKey(layer, scope, key));
+
+    public IChangeToken GetReloadToken() => new CancellationChangeToken(Volatile.Read(ref _reload).Token);
+
+    public async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        await _refreshing.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var scope = _scopes.CreateAsyncScope();
+            await using var _ = scope.ConfigureAwait(false);
+            var db = scope.ServiceProvider.GetRequiredService<SettingsDbContext>();
+
+            // Before the values: a change in between is loaded now and once more by the next refresh, never missed.
+            var revision = await db.Revisions.Select(r => r.Revision).SingleAsync(cancellationToken)
+                .ConfigureAwait(false);
+            if (revision == _loaded.Revision)
+                return;
+
+            var rows = await db.Values.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+            _loaded = new Loaded(
+                revision,
+                rows.Where(IsUsable).ToDictionary(
+                    row => new ValueKey(row.Layer, row.Scope, row.Key),
+                    row => row.Value));
+            SignalReload();
+        }
+        finally
+        {
+            _refreshing.Release();
+        }
+    }
+
+    // After a committed change, or on the timer: a failure keeps the values in use, the next refresh tries again.
+    public async Task TryRefreshAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await RefreshAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is DbException or InvalidOperationException or TimeoutException)
+        {
+            LogRefreshFailed(exception);
+        }
+    }
+
+    public void Dispose()
+    {
+        _refreshing.Dispose();
+        _reload.Dispose();
+    }
+
+    private bool IsUsable(SettingValueRow row)
+    {
+        if (!_definitions.TryGetValue(row.Key, out var setting) || !setting.Layers.Contains(row.Layer))
+        {
+            LogUnknown(row.Key, row.Layer);
+            return false;
+        }
+
+        if (setting.CanRead(row.Value))
+            return true;
+
+        LogUnreadable(row.Key, row.Layer, setting.ValueType.Name);
+        return false;
+    }
+
+    private void SignalReload()
+    {
+        var previous = Interlocked.Exchange(ref _reload, new CancellationTokenSource());
+        try
+        {
+            previous.Cancel();
+        }
+        catch (AggregateException exception)
+        {
+            // IOptionsMonitor builds the options at once, and throws when a stored value is no longer valid.
+            LogInvalid(exception);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "Stored setting {Key} ({Layer}) is not defined in code any more: it is ignored")]
+    private partial void LogUnknown(string key, SettingLayer layer);
+
+    [LoggerMessage(Level = LogLevel.Error,
+        Message = "Stored setting {Key} ({Layer}) is not a {Type}: it is ignored")]
+    private partial void LogUnreadable(string key, SettingLayer layer, string type);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Stored settings are not valid: reading them fails")]
+    private partial void LogInvalid(Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Settings could not be refreshed: the last values stay in use")]
+    private partial void LogRefreshFailed(Exception exception);
+
+    private readonly record struct ValueKey(SettingLayer Layer, string Scope, string Key);
+
+    private sealed record Loaded(long Revision, IReadOnlyDictionary<ValueKey, string> Values);
+}

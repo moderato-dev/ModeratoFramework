@@ -39,6 +39,8 @@
     <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Settings/Moderato.Settings.csproj" />
     <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
@@ -55,6 +57,7 @@
     <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.Settings.Tests/Moderato.Settings.Tests.csproj" />
   </Folder>
   <Folder Name="/Level2/">
     <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
@@ -116,6 +119,9 @@
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Migrations/Moderato.Modules.Settings.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Tests/Moderato.Modules.Settings.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings/Moderato.Modules.Settings.csproj" />
   </Folder>
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
