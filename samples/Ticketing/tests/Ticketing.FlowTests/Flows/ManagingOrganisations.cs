@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Testing.Integration;
+using Reservations.Application.Contracts;
 using Ticketing.FlowTests.Fixtures;
 using Ticketing.Host.Seeding;
 
@@ -15,7 +16,7 @@ public sealed class ManagingOrganisations(
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task The_platform_administrator_signs_in_without_an_organisation()
+    public async Task The_platform_administrator_signs_in_without_an_organisation_and_manages_the_platform()
     {
         await PlatformAdmin.CreateAsync(api.Factory.Services, Cancellation);
         await PlatformAdmin.CreateAsync(api.Factory.Services, Cancellation);
@@ -23,7 +24,9 @@ public sealed class ManagingOrganisations(
         var session = await api.SessionAsync(new FakeOidcUser("petra", "Petra"), "/bff/login");
 
         Assert.False(session!.Value.TryGetProperty("tenantId", out _));
-        Assert.Equal(TenantsPermissions.All.Order(), PermissionsOf(session.Value));
+        Assert.Equal(
+            TenantsPermissions.All.Append(ReservationsPermissions.SettingsManagePlatform).Order(),
+            PermissionsOf(session.Value));
     }
 
     [Fact]
