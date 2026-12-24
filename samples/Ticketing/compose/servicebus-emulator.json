@@ -108,6 +108,39 @@
             ]
           },
           {
+            "Name": "identity",
+            "Properties": {
+              "DefaultMessageTimeToLive": "PT1H",
+              "DuplicateDetectionHistoryTimeWindow": "PT5M",
+              "RequiresDuplicateDetection": true
+            },
+            "Subscriptions": [
+              {
+                "Name": "reservations.identity.app-user-roles-changed.v1",
+                "Properties": {
+                  "DeadLetteringOnMessageExpiration": true,
+                  "DefaultMessageTimeToLive": "PT1H",
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 10,
+                  "ForwardDeadLetteredMessagesTo": "",
+                  "ForwardTo": "",
+                  "RequiresSession": true
+                },
+                "Rules": [
+                  {
+                    "Name": "$Default",
+                    "Properties": {
+                      "FilterType": "Correlation",
+                      "CorrelationFilter": {
+                        "Label": "identity.app-user-roles-changed.v1"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "Name": "payments",
             "Properties": {
               "DefaultMessageTimeToLive": "PT1H",

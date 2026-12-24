@@ -19,4 +19,7 @@ public enum CancellationReason
 
     /// <summary>Catalog cancelled the performance.</summary>
     PerformanceCancelled,
+
+    /// <summary>The customer lost every role in the app.</summary>
+    AccessLost,
 }

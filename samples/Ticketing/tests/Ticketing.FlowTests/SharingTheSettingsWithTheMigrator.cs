@@ -24,6 +24,7 @@ public sealed class SharingTheSettingsWithTheMigrator
                 PaymentsNames.ConnectionStringName,
                 ReservationsNames.ConnectionStringName,
                 HostSettings.AuditConnectionStringName,
+                HostSettings.IdentityConnectionStringName,
                 HostSettings.JobsConnectionStringName,
             ],
             migrator.Steps.Select(step => step.ConnectionStringName));

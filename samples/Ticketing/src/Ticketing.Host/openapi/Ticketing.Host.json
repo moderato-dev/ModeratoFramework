@@ -2566,6 +2566,7 @@
           "ByBackOffice",
           "PaymentFailed",
           "PerformanceCancelled",
+          "AccessLost",
           null
         ]
       },
