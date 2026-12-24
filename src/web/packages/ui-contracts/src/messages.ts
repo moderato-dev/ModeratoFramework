@@ -14,6 +14,17 @@ export interface UiMessages {
   table: { loading: string; filters: string; clearFilters: string; noMatches: string };
   combobox: { showSuggestions: string; loading: string };
   date: { pickDate: string };
+  file: {
+    /** On the field: click or drop, for one file or for more. */
+    choose: string;
+    chooseMultiple: string;
+    maxSize: (size: string) => string;
+    checking: string;
+    uploading: string;
+    ready: string;
+    retry: string;
+    remove: string;
+  };
   toast: { region: string; dismiss: string };
   breadcrumbs: { label: string };
   /** `Breadcrumb`; `breadcrumbs` is the trail above a page title (`PageHeader`). */
@@ -48,6 +59,16 @@ export const defaultUiMessages: UiMessages = {
   },
   combobox: { showSuggestions: 'Show suggestions', loading: 'Loading…' },
   date: { pickDate: 'Pick a date' },
+  file: {
+    choose: 'Choose a file or drop it here',
+    chooseMultiple: 'Choose files or drop them here',
+    maxSize: (size) => `up to ${size}`,
+    checking: 'Checking for viruses…',
+    uploading: 'Uploading…',
+    ready: 'Ready',
+    retry: 'Try again',
+    remove: 'Remove',
+  },
   toast: { region: 'Notifications', dismiss: 'Dismiss' },
   breadcrumbs: { label: 'Breadcrumbs' },
   breadcrumb: {

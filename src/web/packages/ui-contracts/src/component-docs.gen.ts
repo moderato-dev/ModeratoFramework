@@ -1254,6 +1254,139 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "/** One choice in the list. */\nexport interface ComboboxItem {\n  /** Value of the choice. */\n  id: string;\n  /** Text in the list, and in the field once chosen. */\n  label: string;\n  /** Second line in the list. */\n  description?: string;\n}"
     ]
   },
+  "FileField": {
+    "text": "Choose files from the device or drop them, and see how far each one is. In a form: `FileUploadField` of the shell, which uploads them too. Files that are already saved: `FileList`.",
+    "keyboard": [
+      "Tab reaches the field and the buttons of each file; Enter or Space on the field opens the file picker of the device."
+    ],
+    "a11y": [
+      "A native file input with a visible label; the limits, the description and the error belong to it. A change of state is announced, the percentage is not."
+    ],
+    "behaviour": [
+      "Holds no files itself: it reports what is chosen or dropped, and shows `files`.",
+      "Reports every file, also one that `types` or `maxSize` do not allow: dropping skips the filter of the picker, so the caller checks."
+    ],
+    "props": [
+      {
+        "name": "files",
+        "isRequired": true,
+        "type": "readonly FileFieldItem[]",
+        "text": "The chosen files, in the order to show them.",
+        "defaultValue": ""
+      },
+      {
+        "name": "types",
+        "isRequired": false,
+        "type": "readonly string[]",
+        "text": "Extensions without a dot (`['pdf', 'png']`): shown as a hint and offered by the picker.",
+        "defaultValue": ""
+      },
+      {
+        "name": "maxSize",
+        "isRequired": false,
+        "type": "number",
+        "text": "Largest file in bytes, shown as a hint.",
+        "defaultValue": ""
+      },
+      {
+        "name": "allowsMultiple",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Whether more than one file can be chosen.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "name",
+        "isRequired": true,
+        "type": "string",
+        "text": "Name in the form; also used for the `id` and the link from the `ErrorSummary`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Text above or next to the field, always visible.",
+        "defaultValue": ""
+      },
+      {
+        "name": "description",
+        "isRequired": false,
+        "type": "string",
+        "text": "Help that stays visible below the field.",
+        "defaultValue": ""
+      },
+      {
+        "name": "error",
+        "isRequired": false,
+        "type": "string | undefined",
+        "text": "Translated error below the field; sets `aria-invalid`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "isRequired",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Marks the field as required; the form schema does the check.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "isDisabled",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Cannot be used now.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "isReadOnly",
+        "isRequired": false,
+        "type": "boolean",
+        "text": "Shows a value that can be read and copied, not changed.",
+        "defaultValue": "`false`"
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onSelect",
+        "isRequired": true,
+        "type": "(files: File[]) => void",
+        "text": "The user chose or dropped files; one at most without `allowsMultiple`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onRemove",
+        "isRequired": true,
+        "type": "(id: string) => void",
+        "text": "The user takes a file away, or stops its upload.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onRetry",
+        "isRequired": false,
+        "type": "(id: string) => void",
+        "text": "The user wants to try a failed file again.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onBlur",
+        "isRequired": false,
+        "type": "() => void",
+        "text": "The user left the field: the moment to validate it.",
+        "defaultValue": ""
+      }
+    ],
+    "types": [
+      "/** How far one chosen file is. */\nexport type FileFieldState = 'uploading' | 'checking' | 'ready' | 'failed';",
+      "/** One chosen file. */\nexport interface FileFieldItem {\n  /** Tells the files apart; comes back in `onRemove` and `onRetry`. */\n  id: string;\n  /** File name with its extension. */\n  name: string;\n  /** Size in bytes. */\n  size: number;\n  /** How far it is: sending, waiting for the virus check, usable, or refused. */\n  state: FileFieldState;\n  /** How much is sent, from 0 to 100; only while `uploading`. */\n  progress?: number;\n  /** Translated reason of a `failed` file. */\n  error?: string;\n  /** Whether trying again can help; shows the button for `onRetry`. @defaultValue `false` */\n  canRetry?: boolean;\n  /** Address of a small image of the file; without one its type is shown (`PDF`). */\n  previewUrl?: string;\n}"
+    ]
+  },
   "Form": {
     "text": "Groups fields with one submit button, with the space between them.",
     "keyboard": [
@@ -1826,6 +1959,53 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     ],
     "events": [],
     "types": []
+  },
+  "FileList": {
+    "text": "Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.",
+    "keyboard": [
+      "Tab reaches the name of each file, which downloads it, and its remove button."
+    ],
+    "a11y": [
+      "A list with a name; each file is a link with its name, the small image is decoration."
+    ],
+    "behaviour": [
+      "Downloads through a normal link: the user stays on the page, and the server checks the access on every click."
+    ],
+    "props": [
+      {
+        "name": "label",
+        "isRequired": true,
+        "type": "string",
+        "text": "What these files are, for screen readers: \"Attachments\".",
+        "defaultValue": ""
+      },
+      {
+        "name": "files",
+        "isRequired": true,
+        "type": "readonly FileListItem[]",
+        "text": "The files, in the order to show them.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onRemove",
+        "isRequired": false,
+        "type": "(id: string) => void",
+        "text": "Shows a remove button on each file; the caller asks for confirmation and deletes it.",
+        "defaultValue": ""
+      }
+    ],
+    "types": [
+      "/** One saved file. */\nexport interface FileListItem {\n  /** ID of the file; comes back in `onRemove`. */\n  id: string;\n  /** File name with its extension. */\n  name: string;\n  /** Size in bytes. */\n  size: number;\n  /** Where the browser downloads it: the endpoint of the module that owns the file. */\n  downloadUrl: string;\n  /** Address of a small image of the file; without one its type is shown (`PDF`). */\n  previewUrl?: string;\n}"
+    ]
   },
   "Spinner": {
     "text": "A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.",

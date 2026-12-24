@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.Net.Http.Headers;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.Files.Abstractions;
 
 namespace Moderato.AspNetCore.Files;
@@ -13,8 +14,13 @@ namespace Moderato.AspNetCore.Files;
 public sealed class FileDownloadResult : IResult, IEndpointMetadataProvider
 {
     private readonly DeliveredFile? _file;
+    private readonly bool _isInline;
 
-    internal FileDownloadResult(DeliveredFile? file) => _file = file;
+    internal FileDownloadResult(DeliveredFile? file, bool isInline = false)
+    {
+        _file = file;
+        _isInline = isInline;
+    }
 
     /// <inheritdoc/>
     public Task ExecuteAsync(HttpContext httpContext)
@@ -34,6 +40,7 @@ public sealed class FileDownloadResult : IResult, IEndpointMetadataProvider
         ArgumentNullException.ThrowIfNull(builder);
         // The timeout would cut off a large file or a slow connection halfway.
         builder.Metadata.Add(new DisableRequestTimeoutAttribute());
+        builder.Metadata.Add(OpenedByBrowserMetadata.Instance);
         builder.Metadata.Add(new ProducesResponseTypeMetadata(
             StatusCodes.Status200OK,
             typeof(Stream),
@@ -45,7 +52,7 @@ public sealed class FileDownloadResult : IResult, IEndpointMetadataProvider
             ["application/problem+json"]));
     }
 
-    private static Task SendAsync(HttpContext httpContext, StoredFile file, FileDownload download) =>
+    private Task SendAsync(HttpContext httpContext, StoredFile file, FileDownload download) =>
         download switch
         {
             FileContent content => StreamAsync(httpContext, file, content),
@@ -53,10 +60,11 @@ public sealed class FileDownloadResult : IResult, IEndpointMetadataProvider
             FileMissing => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound).ExecuteAsync(httpContext),
         };
 
-    private static Task StreamAsync(HttpContext context, StoredFile file, FileContent content)
+    private Task StreamAsync(HttpContext context, StoredFile file, FileContent content)
     {
         context.Response.ContentLength = content.Length;
-        return TypedResults.Stream(content.Stream, file.ContentType, file.Name).ExecuteAsync(context);
+        return TypedResults.Stream(content.Stream, file.ContentType, _isInline ? null : file.Name)
+            .ExecuteAsync(context);
     }
 }
 

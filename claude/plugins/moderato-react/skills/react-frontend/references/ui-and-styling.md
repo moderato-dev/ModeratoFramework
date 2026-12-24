@@ -65,7 +65,7 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 20 kB script (its files `together`), 8 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 22 kB script (its files `together`), 9 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts`
 None open. Still missing something: build it in the app's own set (`./src/ui`, in `combine`), never as HTML in a feature, and report it (`framework-feedback`).

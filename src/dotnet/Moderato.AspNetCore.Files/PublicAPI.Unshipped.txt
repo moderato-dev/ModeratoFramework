@@ -5,11 +5,13 @@ Moderato.AspNetCore.Files.FileDownloadResultExtensions
 Moderato.AspNetCore.Files.FileUploadEndpointRouteBuilderExtensions
 Moderato.AspNetCore.Files.FileUploadResponse
 Moderato.AspNetCore.Files.FileUploadResponse.<Clone>$() -> Moderato.AspNetCore.Files.FileUploadResponse!
-Moderato.AspNetCore.Files.FileUploadResponse.Deconstruct(out System.Guid FileId, out string! Name, out long Size, out Moderato.Files.Abstractions.FileState State) -> void
+Moderato.AspNetCore.Files.FileUploadResponse.Deconstruct(out System.Guid FileId, out string! Name, out long Size, out Moderato.Files.Abstractions.FileState State, out bool HasPreview) -> void
 Moderato.AspNetCore.Files.FileUploadResponse.Equals(Moderato.AspNetCore.Files.FileUploadResponse? other) -> bool
 Moderato.AspNetCore.Files.FileUploadResponse.FileId.get -> System.Guid
 Moderato.AspNetCore.Files.FileUploadResponse.FileId.init -> void
-Moderato.AspNetCore.Files.FileUploadResponse.FileUploadResponse(System.Guid FileId, string! Name, long Size, Moderato.Files.Abstractions.FileState State) -> void
+Moderato.AspNetCore.Files.FileUploadResponse.FileUploadResponse(System.Guid FileId, string! Name, long Size, Moderato.Files.Abstractions.FileState State, bool HasPreview) -> void
+Moderato.AspNetCore.Files.FileUploadResponse.HasPreview.get -> bool
+Moderato.AspNetCore.Files.FileUploadResponse.HasPreview.init -> void
 Moderato.AspNetCore.Files.FileUploadResponse.Name.get -> string!
 Moderato.AspNetCore.Files.FileUploadResponse.Name.init -> void
 Moderato.AspNetCore.Files.FileUploadResponse.Size.get -> long

@@ -56,6 +56,31 @@
   outline: 2px solid var(--color-focus);
 }
 
+.files {
+  @apply flex flex-col;
+}
+.file {
+  @apply flex items-center gap-3 border-b border-border-subtle py-2;
+}
+.file__preview {
+  @apply flex size-10 shrink-0 items-center justify-center rounded-sm bg-surface-muted object-cover text-sm font-medium text-text-muted;
+}
+.file__text {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+.file__name {
+  @apply text-sm font-medium wrap-anywhere;
+}
+.file__link {
+  @apply text-primary underline;
+}
+.file__size {
+  @apply text-sm text-text-muted;
+}
+.file__actions {
+  @apply flex shrink-0 gap-1;
+}
+
 .description-list {
   @apply grid gap-x-6 gap-y-2;
   grid-template-columns: max-content 1fr;

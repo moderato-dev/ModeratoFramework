@@ -25,12 +25,15 @@ public sealed record StartedFileUploadResponse(
 /// <param name="Name">Its name.</param>
 /// <param name="Size">Its size in bytes.</param>
 /// <param name="State">Only a clean file can be used by the action.</param>
+/// <param name="HasPreview">Whether <c>GET {fileId}/preview</c> shows it: a clean image.</param>
 public sealed record FileUploadResponse(
     Guid FileId,
     string Name,
     long Size,
-    FileState State
+    FileState State,
+    bool HasPreview
 )
 {
-    internal static FileUploadResponse Of(StoredFile file) => new(file.Id, file.Name, file.Size, file.State);
+    internal static FileUploadResponse Of(StoredFile file) =>
+        new(file.Id, file.Name, file.Size, file.State, file.HasPreview);
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Http.Timeouts;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 
 namespace Moderato.EntityFrameworkCore.Files.Tests;
@@ -42,6 +43,18 @@ public sealed class DownloadingAFile(
         var download = app.EndpointOf("GET", "{id:long}/floorplan");
 
         Assert.NotNull(download.Metadata.GetMetadata<DisableRequestTimeoutAttribute>());
+    }
+
+    [Theory]
+    [InlineData("{id:long}/floorplan")]
+    [InlineData("floorplan/upload/{fileId:guid}/preview")]
+    public async Task A_link_or_an_image_of_the_page_can_open_it(string pattern)
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+
+        var endpoint = app.EndpointOf("GET", pattern);
+
+        Assert.NotNull(endpoint.Metadata.GetMetadata<OpenedByBrowserMetadata>());
     }
 
     [Fact]

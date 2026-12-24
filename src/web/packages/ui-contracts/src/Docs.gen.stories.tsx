@@ -19,6 +19,7 @@ export const RadioGroup: Story = { render: () => <ContractDocs name="RadioGroup"
 export const DateField: Story = { render: () => <ContractDocs name="DateField" /> };
 export const DateTimeField: Story = { render: () => <ContractDocs name="DateTimeField" /> };
 export const Combobox: Story = { render: () => <ContractDocs name="Combobox" /> };
+export const FileField: Story = { render: () => <ContractDocs name="FileField" /> };
 export const Form: Story = { render: () => <ContractDocs name="Form" /> };
 export const Field: Story = { render: () => <ContractDocs name="Field" /> };
 export const ErrorSummary: Story = { render: () => <ContractDocs name="ErrorSummary" /> };
@@ -29,6 +30,7 @@ export const Tabs: Story = { render: () => <ContractDocs name="Tabs" /> };
 export const Breadcrumb: Story = { render: () => <ContractDocs name="Breadcrumb" /> };
 export const Pagination: Story = { render: () => <ContractDocs name="Pagination" /> };
 export const DescriptionList: Story = { render: () => <ContractDocs name="DescriptionList" /> };
+export const FileList: Story = { render: () => <ContractDocs name="FileList" /> };
 export const Spinner: Story = { render: () => <ContractDocs name="Spinner" /> };
 export const Progress: Story = { render: () => <ContractDocs name="Progress" /> };
 export const Alert: Story = { render: () => <ContractDocs name="Alert" /> };

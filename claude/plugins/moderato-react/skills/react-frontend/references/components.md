@@ -17,6 +17,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [DateField](components/DateField.md): A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.
 - [DateTimeField](components/DateTimeField.md): A moment: a calendar date with a time, typed or picked from a calendar. Only the day: `DateField`.
 - [Combobox](components/Combobox.md): Choose one from a long list by typing: a customer, a country. Up to about fifteen choices: `Select`.
+- [FileField](components/FileField.md): Choose files from the device or drop them, and see how far each one is. In a form: `FileUploadField` of the shell, which uploads them too. Files that are already saved: `FileList`.
 - [Form](components/Form.md): Groups fields with one submit button, with the space between them.
 - [Field](components/Field.md): Label, help and error around a control that has no field component of its own. First look for one: `TextField`, `Select`, …
 - [ErrorSummary](components/ErrorSummary.md): All errors of a form after a failed submit, above its fields. In a feature: `FormErrorSummary` of the shell, which fills this in.
@@ -27,6 +28,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Breadcrumb](components/Breadcrumb.md): Shows where the user is, highest level first, and jumps to a sibling on any level: an organisation, a project. The app decides the levels.
 - [Pagination](components/Pagination.md): Walks through the pages of a list that the server returns in parts, below its `Table`.
 - [DescriptionList](components/DescriptionList.md): Facts about one thing as term and value: the read-only details of a record. Many records: `Table`.
+- [FileList](components/FileList.md): Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.
 - [Spinner](components/Spinner.md): A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.
 - [Progress](components/Progress.md): How far a longer task is: an upload, an export. A short wait of unknown length: `Spinner`.
 - [Alert](components/Alert.md): A message inside the page that stays: a failure, a warning, a notice. A short confirmation after an action: a toast (`ToastProvider`).

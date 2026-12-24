@@ -6,6 +6,7 @@ export {
   type ApiRequestInfo,
   type ApiRequestInit,
 } from './fetch.js';
+export { fetchWithProgress, type ApiTransport, type ApiUpload } from './transport.js';
 export {
   ApiProblem,
   isApiProblem,

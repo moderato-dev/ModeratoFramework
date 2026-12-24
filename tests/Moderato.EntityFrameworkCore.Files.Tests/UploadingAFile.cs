@@ -27,7 +27,9 @@ public sealed class UploadingAFile(
 
         Assert.Null(started.Location);
         var file = await response.Content.ReadFromJsonAsync<FileUploadResponse>(EventsApp.Json, Token);
-        Assert.Equal(new FileUploadResponse(started.FileId, "plan.pdf", 9, FileState.Scanning), file);
+        Assert.Equal(
+            new FileUploadResponse(started.FileId, "plan.pdf", 9, FileState.Scanning, HasPreview: false),
+            file);
         Assert.Equal([$"{TestTenants.Acme}/floorplans/{started.FileId}"], app.BlobsIn("uploads"));
         Assert.Empty(app.BlobsIn("documents"));
         await app.RelayAsync();

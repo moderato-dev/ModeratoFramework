@@ -42,7 +42,7 @@ events.MapFileUpload("/{id}/floorplan/upload", Floorplan).RequireAuthorization(E
 
 **Access**
 - Download = the owning module's own endpoint (`/events/42/floorplan`): it checks the resource rule on every click (no access = 404), and the download is audited. The link is permanent, survives a change of provider and is useless to others.
-- Until the action is saved, only the uploader has rights: follow progress and use the file in the action. No opening, with one exception: a server-side preview of images, for the uploader, after a clean scan.
+- Until the action is saved, only the uploader has rights: follow progress and use the file in the action. No opening, with one exception: a server-side preview of images, for the uploader, after a clean scan. SVG has no preview: it can hold script.
 
 **Delivery and containers, set in the host**
 - The storage port returns a union: file content (the app streams it) or a redirect to a short-lived storage link. Set per container, no default: the app does not start without a choice. Storage in a private network needs streaming.
@@ -62,7 +62,7 @@ events.MapFileUpload("/{id}/floorplan/upload", Floorplan).RequireAuthorization(E
 |Storage tags as the verdict|Anyone with tag rights can change them|
 
 ## Consequences
-- #326 builds the port and adapters, #327 records, upload and pick-up, #328 scanning, #330 the upload component.
+- #326 builds the port and adapters, #327 records, upload and pick-up, #328 scanning, #330 the upload component and the preview.
 - One download endpoint per kind of file; a helper keeps it short.
 - With redirect, someone who copies the storage link can use it until it expires.
 - `Create` needs rights to create storage in production.

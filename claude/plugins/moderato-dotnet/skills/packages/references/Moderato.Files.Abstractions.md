@@ -13,9 +13,9 @@ What a module's handlers and endpoints see of files: the upload definition, `IFi
 |`FileType`|Content type + extensions: `Pdf`, `Png`, `Jpeg`, `Webp`, `Xlsx`, `Docx`, or `new("text/csv", "csv")`. `Signatures`: how the content must start; without one, programs and the known types are refused. `Docx` and `Xlsx` are checked as ZIP|
 |`10.Megabytes`|Also `Kilobytes`, `Gigabytes`; bytes as `long`|
 |`FileOwner.Of(entityType, id)`|The entity a file belongs to|
-|`StoredFile`|A file's ID, name, content type, size, hash, state, uploader|
+|`StoredFile`|A file's ID, name, content type, size, hash, state, uploader; `HasPreview`: a clean image browsers show|
 |`IFiles` (keyed by module)|`PickUpAsync`, `Remove`, `RemoveAll`, `FindAsync`, `DownloadAsync`|
-|`IFileUploads` (keyed by module)|`StartAsync`, `WriteAsync`, `CompleteAsync`, `FindAsync`: behind `MapFileUpload`; call it yourself only for an own protocol|
+|`IFileUploads` (keyed by module)|`StartAsync`, `WriteAsync`, `CompleteAsync`, `FindAsync`, `PreviewAsync`: behind `MapFileUpload`; call it yourself only for an own protocol|
 |`FileDownload`|Union of `FileContent`, `FileRedirect`, `FileMissing`|
 
 |Error|Status|When|

@@ -1,4 +1,4 @@
-import type { ApiProblem } from '@moderato-dev/api';
+import type { ApiProblem, ApiTransport } from '@moderato-dev/api';
 
 /** The header with the app version on every API response (ADR-0046, `Moderato.ServiceDefaults`). */
 export const appVersionHeader = 'Moderato-App-Version';
@@ -103,12 +103,9 @@ export const fetchAppVersion = (apiBaseUrl: string): Promise<Response> =>
   });
 
 /** Wraps the API client's fetch so every response passes the watch. */
-export function withAppVersion(
-  watch: AppVersionWatch,
-  fetch: (request: Request) => Promise<Response>,
-): (request: Request) => Promise<Response> {
-  return async (request) => {
-    const response = await fetch(request);
+export function withAppVersion(watch: AppVersionWatch, fetch: ApiTransport): ApiTransport {
+  return async (request, upload) => {
+    const response = await fetch(request, upload);
     watch.observe(response);
     return response;
   };

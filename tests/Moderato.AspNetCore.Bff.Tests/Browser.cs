@@ -53,6 +53,15 @@ internal sealed class Browser : IDisposable
         string? tenantHeader = null) =>
         SendAsync(method ?? HttpMethod.Get, path, hasCsrfHeader, tenantHeader: tenantHeader);
 
+    /// <summary>A link or an image of a page: the browser adds <c>Sec-Fetch-Site</c>, never <c>X-CSRF</c>.</summary>
+    public async Task<HttpResponseMessage> OpenAsync(string path, string? fetchSite)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        if (fetchSite is not null)
+            request.Headers.Add("Sec-Fetch-Site", fetchSite);
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>A fetch of the shell with a JSON body and, for a change, the version it read
     /// (<c>If-Match</c>).</summary>
     public async Task<HttpResponseMessage> SendJsonAsync(
