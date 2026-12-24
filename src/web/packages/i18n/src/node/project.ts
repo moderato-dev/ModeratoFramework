@@ -50,7 +50,6 @@ interface LanguagesFile {
   extra?: string[];
 }
 
-/** The nearest directory at or above `dir` with a `languages.json`. */
 function appRoot(dir: string): string | undefined {
   for (let current = dir; ; current = dirname(current)) {
     if (existsSync(join(current, 'languages.json'))) {
