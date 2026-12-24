@@ -5,7 +5,7 @@ namespace Moderato.AspNetCore.Identity;
 
 /// <summary>
 /// App users in memory, for tests and prototypes (<c>UseInMemoryAppUserStore()</c>): a restart forgets every app user,
-/// so the same person gets a new app user id. Not for production.
+/// so the same person gets a new app user id. One pool for all tenants. Not for production.
 /// </summary>
 public sealed class InMemoryAppUserStore : IAppUserStore
 {
@@ -47,10 +47,21 @@ public sealed class InMemoryAppUserStore : IAppUserStore
     public ValueTask UpdateAsync(AppUser user, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(user);
-        if (!_users.ContainsKey(user.Id))
-            throw new InvalidOperationException($"App user {user.Id} does not exist.");
+        lock (_gate)
+        {
+            _ = Existing(user.Id);
+            _users[user.Id] = user;
+        }
 
-        _users[user.Id] = user;
+        return ValueTask.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct)
+    {
+        lock (_gate)
+            _users[user] = Existing(user) with { Roles = roles };
+
         return ValueTask.CompletedTask;
     }
 
@@ -67,4 +78,8 @@ public sealed class InMemoryAppUserStore : IAppUserStore
     public ValueTask<IReadOnlyList<UserLoginInfo>> GetLoginsAsync(AppUserId user, CancellationToken ct) =>
         ValueTask.FromResult<IReadOnlyList<UserLoginInfo>>(
             [.. _logins.Values.Where(login => login.User == user).Select(login => login.Login)]);
+
+    private AppUser Existing(AppUserId user) => _users.TryGetValue(user, out var existing)
+        ? existing
+        : throw new InvalidOperationException($"App user {user} does not exist.");
 }

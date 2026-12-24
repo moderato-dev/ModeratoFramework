@@ -36,8 +36,8 @@ public static class IdentityHostApplicationBuilderExtensions
         configure?.Invoke(new ModeratoIdentityBuilder(services));
         if (services.All(service => service.ServiceType != typeof(IAppUserStore)))
             throw new InvalidOperationException(
-                "AddModeratoIdentity needs an app user store: UseAppUserStore<T>() (the identity module) or "
-                + "UseInMemoryAppUserStore() (tests).");
+                "AddModeratoIdentity needs an app user store: add the identity module first (AddIdentityModule), "
+                + "or choose UseAppUserStore<T>() or UseInMemoryAppUserStore() (tests).");
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddStronglyTypedValues(IdentityStronglyTypedValues.Catalog);
@@ -48,6 +48,7 @@ public static class IdentityHostApplicationBuilderExtensions
                 : ActivatorUtilities.CreateInstance<DatabaseRoleSource>(provider));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IRoleProvider, ConfigurationRoleProvider>());
         services.TryAddScoped<AppUserSignIn>();
+        services.TryAddSingleton<AppUserSessions>();
         services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(BffDefaults.OpenIdConnectScheme));
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, AppUserSignInSchemesValidator>());
@@ -81,21 +82,22 @@ public static class IdentityHostApplicationBuilderExtensions
                 context.Scheme.DisplayName);
             var displayName = context.Principal.Identity?.Name ?? login.ProviderKey;
 
-            var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSignIn>();
+            var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();
             if (await appUsers.SignInAsync(
+                context.Principal,
                 scheme,
                 login,
                 displayName,
                 idToken,
                 null,
-                context.HttpContext.RequestAborted) is not { } signedIn)
+                context.HttpContext.RequestAborted) is not { } session)
             {
                 context.HandleResponse();
                 await IdentityProblems.RefuseAsync(context.HttpContext);
                 return;
             }
 
-            context.Principal = appUsers.SessionFor(context.Principal, signedIn);
+            context.Principal = session;
             AppUserSignIn.Mark(context.Properties!);
         };
     }
@@ -138,7 +140,7 @@ public static class IdentityHostApplicationBuilderExtensions
                 && now - checkedAt < options.RoleRefreshInterval)
                 return;
 
-            var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSignIn>();
+            var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();
             if (await appUsers.RefreshAsync(
                 context.Principal,
                 context.HttpContext.RequestAborted) is not ClaimsPrincipal refreshed)

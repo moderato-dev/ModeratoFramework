@@ -17,6 +17,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 |Where|Rule|
 |-|-|
 |Save|Version guard: `SaveAggregateAsync` → `ConcurrencyConflictError` (409)|
+|Unique value taken at the same moment|`SaveErrors.OnUniqueIndex` → the module's `StateConflictError` (409)|
 |`If-Match` stale|Handler compares first → `StaleVersionError` (412)|
 |Subscriber|`saved.Match(success: () => MessageOutcome.Handled, failure: MessageOutcome.From)` (`ConcurrencyError` → retry)|
 |Job|Conflict → throw; the retry reloads|

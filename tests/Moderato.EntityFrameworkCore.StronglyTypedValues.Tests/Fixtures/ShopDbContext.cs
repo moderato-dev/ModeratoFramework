@@ -41,6 +41,8 @@ public sealed class ShopDbContext(
             order.ToTable("Orders");
             // no element conversion here: UseStronglyTypedValues sets it
             order.PrimitiveCollection(o => o.ReplacedOrders);
+            order.Ignore(o => o.MergedOrders);
+            order.PrimitiveCollection<List<OrderId>>("_mergedOrders").HasColumnName("MergedOrders");
         });
         modelBuilder.Entity<InvoiceRow>().ToTable("Invoices");
         modelBuilder.Entity<CurrencyRow>(currency =>
@@ -72,6 +74,8 @@ public sealed class BranchRow
 
 public sealed class OrderRow
 {
+    private readonly List<OrderId> _mergedOrders = [];
+
     public OrderId Id { get; set; }
 
     public CustomerId CustomerId { get; set; }
@@ -79,6 +83,10 @@ public sealed class OrderRow
     public CurrencyCode Currency { get; set; }
 
     public ICollection<OrderId> ReplacedOrders { get; } = [];
+
+    public IReadOnlyCollection<OrderId> MergedOrders => _mergedOrders;
+
+    public void Merge(OrderId orderId) => _mergedOrders.Add(orderId);
 }
 
 public sealed class CurrencyRow

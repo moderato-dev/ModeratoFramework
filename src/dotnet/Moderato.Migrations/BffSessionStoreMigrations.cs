@@ -25,5 +25,6 @@ public static class BffSessionStoreMigrations
             Schema,
             typeof(CreateBffSessions).Assembly,
             typeof(CreateBffSessions).Namespace,
-            loggerFactory);
+            loggerFactory,
+            tags: null);
 }
