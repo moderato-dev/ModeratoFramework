@@ -38,7 +38,7 @@ internal static class AccessTokenScheme
 
     private static bool IsForToken(HttpContext context) =>
         context.GetEndpoint()?.Metadata is { } endpoint
-        && (endpoint.GetMetadata<AccessTokenMetadata>() is not null
+        && (endpoint.GetMetadata<RequiresAccessTokenMetadata>() is not null
             || (endpoint.GetMetadata<AcceptsAccessTokenMetadata>() is not null
                 && TokenIn(context.Request) is not null));
 }

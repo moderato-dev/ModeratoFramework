@@ -131,7 +131,7 @@ public sealed class GivingApplicationsPermissions(
         await app.GiveRolesAsync("gwen", "teller");
         var tokens = await app.ConnectAsync("gwen", scope: Everything);
         var endpoints = app.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
-            .Where(endpoint => endpoint.Metadata.GetMetadata<AccessTokenMetadata>() is null
+            .Where(endpoint => endpoint.Metadata.GetMetadata<RequiresAccessTokenMetadata>() is null
                 && endpoint.Metadata.GetMetadata<AcceptsAccessTokenMetadata>() is null)
             .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
                 .Select(method => (

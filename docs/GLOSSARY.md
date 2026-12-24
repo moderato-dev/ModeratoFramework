@@ -49,6 +49,9 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|
 |Verified client|An AI product on the allow-list (`VerifiedClients`), or one the app registered; the name of any other proves nothing|-|ADR-0066 (`McpClientSettings`)|
 |Permission group|Permissions the app offers to applications under one name (`read`, `propose`, `decide`); a call gets those of its groups that its user has too|OAuth scope|ADR-0066 (`AddPermissionGroup`)|
+|Permission effect|What the use cases behind a permission do at most: read, change or destroy; an AI client shows it with each tool|MCP tool annotations (`readOnlyHint`, `destructiveHint`)|ADR-0067 (`PermissionEffect`)|
+|MCP endpoint|Address where AI clients find tools and resources of the app; the app chooses which modules are on it|MCP server|ADR-0067 (`MapModeratoMcp`)|
+|Tool (MCP)|One use case an AI client can call, with its own permission|`[McpServerTool]`|ADR-0067 (`IModuleWithMcp`)|
 |Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
 |Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
