@@ -1,13 +1,14 @@
-//#if (isLookup)
 using System.ComponentModel.DataAnnotations;
-//#endif
 using Moderato.Contracts;
 
 namespace ModeratoModule.Application.Contracts.ModeratoArea;
 
-//#if (isLookup)
 /// <summary>
+//#if (isLookup)
 /// ModeratoFeature: a page of ModeratoArea; the JSON body of HTTP <c>QUERY</c>. Add the filters as properties.
+//#else
+/// ModeratoFeature: a page of ModeratoArea; bound from the query string. Add the filters as properties.
+//#endif
 /// </summary>
 public sealed record ModeratoFeatureQuery : PageRequest
 {
@@ -16,9 +17,3 @@ public sealed record ModeratoFeatureQuery : PageRequest
     [MaxLength(StringLengths.Name)]
     public string? Search { get; init; }
 }
-//#else
-/// <summary>
-/// ModeratoFeature: a page of ModeratoArea; bound from the query string. Add the filters as properties.
-/// </summary>
-public sealed record ModeratoFeatureQuery : PageRequest;
-//#endif

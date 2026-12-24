@@ -1,6 +1,6 @@
 using System.Net;
 using Moderato.Testing.Integration;
-//#if (requiresPermission || isCommand || isLookup)
+//#if (requiresPermission || !isGet)
 using ModeratoModule.Application.Contracts.ModeratoArea;
 //#endif
 //#if (isGet)
@@ -128,13 +128,38 @@ public sealed class ModeratoFeatureOverHttp(
     }
 //#endif
 
-    private static Task<HttpResponseMessage> CallAsync(HttpClient client) =>
-//#if (isCommand)
-        client.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
-//#elseif (isLookup)
-        client.QueryAsJsonAsync(Route, new ModeratoFeatureQuery { Search = "exam" }, Cancellation);
+//#if (isPage)
+    [Fact]
+    public async Task A_search_keeps_only_the_items_whose_name_contains_it()
+    {
+        await CreateAsync("Blue example");
+        await CreateAsync("Red example");
+//#if (requiresPermission)
+        using var client = api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
 //#else
-        client.GetAsync(Route, Cancellation);
+        using var client = api.CreateAnonymousClient();
+//#endif
+
+        using var response = await CallAsync(client, "blue");
+
+        var page = await response.ReadPageAsync<ModeratoFeatureItem>(Cancellation);
+        Assert.Equal("Blue example", Assert.Single(page.Items).Name);
+    }
+
+    private static Task CreateAsync(string name) =>
+        throw new NotImplementedException(
+            $"Create the ModeratoAggregate '{name}' through its create use case (or the DbContext).");
+
+//#if (isLookup)
+    private static Task<HttpResponseMessage> CallAsync(HttpClient client, string? search = null) =>
+        client.QueryAsJsonAsync(Route, new ModeratoFeatureQuery { Search = search }, Cancellation);
+//#else
+    private static Task<HttpResponseMessage> CallAsync(HttpClient client, string? search = null) =>
+        client.GetAsync(new Uri($"{Route}?search={search}", UriKind.Relative), Cancellation);
+//#endif
+//#else
+    private static Task<HttpResponseMessage> CallAsync(HttpClient client) =>
+        client.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
 //#endif
 //#endif
 }
