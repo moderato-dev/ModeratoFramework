@@ -61,8 +61,8 @@ public static class BffHostApplicationBuilderExtensions
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(
                 provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
-        services.AddOptions<CookieAuthenticationOptions>(
-            BffDefaults.CookieScheme).Configure<IOptions<BffOptions>, BffTicketStore, IOptions<TenantResolutionOptions>>((
+        services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme)
+            .Configure<IOptions<BffOptions>, BffTicketStore, IOptions<TenantResolutionOptions>>((
                 cookie,
                 bff,
                 store,

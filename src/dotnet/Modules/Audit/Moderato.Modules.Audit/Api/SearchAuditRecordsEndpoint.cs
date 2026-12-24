@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
-using Moderato.Modules.Audit.Infrastructure;
 
 namespace Moderato.Modules.Audit.Api;
 
@@ -15,7 +14,7 @@ internal sealed class SearchAuditRecordsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app)
     {
-        var modules = app.ServiceProvider.GetRequiredService<AuditModuleBuilder>().Modules;
+        var modules = app.ServiceProvider.GetRequiredService<AuditedModules>().Names;
         app.MapQuery("/records",
             async (
                 [FromBody] AuditRecordsQuery query,

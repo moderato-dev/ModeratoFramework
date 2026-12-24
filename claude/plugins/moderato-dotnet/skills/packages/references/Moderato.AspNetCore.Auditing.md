@@ -27,7 +27,7 @@ app.MapGet("/statements/{statementId:long}", ([FromRoute] long statementId, ...)
    .AuditedRead("audit.statements.viewed", "banking", "statement", (long statementId) => new() { ["statementId"] = statementId });
 ```
 
-Category: `Change`, `AuditedRead` = `Read`; an app event that is neither: `.Audited(key, ..., category: AuditCategory.Custom)`.
+Category: `Change`, `AuditedRead` = `Read`; an app event that is neither: `.Audited(key, AuditCategory.Custom, ...)`.
 
 ## Behaviour
 |Case|Result|

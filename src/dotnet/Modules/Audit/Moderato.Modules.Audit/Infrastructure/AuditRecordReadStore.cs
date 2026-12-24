@@ -23,10 +23,11 @@ internal sealed class AuditRecordReadStore(
         var tenantId = tenantContext?.TenantId?.Value;
         return PageAsync(
             db.Records.Where(r => r.TenantId == tenantId).Where(r =>
-                ((r.Category == AuditRecordConstants.ChangeCategory || r.Category == AuditRecordConstants.CustomCategory)
+                ((r.Category == AuditRecordConstants.ChangeCategory
+                        || r.Category == AuditRecordConstants.CustomCategory)
                     && rights.ChangesOf.Contains(r.Module))
                 || (r.Category == AuditRecordConstants.ReadCategory && rights.ReadsOf.Contains(r.Module))
-                || (r.Category == AuditRecordConstants.SecurityCategory && rights.SeesSecurity)),
+                || (r.Category == AuditRecordConstants.SecurityCategory && rights.CanReadSecurity)),
             query,
             cancellationToken);
     }

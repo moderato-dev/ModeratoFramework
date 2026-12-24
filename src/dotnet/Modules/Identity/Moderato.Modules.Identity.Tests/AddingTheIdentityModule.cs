@@ -39,7 +39,14 @@ public sealed class AddingTheIdentityModule
 
         Assert.All(model.GetEntityTypes(), entity => Assert.Equal(IdentityModuleTables.Schema, entity.GetSchema()));
         Assert.Equal(
-            ["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers", "InboxMessages", "OutboxMessages"],
+            [
+                "AspNetUserClaims",
+                "AspNetUserLogins",
+                "AspNetUserTokens",
+                "AspNetUsers",
+                "InboxMessages",
+                "OutboxMessages",
+            ],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
     }
 

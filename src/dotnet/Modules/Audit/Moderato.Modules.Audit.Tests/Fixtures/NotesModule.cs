@@ -53,7 +53,7 @@ public sealed class NotesDbContext(
     }
 }
 
-internal sealed class WriteNoteEndpoint : IEndpoint
+public sealed class WriteNoteEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapPost("/notes", WriteAsync).RequireAuthorization().Audited("audit.notes.written");

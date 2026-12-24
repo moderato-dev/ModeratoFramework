@@ -23,7 +23,10 @@ public sealed class AuditDatabase(
     {
         AuditMigrations.MigrateUp(connectionString);
         await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA notes;", cancellationToken);
-        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(NotesModule.ModuleName), cancellationToken);
+        await Sql.ExecuteAsync(
+            connectionString,
+            OutboxTableScripts.CreateV1(NotesModule.ModuleName),
+            cancellationToken);
         await Sql.ExecuteAsync(connectionString, NotesModule.CreateScript, cancellationToken);
     }
 

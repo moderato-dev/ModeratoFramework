@@ -7,7 +7,7 @@ namespace Moderato.Modules.Audit.Application;
 internal sealed record AuditRights(
     IReadOnlyList<string> ChangesOf,
     IReadOnlyList<string> ReadsOf,
-    bool SeesSecurity
+    bool CanReadSecurity
 )
 {
     public static string ChangesPermission(string module) => $"{ModuleName.ToKebabCase(module)}.audit.read-changes";

@@ -13,7 +13,6 @@ using Moderato.Context;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
-using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.Audit.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;

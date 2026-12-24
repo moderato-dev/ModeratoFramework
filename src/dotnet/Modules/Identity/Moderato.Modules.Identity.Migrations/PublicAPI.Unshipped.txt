@@ -9,3 +9,7 @@ static Moderato.Modules.Identity.Migrations.IdentityMigrations.MigrateUp(string!
 const Moderato.Migrations.IdentityMigratorBuilderExtensions.ConnectionStringName = "Identity" -> string!
 Moderato.Migrations.IdentityMigratorBuilderExtensions
 static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddIdentity(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
+Moderato.Modules.Identity.Migrations.AddIdentityOutbox
+Moderato.Modules.Identity.Migrations.AddIdentityOutbox.AddIdentityOutbox() -> void
+override Moderato.Modules.Identity.Migrations.AddIdentityOutbox.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddIdentityOutbox.Up() -> void

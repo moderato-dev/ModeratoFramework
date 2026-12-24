@@ -16,15 +16,13 @@ public static class AuditedEndpointConventionBuilderExtensions
 {
     private const string KeyPrefix = "audit.";
 
-    /// <summary>Runs the handler inside the audit scope <paramref name="key"/>, without parameters.</summary>
-    /// <param name="builder">The endpoint builder.</param>
-    /// <param name="key">The audit key, <c>audit.&lt;area&gt;.&lt;action&gt;</c>.</param>
-    /// <param name="category">What kind of action it is; it decides who may read the records.</param>
-    /// <returns>The same builder.</returns>
-    public static RouteHandlerBuilder Audited(
-        this RouteHandlerBuilder builder,
-        string key,
-        AuditCategory category = AuditCategory.Change) =>
+    /// <summary>Runs the handler inside the audit scope <paramref name="key"/>
+    /// (<c>audit.&lt;area&gt;.&lt;action&gt;</c>), without parameters.</summary>
+    public static RouteHandlerBuilder Audited(this RouteHandlerBuilder builder, string key) =>
+        builder.Audited(key, AuditCategory.Change);
+
+    /// <summary>The same, for an action of another category; it decides who may read the records.</summary>
+    public static RouteHandlerBuilder Audited(this RouteHandlerBuilder builder, string key, AuditCategory category) =>
         AddScope(builder, key, category, readOf: null, parameters: null);
 
     /// <summary>Runs the handler inside the audit scope <paramref name="key"/> with parameters from the endpoint's one
@@ -33,8 +31,15 @@ public static class AuditedEndpointConventionBuilderExtensions
     public static RouteHandlerBuilder Audited<TArgument>(
         this RouteHandlerBuilder builder,
         string key,
-        Func<TArgument, Dictionary<string, AuditValue>> parameters,
-        AuditCategory category = AuditCategory.Change) =>
+        Func<TArgument, Dictionary<string, AuditValue>> parameters) =>
+        builder.Audited(key, AuditCategory.Change, parameters);
+
+    /// <summary>The same, for an action of another category; it decides who may read the records.</summary>
+    public static RouteHandlerBuilder Audited<TArgument>(
+        this RouteHandlerBuilder builder,
+        string key,
+        AuditCategory category,
+        Func<TArgument, Dictionary<string, AuditValue>> parameters) =>
         AddScope(builder, key, category, readOf: null, FromArgument(parameters));
 
     /// <summary>Runs the handler inside the audit scope <paramref name="key"/> with parameters from the call, for
@@ -43,8 +48,15 @@ public static class AuditedEndpointConventionBuilderExtensions
     public static RouteHandlerBuilder Audited(
         this RouteHandlerBuilder builder,
         string key,
-        Func<EndpointFilterInvocationContext, Dictionary<string, AuditValue>> parameters,
-        AuditCategory category = AuditCategory.Change)
+        Func<EndpointFilterInvocationContext, Dictionary<string, AuditValue>> parameters) =>
+        builder.Audited(key, AuditCategory.Change, parameters);
+
+    /// <summary>The same, for an action of another category; it decides who may read the records.</summary>
+    public static RouteHandlerBuilder Audited(
+        this RouteHandlerBuilder builder,
+        string key,
+        AuditCategory category,
+        Func<EndpointFilterInvocationContext, Dictionary<string, AuditValue>> parameters)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         return AddScope(builder, key, category, readOf: null, parameters);
