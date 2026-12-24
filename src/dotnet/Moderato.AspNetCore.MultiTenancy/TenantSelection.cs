@@ -22,7 +22,7 @@ public sealed class TenantSelection(
     public async Task<bool> TrySelectAsync(string? tenantId, CancellationToken cancellationToken)
     {
         if (!TenantId.TryParse(tenantId, null, out var id)
-            || await catalog.FindAsync(id, cancellationToken) is not { } tenant)
+            || await catalog.FindAsync(id, cancellationToken) is not { IsSuspended: false } tenant)
         {
             return false;
         }

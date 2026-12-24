@@ -181,7 +181,8 @@ public static class BffHostApplicationBuilderExtensions
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind,
                     out var expiry)
-                && context.Options.TimeProvider!.GetUtcNow() < expiry)
+                && context.Options.TimeProvider!.GetUtcNow() < expiry
+                && !await SuspendedTenant.IsTenantOfAsync(context.HttpContext, context.Principal))
                 return;
 
             context.RejectPrincipal();
@@ -238,6 +239,14 @@ public static class BffHostApplicationBuilderExtensions
             if (!string.IsNullOrEmpty(idToken))
                 context.Properties!.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
             return Task.CompletedTask;
+        };
+        oidc.Events.OnTicketReceived = async context =>
+        {
+            if (!await SuspendedTenant.IsTenantOfAsync(context.HttpContext, context.Principal))
+                return;
+
+            context.Response.Redirect($"{context.Request.PathBase}{BffDefaults.TenantSuspendedPath}");
+            context.HandleResponse();
         };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>
         {

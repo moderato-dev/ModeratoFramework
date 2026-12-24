@@ -4,5 +4,11 @@
   "tenancy.tenant-required": "This request needs a tenant and names none.",
   "@tenancy.tenant-required": { "description": "403: signed in, no tenant, endpoint did not skip tenant resolution." },
   "tenancy.tenant-unknown": "The tenant of this request is not known.",
-  "@tenancy.tenant-unknown": { "description": "403 or 404: not a tenant ID, or not in the catalog." }
+  "@tenancy.tenant-unknown": { "description": "403 or 404: not a tenant ID, or not in the catalog." },
+  "tenancy.tenant-suspended": "This organisation is suspended.",
+  "@tenancy.tenant-suspended": { "description": "403, and the title of the page after signing in to a suspended tenant." },
+  "tenancy.tenant-suspended-help": "Nobody can sign in for now. The data is kept. Ask your administrator for more information.",
+  "@tenancy.tenant-suspended-help": { "description": "The text of that page." },
+  "tenancy.tenant-suspended-retry": "Try again",
+  "@tenancy.tenant-suspended-retry": { "description": "The link of that page: signs in again." }
 }

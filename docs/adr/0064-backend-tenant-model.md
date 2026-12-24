@@ -54,6 +54,7 @@ Accepted · backend · 2026-12-23
 **The tenant in code**
 - `ITenantResolver` finds the tenant once at the edge; code reads it from `ITenantContext`: `TenantId?`, null = host scope (start-up, platform admin, work across tenants), or `RequiredTenantId`, which throws a clear error. The same in a request, a message and a job. Kept as it is; a plain nullable, no own `Option<T>`.
 - The catalog caches what every request needs: id, slug, name and status (active, suspended), evicted by a message on every change, so a suspension works at once. Other tenant data belongs in settings (ADR-0058).
+- Amendment (#269): the instance that makes a change evicts at once; every other instance sees it within a second, because it keeps an entry no longer (one query per tenant per second at most). A message reaches one instance only (competing consumers), so it cannot evict on all.
 
 **Sessions**
 - One cookie per browser, holding only a key. Behind it the server keeps a browser session: the sign-ins, and one session per tenant with its app user (its own, or the shared one), roles and expiry. The tenant in the request picks the session.

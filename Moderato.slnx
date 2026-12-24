@@ -114,6 +114,10 @@
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants.Contracts/Moderato.Modules.Tenants.Contracts.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants.Migrations/Moderato.Modules.Tenants.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants.Tests/Moderato.Modules.Tenants.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants/Moderato.Modules.Tenants.csproj" />
   </Folder>
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />

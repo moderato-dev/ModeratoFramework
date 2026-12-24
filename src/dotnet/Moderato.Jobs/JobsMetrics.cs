@@ -45,6 +45,7 @@ internal sealed class JobsMetrics : IDisposable
                 break;
             case JobAttemptOutcomeKind.None:
             case JobAttemptOutcomeKind.Interrupted:
+            case JobAttemptOutcomeKind.Postponed:
             default:
                 break;
         }
@@ -66,6 +67,7 @@ internal sealed class JobsMetrics : IDisposable
         JobAttemptOutcomeKind.Retry => "retry",
         JobAttemptOutcomeKind.Dead => "dead",
         JobAttemptOutcomeKind.Interrupted => "interrupted",
+        JobAttemptOutcomeKind.Postponed => "postponed",
         JobAttemptOutcomeKind.None or _ => "none",
     };
 

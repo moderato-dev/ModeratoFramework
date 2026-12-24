@@ -53,6 +53,9 @@ internal sealed class JobExecutor(
         }
 
         await using var scope = scopes.CreateAsyncScope();
+        if (await WaitAsync(envelope, jobId, scope.ServiceProvider, cancellationToken) is { } wait)
+            return Finish(envelope.Name, wait, hasFailed: false, TimeSpan.Zero);
+
         IDisposable restored;
         try
         {
@@ -136,6 +139,35 @@ internal sealed class JobExecutor(
                 new JobEnvelope(definition.JobName, definition.ArgsJson, tenantContext, occurrence),
                 cancellationToken);
         }
+    }
+
+    [SuppressMessage(
+        "Design",
+        "CA1031:Do not catch general exception types",
+        Justification = "A check that fails (the tenant catalog's database is away) makes the job wait, never fail.")]
+    private async Task<JobAttemptOutcome?> WaitAsync(
+        JobEnvelope envelope,
+        string jobId,
+        IServiceProvider scope,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (await scope.AreContextGatesOpenAsync(envelope.Context, cancellationToken))
+                return null;
+
+            JobsLog.Postponed(logger, envelope.Name, jobId);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return JobAttemptOutcome.Interrupted;
+        }
+        catch (Exception exception)
+        {
+            JobsLog.GateFailed(logger, exception, envelope.Name, jobId);
+        }
+
+        return JobAttemptOutcome.Postponed(ContextGates.RecheckDelay);
     }
 
     [SuppressMessage(

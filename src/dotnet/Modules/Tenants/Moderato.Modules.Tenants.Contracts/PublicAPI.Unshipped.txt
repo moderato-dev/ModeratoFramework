@@ -1,0 +1,168 @@
+#nullable enable
+Moderato.Modules.Tenants.Contracts.CreateTenantError
+Moderato.Modules.Tenants.Contracts.CreateTenantError.CreateTenantError() -> void
+Moderato.Modules.Tenants.Contracts.CreateTenantError.CreateTenantError(Moderato.Modules.Tenants.Contracts.InvalidTenantNameError! value) -> void
+Moderato.Modules.Tenants.Contracts.CreateTenantError.CreateTenantError(Moderato.Modules.Tenants.Contracts.TenantExistsError! value) -> void
+Moderato.Modules.Tenants.Contracts.CreateTenantError.CreateTenantError(Moderato.Modules.Tenants.Contracts.TenantSlugTakenError! value) -> void
+Moderato.Modules.Tenants.Contracts.CreateTenantError.Value.get -> object?
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.<Clone>$() -> Moderato.Modules.Tenants.Contracts.CreateTenantRequest!
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.CreateTenantRequest() -> void
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Equals(Moderato.Modules.Tenants.Contracts.CreateTenantRequest? other) -> bool
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Name.init -> void
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.FormerSlugItem
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.<Clone>$() -> Moderato.Modules.Tenants.Contracts.FormerSlugItem!
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.Equals(Moderato.Modules.Tenants.Contracts.FormerSlugItem? other) -> bool
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.FormerSlugItem() -> void
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.FreeFrom.get -> System.DateTimeOffset?
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.FreeFrom.init -> void
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.FormerSlugItem.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.ITenants
+Moderato.Modules.Tenants.Contracts.ITenants.CreateAsync(Moderato.Modules.Tenants.Contracts.NewTenant! tenant, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Tenants.Contracts.TenantResponse!, Moderato.Modules.Tenants.Contracts.CreateTenantError>>!
+Moderato.Modules.Tenants.Contracts.InvalidTenantNameError
+Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.Equals(Moderato.Modules.Tenants.Contracts.InvalidTenantNameError? other) -> bool
+Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.InvalidTenantNameError() -> void
+Moderato.Modules.Tenants.Contracts.NewTenant
+Moderato.Modules.Tenants.Contracts.NewTenant.<Clone>$() -> Moderato.Modules.Tenants.Contracts.NewTenant!
+Moderato.Modules.Tenants.Contracts.NewTenant.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantSlug Slug, out string! Name) -> void
+Moderato.Modules.Tenants.Contracts.NewTenant.Equals(Moderato.Modules.Tenants.Contracts.NewTenant? other) -> bool
+Moderato.Modules.Tenants.Contracts.NewTenant.Id.get -> Moderato.MultiTenancy.Primitives.TenantId?
+Moderato.Modules.Tenants.Contracts.NewTenant.Id.init -> void
+Moderato.Modules.Tenants.Contracts.NewTenant.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.NewTenant.Name.init -> void
+Moderato.Modules.Tenants.Contracts.NewTenant.NewTenant(Moderato.MultiTenancy.Primitives.TenantSlug Slug, string! Name) -> void
+Moderato.Modules.Tenants.Contracts.NewTenant.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.NewTenant.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.<Clone>$() -> Moderato.Modules.Tenants.Contracts.RenameTenantRequest!
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.Equals(Moderato.Modules.Tenants.Contracts.RenameTenantRequest? other) -> bool
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.Name.init -> void
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.RenameTenantRequest() -> void
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.RenameTenantRequest.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.TenantExistsError
+Moderato.Modules.Tenants.Contracts.TenantExistsError.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantId TenantId) -> void
+Moderato.Modules.Tenants.Contracts.TenantExistsError.Equals(Moderato.Modules.Tenants.Contracts.TenantExistsError? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantExistsError.TenantExistsError(Moderato.MultiTenancy.Primitives.TenantId TenantId) -> void
+Moderato.Modules.Tenants.Contracts.TenantExistsError.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId
+Moderato.Modules.Tenants.Contracts.TenantExistsError.TenantId.init -> void
+Moderato.Modules.Tenants.Contracts.TenantNotFoundError
+Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantId TenantId) -> void
+Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Equals(Moderato.Modules.Tenants.Contracts.TenantNotFoundError? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantNotFoundError.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId
+Moderato.Modules.Tenants.Contracts.TenantNotFoundError.TenantId.init -> void
+Moderato.Modules.Tenants.Contracts.TenantNotFoundError.TenantNotFoundError(Moderato.MultiTenancy.Primitives.TenantId TenantId) -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse
+Moderato.Modules.Tenants.Contracts.TenantResponse.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantResponse!
+Moderato.Modules.Tenants.Contracts.TenantResponse.Equals(Moderato.Modules.Tenants.Contracts.TenantResponse? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantResponse.FormerSlugs.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Tenants.Contracts.FormerSlugItem!>!
+Moderato.Modules.Tenants.Contracts.TenantResponse.FormerSlugs.init -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse.IsSuspended.get -> bool
+Moderato.Modules.Tenants.Contracts.TenantResponse.IsSuspended.init -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.TenantResponse.Name.init -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.TenantResponse.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId
+Moderato.Modules.Tenants.Contracts.TenantResponse.TenantId.init -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse.TenantResponse() -> void
+Moderato.Modules.Tenants.Contracts.TenantResponse.Version.get -> long
+Moderato.Modules.Tenants.Contracts.TenantResponse.Version.init -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugInUseError
+Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantSlug Slug) -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Equals(Moderato.Modules.Tenants.Contracts.TenantSlugInUseError? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.TenantSlugInUseError(Moderato.MultiTenancy.Primitives.TenantSlug Slug) -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError
+Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantSlug Slug) -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Equals(Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.TenantSlugNotFoundError(Moderato.MultiTenancy.Primitives.TenantSlug Slug) -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugTakenError
+Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Deconstruct(out Moderato.MultiTenancy.Primitives.TenantSlug Slug) -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Equals(Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Slug.get -> Moderato.MultiTenancy.Primitives.TenantSlug
+Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Slug.init -> void
+Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.TenantSlugTakenError(Moderato.MultiTenancy.Primitives.TenantSlug Slug) -> void
+Moderato.Modules.Tenants.Contracts.TenantsPermissions
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Create = "tenants.create" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Read = "tenants.read" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.ReleaseSlug = "tenants.release-slug" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Rename = "tenants.rename" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Resume = "tenants.resume" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.Suspend = "tenants.suspend" -> string!
+override Moderato.Modules.Tenants.Contracts.CreateTenantRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.CreateTenantRequest.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.CreateTenantRequest.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.FormerSlugItem.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.FormerSlugItem.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.FormerSlugItem.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.InvalidTenantNameError!
+override Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.NewTenant.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.NewTenant.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.NewTenant.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.RenameTenantRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.RenameTenantRequest.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.RenameTenantRequest.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantExistsError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantExistsError!
+override Moderato.Modules.Tenants.Contracts.TenantExistsError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantExistsError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantExistsError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantNotFoundError!
+override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantNotFoundError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantResponse.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantResponse.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantSlugInUseError!
+override Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError!
+override Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantSlugTakenError!
+override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.ToString() -> string!
+override sealed Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantExistsError.Equals(Moderato.Results.StateConflictError? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+override sealed Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.Equals(Moderato.Results.StateConflictError? other) -> bool
+static Moderato.Modules.Tenants.Contracts.CreateTenantRequest.operator !=(Moderato.Modules.Tenants.Contracts.CreateTenantRequest? left, Moderato.Modules.Tenants.Contracts.CreateTenantRequest? right) -> bool
+static Moderato.Modules.Tenants.Contracts.CreateTenantRequest.operator ==(Moderato.Modules.Tenants.Contracts.CreateTenantRequest? left, Moderato.Modules.Tenants.Contracts.CreateTenantRequest? right) -> bool
+static Moderato.Modules.Tenants.Contracts.FormerSlugItem.operator !=(Moderato.Modules.Tenants.Contracts.FormerSlugItem? left, Moderato.Modules.Tenants.Contracts.FormerSlugItem? right) -> bool
+static Moderato.Modules.Tenants.Contracts.FormerSlugItem.operator ==(Moderato.Modules.Tenants.Contracts.FormerSlugItem? left, Moderato.Modules.Tenants.Contracts.FormerSlugItem? right) -> bool
+static Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.operator !=(Moderato.Modules.Tenants.Contracts.InvalidTenantNameError? left, Moderato.Modules.Tenants.Contracts.InvalidTenantNameError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.InvalidTenantNameError.operator ==(Moderato.Modules.Tenants.Contracts.InvalidTenantNameError? left, Moderato.Modules.Tenants.Contracts.InvalidTenantNameError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.NewTenant.operator !=(Moderato.Modules.Tenants.Contracts.NewTenant? left, Moderato.Modules.Tenants.Contracts.NewTenant? right) -> bool
+static Moderato.Modules.Tenants.Contracts.NewTenant.operator ==(Moderato.Modules.Tenants.Contracts.NewTenant? left, Moderato.Modules.Tenants.Contracts.NewTenant? right) -> bool
+static Moderato.Modules.Tenants.Contracts.RenameTenantRequest.operator !=(Moderato.Modules.Tenants.Contracts.RenameTenantRequest? left, Moderato.Modules.Tenants.Contracts.RenameTenantRequest? right) -> bool
+static Moderato.Modules.Tenants.Contracts.RenameTenantRequest.operator ==(Moderato.Modules.Tenants.Contracts.RenameTenantRequest? left, Moderato.Modules.Tenants.Contracts.RenameTenantRequest? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantExistsError.operator !=(Moderato.Modules.Tenants.Contracts.TenantExistsError? left, Moderato.Modules.Tenants.Contracts.TenantExistsError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantExistsError.operator ==(Moderato.Modules.Tenants.Contracts.TenantExistsError? left, Moderato.Modules.Tenants.Contracts.TenantExistsError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantNotFoundError.operator !=(Moderato.Modules.Tenants.Contracts.TenantNotFoundError? left, Moderato.Modules.Tenants.Contracts.TenantNotFoundError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantNotFoundError.operator ==(Moderato.Modules.Tenants.Contracts.TenantNotFoundError? left, Moderato.Modules.Tenants.Contracts.TenantNotFoundError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantResponse.operator !=(Moderato.Modules.Tenants.Contracts.TenantResponse? left, Moderato.Modules.Tenants.Contracts.TenantResponse? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantResponse.operator ==(Moderato.Modules.Tenants.Contracts.TenantResponse? left, Moderato.Modules.Tenants.Contracts.TenantResponse? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.operator !=(Moderato.Modules.Tenants.Contracts.TenantSlugInUseError? left, Moderato.Modules.Tenants.Contracts.TenantSlugInUseError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantSlugInUseError.operator ==(Moderato.Modules.Tenants.Contracts.TenantSlugInUseError? left, Moderato.Modules.Tenants.Contracts.TenantSlugInUseError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.operator !=(Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError? left, Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError.operator ==(Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError? left, Moderato.Modules.Tenants.Contracts.TenantSlugNotFoundError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.operator !=(Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? left, Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantSlugTakenError.operator ==(Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? left, Moderato.Modules.Tenants.Contracts.TenantSlugTakenError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantsPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!

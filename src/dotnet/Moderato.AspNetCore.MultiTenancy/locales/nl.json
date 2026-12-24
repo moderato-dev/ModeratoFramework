@@ -1,5 +1,8 @@
 {
   "tenancy.tenant-slug-invalid": "Dit is geen geldige tenantnaam.",
   "tenancy.tenant-required": "Dit verzoek heeft een tenant nodig en noemt er geen.",
-  "tenancy.tenant-unknown": "De tenant van dit verzoek is onbekend."
+  "tenancy.tenant-unknown": "De tenant van dit verzoek is onbekend.",
+  "tenancy.tenant-suspended": "Deze organisatie is opgeschort.",
+  "tenancy.tenant-suspended-help": "Voorlopig kan niemand inloggen. De gegevens blijven bewaard. Vraag uw beheerder om meer informatie.",
+  "tenancy.tenant-suspended-retry": "Opnieuw proberen"
 }

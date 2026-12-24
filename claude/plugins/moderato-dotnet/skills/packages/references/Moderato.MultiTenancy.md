@@ -4,7 +4,7 @@ Host-neutral multi-tenancy: the scoped, settable tenant context, the `tenant-id`
 
 ## Install
 1. `<PackageReference Include="Moderato.MultiTenancy" />`
-2. Host: `services.AddModeratoMultiTenancy(builder.Configuration)` (tenants from configuration), or `services.AddModeratoMultiTenancy()` plus the `ITenantCatalog` of a tenant management module.
+2. Host: `services.AddModeratoMultiTenancy(builder.Configuration)` (tenants from configuration), or `services.AddModeratoMultiTenancy()` plus [Moderato.Modules.Tenants](Moderato.Modules.Tenants.md) (tenants in the database) or an own `ITenantCatalog`.
 
 ## Use
 ```csharp
@@ -35,6 +35,7 @@ var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().Tenant
 |`TenantContextAccessor`, `ITenantContext` (same instance)|Scoped|
 |Tenant carrier (after trace, culture, user; calls `AddModeratoContext`)|Scoped|
 |`ITenantCatalog` from `MultiTenancyOptions` (overload with configuration only)|Singleton|
+|Gate for suspended tenants (`IContextGate`): their jobs and outgoing messages wait|Scoped|
 
 ## Configure
 |Setting|Default|Meaning|
@@ -54,6 +55,7 @@ var tenantId = scope.ServiceProvider.GetRequiredService<ITenantContext>().Tenant
 |Invalid `tenant-id` header (not a GUID)|`FormatException` on restore|
 |Log lines of a request, message or job in a tenant|Scope values `TenantId` and `TenantSlug` (slug from the catalog; unknown tenant: id only)|
 |Invalid, missing or duplicate id or slug|`OptionsValidationException` on start (`ValidateOnStart`), message names the setting|
+|Another `ITenantCatalog` replaces the configured one|`Moderato:MultiTenancy:Tenants` is neither read nor validated|
 
 Scoped, not `AsyncLocal`: every path that needs a tenant (request, message, job) runs in its own DI scope.
 

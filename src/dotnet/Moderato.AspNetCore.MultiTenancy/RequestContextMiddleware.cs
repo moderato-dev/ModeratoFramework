@@ -62,6 +62,13 @@ internal static class TenantResolutionMiddleware
             return;
         }
 
+        if (tenant.IsSuspended)
+        {
+            await Problems.Create(StatusCodes.Status403Forbidden, TenancyProblemCodes.TenantSuspended,
+                "This tenant is suspended.").ExecuteAsync(context);
+            return;
+        }
+
         accessor.Set(tenant);
         await next(context);
     };

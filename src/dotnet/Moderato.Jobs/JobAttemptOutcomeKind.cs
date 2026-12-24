@@ -21,4 +21,10 @@ public enum JobAttemptOutcomeKind
     /// The host is shutting down: run it again later with the same attempt number (the attempt did not count).
     /// </summary>
     Interrupted,
+
+    /// <summary>
+    /// The work has to wait (a suspended tenant): run it again after
+    /// <see cref="JobAttemptOutcome.RetryAfter"/> with the same attempt number; its deduplication key stays taken.
+    /// </summary>
+    Postponed,
 }

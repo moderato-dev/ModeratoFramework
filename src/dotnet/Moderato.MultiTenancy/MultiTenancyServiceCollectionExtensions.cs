@@ -24,6 +24,7 @@ public static class MultiTenancyServiceCollectionExtensions
         services.AddStronglyTypedValues(MultiTenancyStronglyTypedValues.Catalog);
         services.TryAddScoped<TenantContextAccessor>();
         services.TryAddScoped<ITenantContext>(provider => provider.GetRequiredService<TenantContextAccessor>());
+        services.AddContextGate(provider => new SuspendedTenantGate(provider.GetService<ITenantCatalog>()));
         return services.AddContextCarrier(
             provider => new TenantContextCarrier(provider.GetRequiredService<ITenantContext>()));
     }
@@ -43,10 +44,13 @@ public static class MultiTenancyServiceCollectionExtensions
         services.AddOptions<MultiTenancyOptions>()
             .Configure(options => Bind(configuration.GetSection(MultiTenancyOptions.SectionName), options))
             .ValidateOnStart();
-        services.TryAddEnumerable(
-            ServiceDescriptor.Singleton<IValidateOptions<MultiTenancyOptions>>(new MultiTenancyOptionsValidator()));
-        services.TryAddSingleton<ITenantCatalog>(provider =>
+        var catalog = ServiceDescriptor.Singleton<ITenantCatalog>(provider =>
             new ConfigurationTenantCatalog(provider.GetRequiredService<IOptions<MultiTenancyOptions>>().Value));
+        services.TryAdd(catalog);
+        // The tenant module, or a catalog of the app, replaces this one: then the configured list is not used.
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<MultiTenancyOptions>>(
+                new MultiTenancyOptionsValidator(() => services.Contains(catalog))));
         return services;
     }
 

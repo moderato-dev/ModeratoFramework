@@ -121,3 +121,4 @@ Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNameWindow.get -> Sys
 Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNameWindow.set -> void
 Moderato.AspNetCore.Bff.BffOptions.LocalSignInRateLimit.get -> Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInRateLimited = "bff.sign-in-rate-limited" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.TenantSuspendedPath = "/bff/tenant-suspended" -> string!

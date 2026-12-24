@@ -169,4 +169,32 @@ public sealed class ResolvingTheTenant
         await client.GetAsync(new Uri(uri, UriKind.Relative), TestContext.Current.CancellationToken);
 
     private sealed record PaymentNotification(string? TenantId);
+
+    [Fact]
+    public async Task Refuses_every_request_of_a_suspended_tenant_also_to_read()
+    {
+        await using var app = await TestApp.StartAsync(MapTenantEcho);
+        using var client = app.CreateClient(tenantId: TestApp.Suspended);
+
+        using var response = await GetAsync(client, "/tenant");
+
+        await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantSuspended);
+    }
+
+    [Fact]
+    public async Task Selects_no_suspended_tenant_for_a_webhook()
+    {
+        await using var app = await TestApp.StartAsync(web => web
+            .MapPost("/webhook", async (TenantSelection tenants, CancellationToken cancellationToken) =>
+                TypedResults.Ok(await tenants.TrySelectAsync(TestApp.Suspended, cancellationToken)))
+            .SkipTenantResolution());
+        using var client = app.CreateClient(userId: null, tenantId: null);
+
+        using var response = await client.PostAsync(
+            new Uri("/webhook", UriKind.Relative),
+            content: null,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("false", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
 }

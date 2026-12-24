@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.Context;
 
 namespace Moderato.Messaging;
 
@@ -67,7 +68,14 @@ public sealed class OutboxRelay
                     cancellationToken).ConfigureAwait(false);
                 if (batch.Count > 0)
                 {
-                    await SendAsync(module, store, batch, options, cancellationToken).ConfigureAwait(false);
+                    var ready = await PostponeWaitingAsync(
+                        module,
+                        scope.ServiceProvider,
+                        store,
+                        batch,
+                        cancellationToken).ConfigureAwait(false);
+                    if (ready.Count > 0)
+                        await SendAsync(module, store, ready, options, cancellationToken).ConfigureAwait(false);
                 }
 
                 await RefreshBacklogAsync(module, store, options, cancellationToken).ConfigureAwait(false);
@@ -80,6 +88,41 @@ public sealed class OutboxRelay
                 return 0;
             }
         }
+    }
+
+    private async Task<IReadOnlyList<OutboxMessage>> PostponeWaitingAsync(
+        string module,
+        IServiceProvider scope,
+        IOutboxStore store,
+        IReadOnlyList<OutboxMessage> batch,
+        CancellationToken cancellationToken)
+    {
+        var ready = new List<OutboxMessage>(batch.Count);
+        var waiting = new List<Guid>();
+        foreach (var message in batch)
+        {
+            if (await scope.AreContextGatesOpenAsync(
+                message.Envelope.Headers,
+                cancellationToken).ConfigureAwait(false))
+            {
+                ready.Add(message);
+            }
+            else
+            {
+                waiting.Add(message.Envelope.MessageId);
+            }
+        }
+
+        if (waiting.Count > 0)
+        {
+            await store.PostponeAsync(
+                waiting,
+                _time.GetUtcNow() + ContextGates.RecheckDelay,
+                cancellationToken).ConfigureAwait(false);
+            _logger.Postponed(waiting.Count, module);
+        }
+
+        return ready;
     }
 
     private async Task SendAsync(

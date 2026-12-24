@@ -92,7 +92,7 @@ What transport and store adapters implement (namespace `Moderato.Messaging`; ADR
 |`SendFailure`|Transport adapter|`(MessageId, Error, IsPermanent)`; permanent = dead-letter now|
 |`IMessagePump`|Called by transport adapters|`Task<DeliveryResult> DeliverAsync(subscription, envelope, deliveryCount, ct)`; throw = retry|
 |`DeliveryResult`|Transport adapter|`Status`: `Handled`, `Duplicate` (complete) · `NoHandler`, `Rejected` (dead-letter with `Reason`)|
-|`IOutboxStore`|Store adapter, keyed by module|`Append` · `LeaseBatchAsync(max, lease)` → `OutboxMessage(Envelope, FailedAttempts)` · `MarkSentAsync` · `MarkFailedAsync(id, lastError, retryAt?)` (null = dead letter) · `GetBacklogAsync` → `OutboxBacklog(PendingCount, DeadLetteredCount, OldestPendingAt?)`|
+|`IOutboxStore`|Store adapter, keyed by module|`Append` · `LeaseBatchAsync(max, lease)` → `OutboxMessage(Envelope, FailedAttempts)` · `MarkSentAsync` · `PostponeAsync(ids, until)` (not a failure) · `MarkFailedAsync(id, lastError, retryAt?)` (null = dead letter) · `GetBacklogAsync` → `OutboxBacklog(PendingCount, DeadLetteredCount, OldestPendingAt?)`|
 |`IInboxStore`|Store adapter, keyed scoped by module|`TryBeginAsync(subscription, id)` (false = duplicate) · `CompleteAsync` (persists if the handler's save did not)|
 |`IOutboxSignal`|Store adapter|`Notify()` after a commit that appended: the relay runs now instead of at the next poll|
 |`IMessagingRegistry`|Transports, AsyncAPI, convention tests|`Modules`, `Publications`, `Subscriptions` (`MessageSubscription.TimeoutJob`: the job of a timeout subscription), `DomainEventHandlers`, `SubscriptionsFor(type)`|
