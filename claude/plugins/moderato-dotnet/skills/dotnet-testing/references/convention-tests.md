@@ -38,6 +38,7 @@ public sealed class BoundingEveryStringColumn(
 |Modules reference only other modules' `Application.Contracts`|`ModulesReferenceOnlyContracts()`|MOD0502|
 |Domain has no infrastructure/ASP.NET Core/EF references|`DomainIsPure()`|MOD0503/0504|
 |Handlers take `CancellationToken` (not an `AuthorizationHandler<,>`)|`HandlersTakeCancellationToken()`|CA2016 forwards|
+|A use-case handler writes through one repository (ADR-0021); on purpose more: pass the type|`HandlersWriteThroughOneRepository(params exceptions)`|MOD0405 (two saves on one path)|
 |Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
 |EF Core maps the aggregate itself, no row class (ADR-0050)|`AggregatesAreMappedDirectly()`|MOD0403 (no `JsonSerializer` in persistence)|
@@ -55,4 +56,4 @@ public sealed class BoundingEveryStringColumn(
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
 
 Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), null guards inside the module (MOD0505), mapping location (MOD0506), optional filters (MOD0404), comments (MOD0904/0905), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
-Not enforced by any rule yet: one `SaveChanges` per use case; handlers idempotent; endpoint → `.Audited` on every write; `RequireIdempotencyKey` on creates.
+Not enforced by any rule yet: handlers idempotent; endpoint → `.Audited` on every write; `RequireIdempotencyKey` on creates.

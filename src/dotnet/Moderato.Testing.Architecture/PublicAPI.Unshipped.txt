@@ -36,6 +36,7 @@ Moderato.Testing.Architecture.ModuleConventions.AggregatesAreMappedDirectly(para
 Moderato.Testing.Architecture.ModuleConventions.EveryAggregateHasAuditConfiguration(System.Collections.Generic.IEnumerable<System.Type!>! auditedAggregates) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.EveryIntegrationEventIsDocumented(System.Collections.Generic.IEnumerable<string!>! documentedEventNames) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.HandlersTakeCancellationToken() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.HandlersWriteThroughOneRepository(params System.Type![]! exceptions) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.EndpointsLeaveResourceChecksToHandlers() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.ModulesReferenceOnlyContracts() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.RepositoriesDoNotExposeIQueryable() -> Moderato.Testing.Architecture.ModuleConventions!

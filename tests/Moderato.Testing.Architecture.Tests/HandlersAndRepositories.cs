@@ -1,0 +1,126 @@
+using System.Reflection;
+using Moderato.Testing.Architecture.Tests.Fixtures;
+using Xunit;
+
+namespace Moderato.Testing.Architecture.Tests;
+
+public sealed class HandlersAndRepositories : IDisposable
+{
+    private readonly Sample _sample = new();
+
+    public void Dispose() => _sample.Dispose();
+
+    [Fact]
+    public void A_handler_that_reads_two_repositories_and_writes_through_one_conforms()
+    {
+        var application = Application("""
+            public sealed class PlaceOrderHandler
+            {
+                public async Task HandleAsync(IOrderRepository orders, ISeatingRepository seatings)
+                {
+                    await seatings.GetAsync();
+                    await orders.SaveAsync();
+                }
+            }
+            public sealed class CleanUp
+            {
+                public async Task RunAsync(IOrderRepository orders, ISeatingRepository seatings)
+                {
+                    await seatings.SaveAsync();
+                    await orders.SaveAsync();
+                }
+            }
+            """);
+
+        ModuleConventions.For(module => module.Application(application)).HandlersWriteThroughOneRepository();
+    }
+
+    [Fact]
+    public void A_handler_that_writes_through_two_repositories_is_listed_also_through_a_private_method_or_a_lambda()
+    {
+        var application = Application("""
+            public sealed class PlaceOrderHandler
+            {
+                public async Task HandleAsync(IOrderRepository orders, ISeatingRepository seatings)
+                {
+                    await seatings.SaveAsync();
+                    await StoreAsync(orders);
+                }
+                private static async Task StoreAsync(IOrderRepository orders) => await orders.AddAsync();
+            }
+            public sealed class CancelOrderHandler
+            {
+                public Task HandleAsync(IOrderRepository orders, ISeatingRepository seatings)
+                {
+                    Func<Task> release = async () => await seatings.SaveAsync();
+                    return Task.WhenAll(orders.SaveAsync(), release());
+                }
+            }
+            """);
+
+        var message = Violations.Of(() => ModuleConventions.For(module => module.Application(application))
+            .HandlersWriteThroughOneRepository());
+
+        Assert.Contains(
+            "PlaceOrderHandler writes through IOrderRepository, ISeatingRepository",
+            message,
+            StringComparison.Ordinal);
+        Assert.Contains("CancelOrderHandler", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_integration_event_handler_is_listed_whatever_its_name()
+    {
+        var application = Application("""
+            public sealed record OrderCancelled : IIntegrationEvent<OrderCancelled>
+            {
+                public static string MessageType => "orders.order-cancelled.v1";
+            }
+            public sealed class ReleaseSeats : IIntegrationEventHandler<OrderCancelled>
+            {
+                public async Task<MessageOutcome> HandleAsync(OrderCancelled integrationEvent, MessageContext context, CancellationToken cancellationToken)
+                {
+                    await _orders.SaveAsync();
+                    await _seatings.SaveAsync();
+                    return MessageOutcome.Handled;
+                }
+                private readonly IOrderRepository _orders = null!;
+                private readonly ISeatingRepository _seatings = null!;
+            }
+            """);
+
+        var message = Violations.Of(() => ModuleConventions.For(module => module.Application(application))
+            .HandlersWriteThroughOneRepository());
+
+        Assert.Contains("ReleaseSeats", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_handler_named_as_an_exception_is_skipped()
+    {
+        var application = Application("""
+            public sealed class ImportHandler
+            {
+                public Task HandleAsync(IOrderRepository orders, ISeatingRepository seatings) =>
+                    Task.WhenAll(orders.SaveAsync(), seatings.SaveAsync());
+            }
+            """);
+        var import = application.GetTypes().Single(type => type.Name == "ImportHandler");
+
+        ModuleConventions.For(module => module.Application(application)).HandlersWriteThroughOneRepository(import);
+    }
+
+    private Assembly Application(string code) => _sample.Add("Ticketing.Application", $$"""
+        using System;
+        using System.Threading;
+        using System.Threading.Tasks;
+        using Moderato.Contracts;
+        using Moderato.Messaging.Abstractions;
+        namespace Ticketing.Application.Orders
+        {
+            public interface IOrderRepository { Task SaveAsync(); Task AddAsync(); }
+            public interface ISeatingRepository { Task GetAsync(); Task SaveAsync(); }
+            {{code}}
+        }
+        """);
+}

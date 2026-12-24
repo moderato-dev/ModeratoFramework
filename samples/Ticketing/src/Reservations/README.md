@@ -20,7 +20,7 @@ Endpoints that accept several permissions use `RequireAnyPermission`.
 ## Rules worth knowing
 - Price = Catalog base price × demand factor of the seating's level (Low 0.90, Normal 1.00, High 1.15, Peak 1.30), rounded half away from zero to a cent; an order fixes its prices at the hold. Thresholds: `Reservations.Domain/Seatings/DemandPricingPolicy.cs`, specified in `src/Reservations/Reservations.Domain.Tests/Seatings/PricingByDemand.cs`.
 - Discount: the best single one of the order's code and the group discount (≥ 4 tickets, 10 %); a tie goes to the group; the total never drops below 50 % of the subtotal.
-- Holding saves the seating (contended: version conflict → 409) and then creates the order, both in the request's idempotency transaction; a lost order's hold lapses by itself.
+- Holding saves the seating (contended: version conflict → 409) and the new order in one `SaveChanges` (`ISeatingRepository.SaveWithOrderAsync`).
 - A code is unique per tenant: an existing one → `DiscountCodeErrors.NotAvailable` (`discount-codes.not-available`, 409). Two creates of the same code at once: the unique index refuses the second as a 500 (no framework mapping of a unique-index violation to a domain error yet).
 - Effects on other aggregates go through the module's own events: order placed → `expire-hold` job; order cancelled/expired → seats released; order paid → seats sold; discount code used → redemption counted.
 
