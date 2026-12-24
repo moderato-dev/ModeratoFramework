@@ -8,7 +8,8 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-// Every new access or refresh token: the user is still welcome, and no level's maximum lifetime is passed.
+// Every new access or refresh token: the user is still welcome, the application may still have its permission groups,
+// and no level's maximum lifetime is passed.
 [SuppressMessage("Performance", "CA1812", Justification = "Created by OpenIddict.")]
 internal sealed class LimitTokens(
     IOpenIddictApplicationManager applications,
@@ -39,6 +40,15 @@ internal sealed class LimitTokens(
         }
 
         var application = await applications.FindByClientIdAsync(context.ClientId!, ct);
+        var allowed = await applications.GetPermissionsAsync(application!, ct);
+        principal.SetScopes(principal.GetScopes().Where(
+            scope => scope is Scopes.OfflineAccess or Scopes.OpenId
+                || allowed.Contains(Permissions.Prefixes.Scope + scope)));
+        var kind = ApplicationKinds.In(await applications.GetPropertiesAsync(application!, ct));
+        principal.SetClaim(ApplicationKinds.ChannelClaimType, ApplicationKinds.ChannelOf(kind));
+        foreach (var claim in principal.FindAll(ApplicationKinds.ChannelClaimType))
+            claim.SetDestinations(Destinations.AccessToken);
+
         var settings = await applications.GetSettingsAsync(application!, ct);
         principal.SetAccessTokenLifetime(
             Shortest(maximum.AccessToken, remaining, LifetimeIn(settings, Settings.TokenLifetimes.AccessToken)));

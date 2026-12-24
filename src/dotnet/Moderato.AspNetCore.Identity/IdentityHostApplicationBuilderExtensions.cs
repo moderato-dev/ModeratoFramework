@@ -51,6 +51,7 @@ public static class IdentityHostApplicationBuilderExtensions
             provider.GetRequiredService<IOptionsMonitor<ModeratoIdentityOptions>>()));
         services.TryAddScoped<IRolePermissions, RolePermissions>();
         services.TryAddScoped<AppUserSignIn>();
+        services.TryAddScoped<IAppUserPermissions>(provider => provider.GetRequiredService<AppUserSignIn>());
         services.TryAddSingleton<AppUserSessions>();
         services.TryAddSingleton<ITenantMembership, AppUserTenantMembership>();
         services.Configure<AppUserSignInSchemes>(schemes => schemes.Names.Add(BffDefaults.OpenIdConnectScheme));

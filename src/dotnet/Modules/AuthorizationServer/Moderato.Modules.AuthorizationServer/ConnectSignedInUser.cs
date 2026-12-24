@@ -55,15 +55,18 @@ internal sealed class ConnectSignedInUser(
             return;
         }
 
-        context.SignIn(PrincipalOf(context.Request, user, signedIn.FindFirst(users.TenantClaimType)?.Value));
+        context.SignIn(PrincipalOf(context.Request, user.User, signedIn));
     }
 
-    private ClaimsPrincipal PrincipalOf(OpenIddictRequest request, AppUser user, string? tenantId)
+    private ClaimsPrincipal PrincipalOf(OpenIddictRequest request, AppUser user, ClaimsPrincipal session)
     {
         var identity = new ClaimsIdentity(AuthorizationServerDefaults.AccessTokenScheme, Claims.Name, Claims.Role);
         identity.SetClaim(Claims.Subject, user.Id.ToString());
         identity.SetClaim(Claims.Name, user.DisplayName);
-        identity.SetClaim(users.TenantClaimType, tenantId);
+        identity.SetClaim(users.TenantClaimType, session.FindFirst(users.TenantClaimType)?.Value);
+        identity.SetClaim(
+            ConnectedUsers.SchemeClaimType,
+            session.FindFirst(ConnectedUsers.SchemeClaimType)?.Value);
         identity.SetClaim(
             ConnectedAtClaimType,
             time.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture));

@@ -22,7 +22,7 @@ internal sealed class AppUserSignIn(
     IOptionsMonitor<ModeratoIdentityOptions> options,
     IOptions<PermissionOptions> permissions,
     TimeProvider time
-)
+) : IAppUserPermissions
 {
     // The BFF cookie refuses a sign-in without this mark: every session is an app user's.
     public const string SignedInItem = ".moderato.identity.app-user";
@@ -76,13 +76,19 @@ internal sealed class AppUserSignIn(
             || await store.FindByIdAsync(id, ct) is not { IsEnabled: true } user)
             return null;
 
-        if (scheme != IdentityDefaults.PersonaScheme)
-            user = await WithSourceRolesAsync(user, scheme, null, ct);
         return SessionClaims.ForAppUser(
             session,
             user.Id,
-            await rolePermissions.GetAsync(user.Roles, ct),
+            await GetAsync(user, scheme, ct),
             permissions.Value.ClaimType);
+    }
+
+    public async ValueTask<IReadOnlyList<string>> GetAsync(AppUser user, string scheme, CancellationToken ct)
+    {
+        var current = scheme == IdentityDefaults.PersonaScheme
+            ? user
+            : await WithSourceRolesAsync(user, scheme, null, ct);
+        return await rolePermissions.GetAsync(current.Roles, ct);
     }
 
     private async Task<AppUser?> ResolveOrCreateAsync(

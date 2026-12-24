@@ -6,7 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-/// <summary>The host's choices for the authorization server: its database and its certificates.</summary>
+/// <summary>The host's choices for the authorization server: its database, its certificates and the permission groups
+/// of the app.</summary>
 public sealed class AuthorizationServerModuleBuilder
 {
     internal AuthorizationServerModuleBuilder()
@@ -16,6 +17,20 @@ public sealed class AuthorizationServerModuleBuilder
     internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
 
     internal Func<IServiceProvider, AuthorizationServerCertificates>? Certificates { get; private set; }
+
+    internal PermissionGroups Groups { get; } = new();
+
+    /// <summary>Declares a permission group of the app (<c>read</c>, <c>propose</c>, <c>decide</c>): what an
+    /// application may ask for, an OAuth scope of that name. A call never gets more than its user may do. A group of
+    /// one permission gives access to one use case or tool; the same name again adds to the group.</summary>
+    /// <param name="name">The name; stored with every connection, so renaming ends the access it gave.</param>
+    /// <param name="permissions">Permissions the modules declare.</param>
+    public AuthorizationServerModuleBuilder AddPermissionGroup(string name, params IEnumerable<string> permissions)
+    {
+        ArgumentNullException.ThrowIfNull(permissions);
+        Groups.Add(name, permissions);
+        return this;
+    }
 
     /// <summary>The module's database: SQL Server (schema <c>oauth</c>).</summary>
     /// <param name="connectionString">The connection string; often the application's database.</param>

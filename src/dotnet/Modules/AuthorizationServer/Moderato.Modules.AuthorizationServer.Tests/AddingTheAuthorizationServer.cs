@@ -77,6 +77,24 @@ public sealed class AddingTheAuthorizationServer
         () => WebApplication.CreateSlimBuilder().AddAuthorizationServerModule(_ => { }));
 
     [Fact]
+    public async Task A_permission_group_with_a_permission_nobody_declares_stops_the_start()
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => StartAsync("Testing", server => server.AddPermissionGroup("read", "shop.orders.raed")));
+
+        Assert.Contains("shop.orders.raed", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("read all", "shop.orders.read")]
+    [InlineData("offline_access", "shop.orders.read")]
+    [InlineData("read")]
+    [InlineData("read", "shop.orders read")]
+    public Task A_permission_group_needs_a_scope_name_and_permissions(string name, params string[] permissions) =>
+        Assert.ThrowsAsync<ArgumentException>(
+            () => StartAsync("Testing", server => server.AddPermissionGroup(name, permissions)));
+
+    [Fact]
     public void The_migrator_uses_the_modules_own_connection_string() => Assert.Equal(
         ["AuthorizationServer"],
         new MigratorBuilder().AddAuthorizationServer().Steps.Select(step => step.ConnectionStringName));

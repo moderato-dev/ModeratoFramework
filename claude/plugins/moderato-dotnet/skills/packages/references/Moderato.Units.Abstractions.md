@@ -26,7 +26,7 @@ public sealed class BoxesInRegionHandler(
 
 |Type|What|
 |-|-|
-|`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user|
+|`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user; an own one leaves out what `Principal.IsWithinPermissionLimit(permission)` refuses|
 |`VisibleUnits`|`Contains(unit)`, `ContainsWithBelow(unit)`, `IsEverywhere`, `IsNone`, `Below<TUnit>()`. A unit that does not exist in the tenant is never visible|
 |`IUnitTree.GetAsync(ct)`|`UnitTree`: `Find`, `WithAbove`, `Below`, `IsAtOrBelow`; empty in the host scope of an app with tenants|
 |`VisibleUnits.Everywhere(tree)` · `VisibleUnits.Of(tree, withBelow, thisLevelOnly)`|For an own `IUnitAccess` and tests; application and infrastructure code never call them (`QueriesKeepTheIsolationFilters`)|

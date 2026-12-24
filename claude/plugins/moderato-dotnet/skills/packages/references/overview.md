@@ -76,7 +76,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited; secrets encrypted in its database (opt-in) · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
-|`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: other programs connect as a user of the app; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
+|`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
 One per module project; multitenancy and unit packages come through `ModeratoMultiTenancy` and `ModeratoUnits`, not the bundles.

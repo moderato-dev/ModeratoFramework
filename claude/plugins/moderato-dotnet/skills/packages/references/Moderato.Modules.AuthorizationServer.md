@@ -1,6 +1,6 @@
 # Moderato.Modules.AuthorizationServer
 
-Status: connect, refresh, revoke, metadata, one tenant per connection, maximum lifetimes. Not yet: applications and permissions of a client (#255), registration of MCP clients (#256), the consent step (#257): until then only a client registered with implicit consent connects.
+Status: connect, refresh, revoke, metadata, one tenant per connection, maximum lifetimes, applications with permission groups. Not yet: MCP clients that register themselves (#256), the consent step (#257): until then only an application with `IsTrusted` connects.
 
 The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: other programs (API and MCP clients) get access as a user of the app. Opt-in (ADR-0063). The tables come from [`.Migrations`](Moderato.Modules.AuthorizationServer.Migrations.md), certificates from Key Vault with [`.KeyVault`](Moderato.Modules.AuthorizationServer.KeyVault.md). Terms: `docs/GLOSSARY.md`.
 
@@ -13,9 +13,9 @@ The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: oth
 builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
     .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
-        newVersionMakesTokensAfter: TimeSpan.FromDays(30)));
-
-app.MapGet("/api/me", …).RequireAccessToken();   // takes an access token, no session; every other endpoint refuses one
+        newVersionMakesTokensAfter: TimeSpan.FromDays(30))
+    .AddPermissionGroup("read", CatalogPermissions.Read, ReservationsPermissions.Read)
+    .AddPermissionGroup("propose", ReservationsPermissions.OrdersPropose));
 ```
 ```json
 "Moderato": { "AuthorizationServer": {
@@ -24,7 +24,34 @@ app.MapGet("/api/me", …).RequireAccessToken();   // takes an access token, no 
   "PlatformMaximumLifetimes": { "RefreshToken": "14.00:00:00" },
   "TenantMaximumLifetimes": { "<tenant id>": { "RefreshToken": "1.00:00:00" } } } }
 ```
-Clients are OpenIddict applications: `IOpenIddictApplicationManager.CreateAsync(new OpenIddictApplicationDescriptor { … })`.
+
+## Applications
+```csharp
+await applications.RegisterAsync(new ApplicationRegistration("reporting", ApplicationKind.ApiClient)   // IApplications
+{
+    DisplayName = "Reporting", RedirectUris = [new Uri("https://reports.example.com/callback")],
+    PermissionGroups = ["read"], IsTrusted = true,   // your own application: connects without asking the user
+}, ct);
+```
+- `IApplications` is the one place to register, change (`RegisterAsync` again), list and remove (`RemoveAsync`: ends every connection) them. Safe at every start, on several instances. Each is an OAuth client.
+- `ApplicationKind`: `WebApplication` · `McpClient` · `ApiClient` → audit channel `web` · `mcp` · `api` (`WorkOriginOptions.ClientChannels` and `WithWorkChannel` go first).
+- The audit and `ICurrentOrigin` name the client ID as `application`. The name of the app itself (`WorkOriginOptions.Application`) is only for its own web application: kind `WebApplication`, no redirect addresses; it uses the session and gets no tokens.
+
+## Permission groups
+- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions.
+- A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
+- A group taken from an application stops at its next token. A new one needs a new connection.
+- One permission in a group = access to one use case or tool. A permission no module declares: the host does not start.
+- Own code that reads the user's rights past the principal (an own `IUnitAccess`) also asks `Principal.IsWithinPermissionLimit(permission)`.
+
+## Endpoints
+|On the endpoint|Takes|
+|-|-|
+|`.AcceptAccessToken()` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md), so modules can use it)|The session (with `X-CSRF`) or an access token, same user and permissions|
+|`.RequireAccessToken()`|An access token only|
+|nothing|The session only; an access token is refused|
+
+An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "signed in" only, an application without any group gets in.
 
 ## What it answers
 |Path|What|
@@ -39,9 +66,9 @@ Clients are OpenIddict applications: `IOpenIddictApplicationManager.CreateAsync(
 
 ## Tokens
 - Reference tokens: the client gets a meaningless text; the content is in the database, encrypted. Each call looks it up and checks that the user is enabled and the tenant active.
-- `RememberTokenCheckFor` remembers an accepted check per instance. It is the longest time a blocked user or a revoked token goes on.
+- `RememberTokenCheckFor` remembers an accepted check per instance. It is the longest time a blocked user, a lost role on the tenant or a revoked token goes on.
 - A blocked user: every call and refresh is refused, and the first one ends all connections of the user. When the app blocks a user, call `IUserConnections.EndAllAsync(user, ct)`: then an old connection also stays closed when nobody used it before the user is unblocked.
-- The principal has `sub` (app user id), `name` and the tenant claim; no permissions yet (#255), so `RequirePermission` refuses.
+- The principal has `sub` (app user id), `name`, the tenant claim, `client_id` and the permissions. Missing permission: 403.
 - One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. A call that names no tenant is in the token's, whatever resolvers the app chose. In an app with tenants, a user in no tenant cannot connect.
 - A client may name a `resource` (RFC 8707) of this app only, e.g. `https://app.example.com/mcp`.
 - Ended tokens are deleted after 14 days, in the background.
@@ -68,4 +95,4 @@ The lifetimes are native options (ADR-0058): any options source can fill them. A
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0066 · ADR-0063 · ADR-0036
-- Read and change applications, authorizations and tokens through OpenIddict's managers, never these tables.
+- Applications through `IApplications`; authorizations and tokens through OpenIddict's managers, never these tables.

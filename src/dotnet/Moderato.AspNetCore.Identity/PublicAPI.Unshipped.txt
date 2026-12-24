@@ -185,3 +185,5 @@ Moderato.AspNetCore.Identity.IFirstTenantAdmin
 Moderato.AspNetCore.Identity.IAppUserStore.HasUsersPerTenant.get -> bool
 Moderato.AspNetCore.Identity.IFirstTenantAdmin.IsNamedAsync(System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
 Moderato.AspNetCore.Identity.IFirstTenantAdmin.ClaimAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IAppUserPermissions
+Moderato.AspNetCore.Identity.IAppUserPermissions.GetAsync(Moderato.AspNetCore.Identity.AppUser! user, string! scheme, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>

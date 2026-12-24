@@ -1,12 +1,20 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.Modules.AuthorizationServer;
 
 internal static class AccessTokenScheme
 {
-    // The host's own scheme (the session cookie) stays the default, except on an endpoint with RequireAccessToken().
+    private const string Prefix = "Bearer ";
+
+    public static string? TokenIn(HttpRequest request) =>
+        request.Headers.Authorization is [{ } header] && header.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)
+            ? header[Prefix.Length..].Trim()
+            : null;
+
+    // The host's own scheme (the session cookie) stays the default, except on an endpoint that says otherwise.
     public static void AddTo(IServiceCollection services)
     {
         string? otherwise = null;
@@ -18,9 +26,7 @@ internal static class AccessTokenScheme
                 AuthorizationServerDefaults.SchemeSelector,
                 null,
                 policy => policy.ForwardDefaultSelector = context =>
-                    context.GetEndpoint()?.Metadata.GetMetadata<AccessTokenMetadata>() is null
-                        ? otherwise
-                        : AuthorizationServerDefaults.AccessTokenScheme);
+                    IsForToken(context) ? AuthorizationServerDefaults.AccessTokenScheme : otherwise);
         services.PostConfigure<AuthenticationOptions>(authentication =>
         {
             otherwise = authentication.DefaultAuthenticateScheme ?? authentication.DefaultScheme;
@@ -29,4 +35,10 @@ internal static class AccessTokenScheme
             authentication.DefaultForbidScheme = AuthorizationServerDefaults.SchemeSelector;
         });
     }
+
+    private static bool IsForToken(HttpContext context) =>
+        context.GetEndpoint()?.Metadata is { } endpoint
+        && (endpoint.GetMetadata<AccessTokenMetadata>() is not null
+            || (endpoint.GetMetadata<AcceptsAccessTokenMetadata>() is not null
+                && TokenIn(context.Request) is not null));
 }

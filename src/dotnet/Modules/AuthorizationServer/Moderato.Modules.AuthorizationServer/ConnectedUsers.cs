@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.MultiTenancy;
@@ -20,15 +21,19 @@ internal sealed class ConnectedUsers(
     IOptions<TenantResolutionOptions> tenancy
 )
 {
+    // The sign-in scheme of the session the connection was made from: a role source asks for it.
+    public const string SchemeClaimType = BffDefaults.SignInSchemeClaimType;
+
     public string TenantClaimType => tenancy.Value.ClaimType;
 
     // Null: the user or the tenant may not use the app (any more). A blocked user also loses every connection.
-    public async Task<AppUser?> FindAsync(ClaimsPrincipal token, CancellationToken ct)
+    public async Task<ConnectedUser?> FindAsync(ClaimsPrincipal token, CancellationToken ct)
     {
         if (!AppUserId.TryParse(
             token.FindFirst(OpenIddictConstants.Claims.Subject)?.Value,
             CultureInfo.InvariantCulture,
-            out var id))
+            out var id)
+            || token.FindFirst(SchemeClaimType)?.Value is not { } scheme)
             return null;
 
         await using var scope = scopes.CreateAsyncScope();
@@ -47,6 +52,12 @@ internal sealed class ConnectedUsers(
         if (user is { IsEnabled: false })
             await services.GetRequiredService<IUserConnections>().EndAllAsync(id, ct);
 
-        return user is { IsEnabled: true } ? user : null;
+        return user is { IsEnabled: true }
+            ? new ConnectedUser(
+                user,
+                await services.GetRequiredService<IAppUserPermissions>().GetAsync(user, scheme, ct))
+            : null;
     }
 }
+
+internal sealed record ConnectedUser(AppUser User, IReadOnlyList<string> Permissions);

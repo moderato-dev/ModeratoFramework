@@ -9,7 +9,9 @@ namespace Moderato.Modules.AuthorizationServer;
 
 [SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
 internal sealed class AuthorizationServerOptionsValidator(
-    IServiceProviderIsService services
+    IServiceProviderIsService services,
+    PermissionGroups groups,
+    IOptions<PermissionOptions> permissions
 ) : IValidateOptions<AuthorizationServerOptions>
 {
     private const string Section = AuthorizationServerDefaults.SectionName;
@@ -44,6 +46,7 @@ internal sealed class AuthorizationServerOptionsValidator(
             failures.Add($"{Section}:{nameof(options.RememberTokenCheckFor)} cannot be negative.");
 
         failures.AddRange(LifetimeFailures(options));
+        failures.AddRange(groups.Failures(permissions.Value));
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 
