@@ -37,6 +37,7 @@ builder.AddModeratoMultiTenancy(tenants => tenants
 
 - Path: the app sees `/orders` on path base `/t/acme`; endpoints and routes stay as they are. `LinkGenerator`, `CreatedAtRoute` and `Request.PathBase` keep the tenant; the host puts the format in `/config.json` (`tenantPath`), so the shell's router and calls use it too. Outside a request of the tenant (mail, job): `TenantLinks.PathOf(slug, "/orders")`.
 - `/{tenant}`: every first segment is a tenant, except `ReservedNames`. `PathOf` adds the tenant unless the path starts with that same tenant.
+- An authentication handler whose credential is for one tenant sets `CredentialTenantFeature`: that tenant counts when no resolver names one (access tokens of [AuthorizationServer](Moderato.Modules.AuthorizationServer.md)).
 - The URL or header alone grants nothing: the user needs the tenant in the claim `ClaimType` (a token may carry several) or, with the BFF, a session in it.
 
 ## Subdomain
@@ -97,7 +98,7 @@ app.MapPost("/webhooks/payments",
 |Setting|Default|Meaning|
 |-|-|-|
 |`TenantResolutionOptions.ClaimType`|`tenant_id`|Claim with the tenant ids of the user (test sign-in: `TestAuthenticationOptions.TenantIdClaimType`)|
-|`TenantResolutionOptions.ReservedNames`|`api`, `assets`, `bff`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
+|`TenantResolutionOptions.ReservedNames`|`.well-known`, `api`, `assets`, `bff`, `connect`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
 |`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
 
 Problem codes: `TenancyProblemCodes`; written through `IProblemDetailsService`; translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered, in the culture known at that point (run `UseRequestLocalization` before tenant resolution for `Accept-Language`). Also translated: `tenancy.tenant-slug-invalid` (`InvalidTenantSlugError` from `TenantSlug.Create`, 400).

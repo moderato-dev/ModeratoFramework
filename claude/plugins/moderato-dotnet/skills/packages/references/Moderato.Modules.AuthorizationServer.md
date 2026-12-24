@@ -1,0 +1,71 @@
+# Moderato.Modules.AuthorizationServer
+
+Status: connect, refresh, revoke, metadata, one tenant per connection, maximum lifetimes. Not yet: applications and permissions of a client (#255), registration of MCP clients (#256), the consent step (#257): until then only a client registered with implicit consent connects.
+
+The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: other programs (API and MCP clients) get access as a user of the app. Opt-in (ADR-0063). The tables come from [`.Migrations`](Moderato.Modules.AuthorizationServer.Migrations.md), certificates from Key Vault with [`.KeyVault`](Moderato.Modules.AuthorizationServer.KeyVault.md). Terms: `docs/GLOSSARY.md`.
+
+## Install
+1. `<PackageReference Include="Moderato.Modules.AuthorizationServer" />` in the host; `Moderato.Modules.AuthorizationServer.Migrations` in the Migrator.
+2. In the host, next to `AddModeratoBff()` and `AddModeratoIdentity()` (without them the host does not start): the line below. Nothing to map.
+
+## Use
+```csharp
+builder.AddAuthorizationServerModule(server => server
+    .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
+    .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
+        newVersionMakesTokensAfter: TimeSpan.FromDays(30)));
+
+app.MapGet("/api/me", …).RequireAccessToken();   // takes an access token, no session; every other endpoint refuses one
+```
+```json
+"Moderato": { "AuthorizationServer": {
+  "RememberTokenCheckFor": "00:00:30",
+  "MaximumLifetimes": { "AccessToken": "01:00:00", "RefreshToken": "30.00:00:00" },
+  "PlatformMaximumLifetimes": { "RefreshToken": "14.00:00:00" },
+  "TenantMaximumLifetimes": { "<tenant id>": { "RefreshToken": "1.00:00:00" } } } }
+```
+Clients are OpenIddict applications: `IOpenIddictApplicationManager.CreateAsync(new OpenIddictApplicationDescriptor { … })`.
+
+## What it answers
+|Path|What|
+|-|-|
+|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, then goes back to the client. Authorization code with PKCE (`S256`) only|
+|`/connect/token` · `/connect/revoke`|Tokens, refresh tokens (scope `offline_access`) · ends a token|
+|`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|
+|`/.well-known/oauth-protected-resource[/path]`|Protected resource metadata (RFC 9728); a 401 on a `RequireAccessToken()` endpoint names it in `WWW-Authenticate`|
+
+- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer.
+- Production needs HTTPS; behind a proxy the host must see the public address (forwarded headers).
+
+## Tokens
+- Reference tokens: the client gets a meaningless text; the content is in the database, encrypted. Each call looks it up and checks that the user is enabled and the tenant active.
+- `RememberTokenCheckFor` remembers an accepted check per instance. It is the longest time a blocked user or a revoked token goes on.
+- A blocked user: every call and refresh is refused, and the first one ends all connections of the user. When the app blocks a user, call `IUserConnections.EndAllAsync(user, ct)`: then an old connection also stays closed when nobody used it before the user is unblocked.
+- The principal has `sub` (app user id), `name` and the tenant claim; no permissions yet (#255), so `RequirePermission` refuses.
+- One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. A call that names no tenant is in the token's, whatever resolvers the app chose. In an app with tenants, a user in no tenant cannot connect.
+- A client may name a `resource` (RFC 8707) of this app only, e.g. `https://app.example.com/mcp`.
+- Ended tokens are deleted after 14 days, in the background.
+
+## Certificates
+|Where|Without a choice|
+|-|-|
+|Development|OpenIddict's development certificates, in the user's certificate store|
+|Testing|Keys that live as long as the host|
+|Any other environment|The host does not start|
+
+- `UseCertificates(provider => new AuthorizationServerCertificates(signing, encryption))`: from any store; RSA with private key.
+- Read once, at start. Several at the same time: the one that expires last makes new tokens, the others still read theirs.
+- Rotate: add the new one on every instance and restart; remove the old one after the longest `RefreshToken` lifetime. A certificate that is not valid yet is not used for new tokens at start: give the new one a start date after the roll-out, then restart, so no instance meets a token it cannot read. Or name it in `OnlyReading` until every instance has it: it then reads tokens and makes none.
+
+## Configure (`Moderato:AuthorizationServer`)
+|Setting|Default|Meaning|
+|-|-|-|
+|`RememberTokenCheckFor`|required|`00:00:00` = check every call|
+|`MaximumLifetimes:AccessToken` · `:RefreshToken`|required|The app's maximum. `RefreshToken` counts from connecting; refreshing does not extend it|
+|`PlatformMaximumLifetimes` · `TenantMaximumLifetimes:<tenant id>`|—|Can only shorten the level above. Read for every new token; a connection that is over a shorter maximum ends at its next refresh|
+
+The lifetimes are native options (ADR-0058): any options source can fill them. A client's own lifetime (`descriptor.SetAccessTokenLifetime(…)`) counts when it is shorter.
+
+## Rules
+- [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0066 · ADR-0063 · ADR-0036
+- Read and change applications, authorizations and tokens through OpenIddict's managers, never these tables.

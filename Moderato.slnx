@@ -111,6 +111,11 @@
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.KeyVault.Tests/Moderato.Modules.AuthorizationServer.KeyVault.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.KeyVault/Moderato.Modules.AuthorizationServer.KeyVault.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.Migrations/Moderato.Modules.AuthorizationServer.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.Tests/Moderato.Modules.AuthorizationServer.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer/Moderato.Modules.AuthorizationServer.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts.Tests/Moderato.Modules.Identity.Contracts.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
