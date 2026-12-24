@@ -1,0 +1,85 @@
+using System.Net;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Net.Http.Headers;
+using Moderato.AspNetCore.Bff;
+using Moderato.Testing.Integration;
+
+namespace Ticketing.FlowTests.Fixtures;
+
+public sealed class SignInTicketingApi(
+    TestSqlServer sqlServer
+) : TicketingApi(sqlServer)
+{
+    private const string SessionOrTestUser = "session-or-test-user";
+    private const string ClientId = "ticketing-flow-tests";
+    private static readonly Uri Origin = new("https://localhost/");
+
+    private FakeOidcProvider? _identityProvider;
+    private HttpMessageHandler? _backchannel;
+
+    private FakeOidcProvider IdentityProvider =>
+        _identityProvider ?? throw new InvalidOperationException("The fixture has not started.");
+
+    protected override void ConfigureTransport(ModeratoWebApplicationFactory<Program> factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+#pragma warning disable MOD0302 // Cookies, ID tokens and the in-memory session expire on the real clock: start there.
+        factory.Time.SetUtcNow(TimeProvider.System.GetUtcNow());
+#pragma warning restore MOD0302
+        var options = new FakeOidcProviderOptions { Issuer = new Uri("https://idp.test/"), ClientId = ClientId };
+        options.RedirectUris.Add($"{Origin}bff/signin-oidc");
+        _identityProvider = new FakeOidcProvider(options, factory.Time);
+        _backchannel = _identityProvider.CreateBackchannelHandler();
+        factory
+            .WithSetting(
+                ConfigurationPath.Combine(BffDefaults.SectionName, nameof(BffOptions.Authority)),
+                _identityProvider.Issuer)
+            .WithSetting(ConfigurationPath.Combine(BffDefaults.SectionName, nameof(BffOptions.ClientId)), ClientId)
+            .ConfigureServices(services =>
+            {
+                services.Configure<OpenIdConnectOptions>(
+                    BffDefaults.OpenIdConnectScheme,
+                    oidc => oidc.BackchannelHttpHandler = _backchannel);
+                // The test scheme is the factory's default: a browser's request needs the session cookie read.
+                services.AddAuthentication().AddPolicyScheme(SessionOrTestUser, null, policy =>
+                    policy.ForwardDefaultSelector = context => context.Request.Headers.ContainsKey(HeaderNames.Cookie)
+                        ? BffDefaults.CookieScheme
+                        : TestAuthentication.SchemeName);
+                services.PostConfigure<AuthenticationOptions>(
+                    options => options.DefaultAuthenticateScheme = SessionOrTestUser);
+            });
+    }
+
+    public WebApplicationFactory<Program> RestartedHost() => Factory.WithWebHostBuilder(_ => { });
+
+    public async Task<string> SignInAsync(FakeOidcUser user, WebApplicationFactory<Program>? host = null)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        using var browser = (host ?? Factory).CreateClient(
+            new WebApplicationFactoryClientOptions { BaseAddress = Origin, AllowAutoRedirect = false });
+        using var login = await browser.GetAsync(new Uri("/bff/login", UriKind.Relative), cancellation);
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
+        using var form = new FormUrlEncodedContent(authorization.Fields);
+        using var callback = await browser.PostAsync(authorization.RedirectUri, form, cancellation);
+        Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
+
+        browser.DefaultRequestHeaders.Add("X-CSRF", "1");
+        var session = await browser.GetFromJsonAsync<JsonElement>(
+            new Uri("/bff/user", UriKind.Relative),
+            cancellation);
+        return session.GetProperty("sub").GetString()!;
+    }
+
+    protected override async ValueTask DisposeAsyncCore()
+    {
+        await base.DisposeAsyncCore();
+        _backchannel?.Dispose();
+        _identityProvider?.Dispose();
+    }
+}

@@ -81,6 +81,7 @@
         "dependencies": {
           "Catalog.Application.Contracts": "[1.0.0, )",
           "Moderato.Layer.Application": "[0.0.0-dev, )",
+          "Moderato.Modules.Identity.Contracts": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )",
           "Payments.Application.Contracts": "[1.0.0, )",
           "Reservations.Application.Contracts": "[1.0.0, )",
@@ -221,6 +222,12 @@
           "Moderato.Contracts": "0.0.0-dev"
         }
       },
+      "Moderato.Authorization": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ=="
+      },
       "Moderato.Context": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
@@ -261,6 +268,7 @@
         "contentHash": "X69ienb5t5Egb5cPs9oUrvR/TGzhKs6t6bMZrW9W6wMJIxe0gfkUDVv7o0Hjc98bxhe1YSzE5FBROjnkhbE0hw==",
         "dependencies": {
           "Moderato.Auditing.Abstractions": "0.0.0-dev",
+          "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Context": "0.0.0-dev",
           "Moderato.Jobs.Abstractions": "0.0.0-dev",
           "Moderato.Localization": "0.0.0-dev",
@@ -296,6 +304,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "E1jM2saCHqpOA77/F8Kr77BzIBkAzSL5dC1NU4JkO7/jWWeWV6JJKP1jJ4WqMpXM3w/o+uP1hvMS7sxId3u+ZQ==",
         "dependencies": {
+          "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Localization.Generators": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev",
           "Moderato.StronglyTypedValues": "0.0.0-dev",
@@ -333,6 +342,15 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "kMa7SxaHnvAALCn1tpwNc4Qx9UlJOW8mdKlcl1SFsctL/MnyZ3ioI2NlGFd+JskrAlr5owF4WcMk9I5SRYldeQ=="
+      },
+      "Moderato.Modules.Identity.Contracts": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
+        "dependencies": {
+          "Moderato.Contracts": "0.0.0-dev"
+        }
       },
       "Moderato.MultiTenancy": {
         "type": "CentralTransitive",
