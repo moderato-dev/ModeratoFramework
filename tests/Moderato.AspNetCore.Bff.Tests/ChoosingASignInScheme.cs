@@ -71,7 +71,8 @@ public sealed class ChoosingASignInScheme
 
         Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
         Assert.Equal("/bye", logout.Headers.Location!.OriginalString);
-        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
+        using var gone = await browser.FetchAsync(BffDefaults.UserPath);
+        Assert.Equal(HttpStatusCode.Unauthorized, gone.StatusCode);
     }
 
     private static Task<BffApp> StartAsync() =>

@@ -10,5 +10,11 @@
   "tenancy.tenant-suspended-help": "Nobody can sign in for now. The data is kept. Ask your administrator for more information.",
   "@tenancy.tenant-suspended-help": { "description": "The text of that page." },
   "tenancy.tenant-suspended-retry": "Try again",
-  "@tenancy.tenant-suspended-retry": { "description": "The link of that page: signs in again." }
+  "@tenancy.tenant-suspended-retry": { "description": "The link of that page: signs in again." },
+  "tenancy.tenant-no-access": "You have no access to this organisation.",
+  "@tenancy.tenant-no-access": { "description": "The title of the page after signing in as a user who does not belong to the requested tenant." },
+  "tenancy.tenant-no-access-help": "You are signed in, but not as a user of this organisation. Ask its administrator for access.",
+  "@tenancy.tenant-no-access-help": { "description": "The text of that page." },
+  "tenancy.tenant-no-access-retry": "Sign in again",
+  "@tenancy.tenant-no-access-retry": { "description": "The link of that page: signs in again." }
 }

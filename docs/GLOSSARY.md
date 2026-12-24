@@ -23,7 +23,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
-|Sign out everywhere|Ends every session of the app user (per-user revocation marker)|`IBffSessionRevoker.RevokeAllAsync`|ADR-0047|
+|Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
+|Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
 |IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
 |Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
 |Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|

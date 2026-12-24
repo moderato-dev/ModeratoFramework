@@ -43,6 +43,13 @@ internal sealed class PersonaAuthenticationHandler(
             return;
         }
 
+        if (properties.Items.TryGetValue(BffDefaults.RequestedTenantItem, out var requested)
+            && requested != persona.TenantId?.ToString())
+        {
+            await IdentityProblems.RefuseAsync(Context);
+            return;
+        }
+
         var claims = new List<Claim> { new("sub", persona.Id), new(BffClaimNames.Name, persona.Name) };
         if (persona.Email is { Length: > 0 } email)
             claims.Add(new Claim(BffClaimNames.Email, email));
@@ -143,7 +150,7 @@ internal static class IdentityProblems
             context,
             StatusCodes.Status403Forbidden,
             IdentityProblemCodes.SignInRefused,
-            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known.");
+            "The sign-in policy refused the login, the app user is disabled, or the tenant is not known or not the user's.");
 
     public static Task WriteAsync(HttpContext context, int status, string code, string detail) =>
         TypedResults.Problem(

@@ -56,7 +56,8 @@ internal sealed class BffApp : IAsyncDisposable
         Action<WebApplicationBuilder>? arrange = null,
         string environmentName = "Testing",
         bool hasSessionStore = true,
-        bool isPublicClient = false)
+        bool isPublicClient = false,
+        bool isMultiTenant = true)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(isPublicClient), time);
@@ -103,7 +104,8 @@ internal sealed class BffApp : IAsyncDisposable
         });
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        if (isMultiTenant)
+            builder.Services.AddModeratoTenantResolution();
         if (hasSessionStore)
             // the real stores run on the real clock
             builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));
@@ -116,7 +118,8 @@ internal sealed class BffApp : IAsyncDisposable
         app.UseAuthentication();
         signIn.UseAfterAuthentication(app);
         app.UseModeratoCurrentUser();
-        app.UseModeratoTenantResolution();
+        if (isMultiTenant)
+            app.UseModeratoTenantResolution();
         app.UseAuthorization();
 
         var modules = signIn.MapEndpoints(app);
@@ -136,6 +139,13 @@ internal sealed class BffApp : IAsyncDisposable
             (System.Security.Claims.ClaimsPrincipal user) => TypedResults.Ok(
                 user.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value)).RequireAuthorization();
         modules.MapQuery("/accounts", () => TypedResults.Ok()).RequireAuthorization(ReadAccounts);
+        modules.MapGet("/slow", async (HttpContext context) =>
+        {
+            var gate = context.RequestServices.GetRequiredService<OpeningTwoTenants.Gate>();
+            gate.Entered.SetResult();
+            await gate.Release.Task;
+            return TypedResults.Ok();
+        }).RequireAuthorization();
         modules.MapGet("/status", () => TypedResults.Ok("up")).AllowAnonymous().SkipTenantResolution();
         app.MapGet("/not-an-api", () => TypedResults.Ok("page")).AllowAnonymous();
 
@@ -155,7 +165,9 @@ internal sealed class BffApp : IAsyncDisposable
         var stub = options.TicketDataFormat.Unprotect(
             Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff").Value)!;
         var key = stub.Principal.FindFirst("Microsoft.AspNetCore.Authentication.Cookies-SessionId")!.Value;
-        return (await options.SessionStore!.RetrieveAsync(key))!;
+        await using var scope = Services.CreateAsyncScope();
+        var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        return (await options.SessionStore!.RetrieveAsync(key, context, TestContext.Current.CancellationToken))!;
     }
 
     public Browser CreateBrowser() => new(_app.GetTestServer(), Time);
@@ -163,11 +175,16 @@ internal sealed class BffApp : IAsyncDisposable
     /// <summary>
     /// The whole sign-in: <c>/bff/login</c>, the identity provider, the callback. Returns the callback's response.
     /// </summary>
-    public async Task<HttpResponseMessage> SignInAsync(Browser browser, FakeOidcUser user, string returnUrl = "/")
+    public async Task<HttpResponseMessage> SignInAsync(
+        Browser browser,
+        FakeOidcUser user,
+        string returnUrl = "/",
+        string? tenant = null)
     {
-        using var login = await browser.NavigateAsync("/bff/login?returnUrl=" + Uri.EscapeDataString(returnUrl));
+        using var login = await browser.NavigateAsync(
+            $"/bff/login?returnUrl={Uri.EscapeDataString(returnUrl)}{(tenant is null ? "" : $"&tenant={tenant}")}");
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
-        return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields);
+        return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields, isCrossSite: true);
     }
 
     /// <summary>A signed-in browser.</summary>

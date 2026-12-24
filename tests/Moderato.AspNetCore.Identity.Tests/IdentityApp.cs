@@ -165,7 +165,7 @@ internal sealed class IdentityApp : IAsyncDisposable
     {
         using var login = await browser.NavigateAsync("/bff/login");
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);
-        return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields);
+        return await browser.PostFormAsync(authorization.RedirectUri, authorization.Fields, isCrossSite: true);
     }
 
     /// <summary>A browser signed in through OpenID Connect.</summary>

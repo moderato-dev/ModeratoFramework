@@ -1,4 +1,5 @@
 #nullable enable
+const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantNoAccess = "tenancy.tenant-no-access" -> string!
 const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantRequired = "tenancy.tenant-required" -> string!
 const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantUnknown = "tenancy.tenant-unknown" -> string!
 Moderato.AspNetCore.MultiTenancy.CurrentUserOptions

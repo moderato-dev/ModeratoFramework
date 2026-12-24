@@ -4,5 +4,8 @@
   "tenancy.tenant-unknown": "De tenant van dit verzoek is onbekend.",
   "tenancy.tenant-suspended": "Deze organisatie is opgeschort.",
   "tenancy.tenant-suspended-help": "Voorlopig kan niemand inloggen. De gegevens blijven bewaard. Vraag uw beheerder om meer informatie.",
-  "tenancy.tenant-suspended-retry": "Opnieuw proberen"
+  "tenancy.tenant-suspended-retry": "Opnieuw proberen",
+  "tenancy.tenant-no-access": "Je hebt geen toegang tot deze organisatie.",
+  "tenancy.tenant-no-access-help": "Je bent aangemeld, maar niet als gebruiker van deze organisatie. Vraag toegang aan de beheerder.",
+  "tenancy.tenant-no-access-retry": "Opnieuw aanmelden"
 }

@@ -11,11 +11,11 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.AspNetCore.Bff;
 
-internal static class SuspendedTenant
+internal static class TenantPages
 {
     public const string ContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
-    public static async Task<bool> IsTenantOfAsync(HttpContext context, ClaimsPrincipal? user)
+    public static async Task<bool> IsSuspendedAsync(HttpContext context, ClaimsPrincipal? user)
     {
         var services = context.RequestServices;
         var claimType = services.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.ClaimType;
@@ -24,15 +24,24 @@ internal static class SuspendedTenant
             && await catalog.FindAsync(tenantId, context.RequestAborted) is { IsSuspended: true };
     }
 
-    public static string Render(HttpContext context)
+    public static string RenderSuspended(HttpContext context) => Render(
+        context,
+        TenancyProblemCodes.TenantSuspended,
+        "This organisation is suspended.",
+        "Nobody can sign in for now. The data is kept.");
+
+    public static string RenderNoAccess(HttpContext context) => Render(
+        context,
+        TenancyProblemCodes.TenantNoAccess,
+        "You have no access to this organisation.",
+        "You are signed in, but not as a user of this organisation.");
+
+    private static string Render(HttpContext context, string key, string titleFallback, string helpFallback)
     {
         var html = HtmlEncoder.Default;
-        var title = html.Encode(Text(context, TenancyProblemCodes.TenantSuspended, "This organisation is suspended."));
-        var help = html.Encode(Text(
-            context,
-            $"{TenancyProblemCodes.TenantSuspended}-help",
-            "Nobody can sign in for now. The data is kept."));
-        var retry = html.Encode(Text(context, $"{TenancyProblemCodes.TenantSuspended}-retry", "Try again"));
+        var title = html.Encode(Text(context, key, titleFallback));
+        var help = html.Encode(Text(context, $"{key}-help", helpFallback));
+        var retry = html.Encode(Text(context, $"{key}-retry", "Try again"));
         return $"""
             <!doctype html>
             <html lang="{html.Encode(CultureInfo.CurrentUICulture.Name)}">

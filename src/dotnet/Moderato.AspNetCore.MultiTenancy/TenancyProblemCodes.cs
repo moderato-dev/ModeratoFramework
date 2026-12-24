@@ -14,4 +14,7 @@ public static class TenancyProblemCodes
 
     /// <summary>403: an administrator suspended the tenant; nobody gets in, not even to read.</summary>
     public const string TenantSuspended = "tenancy.tenant-suspended";
+
+    /// <summary>The title of the page after a sign-in as a user who does not belong to the requested tenant.</summary>
+    public const string TenantNoAccess = "tenancy.tenant-no-access";
 }
