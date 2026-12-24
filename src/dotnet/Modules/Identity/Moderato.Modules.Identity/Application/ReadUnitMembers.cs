@@ -22,7 +22,7 @@ internal sealed class ReadUnitMembers(
         var units = await services.GetRequiredService<IUnitTree>().GetAsync(cancellationToken);
         var path = units.WithAbove(UnitId.From(unitId));
         if (path.Count == 0)
-            return new UnitNotFoundError(unitId);
+            return new UnitNotFoundError(UnitId.From(unitId));
 
         return await store.ListAsync(
             unitId,

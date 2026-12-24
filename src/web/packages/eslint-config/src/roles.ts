@@ -110,6 +110,45 @@ export const e2eConfigs: Linter.Config[] = [
   { files: tsFiles, rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
 ];
 
+const accountImports = [
+  {
+    group: [
+      '@moderato-dev/shell',
+      '@moderato-dev/shell/*',
+      '@moderato-dev/api',
+      '@moderato-dev/api/*',
+    ],
+    message: 'The sign-in pages run before there is a session: no shell or API client (ADR-0069).',
+  },
+  {
+    group: ['**/web-features/**', '@*/features-*', '@moderato-dev/module-*', '@tanstack/*'],
+    message: 'The sign-in pages hold no feature code (ADR-0069).',
+  },
+];
+
+/** The sign-in bundle (ADR-0069): role `account`, and `account/` of an app, which also takes nothing from the app's `src`. */
+export const accountConfig = (role: 'account' | 'app'): Linter.Config => ({
+  files: role === 'account' ? tsFiles : ['account/**/*.{ts,tsx}'],
+  ignores: testAndStoryFiles,
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns:
+          role === 'account'
+            ? accountImports
+            : [
+                ...accountImports,
+                {
+                  group: ['**/src/**'],
+                  message: 'The sign-in pages use nothing of the app itself (ADR-0069).',
+                },
+              ],
+      },
+    ],
+  },
+});
+
 /** Role `ui-adapter`: no business code. */
 export const uiAdapterConfig: Linter.Config = {
   files: tsFiles,

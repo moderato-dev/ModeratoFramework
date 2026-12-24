@@ -53,7 +53,8 @@ Set once in the app's `Directory.Build.props`: `<ModeratoMultiTenancy>true</Mode
 |`Moderato.Layer.Domain.Shared` · `.Domain` · `.Contracts`|`Moderato.Units.Primitives`|
 |`Moderato.Layer.Infrastructure.EfCore`|`Moderato.EntityFrameworkCore.Units`|
 |`Moderato.Layer.Application`|`Moderato.Units.Abstractions`|
-|`Moderato.Layer.Host`|`Moderato.Units`|
+|`Moderato.Layer.Api`|`Moderato.AspNetCore.Units`|
+|`Moderato.Layer.Host`|`Moderato.Units`, `Moderato.AspNetCore.Units`|
 
 ## Lock files
 - Every project gets `packages.lock.json`; commit it. CI restores in locked mode: a stale lock file fails the build.

@@ -55,7 +55,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 |-|-|
 |`alice` · `grace`|`admin` (back office), `acme-events` · `globex-live`|
 |`bob`, `carol`|`viewer` (buyers), `globex-live`|
-|`petra`|`platform`, no tenant: chooses an organisation at `/`, manages its users at `/tenants/<id>`; its data stays closed|
+|`petra`|`platform`, no tenant: chooses an organisation at `/`, manages its users at `/tenants/<id>`, changes the platform's order settings (API only); its data stays closed|
 |`nora`|None: the first admin of the organisation you sign up below. Signed in without it: "You do not belong to an organisation yet"|
 
 ### Sign up an organisation

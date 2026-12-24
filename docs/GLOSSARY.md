@@ -30,6 +30,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
+|Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused|-|ADR-0069 (`@moderato-dev/account`)|
+|Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
+|One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
+|First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
 |Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
 |Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
@@ -65,6 +69,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
 |Unit tree|Every stored unit of the tenant with its parent, in memory (`IUnitTree`, `AddUnitTree<TDbContext>()`)|-|ADR-0061|
 |Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
+|Unit slug|The readable name of a unit in the URL, unique within its parent; it can change, the `UnitId` never does (`UnitSlug`)|-|ADR-0065, `units-lifecycle.md`|
+|Archived unit|A unit that is read-only and hidden, with every unit below it, until it is restored (`IUnits.ArchiveAsync`)|-|ADR-0065, `units-lifecycle.md`|
 |Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 
 ## Architecture

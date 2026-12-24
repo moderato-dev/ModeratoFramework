@@ -64,6 +64,8 @@
   --container-sm: 12rem;
   --container-md: 18rem;
   --container-lg: 24rem;
+  --container-xl: 36rem;
+  --container-2xl: 56rem;
 }
 
 :root {

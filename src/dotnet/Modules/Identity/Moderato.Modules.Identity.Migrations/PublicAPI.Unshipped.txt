@@ -33,3 +33,8 @@ Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins
 Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.AddNamedTenantAdmins() -> void
 override Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.Up() -> void
+Moderato.Modules.Identity.Migrations.AddOneTimePasswords
+Moderato.Modules.Identity.Migrations.AddOneTimePasswords.AddOneTimePasswords() -> void
+override Moderato.Modules.Identity.Migrations.AddOneTimePasswords.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddOneTimePasswords.Up() -> void
+static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddFirstAdmin(this Moderato.Migrations.MigratorBuilder! migrator, string! role, bool hasUsersPerTenant, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!

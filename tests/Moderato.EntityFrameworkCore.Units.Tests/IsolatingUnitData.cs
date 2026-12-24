@@ -75,7 +75,7 @@ public sealed class IsolatingUnitData(
         var elsewhere = UnitId.From(Guid.CreateVersion7());
         await using (var db = In(unit: null))
         {
-            db.Add(new Workspace { Id = elsewhere });
+            db.Add(TestUnits.Workspace(elsewhere));
             await db.SaveChangesAsync(Cancellation);
         }
 

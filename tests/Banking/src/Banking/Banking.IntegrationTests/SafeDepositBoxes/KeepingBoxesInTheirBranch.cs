@@ -41,8 +41,8 @@ public sealed class KeepingBoxesInTheirBranch(
         await api.InTenantAsync(BankingApi.Acme, async services =>
         {
             var db = services.GetRequiredService<BankingDbContext>();
-            db.Add(new Region { Id = region });
-            db.AddRange(otherBranches.Append(branch).Select(id => new Branch { Id = id, ParentId = region }));
+            db.Add(TestBranches.Region(region));
+            db.AddRange(otherBranches.Append(branch).Select(id => TestBranches.Branch(id, region)));
             db.Add(customer);
             return await db.SaveChangesAsync(Cancellation);
         });
@@ -92,7 +92,7 @@ public sealed class KeepingBoxesInTheirBranch(
         var region = await api.InTenantAsync(BankingApi.Acme, async services =>
         {
             var db = services.GetRequiredService<BankingDbContext>();
-            db.Add(new Region { Id = coast });
+            db.Add(TestBranches.Region(coast));
             await db.SaveChangesAsync(Cancellation);
             return await db.Set<Branch>().Where(branch => branch.Id == ghent)
                 .ExecuteUpdateAsync(set => set.SetProperty(branch => branch.ParentId, coast), Cancellation);

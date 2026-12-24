@@ -38,6 +38,7 @@ export {
 } from './environment.js';
 export { useRuntimeConfig, useShell, type ShellContextValue } from './context.js';
 export { ErrorBoundary } from './error-boundary.js';
+export { UnitBreadcrumb, type UnitBreadcrumbProps } from './unit-breadcrumb.js';
 export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
 export { lazyPage } from './lazy-page.js';

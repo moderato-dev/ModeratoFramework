@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
 using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.Units;
 using Moderato.Units.Primitives;
 
 namespace Moderato.EntityFrameworkCore.Units;
@@ -57,6 +58,15 @@ internal sealed class UnitFilterConvention(
         }
 
         CheckTenant(unit);
+        AddUniqueSlug(unit);
+    }
+
+    private void AddUniqueSlug(IConventionEntityType unit)
+    {
+        string[] within = UnitTypes.ParentOf(unit.ClrType) is not null ? [UnitOwnership.ParentIdProperty]
+            : modelContext is ITenantIsolatedDbContext ? [TenantOwnership.TenantIdProperty]
+            : [];
+        unit.Builder.HasIndex([.. within, nameof(Unit.Slug)])?.IsUnique(true);
     }
 
     private void Isolate(IConventionEntityType entityType, Type owner)

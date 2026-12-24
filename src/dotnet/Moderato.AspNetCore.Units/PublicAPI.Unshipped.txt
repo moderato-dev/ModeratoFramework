@@ -1,0 +1,88 @@
+#nullable enable
+Moderato.AspNetCore.Units.IUnitResolver
+Moderato.AspNetCore.Units.IUnitResolver.ResolveAsync(Microsoft.AspNetCore.Http.HttpContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Units.Primitives.UnitId?>
+Moderato.AspNetCore.Units.UnitApplicationBuilderExtensions
+Moderato.AspNetCore.Units.UnitBreadcrumb
+Moderato.AspNetCore.Units.UnitBreadcrumb.<Clone>$() -> Moderato.AspNetCore.Units.UnitBreadcrumb!
+Moderato.AspNetCore.Units.UnitBreadcrumb.Equals(Moderato.AspNetCore.Units.UnitBreadcrumb? other) -> bool
+Moderato.AspNetCore.Units.UnitBreadcrumb.Levels.get -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Units.UnitBreadcrumbLevel!>!
+Moderato.AspNetCore.Units.UnitBreadcrumb.Levels.init -> void
+Moderato.AspNetCore.Units.UnitBreadcrumb.UnitBreadcrumb() -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbEndpoints
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.<Clone>$() -> Moderato.AspNetCore.Units.UnitBreadcrumbLevel!
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Equals(Moderato.AspNetCore.Units.UnitBreadcrumbLevel? other) -> bool
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.HasList.get -> bool
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.HasList.init -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Id.get -> Moderato.Units.Primitives.UnitId
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Id.init -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.IsArchived.get -> bool
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.IsArchived.init -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Name.get -> string!
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Name.init -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Slug.get -> Moderato.Units.Primitives.UnitSlug
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Slug.init -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.UnitBreadcrumbLevel() -> void
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.UnitType.get -> string!
+Moderato.AspNetCore.Units.UnitBreadcrumbLevel.UnitType.init -> void
+Moderato.AspNetCore.Units.UnitEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Units.UnitLinks
+Moderato.AspNetCore.Units.UnitLinks.PathOfAsync(Moderato.Units.Primitives.UnitId unit, string! localPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+Moderato.AspNetCore.Units.UnitLinks.UnitLinks(Microsoft.Extensions.Options.IOptions<Moderato.AspNetCore.Units.UnitResolutionOptions!>! options, Moderato.Units.Abstractions.IUnitTree! units) -> void
+Moderato.AspNetCore.Units.UnitOption
+Moderato.AspNetCore.Units.UnitOption.<Clone>$() -> Moderato.AspNetCore.Units.UnitOption!
+Moderato.AspNetCore.Units.UnitOption.Equals(Moderato.AspNetCore.Units.UnitOption? other) -> bool
+Moderato.AspNetCore.Units.UnitOption.Id.get -> Moderato.Units.Primitives.UnitId
+Moderato.AspNetCore.Units.UnitOption.Id.init -> void
+Moderato.AspNetCore.Units.UnitOption.Name.get -> string!
+Moderato.AspNetCore.Units.UnitOption.Name.init -> void
+Moderato.AspNetCore.Units.UnitOption.Slug.get -> Moderato.Units.Primitives.UnitSlug
+Moderato.AspNetCore.Units.UnitOption.Slug.init -> void
+Moderato.AspNetCore.Units.UnitOption.UnitOption() -> void
+Moderato.AspNetCore.Units.UnitOptions
+Moderato.AspNetCore.Units.UnitOptions.<Clone>$() -> Moderato.AspNetCore.Units.UnitOptions!
+Moderato.AspNetCore.Units.UnitOptions.Equals(Moderato.AspNetCore.Units.UnitOptions? other) -> bool
+Moderato.AspNetCore.Units.UnitOptions.HasMore.get -> bool
+Moderato.AspNetCore.Units.UnitOptions.HasMore.init -> void
+Moderato.AspNetCore.Units.UnitOptions.Items.get -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Units.UnitOption!>!
+Moderato.AspNetCore.Units.UnitOptions.Items.init -> void
+Moderato.AspNetCore.Units.UnitOptions.UnitOptions() -> void
+Moderato.AspNetCore.Units.UnitProblemCodes
+Moderato.AspNetCore.Units.UnitResolutionBuilder
+Moderato.AspNetCore.Units.UnitResolutionBuilder.ListWith<TUnit>(string! permission) -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
+Moderato.AspNetCore.Units.UnitResolutionBuilder.Services.get -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.AspNetCore.Units.UnitResolutionBuilder.UsePath<TUnit>(string! format) -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
+Moderato.AspNetCore.Units.UnitResolutionBuilder.UseResolver<TResolver>() -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
+Moderato.AspNetCore.Units.UnitResolutionOptions
+Moderato.AspNetCore.Units.UnitResolutionOptions.PathFormats.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Units.UnitResolutionOptions.UnitResolutionOptions() -> void
+Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions
+const Moderato.AspNetCore.Units.UnitProblemCodes.UnitConflict = "units.conflict" -> string!
+const Moderato.AspNetCore.Units.UnitProblemCodes.UnitRequired = "units.required" -> string!
+const Moderato.AspNetCore.Units.UnitProblemCodes.UnitUnknown = "units.unknown" -> string!
+override Moderato.AspNetCore.Units.UnitBreadcrumb.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Units.UnitBreadcrumb.GetHashCode() -> int
+override Moderato.AspNetCore.Units.UnitBreadcrumb.ToString() -> string!
+override Moderato.AspNetCore.Units.UnitBreadcrumbLevel.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Units.UnitBreadcrumbLevel.GetHashCode() -> int
+override Moderato.AspNetCore.Units.UnitBreadcrumbLevel.ToString() -> string!
+override Moderato.AspNetCore.Units.UnitOption.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Units.UnitOption.GetHashCode() -> int
+override Moderato.AspNetCore.Units.UnitOption.ToString() -> string!
+override Moderato.AspNetCore.Units.UnitOptions.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Units.UnitOptions.GetHashCode() -> int
+override Moderato.AspNetCore.Units.UnitOptions.ToString() -> string!
+static Moderato.AspNetCore.Units.UnitApplicationBuilderExtensions.UseModeratoUnitAddress(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.Units.UnitApplicationBuilderExtensions.UseModeratoUnitResolution(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.AspNetCore.Units.UnitBreadcrumb.operator !=(Moderato.AspNetCore.Units.UnitBreadcrumb? left, Moderato.AspNetCore.Units.UnitBreadcrumb? right) -> bool
+static Moderato.AspNetCore.Units.UnitBreadcrumb.operator ==(Moderato.AspNetCore.Units.UnitBreadcrumb? left, Moderato.AspNetCore.Units.UnitBreadcrumb? right) -> bool
+static Moderato.AspNetCore.Units.UnitBreadcrumbEndpoints.MapModeratoUnitBreadcrumb(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
+static Moderato.AspNetCore.Units.UnitBreadcrumbLevel.operator !=(Moderato.AspNetCore.Units.UnitBreadcrumbLevel? left, Moderato.AspNetCore.Units.UnitBreadcrumbLevel? right) -> bool
+static Moderato.AspNetCore.Units.UnitBreadcrumbLevel.operator ==(Moderato.AspNetCore.Units.UnitBreadcrumbLevel? left, Moderato.AspNetCore.Units.UnitBreadcrumbLevel? right) -> bool
+static Moderato.AspNetCore.Units.UnitEndpointConventionBuilderExtensions.RequireUnit<TUnit>(this Microsoft.AspNetCore.Builder.IEndpointConventionBuilder! builder) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static Moderato.AspNetCore.Units.UnitOption.operator !=(Moderato.AspNetCore.Units.UnitOption? left, Moderato.AspNetCore.Units.UnitOption? right) -> bool
+static Moderato.AspNetCore.Units.UnitOption.operator ==(Moderato.AspNetCore.Units.UnitOption? left, Moderato.AspNetCore.Units.UnitOption? right) -> bool
+static Moderato.AspNetCore.Units.UnitOptions.operator !=(Moderato.AspNetCore.Units.UnitOptions? left, Moderato.AspNetCore.Units.UnitOptions? right) -> bool
+static Moderato.AspNetCore.Units.UnitOptions.operator ==(Moderato.AspNetCore.Units.UnitOptions? left, Moderato.AspNetCore.Units.UnitOptions? right) -> bool
+static Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions.AddModeratoUnitResolution(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.Units.UnitResolutionBuilder!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions.AddModeratoUnits(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Units.UnitResolutionBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

@@ -69,13 +69,17 @@ public sealed class NamingTheTenantInTheUrl
         Assert.Throws<ArgumentException>(
             () => new ServiceCollection().AddModeratoTenantResolution(tenants => tenants.UsePath(format)));
 
-    [Fact]
-    public async Task Without_a_prefix_the_paths_of_the_app_itself_are_no_tenant()
+    [Theory]
+    [InlineData("/api/tenant")]
+    [InlineData("/account")]
+    [InlineData("/account/assets/account.js")]
+    [InlineData("/sign-in-refused")]
+    public async Task Without_a_prefix_the_paths_of_the_app_itself_are_no_tenant(string path)
     {
         await using var app = await StartAsync(tenants => tenants.UsePath("/{tenant}"));
         using var client = app.CreateClient(userId: null, tenantId: null);
 
-        Assert.Equal("host", await TextAsync(client, "/api/tenant"));
+        Assert.Equal("host", await TextAsync(client, path));
     }
 
     [Theory]
@@ -165,6 +169,8 @@ public sealed class NamingTheTenantInTheUrl
     {
         app.MapGet("/tenant", TenantOf).WithName("tenant");
         app.MapGet("/api/tenant", TenantOf);
+        app.MapGet("/account/{**asset}", TenantOf);
+        app.MapGet("/sign-in-refused", TenantOf);
         app.MapGet("/link", (HttpContext context, LinkGenerator links) => links.GetPathByName(context, "tenant"));
         app.MapGet(
             "/api/mail-link",

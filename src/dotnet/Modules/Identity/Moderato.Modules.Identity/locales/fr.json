@@ -3,6 +3,7 @@
   "audit.security.signed-out": "Déconnexion ({scheme})",
   "audit.security.signed-out-everywhere": "Déconnexion partout ({scheme})",
   "audit.security.sign-in-failed": "Échec de la connexion ({scheme}) : {reason}",
+  "audit.security.password-changed": "Mot de passe modifié",
   "audit.security.roles-changed": "Rôles modifiés ; ajoutés : {added} ; retirés : {removed}",
   "audit.security.key-created": "Clé créée",
   "audit.security.key-revoked": "Clé révoquée",
@@ -22,7 +23,6 @@
   "identity.default-role-users-changed": "Le nombre d'utilisateurs a changé. Vérifiez et confirmez à nouveau.",
   "identity.too-many-roles": "Cet utilisateur a ici le nombre maximal de rôles. Attribuez un rôle à un niveau supérieur.",
   "identity.user-not-found": "Cet utilisateur n'existe pas.",
-  "identity.unit-not-found": "Cette unité n'existe pas.",
   "identity.admin-email-invalid": "Saisissez une adresse e-mail valide.",
   "identity.last-tenant-admin": "C'est le dernier administrateur du tenant. Nommez d'abord un autre administrateur."
 }

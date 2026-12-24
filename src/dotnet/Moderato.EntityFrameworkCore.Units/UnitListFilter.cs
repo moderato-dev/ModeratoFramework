@@ -12,7 +12,8 @@ internal sealed record StoredUnit(Type UnitType, string Property);
 // ADR-0061: IN lists on the keys the row stores, own unit first; never a subquery on the assignments per row.
 internal sealed class UnitListFilter<TRow>(
     IReadOnlyList<StoredUnit> stored,
-    VisibleUnits visible
+    VisibleUnits visible,
+    bool hasArchived = false
 )
     where TRow : class
 {
@@ -24,6 +25,32 @@ internal sealed class UnitListFilter<TRow>(
 
     // The visible rows, below the higher unit when given; null = no filter needed.
     public Expression<Func<TRow, bool>>? Build(UnitNode? higher = null)
+    {
+        var rows = BuildVisible(higher);
+        return Active(higher) is not { } active ? rows
+            : rows is null ? active
+            : Combine(rows, active, Expression.AndAlso);
+    }
+
+    // An archived unit is hidden, with everything below it; someone who opened the archived unit itself sees its rows.
+    private Expression<Func<TRow, bool>>? Active(UnitNode? higher)
+    {
+        var tree = visible.Tree;
+        if (hasArchived || (higher is not null && tree.IsArchived(higher.Id)))
+            return null;
+
+        var archived = tree.Units
+            .Where(unit => unit.UnitType == _own.UnitType && tree.IsArchived(unit.Id)
+                && (higher is null || tree.IsAtOrBelow(unit.Id, higher.Id)))
+            .Select(unit => unit.Id)
+            .OrderBy(id => id.Value)
+            .ToArray();
+        return archived.Length == 0
+            ? null
+            : row => !archived.Contains(EF.Property<UnitId>(row, _own.Property));
+    }
+
+    private Expression<Func<TRow, bool>>? BuildVisible(UnitNode? higher)
     {
         if (visible.IsEverywhere || (higher is not null && visible.ContainsWithBelow(higher.Id)))
             return higher is null ? null : InUnit(higher);

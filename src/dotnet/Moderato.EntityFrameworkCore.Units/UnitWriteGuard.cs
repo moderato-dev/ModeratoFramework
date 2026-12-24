@@ -13,16 +13,18 @@ internal sealed class UnitWriteGuard : SaveChangesInterceptor
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
         Guard(eventData.Context);
+        ArchivedUnitGuard.Check(eventData.Context);
         return result;
     }
 
-    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
         Guard(eventData.Context);
-        return ValueTask.FromResult(result);
+        await ArchivedUnitGuard.CheckAsync(eventData.Context, cancellationToken).ConfigureAwait(false);
+        return result;
     }
 
     private static void Guard(DbContext? context)

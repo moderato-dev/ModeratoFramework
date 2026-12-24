@@ -8,7 +8,7 @@ export function storyGaps(packages) {
   const rendered = (name) => runners.some(({ storybook }) =>
     storybook.includes(`${name}/components`) || (name === BASE_CONTRACTS && /contractStories\((?![^)]*components:)/.test(storybook)));
   return packages.filter(({ stories }) => stories > 0).flatMap(({ folder, name, scripts }) => [
-    ...(folder.startsWith('ui-') ? [] : [`${name} has stories outside src/web/packages/ui-*: CI does not check them`]),
+    ...(folder.startsWith('ui-') || folder === 'account' ? [] : [`${name} has stories outside src/web/packages/ui-*: CI does not check them`]),
     ...(scripts['test:stories'] || rendered(name) ? [] : [`${name} has stories that no Storybook with a "test:stories" script renders`]),
   ]);
 }

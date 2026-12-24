@@ -1,8 +1,11 @@
+using Banking.Application.Contracts;
+using Banking.Application.Contracts.Branches;
 using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
+using Moderato.AspNetCore.Units;
 using Moderato.Hosting;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
@@ -13,7 +16,6 @@ using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
 using Moderato.Settings.AzureKeyVault;
-using Moderato.Units;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +30,12 @@ builder.AddModeratoBearer();
 // in the host project: the XML comment generator intercepts this call
 builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
-builder.Services.AddModeratoUnits();   // units below the tenant: Region, Branch
+// <snippet:host-units>
+builder.AddModeratoUnits(units => units
+    .UsePath<Branch>("/r/{region}/b/{branch}")               // behind the tenant path: /t/acme/r/flanders/b/ghent
+    .ListWith<Region>(BankingPermissions.BoxesRead)           // the lists of the breadcrumb: who sees which units
+    .ListWith<Branch>(BankingPermissions.BoxesRead));
+// </snippet:host-units>
 
 // <snippet:adapters-chosen-in-code>
 // The host's own settings: options with a Section constant, validated on start; read here, before the container exists.

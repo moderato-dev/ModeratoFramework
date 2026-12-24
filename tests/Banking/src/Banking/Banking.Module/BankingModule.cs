@@ -1,10 +1,12 @@
 using Banking.Api;
 using Banking.Api.Accounts;
+using Banking.Api.Branches;
 using Banking.Api.Customers;
 using Banking.Api.Transfers;
 using Banking.Application.Accounts;
 using Banking.Application.Accounts.EventHandlers;
 using Banking.Application.Accounts.Jobs;
+using Banking.Application.Branches;
 using Banking.Application.Contracts;
 using Banking.Application.Contracts.Accounts;
 using Banking.Application.Contracts.Transfers;
@@ -152,6 +154,10 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<WithdrawEndpoint>()
         .Map<StartTransferEndpoint>()
         .Map<GetTransferEndpoint>()
+        .Map<CreateBranchEndpoint>()
+        .Map<RenameBranchEndpoint>()
+        .Map<ArchiveBranchEndpoint>()
+        .Map<RestoreBranchEndpoint>()
         // </snippet-hide>
         .Map<CloseAccountEndpoint>();
 
@@ -173,6 +179,10 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .AddScoped<StartTransferHandler>()
         .AddScoped<GetTransferHandler>()
         .AddScoped<BoxesInRegionHandler>()
+        .AddScoped<CreateBranchHandler>()
+        .AddScoped<RenameBranchHandler>()
+        .AddScoped<ArchiveBranchHandler>()
+        .AddScoped<RestoreBranchHandler>()
         // </snippet-hide>
         .AddScoped<CloseAccountHandler>();
 }

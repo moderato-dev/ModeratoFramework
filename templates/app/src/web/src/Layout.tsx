@@ -21,9 +21,9 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <Stack gap="lg">
       <header>
-        <Stack direction="row" justify="between" align="center">
+        <Stack direction="row" justify="between" align="center" wrap>
           <nav aria-label={t('navigation')} data-testid="navigation">
-            <Stack direction="row">
+            <Stack direction="row" wrap>
               {navigation.map((item) => (
                 <Link
                   key={item.to}
@@ -36,7 +36,7 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </Stack>
           </nav>
-          <Stack direction="row" align="center">
+          <Stack direction="row" align="center" wrap>
             <ColorSchemeSelect />
             {/*#if (tenantDb && bff) */}
             <TenantSwitcher />

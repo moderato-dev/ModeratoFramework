@@ -5,6 +5,7 @@
 |-|-|
 |`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling. `/components`: what features render; `/vite`: `moderatoUi`, binds them|
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
+|`@moderato-dev/account`|The [sign-in pages](sign-in-pages.md): a second bundle at `/account`, without shell or features|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
 |`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
 |`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|

@@ -1,5 +1,6 @@
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
+using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.Identity.Application;
 

@@ -12,6 +12,9 @@ public static class ContextHeaders
     /// <summary>The tenant ID (<c>Moderato.MultiTenancy</c>).</summary>
     public const string TenantId = "tenant-id";
 
+    /// <summary>The ID of the unit the work is in, without the units above it (<c>Moderato.Units</c>).</summary>
+    public const string UnitId = "unit-id";
+
     /// <summary>The user ID, never a token or a name.</summary>
     public const string UserId = "user-id";
 

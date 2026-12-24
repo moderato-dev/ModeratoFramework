@@ -57,7 +57,7 @@ const E2E = [
 ];
 
 // The stories in a real browser: axe and screenshots (ADR-0060).
-const STORIES = ['src/web/packages/ui-*/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs'];
+const STORIES = ['src/web/packages/ui-*/**', 'src/web/packages/account/**', 'scripts/story-tests.mjs', 'scripts/lib/story-tests.mjs'];
 
 const GLOB_PARTS = { '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' };
 const toRegExp = (glob) =>

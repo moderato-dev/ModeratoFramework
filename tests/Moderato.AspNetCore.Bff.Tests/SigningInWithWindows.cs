@@ -127,7 +127,7 @@ public sealed class SigningInWithWindows
     }
 
     [Fact]
-    public async Task A_Windows_user_without_a_SID_is_not_signed_in()
+    public async Task A_Windows_user_without_a_SID_ends_on_the_refused_page_without_a_session()
     {
         var logs = new WarningRecorder();
         await using var app = await BffApp.StartAsync(arrange: builder =>
@@ -144,7 +144,8 @@ public sealed class SigningInWithWindows
             "/bff/login?scheme=windows",
             new AuthenticationHeaderValue("Negotiate", "bob"));
 
-        await login.AssertProblemAsync(HttpStatusCode.Forbidden, BffProblemCodes.SignInFailed);
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        Assert.Equal(BffDefaults.SignInRefusedPath, login.Headers.Location!.OriginalString);
         Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
         var warning = Assert.Single(
             logs.Messages,
