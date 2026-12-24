@@ -123,10 +123,10 @@ export const Empty: Story = {
   ),
 };
 
-const manyNodes: TreeNode[] = Array.from({ length: 100 }, (_, group) => ({
+const manyNodes: TreeNode[] = Array.from({ length: 10 }, (_, group) => ({
   id: `g${String(group)}`,
   label: `Folder ${String(group + 1)}`,
-  children: Array.from({ length: 50 }, (_, file) => ({
+  children: Array.from({ length: 30 }, (_, file) => ({
     id: `g${String(group)}-${String(file)}`,
     label: `File ${String(group + 1)}.${String(file + 1)}`,
   })),
