@@ -65,11 +65,19 @@
         },
         {
           "choice": "query",
-          "description": "Reads: GET with a query (paging) and a page of items."
+          "description": "Lists: GET with a query (paging) and a page of items."
+        },
+        {
+          "choice": "get",
+          "description": "Reads one by ID: GET + HEAD with the version as ETag; 304 on If-None-Match, 404 when it does not exist."
+        },
+        {
+          "choice": "lookup",
+          "description": "Searches: HTTP QUERY with the search in the JSON body (paging) and a page of items."
         }
       ],
       "defaultValue": "command",
-      "description": "command or query."
+      "description": "command, query, get or lookup."
     },
     "isCommand": {
       "type": "computed",
@@ -78,6 +86,24 @@
     "isQuery": {
       "type": "computed",
       "value": "kind == \"query\""
+    },
+    "isGet": {
+      "type": "computed",
+      "value": "kind == \"get\""
+    },
+    "isLookup": {
+      "type": "computed",
+      "value": "kind == \"lookup\""
+    },
+    "isPage": {
+      "type": "computed",
+      "value": "(isQuery || isLookup)"
+    },
+    "aggregateCamel": {
+      "type": "derived",
+      "valueSource": "aggregate",
+      "valueTransform": "firstLowerCaseInvariant",
+      "replaces": "moderatoAggregate"
     },
     "allowAnonymous": {
       "type": "parameter",
@@ -157,16 +183,28 @@
           "condition": "(!isCommand)",
           "exclude": [
             "**/ModeratoFeatureRequest.cs",
-            "**/ModeratoFeatureResponse.cs",
             "**/ModeratoFeatureError.cs",
-            "**/ModeratoAggregateErrors.ModeratoFeature.cs"
+            "**/ModeratoAggregateErrors.ModeratoFeature.cs",
+            "**/ModeratoFeatureRules.cs"
           ]
         },
         {
-          "condition": "(!isQuery)",
+          "condition": "(!isGet)",
+          "exclude": [
+            "**/ModeratoAggregateErrors.NotFound.cs"
+          ]
+        },
+        {
+          "condition": "(!isPage)",
           "exclude": [
             "**/ModeratoFeatureQuery.cs",
             "**/ModeratoFeatureItem.cs"
+          ]
+        },
+        {
+          "condition": "(isPage)",
+          "exclude": [
+            "**/ModeratoFeatureResponse.cs"
           ]
         },
         {

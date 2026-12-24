@@ -1,0 +1,199 @@
+{
+  "paths": {
+    "/api/catalog/products/{productId}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "GetProduct.",
+        "operationId": "GetProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProductResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GetProductResponse": {
+        "required": [
+          "id",
+          "name",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID of the Product.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Example"
+            ],
+            "type": "string",
+            "description": "The name."
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "A Product, as GetProduct reads it."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "At most 5 are allowed."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "code": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "actual": 6,
+                "maximum": 5
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      }
+    }
+  }
+}

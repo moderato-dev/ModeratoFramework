@@ -49,20 +49,21 @@ The feature imports its queries from `@<app>/api/<Module in kebab-case>`: it bui
 Then by hand (the generator prints them):
 1. `package.json` of `src/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `src/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
-3. The starter page calls `list<Name>Query` (what `dotnet new moderato-feature --kind query` emits); rewrite the pages against the real operations, `pnpm --filter @<app>/features-customer-notes generate` after a locale change (message types); permission `customer-notes.read` guards the navigation entry.
+3. The starter pages call `list<Name>Query` (search, paging) and `get<Item>Query`: `dotnet new moderato-feature --kind query` (`List<Name>`) and `--kind get` (`Get<Item>`, the feature name in the singular); rewrite the pages against the real operations, `pnpm --filter @<app>/features-customer-notes generate` after a locale change (message types); permission `notes.customer-notes.list` (of `--kind query`) guards the navigation entry.
 4. Make the generated tests pass for the real pages (unit and end-to-end: a page object per page, `testId` on actions and state), translate `nl`.
 
 ## Feature layout (generated; `src/web/packages/generators/src/feature/`)
 ```
 customer-notes/      (src/web-features/)
   src/
-    queries.ts                     the list query: URL state → listCustomerNotesQuery (from @<app>/api/notes); list only, no detail page until a read-one operation exists
+    queries.ts                     the list query: URL state (`?q=` → `Search`) → listCustomerNotesQuery, and getCustomerNoteQuery (from @<app>/api/notes)
     locales/{en,nl,fr,de}.json     base language en; messages.gen.ts is generated
     i18n.ts  routes.ts  index.ts   (namespace · lazy routes with their URL state · public surface)
     pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
+    pages/CustomerNotesDetailPage/ one item at `/customer-notes/$id`, opened from the list
     components/                    parts used by > 1 page: add when needed
     lib/                           constants.ts (intervals, currency) · <enum>Tone.ts (badge tone per state): add when needed
-  test/setup.ts                    shared test setup; a fake backend used by > 1 page test goes in test/ too
+  test/setup.ts  test/app.tsx      shared test setup · the feature in a test app on a fake backend (`renderAt`)
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
 One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). A long form keeps its Zod schema beside it (`createHallSchema.ts`):

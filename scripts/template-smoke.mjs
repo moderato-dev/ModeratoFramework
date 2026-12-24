@@ -6,7 +6,7 @@
 //   (default)  pack .nuget-local/ and .npm-local/ unless their stamp matches the pack inputs (scripts/lib/pack-inputs.mjs, #128)
 //   --pack     always pack
 //   --no-pack  reuse the current .nuget-local/, repack the templates only
-//   --write-fixture  write the generators' fixture of the ListProducts operation instead of comparing it (after a change of the query template)
+//   --write-fixture  write the generators' fixtures of the ListProducts and GetProduct operations instead of comparing them (after a change of the query or get template)
 //   --keep     keep the generated folder (its path is printed)
 // Frontend: the generated app's pnpm workspace resolves @moderato-dev/* from tarballs (scripts/pack-local-js.mjs, .npm-local/); the smoke test
 // installs it, generates the API client from the host's OpenAPI document, generates a frontend feature and builds, lints, typechecks and tests.
@@ -44,6 +44,8 @@ const WORDS_MODULE = 'HROrders2Go';   // an acronym, more words and a digit: its
 const features = [
   { name: 'AddProduct', aggregate: 'Product', area: 'Products', kind: 'command', action: 'add' },
   { name: 'ListProducts', aggregate: 'Product', area: 'Products', kind: 'query', action: 'list' },
+  { name: 'GetProduct', aggregate: 'Product', area: 'Products', kind: 'get', action: 'get' },
+  { name: 'FindProducts', aggregate: 'Product', area: 'Products', kind: 'lookup', action: 'find' },
 ];
 
 const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
@@ -182,15 +184,18 @@ try {
     const wired = wireFeatureIntoModule({ module: WORDS_MODULE, area: `${aggregate}s`, feature, allowAnonymous }, { module: readFileSync(noSignInModuleFile, 'utf8'), permissions: readFileSync(noSignInPermissionsFile, 'utf8') });
     writeFileSync(noSignInModuleFile, wired.module);
     writeFileSync(noSignInPermissionsFile, wired.permissions);
-    if (kind === 'command') {   // its domain error needs a text in each of the app's languages (default en,nl)
-      for (const [locale, text] of [['en', 'Not allowed.'], ['nl', 'Niet toegestaan.']]) {
+    if (kind === 'command' || kind === 'get') {   // its domain error needs a text in each of the app's languages (default en,nl)
+      const code = kind === 'get' ? 'not-found' : `${kebab(feature)}-not-allowed`;
+      for (const [locale, text] of [['en', 'No.'], ['nl', 'Nee.']]) {
         const file = noSignInModule(`${WORDS_MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
-        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${kebab(feature)}-not-allowed`, text));
+        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${code}`, text));
       }
     }
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
+  addNoSignInFeature('GetProduct', 'Product', true, 'get');
+  addNoSignInFeature('FindProducts', 'Product', true, 'lookup');
   const anonymousEndpoint = readFileSync(noSignInModule(`${WORDS_MODULE}.Api`, 'Products', 'ListProductsEndpoint.cs'), 'utf8');
   if (!anonymousEndpoint.includes('.AllowAnonymous()') || anonymousEndpoint.includes('RequireAuthorization') || existsSync(noSignInModule(`${WORDS_MODULE}.Application.Contracts`, 'Products', 'ListProductsPermissions.cs'))) throw new Error('moderato-feature --allow-anonymous still requires a permission');
   const noSignInBuild = run('dotnet', ['build', '-m:1', ...lockFree], inNoSignIn);
@@ -285,9 +290,11 @@ try {
     });
     write([...moduleDir, `${MODULE}.Module`, `${MODULE}Module.cs`], wired.module);
     write([...moduleDir, `${MODULE}.Application.Contracts`, `${MODULE}Permissions.cs`], wired.permissions);
-    if (feature.kind === 'command') {
-      const key = `${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`;   // the app's languages: en,fr (languages.json)
-      for (const [locale, text] of [['en', 'Not allowed.'], ['fr', 'Non autorisé.']]) {
+    if (feature.kind === 'command' || feature.kind === 'get') {
+      const [key, en, fr] = feature.kind === 'get'
+        ? [`${kebab(feature.area)}.not-found`, 'Not found.', 'Introuvable.']
+        : [`${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`, 'Not allowed.', 'Non autorisé.'];
+      for (const [locale, text] of [['en', en], ['fr', fr]]) {   // the app's languages: en,fr (languages.json)
         const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
         write(file, addTranslation(read(...file), key, text));
       }
@@ -295,21 +302,26 @@ try {
   }
   buildHasNoWarnings('app + module + features', ['--no-restore']);   // features add sources only: the module's restore still holds
   passes('conventions with the features mapped', [built, '--project', join('tests', `${APP}.ConventionTests`)]);
-  isRed('domain tests', [built, '--project', join('src', MODULE, `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet', 'ListProducts has no specification yet']);
+  isRed('domain tests', [built, '--project', join('src', MODULE, `${MODULE}.Domain.Tests`)], ['AddProduct has no rules yet']);
+  for (const { name } of features.filter(({ kind }) => kind !== 'command')) {
+    if (existsSync(join(app, 'src', MODULE, `${MODULE}.Domain.Tests`, 'Products', `${name}Rules.cs`))) throw new Error(`${name}: a read has no domain test (#57)`);
+  }
 
   step('frontend: install, generate the API client from the host OpenAPI document');
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
   const apiDocument = read('src', `${APP}.Host`, 'openapi', `${APP}.Host.json`);
   if (!apiDocument.includes('"paths"')) throw new Error('The host did not write its OpenAPI document at build.');
-  // The generators' tests check the generated list page against this operation: a changed query template must reach them (#188).
-  const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', 'moderato-feature-query.openapi.json');
-  const queryOperation = JSON.stringify(operationOf(JSON.parse(apiDocument), 'ListProducts'), null, 2) + '\n';
-  if (process.argv.includes('--write-fixture')) {
-    mkdirSync(dirname(fixtureFile), { recursive: true });
-    writeFileSync(fixtureFile, queryOperation);
-    console.log(`   fixture written: ${fixtureFile}`);
+  // The generators' tests check the generated pages against these operations: a changed feature template must reach them (#188).
+  for (const [kind, operationId] of [['query', 'ListProducts'], ['get', 'GetProduct']]) {
+    const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', `moderato-feature-${kind}.openapi.json`);
+    const operation = JSON.stringify(operationOf(JSON.parse(apiDocument), operationId), null, 2) + '\n';
+    if (process.argv.includes('--write-fixture')) {
+      mkdirSync(dirname(fixtureFile), { recursive: true });
+      writeFileSync(fixtureFile, operation);
+      console.log(`   fixture written: ${fixtureFile}`);
+    }
+    else if (readFileSync(fixtureFile, 'utf8').replace(/\r\n/g, '\n') !== operation) throw new Error(`The ${kind} template documents another ${operationId} operation than the fixture of @moderato-dev/generators: run node scripts/template-smoke.mjs --write-fixture, then the generators' tests.`);
   }
-  else if (readFileSync(fixtureFile, 'utf8').replace(/\r\n/g, '\n') !== queryOperation) throw new Error('The query template documents another ListProducts operation than the fixture of @moderato-dev/generators: run node scripts/template-smoke.mjs --write-fixture, then the generators\' tests.');
   pnpm(['api:generate']);
   pnpm(['api:check']);
   console.log('   api: client generated, no drift');
@@ -362,7 +374,7 @@ try {
     passes('the module is ready on its migrated database without the app', ['-p:ModeratoSlowTests=true', '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*HostingTheModule`], 1);
     passes('the migrated schema matches the module\'s DbContext', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`), '--filter-class', `*MatchingTheSchemaToTheModel`], 1);
     passes('the placeholder flow of the app (a missing database: Moderato.Migrations.Tests)', ['-p:ModeratoSlowTests=true', '--project', join('tests', `${APP}.FlowTests`)], 4);   // + the settings check, the tenant names 2
-    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`)], ['AddProductOverHttp']);
+    isRed('integration tests', ['-p:ModeratoSlowTests=true', built, '--project', join('src', MODULE, `${MODULE}.IntegrationTests`)], ['AddProductOverHttp', 'ListProductsOverHttp', 'GetProductOverHttp', 'FindProductsOverHttp']);
     step('the host of E2E-full (tools/E2eHost) starts');
     run(process.execPath, [join('scripts', 'e2e', 'run.mjs'), '--check-host'], { cwd: app });
     console.log('   e2e: tools/E2eHost starts with the host project as content root and is ready');

@@ -9,6 +9,16 @@
         "operationId": "ListProducts",
         "parameters": [
           {
+            "name": "Search",
+            "in": "query",
+            "description": "Part of the name, case-insensitive.",
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            },
+            "example": "exam"
+          },
+          {
             "name": "Page",
             "in": "query",
             "description": "The 1-based page number.",

@@ -45,4 +45,4 @@ Jobs: `reservations.expire-hold` (delayed), `reservations.cancel-order` (enqueue
 |`payments.payment-failed.v1` (order id, payment id, reason)|`Reservations.Application.Orders.RecordPayment.CancelOrderAfterFailedPayment.HandleAsync(new FailedPayment(orderId, paymentId, reason), ct)`|Awaiting payment → cancelled (`PaymentFailed`), seats released|
 
 ## Add a use case
-`dotnet new moderato-feature -n <UseCase> --module Reservations --aggregate <Aggregate> --kind command|query`
+`dotnet new moderato-feature -n <UseCase> --module Reservations --aggregate <Aggregate> --kind command|query|get|lookup`
