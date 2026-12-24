@@ -19,11 +19,8 @@ public interface IFileStorage
     /// <param name="cancellationToken">Cancels the write.</param>
     Task WriteAsync(string container, FilePath path, Stream content, CancellationToken cancellationToken);
 
-    /// <summary>Writes a new file and never replaces one. The file is visible only when all bytes are in.</summary>
-    /// <param name="container">The container name, as the host configures it.</param>
-    /// <param name="path">The path of the file.</param>
-    /// <param name="content">The bytes, read from the current position to the end.</param>
-    /// <param name="cancellationToken">Cancels the write.</param>
+    /// <summary>Writes a new file from the current position of <paramref name="content"/> and never replaces one.
+    /// The file is visible only when all bytes are in.</summary>
     /// <returns><see langword="false"/> when the file is already there; it stays as it was.</returns>
     Task<bool> TryCreateAsync(string container, FilePath path, Stream content, CancellationToken cancellationToken);
 
