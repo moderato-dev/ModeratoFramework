@@ -43,7 +43,7 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // <snippet-hide> the same for MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, BooleansUseVerbPrefix
+    // <snippet-hide> the same for the migrations marker, folders, booleans and enums (table below)
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 
@@ -52,6 +52,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
+
+    [Fact]
+    public void Enums_are_strings_on_the_wire() => Banking.EnumsAreStringsOnTheWire();
     // </snippet-hide>
 
     [Fact]

@@ -32,6 +32,21 @@ public sealed class BoundingEveryStringColumn(
         SchemaAssert.EveryStringColumnHasALength<BankingDbContext>(host.Services);
 }
 ```
+- Every aggregate is audited: one test per module (generated as `AuditingEvery<Module>Aggregate`); a new aggregate without `audit.Entity<T>(...)` fails:
+<!-- snippet: audited-aggregates -->
+```csharp
+// Banking.ConventionTests/AuditingEveryAggregate.cs
+public sealed class AuditingEveryAggregate(
+    BankingHost host
+) : IClassFixture<BankingHost>
+{
+    [Fact]
+    public void Every_aggregate_has_an_audit_configuration() =>
+        ModuleConventions.For(module => module.Domain(typeof(Account).Assembly))
+            .EveryAggregateHasAuditConfiguration(
+                EntityFrameworkAuditing.AuditedTypes<BankingDbContext>(host.Services));
+}
+```
 
 |Rule|Check|Also|
 |-|-|-|
@@ -45,15 +60,16 @@ public sealed class BoundingEveryStringColumn(
 |Migrations assembly carries the marker (ADR-0005)|`MigrationsAssemblyIsMarked()`|`Migrations(...)`: `<M>.Database.Migrations`|
 |Folder (= namespace) per aggregate: events `Events/`, errors `Errors/` (each `DomainError` nested in a static `<Aggregate>Errors`), event handlers `EventHandlers/`, jobs + args `Jobs/`; no folder per use case in Application/Api|`FoldersFollowTheAggregate()`|ADR-0001|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
+|Enums in contracts are strings on the wire|`EnumsAreStringsOnTheWire()`|[api.md](../../dotnet-backend/references/api.md)|
 |Permissions are `<module>.<area>.<action>`, kebab-case (`hrModule` → `hr-module.…`)|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
 |A response with an `ETag` has an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented`|waits for the AsyncAPI generator|
-|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration`|not in Banking yet|
+|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(EntityFrameworkAuditing.AuditedTypes<TDbContext>(host.Services))`|one test per module|
 |Every project of a module, tests included, lies in `src/<Module>/<Project>/` (ADR-0012)|`FrameworkConventions.ModulesKeepTheirProjectsTogether(root)`|once per app: `KeepingEachModuleTogether`|
 |Framework versions match|`FrameworkConventions.VersionsMatch(root)`|framework repo|
 
-Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), null guards inside the module (MOD0505), mapping location (MOD0506), optional filters (MOD0404), comments (MOD0904/0905), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
-Not enforced by any rule yet: handlers idempotent; endpoint → `.Audited` on every write; `RequireIdempotencyKey` on creates.
+Analyzer-owned, no test: `DateTime.Now` (MOD0301), real clock in tests (MOD0302), sealed-record errors (MOD0106), errors of one kind (MOD0107), layer direction (MOD0501), null guards inside the module (MOD0505), `.Audited` on every write (MOD0803), `RequireIdempotencyKey` on creates (MOD0804), repeatable effects of handlers and jobs (MOD0602), mapping location (MOD0506), optional filters (MOD0404), comments (MOD0904/0905), discarded results (MOD0101), non-exhaustive error switches (MOD0103/0104).
+Left to a test per receiver: the handler's own logic changes nothing the second time ([reliability.md](../../dotnet-backend/references/reliability.md#tests-every-receiver)).

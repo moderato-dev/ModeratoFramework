@@ -31,6 +31,16 @@ public sealed class RegisteringEntityFrameworkAuditing
     }
 
     [Fact]
+    public void Lists_the_audited_types_of_the_DbContext()
+    {
+        using var audited = Build(audit => audit.Entity<CustomerRow>("customer", c => c.Id));
+        using var notAudited = new ServiceCollection().BuildServiceProvider();
+
+        Assert.Equal([typeof(CustomerRow)], EntityFrameworkAuditing.AuditedTypes<BankingDbContext>(audited));
+        Assert.Empty(EntityFrameworkAuditing.AuditedTypes<BankingDbContext>(notAudited));
+    }
+
+    [Fact]
     public void Rejects_a_row_type_registered_twice() =>
         Assert.Throws<InvalidOperationException>(() => Build(audit => audit
             .Entity<CustomerRow>("customer", c => c.Id)

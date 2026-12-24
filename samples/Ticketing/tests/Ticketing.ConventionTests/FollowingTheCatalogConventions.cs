@@ -48,6 +48,9 @@ public sealed class FollowingTheCatalogConventions
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
 
     [Fact]
+    public void Enums_are_strings_on_the_wire() => Conventions.EnumsAreStringsOnTheWire();
+
+    [Fact]
     public void Permissions_are_module_area_action() =>
         Conventions.PermissionNamesFollowTheFormat(Catalog.Domain.Shared.CatalogNames.Module);
 

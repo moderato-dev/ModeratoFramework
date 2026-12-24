@@ -2,5 +2,6 @@
   "payments.not-found": "De betaling bestaat niet.",
   "payments.not-refundable": "{state, select, pending {De betaling is nog niet voltooid.} failed {De betaling is mislukt: er valt niets terug te betalen.} cancelled {De betaling is geannuleerd: er valt niets terug te betalen.} other {De betaling kan niet worden terugbetaald.}}",
   "payments.order-not-payable": "De bestelling kan niet betaald worden: ze wacht niet meer op betaling of komt niet overeen met de checkout.",
-  "audit.payments.refund-requested": "Vroeg een terugbetaling van een betaling aan: {reason}"
+  "audit.payments.refund-requested": "Vroeg een terugbetaling van een betaling aan: {reason}",
+  "audit.payments.notification-received": "Betaalresultaat van de betaalprovider ontvangen"
 }

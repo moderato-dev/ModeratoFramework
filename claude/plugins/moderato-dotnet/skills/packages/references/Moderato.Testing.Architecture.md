@@ -43,7 +43,7 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // … the same for MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, BooleansUseVerbPrefix
+    // … the same for the migrations marker, folders, booleans and enums (table below)
 
     [Fact]
     public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
@@ -83,11 +83,12 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
+|Enums are strings on the wire|`EnumsAreStringsOnTheWire()`|Application.Contracts: every enum in a property of its types, at any depth (nullable, list, dictionary value, nested type of another assembly), has `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on the enum or the property; an ignored property and a type with its own converter are skipped|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (`customerCare` → `CustomerCarePermissions`, any casing; permissions start with `customer-care.`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
 |Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
 |Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
-|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|Aggregate types that are configured (waits for `Moderato.Auditing`)|
+|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|`EntityFrameworkAuditing.AuditedTypes<TDbContext>(host.Services)`: the types of `audit.Entity<T>(...)`|
 |Every message handler is registered|`MessagingConventions.EveryHandlerIsRegistered(registry, assemblies)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`)|
 |Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|

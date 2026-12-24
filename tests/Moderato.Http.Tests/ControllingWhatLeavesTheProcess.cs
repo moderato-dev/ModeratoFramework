@@ -132,6 +132,16 @@ public sealed class ControllingWhatLeavesTheProcess
     }
 
     [Fact]
+    public void An_idempotency_key_goes_out_as_a_quoted_string_with_its_quotes_escaped()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("orders", UriKind.Relative));
+
+        request.WithIdempotencyKey("a\"b\\c");
+
+        Assert.Equal("\"a\\\"b\\\\c\"", request.Headers.GetValues("Idempotency-Key").Single());
+    }
+
+    [Fact]
     public void Without_a_given_key_a_new_one_is_generated_each_time()
     {
         using var first = new HttpRequestMessage(HttpMethod.Post, new Uri("orders", UriKind.Relative));

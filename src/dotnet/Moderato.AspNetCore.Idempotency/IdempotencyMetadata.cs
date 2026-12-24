@@ -1,3 +1,4 @@
+using System.Globalization;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.Idempotency.Abstractions;
 
@@ -10,12 +11,15 @@ namespace Moderato.AspNetCore.Idempotency;
 /// </summary>
 public sealed class IdempotencyKeyMetadata : IRequestHeaderMetadata
 {
-    private IdempotencyKeyMetadata()
-    {
-    }
-
-    /// <summary>The one instance.</summary>
-    public static IdempotencyKeyMetadata Instance { get; } = new();
+    internal IdempotencyKeyMetadata(TimeSpan retention) =>
+        Description = "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable "
+            + "ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request "
+            + "with the same key to get the same response without a second effect (Idempotent-Replayed: true). "
+            + "The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: "
+            + "with another request it is 422, while the first is running 409; missing or malformed 400. It "
+            + "expires "
+            + string.Create(CultureInfo.InvariantCulture, $"{retention.TotalHours:0.##}")
+            + " hours after the first request.";
 
     /// <summary>The request header: <c>Idempotency-Key</c>.</summary>
     public string HeaderName { get; } = IdempotencyHeaders.Key;
@@ -23,12 +27,8 @@ public sealed class IdempotencyKeyMetadata : IRequestHeaderMetadata
     /// <summary>Always <see langword="true"/>: missing is 400.</summary>
     public bool IsRequired { get; } = true;
 
-    /// <summary>What the client sends.</summary>
-    public string Description { get; } =
-        "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same "
-        + "key to get the same response "
-        + "without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 "
-            + "hours.";
+    /// <summary>What the client sends, the fingerprint and the configured expiry.</summary>
+    public string Description { get; }
 }
 
 /// <summary>

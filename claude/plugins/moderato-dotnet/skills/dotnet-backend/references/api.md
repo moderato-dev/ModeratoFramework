@@ -28,7 +28,7 @@ builder.Services.AddOpenApi("v1");
 - OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; descriptions and examples from the native XML comment generator: the host calls `builder.Services.AddOpenApi("v1")` itself next to `AddModeratoDefaults` (which adds `AddModeratoOpenApi()`; start-up fails without it).
 - Written at build to `<Host>/openapi/<Host>.json` (committed; the build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy).
 - Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); schema names are the simple type name and must be unique across modules: a collision fails the build, so give contract types of different modules different names (`ReservationsTicketType`) or set `CreateSchemaReferenceId`.
-- Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared`; the document then lists the names.
+- Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared`; the document then lists the names. `EnumsAreStringsOnTheWire()` checks every enum a contract carries; no global converter: jobs, messages and other hosts would not have it.
 - Error records must not have a parameter named `Code` (it hides `DomainError.Code`, MODL003): use `EnteredCode`.
 - A JSON Patch `test` compares the serialized text: a client sends the value exactly as it read it (a `DateTimeOffset` re-formatted with `:O` fails with 409). CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from the file.
 - A response with `ProducesETag()` has an integer `version` property in its body: the frontend sends it as `If-Match` (ADR-0048); convention `ETagResponsesCarryAVersion`.
@@ -54,12 +54,12 @@ Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, ([FromBo
 |PATCH (JSON Patch)|Operations `test` + `replace` only: a `test` of the original value before every `replace`; a list is one field (`test` + `replace` the whole list); `add`/`remove`/`move`/`copy` → 400. `ApplyWithTests` → failing test 409 listing fields; patched model re-validated by the domain (422); no `If-Match`: the version read with the patch model guards the save (409)|
 
 ## Idempotency
-- Create endpoints and others a client may retry: `.RequireIdempotencyKey()` (`Idempotency-Key`, 1–255 ASCII). Key + request hash + response commit in the use case's transaction ([reliability.md](reliability.md)).
+- Create endpoints and others a client may retry: `.RequireIdempotencyKey()` (a 201 without it: MOD0804; `Idempotency-Key: "<key>"`, a quoted string of 1–255 ASCII, IETF draft 09). Key + request hash + response commit in the use case's transaction ([reliability.md](reliability.md)).
 - Stored and replayed: 2xx and the final business answers 404, 410, 422. Not stored (a retry runs again): 400, 409/412/429, 5xx. So a 409/412 never sticks to a key.
 - The module's store is picked by `MapModules()`; outside Development the host refuses to start without one.
 
 ## Audit
-`.Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })` on every write endpoint; the author chooses the parameters (no personal data unless chosen). Details: [audit.md](audit.md).
+`.Audited("audit.accounts.opened", (OpenAccountRequest request) => new() { ["accountName"] = request.Name })` on every write endpoint (MOD0803); the author chooses the parameters (no personal data unless chosen). Details: [audit.md](audit.md).
 
 ## Limits
 - Strict request timeout, max body size, graceful shutdown from `Moderato.ServiceDefaults`; relax per endpoint (`WithMaxRequestBodySize`, `WithLongRequestTimeout`).

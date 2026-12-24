@@ -32,10 +32,23 @@ public static class EntityFrameworkAuditing
 
         builder.PublishesAs<ModuleAuditRecorded<TDbContext>>(AuditRecordedIntegrationEvent.MessageTypeOf(module));
         builder.Services.AddModeratoAuditing();
+        builder.Services.AddSingleton(new AuditedTypesOf<TDbContext>([.. entities.Keys]));
         builder.Services.AddKeyedScoped<IAuditRecordSink>(module, (provider, _) =>
             new OutboxAuditRecordSink<TDbContext>(provider.GetRequiredKeyedService<IOutbox>(module)));
         builder.Services.ConfigureDbContext<TDbContext>((provider, options) =>
             options.AddInterceptors(new AuditSaveChangesInterceptor(module, typeof(TDbContext), entities, provider)));
         return builder;
     }
+
+    /// <summary>The types registered with <c>audit.Entity&lt;T&gt;(...)</c> for <typeparamref name="TDbContext"/>, for
+    /// the convention test <c>EveryAggregateHasAuditConfiguration</c>. Empty without auditing.</summary>
+    /// <param name="services">The app's services.</param>
+    public static IReadOnlyCollection<Type> AuditedTypes<TDbContext>(IServiceProvider services)
+        where TDbContext : DbContext
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return [.. services.GetServices<AuditedTypesOf<TDbContext>>().SelectMany(audited => audited.Types)];
+    }
+
+    private sealed record AuditedTypesOf<TDbContext>(IReadOnlyList<Type> Types);
 }

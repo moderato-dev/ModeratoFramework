@@ -18,7 +18,7 @@ export interface ApiFetchOptions {
 
 /** The request init of every generated function: `RequestInit` plus the idempotency key of a retryable call. */
 export interface ApiRequestInit extends RequestInit {
-  /** Sent as `Idempotency-Key` (any method); default a new key per POST. */
+  /** The key without quotes, sent as `Idempotency-Key` (any method); default a new key per POST. */
   idempotencyKey?: string;
 }
 
@@ -35,6 +35,9 @@ export function ifMatch(data: { readonly version: number } | number): {
   const version = typeof data === 'object' ? data.version : data;
   return { headers: { 'If-Match': `"${version}"` } };
 }
+
+// An RFC 9651 string, as draft-ietf-httpapi-idempotency-key-header asks.
+const quoted = (key: string): string => `"${key.replace(/[\\"]/g, '\\$&')}"`;
 
 const isAbort = (e: unknown): boolean => (e as { name?: unknown } | null)?.name === 'AbortError';
 
@@ -72,7 +75,7 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     }
     const key = idempotencyKey ?? (method === 'POST' ? crypto.randomUUID() : undefined);
     if (key && !headers.has('Idempotency-Key')) {
-      headers.set('Idempotency-Key', key);
+      headers.set('Idempotency-Key', quoted(key));
     }
     const info = { method, path: url };
     let response: Response;
