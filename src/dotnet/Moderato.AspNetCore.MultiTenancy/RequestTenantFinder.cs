@@ -16,8 +16,17 @@ public sealed class RequestTenantFinder(
     /// <summary>Finds the tenant; a request that names no tenant is no problem.</summary>
     /// <param name="context">The request.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
-    public ValueTask<RequestTenant> FindAsync(HttpContext context, CancellationToken cancellationToken) =>
-        FindAsync(resolvers, context, cancellationToken);
+    public async ValueTask<RequestTenant> FindAsync(HttpContext context, CancellationToken cancellationToken)
+    {
+        var named = await FindAsync(resolvers, context, cancellationToken);
+        if (named is not { Tenant: null, ProblemCode: null }
+            || context.Features.Get<CredentialTenantFeature>() is not { } credential)
+            return named;
+
+        return await LookUpAsync(TenantReference.ById(credential.TenantId), cancellationToken) is { } tenant
+            ? new RequestTenant { Tenant = tenant }
+            : new RequestTenant { ProblemCode = TenancyProblemCodes.TenantUnknown };
+    }
 
     internal ValueTask<RequestTenant> FindInAddressAsync(HttpContext context, CancellationToken cancellationToken) =>
         FindAsync(resolvers.Where(resolver => resolver.IsAddress), context, cancellationToken);

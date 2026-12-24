@@ -54,6 +54,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
                 .ReplaceDefaultEntities<Guid>())
             .AddServer(server => ConfigureServer(server, builder.Environment, hasTestKeys))
             .AddValidation(ConfigureValidation);
+        services.PostConfigure<OpenIddictServerOptions>(CertificateCredentials.PutOnlyReadingLast);
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ConnectedUsers>();

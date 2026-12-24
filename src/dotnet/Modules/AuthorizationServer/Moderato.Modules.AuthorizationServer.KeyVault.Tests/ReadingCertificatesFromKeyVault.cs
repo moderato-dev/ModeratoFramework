@@ -16,6 +16,7 @@ public sealed class ReadingCertificatesFromKeyVault
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset NextYear = Now.AddYears(1);
+    private static readonly TimeSpan MakesTokensAfter = TimeSpan.FromDays(14);
 
     [Fact]
     public void Every_enabled_version_that_has_not_expired_is_active_with_its_private_key()
@@ -46,6 +47,36 @@ public sealed class ReadingCertificatesFromKeyVault
         Assert.Contains("'encryption'", exception.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_new_version_only_reads_until_every_instance_can_have_loaded_it()
+    {
+        using var vault = new FakeVault();
+        vault.Add("signing", "v1", NextYear, created: Now.AddYears(-1));
+        vault.Add("signing", "v2", NextYear.AddYears(1), created: Now - MakesTokensAfter);
+        vault.Add("signing", "v3", NextYear.AddYears(2), created: Now - MakesTokensAfter + TimeSpan.FromSeconds(1));
+        vault.Add("encryption", "v1", NextYear, created: Now.AddYears(-1));
+        vault.Add("encryption", "v2", NextYear.AddYears(1), created: Now.AddDays(-1));
+
+        var certificates = Read(vault);
+
+        Assert.Equal(3, certificates.Signing.Count);
+        Assert.Equal(2, certificates.Encryption.Count);
+        Assert.Equal(["CN=signing-v3", "CN=encryption-v2"], certificates.OnlyReading.Select(c => c.Subject));
+    }
+
+    [Fact]
+    public void When_every_version_is_new_the_oldest_makes_tokens()
+    {
+        using var vault = new FakeVault();
+        vault.Add("signing", "v1", NextYear, created: Now.AddDays(-2));
+        vault.Add("signing", "v2", NextYear.AddYears(1), created: Now.AddDays(-1));
+        vault.Add("encryption", "v1", NextYear, created: Now);
+
+        var certificates = Read(vault);
+
+        Assert.Equal(["CN=signing-v2"], certificates.OnlyReading.Select(c => c.Subject));
+    }
+
     private static AuthorizationServerCertificates Read(FakeVault vault)
     {
         var server = new AuthorizationServerModuleBuilder();
@@ -55,6 +86,7 @@ public sealed class ReadingCertificatesFromKeyVault
             DelegatedTokenCredential.Create((_, _) => new AccessToken("token", DateTimeOffset.MaxValue)),
             "signing",
             "encryption",
+            MakesTokensAfter,
             new CertificateClientOptions { Transport = transport });
         using var services = new ServiceCollection()
             .AddSingleton<TimeProvider>(new FakeTimeProvider(Now))
@@ -69,7 +101,12 @@ public sealed class ReadingCertificatesFromKeyVault
 
         private readonly List<Entry> _entries = [];
 
-        public void Add(string name, string version, DateTimeOffset expires, bool isEnabled = true)
+        public void Add(
+            string name,
+            string version,
+            DateTimeOffset expires,
+            bool isEnabled = true,
+            DateTimeOffset? created = null)
         {
             using var key = RSA.Create(2048);
             var request = new CertificateRequest(
@@ -83,6 +120,7 @@ public sealed class ReadingCertificatesFromKeyVault
                     name,
                     version,
                     expires,
+                    created ?? Now.AddYears(-1),
                     isEnabled,
                     Convert.ToBase64String(certificate.RawData),
                     Convert.ToBase64String(certificate.Export(X509ContentType.Pfx))));
@@ -108,7 +146,12 @@ public sealed class ReadingCertificatesFromKeyVault
         private static object Properties(Entry entry) => new
         {
             id = $"{Address}certificates/{entry.Name}/{entry.Version}",
-            attributes = new { enabled = entry.IsEnabled, exp = entry.Expires.ToUnixTimeSeconds() },
+            attributes = new
+            {
+                enabled = entry.IsEnabled,
+                exp = entry.Expires.ToUnixTimeSeconds(),
+                created = entry.Created.ToUnixTimeSeconds(),
+            },
         };
 
         private static object Content(string kind, Entry entry) => kind == "secrets"
@@ -130,6 +173,7 @@ public sealed class ReadingCertificatesFromKeyVault
             string Name,
             string Version,
             DateTimeOffset Expires,
+            DateTimeOffset Created,
             bool IsEnabled,
             string Cer,
             string Pfx

@@ -30,6 +30,26 @@ public sealed class RotatingCertificates(
         Assert.Equal(HttpStatusCode.Unauthorized, await after.StatusOfCallAsync(madeWithOld));
     }
 
+    [Fact]
+    public async Task Instances_without_the_new_certificate_read_tokens_of_one_that_only_reads_with_it()
+    {
+        using var old = TestCertificates.Create(validUntilYear: 2030);
+        using var renewed = TestCertificates.Create(validUntilYear: 2040);
+        await using var notRestarted = await StartAsync(old);
+        await using var restarted = await ConnectApp.StartAsync(
+            database,
+            users: _users,
+            server: server => server.UseCertificates(
+                _ => TestCertificates.Both(old, renewed) with { OnlyReading = [renewed] }));
+        await using var later = await StartAsync(old, renewed);
+
+        var madeOnRestarted = await restarted.ConnectAsync("alice");
+        var madeWithRenewed = await later.ConnectAsync("alice");
+
+        Assert.Equal(HttpStatusCode.OK, await notRestarted.StatusOfCallAsync(madeOnRestarted));
+        Assert.Equal(HttpStatusCode.OK, await restarted.StatusOfCallAsync(madeWithRenewed));
+    }
+
     private Task<ConnectApp> StartAsync(params X509Certificate2[] certificates) => ConnectApp.StartAsync(
         database,
         users: _users,

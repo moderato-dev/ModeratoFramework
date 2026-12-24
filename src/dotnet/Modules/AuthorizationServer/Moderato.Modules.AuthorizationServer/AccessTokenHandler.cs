@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.MultiTenancy;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -97,8 +98,13 @@ internal sealed class AccessTokenHandler(
                 Claims.Role));
     }
 
-    private AuthenticateResult Success(ClaimsPrincipal principal) =>
-        AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
+    private AuthenticateResult Success(ClaimsPrincipal principal)
+    {
+        if (principal.FindFirst(users.TenantClaimType) is { } tenant)
+            Context.Features.Set(new CredentialTenantFeature(tenant.Value));
+
+        return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
+    }
 
     private string UrlOf(PathString path) =>
         $"{Request.Scheme}://{Request.Host.ToUriComponent()}{SharedAddress.PathBaseOf(Request).ToUriComponent()}"

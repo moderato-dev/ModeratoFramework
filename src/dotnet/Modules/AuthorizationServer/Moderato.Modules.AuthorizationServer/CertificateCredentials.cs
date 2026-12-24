@@ -11,26 +11,49 @@ internal static class CertificateCredentials
         foreach (var certificate in certificates.Signing)
         {
             server.SigningCredentials.Add(
-                new SigningCredentials(KeyOf(certificate), SecurityAlgorithms.RsaSha256));
+                new SigningCredentials(KeyOf(certificate, certificates), SecurityAlgorithms.RsaSha256));
         }
 
         foreach (var certificate in certificates.Encryption)
         {
             server.EncryptionCredentials.Add(
                 new EncryptingCredentials(
-                    KeyOf(certificate),
+                    KeyOf(certificate, certificates),
                     SecurityAlgorithms.RsaOAEP,
                     SecurityAlgorithms.Aes256CbcHmacSha512));
         }
     }
 
-    private static X509SecurityKey KeyOf(X509Certificate2 certificate)
+    // OpenIddict makes tokens with the first of each list. Runs after it has sorted them.
+    public static void PutOnlyReadingLast(OpenIddictServerOptions server)
+    {
+        PutLast(server.SigningCredentials, credentials => credentials.Key is OnlyReadingKey);
+        PutLast(server.EncryptionCredentials, credentials => credentials.Key is OnlyReadingKey);
+    }
+
+    private static void PutLast<T>(List<T> credentials, Func<T, bool> isLast)
+    {
+        T[] sorted = [.. credentials.OrderBy(isLast)];
+        credentials.Clear();
+        credentials.AddRange(sorted);
+    }
+
+    private static X509SecurityKey KeyOf(X509Certificate2 certificate, AuthorizationServerCertificates certificates)
     {
         using var key = certificate.GetRSAPrivateKey();
-        return key is not null
-            ? new X509SecurityKey(certificate)
-            : throw new InvalidOperationException(
+        if (key is null)
+        {
+            throw new InvalidOperationException(
                 $"The certificate '{certificate.Subject}' ({certificate.Thumbprint}) of the authorization server is "
                 + "not an RSA certificate with its private key.");
+        }
+
+        return certificates.OnlyReading.Any(reading => reading.Thumbprint == certificate.Thumbprint)
+            ? new OnlyReadingKey(certificate)
+            : new X509SecurityKey(certificate);
     }
+
+    private sealed class OnlyReadingKey(
+        X509Certificate2 certificate
+    ) : X509SecurityKey(certificate);
 }

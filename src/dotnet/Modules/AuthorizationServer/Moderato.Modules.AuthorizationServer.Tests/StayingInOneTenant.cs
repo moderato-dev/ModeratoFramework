@@ -1,4 +1,5 @@
 using System.Net;
+using Moderato.AspNetCore.Bff;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
@@ -17,6 +18,16 @@ public sealed class StayingInOneTenant(
 
         Assert.Equal(TestTenants.Acme, (await app.WhoAmIAsync(tokens, $"/t/acme{ConnectApp.Me}")).TenantId);
         Assert.Equal(HttpStatusCode.NotFound, await app.StatusOfCallAsync(tokens, $"/t/globex{ConnectApp.Me}"));
+    }
+
+    [Fact]
+    public async Task A_call_that_names_no_tenant_is_in_the_tenant_of_the_token()
+    {
+        await using var app = await ConnectApp.StartAsync(database, tenants: tenants => tenants.UseSessionChoice());
+
+        var tokens = await app.ConnectAsync("alice", TestTenants.Globex);
+
+        Assert.Equal(TestTenants.Globex, (await app.WhoAmIAsync(tokens)).TenantId);
     }
 
     [Fact]

@@ -12,7 +12,8 @@ The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: oth
 ```csharp
 builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
-    .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption"));
+    .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
+        newVersionMakesTokensAfter: TimeSpan.FromDays(30)));
 
 app.MapGet("/api/me", …).RequireAccessToken();   // takes an access token, no session; every other endpoint refuses one
 ```
@@ -41,7 +42,7 @@ Clients are OpenIddict applications: `IOpenIddictApplicationManager.CreateAsync(
 - `RememberTokenCheckFor` remembers an accepted check per instance. It is the longest time a blocked user or a revoked token goes on.
 - A blocked user: every call and refresh is refused, and the first one ends all connections of the user. When the app blocks a user, call `IUserConnections.EndAllAsync(user, ct)`: then an old connection also stays closed when nobody used it before the user is unblocked.
 - The principal has `sub` (app user id), `name` and the tenant claim; no permissions yet (#255), so `RequirePermission` refuses.
-- One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. The app resolves its tenant with `UseClaim()`, a path or a header as usual. In an app with tenants, a user in no tenant cannot connect.
+- One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. A call that names no tenant is in the token's, whatever resolvers the app chose. In an app with tenants, a user in no tenant cannot connect.
 - A client may name a `resource` (RFC 8707) of this app only, e.g. `https://app.example.com/mcp`.
 - Ended tokens are deleted after 14 days, in the background.
 
@@ -54,7 +55,7 @@ Clients are OpenIddict applications: `IOpenIddictApplicationManager.CreateAsync(
 
 - `UseCertificates(provider => new AuthorizationServerCertificates(signing, encryption))`: from any store; RSA with private key.
 - Read once, at start. Several at the same time: the one that expires last makes new tokens, the others still read theirs.
-- Rotate: add the new one on every instance and restart; remove the old one after the longest `RefreshToken` lifetime. A certificate that is not valid yet is not used for new tokens at start: give the new one a start date after the roll-out, then restart, so no instance meets a token it cannot read.
+- Rotate: add the new one on every instance and restart; remove the old one after the longest `RefreshToken` lifetime. A certificate that is not valid yet is not used for new tokens at start: give the new one a start date after the roll-out, then restart, so no instance meets a token it cannot read. Or name it in `OnlyReading` until every instance has it: it then reads tokens and makes none.
 
 ## Configure (`Moderato:AuthorizationServer`)
 |Setting|Default|Meaning|

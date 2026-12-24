@@ -67,4 +67,9 @@ public sealed class AuthorizationServerModuleBuilder
 /// <param name="Encryption">Keep the content of a token unreadable; at least one that is valid now.</param>
 public sealed record AuthorizationServerCertificates(
     IReadOnlyList<X509Certificate2> Signing,
-    IReadOnlyList<X509Certificate2> Encryption);
+    IReadOnlyList<X509Certificate2> Encryption)
+{
+    /// <summary>Those of <see cref="Signing"/> and <see cref="Encryption"/> that read tokens but do not make them yet:
+    /// new ones that other instances may not have loaded.</summary>
+    public IReadOnlyList<X509Certificate2> OnlyReading { get; init; } = [];
+}

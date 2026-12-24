@@ -14,6 +14,8 @@ Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Deconstruct
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Encryption.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Encryption.init -> void
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Equals(Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? other) -> bool
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.OnlyReading.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.OnlyReading.init -> void
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.init -> void
 Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults

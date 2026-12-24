@@ -2,6 +2,9 @@
 const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantNoAccess = "tenancy.tenant-no-access" -> string!
 const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantRequired = "tenancy.tenant-required" -> string!
 const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantUnknown = "tenancy.tenant-unknown" -> string!
+Moderato.AspNetCore.MultiTenancy.CredentialTenantFeature
+Moderato.AspNetCore.MultiTenancy.CredentialTenantFeature.CredentialTenantFeature(string! tenantId) -> void
+Moderato.AspNetCore.MultiTenancy.CredentialTenantFeature.TenantId.get -> string!
 Moderato.AspNetCore.MultiTenancy.CurrentUserOptions
 Moderato.AspNetCore.MultiTenancy.CurrentUserOptions.CurrentUserOptions() -> void
 Moderato.AspNetCore.MultiTenancy.CurrentUserOptions.UserIdClaimTypes.get -> System.Collections.Generic.IList<string!>!
