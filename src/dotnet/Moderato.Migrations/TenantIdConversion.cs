@@ -36,6 +36,7 @@ internal sealed class TenantIdConversion(
             .Distinct(StringComparer.Ordinal)
             .ToDictionary(text => text, IdOf, StringComparer.Ordinal);
         ThrowIfUnknown(texts);
+        ThrowIfShared(texts);
 
         foreach (var column in columns)
             Convert(column, texts);
@@ -58,6 +59,22 @@ internal sealed class TenantIdConversion(
         throw new InvalidOperationException(
             $"{ConfiguredTenantIds.Section} has no tenant with slug {string.Join(", ", unknown)}, but schema "
             + $"'{schema}' has data of it. Configure each in the Migrator: the old text as Slug, a new GUID as Id.");
+    }
+
+    // A text that is already a GUID can be the id another text gets.
+    private void ThrowIfShared(Dictionary<string, Guid?> texts)
+    {
+        var shared = texts.GroupBy(text => text.Value, text => $"'{text.Key}'")
+            .Where(group => group.Count() > 1)
+            .Select(group => $"id '{group.Key}' to more than one old text "
+                + $"({string.Join(", ", group.Order(StringComparer.Ordinal))})")
+            .ToArray();
+        if (shared.Length == 0)
+            return;
+
+        throw new InvalidOperationException(
+            $"{ConfiguredTenantIds.Section} gives {string.Join(", ", shared)} in schema '{schema}': their data would "
+            + "become one tenant. Give each old text its own GUID.");
     }
 
     private List<TextColumn> TextColumns() => Query(

@@ -14,15 +14,34 @@ internal static class ConfiguredTenantIds
 
     public static IDisposable Use(IConfiguration configuration)
     {
-        var tenants = new Dictionary<string, Guid>(StringComparer.Ordinal);
-        foreach (var tenant in configuration.GetSection(Section).GetChildren())
-        {
-            if (tenant["Slug"] is { Length: > 0 } slug && Guid.TryParse(tenant["Id"], out var id) && id != Guid.Empty)
-                tenants[slug] = id;
-        }
+        var tenants = configuration.GetSection(Section).GetChildren()
+            .Select(tenant => (Slug: tenant["Slug"] ?? string.Empty, Id: IdOf(tenant["Id"])))
+            .Where(tenant => tenant.Slug.Length > 0)
+            .ToArray();
+        ThrowIfDouble(tenants);
 
-        Ambient.Value = tenants;
+        Ambient.Value = tenants.Where(tenant => tenant.Id is not null)
+            .ToDictionary(tenant => tenant.Slug, tenant => tenant.Id!.Value, StringComparer.Ordinal);
         return new Reset();
+    }
+
+    private static Guid? IdOf(string? text) => Guid.TryParse(text, out var id) && id != Guid.Empty ? id : null;
+
+    // The host refuses these too, but it starts after the Migrator: two tenants would already be one.
+    private static void ThrowIfDouble((string Slug, Guid? Id)[] tenants)
+    {
+        string[] problems =
+        [
+            .. tenants.Where(tenant => tenant.Id is not null).GroupBy(tenant => tenant.Id)
+                .Where(group => group.Count() > 1)
+                .Select(group => $"{Section}: id '{group.Key}' is used by more than one tenant "
+                    + $"({string.Join(", ", group.Select(tenant => $"'{tenant.Slug}'"))}); give each its own GUID."),
+            .. tenants.GroupBy(tenant => tenant.Slug, StringComparer.Ordinal)
+                .Where(group => group.Count() > 1)
+                .Select(group => $"{Section}: slug '{group.Key}' is used by more than one tenant."),
+        ];
+        if (problems.Length > 0)
+            throw new InvalidOperationException(string.Join(" ", problems));
     }
 
     private sealed class Reset : IDisposable
