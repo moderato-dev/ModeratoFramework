@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For contracts of apps with units: the unit base the app's unit types inherit, and UnitId.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <!-- Generates the members and JSON converter of UnitId and UnitsStronglyTypedValues.Catalog; build time only. -->
+    <ProjectReference Include="../Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

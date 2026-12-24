@@ -43,7 +43,10 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // <snippet-hide> the same for MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, BooleansUseVerbPrefix
+    // <snippet-hide> also QueriesKeepTheIsolationFilters, MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, …
+    [Fact]
+    public void No_query_goes_past_the_tenant_and_unit_filter() => Banking.QueriesKeepTheIsolationFilters();
+
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Banking.MigrationsAssemblyIsMarked();
 

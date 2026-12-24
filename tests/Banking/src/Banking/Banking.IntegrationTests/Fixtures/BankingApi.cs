@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.Http;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
+using Moderato.Units;
 
 namespace Banking.IntegrationTests.Fixtures;
 
@@ -47,6 +48,7 @@ public sealed class BankingApi(
             "https://sanctions.example.com/v1/")
         .ConfigureServices(services =>
         {
+            services.AddModeratoUnits();                      // as the host; only in an app with units
             services.AddHttpClient(SanctionsScreeningClient.ClientName).ConfigurePrimaryHttpMessageHandler(
                 () => Sanctions);
             services.AddSingleton(ConcurrentWrites);

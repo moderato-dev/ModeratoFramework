@@ -39,6 +39,7 @@ Moderato.Testing.Architecture.ModuleConventions.HandlersTakeCancellationToken() 
 Moderato.Testing.Architecture.ModuleConventions.HandlersWriteThroughOneRepository(params System.Type![]! exceptions) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.EndpointsLeaveResourceChecksToHandlers() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.ModulesReferenceOnlyContracts() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.QueriesKeepTheIsolationFilters(params System.Type![]! filteredByHand) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.RepositoriesDoNotExposeIQueryable() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.SchemaProperty
 Moderato.Testing.Architecture.SchemaProperty.<Clone>$() -> Moderato.Testing.Architecture.SchemaProperty!

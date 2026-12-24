@@ -1,0 +1,32 @@
+#nullable enable
+Moderato.Units.Primitives.Unit
+Moderato.Units.Primitives.Unit.Id.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.Unit.Id.init -> void
+Moderato.Units.Primitives.Unit.Unit() -> void
+Moderato.Units.Primitives.Unit<TParent>
+Moderato.Units.Primitives.Unit<TParent>.ParentId.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.Unit<TParent>.ParentId.init -> void
+Moderato.Units.Primitives.Unit<TParent>.Unit() -> void
+Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.UnitId.Deconstruct(out System.Guid Value) -> void
+Moderato.Units.Primitives.UnitId.Equals(Moderato.Units.Primitives.UnitId other) -> bool
+Moderato.Units.Primitives.UnitId.UnitId() -> void
+Moderato.Units.Primitives.UnitId.UnitId(System.Guid Value) -> void
+Moderato.Units.Primitives.UnitId.Value.get -> System.Guid
+Moderato.Units.Primitives.UnitId.Value.init -> void
+override Moderato.Units.Primitives.UnitId.GetHashCode() -> int
+static Moderato.Units.Primitives.UnitId.operator !=(Moderato.Units.Primitives.UnitId left, Moderato.Units.Primitives.UnitId right) -> bool
+static Moderato.Units.Primitives.UnitId.operator ==(Moderato.Units.Primitives.UnitId left, Moderato.Units.Primitives.UnitId right) -> bool
+~override Moderato.Units.Primitives.UnitId.Equals(object obj) -> bool
+Moderato.Units.Primitives.UnitIdJsonConverter
+Moderato.Units.Primitives.UnitIdJsonConverter.UnitIdJsonConverter() -> void
+Moderato.Units.Primitives.UnitsStronglyTypedValues
+Moderato.Units.Primitives.UnitsStronglyTypedValues.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
+override Moderato.Units.Primitives.UnitId.ToString() -> string!
+static Moderato.Units.Primitives.UnitId.From(System.Guid value) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.New(System.TimeProvider! time) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.Parse(string! s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.Units.Primitives.UnitId result) -> bool
+static Moderato.Units.Primitives.UnitId.TryParse(string? s, System.IFormatProvider? provider, out Moderato.Units.Primitives.UnitId result) -> bool
+static Moderato.Units.Primitives.UnitsStronglyTypedValues.Catalog.get -> Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!

@@ -12,6 +12,7 @@ using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.Units;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,7 @@ builder.AddModeratoBearer();
 // in the host project: the XML comment generator intercepts this call
 builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
+builder.Services.AddModeratoUnits();   // units below the tenant: Region, Branch
 
 // <snippet:adapters-chosen-in-code>
 // The host's own settings: options with a Section constant, validated on start; read here, before the container exists.

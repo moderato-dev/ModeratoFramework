@@ -1,0 +1,19 @@
+#nullable enable
+const Moderato.EntityFrameworkCore.Units.UnitOwnership.QueryFilterName = "Moderato.Unit" -> string!
+Moderato.EntityFrameworkCore.Units.IUnitIsolatedDbContext
+Moderato.EntityFrameworkCore.Units.IUnitIsolatedDbContext.UnitIsolation.get -> Moderato.EntityFrameworkCore.Units.UnitIsolation!
+Moderato.EntityFrameworkCore.Units.UnitIsolation
+Moderato.EntityFrameworkCore.Units.UnitIsolation.UnitIsolation(Moderato.Units.IUnitContext! unitContext) -> void
+Moderato.EntityFrameworkCore.Units.UnitIsolationDbContextOptionsBuilderExtensions
+Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder
+Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder.WithHigherUnitsUpTo<THigher>() -> Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder!
+Moderato.EntityFrameworkCore.Units.UnitOwnership
+static Moderato.EntityFrameworkCore.Units.UnitIsolationDbContextOptionsBuilderExtensions.UseUnitIsolation(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
+static Moderato.EntityFrameworkCore.Units.UnitIsolationDbContextOptionsBuilderExtensions.UseUnitIsolation<TContext>(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>! optionsBuilder) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.DeclaresUnit(this Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType! entityType) -> bool
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsOwnedBy<TUnit>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder! builder) -> Moderato.EntityFrameworkCore.Units.UnitOwnedBuilder!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsSharedAcrossUnits(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.IsUnit<TUnit>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TUnit!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TUnit!>!
+static Moderato.EntityFrameworkCore.Units.UnitOwnership.KeyOf<TUnit>() -> string!
+Moderato.EntityFrameworkCore.Units.UnitIdConverter
+Moderato.EntityFrameworkCore.Units.UnitIdConverter.UnitIdConverter() -> void

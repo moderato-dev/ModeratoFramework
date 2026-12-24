@@ -19,6 +19,7 @@
 - [ ] Read stores: optional filters with `WhereIf` (MOD0404), stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
 - [ ] Tenant, trace context, audit scope handled by infrastructure.
+- [ ] App with units: every entity `IsOwnedBy<TUnit>()` or `IsSharedAcrossUnits()` with a reason; higher units stored only when lists need them.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
 - [ ] One `SaveChanges` per use case (MOD0405, `HandlersWriteThroughOneRepository`); a call to an external service passes an idempotency key where the provider supports it (`MessageId`, or a key of the aggregate); subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
 - [ ] Long-running process: the option fits the decision guide (`long-running-processes.md`, ADR-0041); every wait on something outside the app has a deadline; a refusal is answered with an event, not dead-lettered; a repeated or late answer changes nothing or is compensated.
