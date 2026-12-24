@@ -34,6 +34,8 @@ public sealed record AccountsQuery : PageRequest
     public bool IsClosedIncluded { get; init; }
 
     public int MinimumBalance { get; init; }
+
+    public SortDirection Direction { get; init; }
 }
 
 public sealed record EligibleCustomersQuery : PageRequest

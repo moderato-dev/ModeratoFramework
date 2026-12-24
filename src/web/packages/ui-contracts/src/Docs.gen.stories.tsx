@@ -29,6 +29,7 @@ export const Spinner: Story = { render: () => <ContractDocs name="Spinner" /> };
 export const Progress: Story = { render: () => <ContractDocs name="Progress" /> };
 export const Alert: Story = { render: () => <ContractDocs name="Alert" /> };
 export const Badge: Story = { render: () => <ContractDocs name="Badge" /> };
+export const StatusBadge: Story = { render: () => <ContractDocs name="StatusBadge" /> };
 export const ToastProvider: Story = { render: () => <ContractDocs name="ToastProvider" /> };
 export const Stack: Story = { render: () => <ContractDocs name="Stack" /> };
 export const Grid: Story = { render: () => <ContractDocs name="Grid" /> };

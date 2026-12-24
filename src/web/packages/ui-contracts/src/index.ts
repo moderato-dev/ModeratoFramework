@@ -7,6 +7,7 @@ export * from './feedback/Alert/Alert.contract.js';
 export * from './feedback/Badge/Badge.contract.js';
 export * from './feedback/Progress/Progress.contract.js';
 export * from './feedback/Spinner/Spinner.contract.js';
+export * from './feedback/StatusBadge/StatusBadge.contract.js';
 export * from './feedback/ToastProvider/ToastProvider.contract.js';
 export * from './fields/Checkbox/Checkbox.contract.js';
 export * from './fields/Combobox/Combobox.contract.js';

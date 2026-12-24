@@ -24,6 +24,7 @@ export const Spinner: UiComponents['Spinner'] = unboundComponent('Spinner');
 export const Progress: UiComponents['Progress'] = unboundComponent('Progress');
 export const Alert: UiComponents['Alert'] = unboundComponent('Alert');
 export const Badge: UiComponents['Badge'] = unboundComponent('Badge');
+export const StatusBadge: UiComponents['StatusBadge'] = unboundComponent('StatusBadge');
 export const ToastProvider: UiComponents['ToastProvider'] = unboundComponent('ToastProvider');
 export const Stack: UiComponents['Stack'] = unboundComponent('Stack');
 export const Grid: UiComponents['Grid'] = unboundComponent('Grid');

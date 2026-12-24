@@ -7,6 +7,7 @@ import type { AlertProps } from './feedback/Alert/Alert.contract.js';
 import type { BadgeProps } from './feedback/Badge/Badge.contract.js';
 import type { ProgressProps } from './feedback/Progress/Progress.contract.js';
 import type { SpinnerProps } from './feedback/Spinner/Spinner.contract.js';
+import type { StatusBadgeProps } from './feedback/StatusBadge/StatusBadge.contract.js';
 import type { ToastProviderProps } from './feedback/ToastProvider/ToastProvider.contract.js';
 import type { CheckboxProps } from './fields/Checkbox/Checkbox.contract.js';
 import type { ComboboxProps } from './fields/Combobox/Combobox.contract.js';
@@ -58,6 +59,7 @@ export interface UiComponents {
   Progress: ComponentType<ProgressProps>;
   Alert: ComponentType<AlertProps>;
   Badge: ComponentType<BadgeProps>;
+  StatusBadge: ComponentType<StatusBadgeProps>;
   /** Hosts the toast region and provides `useToast` (via `ToastContext`). */
   ToastProvider: ComponentType<ToastProviderProps>;
   Stack: ComponentType<StackProps>;
@@ -97,6 +99,7 @@ export const contractNames = [
   'Progress',
   'Alert',
   'Badge',
+  'StatusBadge',
   'ToastProvider',
   'Stack',
   'Grid',

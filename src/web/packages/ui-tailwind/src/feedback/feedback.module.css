@@ -49,7 +49,15 @@
 }
 
 .badge {
-  @apply inline-flex items-center rounded-full px-2 py-0.5 text-sm font-medium;
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-medium;
+}
+.badge__icon {
+  @apply size-3.5 shrink-0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .badge--neutral {
   @apply bg-neutral-subtle text-text;

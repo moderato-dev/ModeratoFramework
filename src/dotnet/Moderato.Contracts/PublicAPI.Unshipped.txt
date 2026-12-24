@@ -45,3 +45,6 @@ const Moderato.Contracts.StringLengths.Email = 256 -> int
 const Moderato.Contracts.StringLengths.Name = 128 -> int
 const Moderato.Contracts.StringLengths.Url = 2048 -> int
 Moderato.Contracts.StringLengths
+Moderato.Contracts.SortDirection
+Moderato.Contracts.SortDirection.Ascending = 0 -> Moderato.Contracts.SortDirection
+Moderato.Contracts.SortDirection.Descending = 1 -> Moderato.Contracts.SortDirection

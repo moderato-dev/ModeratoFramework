@@ -2,3 +2,4 @@
 Moderato.EntityFrameworkCore.Querying.QueryableExtensions
 static Moderato.EntityFrameworkCore.Querying.QueryableExtensions.ToPagedResultAsync<T, TResult>(this System.Linq.IOrderedQueryable<T>! source, Moderato.Contracts.PageRequest! request, System.Linq.Expressions.Expression<System.Func<T, TResult>!>! projection, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Contracts.PagedResult<TResult>!>!
 static Moderato.EntityFrameworkCore.Querying.QueryableExtensions.WhereIf<T>(this System.Linq.IQueryable<T>! source, bool isApplied, System.Linq.Expressions.Expression<System.Func<T, bool>!>! predicate) -> System.Linq.IQueryable<T>!
+static Moderato.EntityFrameworkCore.Querying.QueryableExtensions.OrderBy<T, TKey>(this System.Linq.IQueryable<T>! source, System.Linq.Expressions.Expression<System.Func<T, TKey>!>! keySelector, Moderato.Contracts.SortDirection direction) -> System.Linq.IOrderedQueryable<T>!

@@ -12,17 +12,22 @@ public sealed class CustomerAccountsReadStore(
 ) : ICustomerAccountsReadStore
 {
     // <snippet:read-store>
-    // optional filters with WhereIf; ordered, counted, paged and projected in SQL by the aggregate's ToListItem.
+    // optional filters with WhereIf, the user's sort; counted, paged and projected in SQL.
     public async Task<PagedResult<AccountListItem>?> GetAsync(
         CustomerId customerId, CustomerAccountsQuery query, CancellationToken cancellationToken)
     {
         if (!await db.Customers.AnyAsync(c => c.Id == customerId, cancellationToken))
             return null;
 
-        return await db.Accounts.AsNoTracking()
+        var accounts = db.Accounts.AsNoTracking()
             .Where(a => a.CustomerId == customerId)
-            .WhereIf(!query.IsClosedIncluded, a => !a.IsClosed)
-            .OrderBy(a => a.OpenedAt).ThenBy(a => a.Id)
+            .WhereIf(!query.IsClosedIncluded, a => !a.IsClosed);
+        var sorted = query.Sort switch
+        {
+            AccountSort.Balance => accounts.OrderBy(a => a.Balance, query.Direction),
+            _ => accounts.OrderBy(a => a.OpenedAt, query.Direction),
+        };
+        return await sorted.ThenBy(a => a.Id)
             .ToPagedResultAsync(query, AccountMappings.ToListItem, cancellationToken);
     }
     // </snippet:read-store>

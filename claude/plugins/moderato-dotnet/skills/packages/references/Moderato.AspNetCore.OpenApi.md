@@ -76,7 +76,7 @@ Host `.csproj`:
 |`ProducesProblem`/`ProducesValidationProblem`|`application/problem+json`; `ProblemDetails` and `HttpValidationProblemDetails` get `code`, `messageKey`, `parameters`, `traceId`, an example on every member|
 |`IRequestHeaderMetadata` (`RequireIfMatch`, `RequireIdempotencyKey`, `ProducesETag`)|Header parameter (`required`, description), once per name|
 |`IResponseHeaderMetadata`|Header on the named responses (none: 2xx and 304): `ETag`, `Idempotent-Replayed`, `Retry-After` (409)|
-|`[AsParameters] PageRequest`|`Page`/`PageSize` optional with `default` 1/25; each query parameter gets its property's summary and example|
+|`[AsParameters] PageRequest`|`Page`/`PageSize` optional with `default` 1/25; other non-nullable properties optional too (the host fills in the initializer value); each query parameter gets its property's summary and example|
 |Endpoint name (`WithName`)|`operationId`; the HEAD operation of a GET + HEAD endpoint (`MapGetAndHead`) gets `Head` + the name without `Get` (`GetSeat` → `HeadSeat`)|
 |Two contract types with one simple name (two modules' `TicketType`)|Building the document fails naming both types: rename one (module prefix) or set `CreateSchemaReferenceId` in `configure`|
 |`SchemaProperties`|Every component property, ordered; a `$ref`, or a list or map of one, counts as having an example|

@@ -1,7 +1,8 @@
 import type { TableColumn } from '@moderato-dev/ui-contracts';
-import { Table } from '@moderato-dev/ui-contracts/components';
+import { Table, TextField } from '@moderato-dev/ui-contracts/components';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderUi } from '../../testing/render.js';
 
@@ -160,5 +161,58 @@ describe('Table', () => {
       />,
     );
     expect(screen.getByRole('status')).toHaveTextContent('Loading…');
+  });
+
+  describe('with filters', () => {
+    function FilteredAccounts({ onClear }: { onClear?: () => void }) {
+      const [name, setName] = useState('x');
+      return (
+        <Table
+          caption="Accounts"
+          columns={columns}
+          rows={name === '' ? rows : []}
+          getRowId={(a) => a.id}
+          filters={<TextField name="name" label="Name" value={name} onChange={setName} />}
+          onClearFilters={
+            name === ''
+              ? undefined
+              : () => {
+                  setName('');
+                  onClear?.();
+                }
+          }
+          emptyState="No accounts yet"
+          testId="accounts"
+        />
+      );
+    }
+
+    it('shows them in a named group before the grid', () => {
+      renderUi(<FilteredAccounts />);
+      const group = screen.getByRole('group', { name: 'Filters' });
+      expect(within(group).getByRole('textbox', { name: 'Name' })).toBeInTheDocument();
+      expect(
+        group.compareDocumentPosition(screen.getByRole('grid')) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('says that nothing matches instead of that the list is empty', () => {
+      renderUi(<FilteredAccounts />);
+      expect(screen.getByRole('grid')).toHaveTextContent('Nothing matches these filters.');
+      expect(screen.queryByText('No accounts yet')).not.toBeInTheDocument();
+    });
+
+    it('clears them with the keyboard and moves the focus to the first field', async () => {
+      const onClear = vi.fn();
+      renderUi(<FilteredAccounts onClear={onClear} />);
+      await userEvent.tab();
+      await userEvent.tab();
+      expect(screen.getByTestId('accounts-clear-filters')).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      expect(onClear).toHaveBeenCalledOnce();
+      expect(screen.getAllByRole('rowheader')).toHaveLength(2);
+      expect(screen.queryByTestId('accounts-clear-filters')).not.toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+    });
   });
 });
