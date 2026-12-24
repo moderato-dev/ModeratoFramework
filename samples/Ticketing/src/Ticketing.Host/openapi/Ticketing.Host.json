@@ -2054,9 +2054,17 @@
         "tags": [
           "Reservations"
         ],
-        "summary": "Counts the tenants whose value would be above a new limit.",
+        "summary": "Counts the tenants whose value no longer fits; takes the values of the change.",
         "operationId": "CountTenantsToCorrect",
         "parameters": [
+          {
+            "name": "maxSeatsPerOrder",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
           {
             "name": "highestMaxSeatsPerOrder",
             "in": "query",
@@ -2104,9 +2112,17 @@
         "tags": [
           "Reservations"
         ],
-        "summary": "Counts the tenants whose value would be above a new limit.",
+        "summary": "Counts the tenants whose value no longer fits; takes the values of the change.",
         "operationId": "HeadCountTenantsToCorrect",
         "parameters": [
+          {
+            "name": "maxSeatsPerOrder",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
           {
             "name": "highestMaxSeatsPerOrder",
             "in": "query",

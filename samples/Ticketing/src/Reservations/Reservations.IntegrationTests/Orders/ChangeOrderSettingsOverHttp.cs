@@ -99,9 +99,7 @@ public sealed class ChangeOrderSettingsOverHttp(
         await ChangeAsync(acme, 9);
         var request = new ChangePlatformOrderSettingsRequest { MaxSeatsPerOrder = 2, HighestMaxSeatsPerOrder = 6 };
 
-        using var count = await platform.GetAsync(
-            new Uri($"{PlatformRoute}/tenants-to-correct?highestMaxSeatsPerOrder=6", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        using var count = await CountAsync(platform, "maxSeatsPerOrder=2&highestMaxSeatsPerOrder=6");
         using var undecided = await platform.PutAsJsonAsync(
             PlatformRoute,
             request,
@@ -115,6 +113,31 @@ public sealed class ChangeOrderSettingsOverHttp(
         Assert.Equal(1, (await count.ReadAsync<TenantsToCorrectResponse>()).Tenants);
         await undecided.AssertProblemAsync(HttpStatusCode.Conflict, "settings.correction-required");
         Assert.Equal(2, await MaximumAsync(acme));
+    }
+
+    [Theory]
+    [InlineData("maxSeatsPerOrder=5&")]
+    [InlineData("")]
+    public async Task The_count_takes_the_planned_default_instead_of_the_stored_one_above_the_new_limit(string planned)
+    {
+        using var platform = PlatformAdmin();
+        using var acme = TenantAdmin();
+        await ChangePlatformAsync(platform, new() { MaxSeatsPerOrder = 8 });
+        await ChangeAsync(acme, 9);
+
+        using var count = await CountAsync(platform, $"{planned}highestMaxSeatsPerOrder=6");
+
+        Assert.Equal(1, (await count.ReadAsync<TenantsToCorrectResponse>()).Tenants);
+    }
+
+    [Fact]
+    public async Task The_count_refuses_a_planned_default_above_the_new_limit_on_its_field()
+    {
+        using var platform = PlatformAdmin();
+
+        using var refused = await CountAsync(platform, "maxSeatsPerOrder=8&highestMaxSeatsPerOrder=6");
+
+        await refused.AssertValidationProblemAsync("maxSeatsPerOrder");
     }
 
     [Theory]
@@ -170,6 +193,11 @@ public sealed class ChangeOrderSettingsOverHttp(
             TestContext.Current.CancellationToken);
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
     }
+
+    private static Task<HttpResponseMessage> CountAsync(HttpClient client, string query) =>
+        client.GetAsync(
+            new Uri($"{PlatformRoute}/tenants-to-correct?{query}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
     private static async Task<int> MaximumAsync(HttpClient client) => (await SettingsAsync(client)).MaxSeatsPerOrder;
 

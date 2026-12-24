@@ -9,11 +9,11 @@ public sealed class CountTenantsToCorrectHandler(
 )
 {
     public async Task<Result<TenantsToCorrectResponse, ChangeSettingsError>> HandleAsync(
-        int highestMaxSeatsPerOrder,
+        ChangePlatformOrderSettingsRequest planned,
         CancellationToken cancellationToken)
     {
         var tenants = await settings.CountTenantsToCorrectAsync<OrderSettings>(
-            change => change.Limit(s => s.MaxSeatsPerOrder, SettingLimit.AtMost(highestMaxSeatsPerOrder)),
+            change => change.Apply(planned),
             cancellationToken);
         return tenants.Map(count => new TenantsToCorrectResponse { Tenants = count });
     }

@@ -6,5 +6,6 @@
  */
 
 export type CountTenantsToCorrectParams = {
+  maxSeatsPerOrder?: number;
   highestMaxSeatsPerOrder: number;
 };

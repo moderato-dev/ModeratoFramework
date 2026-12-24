@@ -382,7 +382,7 @@ export const getCountTenantsToCorrectUrl = (params: CountTenantsToCorrectParams,
 }
 
 /**
- * @summary Counts the tenants whose value would be above a new limit.
+ * @summary Counts the tenants whose value no longer fits; takes the values of the change.
  */
 export const countTenantsToCorrect = async (params: CountTenantsToCorrectParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantsToCorrectResponse> => {
 
@@ -412,7 +412,7 @@ export const getHeadCountTenantsToCorrectUrl = (params: HeadCountTenantsToCorrec
 }
 
 /**
- * @summary Counts the tenants whose value would be above a new limit.
+ * @summary Counts the tenants whose value no longer fits; takes the values of the change.
  */
 export const headCountTenantsToCorrect = async (params: HeadCountTenantsToCorrectParams, options?: Parameters<typeof apiFetch>[1]): Promise<TenantsToCorrectResponse> => {
 

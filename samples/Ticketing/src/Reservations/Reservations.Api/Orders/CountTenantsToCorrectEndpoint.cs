@@ -18,17 +18,26 @@ public sealed class CountTenantsToCorrectEndpoint : IEndpoint
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/platform/settings/orders/tenants-to-correct",
             (
+                [FromQuery] int? maxSeatsPerOrder,
                 [FromQuery] int highestMaxSeatsPerOrder,
                 [FromServices] CountTenantsToCorrectHandler handler,
                 CancellationToken cancellationToken) =>
-                handler.HandleAsync(highestMaxSeatsPerOrder, cancellationToken).ToOk(
+                handler.HandleAsync(
+                    new()
+                    {
+                        MaxSeatsPerOrder = maxSeatsPerOrder,
+                        HighestMaxSeatsPerOrder = highestMaxSeatsPerOrder,
+                    },
+                    cancellationToken).ToOk(
                     error => error switch
                     {
+                        SettingsErrors.Invalid e => Problems.Validation(e, nameof(maxSeatsPerOrder)),
+                        SettingsErrors.OutsideLimit e => Problems.Validation(e, nameof(maxSeatsPerOrder)),
                         SettingsErrors.LimitWidened e => Problems.Validation(e, nameof(highestMaxSeatsPerOrder)),
                         _ => Problems.From(error),
                     }))
            .WithName("CountTenantsToCorrect")
-           .WithSummary("Counts the tenants whose value would be above a new limit.")
+           .WithSummary("Counts the tenants whose value no longer fits; takes the values of the change.")
            .RequireAuthorization(ReservationsPermissions.SettingsManagePlatform)
            .SkipTenantResolution()
            .Produces<TenantsToCorrectResponse>()

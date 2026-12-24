@@ -56,7 +56,7 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 - A limit holds for the layer itself and the ones after it; a layer can only narrow what is above it. A setting with a limit always has a value: `null` never fits.
 - `Lock`: later layers follow this layer's value. Their own values stay stored and count again after `Unlock`.
 - The value in use always fits, also when the stored one does not: a number or `TimeSpan` becomes the nearest allowed value, a choice or list the inherited one.
-- Tightened by the platform: first ask `ISettingsWriter.CountTenantsToCorrectAsync(change)`; tenants above it need `change.Correct(s => s.X, SettingCorrection.Nearest)` (number or duration with a range) or `.Reset`, else `settings.correction-required`. A job corrects them within 5 minutes, audited.
+- Tightened by the platform: first ask `ISettingsWriter.CountTenantsToCorrectAsync(change)` with the same full change as the save, `Set`/`Reset` included: a stored platform value above the new limit is otherwise refused (`settings.outside-limit`). Tenants above it need `change.Correct(s => s.X, SettingCorrection.Nearest)` (number or duration with a range) or `.Reset`, else `settings.correction-required`. A job corrects them within 5 minutes, audited.
 - Tightened in code: add the same choice, once, to the app's Migrator, after `.AddSettings()`: `.CorrectSettings("2026-12-24 fewer seats", "Reservations:Orders:MaxSeatsPerOrder", SettingLimit.AtMost(6), SettingCorrection.Nearest)`. Never rename or reuse the name.
 - A tenant's limit or lock is for its users; it takes effect with the user layer (not built yet).
 
