@@ -34,10 +34,199 @@
           }
         }
       }
+    },
+    "/api/moderato/audit/scopes/{scopeId}/tree": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "GetAuditScopeTree",
+        "parameters": [
+          {
+            "name": "scopeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditScopeTree"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/access": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "GetAuditAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditAccess"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/units": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditUnits",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditFilterOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/users": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditUsers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditFilterOptions"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AuditAccess": {
+        "required": [
+          "modules",
+          "hasUnits",
+          "hasUserNames"
+        ],
+        "type": "object",
+        "properties": {
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The modules with records the caller may see, in at least one unit."
+          },
+          "hasUnits": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether `GET /audit/units` has units to filter on."
+          },
+          "hasUserNames": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether `GET /audit/users` finds users by name: the app knows the names, and the caller has a right for the whole tenant."
+          }
+        },
+        "description": "What the caller may see of the audit log, as `GET /audit/access` returns it: nothing is an empty list of modules, not a 403."
+      },
+      "AuditFilterOption": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
+            "type": "string",
+            "description": "The ID, as the filter takes it."
+          },
+          "name": {
+            "examples": [
+              "North / Shop 1"
+            ],
+            "type": "string",
+            "description": "The name; of a unit after those above it."
+          }
+        },
+        "description": "One user or unit."
+      },
+      "AuditFilterOptions": {
+        "required": [
+          "items",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditFilterOption"
+            },
+            "description": "The first ones, by name."
+          },
+          "hasMore": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether there are more: search to find them."
+          }
+        },
+        "description": "The users or units to filter the audit log on, as `GET /audit/users` and `GET /audit/units` return them."
+      },
       "AuditRecordItem": {
         "required": [
           "recordId",
@@ -121,6 +310,16 @@
             ],
             "description": "The user ID; `null` for system work and an anonymous caller."
           },
+          "userName": {
+            "examples": [
+              "Jos Peeters"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that user, if the app knows it."
+          },
           "systemActor": {
             "examples": [
               null
@@ -140,6 +339,16 @@
               "string"
             ],
             "description": "The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if any."
+          },
+          "triggeredByUserName": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that user, if the app knows it."
           },
           "tenantId": {
             "examples": [
@@ -183,6 +392,16 @@
             "description": "The ID of the unit the work belongs to, if any.",
             "format": "uuid"
           },
+          "unitName": {
+            "examples": [
+              "North / Shop 1"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that unit after those above it, if it still exists."
+          },
           "actingForUserId": {
             "examples": [
               null
@@ -192,6 +411,16 @@
               "string"
             ],
             "description": "The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any."
+          },
+          "actingForUserName": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that user, if the app knows it."
           },
           "sessionId": {
             "examples": [
@@ -270,7 +499,7 @@
             "description": "App-specific data (the model of an AI call); empty when the app adds none."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name)."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client). Names of users and units are looked up when it is read, never stored."
       },
       "AuditRecordsQuery": {
         "type": "object",
@@ -494,6 +723,39 @@
           }
         },
         "description": "The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
+      },
+      "AuditScopeTree": {
+        "required": [
+          "rootScopeId",
+          "records",
+          "isTruncated"
+        ],
+        "type": "object",
+        "properties": {
+          "rootScopeId": {
+            "examples": [
+              "0193a6f2-7c40-7a11-8c3e-1d2f4b6a8e90"
+            ],
+            "type": "string",
+            "description": "The highest scope found above the asked one. It can have no record of its own.",
+            "format": "uuid"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRecordItem"
+            },
+            "description": "The records the caller may see, oldest first."
+          },
+          "isTruncated": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the tree is larger than what is returned."
+          }
+        },
+        "description": "Everything that followed from one business action, as `GET /audit/scopes/{scopeId}/tree` returns it: its child scopes, and the events and jobs after it. The client nests the records on `parentScopeId`."
       },
       "AuditWireChildRow": {
         "required": [

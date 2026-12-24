@@ -9,7 +9,7 @@ import type { AuditRecordItemScopeParameters } from './auditRecordItemScopeParam
 import type { AuditWireFieldChange } from './auditWireFieldChange.js';
 
 /**
- * One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name).
+ * One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client). Names of users and units are looked up when it is read, never stored.
  */
 export interface AuditRecordItem {
   /** The record ID (unique; the idempotency key of the delivery). */
@@ -38,6 +38,11 @@ export interface AuditRecordItem {
      */
   userId?: string | null;
   /**
+     * The name of that user, if the app knows it.
+     * @nullable
+     */
+  userName?: string | null;
+  /**
      * What did it without a user: a job, a message handler, an integration; `null` for a user.
      * @nullable
      */
@@ -47,6 +52,11 @@ export interface AuditRecordItem {
      * @nullable
      */
   triggeredByUserId?: string | null;
+  /**
+     * The name of that user, if the app knows it.
+     * @nullable
+     */
+  triggeredByUserName?: string | null;
   /**
      * The tenant ID; `null` without a tenant.
      * @nullable
@@ -68,10 +78,20 @@ export interface AuditRecordItem {
      */
   unitId?: string | null;
   /**
+     * The name of that unit after those above it, if it still exists.
+     * @nullable
+     */
+  unitName?: string | null;
+  /**
      * The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any.
      * @nullable
      */
   actingForUserId?: string | null;
+  /**
+     * The name of that user, if the app knows it.
+     * @nullable
+     */
+  actingForUserName?: string | null;
   /**
      * The ID of the sign-in session, if any; the session keeps the IP address and the device.
      * @nullable
