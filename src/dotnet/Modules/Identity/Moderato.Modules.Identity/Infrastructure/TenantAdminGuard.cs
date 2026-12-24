@@ -2,7 +2,7 @@ using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",

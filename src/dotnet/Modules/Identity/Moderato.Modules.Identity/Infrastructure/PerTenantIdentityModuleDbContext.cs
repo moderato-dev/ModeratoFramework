@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Domain;
 using Moderato.MultiTenancy.Abstractions;
 
-namespace Moderato.Modules.Identity;
+namespace Moderato.Modules.Identity.Infrastructure;
 
 // ADR-0062: the tenant stands next to the user, its logins and its roles, never inside an id or a key they carry.
 // Without a tenant (host scope): the users of the platform.

@@ -1,30 +1,30 @@
 #nullable enable
-Moderato.Modules.Identity.IdentityModuleBuilder
-Moderato.Modules.Identity.IdentityModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.IdentityModuleBuilder!
-Moderato.Modules.Identity.IdentityModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Identity.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions
-Moderato.Modules.Identity.IdentityModuleTables
-const Moderato.Modules.Identity.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
-const Moderato.Modules.Identity.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
-const Moderato.Modules.Identity.IdentityModuleTables.Schema = "identity" -> string!
-static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
-Moderato.Modules.Identity.IdentityModuleBuilder.UseUsersPerTenant() -> Moderato.Modules.Identity.IdentityModuleBuilder!
-Moderato.Modules.Identity.IdentityModuleUser
-Moderato.Modules.Identity.IdentityModuleUser.DisplayName.get -> string!
-Moderato.Modules.Identity.IdentityModuleUser.DisplayName.set -> void
-Moderato.Modules.Identity.IdentityModuleUser.IdentityModuleUser() -> void
-Moderato.Modules.Identity.IdentityModuleUser.IdentityModuleUser(string! userName) -> void
-Moderato.Modules.Identity.IdentityModuleUser.IsEnabled.get -> bool
-Moderato.Modules.Identity.IdentityModuleUser.IsEnabled.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleTables
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.Schema = "identity" -> string!
+static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseUsersPerTenant() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.get -> string!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IdentityModuleUser() -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IdentityModuleUser(string! userName) -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.get -> bool
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.set -> void
 Moderato.Modules.Identity.IdentityModule
 Moderato.Modules.Identity.IdentityModule.IdentityModule() -> void
 Moderato.Modules.Identity.IdentityModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 Moderato.Modules.Identity.IdentityModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
 Moderato.Modules.Identity.IdentityModule.Name.get -> string!
-Moderato.Modules.Identity.IdentityModuleBuilder.ManageRoles(System.Action<Moderato.Modules.Identity.ManagedRolesBuilder!>? configure = null) -> Moderato.Modules.Identity.IdentityModuleBuilder!
-Moderato.Modules.Identity.ManagedRolesBuilder
-Moderato.Modules.Identity.ManagedRolesBuilder.AllowOwnRoles(Moderato.AspNetCore.Identity.RoleLevels levels) -> Moderato.Modules.Identity.ManagedRolesBuilder!
-Moderato.Modules.Identity.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.ManagedRolesBuilder!
-Moderato.Modules.Identity.ManagedRolesBuilder.UseUnits<TUnits>() -> Moderato.Modules.Identity.ManagedRolesBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageRoles(System.Action<Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder
+Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.AllowOwnRoles(Moderato.AspNetCore.Identity.RoleLevels levels) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
+Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
+Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.UseUnits<TUnits>() -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!
-Moderato.Modules.Identity.ManagedRolesBuilder.UseTenantAdminRole(string! role) -> Moderato.Modules.Identity.ManagedRolesBuilder!
+Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.UseTenantAdminRole(string! role) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!

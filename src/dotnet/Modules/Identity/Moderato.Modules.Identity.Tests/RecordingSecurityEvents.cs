@@ -8,6 +8,7 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Context;
+using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 
