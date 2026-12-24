@@ -13,4 +13,5 @@ export const CancellationReason = {
   ByBackOffice: 'ByBackOffice',
   PaymentFailed: 'PaymentFailed',
   PerformanceCancelled: 'PerformanceCancelled',
+  AccessLost: 'AccessLost',
 } as const;

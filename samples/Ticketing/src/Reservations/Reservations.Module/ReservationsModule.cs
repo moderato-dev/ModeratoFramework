@@ -11,6 +11,7 @@ using Moderato.Jobs.Abstractions;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Modules.Identity.Contracts;
 using Moderato.StronglyTypedValues;
 using Payments.Application.Contracts.Payments;
 using Reservations.Api.DiscountCodes;
@@ -94,6 +95,8 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
             // Payments' payments
             .On<PaymentSucceededIntegrationEvent>().HandleWith<RecordSucceededPayment>()
             .On<PaymentFailedIntegrationEvent>().HandleWith<RecordFailedPayment>()
+            // The app users of the identity module
+            .On<AppUserRolesChangedIntegrationEvent>().HandleWith<CancelOrdersOfCustomerWithoutRoles>()
             // Its own events: the effects on the other aggregates, each in its own transaction
             .On<OrderPlacedIntegrationEvent>().ScheduleTimeout<ExpireHoldJob, ExpireHoldArgs>(
                 e => new(e.OrderId),
