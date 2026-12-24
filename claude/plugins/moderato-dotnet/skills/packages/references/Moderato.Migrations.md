@@ -49,7 +49,7 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |`BffSessionStoreMigrations.MigrateUp(connectionString)`|The BFF session table `bff.Sessions` (layout of `dotnet sql-cache create`, [Moderato.AspNetCore.Bff.SqlServer](Moderato.AspNetCore.Bff.SqlServer.md)), history `bff.VersionInfo`; in the Migrator: `.AddBffSessions()`|
 
 ## Connection strings
-- One per database: `ConnectionStrings:<Module>` (the name in `<M>Names.ConnectionStringName`; `Audit`, `Identity`, `Jobs` for the framework), else `ConnectionStrings:Default`. One database for the whole app: only `Default`. The host reads the same names.
+- One per database: `ConnectionStrings:<Module>` (the name in `<M>Names.ConnectionStringName`; `Audit`, `Identity`, `Jobs` for the framework), else `ConnectionStrings:Default`. One database for the whole app: only `Default`. The host reads the same names: every registration passes the fallback (`UseHangfire("Jobs", fallbackName: "Default")`, `UseSqlServerConnectionString("Audit", fallbackName: "Default")`).
 - Authentication is part of the connection string, native to SqlClient; no code per kind:
 
 |Runner|Connection string|
@@ -58,7 +58,7 @@ Full migration: [example-infrastructure.md](../../dotnet-backend/references/exam
 |Windows, domain account|`Server=sql01;Database=app;Integrated Security=true`|
 |Azure (pipeline, Container Apps job) with a managed identity|`Server=tcp:<server>.database.windows.net;Database=app;Authentication=Active Directory Managed Identity;User Id=<client id of a user-assigned identity>`|
 
-- The runner supplies them as environment variables (`ConnectionStrings__Catalog`) or from Key Vault; never in a committed appsettings file; locally `start-sql.sh` writes them into the user secrets.
+- The runner supplies them as environment variables (`ConnectionStrings__Catalog`) or from Key Vault; never in a committed appsettings file; locally `start-sql.sh` writes `Default` into the user secrets.
 - The Migrator's identity needs DDL and data rights (`db_ddladmin` + `db_datareader` + `db_datawriter`, or `db_owner`): it creates the schemas and tables and writes `<schema>.VersionInfo`. The host's identity needs data rights only. Creating a missing database (Development only) needs `CREATE DATABASE` on the server.
 
 ## Rules

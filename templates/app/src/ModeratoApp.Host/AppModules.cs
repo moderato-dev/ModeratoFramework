@@ -70,7 +70,8 @@ public static class AppModules
             else
                 jobs.UseHangfire(
                     HostSettings.JobsConnectionStringName,
-                    hangfire => hangfire.IsServerEnabled = !hasWorker);
+                    hangfire => hangfire.IsServerEnabled = !hasWorker,
+                    fallbackName: HostSettings.DefaultConnectionStringName);
 #else
             jobs.UseInMemory(inMemory => inMemory.IsWorkerEnabled = host.IsJobsWorkerEnabled);
 #endif

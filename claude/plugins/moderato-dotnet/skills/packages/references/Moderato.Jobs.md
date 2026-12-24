@@ -42,7 +42,7 @@ builder.AddModeratoJobs(j =>
 |Module's jobs added twice; name, args type or recurring ID twice|`InvalidOperationException`|
 |`AddRecurring` for args without a job in the module; Windows or unknown time zone|`InvalidOperationException` / `ArgumentException`|
 |No adapter, two adapters, `AddModeratoJobs` twice|`InvalidOperationException`|
-|`services.ReplaceModeratoJobsAdapter(j => j.UseHangfire("Jobs"))` after the host registered its services (test fixture, `ConfigureTestServices`)|The host's adapter and its services removed, the new one registered; jobs, retry policy, JSON options stay. Without `AddModeratoJobs`: `InvalidOperationException`|
+|`services.ReplaceModeratoJobsAdapter(j => j.UseHangfire("Jobs", fallbackName: "Default"))` after the host registered its services (test fixture, `ConfigureTestServices`)|The host's adapter and its services removed, the new one registered; jobs, retry policy, JSON options stay. Without `AddModeratoJobs`: `InvalidOperationException`|
 |Host start|Declarations added or updated; stored recurring IDs of this host's job modules that are no longer declared removed; other modules' IDs kept|
 |`PerTenant` declared without `ITenantCatalog`|`InvalidOperationException` at start|
 |Attempt throws, or returns `JobOutcome.Retry(error)` (`From` of a `ConcurrencyError`)|`Retry(delay)` until `MaxAttempts`, then `Dead(error)`; a returned error is `"<code>: <error>"`|

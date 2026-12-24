@@ -4,14 +4,14 @@ The production job adapter: Hangfire core 1.8 on SQL Server (schema `hangfire`) 
 
 ## Install
 1. `<PackageReference Include="Moderato.Jobs.Hangfire" />` in the host.
-2. `builder.AddModeratoJobs(j => j.UseHangfire("Jobs"))`: connection string `ConnectionStrings:Jobs`.
+2. `builder.AddModeratoJobs(j => j.UseHangfire("Jobs", fallbackName: "Default"))`: `ConnectionStrings:Jobs`, else `Default`, as the Migrator ([Connection strings](Moderato.Migrations.md#connection-strings)).
 3. Before the app starts: `.AddHangfire()` in the app's Migrator (generated when it references this package, [Moderato.Modularity.Generators](Moderato.Modularity.Generators.md)), which runs `HangfireJobsSchema.InstallAsync(connectionString, "hangfire", ct)` (DDL rights); or run `HangfireJobsSchema.GetInstallScript("hangfire")`.
 4. Optional dashboard: `app.MapModeratoJobsDashboard("ops.jobs")` (authorization policy required).
 
 ## Use
 ```csharp
 builder.Services.AddAuthorization();
-builder.Services.AddModeratoJobs(j => j.UseHangfire("Jobs", o => o.IsServerEnabled = false));   // web-only host: stores, never runs
+builder.Services.AddModeratoJobs(j => j.UseHangfire("Jobs", o => o.IsServerEnabled = false, fallbackName: "Default"));   // web-only host: stores, never runs
 app.MapModeratoJobsDashboard("ops.jobs");                // GET /hangfire, only for policy "ops.jobs"
 app.MapModeratoJobsDashboard("ops.jobs", "/ops/jobs");   // other path
 
@@ -47,7 +47,7 @@ await using var host = await HangfireContractHost.StartAsync(database, services 
 |Recurring after downtime|One occurrence (the first missed); next one computed from now|
 |Same declaration applied again|Next occurrence kept; a changed cron or zone recomputes it|
 |Recurring ID longer than 81 characters|`ArgumentException` (Hangfire key column is 100)|
-|Missing connection string|`InvalidOperationException` naming `ConnectionStrings:<name>`|
+|Missing connection string|`InvalidOperationException` naming `ConnectionStrings:<name>` and the fallback; a blank value does not fall back|
 |Hangfire logs|Forwarded to the running host's `ILoggerFactory`|
 |Hangfire globals (`JobStorage.Current`, global filters)|Not used; filters per host (no `AutomaticRetry`, no `CaptureCulture`)|
 
