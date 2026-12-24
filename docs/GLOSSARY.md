@@ -49,6 +49,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|
 |Verified client|An AI product on the allow-list (`VerifiedClients`), or one the app registered; the name of any other proves nothing|-|ADR-0066 (`McpClientSettings`)|
 |Permission group|Permissions the app offers to applications under one name (`read`, `propose`, `decide`); a call gets those of its groups that its user has too|OAuth scope|ADR-0066 (`AddPermissionGroup`)|
+|Consent|The user's answer to what an application may do: which permission groups, in which tenant; asked every time or remembered until something changes|OAuth consent; permanent authorization (OpenIddict)|ADR-0066 (`ConsentMemory`)|
 |Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
 |Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|

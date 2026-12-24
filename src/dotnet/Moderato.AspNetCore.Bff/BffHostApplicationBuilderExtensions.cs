@@ -182,7 +182,7 @@ public static class BffHostApplicationBuilderExtensions
             });
     }
 
-    private static IDistributedCache SessionCache(IServiceProvider provider) =>
+    internal static IDistributedCache SessionCache(IServiceProvider provider) =>
         provider.GetKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey)
         ?? provider.GetRequiredService<InMemorySessionCache>().Cache;
 

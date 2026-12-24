@@ -24,12 +24,12 @@ internal static class SignInFlowEndpoints
         var group = bff.MapGroup(BffDefaults.SignInSegment).AddEndpointFilter(RequireHeaderAsync);
         group.MapGet("", ShowAsync);
         group.MapPost("/restart", RestartAsync);
+        group.MapPost("/steps/{name}", CompleteStepAsync);
         if (!hasLocalAccounts)
             return;
 
         group.MapPost("/identifier", IdentifyAsync);
         group.MapPost("/password", CheckPasswordAsync);
-        group.MapPost("/steps/{name}", CompleteStepAsync);
     }
 
     // Also without a session cookie: another site cannot send the header, so it cannot sign anybody in (login CSRF).
@@ -53,8 +53,10 @@ internal static class SignInFlowEndpoints
         string? returnUrl,
         string? tenant)
     {
-        var ct = context.RequestAborted;
-        var flow = await flows.ReadAsync(context, ct);
+        if (await FindReturnStepAsync(context, returnUrl) is var (_, asked))
+            return TypedResults.Ok(asked);
+
+        var flow = await flows.ReadAsync(context, context.RequestAborted);
         return flow switch
         {
             null => TypedResults.Ok(await StartAsync(context, returnUrl, tenant)),
@@ -143,10 +145,20 @@ internal static class SignInFlowEndpoints
         string name,
         [FromBody] JsonElement input,
         SignInFlowStore flows,
-        LocalSignIn localSignIn)
+        string? returnUrl)
     {
+        if (await FindReturnStepAsync(context, returnUrl) is var (asker, asked))
+        {
+            if (asked.Step != name)
+                return OtherStep();
+
+            var answered = await asker.CompleteAsync(context, SignInPage.LocalPath(returnUrl), input);
+            return answered.Refusal ?? (answered.State is { } state ? TypedResults.Ok(state) : OtherStep());
+        }
+
         var ct = context.RequestAborted;
-        if (await flows.ReadAsync(context, ct) is not { UserId: { } userId } flow
+        if (context.RequestServices.GetService<LocalSignIn>() is not { } localSignIn
+            || await flows.ReadAsync(context, ct) is not { UserId: { } userId } flow
             || await localSignIn.FindAsync(userId, flow.SecurityStamp) is null
             || await NextStepAsync(context, flow) is not { } step
             || step.Name != name)
@@ -157,6 +169,19 @@ internal static class SignInFlowEndpoints
             context,
             result.Flow with { CompletedSteps = [.. flow.CompletedSteps, step.Name] },
             isChanged: true);
+    }
+
+    private static async Task<(IReturnStep Step, SignInState State)?> FindReturnStepAsync(
+        HttpContext context,
+        string? returnUrl)
+    {
+        foreach (var step in context.RequestServices.GetServices<IReturnStep>())
+        {
+            if (await step.FindAsync(context, SignInPage.LocalPath(returnUrl)) is { } state)
+                return (step, state);
+        }
+
+        return null;
     }
 
     // The only place that signs in: after the last step.

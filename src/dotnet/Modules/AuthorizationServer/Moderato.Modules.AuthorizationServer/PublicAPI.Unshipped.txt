@@ -117,3 +117,18 @@ const Moderato.Modules.AuthorizationServer.KnownMcpClients.ClaudeCode = "https:/
 const Moderato.Modules.AuthorizationServer.KnownMcpClients.Codex = "https://chatgpt.com/oauth/codex/client.json" -> string!
 const Moderato.Modules.AuthorizationServer.McpClientSettings.Section = "Moderato:AuthorizationServer:McpClients" -> string!
 static Moderato.Modules.AuthorizationServer.AuthorizationServerPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseConsentMemory(Moderato.Modules.AuthorizationServer.ConsentMemory memory) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerProblemCodes
+Moderato.Modules.AuthorizationServer.ConsentMemory
+Moderato.Modules.AuthorizationServer.ConsentMemory.AlwaysAsk = 0 -> Moderato.Modules.AuthorizationServer.ConsentMemory
+Moderato.Modules.AuthorizationServer.ConsentMemory.RememberUntilChanged = 1 -> Moderato.Modules.AuthorizationServer.ConsentMemory
+Moderato.Modules.AuthorizationServer.ConsentSettings
+Moderato.Modules.AuthorizationServer.ConsentSettings.ConsentSettings() -> void
+Moderato.Modules.AuthorizationServer.ConsentSettings.Memory.get -> Moderato.Modules.AuthorizationServer.ConsentMemory?
+Moderato.Modules.AuthorizationServer.ConsentSettings.Memory.set -> void
+Moderato.Modules.AuthorizationServer.IUserConnections.EndAsync(Moderato.AspNetCore.Identity.AppUserId user, string! clientId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.UnusedRefreshToken.get -> System.TimeSpan?
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.UnusedRefreshToken.set -> void
+const Moderato.Modules.AuthorizationServer.AuthorizationServerProblemCodes.PermissionGroupRequired = "authorization-server.permission-group-required" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerProblemCodes.TenantNotFound = "authorization-server.tenant-not-found" -> string!
+const Moderato.Modules.AuthorizationServer.ConsentSettings.Section = "Moderato:AuthorizationServer:Consent" -> string!

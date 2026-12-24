@@ -61,11 +61,11 @@ The server owns it (ADR-0069): every answer is the state to show, `{ step, metho
 |`GET /bff/sign-in?returnUrl=/x&tenant=<id>`|The step now. First `identifier`: `methods` = the schemes with a display name; `continueAs` = the signed-in user, else who signed in last through a provider (cookie `__Host-bff-user`, 30 days, gone after a sign-out)|
 |`POST /bff/sign-in/identifier` `{ userName, returnUrl, tenant }`|`password`, the same for an unknown user|
 |`POST /bff/sign-in/password` `{ password }`|The first step still needed, else `done` with `url` and the session cookie. Wrong password, unknown user, locked out: 400 `bff.credentials-refused` (one answer; the log has the reason, never a name or password). Over a limit: 429 `bff.sign-in-rate-limited` + `Retry-After`, password not checked|
-|`POST /bff/sign-in/steps/<name>`|Completes that step. `change-password` (`HasOneTimePassword`): `{ newPassword }`; refused: 400 `bff.password-refused` with `reasons`|
+|`POST /bff/sign-in/steps/<name>?returnUrl=/x`|Completes that step. `change-password` (`HasOneTimePassword`): `{ newPassword }`; refused: 400 `bff.password-refused` with `reasons`|
 |`POST /bff/sign-in/restart`|Forgets the flow: `identifier`|
 |A step that is not the one now|409 `bff.sign-in-step-mismatch`: no step can be skipped|
 
-The order of the steps is the framework's (`ISignInStep`, internal): own password, consent (#257). Own steps of a client app: not yet.
+The order of the steps is the framework's (`ISignInStep`, internal). A client that connects ([authorization server](Moderato.Modules.AuthorizationServer.md)) adds `choose-tenant` and `consent` (`IReturnStep`, internal): asked with or without a session, by the `returnUrl`, so every call to them carries it. Own steps of a client app: not yet.
 
 ## Session
 |Aspect|Choice|

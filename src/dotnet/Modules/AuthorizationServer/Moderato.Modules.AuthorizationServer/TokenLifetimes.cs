@@ -9,13 +9,16 @@ internal sealed class TokenLifetimes(
     IOptionsMonitor<AuthorizationServerOptions> options
 )
 {
-    public (TimeSpan AccessToken, TimeSpan RefreshToken) MaximumFor(string? tenantId)
+    public (TimeSpan AccessToken, TimeSpan RefreshToken, TimeSpan UnusedRefreshToken) MaximumFor(string? tenantId)
     {
         var settings = options.CurrentValue;
         List<MaximumTokenLifetimes> levels = [settings.MaximumLifetimes, settings.PlatformMaximumLifetimes];
         if (tenantId is not null && settings.TenantMaximumLifetimes.TryGetValue(tenantId, out var tenant))
             levels.Add(tenant);
 
-        return (levels.Min(level => level.AccessToken)!.Value, levels.Min(level => level.RefreshToken)!.Value);
+        return (
+            levels.Min(level => level.AccessToken)!.Value,
+            levels.Min(level => level.RefreshToken)!.Value,
+            levels.Min(level => level.UnusedRefreshToken)!.Value);
     }
 }

@@ -8,7 +8,7 @@ public sealed class AuthorizationServerOptions
     /// longest time a blocked user or a revoked token goes on.</summary>
     public TimeSpan? RememberTokenCheckFor { get; set; }
 
-    /// <summary>The app's maximum lifetimes. Both are required, no default.</summary>
+    /// <summary>The app's maximum lifetimes. All are required, no default.</summary>
     public MaximumTokenLifetimes MaximumLifetimes { get; set; } = new();
 
     /// <summary>The platform's maximum lifetimes; they can only shorten the app's.</summary>
@@ -47,4 +47,8 @@ public sealed class MaximumTokenLifetimes
     /// <summary>The longest a client stays connected without the user, counted from the moment the user connected it:
     /// refreshing does not extend it.</summary>
     public TimeSpan? RefreshToken { get; set; }
+
+    /// <summary>The longest a client stays connected while it does not refresh; every refresh starts it
+    /// again.</summary>
+    public TimeSpan? UnusedRefreshToken { get; set; }
 }

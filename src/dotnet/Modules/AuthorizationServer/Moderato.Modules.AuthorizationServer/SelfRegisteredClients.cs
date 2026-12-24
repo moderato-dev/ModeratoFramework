@@ -88,18 +88,31 @@ internal sealed class SelfRegisteredClients(
         await using var scope = scopes.CreateAsyncScope();
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var authorizations = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
-        var old = new List<(string Id, string ClientId)>();
+        var old = new List<(string Id, string ClientId, ClientSource Source)>();
         await foreach (var stored in manager.ListAsync(cancellationToken: ct))
         {
             if (SelfRegistration.In(await manager.GetPropertiesAsync(stored, ct)) is { } registration
                 && registration.RegisteredAt < registeredBefore)
-                old.Add(((await manager.GetIdAsync(stored, ct))!, (await manager.GetClientIdAsync(stored, ct))!));
+            {
+                var id = await manager.GetIdAsync(stored, ct);
+                var clientId = await manager.GetClientIdAsync(stored, ct);
+                old.Add((id!, clientId!, registration.Source));
+            }
         }
 
         var unused = new List<string>();
-        foreach (var (id, clientId) in old)
+        foreach (var (id, clientId, source) in old)
         {
-            if (!await authorizations.FindByApplicationIdAsync(id, ct).AnyAsync(ct))
+            var isUsed = false;
+            await foreach (var authorization in authorizations.FindByApplicationIdAsync(id, ct))
+            {
+                // A product comes back under the same client ID, so a remembered consent keeps it; one that posted its
+                // registration gets a new ID each time.
+                isUsed |= source == ClientSource.MetadataDocument
+                    || !await authorizations.HasTypeAsync(authorization, AuthorizationTypes.Permanent, ct);
+            }
+
+            if (!isUsed)
                 unused.Add(clientId);
         }
 

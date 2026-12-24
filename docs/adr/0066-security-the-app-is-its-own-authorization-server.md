@@ -31,6 +31,12 @@ Accepted · security · 2026-12-23
 - Verified = on the allow-list by the address of its document. A client from dynamic registration is never verified; dynamic registration is open only under "all".
 - Reading a document is a call to an address a stranger chose: `https`, public addresses only, no redirects, limits on size and time.
 
+**Consent** (#257)
+- Asked after the sign-in, so it is the same for every way of signing in. The user picks the tenant, unticks what the application may not do, or refuses. The page shows "not verified" and the hosts: a name proves nothing.
+- The answer lies on the server and counts once, for the same request, user and tenant.
+- Remembering it is a layered setting without a default: always ask, or until the permissions or the application change. A tenant can only be stricter.
+- Three maximum lifetimes, no default: access token, connection, and connection without use.
+
 **Keys**
 - Signing and encryption certificates come from Key Vault or from another certificate or secret store that the host supplies. In production the app does not start without that choice; local development uses development certificates.
 - Several certificates can be active side by side: OpenIddict uses the one that expires last for new tokens, the others still read existing ones. Rotating = add the new one on all instances, remove the old one when the longest token made with it has ended.

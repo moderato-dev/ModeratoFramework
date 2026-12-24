@@ -8,12 +8,14 @@ export interface AccountLayoutProps {
   children: ReactNode;
 }
 
-/** One card in the middle; a new title moves the focus to the first field, so a step never starts at the old button. */
+/** One card in the middle; a new title moves the focus to the first text field, else to the start of the page, never to the old button. */
 export function AccountLayout({ appName, title, children }: AccountLayoutProps) {
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
     document.title = `${title} - ${appName}`;
-    const field = main.current?.querySelector<HTMLInputElement>('input:not([readonly])');
+    const field = main.current?.querySelector<HTMLInputElement>(
+      'input:not([readonly], [type="checkbox"])',
+    );
     (field ?? main.current)?.focus();
   }, [title, appName]);
 
