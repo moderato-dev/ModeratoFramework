@@ -76,7 +76,7 @@ public sealed class RecordingOneEvent(
         Assert.Equal("change", Assert.Single(await database.ReadAuditTrailAsync()).Category);
     }
 
-    private static IAuditRecorder Recorder(IServiceScope scope) =>
+    private static IAuditRecorder Recorder(AsyncServiceScope scope) =>
         scope.ServiceProvider.GetRequiredKeyedService<IAuditRecorder>("banking");
 
     private AsyncServiceScope OpenScope()

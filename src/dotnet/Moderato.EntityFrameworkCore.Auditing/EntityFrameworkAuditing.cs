@@ -16,8 +16,8 @@ public static class EntityFrameworkAuditing
 
     /// <summary>Audits the module's changes saved through <typeparamref name="TDbContext"/>: every change of a
     /// registered row goes to the module's outbox in the same <c>SaveChanges</c>, and the audit columns are stamped.
-    /// Registers the module's keyed <see cref="IAuditRecorder"/>. The module also needs <c>UseEntityFrameworkOutbox</c>; levels and personal data:
-    /// <c>AddAuditPolicy</c>.</summary>
+    /// Registers the module's keyed <see cref="IAuditRecorder"/>. The module also needs
+    /// <c>UseEntityFrameworkOutbox</c>; levels and personal data: <c>AddAuditPolicy</c>.</summary>
     public static ModuleMessagingBuilder UseEntityFrameworkAuditing<TDbContext>(
         this ModuleMessagingBuilder builder,
         Action<AuditedEntitiesBuilder> configure)

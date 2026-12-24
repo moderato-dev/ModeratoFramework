@@ -127,7 +127,7 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
             Module = record.ModuleName,
             EntityType = record.EntityType,
             EntityId = record.EntityId,
-            Action = ActionName(record.Action),
+            Action = AuditWireAction.NameOf(record.Action),
             EventKey = record.EventKey,
             Changes = [.. record.Changes.Select(AuditWireFieldChange.From)],
             Extensions = AuditWireValue.From(record.Extensions),
@@ -164,15 +164,7 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         ModuleName = Module,
         EntityType = EntityType,
         EntityId = EntityId,
-        Action = Action switch
-        {
-            "created" => AuditAction.Created,
-            "changed" => AuditAction.Changed,
-            "deleted" => AuditAction.Deleted,
-            "read" => AuditAction.Read,
-            "recorded" => AuditAction.Recorded,
-            _ => throw new FormatException($"'{Action}' is not an audit action."),
-        },
+        Action = AuditWireAction.Parse(Action),
         EventKey = EventKey,
         Changes = [.. Changes.Select(change => change.ToAuditFieldChange())],
         Extensions = AuditWireValue.ToAuditValues(Extensions),
@@ -185,15 +177,5 @@ public record AuditRecordedIntegrationEvent : IIntegrationEvent
         AuditCategory.Security => "security",
         AuditCategory.Custom => "custom",
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, "Unknown audit category."),
-    };
-
-    private static string ActionName(AuditAction action) => action switch
-    {
-        AuditAction.Created => "created",
-        AuditAction.Changed => "changed",
-        AuditAction.Deleted => "deleted",
-        AuditAction.Read => "read",
-        AuditAction.Recorded => "recorded",
-        _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown audit action."),
     };
 }

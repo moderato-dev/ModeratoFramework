@@ -66,6 +66,12 @@ public sealed class PlaceOrderOverHttp(
         Assert.Equal(
             ("created", "auditee"),
             (record.GetProperty("action").GetString(), record.GetProperty("userId").GetString()));
+        Assert.Equal(
+            ["S1", "S2", "S3"],
+            record.GetProperty("changes").EnumerateArray()
+                .Where(change => change.GetProperty("field").GetString() == "lines.seat")
+                .Select(change => change.GetProperty("newValue").GetProperty("value").GetString())
+                .Order(StringComparer.Ordinal));
     }
 
     [Fact]

@@ -161,7 +161,8 @@ public sealed class SearchingAuditRecords(
             """{"kind":"wholeNumber","value":"3"}""",
             item.GetProperty("scopeParameters").GetProperty("noteCount").GetRawText());
         Assert.Equal(
-            """{"field":"text","oldValue":null,"newValue":{"kind":"text","value":"Hello"},"isValueExcluded":false}""",
+            """{"field":"text","oldValue":null,"newValue":{"kind":"text","value":"Hello"},"""
+                + "\"isValueExcluded\":false,\"row\":null}",
             item.GetProperty("changes")[0].GetRawText());
         Assert.Equal(
             ("user-42", "notes", "note", "created"),
@@ -195,7 +196,7 @@ public sealed class SearchingAuditRecords(
 
         var page = await hostScope.ServiceProvider.GetRequiredService<IAuditRecordReadStore>().SearchAsync(
             new AuditRecordsQuery { ScopeId = scope },
-            new AuditRights(["notes"], [], SeesSecurity: false),
+            new AuditRights(["notes"], [], CanReadSecurity: false),
             Token);
 
         Assert.Equal([host.RecordId], page.Items.Select(r => r.RecordId));

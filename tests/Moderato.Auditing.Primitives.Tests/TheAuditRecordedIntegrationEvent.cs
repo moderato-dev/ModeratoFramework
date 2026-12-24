@@ -41,7 +41,8 @@ public sealed class TheAuditRecordedIntegrationEvent
         Changes = [
             new AuditFieldChange("name", "Savings", "Holiday savings"),
             new AuditFieldChange("closedOn", null, new DateOnly(2026, 12, 10)),
-            AuditFieldChange.ValueExcluded("iban")
+            AuditFieldChange.ValueExcluded("iban"),
+            new AuditFieldChange("cards.limit", 200m, 250m) { Row = new AuditChildRow("7", AuditAction.Changed) }
         ],
         Extensions = new Dictionary<string, AuditValue> { ["aiModel"] = "large" },
     };
@@ -123,8 +124,11 @@ public sealed class TheAuditRecordedIntegrationEvent
         Assert.Equal("changed", json.RootElement.GetProperty("action").GetString());
         var excluded = json.RootElement.GetProperty("changes")[2];
         Assert.Equal(
-            """{"field":"iban","oldValue":null,"newValue":null,"isValueExcluded":true}""",
+            """{"field":"iban","oldValue":null,"newValue":null,"isValueExcluded":true,"row":null}""",
             excluded.GetRawText());
+        Assert.Equal(
+            """{"id":"7","action":"changed"}""",
+            json.RootElement.GetProperty("changes")[3].GetProperty("row").GetRawText());
     }
 
     [Fact]

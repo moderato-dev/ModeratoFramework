@@ -55,7 +55,9 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: add them with `IAuditRecorder.RecordAndSaveAsync(..., AuditCategory.Read)`|
 |Field `ValueExcluded` · `Ignored`|Field name only, never a value · not recorded; a save changing only ignored fields records nothing|
 |Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns, the tenant column of a tenant-owned row|
-|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name; an owned value (`OwnsOne`) is part of its owner's record: `<navigation><Property>` (`Buyer.Email` → `buyerEmail`), also when replaced by a new instance. Owned child tables (`OwnsMany`) are not in the record|
+|Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name; an owned value (`OwnsOne`) is part of its owner's record: `<navigation><Property>` (`Buyer.Email` → `buyerEmail`), also when replaced by a new instance.|
+|Child rows (`OwnsMany`, also rows of rows)|Part of the aggregate's record, never one of their own; a change in a row alone makes the aggregate `changed`. Field = `<collection>.<property>` (`lines.quantity`), `row` = the row's ID within the aggregate (`3`, a row of a row `3/1`) and what happened to it: `created`, `changed`, `deleted`. An added or removed row without a recorded value shows as the collection alone (`lines`). A new row with the key of a removed one is `changed`|
+|Policy for child rows|As the aggregate; per field `ExcludeValue("lines.price")` or `Ignore("lines.price")`, all of them `ExcludeValue("lines")` or `Ignore("lines")`. Ignore a collection of many rows (the seats of a hall): every value is in the message|
 |Category|That of the scope; a change saved in a `Read` scope is a `change`|
 |Store-generated key (identity)|Record built after the insert in a second save, inside the caller's transaction or one the interceptor begins and commits|
 |Save fails (either save)|Nothing stored: neither the change nor its records|
@@ -78,8 +80,10 @@ Consumed by [Moderato.Modules.Audit](Moderato.Modules.Audit.md) (`builder.AddAud
   "traceId": "32 hex|null", "userId": "user-42|null", "tenantId": "0193f000-…|null",
   "application": "assistant", "channel": "web|api|mobile|mcp|null", "unitId": "guid|null", "actingForUserId": "user-7|null", "sessionId": "…|null", "occurredAt": "2026-12-10T09:00:00+00:00",
   "module": "banking", "entityType": "customer", "entityId": "17", "action": "created|changed|deleted|read|recorded", "eventKey": null,
-  "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false },
-               { "field": "iban", "oldValue": null, "newValue": null, "isValueExcluded": true } ],
+  "changes": [ { "field": "name", "oldValue": null, "newValue": { "kind": "text", "value": "Ada" }, "isValueExcluded": false, "row": null },
+               { "field": "iban", "oldValue": null, "newValue": null, "isValueExcluded": true, "row": null },
+               { "field": "cards.limit", "oldValue": { "kind": "number", "value": "200.00" }, "newValue": { "kind": "number", "value": "250.00" },
+                 "isValueExcluded": false, "row": { "id": "7", "action": "changed" } } ],
   "extensions": { "aiModel": { "kind": "text", "value": "large" } } }
 ```
 

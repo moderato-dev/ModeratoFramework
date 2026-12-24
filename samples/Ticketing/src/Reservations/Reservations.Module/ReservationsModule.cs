@@ -49,7 +49,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
                 ReservationsMessages.Assembly,
                 ReservationsMessages.GetParameters));
         services.AddAuditPolicy(Name, AuditLevel.Full, audit => audit
-            .Entity("seating", AuditLevel.Full)
+            .Entity("seating", AuditLevel.Full, seating => seating.Ignore("seats"))   // the order lines name the seats
             .Entity("order", AuditLevel.Full, order => order.ExcludeValue("buyerEmail").ExcludeValue("buyerName"))
             .Entity("discount-code", AuditLevel.Full));
 

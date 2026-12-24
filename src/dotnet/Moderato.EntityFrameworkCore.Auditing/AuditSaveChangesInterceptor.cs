@@ -147,7 +147,10 @@ internal sealed class AuditSaveChangesInterceptor(
 
         var policy = scope.GetRequiredService<IAuditPolicy>();
         var changes = new List<PendingAudit>();
-        foreach (var entry in entries.Concat(tracker.Entries().Where(PendingAudit.HasChangedOwnedValue)))
+        var tracked = tracker.Entries().ToList();
+        var owned = new OwnedEntries(tracked);
+        var ownersOfChanges = tracked.Where(e => e.State == EntityState.Unchanged && owned.HasChanges(e));
+        foreach (var entry in entries.Concat(ownersOfChanges))
         {
             if (!entities.TryGetValue(entry.Metadata.ClrType, out var entity))
                 continue;
@@ -156,7 +159,7 @@ internal sealed class AuditSaveChangesInterceptor(
             if (level == AuditLevel.Off)
                 continue;
 
-            if (PendingAudit.Capture(entry, entity, module, level, policy) is { } change)
+            if (PendingAudit.Capture(entry, entity, module, level, policy, owned) is { } change)
                 changes.Add(change);
         }
 

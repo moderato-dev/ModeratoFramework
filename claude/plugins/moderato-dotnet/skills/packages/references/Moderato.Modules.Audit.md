@@ -47,7 +47,7 @@ Content-Type: application/json
 |`ScopeId` · `ParentScopeId`|`uniqueidentifier`|no · yes|Audit scope|
 |`ScopeKey`|`nvarchar(200)`|no|Scope key (translated by the client)|
 |`Category`|`varchar(16)`|no|`change`, `read`, `security`, `custom`|
-|`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes|
+|`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes, those of child rows with their `row`|
 |`TraceId`|`varchar(32)`|yes|W3C trace ID|
 |`UserId`|`nvarchar(128)`|yes|`NULL` = system work|
 |`Application`|`nvarchar(200)`|yes|The app itself or an API or MCP client ID; `NULL` = stored before this column|

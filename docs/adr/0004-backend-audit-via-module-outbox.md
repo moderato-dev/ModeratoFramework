@@ -9,6 +9,7 @@ Accepted · backend · 2026-12-07
 ## Decision
 - Audit scope = business action (key + typed parameters), like an OTel activity; declarative `.Audited(...)` or explicit; ambient context.
 - Field changes: repository snapshot diff + domain event meaning, children of the scope.
+- An aggregate has one record per save: its child rows are in it with old and new values (#226), as deep and as closed as the policy of the aggregate says. A record per row would lose the business meaning and flood the log.
 - Each module writes audit records to **its own outbox in the same transaction**.
 - Relay → central audit module: at least once, idempotent on record ID. In-process now, broker later; only the transport adapter changes.
 - Wire contract: `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent`, BCL-only, keys and typed values only; amended by ADR-0042: in `Moderato.Auditing.Primitives`, no longer in `Moderato.Modules.Audit.Contracts`); the host subscribes the audit module to the modules it lists (`AddAuditModule(a => a.AuditedModules(...))`).
