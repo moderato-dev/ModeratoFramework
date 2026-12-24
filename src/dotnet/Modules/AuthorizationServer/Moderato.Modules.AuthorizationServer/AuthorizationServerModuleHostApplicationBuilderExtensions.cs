@@ -2,7 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 using OpenIddict.Server;
 using OpenIddict.Validation;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -63,16 +66,43 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
             .AddValidation(ConfigureValidation);
         services.PostConfigure<OpenIddictServerOptions>(CertificateCredentials.PutOnlyReadingLast);
 
+        AddMcpClients(services, settings.McpClients);
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ConnectedUsers>();
         services.AddSingleton<TokenLifetimes>();
         services.AddSingleton<RememberedTokenChecks>();
         services.AddScoped<IUserConnections, UserConnections>();
-        services.AddSingleton<IApplications, Applications>();
+        services.AddSingleton<Applications>();
+        services.AddSingleton<IApplications>(provider => provider.GetRequiredService<Applications>());
         services.AddSingleton<TokenCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<TokenCleanup>());
         AccessTokenScheme.AddTo(services);
         return builder;
+    }
+
+    private static void AddMcpClients(IServiceCollection services, Action<McpClientSettings>? choose)
+    {
+        // Before AddSettings: configuration goes over the choice in code. For every tenant too, hence ConfigureAll.
+        if (choose is not null)
+            services.ConfigureAll(choose);
+        services.AddPermissions(AuthorizationServerPermissions.All);
+        services.AddSettings<McpClientSettings>(McpClientSettings.Section, clients => clients
+            .Setting(s => s.Policy, SettingLayer.Platform, SettingLayer.Tenant)
+            .Setting(s => s.VerifiedClients, SettingLayer.Platform, SettingLayer.Tenant)
+            .Setting(s => s.NamedClients, SettingLayer.Platform, SettingLayer.Tenant)
+            .ChangedWith(SettingLayer.Platform, AuthorizationServerPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, AuthorizationServerPermissions.SettingsManageTenant))
+            .Validate(
+                s => s.Policy is { } policy && Enum.IsDefined(policy),
+                $"Choose which AI products may connect: server.UseMcpClients(mcp => mcp.Policy = ...) or "
+                + $"{McpClientSettings.Section}:{nameof(McpClientSettings.Policy)}, one of "
+                + $"{string.Join(", ", Enum.GetNames<McpClientPolicy>())}.");
+        ClientMetadataDocuments.AddHttpClient(services);
+        services.AddSingleton<McpClientAccess>();
+        services.AddSingleton<ClientMetadataDocuments>();
+        services.AddSingleton<SelfRegistrationLimiter>();
+        services.AddSingleton<SelfRegisteredClients>();
+        services.AddSingleton<ClientRegistrationEndpoint>();
     }
 
     // Read at start, after the module's own choices are validated: that message says what to do.
@@ -116,6 +146,10 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
 
         server.AddEventHandler<OpenIddictServerEvents.ProcessRequestContext>(
             handler => handler.UseSingletonHandler<ShareServerAddress>().SetOrder(AfterRequestAddress));
+        server.AddEventHandler<OpenIddictServerEvents.HandleConfigurationRequestContext>(
+            handler => handler.UseSingletonHandler<DescribeRegistration>().SetOrder(LastCheck));
+        server.AddEventHandler<OpenIddictServerEvents.ValidateAuthorizationRequestContext>(
+            handler => handler.UseSingletonHandler<RegisterClientFromMetadata>().SetOrder(int.MinValue));
         server.AddEventHandler<OpenIddictServerEvents.ValidateAuthorizationRequestContext>(
             handler => handler.UseSingletonHandler<RequireResourceOfThisApp>().SetOrder(LastCheck));
         server.AddEventHandler<OpenIddictServerEvents.ValidateTokenRequestContext>(

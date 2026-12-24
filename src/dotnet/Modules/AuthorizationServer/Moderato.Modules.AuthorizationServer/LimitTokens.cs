@@ -5,16 +5,18 @@ using Microsoft.AspNetCore;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using ClientSettings = OpenIddict.Abstractions.OpenIddictConstants.Settings.TokenLifetimes;
 
 namespace Moderato.Modules.AuthorizationServer;
 
 // Every new access or refresh token: the user is still welcome, the application may still have its permission groups,
-// and no level's maximum lifetime is passed.
+// no level's maximum lifetime is passed, and an AI product is still let in.
 [SuppressMessage("Performance", "CA1812", Justification = "Created by OpenIddict.")]
 internal sealed class LimitTokens(
     IOpenIddictApplicationManager applications,
     ConnectedUsers users,
     TokenLifetimes lifetimes,
+    McpClientAccess access,
     TimeProvider time
 ) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleTokenRequestContext>
 {
@@ -27,7 +29,8 @@ internal sealed class LimitTokens(
             return;
         }
 
-        var maximum = lifetimes.MaximumFor(principal.FindFirst(users.TenantClaimType)?.Value);
+        var tenantId = principal.FindFirst(users.TenantClaimType)?.Value;
+        var maximum = lifetimes.MaximumFor(tenantId);
         var connectedAt = DateTimeOffset.FromUnixTimeSeconds(
             long.Parse(
                 principal.FindFirst(ConnectSignedInUser.ConnectedAtClaimType)!.Value,
@@ -40,20 +43,27 @@ internal sealed class LimitTokens(
         }
 
         var application = await applications.FindByClientIdAsync(context.ClientId!, ct);
+        var properties = await applications.GetPropertiesAsync(application!, ct);
+        if (McpClient.In(context.ClientId!, properties) is { } client && !access.IsAllowed(client, tenantId))
+        {
+            context.Reject(Errors.InvalidGrant, "The app or the tenant no longer allows this client.");
+            return;
+        }
+
         var allowed = await applications.GetPermissionsAsync(application!, ct);
         principal.SetScopes(principal.GetScopes().Where(
             scope => scope is Scopes.OfflineAccess or Scopes.OpenId
                 || allowed.Contains(Permissions.Prefixes.Scope + scope)));
-        var kind = ApplicationKinds.In(await applications.GetPropertiesAsync(application!, ct));
+        var kind = ApplicationKinds.In(properties);
         principal.SetClaim(ApplicationKinds.ChannelClaimType, ApplicationKinds.ChannelOf(kind));
         foreach (var claim in principal.FindAll(ApplicationKinds.ChannelClaimType))
             claim.SetDestinations(Destinations.AccessToken);
 
         var settings = await applications.GetSettingsAsync(application!, ct);
         principal.SetAccessTokenLifetime(
-            Shortest(maximum.AccessToken, remaining, LifetimeIn(settings, Settings.TokenLifetimes.AccessToken)));
+            Shortest(maximum.AccessToken, remaining, LifetimeIn(settings, ClientSettings.AccessToken)));
         principal.SetRefreshTokenLifetime(
-            Shortest(remaining, LifetimeIn(settings, Settings.TokenLifetimes.RefreshToken)));
+            Shortest(remaining, LifetimeIn(settings, ClientSettings.RefreshToken)));
     }
 
     private static TimeSpan? Shortest(params TimeSpan?[] lifetimes) => lifetimes.Min();

@@ -25,3 +25,42 @@ Moderato.Hosting.ModeratoFrontendOptions.Path.get -> string?
 Moderato.Hosting.ModeratoFrontendOptions.Path.set -> void
 static Moderato.Hosting.ModeratoFrontendExtensions.AddModeratoFrontend(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.Hosting.ModeratoFrontendExtensions.UseModeratoFrontend(this Microsoft.AspNetCore.Builder.WebApplication! app) -> Microsoft.AspNetCore.Builder.WebApplication!
+Moderato.Hosting.ModeratoRateLimitExtensions
+Moderato.Hosting.RateLimitCount
+Moderato.Hosting.RateLimitCount.<Clone>$() -> Moderato.Hosting.RateLimitCount!
+Moderato.Hosting.RateLimitCount.Deconstruct(out string! Key, out int PermitLimit, out System.TimeSpan Window) -> void
+Moderato.Hosting.RateLimitCount.Equals(Moderato.Hosting.RateLimitCount? other) -> bool
+Moderato.Hosting.RateLimitCount.Key.get -> string!
+Moderato.Hosting.RateLimitCount.Key.init -> void
+Moderato.Hosting.RateLimitCount.PermitLimit.get -> int
+Moderato.Hosting.RateLimitCount.PermitLimit.init -> void
+Moderato.Hosting.RateLimitCount.RateLimitCount(string! Key, int PermitLimit, System.TimeSpan Window) -> void
+Moderato.Hosting.RateLimitCount.Window.get -> System.TimeSpan
+Moderato.Hosting.RateLimitCount.Window.init -> void
+Moderato.Hosting.RateLimitPermissions
+Moderato.Hosting.RateLimitSettings
+Moderato.Hosting.RateLimitSettings.RateLimitSettings() -> void
+Moderato.Hosting.RateLimitSettings.RequestsPerApplication.get -> int
+Moderato.Hosting.RateLimitSettings.RequestsPerApplication.set -> void
+Moderato.Hosting.RateLimitSettings.RequestsPerUser.get -> int
+Moderato.Hosting.RateLimitSettings.RequestsPerUser.set -> void
+Moderato.Hosting.RateLimitSettings.StrictRequests.get -> int
+Moderato.Hosting.RateLimitSettings.StrictRequests.set -> void
+Moderato.Hosting.RateLimitSettings.StrictWindow.get -> System.TimeSpan
+Moderato.Hosting.RateLimitSettings.StrictWindow.set -> void
+Moderato.Hosting.RateLimitSettings.Window.get -> System.TimeSpan
+Moderato.Hosting.RateLimitSettings.Window.set -> void
+Moderato.Hosting.RateLimitsBuilder
+Moderato.Hosting.RateLimitsBuilder.CountPerServer() -> Moderato.Hosting.RateLimitsBuilder!
+Moderato.Hosting.RateLimitsBuilder.CountWith(System.Func<System.IServiceProvider!, Moderato.Hosting.RateLimitCount!, System.Threading.RateLimiting.RateLimiter!>! counter) -> Moderato.Hosting.RateLimitsBuilder!
+Moderato.Hosting.RateLimitsBuilder.LeaveToGateway() -> Moderato.Hosting.RateLimitsBuilder!
+const Moderato.Hosting.RateLimitPermissions.SettingsManagePlatform = "rate-limits.settings.manage-platform" -> string!
+const Moderato.Hosting.RateLimitPermissions.SettingsManageTenant = "rate-limits.settings.manage-tenant" -> string!
+const Moderato.Hosting.RateLimitSettings.Section = "Moderato:RateLimits" -> string!
+override Moderato.Hosting.RateLimitCount.Equals(object? obj) -> bool
+override Moderato.Hosting.RateLimitCount.GetHashCode() -> int
+override Moderato.Hosting.RateLimitCount.ToString() -> string!
+static Moderato.Hosting.ModeratoRateLimitExtensions.AddModeratoRateLimits(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Hosting.RateLimitsBuilder!>! choose) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Hosting.ModeratoRateLimitExtensions.UseModeratoRateLimits(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
+static Moderato.Hosting.RateLimitCount.operator !=(Moderato.Hosting.RateLimitCount? left, Moderato.Hosting.RateLimitCount? right) -> bool
+static Moderato.Hosting.RateLimitCount.operator ==(Moderato.Hosting.RateLimitCount? left, Moderato.Hosting.RateLimitCount? right) -> bool

@@ -18,7 +18,24 @@ public sealed class AuthorizationServerOptions
     public IDictionary<string, MaximumTokenLifetimes> TenantMaximumLifetimes { get; } =
         new Dictionary<string, MaximumTokenLifetimes>(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Clients that register themselves.</summary>
+    public SelfRegistrationOptions SelfRegistration { get; set; } = new();
+
     internal bool HasCertificates { get; set; }
+}
+
+/// <summary>What keeps clients that register themselves from filling the database.</summary>
+public sealed class SelfRegistrationOptions
+{
+    /// <summary>New clients per IP address per <see cref="Window"/>, on each instance; products on the allow-list do
+    /// not count. Default 20.</summary>
+    public int PermitLimit { get; set; } = 20;
+
+    /// <summary>Window of <see cref="PermitLimit"/>. Default 1 hour.</summary>
+    public TimeSpan Window { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>When a client that registered itself and has no connection is removed. Default 1 day.</summary>
+    public TimeSpan RemoveUnusedAfter { get; set; } = TimeSpan.FromDays(1);
 }
 
 /// <summary>The longest a token may live at one level; an empty value leaves it to the level above.</summary>

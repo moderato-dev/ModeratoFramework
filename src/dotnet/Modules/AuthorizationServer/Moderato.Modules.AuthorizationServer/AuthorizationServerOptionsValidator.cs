@@ -45,6 +45,12 @@ internal sealed class AuthorizationServerOptionsValidator(
         if (options.RememberTokenCheckFor < TimeSpan.Zero)
             failures.Add($"{Section}:{nameof(options.RememberTokenCheckFor)} cannot be negative.");
 
+        var registration = options.SelfRegistration;
+        if (registration.PermitLimit < 1
+            || registration.Window <= TimeSpan.Zero
+            || registration.RemoveUnusedAfter <= TimeSpan.Zero)
+            failures.Add($"{Section}:{nameof(options.SelfRegistration)}: every value must be positive.");
+
         failures.AddRange(LifetimeFailures(options));
         failures.AddRange(groups.Failures(permissions.Value));
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

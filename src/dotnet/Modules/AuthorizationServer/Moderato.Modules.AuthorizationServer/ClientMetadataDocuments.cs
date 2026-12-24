@@ -1,0 +1,109 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Net;
+using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Moderato.Modules.AuthorizationServer;
+
+// Reads the document a client publishes at its client ID (draft-ietf-oauth-client-id-metadata-document).
+[SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
+internal sealed partial class ClientMetadataDocuments(
+    IHttpClientFactory http,
+    ILogger<ClientMetadataDocuments> logger
+)
+{
+    public const string HttpClientName = "Moderato.ClientMetadataDocuments";
+
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ShortestUse = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan UsualUse = TimeSpan.FromHours(1);
+    private static readonly TimeSpan LongestUse = TimeSpan.FromDays(1);
+
+    // No redirects and no proxy: only the address that was checked is called.
+    public static void AddHttpClient(IServiceCollection services) =>
+        services.AddHttpClient(
+                HttpClientName,
+                client =>
+                {
+                    client.Timeout = Timeout;
+                    client.MaxResponseContentBufferSize = ClientMetadata.MaxBytes;
+                    client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+                })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseProxy = false,
+                UseCookies = false,
+                ConnectCallback = PublicAddresses.ConnectAsync,
+            });
+
+    // The exact text is the identity, so only its one normal form counts.
+    public static bool IsAddress(string clientId) =>
+        Uri.TryCreate(clientId, UriKind.Absolute, out var uri)
+        && uri.Scheme == Uri.UriSchemeHttps
+        && uri.AbsoluteUri == clientId
+        && uri.AbsolutePath != "/"
+        && uri.Fragment.Length == 0
+        && uri.UserInfo.Length == 0;
+
+    // Null: not usable; the log says why.
+    public async Task<(ClientMetadata Metadata, TimeSpan UseFor)?> ReadAsync(string clientId, CancellationToken ct)
+    {
+        try
+        {
+            using var client = http.CreateClient(HttpClientName);
+            using var response = await client.GetAsync(new Uri(clientId), ct);
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                Refused(logger, clientId, $"it answers {(int)response.StatusCode}", null);
+                return null;
+            }
+
+            var json = JsonElement.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+            var metadata = ClientMetadata.Read(json, out var problem);
+            problem ??= ProblemOfDocument(json, clientId);
+            if (metadata is null || problem is not null)
+            {
+                Refused(logger, clientId, problem, null);
+                return null;
+            }
+
+            return (metadata, UseFor(response));
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested
+            && exception is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            Refused(logger, clientId, "it cannot be read", exception);
+            return null;
+        }
+    }
+
+    private static string? ProblemOfDocument(JsonElement json, string clientId)
+    {
+        if (ClientMetadata.TextIn(json, "client_id") != clientId)
+            return "its client_id is not its own address";
+
+        return json.TryGetProperty("client_secret", out _)
+            || (json.TryGetProperty("token_endpoint_auth_method", out _)
+                && ClientMetadata.TextIn(json, "token_endpoint_auth_method") != "none")
+                ? "it asks for a client secret or another client authentication than none"
+                : null;
+    }
+
+    private static TimeSpan UseFor(HttpResponseMessage response)
+    {
+        var cache = response.Headers.CacheControl;
+        if (cache is { NoStore: true } or { NoCache: true })
+            return ShortestUse;
+
+        var asked = cache?.MaxAge ?? UsualUse;
+        return TimeSpan.FromTicks(Math.Clamp(asked.Ticks, ShortestUse.Ticks, LongestUse.Ticks));
+    }
+
+    [LoggerMessage(
+        EventId = 1,
+        Level = LogLevel.Warning,
+        Message = "The metadata document of client {ClientId} is refused: {Reason}.")]
+    private static partial void Refused(ILogger logger, string clientId, string? reason, Exception? exception);
+}

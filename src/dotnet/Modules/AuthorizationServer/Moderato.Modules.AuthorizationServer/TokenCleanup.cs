@@ -10,6 +10,7 @@ namespace Moderato.Modules.AuthorizationServer;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
 internal sealed partial class TokenCleanup(
     IServiceScopeFactory scopes,
+    SelfRegisteredClients clients,
     TimeProvider time,
     ILogger<TokenCleanup> logger
 ) : BackgroundService
@@ -25,6 +26,7 @@ internal sealed partial class TokenCleanup(
         var threshold = time.GetUtcNow() - KeptFor;
         await scope.ServiceProvider.GetRequiredService<IOpenIddictTokenManager>().PruneAsync(threshold, ct);
         await scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>().PruneAsync(threshold, ct);
+        await clients.RemoveUnusedAsync(ct);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -55,6 +57,9 @@ internal sealed partial class TokenCleanup(
         }
     }
 
-    [LoggerMessage(EventId = 1, Level = LogLevel.Warning, Message = "Deleting ended tokens failed; tried again later.")]
+    [LoggerMessage(
+        EventId = 1,
+        Level = LogLevel.Warning,
+        Message = "Deleting ended tokens and unused clients failed; tried again later.")]
     private static partial void CleanupFailed(ILogger logger, Exception exception);
 }

@@ -55,6 +55,7 @@ public sealed class AddingTheAuthorizationServer
     [InlineData("MaximumLifetimes:RefreshToken", "00:00:00")]
     [InlineData("PlatformMaximumLifetimes:AccessToken", "00:00:00")]
     [InlineData("TenantMaximumLifetimes:acme:AccessToken", "00:10:00")]
+    [InlineData("SelfRegistration:PermitLimit", "0")]
     public async Task A_setting_that_is_missing_or_wrong_stops_the_start(string setting, string? value)
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(
@@ -62,6 +63,19 @@ public sealed class AddingTheAuthorizationServer
 
         Assert.Contains($"{Section}:{setting.Split(':')[0]}", exception.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task An_app_that_does_not_choose_which_AI_products_may_connect_does_not_start()
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => StartAsync("Testing", mcpClients: null));
+
+        Assert.Contains("UseMcpClients", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public Task Which_AI_products_may_connect_can_come_from_the_configuration() =>
+        StartAsync("Testing", mcpClients: null, setting: ("McpClients:Policy", "VerifiedOnly"));
 
     [Fact]
     public async Task An_app_without_app_users_does_not_start()
@@ -103,7 +117,8 @@ public sealed class AddingTheAuthorizationServer
         string environment,
         Action<AuthorizationServerModuleBuilder>? server = null,
         (string Name, string? Value)? setting = null,
-        bool hasAppUsers = true)
+        bool hasAppUsers = true,
+        McpClientPolicy? mcpClients = McpClientPolicy.None)
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environment });
         builder.WebHost.UseTestServer();
@@ -124,12 +139,15 @@ public sealed class AddingTheAuthorizationServer
             BffDefaults.SessionStoreKey,
             new Microsoft.Extensions.Caching.Distributed.MemoryDistributedCache(
                 Options.Create(new Microsoft.Extensions.Caching.Memory.MemoryDistributedCacheOptions())));
+        builder.Services.AddAuthorization();
         builder.AddModeratoBff();
         if (hasAppUsers)
             builder.AddModeratoIdentity(identity => identity.UseInMemoryAppUserStore());
         builder.AddAuthorizationServerModule(module =>
         {
             module.UseSqlServer("Server=nowhere;Database=none");
+            if (mcpClients is { } policy)
+                module.UseMcpClients(mcp => mcp.Policy = policy);
             server?.Invoke(module);
         });
 

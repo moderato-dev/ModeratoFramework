@@ -18,6 +18,7 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class ConnectSignedInUser(
     IOpenIddictApplicationManager applications,
     ConnectedUsers users,
+    McpClientAccess access,
     TimeProvider time
 ) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleAuthorizationRequestContext>
 {
@@ -40,8 +41,18 @@ internal sealed class ConnectSignedInUser(
             return;
         }
 
+        var clientId = context.Request.ClientId!;
+        var ct = http.RequestAborted;
+        var application = await applications.FindByClientIdAsync(clientId, ct);
+        if (application is not null
+            && McpClient.In(clientId, await applications.GetPropertiesAsync(application, ct)) is { } mcp
+            && !access.IsAllowed(mcp, signedIn.FindFirst(users.TenantClaimType)?.Value))
+        {
+            context.Reject(Errors.AccessDenied, "The app or the tenant does not allow this client.");
+            return;
+        }
+
         // The app has no consent step yet (#257): only a client registered with implicit consent connects.
-        var application = await applications.FindByClientIdAsync(context.Request.ClientId!, http.RequestAborted);
         if (application is null
             || !await applications.HasConsentTypeAsync(application, ConsentTypes.Implicit, http.RequestAborted))
         {

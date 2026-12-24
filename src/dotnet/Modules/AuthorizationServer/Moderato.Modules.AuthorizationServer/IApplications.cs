@@ -1,6 +1,7 @@
 namespace Moderato.Modules.AuthorizationServer;
 
-/// <summary>The one place to register, change and remove the applications that call the app. Each is an OAuth client;
+/// <summary>The one place to register, change and remove the applications that call the app; AI products can also
+/// register themselves (<see cref="McpClientSettings"/>). Each is an OAuth client;
 /// its client ID is the <c>application</c> of the audit.</summary>
 public interface IApplications
 {
@@ -36,4 +37,12 @@ public sealed record ApplicationRegistration(string ClientId, ApplicationKind Ki
     /// <summary>It connects without asking the user, so only for an application of your own. There is no question to
     /// the user yet: until then no other application can connect.</summary>
     public bool IsTrusted { get; init; }
+
+    /// <summary>An MCP client that registered itself. Read only: <c>RegisterAsync</c> never sets it.</summary>
+    public bool IsSelfRegistered { get; init; }
+
+    /// <summary>Whether <see cref="DisplayName"/> can be believed: the app registered it, or the product is on
+    /// the platform's allow-list. When not, show the name as not verified, next to the client ID or the host of the
+    /// redirect address. Only read: <c>RegisterAsync</c> ignores it.</summary>
+    public bool IsVerified { get; init; }
 }

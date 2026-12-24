@@ -21,6 +21,10 @@ public static class AuthorizationServerDefaults
     /// <summary>Where a client ends its own token (RFC 7009).</summary>
     public const string RevocationPath = "/connect/revoke";
 
+    /// <summary>Where a client without a metadata document registers itself (RFC 7591); open only under
+    /// <see cref="McpClientPolicy.All"/>.</summary>
+    public const string RegistrationPath = "/connect/register";
+
     /// <summary>The metadata of the app as protected resource (RFC 9728); the path of an endpoint may follow.</summary>
     public const string ProtectedResourceMetadataPath = "/.well-known/oauth-protected-resource";
 
