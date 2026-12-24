@@ -32,6 +32,8 @@ export const nl: Record<ShellKey, string> = {
   'noTenant.title': 'Je account hoort bij geen organisatie',
   'noTenant.body':
     'Pagina’s met gegevens van een organisatie werken nog niet. Vraag je beheerder om je toe te voegen.',
+  'units.tenant': 'Organisatie',
+  'units.archived': 'Gearchiveerd',
   'newVersion.title': 'Er is een nieuwe versie beschikbaar',
   'newVersion.body': 'Bewaar je werk en vernieuw dan de pagina.',
   'newVersion.missingPage':

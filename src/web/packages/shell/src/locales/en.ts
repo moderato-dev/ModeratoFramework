@@ -29,6 +29,9 @@ export const en = {
   'noTenant.title': 'Your account is not linked to an organisation',
   'noTenant.body':
     'Pages with data of an organisation do not work yet. Ask your administrator to add you.',
+  /** The breadcrumb of the units: what a screen reader calls the first level, and the state of a read-only unit. */
+  'units.tenant': 'Organisation',
+  'units.archived': 'Archived',
   'newVersion.title': 'A new version is available',
   'newVersion.body': 'Save your work, then refresh to use it.',
   'newVersion.missingPage': 'This page was replaced by the new version. Refresh to open it.',

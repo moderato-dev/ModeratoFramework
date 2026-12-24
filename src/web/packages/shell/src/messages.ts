@@ -27,6 +27,8 @@ export interface ShellMessages {
   sessionExpired: { title: string; body: string; signIn: string };
   /** Above every page for a signed-in user without a tenant. */
   noTenant: { title: string; body: string };
+  /** The breadcrumb of the units (`UnitBreadcrumb`). */
+  units: { tenant: string; archived: string };
   /** The new version banner (ADR-0046). */
   newVersion: { title: string; body: string; missingPage: string; refresh: string };
   /** A call that failed on a server of another version (ADR-0046). */
@@ -66,6 +68,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
     noTenant: group('noTenant', ['title', 'body']),
+    units: group('units', ['tenant', 'archived']),
     newVersion: group('newVersion', ['title', 'body', 'missingPage', 'refresh']),
     outOfDate: group('outOfDate', ['title', 'body']),
     environment: { body: (name) => text('environment.body', { name }) },
@@ -135,6 +138,7 @@ export const mergeShellMessages = (
   pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
   noTenant: { ...base.noTenant, ...overrides?.noTenant },
+  units: { ...base.units, ...overrides?.units },
   newVersion: { ...base.newVersion, ...overrides?.newVersion },
   outOfDate: { ...base.outOfDate, ...overrides?.outOfDate },
   environment: { ...base.environment, ...overrides?.environment },

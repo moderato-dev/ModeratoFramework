@@ -103,6 +103,8 @@ public static class ModeratoHostingExtensions
         app.UseModeratoIdempotency();
 
         (signIn?.MapEndpoints(app) ?? app).MapModules();
+        if (hasUnits)
+            app.MapModeratoUnitBreadcrumb();
         app.MapModeratoOpenApi();
         app.MapModeratoHealthEndpoints();
         return app;

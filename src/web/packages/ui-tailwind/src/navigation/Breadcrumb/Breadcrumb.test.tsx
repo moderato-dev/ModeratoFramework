@@ -1,0 +1,131 @@
+import type { BreadcrumbLevel } from '@moderato-dev/ui-contracts';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+import { Breadcrumb } from './Breadcrumb.js';
+
+const levels: readonly BreadcrumbLevel[] = [
+  { id: 'tenant', kind: 'Organisation', label: 'Acme', href: '/t/acme/' },
+  { id: 'workspace', kind: 'Workspace', label: 'Core' },
+  { id: 'project', kind: 'Project', label: 'Studio' },
+];
+const options = [
+  { id: 'studio', label: 'Studio' },
+  { id: 'website', label: 'Website' },
+];
+
+it('names every level and marks the last one as the current', () => {
+  render(<Breadcrumb levels={levels} testId="units" />);
+
+  expect(screen.getByRole('navigation', { name: 'Where you are' })).toBe(
+    screen.getByTestId('units'),
+  );
+  expect(screen.getByRole('link', { name: 'Organisation: Acme' })).toHaveAttribute(
+    'href',
+    '/t/acme/',
+  );
+  expect(screen.getByRole('button', { name: 'Project: Studio' })).toHaveAttribute('aria-current');
+  expect(screen.getByRole('button', { name: 'Workspace: Core' })).not.toHaveAttribute(
+    'aria-current',
+  );
+});
+
+it('says the state of a level', () => {
+  render(<Breadcrumb levels={[{ id: 'a', kind: 'Project', label: 'Old', status: 'Archived' }]} />);
+
+  expect(screen.getByRole('button', { name: /Project: Old\s*Archived/ })).toBeInTheDocument();
+});
+
+it('opens the list of a level, searches it and jumps, all with the keyboard', async () => {
+  const user = userEvent.setup();
+  const onSearch = vi.fn();
+  const onSelect = vi.fn();
+  render(
+    <Breadcrumb
+      levels={levels}
+      options={options}
+      selectedId="studio"
+      onSearch={onSearch}
+      onSelect={onSelect}
+      testId="units"
+    />,
+  );
+
+  screen.getByTestId('units-project').focus();
+  await user.keyboard('{Enter}');
+  expect(onSearch).toHaveBeenLastCalledWith('project', '');
+  expect(screen.getByTestId('units-project-search')).toHaveFocus();
+  expect(screen.getByRole('option', { name: 'Studio' })).toHaveAttribute('aria-selected', 'true');
+
+  await user.keyboard('web');
+  expect(onSearch).toHaveBeenLastCalledWith('project', 'web');
+  await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+  expect(onSelect).toHaveBeenCalledWith('project', 'website');
+});
+
+it('goes up to the unit that is already chosen on a higher level', async () => {
+  const user = userEvent.setup();
+  const onSelect = vi.fn();
+  render(
+    <Breadcrumb
+      levels={levels}
+      options={[{ id: 'core', label: 'Core' }]}
+      selectedId="core"
+      onSelect={onSelect}
+      testId="units"
+    />,
+  );
+
+  await user.click(screen.getByTestId('units-workspace'));
+  await user.click(screen.getByTestId('units-workspace-option-core'));
+
+  expect(onSelect).toHaveBeenCalledWith('workspace', 'core');
+});
+
+it('closes with Escape and gives the focus back', async () => {
+  const user = userEvent.setup();
+  render(<Breadcrumb levels={levels} options={options} testId="units" />);
+  await user.click(screen.getByTestId('units-project'));
+
+  await user.keyboard('{Escape}');
+
+  expect(screen.queryByTestId('units-project-search')).toBeNull();
+  expect(screen.getByTestId('units-project')).toHaveFocus();
+});
+
+it('reaches the levels in between through the button with three dots', async () => {
+  const user = userEvent.setup();
+  const onSearch = vi.fn();
+  render(<Breadcrumb levels={levels} options={options} onSearch={onSearch} testId="units" />);
+
+  await user.click(screen.getByRole('button', { name: 'Show the levels in between' }));
+  await user.click(screen.getByTestId('units-more-workspace'));
+
+  expect(onSearch).toHaveBeenCalledWith('workspace', '');
+  expect(screen.getByTestId('units-more-workspace-search')).toHaveFocus();
+});
+
+it.each([
+  ['nothing found', {}, 'Nothing found'],
+  ['loading', { isLoading: true }, 'Loading…'],
+  ['an error', { error: 'No connection' }, 'No connection'],
+  ['more than shown', { options, hasMore: true }, 'There are more: type to search'],
+])('announces %s in the list', async (_, props, text) => {
+  const user = userEvent.setup();
+  render(<Breadcrumb levels={levels} testId="units" {...props} />);
+
+  await user.click(screen.getByTestId('units-project'));
+
+  expect(within(screen.getByRole('dialog')).getByRole('status')).toHaveTextContent(text);
+});
+
+it('has no accessibility violations, closed and open', async () => {
+  const user = userEvent.setup();
+  const { container } = render(<Breadcrumb levels={levels} options={options} testId="units" />);
+  expect(await axe(container)).toHaveNoViolations();
+
+  await user.click(screen.getByTestId('units-project'));
+
+  expect(await axe(screen.getByRole('dialog'))).toHaveNoViolations();
+});
