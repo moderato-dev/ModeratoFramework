@@ -11,6 +11,7 @@ using Payments.Domain.Shared;
 using Payments.Infrastructure.FakePsp;
 using Reservations.Application.Contracts.Orders;
 using Ticketing.Host;
+using Ticketing.Host.Seeding;
 using Ticketing.Migrator;
 
 namespace Payments.IntegrationTests.Fixtures;
@@ -32,6 +33,12 @@ public sealed class PaymentsApi(
         var scope = Factory.Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         return scope;
+    }
+
+    public override async ValueTask InitializeAsync()
+    {
+        await base.InitializeAsync();
+        await DemoData.CreateTenantsAsync(Services, CancellationToken.None);
     }
 
     protected override IReadOnlyCollection<string> OtherConnectionStringNames =>

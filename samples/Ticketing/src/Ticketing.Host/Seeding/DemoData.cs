@@ -4,11 +4,15 @@ using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Domain.Shared.Performances;
 using Moderato.Messaging;
+using Moderato.Modules.Identity.Contracts;
+using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
+using Ticketing.Host.SigningUp;
 using ReservationsPerformanceId = Reservations.Domain.Shared.Seatings.PerformanceId;
 
 namespace Ticketing.Host.Seeding;
@@ -26,11 +30,37 @@ public static partial class DemoData
         ("Boxes", ["F", "G"], 6, 6500),
     ];
 
+    // The admins are personas of personas.json.
+    private static readonly (Guid Id, string Slug, string Name, string AdminEmail)[] Tenants =
+    [
+        (Guid.Parse("0193f000-0000-7000-8000-000000000001"), "acme-events", "Acme Events", "alice@acme.example"),
+        (Guid.Parse("0193f000-0000-7000-8000-000000000002"), "globex-live", "Globex Live", "grace@globex.example"),
+    ];
+
+    public static async Task CreateTenantsAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        await using var scope = services.CreateAsyncScope();
+        foreach (var (id, slug, name, adminEmail) in Tenants)
+        {
+            var created = await scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync<SignUpError>(
+                new NewTenant(TenantSlug.From(slug), name) { Id = TenantId.From(id) },
+                error => error,
+                async (tenantServices, token) =>
+                    (await tenantServices.GetRequiredService<ITenantAdmins>().NameFirstAsync(adminEmail, token))
+                        .MapError(error => (SignUpError)error),
+                cancellationToken);
+            if (created.IsFailure && created.Error is not TenantExistsError)
+                throw Failed(slug, created.Error);
+        }
+    }
+
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(services);
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DemoData));
         var time = services.GetRequiredService<TimeProvider>();
+        await CreateTenantsAsync(services, cancellationToken);
         foreach (var tenant in await services.GetRequiredService<ITenantCatalog>().GetAllAsync(cancellationToken))
         {
             await using var scope = services.CreateAsyncScope();

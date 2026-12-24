@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -21,8 +22,7 @@ internal sealed class AuditSaveChangesInterceptor(
 
     public InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        if (eventData.Context is { } context && BeforeSave(
-            context) is { } state && context.Database.CurrentTransaction is null)
+        if (eventData.Context is { } context && BeforeSave(context) is { } state && !IsInTransaction(context))
         {
             state.OwnTransaction = context.Database.BeginTransaction();
         }
@@ -35,8 +35,7 @@ internal sealed class AuditSaveChangesInterceptor(
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is { } context && BeforeSave(
-            context) is { } state && context.Database.CurrentTransaction is null)
+        if (eventData.Context is { } context && BeforeSave(context) is { } state && !IsInTransaction(context))
         {
             state.OwnTransaction = await context.Database.BeginTransactionAsync(
                 cancellationToken).ConfigureAwait(false);
@@ -120,6 +119,10 @@ internal sealed class AuditSaveChangesInterceptor(
         Abandon(eventData.Context);
         return Task.CompletedTask;
     }
+
+    // The caller's own, or the ambient one that spans the DbContexts of several modules (a tenant with its first data).
+    private static bool IsInTransaction(DbContext context) =>
+        context.Database.CurrentTransaction is not null || Transaction.Current is not null;
 
     private SaveState? BeforeSave(DbContext context)
     {

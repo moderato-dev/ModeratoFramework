@@ -18,8 +18,8 @@ using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity;
 
-/// <summary>The management of roles (ADR-0061): endpoints under <c>/api/moderato/identity</c> and audit records. Only
-/// in an app that calls <see cref="IdentityModuleBuilder.ManageRoles"/>; added by
+/// <summary>The management of users and roles (ADR-0061): endpoints under <c>/api/moderato/identity</c> and audit
+/// records. Only in an app that calls <see cref="IdentityModuleBuilder.ManageRoles"/>; added by
 /// <see cref="IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule"/>.</summary>
 public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 {
@@ -53,14 +53,36 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<IAccessResolver, AccessResolver>();
         services.AddScoped<IRoleStore, RoleStore>();
         services.AddScoped<IRoleAssignmentStore, RoleAssignmentStore>();
+        services.AddScoped<IUserStore, UserStore>();
+        if (settings.HasUsersPerTenant)
+        {
+            services.AddScoped<INamedAdminStore, NamedAdminStore>();
+            services.AddScoped<TenantAdmins>();
+            services.AddScoped<ITenantAdmins>(provider => provider.GetRequiredService<TenantAdmins>());
+            services.AddScoped<IFirstTenantAdmin>(provider => provider.GetRequiredService<TenantAdmins>());
+        }
+
         services.AddScoped<RoleCatalog>();
+        services.AddScoped<ManageUsers>();
         services.AddScoped<ReadRoles>();
         services.AddScoped<ChangeOwnRole>();
         services.AddScoped<SwitchRole>();
         services.AddScoped<AssignRole>();
         services.AddModeratoLocalization(
             localization => localization.AddFrameworkResources(typeof(IdentityModule).Assembly));
-        services.AddAuditPolicy(ModuleName, AuditLevel.Full);
+        services.AddAuditPolicy(ModuleName, AuditLevel.Full, audit => audit
+            .Entity("user", AuditLevel.Full, user => user
+                .ExcludeValue("displayName")
+                .ExcludeValue("userName")
+                .ExcludeValue("email")
+                .ExcludeValue("phoneNumber")
+                .ExcludeValue("passwordHash")
+                .Ignore("normalizedUserName")
+                .Ignore("normalizedEmail")
+                .Ignore("securityStamp")
+                .Ignore("concurrencyStamp")
+                .Ignore("accessFailedCount"))
+            .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
         services.AddPermissions(IdentityPermissions.All);
     }
 
@@ -78,7 +100,10 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Map<MakeRoleNotDefaultEndpoint>()
             .Map<GetUserRolesEndpoint>()
             .Map<AssignRoleEndpoint>()
-            .Map<RemoveRoleEndpoint>();
+            .Map<RemoveRoleEndpoint>()
+            .Map<SearchUsersEndpoint>()
+            .Map<DisableUserEndpoint>()
+            .Map<EnableUserEndpoint>();
         if (!app.ServiceProvider.GetRequiredService<ManagedRoles>().HasOwnRoles)
             return;
 
@@ -90,5 +115,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 
     internal static void Audit(AuditedEntitiesBuilder audit) => audit
         .Entity<Role>("role", role => role.Key, role => role.Field(nameof(Role.PermissionList), "permissions"))
-        .Entity<AppUserRoleRow>("role-assignment", row => row.UserId);
+        .Entity<AppUserRoleRow>("role-assignment", row => row.UserId)
+        .Entity<IdentityModuleUser>("user", user => user.Id)
+        .Entity<NamedTenantAdmin>("named-tenant-admin", named => named.Id);
 }

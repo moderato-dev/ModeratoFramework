@@ -1,3 +1,5 @@
+using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Results;
 
@@ -23,6 +25,24 @@ internal interface IRoleStore
 
     // Its users lose it in the same transaction.
     Task<Result<SaveRoleError>> DeleteAsync(Role role, CancellationToken cancellationToken);
+}
+
+internal interface IUserStore
+{
+    Task<PagedResult<UserListItem>> SearchAsync(UsersQuery query, CancellationToken cancellationToken);
+
+    // Null: no such user.
+    Task<bool?> IsEnabledAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<Result<SaveUserError>> SetEnabledAsync(Guid userId, bool isEnabled, CancellationToken cancellationToken);
+}
+
+internal interface INamedAdminStore
+{
+    // Null: nobody is named, or the tenant has an admin already.
+    Task<string?> FindEmailAsync(CancellationToken cancellationToken);
+
+    Task SaveAsync(string email, CancellationToken cancellationToken);
 }
 
 internal interface IRoleAssignmentStore

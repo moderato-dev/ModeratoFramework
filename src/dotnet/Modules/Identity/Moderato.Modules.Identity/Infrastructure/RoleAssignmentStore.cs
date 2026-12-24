@@ -39,7 +39,7 @@ internal sealed class RoleAssignmentStore(
         ChangeAsync(
             userId,
             unitId,
-            rows =>
+            async rows =>
             {
                 if (rows.Any(row => row.Role == role && row.UnitId == unitId))
                     return new Success();
@@ -48,6 +48,14 @@ internal sealed class RoleAssignmentStore(
                     return (SaveAssignmentError)new TooManyRolesError(settings.MaxRolesPerUser);
 
                 db.AppUserRoles.Add(new AppUserRoleRow { UserId = userId, Role = role, UnitId = unitId });
+                // The tenant has an admin now: the address of the named one is no longer needed.
+                if (unitId is null && role == settings.TenantAdminRole
+                    && db is PerTenantIdentityModuleDbContext perTenant)
+                {
+                    perTenant.NamedTenantAdmins.RemoveRange(
+                        await perTenant.NamedTenantAdmins.ToListAsync(cancellationToken));
+                }
+
                 return new Success();
             },
             cancellationToken);
@@ -63,7 +71,7 @@ internal sealed class RoleAssignmentStore(
             rows =>
             {
                 db.AppUserRoles.RemoveRange(rows.Where(row => row.Role == role && row.UnitId == unitId));
-                return new Success();
+                return Task.FromResult<Result<SaveAssignmentError>>(new Success());
             },
             cancellationToken);
 
@@ -71,7 +79,7 @@ internal sealed class RoleAssignmentStore(
     private async Task<Result<SaveAssignmentError>> ChangeAsync(
         Guid userId,
         Guid? unitId,
-        Func<List<AppUserRoleRow>, Result<SaveAssignmentError>> change,
+        Func<List<AppUserRoleRow>, Task<Result<SaveAssignmentError>>> change,
         CancellationToken ct)
     {
         for (var attempt = 1; ; attempt++)
@@ -85,13 +93,18 @@ internal sealed class RoleAssignmentStore(
                 var rows = await db.AppUserRoles
                     .Where(row => row.UserId == userId && (row.UnitId == null) == (unitId == null))
                     .ToListAsync(ct);
-                var changed = change(rows);
+                var changed = await change(rows);
                 if (changed.IsFailure || !db.ChangeTracker.HasChanges())
                     return changed;
 
                 user.ConcurrencyStamp = Guid.NewGuid().ToString();
                 await db.SaveChangesAsync(ct);
                 return new Success();
+            }
+            catch (LastTenantAdminException)
+            {
+                db.ChangeTracker.Clear();
+                return (SaveAssignmentError)new LastTenantAdminError();
             }
             catch (DbUpdateException exception)
                 when (attempt < MaxAttempts && (exception is DbUpdateConcurrencyException

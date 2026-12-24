@@ -11,7 +11,27 @@ internal union SaveRoleError(
 
 internal union SaveAssignmentError(
     UserNotFoundError,
-    TooManyRolesError);
+    TooManyRolesError,
+    LastTenantAdminError);
+
+internal union SaveUserError(
+    UserNotFoundError,
+    LastTenantAdminError,
+    ConcurrencyConflictError);
+
+internal union SwitchUserError(
+    UserNotFoundError,
+    PermissionsNotHeldError,
+    LastTenantAdminError,
+    ConcurrencyConflictError)
+{
+    public static implicit operator SwitchUserError(SaveUserError error) => error switch
+    {
+        UserNotFoundError e => e,
+        LastTenantAdminError e => e,
+        ConcurrencyConflictError e => e,
+    };
+}
 
 internal union RoleError(
     RoleNotFoundError,
@@ -22,6 +42,7 @@ internal union RoleError(
     StaticRoleReadOnlyError,
     RoleNotStaticError,
     RoleDisabledError,
+    LastTenantAdminError,
     RoleLevelError,
     DefaultRoleUsersChangedError,
     TooManyRolesError,
@@ -44,11 +65,13 @@ internal union AssignRoleError(
     PermissionsNotHeldError,
     UserNotFoundError,
     UnitNotFoundError,
-    TooManyRolesError)
+    TooManyRolesError,
+    LastTenantAdminError)
 {
     public static implicit operator AssignRoleError(SaveAssignmentError error) => error switch
     {
         UserNotFoundError e => e,
         TooManyRolesError e => e,
+        LastTenantAdminError e => e,
     };
 }

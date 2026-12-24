@@ -17,14 +17,13 @@ builder.AddTenantsModule(tenants => tenants
     .CreatedByPlatformAdmins()
     .FreeOldSlugsAfter(TimeSpan.FromDays(90)));   // or ReserveOldSlugs(), FreeOldSlugsAtOnce()
 
-// The app's own code, such as a sign-up: the same use case as POST /tenants
-var created = await tenants.CreateAsync(new NewTenant(slug, name), cancellationToken);   // ITenants
 ```
+From the app's own code, alone or with a first admin and own data: `ITenants` ([Contracts](Moderato.Modules.Tenants.Contracts.md)).
 
 |Endpoint (`/api/moderato/tenants`)|Permission|Result|
 |-|-|-|
 |`GET /{tenantId}`|`tenants.read`|200 `TenantResponse` + `ETag`; 404|
-|`POST /`|`tenants.create`|201; 409 `tenants.slug-taken`, also for a repeated submit|
+|`POST /`|`tenants.create`|201; 409 `tenants.slug-taken`, also for a repeated submit. Optional `firstAdminEmail` names the first tenant admin ([rules](Moderato.Modules.Identity.md#manage-roles-in-the-app)); 422 `tenants.first-admin-not-supported` without `ManageRoles`|
 |`PUT /{tenantId}` with `If-Match`|`tenants.rename`|200; name and slug; 409 `tenants.slug-taken`, 412|
 |`POST /{tenantId}/suspend` · `/resume`|`tenants.suspend` · `tenants.resume`|200; twice = no change|
 |`DELETE /slugs/{slug}`|`tenants.release-slug`|204; 422 `tenants.slug-in-use` for a current slug, 404 `tenants.slug-not-found`|

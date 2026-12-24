@@ -10,19 +10,12 @@ public static class HostSettings
     public const string IdentityConnectionStringName = "Identity";
     public const string SettingsConnectionStringName = "Settings";
     public const string JobsConnectionStringName = "Jobs";
+    public const string TenantsConnectionStringName = "Tenants";
     public const string DefaultConnectionStringName = "Default";
 
     public static readonly string FakePspWebhookSecretKey = ConfigurationPath.Combine(
         FakePspOptions.Section,
         nameof(FakePspOptions.WebhookSecret));
-
-    // Role of the identity provider → roles of the app; any other value grants nothing (ADR-0062).
-    public static readonly IReadOnlyDictionary<string, string[]> RoleMap = new Dictionary<string, string[]>
-    {
-        ["admin"] = ["admin"],
-        ["platform-admin"] = ["platform-admin"],
-        ["viewer"] = ["viewer"],
-    };
 
     public static string ConnectionString(IConfiguration configuration, string name)
     {

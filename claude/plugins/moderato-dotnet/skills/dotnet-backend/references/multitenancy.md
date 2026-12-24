@@ -24,3 +24,18 @@
 Logs: every line of a request, message or job in a tenant carries `TenantId` and `TenantSlug` (log scope); do not add them by hand.
 
 Exception: tenant management and cross-tenant administration: there the tenant is the domain. Tests: `api.Teller(tenant)`, `api.InTenantAsync(tenant, …)`; each tenant scenario asserts 404 for another tenant's data.
+
+## Sign-up
+The sign-up is the app's own process: its form, checks, verification, mail. The framework gives the blocks (example: `samples/Ticketing/src/Ticketing.Host/SigningUp/`):
+
+|Step|Block|
+|-|-|
+|Create the tenant and everything in it, all or nothing|`ITenants.CreateAsync(newTenant, toError, setUp, ct)`|
+|In `setUp`: the first admin|`ITenantAdmins.NameFirstAsync(email, ct)`: the first verified sign-in through the identity provider becomes tenant admin|
+|Not yet (#165): a first admin with a password|A user made with `UserManager.CreateAsync(user, password)` + `ITenantAdmins.AddAsync` cannot sign in: local sign-in does not work with `AddModeratoIdentity`, and its session has no tenant. Use `NameFirstAsync`|
+|In `setUp`: the app's first data|The module's own handlers from `services`|
+|After it|Mail, calls to other systems, then `/bff/login?tenant=<id>`|
+
+- The endpoint is anonymous: `.AllowAnonymous().SkipTenantResolution().RequireRateLimiting(ModeratoPolicies.StrictRateLimit)`; the app decides who may sign up.
+- Modules that take part have the same connection string as the tenant module.
+- A tenant always keeps a tenant admin ([rules](../../packages/references/Moderato.Modules.Identity.md#manage-roles-in-the-app)).

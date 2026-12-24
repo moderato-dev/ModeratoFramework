@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Identity
 
-Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge (#231), `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source, tenant membership.
+Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge (#231), `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source.
 
 Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
 
@@ -45,6 +45,8 @@ Resolvers match only verified claims (ADR-0036): an e-mail only with `email_veri
 Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's. `SetRolesAsync` replaces the roles only: a sign-in never undoes a change an admin makes at the same moment. The identity module stores them in ASP.NET Core Identity (ADR-0062); an own store: `UseAppUserStore<T>()`.
 
 Tenant: sign-in and role refresh run in a scope of their own, in the tenant the session names (the store sees the scope's `ITenantContext`); an unknown tenant is refused (403 `identity.sign-in-refused`) before anything is created; without a tenant claim: the host scope.
+
+Member of a tenant: the identity provider's tenant claim, or, when the ID token names no tenant and the store has users per tenant (`IAppUserStore.HasUsersPerTenant`), a known login in the tenant the sign-in asks for (`/bff/login?tenant=<id>`, tenant path) or its named first admin (`IFirstTenantAdmin`, the identity module). Anyone else ends on `/bff/tenant-no-access`, also with the policy `Open`: the visitor chooses that tenant, not the provider.
 
 `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id`: filter "my" items on `ICurrentUser.UserId` in the handler (object-level authorization).
 
