@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
+using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Modules.Identity.Domain;
 using Moderato.MultiTenancy.Abstractions;
@@ -65,7 +66,7 @@ internal sealed class RoleCatalog(
         [.. wanted.Except(permissions.Value.Permissions, StringComparer.Ordinal)];
 
     public bool IsHeld(string permission) =>
-        currentUser.Principal.HasClaim(permissions.Value.ClaimType, permission);
+        currentUser.Principal.HasPermission(permission, permissions.Value.ClaimType);
 
     public IReadOnlyList<string> NotHeld(IEnumerable<string> wanted) => [.. wanted.Where(p => !IsHeld(p))];
 

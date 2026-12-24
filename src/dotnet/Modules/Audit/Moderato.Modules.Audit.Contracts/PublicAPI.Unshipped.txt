@@ -95,3 +95,11 @@ static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator !=(Moderato.Mod
 static Moderato.Modules.Audit.Contracts.AuditRecordItem.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordItem? left, Moderato.Modules.Audit.Contracts.AuditRecordItem? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator !=(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
 static Moderato.Modules.Audit.Contracts.AuditRecordsQuery.operator ==(Moderato.Modules.Audit.Contracts.AuditRecordsQuery? left, Moderato.Modules.Audit.Contracts.AuditRecordsQuery? right) -> bool
+Moderato.Modules.Audit.Contracts.AuditRecordItem.SystemActor.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.SystemActor.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordItem.TriggeredByUserId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordItem.TriggeredByUserId.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.SystemActor.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.SystemActor.init -> void
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TriggeredByUserId.get -> string?
+Moderato.Modules.Audit.Contracts.AuditRecordsQuery.TriggeredByUserId.init -> void

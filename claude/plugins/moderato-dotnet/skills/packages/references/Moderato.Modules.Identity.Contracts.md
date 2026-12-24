@@ -22,7 +22,7 @@ services.AddMessaging(LessonsNames.Module, m => m
 |Type|What|
 |-|-|
 |`IdentityPermissions`|One permission per action on roles and assignments (`identity.roles.…`, `identity.role-assignments.…`)|
-|`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)`, `HasOnAnyLevel(p)`, `UnitsWith(p)`; needs `ManageRoles`|
+|`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)`, `HasOnAnyLevel(p)`, `UnitsWith(p)`; needs `ManageRoles`. A system actor has every declared permission|
 |`IRoleUnits`|The app says which units exist|
 |Requests, responses and errors of the role endpoints|[Moderato.Modules.Identity](Moderato.Modules.Identity.md)|
 

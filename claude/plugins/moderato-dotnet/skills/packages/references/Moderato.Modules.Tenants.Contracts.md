@@ -16,7 +16,7 @@ var created = await tenants.CreateAsync(
 
 |Type|Meaning|
 |-|-|
-|`ITenants.CreateAsync(NewTenant)`|The use case behind `POST`; checks no permission: the caller decides who may call it|
+|`ITenants.CreateAsync(NewTenant)`|The use case behind `POST`; checks no permission: the caller decides who may call it, but a system actor (a message or job) gets an `InvalidOperationException` (ADR-0068)|
 |`NewTenant(Slug, Name)` · `Id`|The new tenant · an ID it has already (moved from configuration, demo data)|
 |`CreateTenantError`|`InvalidTenantNameError`, `TenantExistsError`, `TenantSlugTakenError`|
 |`CreateTenantRequest` · `RenameTenantRequest` · `TenantResponse` · `FormerSlugItem`|Bodies of the endpoints; `FreeFrom` empty = held until released|

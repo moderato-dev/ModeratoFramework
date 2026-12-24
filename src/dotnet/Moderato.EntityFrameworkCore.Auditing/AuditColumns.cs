@@ -12,7 +12,8 @@ public static class AuditColumns
     public const string CreatedAt = "CreatedAt";
 
     /// <summary>
-    /// Who inserted it (user ID, never a name): <c>nvarchar(128) NULL</c>; <see langword="null"/> = system work.
+    /// Who inserted it: <c>nvarchar(128) NULL</c>; a user ID (never a name) or a system actor
+    /// (<c>system:job:reservations.expire-hold</c>); <see langword="null"/> = an anonymous caller.
     /// </summary>
     public const string CreatedBy = "CreatedBy";
 
@@ -21,10 +22,10 @@ public static class AuditColumns
     /// </summary>
     public const string ChangedAt = "ChangedAt";
 
-    /// <summary>Who changed it last: <c>nvarchar(128) NULL</c>.</summary>
+    /// <summary>Who changed it last, as <see cref="CreatedBy"/>: <c>nvarchar(128) NULL</c>.</summary>
     public const string ChangedBy = "ChangedBy";
 
-    /// <summary>The length of the user ID columns.</summary>
+    /// <summary>The length of the columns that say who did it.</summary>
     public const int UserIdMaxLength = 128;
 
     internal const string Annotation = "Moderato:AuditColumns";

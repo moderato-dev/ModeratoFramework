@@ -44,7 +44,7 @@ internal sealed class AuditRecorder<TDbContext>(
     {
         using var action = scope.GetRequiredService<IAuditScopeFactory>().Begin(key, parameters, category);
         var now = scope.GetRequiredService<TimeProvider>().GetUtcNow();
-        return AuditRecordHeader.Of(scope, now, scope.GetService<ICurrentUser>()?.UserId).ToRecord(
+        return AuditRecordHeader.Of(scope, now, scope.GetService<ICurrentUser>()).ToRecord(
             Guid.CreateVersion7(now),
             module,
             subject?.EntityType,

@@ -17,7 +17,8 @@
 |Integration events|`tenant-id` header in the envelope, restored in the subscriber's scope|
 |Background jobs|Captured on schedule, restored on execute; `RecurringScope.PerTenant` runs once per catalog tenant|
 |Cross-tenant administration|`RequirePlatformUser()` + a permission: a user of a tenant gets 403|
-|Webhooks|`SkipTenantResolution()` + `TenantSelection.TrySelectAsync(payload tenant)`|
+|Webhooks|`SkipTenantResolution()` + `TenantSelection.TrySelectAsync(payload tenant)`, then `RunAsSystem(SystemActors.Integration("github"))` ([Moderato.Context](../../packages/references/Moderato.Context.md))|
+|System actor|Everything within its tenant, nothing in another; no tenant management (ADR-0068)|
 
 Logs: every line of a request, message or job in a tenant carries `TenantId` and `TenantSlug` (log scope); do not add them by hand.
 

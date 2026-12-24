@@ -49,6 +49,19 @@ public sealed class TriggeringARecurringJob : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Tells_the_job_which_user_added_the_schedule()
+    {
+        await _host.Executor.TriggerRecurringAsync(
+            Prices with { TriggeredByUserId = "user-42" },
+            Occurrence,
+            Cancel);
+
+        Assert.All(
+            _host.Backend.Enqueued,
+            job => Assert.Equal("user-42", job.Envelope.Context[ContextHeaders.TriggeredByUserId]));
+    }
+
+    [Fact]
     public async Task Keeps_executions_from_overlapping_with_a_deduplication_key_per_recurring_job()
     {
         await _host.Executor.TriggerRecurringAsync(Cleanup, Occurrence, Cancel);

@@ -18,6 +18,7 @@ migrator.AddReferencedModules().AddAudit();   // ConnectionStrings:Audit, else D
 |`AuditMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending audit migrations · `audit`|
 |`CreateAuditRecords`|Version 1 (`2026_03_01_0001`); public only because FluentMigrator finds exported migrations|
 |`AddAuditRecordOrigin`|Origin columns and extensions; older records keep `NULL`|
+|`AddAuditRecordSystemActor`|System actor and who triggered it (`2026_12_24_0003`); older records keep `NULL`|
 
 ## Rules
 - The schema matches the module's DbContext (tested with `SchemaAssert` in the module's tests); a changed layout ships as a new migration in this package.

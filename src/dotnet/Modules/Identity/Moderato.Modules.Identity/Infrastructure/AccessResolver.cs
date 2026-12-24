@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
+using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Modules.Identity.Contracts;
 
@@ -12,7 +15,8 @@ namespace Moderato.Modules.Identity.Infrastructure;
 internal sealed class AccessResolver(
     ICurrentUser currentUser,
     IdentityModuleDbContext db,
-    IRolePermissions permissions
+    IRolePermissions permissions,
+    IOptions<PermissionOptions> declared
 ) : IAccessResolver
 {
     private UserAccess? _access;
@@ -22,6 +26,11 @@ internal sealed class AccessResolver(
 
     private async Task<UserAccess> LoadAsync(CancellationToken ct)
     {
+        if (currentUser.SystemActor is not null)
+            return new UserAccess(
+                declared.Value.Permissions.Where(permission => currentUser.Principal.HasPermission(permission)),
+                new Dictionary<Guid, IReadOnlyList<string>>());
+
         if (!Guid.TryParse(currentUser.UserId, out var id))
             return new UserAccess([], new Dictionary<Guid, IReadOnlyList<string>>());
 

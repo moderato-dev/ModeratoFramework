@@ -17,13 +17,13 @@ internal sealed record AuditRecordHeader(
     IReadOnlyDictionary<string, AuditValue> ScopeParameters,
     IReadOnlyDictionary<string, AuditValue> Extensions,
     string? TraceId,
-    string? UserId,
+    ICurrentUser? User,
     WorkOrigin Origin,
     Guid? TenantId,
     DateTimeOffset OccurredAt
 )
 {
-    public static AuditRecordHeader Of(IServiceProvider scope, DateTimeOffset now, string? userId)
+    public static AuditRecordHeader Of(IServiceProvider scope, DateTimeOffset now, ICurrentUser? user)
     {
         var current = scope.GetRequiredService<IAuditContext>().Current;
         var origin = scope.GetService<ICurrentOrigin>()?.Origin ?? WorkOrigin.None;
@@ -35,7 +35,7 @@ internal sealed record AuditRecordHeader(
             current?.Parameters ?? new Dictionary<string, AuditValue>(),
             current?.Extensions ?? new Dictionary<string, AuditValue>(),
             current?.TraceId ?? Activity.Current?.TraceId.ToHexString(),
-            userId,
+            user,
             // System work has no caller: the app itself did it.
             origin with
             {
@@ -60,7 +60,9 @@ internal sealed record AuditRecordHeader(
             ScopeParameters = ScopeParameters,
             Extensions = Extensions,
             TraceId = TraceId,
-            UserId = UserId,
+            UserId = User?.UserId,
+            SystemActor = User?.SystemActor,
+            TriggeredByUserId = User?.TriggeredByUserId,
             Application = Origin.Application,
             Channel = Origin.Channel,
             UnitId = Origin.UnitId,

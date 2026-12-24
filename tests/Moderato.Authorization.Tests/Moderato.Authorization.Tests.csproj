@@ -8,6 +8,7 @@
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.Authorization/Moderato.Authorization.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

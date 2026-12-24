@@ -199,7 +199,7 @@ public abstract class MessageTransportContract
     }
 
     [Fact]
-    public async Task Restores_the_publishers_user_in_the_handlers_scope()
+    public async Task Runs_the_handler_as_a_system_actor_that_keeps_the_publishers_user()
     {
         await using var host = await StartAsync();
         var envelope = Happened("user", 1) with
@@ -210,7 +210,9 @@ public abstract class MessageTransportContract
         await SendAsync(host, envelope);
         await WaitAsync(host, calls => calls.Count == 1);
 
-        Assert.Equal("user-42", Assert.Single(Probe(host).Calls).UserId);
+        var call = Assert.Single(Probe(host).Calls);
+        Assert.Equal((null, "user-42"), (call.UserId, call.TriggeredByUserId));
+        Assert.StartsWith("system:handler:", call.SystemActor, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -62,6 +62,9 @@ internal sealed class JobExecutor(
             restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Restore(
                 envelope.Context,
                 scope.ServiceProvider);
+            // With the rights of the job itself: those of the user who started it may have changed since.
+            scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(
+                SystemActors.Job(envelope.Name));
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException)
         {
@@ -115,7 +118,11 @@ internal sealed class JobExecutor(
         }
 
         await using var scope = scopes.CreateAsyncScope();
-        var context = scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture();
+        var context = new Dictionary<string, string>(
+            scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture(),
+            StringComparer.Ordinal);
+        if (definition.TriggeredByUserId is { } userId)
+            context[ContextHeaders.TriggeredByUserId] = userId;
         if (definition.Scope != RecurringScope.PerTenant)
         {
             await backend.EnqueueAsync(

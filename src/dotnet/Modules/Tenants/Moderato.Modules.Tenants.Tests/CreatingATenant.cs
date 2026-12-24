@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Tests.Fixtures;
 using Moderato.MultiTenancy.Primitives;
@@ -105,5 +106,21 @@ public sealed class CreatingATenant(
 
         Assert.Equal((id, "Signed up"), (created.Value.TenantId, created.Value.Name));
         Assert.True(again.Error is TenantExistsError);
+    }
+
+    [Fact]
+    public async Task A_job_or_message_cannot_create_one()
+    {
+        await using var app = await TenantsApp.StartAsync(database.ConnectionString);
+        var slug = TenantSlug.From(TenantsApp.NewSlug());
+        await using var scope = app.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(SystemActors.Job("sign-up"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => scope.ServiceProvider.GetRequiredService<ITenants>().CreateAsync(
+                new NewTenant(slug, "Refused"),
+                Token));
+
+        Assert.Null(await app.FindBySlugAsync(slug.ToString()));
     }
 }

@@ -49,7 +49,8 @@ Content-Type: application/json
 |`Category`|`varchar(16)`|no|`change`, `read`, `security`, `custom`|
 |`ScopeParameters` · `Changes`|`nvarchar(max)`|no|JSON: typed values · field changes, those of child rows with their `row`|
 |`TraceId`|`varchar(32)`|yes|W3C trace ID|
-|`UserId`|`nvarchar(128)`|yes|`NULL` = system work|
+|`UserId`|`nvarchar(128)`|yes|`NULL` = system work or nobody|
+|`SystemActor` · `TriggeredByUserId`|`nvarchar(128)`|yes|What did it without a user (`system:job:…`, `integration:github`) · the user who started it|
 |`Application`|`nvarchar(200)`|yes|The app itself or an API or MCP client ID; `NULL` = stored before this column|
 |`Channel`|`varchar(32)`|yes|`web`, `api`, `mobile`, `mcp`; `NULL` = system work|
 |`UnitId` · `ActingForUserId` · `SessionId`|`uniqueidentifier` · `nvarchar(128)` · `nvarchar(128)`|yes|Unit · user acted for · sign-in session (which keeps IP and device)|
@@ -60,7 +61,7 @@ Content-Type: application/json
 |`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`, `recorded`|
 |`EventKey`|`nvarchar(200)`|yes|Business event key|
 
-Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: trace, unit, acting-for user, session. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: trace, unit, acting-for user, session, system actor, triggered-by user. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
 
 ## Behaviour
 |Case|Result|

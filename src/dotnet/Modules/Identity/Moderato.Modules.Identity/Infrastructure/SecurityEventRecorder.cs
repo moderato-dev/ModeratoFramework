@@ -7,12 +7,12 @@ using Moderato.Context;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
-// In a scope of its own: the user, tenant and session of the event are not those of the request (a sign-in has none
-// yet), and the event stays when the request fails. The record names the tenant, the message does not: messages of a
-// suspended tenant wait, and its refused sign-ins and suspension must be visible now.
+// In a scope of its own: the event has its own user, tenant and session, and stays when the request fails. The record
+// names the tenant, the message does not: messages of a suspended tenant wait, its security events may not.
 internal sealed class SecurityEventRecorder(
     IServiceScopeFactory scopes,
     ICurrentOrigin caller,
+    ICurrentUser callingUser,
     TimeProvider time,
     IHostEnvironment? host = null
 ) : ISecurityEventRecorder
@@ -50,6 +50,8 @@ internal sealed class SecurityEventRecorder(
             Extensions = action.Extensions,
             TraceId = action.TraceId,
             UserId = securityEvent.UserId,
+            SystemActor = securityEvent.UserId is null ? callingUser.SystemActor : null,
+            TriggeredByUserId = securityEvent.UserId is null ? callingUser.TriggeredByUserId : null,
             TenantId = securityEvent.TenantId,
             Application = origin.Application ?? host?.ApplicationName,
             Channel = securityEvent.Channel ?? origin.Channel,
