@@ -59,7 +59,7 @@ internal sealed class RequestUnitFinder(
         {
             if (!UnitSlug.TryParse(text, null, out var slug)
                 || units.FindBySlug(unitType, found.Count == 0 ? null : found[^1].Id, slug, time.GetUtcNow()) is not
-                    { } unit)
+                { } unit)
                 return [];
 
             found.Add(unit);

@@ -26,7 +26,7 @@ public sealed class UnitLinks(
         ArgumentNullException.ThrowIfNull(localPath);
         var path = (await units.GetAsync(cancellationToken)).WithAbove(unit);
         return path.Count > 0 && options.Value.Formats.FirstOrDefault(format => format.IsFor(path[0].UnitType)) is
-            { } known
+        { } known
             ? known.For(path.Reverse().Select(level => level.Slug)) + localPath
             : localPath;
     }
