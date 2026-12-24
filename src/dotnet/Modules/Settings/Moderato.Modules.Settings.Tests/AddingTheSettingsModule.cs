@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moderato.Migrations;
@@ -9,6 +10,9 @@ namespace Moderato.Modules.Settings.Tests;
 
 public sealed class AddingTheSettingsModule
 {
+    private const string UnreachableDatabase =
+        "Server=tcp:127.0.0.1,1;Database=none;Connect Timeout=1;Encrypt=false;User ID=x;Password=x";
+
     private const string ConnectionString = "Server=unused;Database=unused;Integrated Security=true";
 
     [Fact]
@@ -56,6 +60,22 @@ public sealed class AddingTheSettingsModule
     }
 
     [Fact]
+    public async Task A_refresh_that_fails_after_its_retries_keeps_the_values_in_use()
+    {
+        var builder = Builder();
+        builder.AddSettingsModule(settings => settings.UseSqlServer(
+            UnreachableDatabase,
+            // 0: a refused connection on Linux, which is not on the list of transient errors.
+            sql => sql.EnableRetryOnFailure(1, TimeSpan.Zero, errorNumbersToAdd: [0])));
+        await using var services = builder.Services.BuildServiceProvider();
+        var values = services.GetRequiredService<SettingValues>();
+        await Assert.ThrowsAsync<RetryLimitExceededException>(
+            () => values.RefreshAsync(TestContext.Current.CancellationToken));
+
+        await values.TryRefreshAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public void Migrates_in_the_Settings_database() =>
         Assert.Equal(
             ["Settings"],
@@ -65,8 +85,7 @@ public sealed class AddingTheSettingsModule
     {
         var builder = Builder();
         builder.Configuration["Moderato:Settings:Refresh:IsEnabled"] = isRefreshEnabled.ToString();
-        builder.AddSettingsModule(settings => settings.UseSqlServer(
-            "Server=tcp:127.0.0.1,1;Database=none;Connect Timeout=1;Encrypt=false;User ID=x;Password=x"));
+        builder.AddSettingsModule(settings => settings.UseSqlServer(UnreachableDatabase));
         using var host = builder.Build();
         await host.StartAsync(TestContext.Current.CancellationToken);
         await host.StopAsync(TestContext.Current.CancellationToken);
