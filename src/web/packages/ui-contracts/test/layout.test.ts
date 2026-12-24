@@ -56,6 +56,12 @@ describe('contractStories()', () => {
     expect(entry).toEqual({ directory: src, files: '**/*.stories.tsx', titlePrefix: 'Contracts' });
   });
 
+  it('points at another contract package from its components entry', () => {
+    expect(contractStories('file:///repo/ui-map-contracts/dist/components.js').directory).toBe(
+      '/repo/ui-map-contracts/dist',
+    );
+  });
+
   it('finds the stories next to their contracts', () => {
     const stories = globSync(entry.files, { cwd: entry.directory });
     expect(stories.length).toBeGreaterThanOrEqual(20);
