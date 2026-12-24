@@ -25,6 +25,8 @@ public sealed class ReservationsDbContext(
 ) : DbContext(options),
     ITenantIsolatedDbContext
 {
+    internal const string UniqueCodeIndex = "UX_DiscountCodes_TenantId_Code";
+
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
 
     internal DbSet<Seating> Seatings => Set<Seating>();
@@ -114,6 +116,9 @@ public sealed class ReservationsDbContext(
                 .HasColumnType("nvarchar(max)");
             discountCode.HasVersion();
             discountCode.IsTenantOwned();
+            discountCode.HasIndex(TenantOwnership.TenantIdProperty, nameof(DiscountCode.Code))
+                .IsUnique()
+                .HasDatabaseName(UniqueCodeIndex);
             discountCode.HasAuditColumns();
         });
     }

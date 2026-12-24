@@ -4,4 +4,5 @@
 **/test/fixtures/**
 **/dist/**
 **/storybook-static/**
+**/test-results/**
 **/node_modules/**

@@ -50,7 +50,7 @@ const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 const MODULE_PACKAGE = /^@moderato-dev\/module-/;
 const JS_LEVEL = {
   'ui-contracts': 0, api: 1, i18n: 1, 'ui-tailwind': 2, shell: 2,
-  tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling',
+  tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling', 'ui-story-tests': 'tooling',
 };
 
 /** Level of a `Moderato.*` or `@moderato-dev/*` package: 0-3, 'tooling', 'bundle', or undefined (not in the table). */

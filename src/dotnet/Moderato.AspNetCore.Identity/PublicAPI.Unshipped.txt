@@ -33,6 +33,7 @@ Moderato.AspNetCore.Identity.IAppUserStore.CreateAsync(Moderato.AspNetCore.Ident
 Moderato.AspNetCore.Identity.IAppUserStore.FindByIdAsync(Moderato.AspNetCore.Identity.AppUserId id, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
 Moderato.AspNetCore.Identity.IAppUserStore.FindByLoginAsync(string! loginProvider, string! providerKey, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
 Moderato.AspNetCore.Identity.IAppUserStore.GetLoginsAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Identity.UserLoginInfo!>!>
+Moderato.AspNetCore.Identity.IAppUserStore.SetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.IAppUserStore.UpdateAsync(Moderato.AspNetCore.Identity.AppUser! user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.IRoleProvider
 Moderato.AspNetCore.Identity.IRoleProvider.GetPermissionsAsync(string! role, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyCollection<string!>!>
@@ -50,6 +51,7 @@ Moderato.AspNetCore.Identity.InMemoryAppUserStore.FindByIdAsync(Moderato.AspNetC
 Moderato.AspNetCore.Identity.InMemoryAppUserStore.FindByLoginAsync(string! loginProvider, string! providerKey, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<Moderato.AspNetCore.Identity.AppUser?>
 Moderato.AspNetCore.Identity.InMemoryAppUserStore.GetLoginsAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Identity.UserLoginInfo!>!>
 Moderato.AspNetCore.Identity.InMemoryAppUserStore.InMemoryAppUserStore() -> void
+Moderato.AspNetCore.Identity.InMemoryAppUserStore.SetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.InMemoryAppUserStore.UpdateAsync(Moderato.AspNetCore.Identity.AppUser! user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.AddPersonaSignIn() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
@@ -59,6 +61,7 @@ Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.Services.get -> Microsoft.E
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseAppUserResolver<TResolver>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseAppUserStore<TStore>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseInMemoryAppUserStore() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
+Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseProviderManagedUsers(System.Collections.Generic.IReadOnlyDictionary<string!, string![]!>! roleMap, string? claimType = null, string! scheme = "Moderato.Bff.OpenIdConnect") -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseRoleSource<TSource>() -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityBuilder.UseSignInPolicy<TPolicy>(string! scheme) -> Moderato.AspNetCore.Identity.ModeratoIdentityBuilder!
 Moderato.AspNetCore.Identity.ModeratoIdentityOptions

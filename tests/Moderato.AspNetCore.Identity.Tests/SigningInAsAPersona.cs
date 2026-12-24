@@ -213,6 +213,9 @@ public sealed class SigningInAsAPersona
 
         public ValueTask UpdateAsync(AppUser user, CancellationToken ct) => inner.UpdateAsync(user, ct);
 
+        public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
+            inner.SetRolesAsync(user, roles, ct);
+
         public ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct) =>
             inner.AddLoginAsync(user, login, ct);
 

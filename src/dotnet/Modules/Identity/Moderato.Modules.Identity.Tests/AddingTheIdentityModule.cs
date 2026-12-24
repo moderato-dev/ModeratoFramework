@@ -19,8 +19,8 @@ public sealed class AddingTheIdentityModule
         using var services = Build(identity => identity.UseSqlServer(ConnectionString));
         using var scope = services.CreateScope();
 
-        Assert.NotNull(scope.ServiceProvider.GetRequiredService<SignInManager<IdentityUser>>());
-        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        Assert.NotNull(scope.ServiceProvider.GetRequiredService<SignInManager<IdentityModuleUser>>());
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
         Assert.True(users.SupportsUserPassword);
         Assert.True(users.SupportsUserLockout);
         Assert.True(users.SupportsUserLogin);
@@ -40,6 +40,7 @@ public sealed class AddingTheIdentityModule
         Assert.All(model.GetEntityTypes(), entity => Assert.Equal(IdentityModuleTables.Schema, entity.GetSchema()));
         Assert.Equal(
             [
+                "AppUserRoles",
                 "AspNetUserClaims",
                 "AspNetUserLogins",
                 "AspNetUserTokens",
@@ -64,15 +65,29 @@ public sealed class AddingTheIdentityModule
         using var services = Build(identity => identity.UseSqlServer(ConnectionString));
         using var scope = services.CreateScope();
         var login = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Model.FindEntityType(
-            typeof(IdentityUserLogin<string>))!;
+            typeof(IdentityUserLogin<Guid>))!;
 
-        Assert.Equal(128, login.FindProperty(nameof(IdentityUserLogin<string>.LoginProvider))!.GetMaxLength());
-        Assert.Equal(256, login.FindProperty(nameof(IdentityUserLogin<string>.ProviderKey))!.GetMaxLength());
+        Assert.Equal(128, login.FindProperty(nameof(IdentityUserLogin<Guid>.LoginProvider))!.GetMaxLength());
+        Assert.Equal(256, login.FindProperty(nameof(IdentityUserLogin<Guid>.ProviderKey))!.GetMaxLength());
     }
 
     [Fact]
     public void Without_a_database_the_module_refuses_to_be_added() =>
         Assert.Throws<InvalidOperationException>(() => Build(_ => { }));
+
+    [Fact]
+    public async Task Without_messaging_for_its_events_the_host_does_not_start()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Services.AddAuthentication();
+        builder.AddIdentityModule(identity => identity.UseSqlServer(ConnectionString));
+        await using var app = builder.Build();
+
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => app.StartAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("AddModeratoMessaging", exception.Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void A_connection_string_without_its_own_setting_falls_back_to_the_named_default()

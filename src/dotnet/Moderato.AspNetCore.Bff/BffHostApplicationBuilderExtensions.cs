@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Server.HttpSys;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
@@ -109,7 +108,7 @@ public static class BffHostApplicationBuilderExtensions
     /// <summary>Adds the <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts sign in at
     /// <c>/bff/login?scheme=local</c>. Register Identity and its store first; Identity's own cookies are never used.
     /// Without <see cref="BffOptions.Authority"/> it is the only sign-in scheme.</summary>
-    /// <typeparam name="TUser">The Identity user type, e.g. <see cref="IdentityUser"/>.</typeparam>
+    /// <typeparam name="TUser">The Identity user, e.g. the identity module's <c>IdentityModuleUser</c>.</typeparam>
     /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
     public static IHostApplicationBuilder AddModeratoBffLocalSignIn<TUser>(this IHostApplicationBuilder builder)
         where TUser : class

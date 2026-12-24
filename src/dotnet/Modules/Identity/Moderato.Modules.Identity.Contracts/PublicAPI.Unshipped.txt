@@ -1,0 +1,74 @@
+#nullable enable
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent!
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.AppUserCreatedIntegrationEvent(System.Guid AppUserId) -> void
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.Deconstruct(out System.Guid AppUserId) -> void
+Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.Equals(Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? other) -> bool
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent!
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.AppUserRolesChangedIntegrationEvent(System.Guid AppUserId, System.Collections.Generic.IReadOnlyList<string!>! Roles) -> void
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.Deconstruct(out System.Guid AppUserId, out System.Collections.Generic.IReadOnlyList<string!>! Roles) -> void
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.Equals(Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent? other) -> bool
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.Roles.init -> void
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent!
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.AppUsersMergedIntegrationEvent(System.Guid SurvivingAppUserId, System.Guid MergedAppUserId) -> void
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.Deconstruct(out System.Guid SurvivingAppUserId, out System.Guid MergedAppUserId) -> void
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.Equals(Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? other) -> bool
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.MergedAppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.MergedAppUserId.init -> void
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.SurvivingAppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.SurvivingAppUserId.init -> void
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent!
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.Deconstruct(out System.Guid AppUserId, out string! LoginProvider) -> void
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.Equals(Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? other) -> bool
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.LoginAddedIntegrationEvent(System.Guid AppUserId, string! LoginProvider) -> void
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.LoginProvider.get -> string!
+Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.LoginProvider.init -> void
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent!
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.Deconstruct(out System.Guid AppUserId, out string! LoginProvider) -> void
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.Equals(Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? other) -> bool
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.LoginProvider.get -> string!
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.LoginProvider.init -> void
+Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.LoginRemovedIntegrationEvent(System.Guid AppUserId, string! LoginProvider) -> void
+override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.ToString() -> string!
+static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.MessageType.get -> string!
+static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.MessageType.get -> string!
+static Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.MessageType.get -> string!
+static Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.MessageType.get -> string!
+static Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.MessageType.get -> string!
+static Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? right) -> bool

@@ -3,10 +3,10 @@ using Moderato.Migrations;
 
 namespace Moderato.Modules.Identity.Migrations;
 
-/// <summary>Adds the module's outbox and inbox (<see cref="OutboxTableScripts.CreateV1"/>): security events travel to
-/// the audit module through it. Public only because FluentMigrator finds exported migrations.</summary>
-[Migration(2026_12_24_0001, "identity: outbox for the security events")]
-public sealed class AddIdentityOutbox : Migration
+/// <summary>Version 3 of the identity module: the outbox of the app user events. Frozen. Public only because
+/// FluentMigrator finds exported migrations.</summary>
+[Migration(2026_12_24_0003, "identity: app user events")]
+public sealed class AddAppUserEvents : Migration
 {
     /// <inheritdoc />
     public override void Up() => Execute.Sql(OutboxTableScripts.CreateV1(IdentityMigrations.Schema));

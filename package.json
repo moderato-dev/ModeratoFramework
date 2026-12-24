@@ -12,6 +12,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:stories": "node scripts/story-tests.mjs",
     "size": "turbo run size",
     "storybook:build": "turbo run storybook:build",
     "gen:feature": "turbo gen moderato-feature",

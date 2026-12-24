@@ -3,7 +3,7 @@
 |Item|Verified by|
 |-|-|
 |Ticket, Conventional Commits, branch name|Hooks + PR check|
-|TDD, behavioural test names|Check flags code without test changes; rest by review|
+|Good tests (`dotnet-testing`: when a test is needed), behavioural test names|Check flags code without test changes; rest by review, not by commit order|
 |Code layout: guards, blank lines between load · act · save, primary constructors, `Match`, 120 columns|IDE2001, MOD0108, MOD0901, MOD0902, MOD0903 (build); grouping: review|
 |`CancellationToken` everywhere|CA2016 + convention test|
 |Lists paged|Convention test|
@@ -17,6 +17,7 @@
 |A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
 |Frontend files ≤ 150 lines, one component per file|ESLint `max-lines`, `moderato/one-component`|
 |Tests select by test id, never by translated text|ESLint `moderato/test-id-query`|
+|UI component: contract with TSDoc, a story per state, axe + keyboard tests in jsdom, axe + approved screenshot in Chromium, light and dark (done bar, ADR-0060)|`stories.test.tsx`, CI job `stories`; a new image: review|
 |Every failing action shows its server error; no unhandled `mutateAsync` rejection|ESLint `moderato/shown-mutation-error`|
 |Audit / personal-data config|Convention test (exists) + review (content)|
 |Key flows in the trace|Review|

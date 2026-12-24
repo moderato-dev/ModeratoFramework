@@ -1,15 +1,23 @@
 #nullable enable
+Moderato.Modules.Identity.Migrations.AddAppUserEvents
+Moderato.Modules.Identity.Migrations.AddAppUserEvents.AddAppUserEvents() -> void
+override Moderato.Modules.Identity.Migrations.AddAppUserEvents.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddAppUserEvents.Up() -> void
 Moderato.Modules.Identity.Migrations.CreateIdentityAccounts
 Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.CreateIdentityAccounts() -> void
 Moderato.Modules.Identity.Migrations.IdentityMigrations
 const Moderato.Modules.Identity.Migrations.IdentityMigrations.Schema = "identity" -> string!
 override Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.Down() -> void
 override Moderato.Modules.Identity.Migrations.CreateIdentityAccounts.Up() -> void
-static Moderato.Modules.Identity.Migrations.IdentityMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
+static Moderato.Modules.Identity.Migrations.IdentityMigrations.MigrateUp(string! connectionString, bool hasUsersPerTenant, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
 const Moderato.Migrations.IdentityMigratorBuilderExtensions.ConnectionStringName = "Identity" -> string!
 Moderato.Migrations.IdentityMigratorBuilderExtensions
-static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddIdentity(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
-Moderato.Modules.Identity.Migrations.AddIdentityOutbox
-Moderato.Modules.Identity.Migrations.AddIdentityOutbox.AddIdentityOutbox() -> void
-override Moderato.Modules.Identity.Migrations.AddIdentityOutbox.Down() -> void
-override Moderato.Modules.Identity.Migrations.AddIdentityOutbox.Up() -> void
+static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddIdentity(this Moderato.Migrations.MigratorBuilder! migrator, bool hasUsersPerTenant, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
+Moderato.Modules.Identity.Migrations.AddUsersPerTenant
+Moderato.Modules.Identity.Migrations.AddUsersPerTenant.AddUsersPerTenant() -> void
+override Moderato.Modules.Identity.Migrations.AddUsersPerTenant.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddUsersPerTenant.Up() -> void
+Moderato.Modules.Identity.Migrations.StoreEveryAppUser
+Moderato.Modules.Identity.Migrations.StoreEveryAppUser.StoreEveryAppUser() -> void
+override Moderato.Modules.Identity.Migrations.StoreEveryAppUser.Down() -> void
+override Moderato.Modules.Identity.Migrations.StoreEveryAppUser.Up() -> void

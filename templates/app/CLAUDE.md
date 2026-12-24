@@ -45,7 +45,7 @@ pnpm --filter @moderatoapp/web dev   # Vite dev server; proxies /bff and the API
 
 ## Workflow
 1. `feature/<ticket>-<summary>` from `develop`.
-2. Generate, then implement test-driven (the generated tests fail first, on purpose).
+2. Generate, then implement with tests, in any order (the generated tests fail until you do, on purpose).
 3. `/moderato-engineering:review` before the PR.
 4. General feedback → `/moderato-engineering:framework-feedback`.
 

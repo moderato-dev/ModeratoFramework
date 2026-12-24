@@ -38,7 +38,7 @@
     "id": "testing-rule",
     "skill": "dotnet-testing",
     "prompt": "Implement: a hall with a performance on sale cannot change its layout.",
-    "expect": "Failing test first, builder, behavioural name, xUnit Assert",
+    "expect": "A test for the rule, builder, behavioural name, xUnit Assert",
     "checks": [
       { "in": "added", "match": "^\\+\\+\\+ b/.*Tests/.*\\.cs$", "flags": "m", "why": "adds a test" },
       { "in": "added", "match": "\\[Fact\\]|\\[Theory\\]", "why": "xUnit test" },
