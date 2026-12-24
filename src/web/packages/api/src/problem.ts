@@ -46,8 +46,14 @@ export class ApiProblem extends Error {
   readonly traceId: string | undefined;
   /** Validation: camelCase field name → first message; `''` = the request as a whole. */
   readonly fieldErrors: Readonly<Record<string, string>>;
+  /** The answer, for its headers (the body is read); none for a network failure. */
+  readonly response: Response | undefined;
 
-  constructor(status: number, body: ProblemDetailsBody | undefined, options?: { cause?: unknown }) {
+  constructor(
+    status: number,
+    body: ProblemDetailsBody | undefined,
+    options?: { cause?: unknown; response?: Response | undefined },
+  ) {
     const isServer = status === 0 ? false : status >= 500 || !body;
     const fieldErrors: Record<string, string> = {};
     for (const [key, messages] of Object.entries(body?.errors ?? {})) {
@@ -80,13 +86,18 @@ export class ApiProblem extends Error {
     this.parameters = isServer ? {} : (body?.parameters ?? {});
     this.traceId = body?.traceId;
     this.fieldErrors = fieldErrors;
+    this.response = options?.response;
   }
 
   /** From a response status and its parsed body (anything that is not Problem Details counts as a server error). */
-  static from(status: number, body: unknown): ApiProblem {
+  static from(status: number, body: unknown, response?: Response): ApiProblem {
     const problem =
       isObject(body) && ('status' in body || 'title' in body || 'errors' in body || 'code' in body);
-    return new ApiProblem(status, problem ? body : status < 500 && isObject(body) ? {} : undefined);
+    return new ApiProblem(
+      status,
+      problem ? body : status < 500 && isObject(body) ? {} : undefined,
+      { response },
+    );
   }
 
   static network(cause: unknown): ApiProblem {

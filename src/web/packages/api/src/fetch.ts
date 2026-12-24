@@ -95,12 +95,12 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     }
     const body = await readBody(response);
     if (body === notJson) {
-      const problem = ApiProblem.from(response.status, undefined);
+      const problem = ApiProblem.from(response.status, undefined, response);
       options.onProblem?.(problem, info);
       throw problem;
     }
     if (!response.ok) {
-      const problem = ApiProblem.from(response.status, body);
+      const problem = ApiProblem.from(response.status, body, response);
       options.onProblem?.(problem, info);
       throw problem;
     }

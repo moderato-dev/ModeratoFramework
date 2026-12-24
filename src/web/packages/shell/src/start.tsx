@@ -9,7 +9,7 @@ import { loadRuntimeConfig } from './config.js';
 import { followDocumentLanguage } from './shell-i18n.js';
 import { createSessionWatch } from './session.js';
 import { createEnvironmentWatch, withEnvironment } from './environment.js';
-import { createAppVersionWatch, withAppVersion } from './version.js';
+import { createAppVersionWatch, fetchAppVersion, withAppVersion } from './version.js';
 import {
   createTelemetrySink,
   problemLogger,
@@ -35,9 +35,11 @@ export interface StartAppOptions extends Pick<
   signIn?: boolean;
   /**
    * The version of this build (`VITE_APP_VERSION`, ADR-0046). An API response with another `Moderato-App-Version` shows
-   * the new version banner. Absent (a local build): no check.
+   * the new version banner; coming back to the tab checks with one small request. Absent (a local build): no check.
    */
   appVersion?: string | undefined;
+  /** Also check the version every so many minutes while the tab is visible. Default: off. */
+  versionCheckIntervalMinutes?: number;
 }
 
 /**
@@ -51,6 +53,7 @@ export async function startApp({
   configUrl,
   signIn = true,
   appVersion,
+  versionCheckIntervalMinutes,
   ...rest
 }: StartAppOptions): Promise<void> {
   watchColorScheme();
@@ -61,7 +64,10 @@ export async function startApp({
   const telemetry = createTelemetrySink(config.telemetryEndpoint);
   const auth = signIn ? createBffAuth({ bffBaseUrl: config.bffBaseUrl }) : false;
   const logProblem = problemLogger(telemetry, { sessionEnds: Boolean(auth) });
-  const versionWatch = createAppVersionWatch(appVersion);
+  const versionWatch = createAppVersionWatch(appVersion, {
+    request: () => fetchAppVersion(config.apiBaseUrl),
+    checkIntervalMinutes: versionCheckIntervalMinutes,
+  });
   const sessionWatch = createSessionWatch({ auth, bffBaseUrl: config.bffBaseUrl });
   const environmentWatch = createEnvironmentWatch(config.environment);
   configureApi({

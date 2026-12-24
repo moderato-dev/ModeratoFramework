@@ -1,3 +1,4 @@
+import type { ApiProblem } from '@moderato-dev/api';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   CatchNotFound,
@@ -26,7 +27,7 @@ function ShellRoot() {
   return createElement(
     use(LayoutContext),
     null,
-    <CatchNotFound fallback={() => <RouteNotFound />}>
+    <CatchNotFound fallback={(error) => <RouteNotFound {...(error as Partial<ApiProblem>)} />}>
       <Outlet />
     </CatchNotFound>,
   );
@@ -34,7 +35,7 @@ function ShellRoot() {
 
 /**
  * The root of every Moderato app. Features hang their routes under it with
- * `createRoute({ getParentRoute: () => rootRoute, path: 'accounts', component: lazyRouteComponent(...) })`,
+ * `createRoute({ getParentRoute: () => rootRoute, path: 'accounts', component: lazyPage(...) })`,
  * so links between features are type-checked once the app registers its router.
  */
 export const rootRoute = createRootRouteWithContext<ShellRouterContext>()({

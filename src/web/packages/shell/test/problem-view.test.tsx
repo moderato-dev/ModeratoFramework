@@ -6,8 +6,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { ShellContext, type ShellContextValue } from '../src/context.js';
 import { ProblemView } from '../src/problem-view.js';
 import { defaultShellMessages } from '../src/messages.js';
+import { createAppVersionWatch } from '../src/version.js';
 
-const shell = { messages: defaultShellMessages } as unknown as ShellContextValue;
+const shell = {
+  messages: defaultShellMessages,
+  version: createAppVersionWatch(undefined),
+} as unknown as ShellContextValue;
 
 async function renderProblem(error: unknown) {
   const i18n = await createI18n({
