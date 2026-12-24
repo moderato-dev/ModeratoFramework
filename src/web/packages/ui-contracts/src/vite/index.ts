@@ -66,14 +66,17 @@ export function moderatoUi(options: ModeratoUiOptions): Plugin {
       isPreview = env.isPreview ?? false;
       const appRoot = resolve(user.root ?? '.');
       const contracts = findContractPackages(appRoot);
-      // The contract packages and every package that uses them go through Vite, else Node loads the unbound components.
-      const inlined = [...new Set(contracts.flatMap((c) => [c.name, ...c.usedBy]))];
+      const sources = [...options.combine, ...Object.values(options.replace ?? {})];
+      const isPackage = (name: string) => !name.startsWith('.');
+      // The contract packages, their users and the combined sets go through Vite: Node would load unbound components and a
+      // second copy of the React contexts.
+      const users = contracts.flatMap((c) => [c.name, ...c.usedBy]);
+      const inlined = [...new Set([...users, ...sources.filter(isPackage)])];
       const installed = [...options.combine, ...contracts.map((c) => c.name)].filter(
-        (name) => !name.startsWith('.') && findPackage(name, appRoot)?.includes('node_modules'),
+        (name) => isPackage(name) && findPackage(name, appRoot)?.includes('node_modules'),
       );
       // pnpm may install a contract package once per set of peers; React contexts need a single copy.
       const dedupe = contracts.map((c) => c.name).filter((name) => findPackage(name, appRoot));
-      const sources = [...options.combine, ...Object.values(options.replace ?? {})];
       return {
         ...componentChunks(sources, appRoot, user),
         resolve: { dedupe },
