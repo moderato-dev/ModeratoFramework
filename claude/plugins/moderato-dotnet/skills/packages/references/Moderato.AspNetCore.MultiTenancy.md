@@ -36,7 +36,7 @@ builder.AddModeratoMultiTenancy(tenants => tenants
 |`UseResolver<T>()`|What the app reads|-|Everything else|
 
 - Path: the app sees `/orders` on path base `/t/acme`; endpoints and routes stay as they are. `LinkGenerator`, `CreatedAtRoute` and `Request.PathBase` keep the tenant; the host puts the format in `/config.json` (`tenantPath`), so the shell's router and calls use it too. Outside a request of the tenant (mail, job): `TenantLinks.PathOf(slug, "/orders")`.
-- `/{tenant}`: every first segment is a tenant, except `ReservedNames`.
+- `/{tenant}`: every first segment is a tenant, except `ReservedNames`. `PathOf` adds the tenant unless the path starts with that same tenant.
 - The URL or header alone grants nothing: the user needs the tenant in the claim `ClaimType` (a token may carry several) or, with the BFF, a session in it.
 
 ## Subdomain

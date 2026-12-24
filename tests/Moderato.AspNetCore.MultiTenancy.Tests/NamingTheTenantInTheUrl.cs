@@ -29,14 +29,34 @@ public sealed class NamingTheTenantInTheUrl
         Assert.Equal($"{at}/tenant", await TextAsync(client, $"{at}/link"));
     }
 
-    [Fact]
-    public async Task A_link_from_outside_a_request_has_the_path_of_its_tenant()
+    [Theory]
+    [InlineData("/org/{tenant}", "/orders?page=2", "/org/globex/orders?page=2")]
+    [InlineData("/org/{tenant}", "/org/acme/orders", "/org/acme/orders")]
+    [InlineData("/{tenant}", "/orders", "/globex/orders")]
+    [InlineData("/{tenant}", "/orders?page=2", "/globex/orders?page=2")]
+    [InlineData("/{tenant}", "/globex/orders", "/globex/orders")]
+    public async Task A_link_from_outside_a_request_has_the_path_of_its_tenant(
+        string format,
+        string path,
+        string expected)
     {
-        await using var app = await StartAsync(tenants => tenants.UsePath("/org/{tenant}"));
+        await using var app = await StartAsync(tenants => tenants.UsePath(format));
         using var client = app.CreateClient(userId: null, tenantId: null);
 
-        Assert.Equal("/org/globex/orders?page=2", await TextAsync(client, "/mail-link?url=/orders?page=2"));
-        Assert.Equal("/org/acme/orders", await TextAsync(client, "/mail-link?url=/org/acme/orders"));
+        Assert.Equal(expected, await TextAsync(client, $"/api/mail-link?url={path}"));
+    }
+
+    [Theory]
+    [InlineData("/orders", "/globex/orders")]
+    [InlineData("/globex/orders", "/globex/orders")]
+    [InlineData("/acme/orders", "/acme/orders")]
+    [InlineData("/acme-old/orders", "/acme-old/orders")]
+    public async Task A_return_url_without_a_prefix_keeps_only_a_tenant_the_app_knows(string path, string expected)
+    {
+        await using var app = await StartAsync(tenants => tenants.UsePath("/{tenant}"));
+        using var client = app.CreateClient(userId: null, tenantId: null);
+
+        Assert.Equal(expected, await TextAsync(client, $"/api/return-link?url={path}"));
     }
 
     [Theory]
@@ -147,8 +167,12 @@ public sealed class NamingTheTenantInTheUrl
         app.MapGet("/api/tenant", TenantOf);
         app.MapGet("/link", (HttpContext context, LinkGenerator links) => links.GetPathByName(context, "tenant"));
         app.MapGet(
-            "/mail-link",
+            "/api/mail-link",
             (string url, TenantLinks links) => links.PathOf(TenantSlug.From("globex"), url));
+        app.MapGet(
+            "/api/return-link",
+            async (string url, TenantLinks links, CancellationToken ct) =>
+                await links.PathOfAsync(TenantId.Parse(TestTenants.Globex, null), url, ct));
     }
 
     private static string TenantOf(ITenantContext tenant) => tenant.TenantId?.ToString() ?? "host";

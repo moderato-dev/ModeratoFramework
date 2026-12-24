@@ -24,7 +24,7 @@ internal sealed class TenantPathFormat
     }
 
     // /{tenant}: any first segment could be one, so files and the app's own paths must be told apart.
-    private bool IsTenantFirst => _segments[1] == Placeholder;
+    public bool IsTenantFirst => _segments[1] == Placeholder;
 
     public string For(TenantSlug slug) =>
         string.Join('/', _segments.Select(segment => segment == Placeholder ? slug.Value : segment));
