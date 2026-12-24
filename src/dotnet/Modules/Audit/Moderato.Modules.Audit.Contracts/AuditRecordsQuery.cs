@@ -3,11 +3,9 @@ using Moderato.Contracts;
 
 namespace Moderato.Modules.Audit.Contracts;
 
-/// <summary>
-/// The body of <c>QUERY /audit/records</c>: every filter is optional and they combine (AND). Only the caller's tenant's
-/// records are searched (host scope: records without a tenant). Sorted newest first, stable (<c>occurredAt</c>, then
-/// store order).
-/// </summary>
+/// <summary>The body of <c>QUERY /audit/records</c> and the security event views: every filter is optional and they
+/// combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope:
+/// records without a tenant). Sorted newest first, stable (<c>occurredAt</c>, then store order).</summary>
 public sealed record AuditRecordsQuery : PageRequest
 {
     /// <summary>The module that owns the object (<c>banking</c>).</summary>
@@ -73,8 +71,13 @@ public sealed record AuditRecordsQuery : PageRequest
     /// <example>2026-12-11T00:00:00+00:00</example>
     public DateTimeOffset? OccurredBefore { get; init; }
 
-    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c> or <c>read</c>.</summary>
+    /// <summary>The category: <c>change</c>, <c>read</c>, <c>security</c> or <c>custom</c>.</summary>
+    /// <example>change</example>
+    [RegularExpression("^(change|read|security|custom)$")]
+    public string? Category { get; init; }
+
+    /// <summary><c>created</c>, <c>changed</c>, <c>deleted</c>, <c>read</c> or <c>recorded</c>.</summary>
     /// <example>changed</example>
-    [RegularExpression("^(created|changed|deleted|read)$")]
+    [RegularExpression("^(created|changed|deleted|read|recorded)$")]
     public string? Action { get; init; }
 }

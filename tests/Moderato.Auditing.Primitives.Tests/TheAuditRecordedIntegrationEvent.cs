@@ -23,6 +23,7 @@ public sealed class TheAuditRecordedIntegrationEvent
             ["at"] = Now,
             ["on"] = new DateOnly(2026, 12, 10),
         },
+        Category = AuditCategory.Custom,
         TraceId = "4bf92f3577b34da6a3ce929d0e0e4736",
         UserId = "user-42",
         TenantId = Guid.Parse(TestTenants.Acme),
@@ -101,6 +102,7 @@ public sealed class TheAuditRecordedIntegrationEvent
                 "parentScopeId",
                 "scopeKey",
                 "scopeParameters",
+                "category",
                 "traceId",
                 "userId",
                 "tenantId",
@@ -139,6 +141,7 @@ public sealed class TheAuditRecordedIntegrationEvent
             JsonSerializerOptions.Web)!.ToAuditRecord();
 
         Assert.Equal((null, null), (record.Application, record.Channel));
+        Assert.Equal(AuditCategory.Change, record.Category);
         Assert.Empty(record.Extensions);
     }
 

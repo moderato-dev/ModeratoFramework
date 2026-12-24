@@ -14,6 +14,8 @@ internal sealed class AuditRecordRow
 
     public required string ScopeKey { get; set; }
 
+    public required string Category { get; set; }
+
     public required string ScopeParameters { get; set; }
 
     public string? TraceId { get; set; }
@@ -34,9 +36,9 @@ internal sealed class AuditRecordRow
 
     public required string Module { get; set; }
 
-    public required string EntityType { get; set; }
+    public string? EntityType { get; set; }
 
-    public required string EntityId { get; set; }
+    public string? EntityId { get; set; }
 
     public required string Action { get; set; }
 

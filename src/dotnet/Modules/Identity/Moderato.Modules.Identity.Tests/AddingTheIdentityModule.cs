@@ -38,7 +38,8 @@ public sealed class AddingTheIdentityModule
         var model = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Model;
 
         Assert.All(model.GetEntityTypes(), entity => Assert.Equal(IdentityModuleTables.Schema, entity.GetSchema()));
-        Assert.Equal(["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers"],
+        Assert.Equal(
+            ["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers", "InboxMessages", "OutboxMessages"],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
     }
 

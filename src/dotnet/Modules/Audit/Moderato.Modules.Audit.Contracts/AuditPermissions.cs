@@ -1,13 +1,13 @@
 namespace Moderato.Modules.Audit.Contracts;
 
-/// <summary>
-/// The audit module's permissions (permission = policy name; grant them as <c>permission</c> claims).
-/// </summary>
+/// <summary>The rights to read audit records that are not of one module. Every audited module has two of its own:
+/// <c>&lt;module&gt;.audit.read-changes</c> (changes and the app's own events) and <c>&lt;module&gt;.audit.read-views</c>
+/// (who looked at what).</summary>
 public static class AuditPermissions
 {
-    /// <summary>Search the audit records of the caller's tenant (<c>QUERY /audit/records</c>).</summary>
-    public const string RecordsRead = "audit.records.read";
+    /// <summary>The security events of the caller's tenant.</summary>
+    public const string SecurityRead = "identity.audit.read-security";
 
-    /// <summary>Every permission of the module.</summary>
-    public static IReadOnlyList<string> All { get; } = [RecordsRead];
+    /// <summary>The security events of every tenant and of none; only for an app that adds this view.</summary>
+    public const string PlatformSecurityRead = "identity.audit.read-platform-security";
 }

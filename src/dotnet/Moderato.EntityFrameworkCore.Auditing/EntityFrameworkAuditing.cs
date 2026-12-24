@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
+using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
@@ -15,7 +16,7 @@ public static class EntityFrameworkAuditing
 
     /// <summary>Audits the module's changes saved through <typeparamref name="TDbContext"/>: every change of a
     /// registered row goes to the module's outbox in the same <c>SaveChanges</c>, and the audit columns are stamped.
-    /// The module also needs <c>UseEntityFrameworkOutbox</c>; levels and personal data:
+    /// Registers the module's keyed <see cref="IAuditRecorder"/>. The module also needs <c>UseEntityFrameworkOutbox</c>; levels and personal data:
     /// <c>AddAuditPolicy</c>.</summary>
     public static ModuleMessagingBuilder UseEntityFrameworkAuditing<TDbContext>(
         this ModuleMessagingBuilder builder,
@@ -34,6 +35,9 @@ public static class EntityFrameworkAuditing
         builder.Services.AddModeratoAuditing();
         builder.Services.AddKeyedScoped<IAuditRecordSink>(module, (provider, _) =>
             new OutboxAuditRecordSink<TDbContext>(provider.GetRequiredKeyedService<IOutbox>(module)));
+        builder.Services.AddKeyedScoped<IAuditRecorder>(
+            module,
+            (provider, _) => new AuditRecorder<TDbContext>(module, provider));
         builder.Services.ConfigureDbContext<TDbContext>((provider, options) =>
             options.AddInterceptors(new AuditSaveChangesInterceptor(module, typeof(TDbContext), entities, provider)));
         return builder;

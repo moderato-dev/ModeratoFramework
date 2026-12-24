@@ -14,6 +14,7 @@ using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.Audit.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
@@ -26,6 +27,10 @@ public sealed class AuditApp : IAsyncDisposable
     public const string AuditedSubscription = "audit.notes.audit-recorded.v1";
 
     public const string TokenClaimsHeader = "Test-Token-Claims";
+
+    public const string ReadChanges = "notes.audit.read-changes";
+
+    public const string ReadViews = "notes.audit.read-views";
 
     public const string UnitHeader = "Test-Unit";
 
@@ -42,7 +47,10 @@ public sealed class AuditApp : IAsyncDisposable
     public IServiceProvider Services => _app.Services;
 
     // isDeliveredTwice: a relay that crashed after sending, before marking.
-    public static async Task<AuditApp> StartAsync(string connectionString, bool isDeliveredTwice = false)
+    public static async Task<AuditApp> StartAsync(
+        string connectionString,
+        bool isDeliveredTwice = false,
+        Action<AuditModuleBuilder>? configureAudit = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -58,7 +66,11 @@ public sealed class AuditApp : IAsyncDisposable
         builder.Services.AddModeratoTenantResolution();
         builder.Services.AddModeratoEndpoints();
         builder.AddModule<NotesModule>();
-        builder.AddAuditModule(audit => audit.AuditedModules(NotesModule.ModuleName).UseSqlServer(connectionString));
+        builder.AddAuditModule(audit =>
+        {
+            audit.AuditedModules(NotesModule.ModuleName, "invoices", "identity").UseSqlServer(connectionString);
+            configureAudit?.Invoke(audit);
+        });
         builder.AddModeratoMessaging(m => m.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
         if (isDeliveredTwice)
             DeliverTwice(builder.Services);
@@ -89,7 +101,7 @@ public sealed class AuditApp : IAsyncDisposable
     public HttpClient CreateAnonymousClient() => _app.GetTestClient();
 
     public HttpClient CreateAuditor(string tenantId) =>
-        CreateClient(tenantId, "auditor-1", AuditPermissions.RecordsRead);
+        CreateClient(tenantId, "auditor-1", ReadChanges, ReadViews);
 
     public async Task<long> WriteNoteAsync(string tenantId, string userId, string text)
     {
@@ -109,14 +121,15 @@ public sealed class AuditApp : IAsyncDisposable
     public Task<DeliveryResult> DeliverAsync(
         AuditRecordedIntegrationEvent record,
         string? tenantId,
-        Guid? messageId = null) =>
+        Guid? messageId = null,
+        string publisher = NotesModule.ModuleName) =>
         _app.Services.GetRequiredService<IMessagePump>().DeliverAsync(
-            AuditedSubscription,
+            $"audit.{AuditRecordedIntegrationEvent.MessageTypeOf(publisher)}",
             new MessageEnvelope
             {
                 MessageId = messageId ?? Guid.CreateVersion7(Time.GetUtcNow()),
-                Type = AuditRecordedIntegrationEvent.MessageTypeOf(NotesModule.ModuleName),
-                Source = NotesModule.ModuleName,
+                Type = AuditRecordedIntegrationEvent.MessageTypeOf(publisher),
+                Source = publisher,
                 OccurredAt = record.OccurredAt,
                 Body = JsonSerializer.SerializeToUtf8Bytes(record, JsonSerializerOptions.Web),
                 Headers = tenantId is null

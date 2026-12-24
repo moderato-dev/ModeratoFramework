@@ -17,6 +17,7 @@ migrator.AddReferencedModules().AddAudit().AddIdentity();   // ConnectionStrings
 |`migrator.AddIdentity(connectionStringName = "Identity")`|The identity migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
 |`IdentityMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending identity migrations · `identity`|
 |`CreateIdentityAccounts`|Version 1 (`2026_12_17_0001`): `AspNetUsers`, `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`; public only because FluentMigrator finds exported migrations|
+|`AddIdentityOutbox`|`2026_12_24_0001`: `OutboxMessages`, `InboxMessages` for the security events|
 
 ## Rules
 - ADR-0005 (module migrations) · ADR-0036

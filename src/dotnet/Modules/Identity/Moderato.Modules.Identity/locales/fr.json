@@ -1,0 +1,10 @@
+{
+  "audit.security.signed-in": "Connexion ({scheme})",
+  "audit.security.sign-in-failed": "Échec de la connexion ({scheme}) : {reason}",
+  "audit.security.roles-changed": "Rôles modifiés ; ajoutés : {added} ; retirés : {removed}",
+  "audit.security.key-created": "Clé créée",
+  "audit.security.key-revoked": "Clé révoquée",
+  "audit.security.consent-given": "Accès accordé à une application",
+  "audit.security.consent-withdrawn": "Accès retiré à une application",
+  "audit.security.tenant-suspended": "Locataire suspendu"
+}

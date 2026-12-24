@@ -15,12 +15,17 @@ Accepted · backend · 2026-12-07
 - The audit module is not tenant-isolated: records of host work have no tenant, so it has its own nullable tenant column, checks the tenant on write and filters on read. Own schema, DbContext, outbox/inbox like any module.
 - Indexed on scope/trace, user, object. Levels per module/entity/field; read auditing configurable.
 - Every record says where it came from (#314): application, channel, unit, acting-for user, session. IP address and device stay on the session. App-specific data goes in the record's extensions, never in a framework column.
+- One model for everything recorded (#315): a category (`change`, `read`, `security`, `custom`) on scope and record, for entity changes and for events without an entity (`IAuditRecorder`).
+- Rights are per module: one for its changes and custom events, one for who read what. Security events belong to the identity module with their own right, within the tenant. A view for the platform and one for the user's own events exist only when the app adds them.
+- A failed sign-in stores a known user by ID; for an unknown name only that it failed: people type passwords in the name field.
+- A module depends on `Moderato.Auditing` and its `.Primitives`, never on the audit module, not even its contracts (MOD0502): it can move to another process.
 - Privacy: restricted access, configurable retention, per-field value exclusion.
 
 ## Rejected
 |Alternative|Why|
 |-|-|
 |Central audit table in same transaction|Breaks with separate databases|
+|One right for all records|Whoever may see changes of one module would also see who read a file and every sign-in|
 |Log-based audit|No transactional guarantee|
 
 ## Consequences

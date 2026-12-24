@@ -154,6 +154,8 @@ internal sealed class PendingAudit
         _action) with
     {
         TenantId = RowTenant() ?? header.TenantId,
+        // A handler that also writes while it answers a read: whoever may see reads does not see changes.
+        Category = header.Category == AuditCategory.Read ? AuditCategory.Change : header.Category,
         Changes = _level >= AuditLevel.Full ? [.. _fields.Select(Change).OfType<AuditFieldChange>()] : [],
     };
 

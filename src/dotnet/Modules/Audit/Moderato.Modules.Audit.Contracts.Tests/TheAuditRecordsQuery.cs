@@ -78,6 +78,9 @@ public sealed class TheAuditRecordsQuery
     }
 
     [Fact]
-    public void Reading_audit_records_is_one_permission() =>
-        Assert.Equal(["audit.records.read"], AuditPermissions.All);
+    public void The_rights_to_security_events_belong_to_the_identity_module()
+    {
+        Assert.Equal("identity.audit.read-security", AuditPermissions.SecurityRead);
+        Assert.Equal("identity.audit.read-platform-security", AuditPermissions.PlatformSecurityRead);
+    }
 }

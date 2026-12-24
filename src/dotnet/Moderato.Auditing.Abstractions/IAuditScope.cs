@@ -19,6 +19,9 @@ public interface IAuditScope : IDisposable
     /// <summary>The business action key, translated on read (<c>audit.accounts.opened</c>).</summary>
     string Key { get; }
 
+    /// <summary>What kind of action it is; it decides who may read the records.</summary>
+    AuditCategory Category { get; }
+
     /// <summary>The typed parameters of the action key (<c>accountName</c>).</summary>
     IReadOnlyDictionary<string, AuditValue> Parameters { get; }
 

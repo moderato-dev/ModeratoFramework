@@ -75,9 +75,12 @@ internal sealed class RecordingScopes(
 
     public IAuditScope? Current => inner.Current;
 
-    public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null)
+    public IAuditScope Begin(
+        string key,
+        IReadOnlyDictionary<string, AuditValue>? parameters = null,
+        AuditCategory category = AuditCategory.Change)
     {
-        var recorded = new Recorded(inner.Begin(key, parameters));
+        var recorded = new Recorded(inner.Begin(key, parameters, category));
         lock (_lock)
             _begun.Add(recorded);
         return recorded;
@@ -94,6 +97,8 @@ internal sealed class RecordingScopes(
         public AuditScopeId? ParentId => scope.ParentId;
 
         public string Key => scope.Key;
+
+        public AuditCategory Category => scope.Category;
 
         public IReadOnlyDictionary<string, AuditValue> Parameters => scope.Parameters;
 

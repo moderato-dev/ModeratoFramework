@@ -17,14 +17,18 @@ internal sealed class AmbientAuditScopes(
 
     public IAuditScope? Current => _current.Value;
 
-    public IAuditScope Begin(string key, IReadOnlyDictionary<string, AuditValue>? parameters = null) =>
-        Begin(key, parameters, _current.Value?.Id, _current.Value?.Extensions);
+    public IAuditScope Begin(
+        string key,
+        IReadOnlyDictionary<string, AuditValue>? parameters = null,
+        AuditCategory category = AuditCategory.Change) =>
+        Begin(key, parameters, category, _current.Value?.Id, _current.Value?.Extensions);
 
     public IAuditScope BeginChildOf(
         AuditScopeId parentId,
         string key,
+        AuditCategory category,
         IReadOnlyDictionary<string, AuditValue>? extensions) =>
-        Begin(key, parameters: null, parentId, extensions);
+        Begin(key, parameters: null, category, parentId, extensions);
 
     public static bool IsKey(string? key) =>
         key is not null && key.Length > KeyPrefix.Length && key.StartsWith(KeyPrefix, StringComparison.Ordinal);
@@ -32,6 +36,7 @@ internal sealed class AmbientAuditScopes(
     private AuditScope Begin(
         string key,
         IReadOnlyDictionary<string, AuditValue>? parameters,
+        AuditCategory category,
         AuditScopeId? parentId,
         IReadOnlyDictionary<string, AuditValue>? extensions)
     {
@@ -49,7 +54,7 @@ internal sealed class AmbientAuditScopes(
             copy.Add(name, value);
         }
 
-        var scope = new AuditScope(this, _current.Value, AuditScopeId.New(time), parentId, key, copy,
+        var scope = new AuditScope(this, _current.Value, AuditScopeId.New(time), parentId, key, category, copy,
             Activity.Current?.TraceId.ToHexString(), extensions);
         _current.Value = scope;
         return scope;
@@ -61,6 +66,7 @@ internal sealed class AmbientAuditScopes(
         AuditScopeId id,
         AuditScopeId? parentId,
         string key,
+        AuditCategory category,
         IReadOnlyDictionary<string, AuditValue> parameters,
         string? traceId,
         IReadOnlyDictionary<string, AuditValue>? extensions
@@ -76,6 +82,8 @@ internal sealed class AmbientAuditScopes(
         public AuditScopeId? ParentId { get; } = parentId;
 
         public string Key { get; } = key;
+
+        public AuditCategory Category { get; } = category;
 
         public IReadOnlyDictionary<string, AuditValue> Parameters { get; } = parameters;
 

@@ -36,6 +36,9 @@ public static class ContextHeaders
     /// <summary>The key of that audit scope (<c>audit.accounts.opened</c>).</summary>
     public const string AuditScopeKey = "audit-scope-key";
 
+    /// <summary>The category of that audit scope; missing for a change.</summary>
+    public const string AuditScopeCategory = "audit-scope-category";
+
     /// <summary>The app-specific data of that audit scope, as JSON.</summary>
     public const string AuditScopeExtensions = "audit-scope-extensions";
 

@@ -1,0 +1,10 @@
+{
+  "audit.security.signed-in": "Aangemeld ({scheme})",
+  "audit.security.sign-in-failed": "Aanmelden mislukt ({scheme}): {reason}",
+  "audit.security.roles-changed": "Rollen gewijzigd; toegevoegd: {added}; verwijderd: {removed}",
+  "audit.security.key-created": "Sleutel aangemaakt",
+  "audit.security.key-revoked": "Sleutel ingetrokken",
+  "audit.security.consent-given": "Een applicatie toegang gegeven",
+  "audit.security.consent-withdrawn": "De toegang van een applicatie ingetrokken",
+  "audit.security.tenant-suspended": "Tenant geschorst"
+}

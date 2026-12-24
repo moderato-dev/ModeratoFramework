@@ -8,6 +8,19 @@ internal static class AuditRecordConstants
 
     public const int UserIdMaxLength = 128;
 
+    public const string ChangeCategory = "change";
+
+    public const string ReadCategory = "read";
+
+    public const string SecurityCategory = "security";
+
+    public const string CustomCategory = "custom";
+
+    // The entity type of a security event about an account (Moderato.Modules.Identity).
+    public const string UserEntityType = "user";
+
+    public const int CategoryMaxLength = 16;
+
     public const int TraceIdLength = 32;
 
     public const int ApplicationMaxLength = 200;

@@ -13,7 +13,8 @@ internal static class Records
         Guid? scopeId = null,
         DateTimeOffset? occurredAt = null,
         string module = NotesModule.ModuleName,
-        string? traceId = null) => new()
+        string? traceId = null,
+        string? category = null) => new()
         {
             RecordId = Guid.CreateVersion7(time.GetUtcNow()),
             ScopeId = scopeId ?? Guid.CreateVersion7(time.GetUtcNow()),
@@ -27,8 +28,23 @@ internal static class Records
             EntityType = "note",
             EntityId = entityId,
             Action = action,
+            Category = category ?? (action == "read" ? "read" : "change"),
             Changes = [
                 new AuditWireFieldChange("text", null, new AuditWireValue("text", "Hello"), IsValueExcluded: false)
             ],
+        };
+
+    public static AuditRecordedIntegrationEvent SignIn(
+        TimeProvider time,
+        string? accountUserId,
+        string? tenantId = TestTenants.Acme,
+        Guid? scopeId = null) =>
+        Note(time, tenantId, userId: accountUserId, action: "recorded", scopeId: scopeId, category: "security") with
+        {
+            ScopeKey = "audit.security.signed-in",
+            Module = "identity",
+            EntityType = accountUserId is null ? null : "user",
+            EntityId = accountUserId,
+            Changes = [],
         };
 }

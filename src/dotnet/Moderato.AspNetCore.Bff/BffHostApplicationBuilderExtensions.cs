@@ -62,9 +62,15 @@ public static class BffHostApplicationBuilderExtensions
             ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(
                 provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
         services.AddOptions<CookieAuthenticationOptions>(
-            BffDefaults.CookieScheme).Configure<IOptions<BffOptions>, BffTicketStore>((cookie, bff, store) =>
+            BffDefaults.CookieScheme).Configure<IOptions<BffOptions>, BffTicketStore, IOptions<TenantResolutionOptions>>((
+                cookie,
+                bff,
+                store,
+                tenancy) =>
         {
             ConfigureCookie(cookie, bff.Value);
+            cookie.Events.OnSignedIn = context =>
+                BffSecurityEvents.SignedInAsync(context.HttpContext, context.Principal!, tenancy.Value.ClaimType);
             cookie.SessionStore = store;
         });
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)

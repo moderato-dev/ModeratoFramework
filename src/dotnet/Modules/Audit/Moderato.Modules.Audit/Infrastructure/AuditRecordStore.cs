@@ -25,6 +25,7 @@ internal sealed class AuditRecordStore(
         ScopeId = record.ScopeId,
         ParentScopeId = record.ParentScopeId,
         ScopeKey = record.ScopeKey,
+        Category = record.Category,
         ScopeParameters = JsonSerializer.Serialize(record.ScopeParameters, JsonSerializerOptions.Web),
         TraceId = record.TraceId,
         UserId = record.UserId,

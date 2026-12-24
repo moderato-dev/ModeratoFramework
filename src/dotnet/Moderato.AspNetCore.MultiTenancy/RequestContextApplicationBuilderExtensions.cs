@@ -12,12 +12,10 @@ namespace Moderato.AspNetCore.MultiTenancy;
 /// </summary>
 public static class RequestContextApplicationBuilderExtensions
 {
-    /// <summary>
-    /// Sets <see cref="ICurrentUser"/> of the request from the signed-in principal (<see cref="CurrentUserOptions"/>)
-    /// and <see cref="ICurrentOrigin"/> from the caller (<see cref="WorkOriginOptions"/>).
-    /// </summary>
+    /// <summary>Sets <see cref="ICurrentUser"/> of the request from the signed-in principal
+    /// (<see cref="CurrentUserOptions"/>) and <see cref="ICurrentOrigin"/> from the caller
+    /// (<see cref="WorkOriginOptions"/>).</summary>
     /// <param name="app">The application.</param>
-    /// <returns>The same application, for chaining.</returns>
     public static IApplicationBuilder UseModeratoCurrentUser(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);

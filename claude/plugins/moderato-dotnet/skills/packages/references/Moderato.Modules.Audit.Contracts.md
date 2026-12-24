@@ -1,6 +1,6 @@
 # Moderato.Modules.Audit.Contracts
 
-For hosts and clients of the audit module (BCL-only): the query, item and permission of `QUERY /api/moderato/audit/records`. The wire contract audited modules publish (`AuditRecordedIntegrationEvent`) lives in [Moderato.Auditing.Primitives](Moderato.Auditing.Primitives.md) (ADR-0042).
+For hosts and clients of the audit module (BCL-only): the query, item and permissions of `QUERY /api/moderato/audit/records` and the security event views. The wire contract audited modules publish (`AuditRecordedIntegrationEvent`) lives in [Moderato.Auditing.Primitives](Moderato.Auditing.Primitives.md) (ADR-0042).
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Audit.Contracts" />`; arrives with [Moderato.Modules.Audit](Moderato.Modules.Audit.md).
@@ -18,9 +18,9 @@ For hosts and clients of the audit module (BCL-only): the query, item and permis
 
 |Type|Meaning|
 |-|-|
-|`AuditRecordsQuery : PageRequest`|Filters, all optional, combined: `module`, `entityType`, `entityId`, `userId`, `application`, `channel`, `unitId`, `actingForUserId`, `sessionId`, `scopeId`, `traceId`, `occurredFrom` (inclusive), `occurredBefore` (exclusive), `action`|
-|`AuditRecordItem`|One record: IDs, scope key + typed parameters, trace, user, origin (application, channel, unit, acting-for user, session), `occurredAt`, module, entity type/ID, action, event key, changes, extensions. No tenant (always the caller's)|
-|`AuditPermissions.RecordsRead` · `All`|`audit.records.read` · for `AddPermissions`|
+|`AuditRecordsQuery : PageRequest`|Filters, all optional, combined: `module`, `entityType`, `entityId`, `userId`, `application`, `channel`, `unitId`, `actingForUserId`, `sessionId`, `scopeId`, `traceId`, `occurredFrom` (inclusive), `occurredBefore` (exclusive), `category`, `action`|
+|`AuditRecordItem`|One record: IDs, scope key + typed parameters, trace, user, origin (application, channel, unit, acting-for user, session), `occurredAt`, module, entity type/ID, action, event key, changes, extensions, category, tenant|
+|`AuditPermissions.SecurityRead` · `PlatformSecurityRead`|`identity.audit.read-security` · `identity.audit.read-platform-security`; the two rights per audited module are in [Moderato.Modules.Audit](Moderato.Modules.Audit.md)|
 
 ## Configure
 |Validation|Rule|
@@ -30,10 +30,11 @@ For hosts and clients of the audit module (BCL-only): the query, item and permis
 |`userId`, `actingForUserId`, `sessionId`|≤ 128 characters|
 |`channel`|≤ 32 characters|
 |`traceId`|32 lowercase hex characters|
-|`action`|`created`, `changed`, `deleted` or `read`|
+|`category`|`change`, `read`, `security` or `custom`|
+|`action`|`created`, `changed`, `deleted`, `read` or `recorded`|
 |`page`, `pageSize`|As every `PageRequest`|
 
 ## Rules
 - Keys and typed values only; the client translates scope keys, entity types and field keys.
-- One definition: never copy these types into a module; reference this package.
+- One definition: never copy these types. An app module references neither this package nor the audit module (MOD0502).
 - [Audit](../../dotnet-backend/references/audit.md)

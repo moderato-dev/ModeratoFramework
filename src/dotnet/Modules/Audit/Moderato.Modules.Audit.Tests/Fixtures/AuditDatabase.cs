@@ -22,9 +22,9 @@ public sealed class AuditDatabase(
     protected override async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         AuditMigrations.MigrateUp(connectionString);
-        await ExecuteAsync(connectionString, "CREATE SCHEMA notes;", cancellationToken);
-        await ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(NotesModule.ModuleName), cancellationToken);
-        await ExecuteAsync(connectionString, NotesModule.CreateScript, cancellationToken);
+        await Sql.ExecuteAsync(connectionString, "CREATE SCHEMA notes;", cancellationToken);
+        await Sql.ExecuteAsync(connectionString, OutboxTableScripts.CreateV1(NotesModule.ModuleName), cancellationToken);
+        await Sql.ExecuteAsync(connectionString, NotesModule.CreateScript, cancellationToken);
     }
 
     [SuppressMessage(
@@ -40,9 +40,12 @@ public sealed class AuditDatabase(
             command.Parameters.AddWithValue(name, value);
         return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
+}
 
-    [SuppressMessage("Security", "CA2100", Justification = "Test helper: constant DDL or the packages' DDL scripts.")]
-    private static async Task ExecuteAsync(
+internal static class Sql
+{
+    [SuppressMessage("Security", "CA2100", Justification = "Test helper: constant statements and DDL scripts.")]
+    public static async Task ExecuteAsync(
         string connectionString,
         string statements,
         CancellationToken cancellationToken)

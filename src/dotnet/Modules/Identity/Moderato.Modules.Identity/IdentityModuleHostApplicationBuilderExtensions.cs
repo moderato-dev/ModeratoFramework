@@ -3,7 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Moderato.Auditing.Abstractions;
+using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.EntityFrameworkCore.Outbox;
+using Moderato.Localization;
+using Moderato.Messaging;
 
 namespace Moderato.Modules.Identity;
 
@@ -57,9 +63,9 @@ public sealed class IdentityModuleBuilder
 /// <summary>Adds the identity module to a host.</summary>
 public static class IdentityModuleHostApplicationBuilderExtensions
 {
-    /// <summary>Adds ASP.NET Core Identity for <see cref="IdentityUser"/> accounts on the module's EF Core store in
-    /// schema <c>identity</c>. Identity's options stay ASP.NET Core's
-    /// (<c>services.Configure&lt;IdentityOptions&gt;</c>). Sign in with
+    /// <summary>Adds ASP.NET Core Identity for <see cref="IdentityUser"/> accounts on the module's EF Core store, and
+    /// stores security events for the audit module (list <c>identity</c> in its <c>AuditedModules</c>; the host needs
+    /// <c>AddModeratoMessaging</c>). Identity's options stay ASP.NET Core's. Sign in with
     /// <c>AddModeratoBffLocalSignIn&lt;IdentityUser&gt;()</c>.</summary>
     /// <exception cref="InvalidOperationException">No database.</exception>
     public static IHostApplicationBuilder AddIdentityModule(
@@ -84,6 +90,12 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             .AddSignInManager()
             .AddDefaultTokenProviders()
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
+        builder.Services.AddMessaging(IdentityModuleTables.Schema, messaging => messaging
+            .UseEntityFrameworkOutbox<IdentityModuleDbContext>()
+            .UseEntityFrameworkAuditing<IdentityModuleDbContext>(_ => { }));
+        builder.Services.TryAddScoped<ISecurityEventRecorder, SecurityEventRecorder>();
+        builder.Services.Configure<ModeratoLocalizationOptions>(
+            localization => localization.AddFrameworkResources(typeof(IdentityModuleBuilder).Assembly));
         return builder;
     }
 }

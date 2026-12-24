@@ -141,6 +141,33 @@ public sealed class ReferencingOtherAssemblies
                 "Moderato.Modules.Audit"));
 
     [Fact]
+    public Task A_framework_module_is_reported_except_its_contracts_and_of_the_audit_module_also_those() =>
+        VerifyAsync(
+            "Banking.Application",
+            [
+                "Moderato.Modules.Identity",
+                "Moderato.Modules.Identity.Contracts",
+                "Moderato.Modules.Audit",
+                "Moderato.Modules.Audit.Contracts",
+                "Moderato.Auditing.Primitives",
+            ],
+            Expected(
+                DiagnosticIds.ModuleReference,
+                "Banking.Application",
+                "Moderato.Modules.Identity",
+                "Moderato.Modules.Identity"),
+            Expected(
+                DiagnosticIds.ModuleReference,
+                "Banking.Application",
+                "Moderato.Modules.Audit",
+                "Moderato.Modules.Audit"),
+            Expected(
+                DiagnosticIds.ModuleReference,
+                "Banking.Application",
+                "Moderato.Modules.Audit.Contracts",
+                "Moderato.Modules.Audit"));
+
+    [Fact]
     public Task Projects_that_are_not_module_projects_are_not_checked() =>
         Task.WhenAll(
             VerifyAsync("Banking.Domain.Tests", ["Banking.Infrastructure.Database", "Microsoft.EntityFrameworkCore"]),

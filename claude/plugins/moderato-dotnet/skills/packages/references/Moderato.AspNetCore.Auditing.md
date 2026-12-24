@@ -27,10 +27,12 @@ app.MapGet("/statements/{statementId:long}", ([FromRoute] long statementId, ...)
    .AuditedRead("audit.statements.viewed", "banking", "statement", (long statementId) => new() { ["statementId"] = statementId });
 ```
 
+Category: `Change`, `AuditedRead` = `Read`; an app event that is neither: `.Audited(key, ..., category: AuditCategory.Custom)`.
+
 ## Behaviour
 |Case|Result|
 |-|-|
-|Request|`IAuditScopeFactory.Begin(key, parameters)` before the handler; current (AsyncLocal) while it runs|
+|Request|`IAuditScopeFactory.Begin(key, parameters, category)` before the handler; current (AsyncLocal) while it runs|
 |Handler returns or throws|Scope disposed; the result is written after it|
 |Scopes the handler begins|Children (`ParentId`); events and jobs carry the scope ID (context carrier)|
 |Key not `audit.<something>`|`ArgumentException` when mapping|
@@ -40,7 +42,7 @@ app.MapGet("/statements/{statementId:long}", ([FromRoute] long statementId, ...)
 
 Why a lambda, not route-value names or reflection: the author decides what is audited (personal data stays out unless chosen), values stay typed (`AuditValue`: long ≠ text), renames are compile errors, nothing is reflected per request.
 
-Endpoint metadata: `AuditedMetadata` (`Key`, `IsRead`), for convention tests ("every write endpoint is audited") and documentation.
+Endpoint metadata: `AuditedMetadata` (`Key`, `Category`, `IsRead`), for convention tests ("every write endpoint is audited") and documentation.
 
 ## Rules
 - [Audit and personal data](../../dotnet-backend/references/audit.md) · ADR-0004

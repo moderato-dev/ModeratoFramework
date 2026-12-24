@@ -21,6 +21,14 @@ builder.Services.Configure<IdentityOptions>(o => o.Password.RequiredLength = 12)
 |`AddIdentityCore<IdentityUser>()` · `AddSignInManager()` · `AddDefaultTokenProviders()`|`UserManager`/`SignInManager`; tokens for password reset and e-mail confirmation (Data Protection)|
 |`AddEntityFrameworkStores<IdentityModuleDbContext>()`|The module's DbContext, SQL Server, schema `identity`; `IdentityOptions.Stores.SchemaVersion` = version 1 (the frozen migration's layout)|
 
+|`ISecurityEventRecorder`|Security events ([audit](../../dotnet-backend/references/audit.md)) as audit records of module `identity`, about entity type `user`, through the module's own outbox. The host needs `AddModeratoMessaging` and `identity` in the `AuditedModules(...)` of the audit module|
+
+|Recorded for you|With|
+|-|-|
+|Sign-in (every BFF scheme)|User, tenant and session (the session keeps IP and device), scheme|
+|Refused sign-in (local form, app users)|A known user by ID; else nobody: never the typed name. Scheme, reason, time. No session: there is none yet|
+|Role change of an app user ([`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md))|Roles added and removed|
+
 Hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration).
 
 ## Configure

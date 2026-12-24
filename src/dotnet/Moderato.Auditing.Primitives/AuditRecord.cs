@@ -7,6 +7,8 @@ namespace Moderato.Auditing.Primitives;
 /// </summary>
 public sealed record AuditRecord
 {
+    private readonly AuditCategory? _category;
+
     /// <summary>The record ID: the relay's idempotency key.</summary>
     public required Guid Id { get; init; }
 
@@ -22,6 +24,14 @@ public sealed record AuditRecord
     /// <summary>The typed parameters of the scope key.</summary>
     public IReadOnlyDictionary<string, AuditValue> ScopeParameters { get; init; } =
         new Dictionary<string, AuditValue>();
+
+    /// <summary>The category of the scope; default <see cref="AuditCategory.Read"/> for a read, else
+    /// <see cref="AuditCategory.Change"/>.</summary>
+    public AuditCategory Category
+    {
+        get => _category ?? (Action == AuditAction.Read ? AuditCategory.Read : AuditCategory.Change);
+        init => _category = value;
+    }
 
     /// <summary>The OpenTelemetry trace ID.</summary>
     public string? TraceId { get; init; }
@@ -54,11 +64,12 @@ public sealed record AuditRecord
     /// <summary>The module that owns the entity (<c>banking</c>).</summary>
     public required string ModuleName { get; init; }
 
-    /// <summary>The entity type key (<c>account</c>).</summary>
-    public required string EntityType { get; init; }
+    /// <summary>The entity type key (<c>account</c>); <see langword="null"/> for an event that is not about one
+    /// entity.</summary>
+    public required string? EntityType { get; init; }
 
     /// <summary>The entity ID, as text.</summary>
-    public required string EntityId { get; init; }
+    public required string? EntityId { get; init; }
 
     /// <summary>What happened.</summary>
     public required AuditAction Action { get; init; }

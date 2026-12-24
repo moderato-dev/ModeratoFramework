@@ -13,6 +13,7 @@ internal sealed record AuditRecordHeader(
     AuditScopeId ScopeId,
     AuditScopeId? ParentScopeId,
     string ScopeKey,
+    AuditCategory Category,
     IReadOnlyDictionary<string, AuditValue> ScopeParameters,
     IReadOnlyDictionary<string, AuditValue> Extensions,
     string? TraceId,
@@ -30,6 +31,7 @@ internal sealed record AuditRecordHeader(
             current?.Id ?? new AuditScopeId(Guid.CreateVersion7(now)),
             current?.ParentId,
             current?.Key ?? EntityFrameworkAuditing.UnscopedKey,
+            current?.Category ?? AuditCategory.Change,
             current?.Parameters ?? new Dictionary<string, AuditValue>(),
             current?.Extensions ?? new Dictionary<string, AuditValue>(),
             current?.TraceId ?? Activity.Current?.TraceId.ToHexString(),
@@ -46,14 +48,15 @@ internal sealed record AuditRecordHeader(
     public AuditRecord ToRecord(
         Guid recordId,
         string module,
-        string entityType,
-        string entityId,
+        string? entityType,
+        string? entityId,
         AuditAction action) => new()
         {
             Id = recordId,
             ScopeId = ScopeId,
             ParentScopeId = ParentScopeId,
             ScopeKey = ScopeKey,
+            Category = Category,
             ScopeParameters = ScopeParameters,
             Extensions = Extensions,
             TraceId = TraceId,

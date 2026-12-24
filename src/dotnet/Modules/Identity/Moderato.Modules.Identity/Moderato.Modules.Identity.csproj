@@ -9,6 +9,13 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <!-- StringLengths. -->
     <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <!-- Security events: audit records through the module's own outbox (ADR-0004). -->
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <!-- Translations of the security events (locales/*.json). -->
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />
