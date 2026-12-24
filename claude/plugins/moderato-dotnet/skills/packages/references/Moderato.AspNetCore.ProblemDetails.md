@@ -53,7 +53,7 @@ app.MapPost("/customers/{customerId}/accounts", ([FromRoute] CustomerId customer
 |`Validation(error, field)`|400; `errors[field]` = translated detail; same extension members|
 |Data annotations fail (body, `[AsParameters]`, parameters)|400, `errors` keyed by CLR path (`Name`, `Holders[1].Email`); contracts in other assemblies too|
 |Invalid value object in a JSON body (`ValueObjectJsonException`)|400 validation problem: `errors[<json path without $.>]` (`buyer.email`) = the error's translation, plus `code`, `messageKey`, `parameters`; System.Text.Json stops at the first invalid field|
-|Invalid JSON / wrong type / missing `required` member|400, key `$` or `$.name`, fixed message: no input, position or type names echoed|
+|Invalid JSON / wrong type / missing `required` member|400, key `$` or `$.name`, fixed message: no input, position or type names echoed; the same in Development, which adds `exception`|
 |Unexpected exception|500 with `type`, `title`, `status`, `traceId` only; `exception` (type, message, stack) only in Development|
 |`BadHttpRequestException`|Its own status (400, 413, ...), same shape|
 |401/403/404/405/415 without body|Problem Details with that status (status code pages)|

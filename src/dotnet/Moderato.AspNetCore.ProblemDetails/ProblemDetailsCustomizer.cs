@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
@@ -32,9 +33,16 @@ internal sealed class ProblemDetailsCustomizer(
 
     private void Customize(ProblemDetailsContext context)
     {
+        var exception = context.Exception;
+        if (exception is BadHttpRequestException { InnerException: JsonException unreadable })
+        {
+            exception = unreadable;
+            context.ProblemDetails = NameField(context.ProblemDetails, unreadable);
+        }
+
         if (context.ProblemDetails is HttpValidationProblemDetails validation)
         {
-            if (context.Exception is ValueObjectJsonException invalid)
+            if (exception is ValueObjectJsonException invalid)
                 DescribeInvalidValue(validation, invalid);
 
             HideReaderMessages(validation.Errors);
@@ -42,12 +50,25 @@ internal sealed class ProblemDetailsCustomizer(
 
         TranslateCode(context.ProblemDetails);
 
-        if (context.Exception is { } exception && IsExceptionDetailIncluded)
+        if (exception is not null && IsExceptionDetailIncluded)
             context.ProblemDetails.Extensions[ProblemMembers.Exception] = new ExceptionDetail(
                 exception.GetType().FullName ?? exception.GetType().Name,
                 exception.Message,
                 exception.StackTrace);
     }
+
+    // Development throws on an unreadable body (RouteHandlerOptions.ThrowOnBadRequest): only the cause has the field.
+    private static HttpValidationProblemDetails NameField(
+        Microsoft.AspNetCore.Mvc.ProblemDetails problem,
+        JsonException unreadable) =>
+        new(new Dictionary<string, string[]>(StringComparer.Ordinal) { [unreadable.Path ?? "$"] = [InvalidValue] })
+        {
+            Type = problem.Type,
+            Status = problem.Status,
+            Detail = problem.Detail,
+            Instance = problem.Instance,
+            Extensions = problem.Extensions,
+        };
 
     private bool IsExceptionDetailIncluded =>
         options.Value.IsExceptionDetailIncluded ?? environment?.IsDevelopment() == true;
