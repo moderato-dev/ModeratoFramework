@@ -1,7 +1,7 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -10,6 +10,22 @@ import {
   validateLocales,
 } from '../src/node/index.js';
 import { main } from '../src/node/cli.js';
+
+interface SharedForm {
+  name: string;
+  pattern: string;
+  form?: 'unformatted' | 'pound';
+}
+
+const forms = JSON.parse(
+  readFileSync(
+    new URL(
+      '../../../../../tests/Shared/LocalizationContract/icu-formatting.json',
+      import.meta.url,
+    ),
+    'utf8',
+  ),
+) as { forbidden: SharedForm[]; allowed: SharedForm[] };
 
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 const valid = join(fixtures, 'valid');
@@ -147,6 +163,80 @@ describe('validating other languages against the base', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('validating messages shared with the backend', () => {
+  let root = '';
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  const write = (path: string, content: unknown): void => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), JSON.stringify(content));
+  };
+  const backend = 'src/Catalog/Catalog.Domain.Shared/locales';
+  const web = 'src/web-features/catalog';
+  const validate = (backendText: string, text: string, translation = text): string[] => {
+    root = mkdtempSync(join(tmpdir(), 'moderato-i18n-shared-'));
+    write(`${backend}/en.json`, { 'halls.full': backendText });
+    write(`${web}/en.json`, { 'halls.full': text });
+    write(`${web}/nl.json`, { 'halls.full': translation });
+    return validateLocales({
+      dir: join(root, web),
+      baseLanguage: 'en',
+      shared: [join(root, backend)],
+    }).errors.map((e) => `${e.file}: ${e.message}`);
+  };
+
+  it.each(forms.forbidden)('rejects a $name', ({ pattern, form }) => {
+    const errors = validate('Full', pattern);
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain(form === 'pound' ? "'#' in a select" : 'write {');
+  });
+
+  it.each(forms.allowed)('accepts a $name', ({ pattern }) => {
+    expect(validate('Full', pattern)).toEqual([]);
+  });
+
+  it('takes the format of a placeholder from the backend message', () => {
+    expect(validate('Holds {max, plural, one {# seat} other {# seats}}', 'At most {max}')).toEqual([
+      "en.json: 'halls.full' is shared with the backend, which formats {max} differently: write {max, number}",
+      "nl.json: 'halls.full' is shared with the backend, which formats {max} differently: write {max, number}",
+    ]);
+  });
+
+  it('takes the format of a placeholder in a translation from the base message', () => {
+    expect(validate('Full', 'From {day, date}', 'Vanaf {day}')).toEqual([
+      expect.stringMatching(/^nl\.json: .*write \{day, date\}$/),
+    ]);
+  });
+
+  it('leaves frontend-only messages alone', () => {
+    root = mkdtempSync(join(tmpdir(), 'moderato-i18n-shared-'));
+    write(`${backend}/en.json`, { 'halls.full': 'Full' });
+    write(`${web}/en.json`, { mine: '{n} of {n, number, ::compact-short}' });
+    const { errors } = validateLocales({
+      dir: join(root, web),
+      baseLanguage: 'en',
+      shared: [join(root, backend)],
+    });
+    expect(errors).toEqual([]);
+  });
+
+  it('the CLI finds the modules of the app from its languages.json', () => {
+    root = mkdtempSync(join(tmpdir(), 'moderato-i18n-shared-'));
+    write('languages.json', { base: 'en', extra: [] });
+    write('src/Catalog/Catalog.Domain.Shared/Halls/locales/en.json', {
+      'halls.full': '{max, number} seats',
+    });
+    write(`${web}/package.json`, { name: '@acme/features-catalog' });
+    write(`${web}/src/locales/en.json`, { 'halls.full': 'Only {max}' });
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(main(['validate', '--cwd', join(root, web)])).toBe(1);
+    expect(error.mock.calls.flat().join('\n')).toContain('write {max, number}');
   });
 });
 

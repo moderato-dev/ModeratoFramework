@@ -12,9 +12,7 @@ public sealed class ModeratoFeatureOverHttp(
     ModeratoModuleApi api
 ) : IClassFixture<ModeratoModuleApi>
 {
-    private static readonly Uri Route = new("/api/moderato-module/moderato-area", UriKind.Relative);
-
-    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+    private const string Route = "/api/moderato-module/moderato-area";
 
 //#if (requiresPermission)
     [Fact]
@@ -23,12 +21,12 @@ public sealed class ModeratoFeatureOverHttp(
         using var client = api.Client(ModeratoModuleApi.Tenant, "user-1", ModeratoFeaturePermissions.Required);
 
 //#if (isCommand)
-        using var response = await client.PostAsJsonAsync(
+        using var response = await client.SendAsync(
+            HttpMethod.Post,
             Route,
-            new ModeratoFeatureRequest { Name = "Example" },
-            Cancellation);
+            new ModeratoFeatureRequest { Name = "Example" });
 //#else
-        using var response = await client.GetAsync(Route, Cancellation);
+        using var response = await client.SendAsync(HttpMethod.Get, Route);
 //#endif
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
@@ -41,17 +39,17 @@ public sealed class ModeratoFeatureOverHttp(
         using var anonymous = api.CreateAnonymousClient();
 
 //#if (isCommand)
-        using var forbidden = await other.PostAsJsonAsync(
+        using var forbidden = await other.SendAsync(
+            HttpMethod.Post,
             Route,
-            new ModeratoFeatureRequest { Name = "Example" },
-            Cancellation);
-        using var unauthorized = await anonymous.PostAsJsonAsync(
+            new ModeratoFeatureRequest { Name = "Example" });
+        using var unauthorized = await anonymous.SendAsync(
+            HttpMethod.Post,
             Route,
-            new ModeratoFeatureRequest { Name = "Example" },
-            Cancellation);
+            new ModeratoFeatureRequest { Name = "Example" });
 //#else
-        using var forbidden = await other.GetAsync(Route, Cancellation);
-        using var unauthorized = await anonymous.GetAsync(Route, Cancellation);
+        using var forbidden = await other.SendAsync(HttpMethod.Get, Route);
+        using var unauthorized = await anonymous.SendAsync(HttpMethod.Get, Route);
 //#endif
 
         Assert.Equal(
@@ -65,12 +63,12 @@ public sealed class ModeratoFeatureOverHttp(
         using var anonymous = api.CreateAnonymousClient();
 
 //#if (isCommand)
-        using var response = await anonymous.PostAsJsonAsync(
+        using var response = await anonymous.SendAsync(
+            HttpMethod.Post,
             Route,
-            new ModeratoFeatureRequest { Name = "Example" },
-            Cancellation);
+            new ModeratoFeatureRequest { Name = "Example" });
 //#else
-        using var response = await anonymous.GetAsync(Route, Cancellation);
+        using var response = await anonymous.SendAsync(HttpMethod.Get, Route);
 //#endif
 
         await response.AssertStatusAsync(HttpStatusCode.OK);

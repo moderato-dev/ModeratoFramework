@@ -81,6 +81,20 @@ internal static class LocalizationDiagnostics
         + "<ModeratoBaseLanguage>",
         DiagnosticSeverity.Error);
 
+    public static readonly DiagnosticDescriptor UnformattedPlaceholder = Create(
+        "MODL013",
+        "Number or date in a message without its format",
+        "Message '{0}' ({1}) shows {{{2}}} without a format, which the browser formats differently; write "
+        + "{{{2}, {3}}}",
+        DiagnosticSeverity.Error);
+
+    public static readonly DiagnosticDescriptor PoundInSelect = Create(
+        "MODL014",
+        "'#' in a select inside a plural",
+        "Message '{0}' ({1}) uses '#' in a select inside a plural, which the browser shows as text; put the plural "
+        + "inside the select, or write {{name, number}}",
+        DiagnosticSeverity.Error);
+
     private static DiagnosticDescriptor Create(string id, string title, string message, DiagnosticSeverity severity) =>
         new(
             id,

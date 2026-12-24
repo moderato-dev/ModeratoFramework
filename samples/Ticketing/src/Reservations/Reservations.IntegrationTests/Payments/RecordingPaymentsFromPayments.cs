@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
+using Moderato.Testing.Integration;
 using Moderato.Testing;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Contracts.Orders;

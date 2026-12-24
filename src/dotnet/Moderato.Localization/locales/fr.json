@@ -1,4 +1,4 @@
 {
   "concurrency.conflict": "Quelqu'un d'autre a modifié ces données entre-temps. Rechargez-les et réessayez.",
-  "concurrency.stale-version": "Ces données ont changé depuis votre lecture (vous avez envoyé la version {expected}, la version actuelle est {actual}). Rechargez-les et réessayez."
+  "concurrency.stale-version": "Ces données ont changé depuis votre lecture (vous avez envoyé la version {expected, number}, la version actuelle est {actual, number}). Rechargez-les et réessayez."
 }

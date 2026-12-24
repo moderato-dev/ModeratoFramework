@@ -45,21 +45,6 @@ public static class CatalogCalls
             from type in Enum.GetValues<TicketType>()
             select new TicketPrice { Zone = zone, TicketType = type, PriceInCents = zone == "Stalls" ? 2500 : 1800 }];
 
-    public static async Task<HttpResponseMessage> SendAsync(
-        this HttpClient client,
-        HttpMethod method,
-        string route,
-        object? body = null,
-        Action<HttpRequestMessage>? configure = null)
-    {
-        using var request = new HttpRequestMessage(method, new Uri(route, UriKind.Relative))
-        {
-            Content = body is null ? null : JsonContent.Create(body, body.GetType(), options: CatalogJson.Options),
-        };
-        configure?.Invoke(request);
-        return await client.SendAsync(request, Cancellation);
-    }
-
     public static Task<HttpResponseMessage> PostWithKeyAsync(
         this HttpClient client,
         string route,

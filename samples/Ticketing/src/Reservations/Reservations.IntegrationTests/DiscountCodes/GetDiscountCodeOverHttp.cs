@@ -125,9 +125,7 @@ public sealed class GetDiscountCodeOverHttp(
 
         using var asCustomer = await customer.SendAsync(HttpMethod.Get, Route(code.DiscountCodeId));
         using var asBackOffice = await backOffice.SendAsync(HttpMethod.Get, Route(code.DiscountCodeId));
-        using var asAnonymous = await anonymous.GetAsync(
-            new Uri(Route(code.DiscountCodeId), UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        using var asAnonymous = await anonymous.SendAsync(HttpMethod.Get, Route(code.DiscountCodeId));
 
         Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized),
             (asCustomer.StatusCode, asBackOffice.StatusCode, asAnonymous.StatusCode));

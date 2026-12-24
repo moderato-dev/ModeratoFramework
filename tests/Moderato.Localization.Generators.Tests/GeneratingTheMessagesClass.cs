@@ -58,7 +58,8 @@ public sealed class GeneratingTheMessagesClass
             source,
             StringComparison.Ordinal);
         Assert.Contains(
-            "/// <summary><c>accounts.max-reached</c>: At most {maximum} accounts; you have {actual}.</summary>",
+            "/// <summary><c>accounts.max-reached</c>: At most {maximum, number} accounts; "
+            + "you have {actual, number}.</summary>",
             source,
             StringComparison.Ordinal);
         Assert.DoesNotContain("@accounts", source, StringComparison.Ordinal);
@@ -110,7 +111,7 @@ public sealed class GeneratingTheMessagesClass
             public abstract record NotFoundError(string Code, string Entity) : DomainError(Code);
             public sealed record CustomerNotFoundError(long CustomerId) : NotFoundError("customers.not-found", "customer");
             """,
-            (Samples.EnglishPath, """{ "customers.not-found": "The {entity} {customerId} does not exist." }"""));
+            (Samples.EnglishPath, """{ "customers.not-found": "No {entity} {customerId, number}." }"""));
 
         Assert.Empty(run.GeneratorDiagnostics);
         Assert.Contains("[\"customerId\"] = e.CustomerId,", run.Source, StringComparison.Ordinal);
@@ -167,8 +168,10 @@ public sealed class GeneratingTheMessagesClass
             ],
             [(Samples.EnglishPath, Samples.English.Replace(
                 "\"audit.accounts.opened\"",
-                "\"accounts.customer-blocked\": \"Blocked & <done>.\", \"customers.place\": \"{place} {kind} {note}\", "
-                + "\"customers.internal\": \"{count}\", \"customers.nested\": \"{count}\", \"audit.accounts.opened\"",
+                "\"accounts.customer-blocked\": \"Blocked & <done>.\", "
+                + "\"customers.place\": \"{place, number} {kind} {note}\", "
+                + "\"customers.internal\": \"{count, number}\", \"customers.nested\": \"{count, number}\", "
+                + "\"audit.accounts.opened\"",
                 StringComparison.Ordinal))]);
 
         Assert.Empty(run.GeneratorDiagnostics);

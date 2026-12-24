@@ -61,7 +61,7 @@ public sealed class CheckingLocaleFiles
     {
         var run = Samples.Run(
             dutch: """
-                { "accounts.max-reached": "Max {maximum} {actual}", "accounts.name-invalid": "{reason, select, other {x}}" }
+                { "accounts.max-reached": "Max {maximum, number} {actual, number}", "accounts.name-invalid": "{reason, select, other {x}}" }
                 """);
 
         var diagnostic = run.Single("MODL007");
@@ -135,7 +135,9 @@ public sealed class CheckingLocaleFiles
         var run = GeneratorHarness.Run(
             [Samples.Errors],
             [
-                ("/src/Banking/Accounts/locales/en.json", """{ "accounts.max-reached": "{maximum} {actual}" }"""),
+                (
+                    "/src/Banking/Accounts/locales/en.json",
+                    """{ "accounts.max-reached": "{maximum, number} {actual, number}" }"""),
                 (
                     "/src/Banking/Naming/locales/en.json",
                     """{ "accounts.name-invalid": "{reason, select, other {x}}" }"""),
@@ -196,7 +198,9 @@ public sealed class CheckingLocaleFiles
             [Samples.Errors],
             [
                 (Samples.DutchPath, Samples.Dutch),
-                ("/src/Banking.Domain.Shared/locales/fr.json", """{ "accounts.max-reached": "{maximum} {actual}" }""")
+                (
+                    "/src/Banking.Domain.Shared/locales/fr.json",
+                    """{ "accounts.max-reached": "{maximum, number} {actual, number}" }""")
             ],
             baseLanguage: "nl");
 

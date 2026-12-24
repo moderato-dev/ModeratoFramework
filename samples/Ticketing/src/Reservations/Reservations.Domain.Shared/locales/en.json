@@ -4,7 +4,7 @@
   "@seatings.not-found": { "description": "SeatingErrors.NotFound: the seat map of a performance not on sale." },
   "seatings.sales-closed": "{reason, select, cancelled {The performance is cancelled.} completed {The performance is over.} other {The performance has started: tickets are no longer on sale.}}",
   "@seatings.sales-closed": { "description": "SeatingErrors.SalesClosed." },
-  "seatings.too-many-seats": "An order holds at most {maximum, plural, one {# seat} other {# seats}}; you asked for {requested}.",
+  "seatings.too-many-seats": "An order holds at most {maximum, plural, one {# seat} other {# seats}}; you asked for {requested, number}.",
   "@seatings.too-many-seats": { "description": "SeatingErrors.TooManySeats.", "placeholders": { "requested": { "type": "int" }, "maximum": { "type": "int" } } },
   "seatings.unknown-seats": "The hall has no seat {seats}.",
   "@seatings.unknown-seats": { "description": "SeatingErrors.UnknownSeats; seats comma-separated." },

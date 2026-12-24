@@ -1,4 +1,4 @@
 {
   "concurrency.conflict": "Jemand anderes hat diese Daten inzwischen geändert. Laden Sie sie neu und versuchen Sie es erneut.",
-  "concurrency.stale-version": "Diese Daten wurden geändert, seit Sie sie gelesen haben (Sie haben Version {expected} gesendet, aktuell ist Version {actual}). Laden Sie sie neu und versuchen Sie es erneut."
+  "concurrency.stale-version": "Diese Daten wurden geändert, seit Sie sie gelesen haben (Sie haben Version {expected, number} gesendet, aktuell ist Version {actual, number}). Laden Sie sie neu und versuchen Sie es erneut."
 }

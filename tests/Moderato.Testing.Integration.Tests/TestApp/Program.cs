@@ -79,6 +79,8 @@ app.MapPut("/items/{id:int}", (int id, HttpContext context) =>
         _ => Results.Problem(statusCode: StatusCodes.Status412PreconditionFailed),
     });
 
+app.MapPost("/echo", (HttpContext context) =>
+    TypedResults.Stream(context.Request.Body, context.Request.ContentType?.Split(';')[0]));
 app.MapPost("/orders", (HttpContext context) =>
     context.Request.Headers["Idempotency-Key"].ToString() is { Length: > 0 } key
         ? Results.Ok(key)

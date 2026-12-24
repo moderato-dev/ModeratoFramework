@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Moderato.Localization.MessageFormat;
 
 namespace Moderato.Localization.Generators;
 
@@ -42,6 +43,7 @@ internal static class MessagesBuilder
         {
             CheckErrors(errors, baseEntries ?? [], baseLanguage, diagnostics);
             CheckTranslations(languages, baseEntries ?? [], baseLanguage, diagnostics);
+            CheckFormats(errors, languages, baseEntries ?? [], diagnostics);
         }
 
         CheckCodes(errors, diagnostics);
@@ -138,7 +140,7 @@ internal static class MessagesBuilder
             var list = parameters.Count == 0
                 ? "none"
                 : string.Join(", ", parameters.OrderBy(name => name, StringComparer.Ordinal));
-            foreach (var placeholder in entry.Placeholders.Where(placeholder => !parameters.Contains(placeholder.Name)))
+            foreach (var placeholder in FirstUses(entry).Where(placeholder => !parameters.Contains(placeholder.Name)))
             {
                 diagnostics.Add(
                     DiagnosticInfo.Create(
@@ -202,7 +204,7 @@ internal static class MessagesBuilder
                 var known = new HashSet<string>(
                     baseEntry.Placeholders.Select(placeholder => placeholder.Name),
                     StringComparer.Ordinal);
-                foreach (var placeholder in entry.Placeholders.Where(placeholder => !known.Contains(placeholder.Name)))
+                foreach (var placeholder in FirstUses(entry).Where(placeholder => !known.Contains(placeholder.Name)))
                 {
                     diagnostics.Add(
                         DiagnosticInfo.Create(
@@ -232,6 +234,81 @@ internal static class MessagesBuilder
             }
         }
     }
+
+    // A bare {n} is grouped here and not by FormatJS (ADR-0045). The type comes from the error's property, else from
+    // another use of the placeholder in the message or its base message.
+    private static void CheckFormats(
+        List<ErrorModel> errors,
+        Dictionary<string, Dictionary<string, LocaleEntry>> languages,
+        Dictionary<string, LocaleEntry> baseEntries,
+        List<DiagnosticInfo> diagnostics)
+    {
+        var parametersByCode = errors
+            .Where(error => error.Code is not null)
+            .GroupBy(error => error.Code!, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First().Parameters, StringComparer.Ordinal);
+        foreach (var language in languages.OrderBy(language => language.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            foreach (var entry in language.Value.Values)
+            {
+                var bare = entry.Placeholders.Where(placeholder => placeholder.Type == IcuArgumentType.Simple).ToList();
+                if (bare.Count == 0)
+                {
+                    continue;
+                }
+
+                var formats = new Dictionary<string, IcuArgumentType>(StringComparer.Ordinal);
+                if (parametersByCode.TryGetValue(entry.Key, out var parameters))
+                {
+                    AddFormats(formats, parameters.Select(parameter => (parameter.Placeholder, parameter.Format)));
+                }
+
+                if (baseEntries.TryGetValue(entry.Key, out var baseEntry))
+                {
+                    AddFormats(formats, baseEntry.Placeholders.Select(use => (use.Name, use.Type)));
+                }
+
+                AddFormats(formats, entry.Placeholders.Select(use => (use.Name, use.Type)));
+                foreach (var placeholder in bare)
+                {
+                    if (formats.TryGetValue(placeholder.Name, out var format))
+                    {
+                        diagnostics.Add(
+                            DiagnosticInfo.Create(
+                                LocalizationDiagnostics.UnformattedPlaceholder,
+                                placeholder.Location,
+                                entry.Key,
+                                language.Key,
+                                placeholder.Name,
+                                FormatName(format)));
+                    }
+                }
+            }
+        }
+    }
+
+    private static void AddFormats(
+        Dictionary<string, IcuArgumentType> formats,
+        IEnumerable<(string Name, IcuArgumentType? Format)> uses)
+    {
+        foreach (var (name, format) in uses)
+        {
+            if (format is { } known && known != IcuArgumentType.Simple && !formats.ContainsKey(name))
+            {
+                formats.Add(name, known);
+            }
+        }
+    }
+
+    private static string FormatName(IcuArgumentType format) => format switch
+    {
+        IcuArgumentType.Date => "date",
+        IcuArgumentType.Time => "time",
+        _ => "number",
+    };
+
+    private static IEnumerable<PlaceholderInfo> FirstUses(LocaleEntry entry) =>
+        entry.Placeholders.GroupBy(placeholder => placeholder.Name, StringComparer.Ordinal).Select(uses => uses.First());
 
     private static void CheckCodes(List<ErrorModel> errors, List<DiagnosticInfo> diagnostics)
     {
