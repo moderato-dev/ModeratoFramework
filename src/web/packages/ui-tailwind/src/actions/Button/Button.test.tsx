@@ -1,4 +1,4 @@
-import { Button } from '@moderato-dev/ui-contracts';
+import { Button } from '@moderato-dev/ui-contracts/components';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { SyntheticEvent } from 'react';

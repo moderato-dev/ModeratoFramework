@@ -1,4 +1,4 @@
-import { Pagination } from '../../index.js';
+import { Pagination } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

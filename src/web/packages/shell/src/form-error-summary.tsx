@@ -1,4 +1,4 @@
-import { ErrorSummary } from '@moderato-dev/ui-contracts';
+import { ErrorSummary } from '@moderato-dev/ui-contracts/components';
 import { useSelector, type AnyFormApi } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { errorSummaryOf } from './form.js';

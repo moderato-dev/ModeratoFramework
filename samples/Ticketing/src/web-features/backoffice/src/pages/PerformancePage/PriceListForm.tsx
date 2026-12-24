@@ -1,7 +1,7 @@
 import { ifMatch, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { canSave, FormProblem, UnsavedChangesGuard } from '@moderato-dev/shell';
-import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts';
+import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalog';
 import type * as Model from '@ticketing/api/model';

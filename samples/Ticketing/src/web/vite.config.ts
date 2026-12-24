@@ -1,5 +1,6 @@
 import { moderatoI18n } from '@moderato-dev/i18n/vite';
 import { browserslistToEsbuild, moderatoBrowserSupport } from '@moderato-dev/shell/vite';
+import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -12,13 +13,13 @@ const proxy = {
 export default defineConfig({
   plugins: [
     react(),
+    moderatoUi({ combine: ['@moderato-dev/ui-tailwind'] }), // the components behind the UI contracts (ADR-0040)
     moderatoI18n({ namespace: 'app' }), // typed message keys from src/locales/en.json; <noscript> per language
     moderatoBrowserSupport(), // blocks a browser outside package.json "browserslist" (ADR-0052)
   ],
   build: {
     sourcemap: true,
     target: browserslistToEsbuild(), // the same browserslist
-    chunkSizeWarningLimit: 1050, // kB minified, about the 320 kB gzip of size-budget.json: `pnpm size` is the gate
   },
   server: {
     proxy: { '/api': proxy, '/bff': proxy },

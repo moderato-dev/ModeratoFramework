@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { Alert, Link, Spinner } from '@moderato-dev/ui-contracts';
+import { Alert, Link, Spinner } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
 import { getPaymentForOrderQuery } from '@ticketing/api/payments';
 import { paymentPollInterval } from '../../lib/constants.js';

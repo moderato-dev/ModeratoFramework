@@ -1,4 +1,4 @@
-import { Checkbox, Stack, Switch } from '../../index.js';
+import { Checkbox, Stack, Switch } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Controlled } from '../../story-helpers.js';
 

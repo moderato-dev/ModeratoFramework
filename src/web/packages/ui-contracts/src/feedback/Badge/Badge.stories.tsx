@@ -1,4 +1,4 @@
-import { Badge, Stack } from '../../index.js';
+import { Badge, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback/Badge' } satisfies Meta;

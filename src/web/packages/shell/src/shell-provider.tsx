@@ -1,11 +1,7 @@
 import type { I18n } from '@moderato-dev/i18n';
 import { I18nProvider } from '@moderato-dev/i18n';
-import {
-  UiProvider,
-  type DeepPartial,
-  type UiComponents,
-  type UiMessages,
-} from '@moderato-dev/ui-contracts';
+import { UiProvider, type DeepPartial, type UiMessages } from '@moderato-dev/ui-contracts';
+import { ToastProvider } from '@moderato-dev/ui-contracts/components';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { AuthProvider } from './auth-provider.js';
@@ -39,7 +35,6 @@ export interface ShellProviderProps {
   /** The BFF client, or `false`: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no idle sign-out, no user. Required, so a forgotten client does not compile. */
   auth: BffAuth | false;
   queryClient: QueryClient;
-  components: UiComponents;
   navigate: (to: string) => void;
   telemetry?: TelemetrySink;
   i18n?: I18n;
@@ -66,7 +61,6 @@ export function ShellProvider({
   config,
   auth,
   queryClient,
-  components,
   navigate,
   telemetry = createTelemetrySink(undefined),
   i18n,
@@ -123,16 +117,12 @@ export function ShellProvider({
   );
   const content = (
     <ShellContext value={shell}>
-      <UiProvider
-        components={components}
-        navigate={navigate}
-        {...(messages?.ui ? { messages: messages.ui } : {})}
-      >
+      <UiProvider navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
         <ErrorBoundary onError={onError}>
           <QueryClientProvider client={queryClient}>
-            <components.ToastProvider>
+            <ToastProvider>
               {auth ? <AuthProvider loading={loading}>{framed}</AuthProvider> : framed}
-            </components.ToastProvider>
+            </ToastProvider>
           </QueryClientProvider>
         </ErrorBoundary>
       </UiProvider>

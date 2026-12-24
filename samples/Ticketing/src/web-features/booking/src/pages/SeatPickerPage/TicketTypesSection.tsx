@@ -1,5 +1,5 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
-import { Card, Select, Stack, Text } from '@moderato-dev/ui-contracts';
+import { Card, Select, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type * as Model from '@ticketing/api/model';
 import { currency } from '@ticketing/shared';
 

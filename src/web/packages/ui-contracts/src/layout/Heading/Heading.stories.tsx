@@ -1,4 +1,4 @@
-import { Heading, Stack } from '../../index.js';
+import { Heading, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Layout/Heading' } satisfies Meta;

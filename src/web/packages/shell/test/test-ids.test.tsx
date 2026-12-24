@@ -1,5 +1,5 @@
 import { ApiProblem } from '@moderato-dev/api';
-import { UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
 import { createMemoryHistory, createRoute, RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -20,27 +20,6 @@ import { PageNotFound } from '../src/page-not-found.js';
 import { SessionExpiredDialog } from '../src/session-expired-dialog.js';
 import { NewVersionBanner } from '../src/version-banner.js';
 
-interface Props {
-  testId?: string;
-  children?: ReactNode;
-  actions?: ReactNode;
-  action?: ReactNode;
-}
-const box = ({ testId, children, actions, action }: Props) => (
-  <div data-testid={testId}>
-    {children}
-    {actions}
-    {action}
-  </div>
-);
-const components = {
-  Alert: box,
-  Button: box,
-  Dialog: ({ isOpen, ...props }: Props & { isOpen: boolean }) => (isOpen ? box(props) : null),
-  EmptyState: box,
-  Select: box,
-  Text: box,
-} as unknown as UiComponents;
 const shell = {
   messages: defaultShellMessages,
   session: { subscribe: () => () => undefined, isExpired: () => true, signIn: vi.fn() },
@@ -49,9 +28,7 @@ const shell = {
 const show = (children: ReactNode) =>
   render(
     <ShellContext value={shell}>
-      <UiProvider components={components} navigate={vi.fn()}>
-        {children}
-      </UiProvider>
+      <UiProvider navigate={vi.fn()}>{children}</UiProvider>
     </ShellContext>,
   );
 

@@ -1,4 +1,4 @@
-import { Link, Stack } from '../../index.js';
+import { Link, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Actions/Link' } satisfies Meta;

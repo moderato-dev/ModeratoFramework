@@ -1,11 +1,11 @@
-import { Button, Form, TextField, UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
+import { Button, Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
 import { bindField, FormErrorSummary, schemaValidation } from '../src/index.js';
-import { testComponents } from './ui.js';
 
 const hallSchema = z.object({
   name: z.string().check(z.minLength(1, 'Enter a name.')),
@@ -36,7 +36,7 @@ function HallForm() {
 
 const renderForm = () => {
   render(
-    <UiProvider components={testComponents as UiComponents} navigate={vi.fn()}>
+    <UiProvider navigate={vi.fn()}>
       <HallForm />
     </UiProvider>,
   );

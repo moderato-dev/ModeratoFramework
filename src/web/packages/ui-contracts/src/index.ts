@@ -34,12 +34,11 @@ export * from './overlays/Dialog/Dialog.contract.js';
 export * from './overlays/Menu/Menu.contract.js';
 export * from './overlays/Popover/Popover.contract.js';
 export * from './names.js';
-export * from './components.js';
+export { lazyComponent, missingComponent, unboundComponent } from './binding.js';
 export { defaultUiMessages, mergeMessages, type DeepPartial, type UiMessages } from './messages.js';
 export {
   ToastContext,
   UiProvider,
-  useContract,
   useToast,
   useUiEnvironment,
   type UiEnvironment,

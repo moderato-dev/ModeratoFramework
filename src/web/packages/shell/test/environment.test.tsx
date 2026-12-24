@@ -1,6 +1,4 @@
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { act, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   appEnvironmentHeader,
@@ -14,18 +12,6 @@ import {
   type EnvironmentBannerOptions,
   type EnvironmentWatch,
 } from '../src/index.js';
-import { testComponents } from './ui.js';
-
-const components = {
-  ...testComponents,
-  Alert: ({ title, children, tone }: { title?: string; children: ReactNode; tone: string }) => (
-    <div role="status" data-tone={tone}>
-      <strong>{title}</strong>
-      {children}
-    </div>
-  ),
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
 
 const answeredFrom = (environment?: string) =>
   new Response(null, {
@@ -136,7 +122,6 @@ describe('The environment banner', () => {
         config={parseRuntimeConfig({ apiBaseUrl: '/api', environment })}
         auth={false}
         queryClient={createShellQueryClient()}
-        components={components}
         navigate={() => undefined}
         {...(options === undefined ? {} : { environmentBanner: options })}
         {...(watch ? { environmentWatch: watch } : {})}

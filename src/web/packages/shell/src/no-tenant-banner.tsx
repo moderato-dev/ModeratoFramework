@@ -1,4 +1,4 @@
-import { Alert } from '@moderato-dev/ui-contracts';
+import { Alert } from '@moderato-dev/ui-contracts/components';
 import { useShell } from './context.js';
 import { useAuth } from './use-auth.js';
 

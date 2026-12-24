@@ -1,4 +1,4 @@
-import { Combobox, Stack } from '../../index.js';
+import { Combobox, Stack } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 

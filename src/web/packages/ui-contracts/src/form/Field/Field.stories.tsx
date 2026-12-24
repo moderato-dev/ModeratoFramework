@@ -1,4 +1,4 @@
-import { Field } from '../../index.js';
+import { Field } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Form/Field' } satisfies Meta;

@@ -9,7 +9,6 @@ import {
   routesOf,
   ShellProvider,
 } from '@moderato-dev/shell';
-import { tailwindComponents } from '@moderato-dev/ui-tailwind';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -41,7 +40,6 @@ async function renderApp(path: string, language = 'en') {
       config={config}
       auth={auth}
       queryClient={queryClient}
-      components={tailwindComponents}
       navigate={(to) => void router.navigate({ to })}
       layout={Layout}
       i18n={await createAppI18n(language)}

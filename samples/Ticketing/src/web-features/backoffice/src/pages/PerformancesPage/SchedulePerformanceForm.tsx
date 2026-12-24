@@ -15,7 +15,7 @@ import {
   Select,
   Stack,
   TextField,
-} from '@moderato-dev/ui-contracts';
+} from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';

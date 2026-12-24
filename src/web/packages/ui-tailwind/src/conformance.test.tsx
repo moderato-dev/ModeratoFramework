@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { contractNames } from '@moderato-dev/ui-contracts';
+import { contractNames, type UiComponents } from '@moderato-dev/ui-contracts';
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { tailwindComponents } from './index.js';
+import * as adapter from './index.js';
 
 const srcDir = new URL('./', import.meta.url);
 const stylesheets = globSync('**/*.module.css', { cwd: srcDir });
@@ -20,7 +20,8 @@ const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('The Tailwind adapter', () => {
   it('implements every contract', () => {
-    expect(Object.keys(tailwindComponents).sort()).toEqual([...contractNames].sort());
+    const components = adapter satisfies UiComponents;
+    expect(Object.keys(components)).toEqual(expect.arrayContaining([...contractNames]));
   });
 
   describe('component folders', () => {

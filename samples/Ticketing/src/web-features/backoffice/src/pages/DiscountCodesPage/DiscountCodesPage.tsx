@@ -1,6 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useListSearch } from '@moderato-dev/shell';
+import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
   Badge,
   Button,
@@ -9,8 +10,7 @@ import {
   Pagination,
   Stack,
   Table,
-  type TableColumn,
-} from '@moderato-dev/ui-contracts';
+} from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type * as Model from '@ticketing/api/model';
 import { deactivateDiscountCode, reservationsQueries } from '@ticketing/api/reservations';

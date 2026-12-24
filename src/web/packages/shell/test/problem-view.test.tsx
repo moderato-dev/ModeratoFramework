@@ -1,23 +1,11 @@
 import { ApiProblem } from '@moderato-dev/api';
 import { createI18n, defineNamespace, I18nProvider } from '@moderato-dev/i18n';
-import { UiProvider, type UiComponents } from '@moderato-dev/ui-contracts';
+import { UiProvider } from '@moderato-dev/ui-contracts';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ShellContext, type ShellContextValue } from '../src/context.js';
 import { ProblemView } from '../src/problem-view.js';
 import { defaultShellMessages } from '../src/messages.js';
-import { testComponents } from './ui.js';
-
-const components = {
-  ...testComponents,
-  Alert: ({ title, children }: { title: string; children: unknown }) => (
-    <div role="alert">
-      <h2>{title}</h2>
-      {children as never}
-    </div>
-  ),
-  Text: ({ children }: { children: unknown }) => <p>{children as never}</p>,
-} as unknown as UiComponents;
 
 const shell = { messages: defaultShellMessages } as unknown as ShellContextValue;
 
@@ -32,7 +20,7 @@ async function renderProblem(error: unknown) {
   });
   render(
     <I18nProvider i18n={i18n}>
-      <UiProvider components={components} navigate={vi.fn()}>
+      <UiProvider navigate={vi.fn()}>
         <ShellContext.Provider value={shell}>
           <ProblemView error={error} onRetry={vi.fn()} />
         </ShellContext.Provider>
@@ -80,7 +68,7 @@ describe('ProblemView for other problems', () => {
 
   it('shows the detail without an I18nProvider', () => {
     render(
-      <UiProvider components={components} navigate={vi.fn()}>
+      <UiProvider navigate={vi.fn()}>
         <ShellContext.Provider value={shell}>
           <ProblemView
             error={

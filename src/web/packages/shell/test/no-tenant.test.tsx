@@ -1,6 +1,4 @@
-import type { UiComponents } from '@moderato-dev/ui-contracts';
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   createBffAuth,
@@ -8,26 +6,6 @@ import {
   parseRuntimeConfig,
   ShellProvider,
 } from '../src/index.js';
-import { testComponents } from './ui.js';
-
-const components = {
-  ...testComponents,
-  Alert: ({
-    testId,
-    title,
-    children,
-  }: {
-    testId?: string;
-    title?: string;
-    children: ReactNode;
-  }) => (
-    <div role="status" data-testid={testId}>
-      <strong>{title}</strong>
-      {children}
-    </div>
-  ),
-  ToastProvider: ({ children }: { children: ReactNode }) => children,
-} as unknown as UiComponents;
 
 const renderAs = (user: { tenantId?: string; isTenantMissing?: boolean }) =>
   render(
@@ -47,7 +25,6 @@ const renderAs = (user: { tenantId?: string; isTenantMissing?: boolean }) =>
           ),
       })}
       queryClient={createShellQueryClient()}
-      components={components}
       navigate={() => undefined}
     >
       <p data-testid="page">page</p>

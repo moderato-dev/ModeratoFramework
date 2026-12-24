@@ -48,7 +48,7 @@ describe('a feature package', () => {
       'feature',
       'features-accounts',
       'test/AccountsPage.test.tsx',
-      "export { tailwindComponents } from '@moderato-dev/ui-tailwind';\n",
+      "export { visiblePages } from '@moderato-dev/ui-tailwind';\n",
     );
     expect(rules).not.toContain('moderato/feature-boundaries');
   });

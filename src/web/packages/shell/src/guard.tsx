@@ -1,4 +1,4 @@
-import { Button, Dialog, Text } from '@moderato-dev/ui-contracts';
+import { Button, Dialog, Text } from '@moderato-dev/ui-contracts/components';
 import type { AnyFormApi } from '@tanstack/react-form';
 import { useBlocker } from '@tanstack/react-router';
 import { useShell } from './context.js';

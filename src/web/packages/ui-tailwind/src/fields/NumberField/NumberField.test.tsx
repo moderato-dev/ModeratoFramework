@@ -1,4 +1,4 @@
-import { NumberField } from '@moderato-dev/ui-contracts';
+import { NumberField } from '@moderato-dev/ui-contracts/components';
 import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
