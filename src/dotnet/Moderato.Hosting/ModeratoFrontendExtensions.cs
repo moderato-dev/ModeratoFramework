@@ -7,6 +7,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.Units;
 
 namespace Moderato.Hosting;
 
@@ -73,12 +74,18 @@ public static class ModeratoFrontendExtensions
 
         var config = Path.Combine(folder, "config.json");
         var environmentJson = EnvironmentJson(options, environment);
+        var tenantPath = app.Services.GetRequiredService<IOptions<TenantResolutionOptions>>().Value.PathFormat;
+        var unitPaths = app.Services.GetRequiredService<IOptions<UnitResolutionOptions>>().Value.PathFormats;
         app.MapGet("/config.json", async (HttpContext context) =>
         {
             var json = File.Exists(config)
                 ? JsonNode.Parse(await File.ReadAllTextAsync(config, context.RequestAborted))?.AsObject() ?? []
                 : [];
             json["environment"] = environmentJson.DeepClone();
+            if (tenantPath is not null)
+                json["tenantPath"] = tenantPath;
+            if (unitPaths.Count > 0)
+                json["unitPaths"] = new JsonArray([.. unitPaths.Select(format => JsonValue.Create(format))]);
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
         }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();

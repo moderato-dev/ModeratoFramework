@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Idempotency;
+//#if (!singleTenant)
 using Moderato.EntityFrameworkCore.MultiTenancy;
+//#endif
 using ModeratoModule.Domain.Shared;
 
 namespace ModeratoModule.Infrastructure.Database;
@@ -22,8 +24,12 @@ public static class ModeratoModuleDatabaseServiceCollectionExtensions
                 ?? configuration.GetConnectionString(ModeratoModuleNames.DefaultConnectionStringName)
                 ?? throw new InvalidOperationException(
                     $"Connection string '{ModeratoModuleNames.ConnectionStringName}' (or "
+//#if (singleTenant)
+                    + $"'{ModeratoModuleNames.DefaultConnectionStringName}') is missing.")));
+//#else
                     + $"'{ModeratoModuleNames.DefaultConnectionStringName}') is missing."))
             .UseTenantIsolation());
+//#endif
         services.AddEntityFrameworkIdempotency<ModeratoModuleDbContext>(ModeratoModuleNames.Module);
         return services;
     }

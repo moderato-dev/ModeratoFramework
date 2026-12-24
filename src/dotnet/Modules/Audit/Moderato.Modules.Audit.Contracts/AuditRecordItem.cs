@@ -35,9 +35,19 @@ public sealed record AuditRecordItem
     /// <example>4bf92f3577b34da6a3ce929d0e0e4736</example>
     public string? TraceId { get; init; }
 
-    /// <summary>The user ID; <see langword="null"/> for system work.</summary>
+    /// <summary>The user ID; <see langword="null"/> for system work and an anonymous caller.</summary>
     /// <example>user-42</example>
     public string? UserId { get; init; }
+
+    /// <summary>What did it without a user: a job, a message handler, an integration; <see langword="null"/> for a
+    /// user.</summary>
+    /// <example>null</example>
+    public string? SystemActor { get; init; }
+
+    /// <summary>The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if
+    /// any.</summary>
+    /// <example>null</example>
+    public string? TriggeredByUserId { get; init; }
 
     /// <summary>The tenant ID; <see langword="null"/> without a tenant.</summary>
     /// <example>0193f000-0000-7000-8000-00000000000a</example>

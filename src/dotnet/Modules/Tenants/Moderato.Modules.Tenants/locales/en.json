@@ -1,0 +1,18 @@
+{
+  "tenants.not-found": "This tenant does not exist.",
+  "@tenants.not-found": { "description": "TenantNotFoundError." },
+  "tenants.exists": "A tenant with this ID exists already.",
+  "@tenants.exists": { "description": "TenantExistsError: only for code that passes an ID." },
+  "tenants.name-invalid": "Enter a name of at most 128 characters.",
+  "@tenants.name-invalid": { "description": "InvalidTenantNameError." },
+  "tenants.slug-taken": "This short name is already taken. Choose another one.",
+  "@tenants.slug-taken": { "description": "TenantSlugTakenError: in use, or still held after a rename." },
+  "tenants.slug-not-found": "No tenant holds this short name.",
+  "@tenants.slug-not-found": { "description": "TenantSlugNotFoundError." },
+  "tenants.slug-in-use": "This short name is in use. Only a former one can be released.",
+  "@tenants.slug-in-use": { "description": "TenantSlugInUseError." },
+  "tenants.first-admin-not-supported": "This app does not keep tenant admins, so none can be named.",
+  "@tenants.first-admin-not-supported": { "description": "FirstAdminNotSupportedError: a named first admin needs the identity module." },
+  "tenants.users-not-supported": "This app does not keep users per tenant.",
+  "@tenants.users-not-supported": { "description": "TenantUsersNotSupportedError: needs the identity module with ManageRoles and users per tenant." }
+}

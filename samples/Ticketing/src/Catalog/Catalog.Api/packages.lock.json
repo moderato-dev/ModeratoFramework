@@ -108,6 +108,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "MOY+g05wWq2VAA0gX3MzCTZfpqD4ZWxs9JkISiOPVRCTeqaYfRtbXYwxW0Wp5XS/ocgRvc5HdtqRlpQw70FThA==",
         "dependencies": {
+          "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Modularity": "0.0.0-dev"
         }
@@ -193,7 +194,10 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "vJvwhilLRJ1SF3KmQevGH5dzEdkqJjCQN1e55iyVwIIkNSLLNBaeWgX1iIFWWtCJuRGn5yNJqylS+EzNhucLVA=="
+        "contentHash": "vJvwhilLRJ1SF3KmQevGH5dzEdkqJjCQN1e55iyVwIIkNSLLNBaeWgX1iIFWWtCJuRGn5yNJqylS+EzNhucLVA==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev"
+        }
       },
       "Moderato.Context": {
         "type": "CentralTransitive",

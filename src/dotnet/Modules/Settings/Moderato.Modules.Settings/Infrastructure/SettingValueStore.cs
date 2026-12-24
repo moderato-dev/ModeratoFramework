@@ -58,7 +58,7 @@ internal sealed class SettingValueStore(
             Id = Guid.CreateVersion7().ToString(),
             Key = correction.Key,
             Correction = correction.Value,
-            RequestedBy = currentUser.UserId,
+            RequestedBy = currentUser.UserId ?? currentUser.TriggeredByUserId,
             RequestedAt = time.GetUtcNow(),
         }));
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

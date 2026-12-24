@@ -95,6 +95,34 @@ public sealed class ModuleHost : IAsyncDisposable
         return await work(scope.ServiceProvider).ConfigureAwait(false);
     }
 
+    /// <summary>As the overload with a tenant, for an event published outside a tenant: every event of a single-tenant
+    /// app.</summary>
+    /// <returns>One result per subscription of the event.</returns>
+    /// <exception cref="InvalidOperationException">No subscription of the host wants the event.</exception>
+    public Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(
+        TEvent integrationEvent,
+        CancellationToken cancellationToken)
+        where TEvent : class, IIntegrationEvent<TEvent> =>
+        DeliverAsync(integrationEvent, Guid.CreateVersion7(Time.GetUtcNow()), cancellationToken);
+
+    /// <summary>As the overload without a message id; the same id twice is a redelivery the inbox answers as a
+    /// duplicate.</summary>
+    /// <returns>One result per subscription of the event.</returns>
+    /// <exception cref="InvalidOperationException">No subscription of the host wants the event.</exception>
+    public async Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(
+        TEvent integrationEvent,
+        Guid messageId,
+        CancellationToken cancellationToken)
+        where TEvent : class, IIntegrationEvent<TEvent>
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await DeliverWithHeadersAsync(
+            integrationEvent,
+            scope.ServiceProvider.GetRequiredService<IContextPropagator>().Capture(),
+            messageId,
+            cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Delivers an integration event another module publishes to this host's subscriptions, through the
     /// message pump (inbox, restored tenant context): the publisher module is not installed.</summary>
     /// <returns>One result per subscription of the event.</returns>
@@ -113,6 +141,21 @@ public sealed class ModuleHost : IAsyncDisposable
     public async Task<IReadOnlyList<DeliveryResult>> DeliverAsync<TEvent>(
         TEvent integrationEvent,
         string tenant,
+        Guid messageId,
+        CancellationToken cancellationToken)
+        where TEvent : class, IIntegrationEvent<TEvent>
+    {
+        var headers = await InTenantAsync(
+            tenant,
+            services => Task.FromResult(
+                services.GetRequiredService<IContextPropagator>().Capture())).ConfigureAwait(false);
+        return await DeliverWithHeadersAsync(integrationEvent, headers, messageId, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<DeliveryResult>> DeliverWithHeadersAsync<TEvent>(
+        TEvent integrationEvent,
+        IReadOnlyDictionary<string, string> headers,
         Guid messageId,
         CancellationToken cancellationToken)
         where TEvent : class, IIntegrationEvent<TEvent>
@@ -137,11 +180,7 @@ public sealed class ModuleHost : IAsyncDisposable
             // The messaging package's wire format (its MessageSerializer): null in a non-nullable member throws, as
             // Publish does.
             Body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, WireFormat),
-            Headers = await InTenantAsync(
-                tenant,
-                services => Task.FromResult(
-                    services.GetRequiredService<IContextPropagator>().Capture())).ConfigureAwait(
-                    false),
+            Headers = headers,
         };
         var pump = Services.GetRequiredService<IMessagePump>();
         var results = new List<DeliveryResult>(subscriptions.Count);

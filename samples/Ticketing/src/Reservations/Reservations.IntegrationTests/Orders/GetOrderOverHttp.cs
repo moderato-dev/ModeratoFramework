@@ -55,24 +55,22 @@ public sealed class GetOrderOverHttp(
     }
 
     [Theory]
-    [InlineData("owner-in-a-job", true)]
-    [InlineData("stranger-in-a-job", false)]
-    public async Task A_message_or_job_finds_the_order_as_the_same_user_over_http_does(string userId, bool isFound)
+    [InlineData(ReservationsApi.Acme, true)]
+    [InlineData(ReservationsApi.Globex, false)]
+    public async Task A_message_or_job_finds_every_order_of_its_tenant_only(string tenant, bool isFound)
     {
         var performanceId = await api.OnSaleAsync();
         using var owner = api.Customer("owner-in-a-job");
-        var placed = await owner.PlaceAsync(performanceId, "S5");
-        using var caller = api.Customer(userId);
-        using var overHttp = await caller.SendAsync(HttpMethod.Get, Route(placed.OrderId));
+        var placed = await owner.PlaceAsync(performanceId, tenant == ReservationsApi.Acme ? "S5" : "S6");
 
-        await using var scope = api.TenantScope();
-        using var restored = scope.ServiceProvider.GetRequiredService<IContextPropagator>()
-            .Restore(new Dictionary<string, string> { [ContextHeaders.UserId] = userId }, scope.ServiceProvider);
+        await using var scope = api.TenantScope(tenant);
+        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().RunAsSystem(
+            SystemActors.Job("reservations.export"));
         var inAJob = await scope.ServiceProvider.GetRequiredService<GetOrderHandler>().HandleAsync(
             placed.OrderId,
             TestContext.Current.CancellationToken);
 
-        Assert.Equal((isFound, isFound), (overHttp.StatusCode == HttpStatusCode.OK, inAJob.IsSuccess));
+        Assert.Equal(isFound, inAJob.IsSuccess);
     }
 
     [Fact]

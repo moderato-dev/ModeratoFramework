@@ -862,6 +862,7 @@
           "Moderato.Modules.Audit": "[0.0.0-dev, )",
           "Moderato.Modules.Identity": "[0.0.0-dev, )",
           "Moderato.Modules.Settings": "[0.0.0-dev, )",
+          "Moderato.Modules.Tenants": "[0.0.0-dev, )",
           "Moderato.MultiTenancy": "[0.0.0-dev, )",
           "Payments.Module": "[1.0.0, )",
           "Reservations.Module": "[1.0.0, )"
@@ -877,6 +878,7 @@
           "Moderato.Modules.Audit.Migrations": "[0.0.0-dev, )",
           "Moderato.Modules.Identity.Migrations": "[0.0.0-dev, )",
           "Moderato.Modules.Settings.Migrations": "[0.0.0-dev, )",
+          "Moderato.Modules.Tenants.Migrations": "[0.0.0-dev, )",
           "Payments.Database.Migrations": "[1.0.0, )",
           "Reservations.Database.Migrations": "[1.0.0, )"
         }
@@ -1091,6 +1093,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "MOY+g05wWq2VAA0gX3MzCTZfpqD4ZWxs9JkISiOPVRCTeqaYfRtbXYwxW0Wp5XS/ocgRvc5HdtqRlpQw70FThA==",
         "dependencies": {
+          "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Modularity": "0.0.0-dev"
         }
@@ -1200,7 +1203,10 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ=="
+        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev"
+        }
       },
       "Moderato.Context": {
         "type": "CentralTransitive",
@@ -1306,6 +1312,17 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "11.0.1",
           "Moderato.StronglyTypedValues": "0.0.0-dev"
+        }
+      },
+      "Moderato.EntityFrameworkCore.Units": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "Ruc4YCwucL9t0uKu6nFsJS5nvKT+KnK9wxaR7he/AJWN8R9MmDfnAcmrX2zhB8kmIRY/fO9DgKdYOnpWDwCB2Q==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Moderato.EntityFrameworkCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.Units": "0.0.0-dev"
         }
       },
       "Moderato.Hosting": {
@@ -1665,17 +1682,27 @@
           "Microsoft.AspNetCore.Authentication.Negotiate": "11.0.1",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "11.0.1",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "11.0.1",
+          "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
           "Microsoft.EntityFrameworkCore": "11.0.1",
           "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
           "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+          "Moderato.AspNetCore.Auditing": "0.0.0-dev",
+          "Moderato.AspNetCore.ETags": "0.0.0-dev",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.AspNetCore.Identity": "0.0.0-dev",
+          "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
+          "Moderato.Auditing": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
+          "Moderato.Domain": "0.0.0-dev",
           "Moderato.EntityFrameworkCore.Auditing": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Concurrency": "0.0.0-dev",
           "Moderato.EntityFrameworkCore.Outbox": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Querying": "0.0.0-dev",
           "Moderato.Localization": "0.0.0-dev",
           "Moderato.Messaging": "0.0.0-dev",
+          "Moderato.Modularity": "0.0.0-dev",
           "Moderato.Modules.Identity.Contracts": "0.0.0-dev",
           "Moderato.MultiTenancy": "0.0.0-dev",
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
@@ -1687,7 +1714,8 @@
         "resolved": "0.0.0-dev",
         "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
         "dependencies": {
-          "Moderato.Contracts": "0.0.0-dev"
+          "Moderato.Contracts": "0.0.0-dev",
+          "Moderato.Results": "0.0.0-dev"
         }
       },
       "Moderato.Modules.Identity.Migrations": {
@@ -1738,6 +1766,60 @@
           "Microsoft.Data.SqlClient": "7.1.2",
           "Moderato.Migrations": "0.0.0-dev",
           "Moderato.Settings.Abstractions": "0.0.0-dev"
+        }
+      },
+      "Moderato.Modules.Tenants": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "FJW+ZsDkyQfaiZIROFZAynCOydGF1WLs8GHZE3e2hA9wfSAS4T5Vmg0/T5ClSLCyslhqSfNSdooPvhCsKIIKEA==",
+        "dependencies": {
+          "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+          "Moderato.AspNetCore.Auditing": "0.0.0-dev",
+          "Moderato.AspNetCore.ETags": "0.0.0-dev",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
+          "Moderato.AspNetCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.AspNetCore.ProblemDetails": "0.0.0-dev",
+          "Moderato.Auditing": "0.0.0-dev",
+          "Moderato.Domain": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Auditing": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Concurrency": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Outbox": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.StronglyTypedValues": "0.0.0-dev",
+          "Moderato.Localization": "0.0.0-dev",
+          "Moderato.Messaging": "0.0.0-dev",
+          "Moderato.Modularity": "0.0.0-dev",
+          "Moderato.Modules.Identity.Contracts": "0.0.0-dev",
+          "Moderato.Modules.Tenants.Contracts": "0.0.0-dev"
+        }
+      },
+      "Moderato.Modules.Tenants.Contracts": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "nmx8m+hBIfJ0BwtZtTojLzhR++ARtk5gJq/vl4S3HHKP6/Nwsu2GiBq0c+de7kUXiPBrou8w6tWkkctrCT98Eg==",
+        "dependencies": {
+          "Moderato.Contracts": "0.0.0-dev",
+          "Moderato.MultiTenancy.Primitives": "0.0.0-dev",
+          "Moderato.Results": "0.0.0-dev"
+        }
+      },
+      "Moderato.Modules.Tenants.Migrations": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "hflvSGJ0WqpDZp4kmj9auFAw4ZiTySnJH+t8LXkNW0+s/jljVzsqcJB9ikhAkQqKOvvada7zfbSmfcS6U83m6w==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Migrations": "0.0.0-dev"
         }
       },
       "Moderato.MultiTenancy": {
@@ -1912,6 +1994,7 @@
           "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
           "Microsoft.Extensions.Telemetry": "11.1.0",
           "Microsoft.Extensions.TimeProvider.Testing": "11.1.0",
+          "Moderato.EntityFrameworkCore.Units": "0.0.0-dev",
           "Moderato.Testing.Integration": "0.0.0-dev",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.21.0",
           "OpenTelemetry.Extensions.Hosting": "1.21.0",
@@ -1922,6 +2005,24 @@
           "Testcontainers.MsSql": "4.17.0",
           "xunit.v3.assert": "4.0.4",
           "xunit.v3.extensibility.core": "4.0.4"
+        }
+      },
+      "Moderato.Units": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "I0kZGIVDjT6oesAE/Y2UUG0qHhG0Ree29Q8rnVv+Kk70iFmIIWd4mFriGYy52TM1IBDcCcvM0qvxaTpgHz/faA==",
+        "dependencies": {
+          "Moderato.Units.Primitives": "0.0.0-dev"
+        }
+      },
+      "Moderato.Units.Primitives": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "6oEfk/O/yy70JMKuwS7S6nTWVoJILTFsarCHJ7M5AIp8DDVpQShe3neTwobRAuftX5qefvufn4TDhRSOPHa4Fg==",
+        "dependencies": {
+          "Moderato.StronglyTypedValues": "0.0.0-dev"
         }
       },
       "Newtonsoft.Json": {

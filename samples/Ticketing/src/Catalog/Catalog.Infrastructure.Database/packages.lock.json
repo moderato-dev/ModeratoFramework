@@ -346,7 +346,8 @@
         "resolved": "0.0.0-dev",
         "contentHash": "vJvwhilLRJ1SF3KmQevGH5dzEdkqJjCQN1e55iyVwIIkNSLLNBaeWgX1iIFWWtCJuRGn5yNJqylS+EzNhucLVA==",
         "dependencies": {
-          "Microsoft.AspNetCore.Authorization": "11.0.1"
+          "Microsoft.AspNetCore.Authorization": "11.0.1",
+          "Moderato.Context": "0.0.0-dev"
         }
       },
       "Moderato.Context": {

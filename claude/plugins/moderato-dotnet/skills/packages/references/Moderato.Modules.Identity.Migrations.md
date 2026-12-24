@@ -20,6 +20,9 @@ migrator.AddReferencedModules().AddAudit().AddIdentity(hasUsersPerTenant: true);
 |`StoreEveryAppUser`|Version 2 (`2026_12_24_0001`): ids become GUIDs (preview accounts keep theirs; an id that is not a GUID stops the run and changes nothing), display name, enabled state, case-sensitive login keys, `AppUserRoles`|
 |`AddUsersPerTenant`|Only with `hasUsersPerTenant: true` (`2026_12_24_0002`): `TenantId` on users, logins and roles, unique per tenant. Existing users stay outside every tenant. An app that gets tenants later runs it then|
 |`AddAppUserEvents`|Version 3 (`2026_12_24_0003`): outbox and inbox tables for the app user events and the security events|
+|`AddManagedRoles`|Version 4 (`2026_12_24_0004`): `Roles` (own roles, and what is set on static ones), `UnitId` on `AppUserRoles`|
+|`AddManagedRolesPerTenant`|Only with `hasUsersPerTenant: true` (`2026_12_24_0005`): `TenantId` on `Roles`, unique per tenant|
+|`AddNamedTenantAdmins`|Only with `hasUsersPerTenant: true` (`2026_12_24_0006`): `NamedTenantAdmins`, at most one e-mail address per tenant|
 
 ## Rules
 - ADR-0005 (module migrations) · ADR-0036 · ADR-0062

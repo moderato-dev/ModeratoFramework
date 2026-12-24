@@ -30,6 +30,16 @@ public sealed record AuditRecordsQuery : PageRequest
     [StringLength(128)]
     public string? UserId { get; init; }
 
+    /// <summary>What did it without a user: a job, a message handler, an integration.</summary>
+    /// <example>system:job:reservations.expire-hold</example>
+    [StringLength(128)]
+    public string? SystemActor { get; init; }
+
+    /// <summary>The user who started or scheduled the job, or caused the message (user ID).</summary>
+    /// <example>user-42</example>
+    [StringLength(128)]
+    public string? TriggeredByUserId { get; init; }
+
     /// <summary>The calling application: the app itself or an API or MCP client ID.</summary>
     /// <example>Ticketing.Host</example>
     [StringLength(200)]

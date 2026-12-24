@@ -40,5 +40,9 @@
   "audit.accounts.welcome-bonus-paid": "Paid the welcome bonus",
   "audit.account-limits.changed": "Changed the account limits",
   "audit.sanctions.api-key-set": "Set the key of the sanctions screening",
-  "audit.transfers.started": "Started a transfer of {amount, number} EUR"
+  "audit.transfers.started": "Started a transfer of {amount, number} EUR",
+  "audit.branches.created": "Opened a branch",
+  "audit.branches.renamed": "Renamed a branch",
+  "audit.branches.archived": "Archived a branch",
+  "audit.branches.restored": "Restored a branch"
 }

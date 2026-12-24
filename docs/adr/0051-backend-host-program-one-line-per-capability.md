@@ -14,10 +14,10 @@ Proposed · backend · 2026-12-20
 |Capability|Line|
 |-|-|
 |Defaults|`AddModeratoDefaults(cultures)`: service defaults, auditing, localization, problems, endpoints, ETags, idempotency, OpenAPI conventions, current user|
-|Multi-tenancy|`builder.AddModeratoMultiTenancy()` (`Moderato.AspNetCore.MultiTenancy`)|
+|Multi-tenancy|`builder.AddModeratoMultiTenancy(...)` with its tenant resolvers (`Moderato.AspNetCore.MultiTenancy`)|
 |Sign-in|`builder.AddModeratoBff()` (+ package) or `builder.AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`|
 
-- **`UseModerato()`** builds the pipeline in its order for what was registered: tenant resolution when an `ITenantResolver` is registered; the sign-in package through `ISignInPipeline` (`Moderato.AspNetCore.Endpoints`): middleware after authentication, its endpoints, the module group. `beforeAuthentication` takes the app's own middleware there (the frontend).
+- **`UseModerato()`** builds the pipeline in its order for what was registered: tenant resolution when multi-tenancy is registered; the sign-in package through `ISignInPipeline` (`Moderato.AspNetCore.Endpoints`): middleware after authentication, its endpoints, the module group. `beforeAuthentication` takes the app's own middleware there (the frontend).
 - **Eject**: the package page `Moderato.Hosting.md`, "What UseModerato does", lists exactly the public calls in order; a test compares it with the code. Ejecting = paste the list in place of `UseModerato()`.
 - **Template**: `--api-auth bff|bearer` (default `bff`; bearer only with `--auth fake|oidc`) writes the sign-in line and its package. `Host:Authentication` goes.
 
@@ -33,4 +33,4 @@ Proposed · backend · 2026-12-20
 - `scripts/lib/packages.mjs`: `Hosting` may compose level 2 (with `Testing`); `Moderato.Hosting` in the level tests.
 - Hosts: template, Ticketing, Banking call `UseModerato()`; Banking snippet `host-one-line-per-capability` in `api.md`.
 - `moderato-app.schema.json`: `apiAuth`. Not breaking: the separate `Add*`/`Use*` calls stay public (the eject); an app adopts by replacing its `Program.cs` lines.
-- A single-tenant switch in the template stays open (ADR-0042, open question): the template always writes `AddModeratoMultiTenancy()`.
+- A single-tenant switch in the template stays open (ADR-0042, open question): the template always writes `AddModeratoMultiTenancy(...)`.

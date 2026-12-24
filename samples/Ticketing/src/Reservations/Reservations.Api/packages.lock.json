@@ -141,6 +141,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "MOY+g05wWq2VAA0gX3MzCTZfpqD4ZWxs9JkISiOPVRCTeqaYfRtbXYwxW0Wp5XS/ocgRvc5HdtqRlpQw70FThA==",
         "dependencies": {
+          "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Modularity": "0.0.0-dev"
         }
@@ -226,7 +227,10 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ=="
+        "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev"
+        }
       },
       "Moderato.Context": {
         "type": "CentralTransitive",
@@ -350,7 +354,8 @@
         "resolved": "0.0.0-dev",
         "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
         "dependencies": {
-          "Moderato.Contracts": "0.0.0-dev"
+          "Moderato.Contracts": "0.0.0-dev",
+          "Moderato.Results": "0.0.0-dev"
         }
       },
       "Moderato.MultiTenancy": {

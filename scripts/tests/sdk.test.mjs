@@ -173,5 +173,17 @@ describe('Moderato.Sdk', () => {
     test('when on, adds nothing next to a package that is no layer package', () => {
       assert.deepEqual(references('Moderato.Results', ['-p:ModeratoMultiTenancy=true']), ['Moderato.Results']);
     });
+
+    for (const [layer, ...family] of [
+      ['Moderato.Layer.Domain.Shared', 'Moderato.Units.Primitives'],
+      ['Moderato.Layer.Domain', 'Moderato.Units.Primitives'],
+      ['Moderato.Layer.Contracts', 'Moderato.Units.Primitives'],
+      ['Moderato.Layer.Infrastructure.EfCore', 'Moderato.EntityFrameworkCore.Units'],
+      ['Moderato.Layer.Application', 'Moderato.Units.Abstractions'],
+      ['Moderato.Layer.Api', 'Moderato.AspNetCore.Units'],
+      ['Moderato.Layer.Host', 'Moderato.AspNetCore.Units', 'Moderato.Units'],
+    ]) test(`ModeratoUnits adds ${family.join(' and ')} next to ${layer}`, () => {
+      assert.deepEqual(references(layer, ['-p:ModeratoUnits=true']), [layer, ...family].sort());
+    });
   });
 });

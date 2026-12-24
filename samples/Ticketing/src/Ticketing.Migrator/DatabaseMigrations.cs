@@ -9,6 +9,7 @@ public static class DatabaseMigrations
         .AddReferencedModules()
         .AddAudit()
         .AddSettings()
+        .AddTenants()
         .AddIdentity(hasUsersPerTenant: true)
         .AddHangfire();
 }

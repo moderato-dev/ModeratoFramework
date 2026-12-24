@@ -5,6 +5,1535 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/moderato/tenants": {
+      "query": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Lists the tenants.",
+        "operationId": "SearchTenants",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantsQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfTenantListItem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Creates a tenant.",
+        "operationId": "CreateTenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/{tenantId}": {
+      "get": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Reads a tenant and its former slugs.",
+        "operationId": "GetTenant",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Reads a tenant and its former slugs.",
+        "operationId": "HeadTenant",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Changes the name and the slug of a tenant (If-Match required).",
+        "operationId": "RenameTenant",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/{tenantId}/suspend": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Suspends a tenant: nobody gets in, the data is kept.",
+        "operationId": "SuspendTenant",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/{tenantId}/resume": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Lifts the suspension of a tenant.",
+        "operationId": "ResumeTenant",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/slugs/{slug}": {
+      "delete": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Releases a former slug: it no longer redirects and can be claimed.",
+        "operationId": "ReleaseTenantSlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/{tenantId}/users": {
+      "query": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Lists the users of a tenant.",
+        "operationId": "SearchTenantUsers",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsersQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserListItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/{tenantId}/users/{userId}/disable": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Disables a user of a tenant: no sign-in, and the session ends.",
+        "operationId": "DisableTenantUser",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/tenants/{tenantId}/users/{userId}/enable": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Lets a disabled user of a tenant in again.",
+        "operationId": "EnableTenantUser",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/roles": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the roles: static ones and own ones.",
+        "operationId": "ListRoles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the roles: static ones and own ones.",
+        "operationId": "HeadListRoles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/roles/{role}": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads a role.",
+        "operationId": "GetRole",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads a role.",
+        "operationId": "HeadRole",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/roles/permissions": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the permissions a role can have.",
+        "operationId": "ListPermissions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the permissions a role can have.",
+        "operationId": "HeadListPermissions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/roles/{role}/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Switches a static role off: it grants nothing.",
+        "operationId": "DisableRole",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/roles/{role}/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Switches a static role on again.",
+        "operationId": "EnableRole",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/roles/{role}/default": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Counts the existing users that get the role when it becomes a default role.",
+        "operationId": "PreviewDefaultRole",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultRolePreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Counts the existing users that get the role when it becomes a default role.",
+        "operationId": "HeadPreviewDefaultRole",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultRolePreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Gives a role to every user, existing and new, after confirmation of their number.",
+        "operationId": "MakeRoleDefault",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeRoleDefaultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "New users no longer get the role; nobody loses it.",
+        "operationId": "MakeRoleNotDefault",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/roles": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads the roles of a user, on every level.",
+        "operationId": "GetUserRoles",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRolesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads the roles of a user, on every level.",
+        "operationId": "HeadUserRoles",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRolesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/roles/{role}": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Gives a role to a user: on a unit, or for the whole tenant (the whole app outside a tenant).",
+        "operationId": "AssignRole",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Takes a role from a user.",
+        "operationId": "RemoveRole",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users": {
+      "query": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the users of the tenant.",
+        "operationId": "SearchUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsersQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserListItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Disables a user: no sign-in, and the session ends.",
+        "operationId": "DisableUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lets a disabled user in again.",
+        "operationId": "EnableUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalog/halls": {
       "post": {
         "tags": [
@@ -2450,6 +3979,77 @@
           }
         }
       }
+    },
+    "/api/sign-up": {
+      "post": {
+        "tags": [
+          "SignUp"
+        ],
+        "summary": "Creates an organisation with its first admin and first hall; anyone may call it.",
+        "operationId": "SignUp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignUpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2552,7 +4152,27 @@
               "null",
               "string"
             ],
-            "description": "The user ID; `null` for system work."
+            "description": "The user ID; `null` for system work and an anonymous caller."
+          },
+          "systemActor": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What did it without a user: a job, a message handler, an integration; `null` for a user."
+          },
+          "triggeredByUserId": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if any."
           },
           "tenantId": {
             "examples": [
@@ -2735,6 +4355,30 @@
               "string"
             ],
             "description": "The user who made the changes (user ID, never a name)."
+          },
+          "systemActor": {
+            "examples": [
+              "system:job:reservations.expire-hold"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What did it without a user: a job, a message handler, an integration."
+          },
+          "triggeredByUserId": {
+            "examples": [
+              "user-42"
+            ],
+            "maxLength": 128,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user who started or scheduled the job, or caused the message (user ID)."
           },
           "application": {
             "examples": [
@@ -3256,6 +4900,59 @@
           }
         },
         "description": "The created hall."
+      },
+      "CreateTenantRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "acme"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs; unique."
+          },
+          "name": {
+            "examples": [
+              "Acme Corporation"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The display name."
+          },
+          "firstAdminEmail": {
+            "examples": [
+              "ada@acme.example"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first tenant admin: the first sign-in with this address, verified by the identity provider, gets the role. Needs the identity module with roles managed in the app."
+          }
+        },
+        "description": "Creates a tenant: the body of `POST /api/moderato/tenants`."
+      },
+      "DefaultRolePreviewResponse": {
+        "required": [
+          "users"
+        ],
+        "type": "object",
+        "properties": {
+          "users": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "The number of existing users that get the role.",
+            "format": "int32"
+          }
+        },
+        "description": "What making a role default would do."
       },
       "DiscountCodeListItem": {
         "required": [
@@ -3805,6 +5502,33 @@
         },
         "description": "A page of performances (HTTP `QUERY`), by start (then ID); every filter is optional."
       },
+      "FormerSlugItem": {
+        "required": [
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "acme-old"
+            ],
+            "type": "string",
+            "description": "The former slug."
+          },
+          "freeFrom": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "From when another tenant can claim it; empty: only after an administrator releases it.",
+            "format": "date-time"
+          }
+        },
+        "description": "A slug of before a rename: it redirects to the tenant until it is free or released."
+      },
       "HallListItem": {
         "required": [
           "hallId",
@@ -4083,6 +5807,23 @@
             }
           ]
         }
+      },
+      "MakeRoleDefaultRequest": {
+        "required": [
+          "confirmedUsers"
+        ],
+        "type": "object",
+        "properties": {
+          "confirmedUsers": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "The number of existing users that get the role, as the administrator saw and confirmed it (`GET /roles/{role}/default`).",
+            "format": "int32"
+          }
+        },
+        "description": "Makes a role a default role."
       },
       "OrderDiscountResponse": {
         "required": [
@@ -4784,6 +6525,116 @@
         },
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
+      "PagedResultOfTenantListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PagedResultOfUserListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
       "PaymentListItem": {
         "required": [
           "paymentId",
@@ -5137,6 +6988,46 @@
         ],
         "description": "Where a performance is in its life: Draft → OnSale → Cancelled or Completed (a draft can be cancelled too)."
       },
+      "PermissionItem": {
+        "required": [
+          "permission",
+          "isHeld"
+        ],
+        "type": "object",
+        "properties": {
+          "permission": {
+            "examples": [
+              "banking.accounts.open"
+            ],
+            "type": "string",
+            "description": "The permission."
+          },
+          "isHeld": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the signed-in user has it, and so may put it in a role."
+          }
+        },
+        "description": "A permission of the app."
+      },
+      "PermissionListResponse": {
+        "required": [
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionItem"
+            },
+            "description": "The permissions of the app, sorted."
+          }
+        },
+        "description": "The permissions a role can have."
+      },
       "PlaceOrderRequest": {
         "required": [
           "performanceId",
@@ -5313,6 +7204,31 @@
         },
         "description": "Refund a succeeded payment in full."
       },
+      "RenameTenantRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "acme-europe"
+            ],
+            "type": "string",
+            "description": "The slug; what happens to the former one is the app's choice."
+          },
+          "name": {
+            "examples": [
+              "Acme Europe"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The display name."
+          }
+        },
+        "description": "Changes the name and the slug of a tenant (`PUT` with `If-Match`)."
+      },
       "RequestCheckoutRequest": {
         "required": [
           "buyerEmail",
@@ -5347,6 +7263,143 @@
           "Student"
         ],
         "description": "The kind of ticket on an order line: the same names as Catalog's price list (Adult, Child, Senior, Student)."
+      },
+      "RoleListResponse": {
+        "required": [
+          "hasOwnRoles",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "hasOwnRoles": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether own roles can be made here; `false`: static roles only."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleResponse"
+            },
+            "description": "The roles: static ones first, then own ones, by name."
+          }
+        },
+        "description": "The roles of the tenant, or of the platform."
+      },
+      "RoleResponse": {
+        "required": [
+          "role",
+          "name",
+          "permissions",
+          "isStatic",
+          "isDisabled",
+          "isDefault",
+          "isAssignable",
+          "isAssignableToUnits",
+          "isInherited",
+          "users",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key; never changes. The name in code of a static role, an ID for an own role."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name; for a static role its key."
+          },
+          "description": {
+            "examples": [
+              "Opens accounts at the counter"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the role is for."
+          },
+          "permissions": {
+            "examples": [
+              [
+                "banking.accounts.read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permissions, sorted."
+          },
+          "isStatic": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the role comes from code: it can be switched off and copied, not changed."
+          },
+          "isDisabled": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the role is switched off: it grants nothing."
+          },
+          "isDefault": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether every new user gets the role."
+          },
+          "isAssignable": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether it can be given for the whole tenant (the whole app outside a tenant)."
+          },
+          "isAssignableToUnits": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether it can be given on one unit."
+          },
+          "isInherited": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether it also counts for the units below the level it is given on."
+          },
+          "users": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "How many users have it, on any level.",
+            "format": "int32"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "A role."
       },
       "RowLayout": {
         "required": [
@@ -5672,6 +7725,220 @@
         },
         "description": "The draft's whole price list; may be incomplete until it goes on sale. Each zone × ticket type at most once."
       },
+      "SignUpRequest": {
+        "required": [
+          "organisationName",
+          "slug",
+          "adminEmail",
+          "hallName"
+        ],
+        "type": "object",
+        "properties": {
+          "organisationName": {
+            "examples": [
+              "Initech Events"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The organisation's name."
+          },
+          "slug": {
+            "examples": [
+              "initech-events"
+            ],
+            "type": "string",
+            "description": "The organisation's readable name in URLs; unique."
+          },
+          "adminEmail": {
+            "examples": [
+              "nora@initech.example"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The first admin: whoever signs in with this address, verified by the identity provider."
+          },
+          "hallName": {
+            "examples": [
+              "Main hall"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The name of the first hall, with one row of ten seats to start from."
+          }
+        },
+        "description": "An organiser who starts with Ticketing: the organisation, its first admin and its first hall."
+      },
+      "SignUpResponse": {
+        "required": [
+          "tenantId",
+          "signInPath"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The organisation's ID.",
+            "format": "uuid"
+          },
+          "signInPath": {
+            "examples": [
+              "/bff/login?tenant=0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "Where the first admin signs in."
+          }
+        },
+        "description": "The new organisation."
+      },
+      "TenantListItem": {
+        "required": [
+          "tenantId",
+          "slug",
+          "name",
+          "isSuspended"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID; never changes.",
+            "format": "uuid"
+          },
+          "slug": {
+            "examples": [
+              "acme"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs."
+          },
+          "name": {
+            "examples": [
+              "Acme Corporation"
+            ],
+            "type": "string",
+            "description": "The display name."
+          },
+          "isSuspended": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the tenant is suspended: nobody gets in, the data is kept."
+          }
+        },
+        "description": "A tenant in a list."
+      },
+      "TenantResponse": {
+        "required": [
+          "tenantId",
+          "slug",
+          "name",
+          "isSuspended",
+          "formerSlugs",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID; never changes.",
+            "format": "uuid"
+          },
+          "slug": {
+            "examples": [
+              "acme"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs."
+          },
+          "name": {
+            "examples": [
+              "Acme Corporation"
+            ],
+            "type": "string",
+            "description": "The display name."
+          },
+          "isSuspended": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the tenant is suspended: nobody gets in, the data is kept."
+          },
+          "formerSlugs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormerSlugItem"
+            },
+            "description": "The slugs of before a rename that this tenant still holds, by slug."
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a rename.",
+            "format": "int64"
+          }
+        },
+        "description": "A tenant."
+      },
+      "TenantsQuery": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "examples": [
+              "acme"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Part of the name or the slug."
+          },
+          "isSuspended": {
+            "examples": [
+              false
+            ],
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Only suspended tenants, or only active ones; empty: both."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "The body of `QUERY /api/moderato/tenants`: the tenants, by name."
+      },
       "TenantsToCorrectResponse": {
         "required": [
           "tenants"
@@ -5734,6 +8001,137 @@
         ],
         "description": "The kinds of ticket; every zone has a price for each."
       },
+      "UserListItem": {
+        "required": [
+          "appUserId",
+          "displayName",
+          "isEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "appUserId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The app user ID.",
+            "format": "uuid"
+          },
+          "displayName": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string",
+            "description": "The name shown in the app."
+          },
+          "isEnabled": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the user can sign in."
+          }
+        },
+        "description": "A user in a list."
+      },
+      "UserRoleItem": {
+        "required": [
+          "role",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key of the role."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name."
+          },
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit it is given on; empty: the whole tenant (the whole app outside a tenant).",
+            "format": "uuid"
+          }
+        },
+        "description": "One role given to a user."
+      },
+      "UserRolesResponse": {
+        "required": [
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserRoleItem"
+            },
+            "description": "The roles, by key; one on several units appears once per unit."
+          }
+        },
+        "description": "The roles given to a user."
+      },
+      "UsersQuery": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "examples": [
+              "ada"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Part of the display name."
+          },
+          "isEnabled": {
+            "examples": [
+              true
+            ],
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Only users who can sign in, or only disabled ones; empty: both."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name."
+      },
       "ZoneLayout": {
         "required": [
           "name",
@@ -5782,10 +8180,19 @@
       "name": "Catalog"
     },
     {
+      "name": "Identity"
+    },
+    {
       "name": "Payments"
     },
     {
       "name": "Reservations"
+    },
+    {
+      "name": "SignUp"
+    },
+    {
+      "name": "Tenants"
     }
   ]
 }

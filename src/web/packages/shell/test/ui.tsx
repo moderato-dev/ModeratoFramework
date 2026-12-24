@@ -1,5 +1,6 @@
 import type {
   AlertProps,
+  BreadcrumbProps,
   ButtonProps,
   DialogProps,
   EmptyStateProps,
@@ -9,7 +10,7 @@ import type {
   TextFieldProps,
   TextProps,
 } from '@moderato-dev/ui-contracts';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 // Bound by vitest.config.ts. The real adapter is tested in ui-tailwind.
 export const Alert = ({ title, children, actions, tone, testId }: AlertProps) => (
@@ -19,6 +20,52 @@ export const Alert = ({ title, children, actions, tone, testId }: AlertProps) =>
     {actions}
   </div>
 );
+
+// Every level is a button that opens its list; the options of the open list follow.
+export const Breadcrumb = ({
+  levels,
+  options = [],
+  selectedId,
+  onSearch,
+  onSelect,
+  error,
+  testId,
+}: BreadcrumbProps) => {
+  const [open, setOpen] = useState('');
+  return (
+    <nav data-testid={testId}>
+      {levels.map((level) =>
+        level.href === undefined ? (
+          <button
+            key={level.id}
+            data-testid={`${testId}-${level.id}`}
+            onClick={() => {
+              setOpen(level.id);
+              onSearch?.(level.id, '');
+            }}
+          >
+            {level.kind}: {level.label} {level.status}
+          </button>
+        ) : (
+          <a key={level.id} data-testid={`${testId}-${level.id}`} href={level.href}>
+            {level.kind}: {level.label}
+          </a>
+        ),
+      )}
+      {options.map((option) => (
+        <button
+          key={option.id}
+          data-testid={`${testId}-${open}-option-${option.id}`}
+          aria-pressed={option.id === selectedId}
+          onClick={() => onSelect?.(open, option.id)}
+        >
+          {option.label}
+        </button>
+      ))}
+      {error ? <p role="alert">{error}</p> : null}
+    </nav>
+  );
+};
 
 export const Button = ({ children, type = 'button', isDisabled, onPress, testId }: ButtonProps) => (
   <button type={type} disabled={isDisabled} onClick={onPress} data-testid={testId}>

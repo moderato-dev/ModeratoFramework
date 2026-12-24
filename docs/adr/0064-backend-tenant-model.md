@@ -11,6 +11,7 @@ Accepted · backend · 2026-12-23
 **Catalog**
 - Tenants live in the database and are created at runtime. Fixed tenants in configuration stay possible; they list id and slug.
 - The tenant module is optional: users and the platform admin work without it.
+- Amendment (#273): a new app chooses without a default: `--tenant-catalog` (configuration, or the tenant module) and `--user-scope` (users per tenant, or those of the identity provider; ADR-0062).
 
 **Key**
 - `TenantId` = a time-ordered GUID, never changes, on every tenant-owned row and in headers and messages. Amends ADR-0024 (text id).
@@ -49,17 +50,28 @@ Accepted · backend · 2026-12-23
 - Every tenant resolver implements one interface (`ITenantResolver`); an app can add its own.
 - Two resolvers that name different tenants in one request: refused, never a silent winner.
 - An unknown tenant gives 404. The user must have a session in that tenant; the URL or header alone grants nothing.
+- Amendment (#275): a user who does not belong to the tenant gets the same 404; two resolvers that disagree get 400. A tenant path becomes the path base before routing, so every endpoint, link and sign-in page works under it unchanged, with one redirect URI for all tenants. A single tenant in the identity provider's token stays a resolver too (claim), chosen like the others.
 - With the choice in the session, all tabs share one tenant; the other resolvers let tabs differ.
+
+**The platform admin's screens** (amendment, #271)
+- A tenant list, a chooser at the app root and a switcher in the layout, for the platform admin only. The switch opens the tenant's management page: its data stays closed without support access (#245).
+- Its users are managed per tenant, in a scope of that tenant; no list of all users. A switcher for others comes with one sign-on (#246).
+- Someone without a tenant can sign in and gets a page that says so; the app can put its own there.
+
+**Creating a tenant**
+- Amendment (#270): the sign-up is the client app's process; the framework gives the blocks. A tenant, its first admin and the app's first data are created in one transaction over the modules (`ITenants.CreateAsync(…, setUp)`): half a tenant would need clean-up by hand. The only exception to "never a transaction across modules" (ADR-0021); it needs one connection string for those modules, so a tenant with its own database (#274) needs another way.
 
 **The tenant in code**
 - `ITenantResolver` finds the tenant once at the edge; code reads it from `ITenantContext`: `TenantId?`, null = host scope (start-up, platform admin, work across tenants), or `RequiredTenantId`, which throws a clear error. The same in a request, a message and a job. Kept as it is; a plain nullable, no own `Option<T>`.
 - The catalog caches what every request needs: id, slug, name and status (active, suspended), evicted by a message on every change, so a suspension works at once. Other tenant data belongs in settings (ADR-0058).
+- Amendment (#269): the instance that makes a change evicts at once; every other instance sees it within a second, because it keeps an entry no longer (one query per tenant per second at most). A message reaches one instance only (competing consumers), so it cannot evict on all.
 
 **Sessions**
 - One cookie per browser, holding only a key. Behind it the server keeps a browser session: the sign-ins, and one session per tenant with its app user (its own, or the shared one), roles and expiry. The tenant in the request picks the session.
 - Tabs of different tenants do not affect each other. Blocking a user ends only that tenant's session; signing out everywhere ends all.
 - The platform has its own session next to those of the tenants (ADR-0062).
 - The key is renewed at every sign-in (ADR-0047).
+- Amendment (#422): key, browser session and each tenant's session are entries of their own, so sign-ins at the same moment never overwrite each other. A sign-in that began before another tab renewed the key joins the browser session only as a login already in it (same provider and subject): the old key alone gives nobody a way back in.
 - The cookie belongs to one host name: with subdomains or custom domains each tenant has its own cookie, and one sign-on goes through a shared sign-in address (#246).
 - Ready for later: one sign-on over tenants (#246) lets the same sign-in open the next tenant; a personal and a work account are two sign-ins in one browser session.
 

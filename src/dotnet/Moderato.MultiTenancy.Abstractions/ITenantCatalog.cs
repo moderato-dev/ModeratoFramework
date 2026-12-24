@@ -19,4 +19,12 @@ public interface ITenantCatalog
     /// <param name="cancellationToken">Cancels the lookup.</param>
     /// <returns>The tenant, or <see langword="null"/> when it is unknown.</returns>
     Task<TenantInfo?> FindAsync(TenantId tenantId, CancellationToken cancellationToken);
+
+    /// <summary>Finds the tenant of a slug, also of a former one that still redirects: when the found tenant's
+    /// <see cref="TenantInfo.Slug"/> differs from <paramref name="slug"/>, redirect to it.</summary>
+    /// <param name="slug">The slug, as in a URL.</param>
+    /// <param name="cancellationToken">Cancels the lookup.</param>
+    /// <returns>The tenant, or <see langword="null"/> when the slug is unknown or free.</returns>
+    async Task<TenantInfo?> FindBySlugAsync(TenantSlug slug, CancellationToken cancellationToken) =>
+        (await GetAllAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(tenant => tenant.Slug == slug);
 }

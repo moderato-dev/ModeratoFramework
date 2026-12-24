@@ -13,7 +13,6 @@ namespace Reservations.Application.Orders;
 
 public sealed class PlaceOrderHandler(
     ISeatingRepository seatings,
-    IOrderRepository orders,
     CatalogPriceLists priceLists,
     IOptionsSnapshot<OrderSettings> settings,
     ICurrentUser user,
@@ -49,14 +48,11 @@ public sealed class PlaceOrderHandler(
         if (held.IsFailure)
             return (PlaceOrderError)held.Error;
 
-        var savedSeating = await seatings.SaveAsync(seating, cancellationToken);
-        if (savedSeating.IsFailure)
-            return (PlaceOrderError)savedSeating.Error;
-
         var order = Order.Place(orderId, seating.Id, customerId, held.Value, time);
-        var savedOrder = await orders.SaveAsync(order, cancellationToken);
-        return savedOrder.IsFailure
-            ? throw new InvalidOperationException("A new order cannot conflict: its ID is new.")
-            : order.ToPlaced();
+        var saved = await seatings.SaveWithOrderAsync(seating, order, cancellationToken);
+        if (saved.IsFailure)
+            return (PlaceOrderError)saved.Error;
+
+        return order.ToPlaced();
     }
 }

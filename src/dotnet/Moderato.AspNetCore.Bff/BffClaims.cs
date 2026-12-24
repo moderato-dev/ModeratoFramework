@@ -16,6 +16,7 @@ internal static class BffClaims
         ClaimsPrincipal idToken,
         string scheme,
         BffOptions options,
+        string? tenant,
         string tenantClaimType,
         string permissionClaimType)
     {
@@ -32,7 +33,7 @@ internal static class BffClaims
         };
         if (idToken.FindFirst(Email)?.Value is { Length: > 0 } email)
             claims.Add(new Claim(Email, email));
-        if (idToken.FindFirst(options.TenantClaimType)?.Value is { Length: > 0 } tenant)
+        if (!string.IsNullOrEmpty(tenant))
             claims.Add(new Claim(tenantClaimType, tenant));
         claims.AddRange(Permissions(Roles(idToken, options.RoleClaimType), options.RolePermissions)
             .Select(permission => new Claim(permissionClaimType, permission)));

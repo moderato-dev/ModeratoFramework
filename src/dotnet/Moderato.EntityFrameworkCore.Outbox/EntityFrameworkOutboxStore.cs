@@ -15,9 +15,10 @@ internal sealed class EntityFrameworkOutboxStore(
 {
     public const int LastErrorMaxLength = 2000;
 
-    // READPAST skips rows another relay is leasing; UPDLOCK, ROWLOCK hold the chosen ones, so two relays never get the
-    // same message. OUTPUT order is not guaranteed: sorted below.
+    // Two relays never lease the same message: READPAST skips rows that another one holds with UPDLOCK, ROWLOCK.
+    // SET: READPAST fails above REPEATABLE READ, and a pooled connection keeps the level of a TransactionScope.
     private static string LeaseSql(string table) => $"""
+        SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
         WITH batch AS (
             SELECT TOP (@maxCount) *
             FROM {table} WITH (UPDLOCK, READPAST, ROWLOCK)
@@ -67,6 +68,7 @@ internal sealed class EntityFrameworkOutboxStore(
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        // OUTPUT order is not guaranteed.
         return [.. rows.OrderBy(r => r.OccurredAt).ThenBy(r => r.Sequence).Select(ToMessage)];
     }
 
@@ -97,6 +99,22 @@ internal sealed class EntityFrameworkOutboxStore(
                     .SetProperty(r => r.FailedAttempts, r => r.FailedAttempts + 1)
                     .SetProperty(r => r.LastError, error)
                     .SetProperty(r => r.RetryAt, retryAt)
+                    .SetProperty(r => r.LeasedUntil, (DateTimeOffset?)null),
+                cancellationToken);
+    }
+
+    public Task PostponeAsync(
+        IReadOnlyCollection<Guid> messageIds,
+        DateTimeOffset until,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(messageIds);
+        var ids = messageIds.ToArray();
+        return db.Set<OutboxMessageRow>()
+            .Where(r => ids.Contains(r.MessageId) && r.RetryAt != null)
+            .ExecuteUpdateAsync(
+                row => row
+                    .SetProperty(r => r.RetryAt, until)
                     .SetProperty(r => r.LeasedUntil, (DateTimeOffset?)null),
                 cancellationToken);
     }

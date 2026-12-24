@@ -1,10 +1,27 @@
 {
   "audit.security.signed-in": "Aangemeld ({scheme})",
+  "audit.security.signed-out": "Afgemeld ({scheme})",
+  "audit.security.signed-out-everywhere": "Overal afgemeld ({scheme})",
   "audit.security.sign-in-failed": "Aanmelden mislukt ({scheme}): {reason}",
   "audit.security.roles-changed": "Rollen gewijzigd; toegevoegd: {added}; verwijderd: {removed}",
   "audit.security.key-created": "Sleutel aangemaakt",
   "audit.security.key-revoked": "Sleutel ingetrokken",
   "audit.security.consent-given": "Een applicatie toegang gegeven",
   "audit.security.consent-withdrawn": "De toegang van een applicatie ingetrokken",
-  "audit.security.tenant-suspended": "Tenant geschorst"
+  "audit.security.tenant-suspended": "Tenant geschorst",
+  "audit.security.tenant-resumed": "Schorsing van de tenant opgeheven",
+  "identity.role-not-found": "Deze rol bestaat niet.",
+  "identity.role-name-invalid": "Vul een naam in van hoogstens 128 tekens.",
+  "identity.permissions-unknown": "De app kent een of meer van deze rechten niet.",
+  "identity.role-name-taken": "Een andere rol heeft deze naam al. Kies een andere.",
+  "identity.role-read-only": "Deze rol ligt vast. Kopieer ze naar een nieuwe rol om ze te wijzigen.",
+  "identity.role-not-static": "Alleen een vaste rol kan worden uitgeschakeld. Verwijder deze rol.",
+  "identity.role-disabled": "Deze rol is uitgeschakeld.",
+  "identity.role-level": "Deze rol kan hier niet worden gegeven.",
+  "identity.permissions-not-held": "Je kunt geen rechten geven die je zelf niet hebt.",
+  "identity.default-role-users-changed": "Het aantal gebruikers is veranderd. Kijk opnieuw en bevestig.",
+  "identity.too-many-roles": "Deze gebruiker heeft hier het maximale aantal rollen. Geef één rol op een hoger niveau.",
+  "identity.user-not-found": "Deze gebruiker bestaat niet.",
+  "identity.admin-email-invalid": "Vul een geldig e-mailadres in.",
+  "identity.last-tenant-admin": "Dit is de laatste tenantbeheerder. Maak eerst iemand anders tenantbeheerder."
 }

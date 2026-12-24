@@ -16,14 +16,23 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
+|Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
+|Own role|A role an administrator composes in the app from its permissions ("dynamic role"), per tenant; opt-in|-|ADR-0061 (`ManageRoles`, `AllowOwnRoles`)|
+|Tenant admin|A user with the one static role every tenant keeps at least once; manages the users and roles of the own tenant|-|ADR-0062 (`UseTenantAdminRole`, `ITenantAdmins`)|
+|First tenant admin|Added by the app when it creates the tenant, or named by e-mail address: the first sign-in with that verified address|-|ADR-0062, ADR-0064 (`NameFirstAsync`)|
+|Role level|Where a role is given: the app, a tenant or a unit; code says which fit. It also counts for the units below, unless "this level only"|-|ADR-0061 (`RoleLevels`, `ThisLevelOnly`)|
+|Unit member|A user with a role on a unit, or on a higher unit that counts there|-|ADR-0061 (`GET /units/{unitId}/members`)|
+|Default role|A role every user of the tenant gets: existing users when it becomes default, new users when they join|-|ADR-0062|
+|Access resolver|Loads what the current user may do on every level, once per request|-|ADR-0061 (`IAccessResolver`)|
 |App user store|Where app users and their logins live (`IAppUserStore`): the identity module, on ASP.NET Core Identity (`IdentityModuleUser`); in memory for tests|`IUserLoginStore` vocabulary (`FindByLoginAsync`, `AddLoginAsync`)|ADR-0062, `Moderato.AspNetCore.Identity`|
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
-|Platform user|An app user in no tenant: the sign-in named none|-|ADR-0062|
+|Platform user|An app user in no tenant: the sign-in named none; with an app-wide role a platform admin (`tenants.read`: tenant list, chooser, switcher), without one the no-tenant page|-|ADR-0062|
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
-|Sign out everywhere|Ends every session of the app user (per-user revocation marker)|`IBffSessionRevoker.RevokeAllAsync`|ADR-0047|
+|Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
+|Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
 |IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
 |Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
 |Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
@@ -37,11 +46,27 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |`IAppUserResolver`|Extension point that resolves (finds or creates) the app user for an unknown login|-|ADR-0036|
 |Tenant / tenant id|Customer partition of data / its key (`TenantId`): a time-ordered GUID that never changes, on every tenant-owned row, in headers, messages and jobs; null = host scope|-|ADR-0064, ADR-0024 (`ITenantContext`)|
 |Tenant slug|The readable name of a tenant (`TenantSlug`, a DNS label such as `acme`): for people, URLs and logs; never a key|-|ADR-0064|
+|Tenant resolver|One way a request names its tenant (`ITenantResolver`): path, subdomain, header, session choice, claim or the app's own; the app chooses one or more in code|-|ADR-0064|
+|Session choice|The tenant resolver that takes the tenant the browser signed in to last (`UseSessionChoice()`); every tab is in the same one|-|ADR-0064|
+|Former slug|A slug a tenant had before a rename and still holds: it redirects until it is free or released (`FormerSlugs`)|-|ADR-0064|
+|Suspended tenant|A tenant nobody gets into; the data stays, jobs and outgoing messages wait (`TenantStatus.Suspended`); lifted with `resume`|-|ADR-0064|
+|Unit|A part of an organisation with its own data, below the tenant or in an app without tenants; key `UnitId`, a GUID that never changes|-|ADR-0065, `units.md`|
+|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
+|Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
+|Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
+|Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
+|Unit tree|Every stored unit of the tenant with its parent, in memory (`IUnitTree`, `AddUnitTree<TDbContext>()`)|-|ADR-0061|
+|Unit path|One unit with every unit above it (`UnitPath`): the unit of a scope|-|`Moderato.Units`|
+|Unit slug|The readable name of a unit in the URL, unique within its parent; it can change, the `UnitId` never does (`UnitSlug`)|-|ADR-0065, `units-lifecycle.md`|
+|Archived unit|A unit that is read-only and hidden, with every unit below it, until it is restored (`IUnits.ArchiveAsync`)|-|ADR-0065, `units-lifecycle.md`|
+|Context gate|Decides whether captured work (a job, an outgoing message) may run now (`IContextGate`)|-|ADR-0064|
 
 ## Architecture
 |Term|Meaning|Native .NET term / API|Where|
 |-|-|-|-|
 |Work origin (`WorkOrigin`)|Where work comes from: application (the app itself or a client ID), channel, session, unit and the user acted for; set by the edge, carried into messages and jobs, recorded by the audit|-|ADR-0004, #314|
+|System actor|The name of work without a user: a job, a message handler, the Migrator, another system (`system:job:…`, `integration:github`); full rights within its tenant|-|ADR-0068 (`SystemActors`, `ICurrentUser.SystemActor`)|
+|Triggered by|The user who started or planned the work a system actor does|-|ADR-0068 (`ICurrentUser.TriggeredByUserId`)|
 |Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
 |Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
 |Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|
@@ -112,9 +137,9 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Abstractions package (`.Abstractions`)|The interfaces app code calls (or implements) of a package family, level 1, for `Application` and up: `MultiTenancy.Abstractions` with `ITenantContext`; references the family's `.Primitives`. Ports only adapters implement live in the runtime package (`Moderato.Messaging`)|`Microsoft.Extensions.*.Abstractions`|ADR-0042 (owner, 2026-12-16)|
 |Primitives package (`.Primitives`)|The primitive and value types of a package family, usable in domain and contracts: level 0, allowed in `Domain.Shared`, contracts and messages (`MultiTenancy.Primitives` with `TenantId`, `Auditing.Primitives`); only where a family has such types. Replaces "contract-safe package"|`Microsoft.Extensions.Primitives`|ADR-0042 (owner, 2026-12-16)|
 |Runtime package|The family package without suffix (`Moderato.Messaging`, `Moderato.Auditing`, `Moderato.Jobs`): default implementation plus the ports only adapters and the runtime use (`IOutboxStore`, `IMessageTransport`, `IAuditRecordSink`, `IRecurringJobs`); for `Module`, host and adapters|-|ADR-0042, ADR-0020|
-|Opt-in family|A package family an app switches on as a whole with one MSBuild property read by `Moderato.Sdk` (`<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`): the SDK adds the family package next to each layer package; default off, the app template sets it|`UseWPF` (property adds references)|ADR-0042, `Moderato.Sdk.md`|
+|Opt-in family|A package family an app switches on as a whole with one MSBuild property read by `Moderato.Sdk` (`<ModeratoMultiTenancy>true</ModeratoMultiTenancy>`): the SDK adds the family package next to each layer package; default off, the app template sets it (not with `--single-tenant`)|`UseWPF` (property adds references)|ADR-0042, `Moderato.Sdk.md`|
 |Bundle (layer package)|`Moderato.Layer.<ProjectLayer>` meta-package: no code, bundles the packages a module project layer may use (`Layer.Domain.Shared`/`Layer.Contracts`: level 0 incl. `.Primitives`; `Layer.Application`: `.Abstractions`); one per project. Opt-in families come through an SDK property (`ModeratoMultiTenancy`)|NuGet meta-package|ADR-0012, ADR-0042|
-|Capability line|One line in the web host's `Program.cs` that switches a capability on (`AddModeratoMultiTenancy()`, `AddModeratoBff()`, `AddModeratoBearer()`); `UseModerato()` builds the pipeline for what was registered|Builder extension (`builder.AddX()`)|ADR-0051, `Moderato.Hosting.md`|
+|Capability line|One line in the web host's `Program.cs` that switches a capability on (`AddModeratoMultiTenancy(...)`, `AddModeratoBff()`, `AddModeratoBearer()`); `UseModerato()` builds the pipeline for what was registered|Builder extension (`builder.AddX()`)|ADR-0051, `Moderato.Hosting.md`|
 |Eject (pipeline)|Replace `UseModerato()` by the exact list of public calls it makes (`Moderato.Hosting.md`, What UseModerato does) to change the order|-|ADR-0051|
 |Sign-in pipeline|What a sign-in package adds to `UseModerato()`: middleware after authentication, its endpoints, the module group (`ISignInPipeline`)|Middleware + endpoint conventions|ADR-0051|
 |Skill / reference / checklist|Claude Code skill (`SKILL.md`) / convention file it loads / review list|-|ADR-0014, `docs/README.md`|

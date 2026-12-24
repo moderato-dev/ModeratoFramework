@@ -22,7 +22,7 @@ Proposed · security · 2026-12-20
 
 **Who the user is on every edge**
 - `ICurrentUser.Principal` is what a handler authorizes. Over HTTP: a copy of the request principal plus `moderato:user-id` = `ICurrentUser.UserId`; the session cookie keeps only the mapped claims.
-- In a message or job: the user ID only. Permissions never travel (until #221 decides otherwise): a stale or forged permission in a message must not grant. An owner rule answers as over HTTP; a permission rule denies.
+- In a message or job: a system actor with full rights within its tenant (ADR-0068). Permissions never travel: a stale or forged permission in a message must not grant.
 - Owner match: `ClaimsPrincipal.FindUserId()` (`moderato:user-id`, then `NameIdentifier`, `sub`), ordinal compare.
 
 **Package**
@@ -41,4 +41,4 @@ Proposed · security · 2026-12-20
 - Skills: `api.md`, `platform.md`, `security`; package doc `Moderato.Authorization.md`; Banking snippets `get-account-handler`, `account-authorization-handler`.
 - Convention test `EndpointsLeaveResourceChecksToHandlers()` in `Moderato.Testing.Architecture`; Ticketing and Banking run it.
 - Ticketing: `OrderAuthorizationHandler`, `PaymentAuthorizationHandler`; `OrderCallers`, `OrderAccess` removed.
-- A permission rule denies in a message or job; #221 decides whether a job may act with the user's permissions.
+- A message or job does not act with the user's permissions: ADR-0068.

@@ -1,3 +1,4 @@
+using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -253,6 +254,21 @@ public sealed class AuditingEntityChanges(
         Assert.Equal(
             0,
             await Sql.ScalarAsync<int>(database.ConnectionString, "SELECT COUNT(*) FROM banking.Customers"));
+    }
+
+    [Fact]
+    public async Task Joins_the_ambient_transaction_and_rolls_back_with_it()
+    {
+        await using var scope = OpenScope();
+        using (new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+        {
+            var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
+            db.Customers.Add(NewCustomer());
+            await db.SaveChangesAsync(Token);
+            Assert.Single(await ReadUncommittedAuditTrailAsync(db));
+        }
+
+        Assert.Empty(await database.ReadAuditTrailAsync());
     }
 
     [Fact]

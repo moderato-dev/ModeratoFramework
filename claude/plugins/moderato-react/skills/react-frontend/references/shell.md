@@ -9,7 +9,9 @@ await startApp({ router, queryClient, layout: Layout, i18n, appVersion: import.m
 It watches the colour scheme (other tabs' picks), keeps `<html lang>` on the i18n language (WCAG 3.1.1), loads `/config.json`, configures the API client, reports Core Web Vitals and renders `ShellProvider` (providers in order: shell context, UI contracts, error boundary, query client, toasts, auth, layout) around the router. Tests and Storybook use `ShellProvider` directly.
 
 ## Runtime config (`/config.json`)
-The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/config.json` = that file + `environment` from its configuration (`Moderato:Frontend`, `Moderato.Hosting` page).
+The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/config.json` = that file + `environment` from its configuration (`Moderato:Frontend`, `Moderato.Hosting` page) + `tenantPath` when the URL names the tenant (`tenants.UsePath`).
+- `tenantPath` (`/t/{tenant}`): on `/t/acme/orders` the shell sets the router's basepath and the base of the API and the BFF to `/t/acme`. Routes, `<Link>` and API calls in features stay `/orders`: never write the tenant. The dev server reads it from `public/config.json`.
+- `unitPaths` (`["/w/{workspace}/p/{project}"]`, from `units.UsePath`): the same for the unit behind the tenant, `/t/acme/w/core/p/studio/items` → `/items`.
 
 |Key|Meaning|
 |-|-|
@@ -21,7 +23,7 @@ The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/c
 
 ## BFF contract (no tokens in JavaScript)
 Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
-- `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing? }`; `401` = no session. `isTenantMissing`: a warning above every page (`messages.shell.noTenant`), the pages stay usable.
+- `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing? }`; `401` = no session. `isTenantMissing`: the user belongs to no organisation (yet). Without permissions a page says so instead of the app, with a sign-out button (`messages.shell.noTenant`); `startApp({ noTenantPage })` = the app's own page, such as one to create an organisation, `false` = the app's routes handle it. A platform user has permissions and sees the app.
 - Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
 - Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `session.expire()` → the session-expired dialog (below), not a redirect.
 - `AuthProvider` loads the user (no session: navigates to login), signs out after `idleTimeoutMinutes` (default off) without activity in any tab (`useIdleTimeout`: activity shared through `localStorage`).
@@ -42,6 +44,7 @@ The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:F
 |Errors|`ErrorBoundary` (global; routes get `ProblemView` through the router), `ProblemView`, `describeError`: a business error shows the catalogue text for `messageKey` + `parameters` (any namespace of the app's i18n that has the key), else `detail`, else `title` (ADR-0045)|
 |Colour scheme (light, dark, system)|`<ColorSchemeSelect />` (label "Colour scheme") in the layout; `useColorScheme()`; remembered per browser. Before the first paint `public/color-scheme.js` (loaded in `index.html` `<head>`; a file, not inline, because of the CSP) sets `data-color-scheme`; `startApp` re-applies it and follows other tabs (`watchColorScheme`)|
 |Unsaved changes|`<UnsavedChangesGuard form={form} />` in every edit form (TanStack form state; `when={boolean}` for other state): dialog for in-app navigation, browser prompt on close|
+|Units of the path|`<UnitBreadcrumb kinds={{ workspace: t('workspace'), project: t('project') }} />` in the header of `Layout.tsx`, straight in the row with `wrap`, between the navigation and the user menu (a phone gives it its own line): tenant > unit > unit; a level opens a searchable list of the units the user may see, choosing one opens the same page there, else its start page. Which levels have a list: `ListWith` in the host. Own levels: `Breadcrumb` ([page](components/Breadcrumb.md))|
 |Forms|`schemaValidation` (Zod mini schema), `fieldConstraints`, `bindField`, `canSave`, `FormErrorSummary`, `FormProblem` (see forms-and-errors)|
 |New version (ADR-0046)|`startApp({ appVersion: import.meta.env.VITE_APP_VERSION })` (the template does): each API response's `Moderato-App-Version` header is compared with it; on any mismatch (a rollback to an older version too) `ShellProvider` shows a non-blocking banner (`messages.shell.newVersion`) with a refresh. A local build (no `VITE_APP_VERSION`) never compares. Coming back to the tab checks with one request (`GET <apiBaseUrl>/health/live`, no cookies: never keeps a session alive); `startApp({ versionCheckIntervalMinutes: 15 })` also checks at an interval while the tab is visible (default off). A call that another version answered with an error: `FormProblem`, `ProblemView` and the not-found page (404) show `messages.shell.outOfDate` ("copy your work and refresh") instead of the error, not for a 401 or a network failure. A page whose file is gone (`lazyPage`): "new version" with a refresh, or the network error when the server does not answer. Nothing refreshes by itself. Refresh = `refreshApp` (default `reloadPage`); unsaved changes still meet the guard's browser prompt. A PWA passes `refreshApp`: post `SKIP_WAITING` to `registration.waiting`, reload on `controllerchange` (the template has no service worker)|
 |Environment banner (ADR-0054)|`ShellProvider` shows a polite status `Alert` above every page (title = label, `messages.shell.environment`) and prefixes the document title (`[ACC] Ticketing`). Rule: every environment but `Production`; labels `Development` DEV, `Test`/`Testing` TEST, `Acceptance` ACC, `Staging` STG, else the name; tone `info` for Development, else `warning`. The app: `startApp({ environmentBanner: { hiddenIn, labels, tones } })`, `false` = off. The host's `label`, `tone`, `isBannerShown` win (one deployment). `environmentBannerOf` is the rule|
@@ -60,7 +63,8 @@ Fixed, so a test of an app needs no translated text (lint `moderato/test-id-quer
 |`FormProblem` of an out-of-date page|its `testId` (default `problem`) + `-refresh`|
 |`UnsavedChangesGuard`|`unsaved-changes`, `unsaved-changes-stay`, `unsaved-changes-leave`|
 |Session expired · new version|`session-expired`, `session-expired-sign-in` · `new-version`, `new-version-refresh`|
-|Colour scheme · environment · user without a tenant|`color-scheme` · `environment-banner` · `no-tenant`|
+|Colour scheme · environment · user without a tenant|`color-scheme` · `environment-banner` · `no-tenant`, `no-tenant-sign-out`|
+|`UnitBreadcrumb` (default `testId` `units`)|`units-tenant`, `units-<unit type>`, then `-search`, `-option-<unit id>`; `units-more`|
 |The app's layout (template)|`navigation`, `nav-<path>` (`nav-booking-orders`), `user-name`, `sign-out`|
 
 ## Testing a feature: `testApp()`

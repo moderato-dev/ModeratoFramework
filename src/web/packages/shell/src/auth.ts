@@ -13,7 +13,7 @@ export interface BffUserResponse {
   /** Permission names the backend grants this user (partial authorization in the UI; the API enforces). */
   permissions: string[];
   logoutUrl: string;
-  /** The API needs a tenant and this user has none: the shell shows `messages.shell.noTenant` above the page. */
+  /** The app needs a tenant and this user has none: a user of the platform, or without permissions one who belongs to no organisation yet. */
   isTenantMissing?: boolean;
 }
 
@@ -42,6 +42,8 @@ export interface BffAuth {
 export interface BffAuthOptions {
   bffBaseUrl: string;
   fetch?: typeof fetch;
+  /** Where a logout returns to; default `/`. */
+  homeUrl?: string;
   /** Full-page navigation; default `location.assign`. */
   assign?: (url: string) => void;
   /** Current location (path + search + hash); default from `window.location`. */
@@ -85,6 +87,7 @@ const withParam = (url: string, key: string, value: string) =>
 
 export function createBffAuth({
   bffBaseUrl,
+  homeUrl = '/',
   fetch: fetchImpl = (...a) => fetch(...a),
   assign = (url) => {
     window.location.assign(url);
@@ -112,7 +115,7 @@ export function createBffAuth({
     login(returnUrl = currentLocation()) {
       assign(withParam(`${base}/bff/login`, 'returnUrl', toLocalPath(returnUrl)));
     },
-    logout(user, returnUrl = '/') {
+    logout(user, returnUrl = homeUrl) {
       assign(withParam(user.logoutUrl, 'returnUrl', toLocalPath(returnUrl)));
     },
   };

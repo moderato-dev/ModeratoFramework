@@ -115,8 +115,12 @@ internal sealed partial class CorrectSettingValuesJob(
                 TenantId.Parse(stored.Scope, provider: null));
         }
 
+        var user = scope.GetRequiredService<CurrentUserAccessor>();
         if (requestedBy is not null)
-            scope.GetRequiredService<CurrentUserAccessor>().Set(requestedBy);
+            user.Set(requestedBy);
+
+        // The job does the work; the admin who asked becomes the user who triggered it (ADR-0068).
+        user.RunAsSystem(SystemActors.Job(Name));
     }
 
     [LoggerMessage(Level = LogLevel.Warning,

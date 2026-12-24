@@ -1,4 +1,7 @@
 import { useTranslation } from '@moderato-dev/i18n';
+//#if (tenantDb && bff)
+import { TenantSwitcher } from '@moderato-dev/module-tenants';
+//#endif
 //#if (signIn)
 import { ColorSchemeSelect, useAuth, useNavigation } from '@moderato-dev/shell';
 import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts/components';
@@ -18,9 +21,9 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <Stack gap="lg">
       <header>
-        <Stack direction="row" justify="between" align="center">
+        <Stack direction="row" justify="between" align="center" wrap>
           <nav aria-label={t('navigation')} data-testid="navigation">
-            <Stack direction="row">
+            <Stack direction="row" wrap>
               {navigation.map((item) => (
                 <Link
                   key={item.to}
@@ -33,8 +36,11 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </Stack>
           </nav>
-          <Stack direction="row" align="center">
+          <Stack direction="row" align="center" wrap>
             <ColorSchemeSelect />
+            {/*#if (tenantDb && bff) */}
+            <TenantSwitcher />
+            {/*#endif */}
             {/*#if (signIn) */}
             <Text tone="muted" testId="user-name">
               {user.name}

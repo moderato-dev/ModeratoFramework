@@ -19,6 +19,7 @@ var acme = TenantSlug.From("acme");                   // trusted (storage, tests
 |`TenantId`|`[StronglyTypedId(GuidKind.V7)]`: on every tenant-owned row, in headers, messages and jobs; never changes|
 |`TenantSlug`|`[ValueObject<string>]`: `Value`, `Create`, `TryCreate`, `From`, `IParsable`, `[JsonConverter]` (invalid JSON value → 400); for people, URLs and logs, never a key|
 |`TenantSlug.Pattern`|DNS label: 1 to 63 lowercase ASCII letters, digits and inner hyphens; safe in URLs, headers, host and database names|
+|`TenantStatus`|`Active`, `Suspended`|
 |`InvalidTenantSlugError : InvalidError`|Code `tenancy.tenant-slug-invalid`|
 |`MultiTenancyStronglyTypedValues.Catalog`|The package's catalog (`TenantId`, `TenantSlug`)|
 

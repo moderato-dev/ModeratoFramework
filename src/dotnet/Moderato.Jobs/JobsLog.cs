@@ -82,6 +82,18 @@ internal static partial class JobsLog
     public static partial void DeadByOutcome(ILogger logger, string jobName, string jobId, int attempt, string outcome);
 
     [LoggerMessage(
+        EventId = 12,
+        Level = LogLevel.Debug,
+        Message = "Job {JobName} {JobId} waits: its tenant is suspended")]
+    public static partial void Postponed(ILogger logger, string jobName, string jobId);
+
+    [LoggerMessage(
+        EventId = 13,
+        Level = LogLevel.Warning,
+        Message = "Job {JobName} {JobId} waits: whether it may run could not be checked")]
+    public static partial void GateFailed(ILogger logger, Exception exception, string jobName, string jobId);
+
+    [LoggerMessage(
         EventId = 9,
         Level = LogLevel.Information,
         Message = "Recurring job {RecurringId} removed: no longer declared")]

@@ -7,17 +7,56 @@ using Moderato.AspNetCore.Bff.SqlServer;
 #if (authNone)
 using Moderato.AspNetCore.Endpoints;
 #endif
-#if (authLocal)
+#if (appUsers)
+using Moderato.AspNetCore.Identity;
+#endif
+#if (authLocal || appUsers)
 using Moderato.Modules.Identity;
 #endif
+#if (authLocal)
+using Moderato.Modules.Identity.Infrastructure;
+#endif
+#if (tenantDb)
+using Moderato.Modules.Tenants;
+#endif
+#if (!singleTenant)
 using Moderato.AspNetCore.MultiTenancy;
+#endif
 using Moderato.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
-builder.AddModeratoMultiTenancy();
+#if (!singleTenant)
+// How a request names its tenant (ADR-0064): one or more. Two that disagree are refused.
+builder.AddModeratoMultiTenancy(tenants =>
+{
+#if (byPath)
+    tenants.UsePath("/t/{tenant}");
+#endif
+#if (bySubdomain)
+    tenants.UseSubdomain("localhost", "example.com");   // your domain instead of example.com
+#endif
+#if (byHeader)
+    tenants.UseHeader();
+#endif
+#if (bySession && bff)
+    tenants.UseSessionChoice();
+#endif
+#if (byClaim)
+    tenants.UseClaim();
+#endif
+});
+#if (tenantDb)
+builder.AddTenantsModule(tenants => tenants
+    .UseSqlServerConnectionString(
+        HostSettings.TenantsConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .CreatedByPlatformAdmins()
+    .ReserveOldSlugs());
+#endif
+#endif
 #if (bff)
 builder.AddModeratoBff();
 // Server-side session (ADR-0047) in bff.Sessions (the Migrator creates it), in every environment: without it
@@ -31,9 +70,22 @@ builder.AddModeratoBffWindowsSignIn();
 builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString(
         HostSettings.IdentityConnectionStringName,
+#if (singleTenant)
+        fallbackName: HostSettings.DefaultConnectionStringName));
+#else
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant());
+#endif
 builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
+#endif
+#if (appUsers)
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString(
+        HostSettings.IdentityConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant()
+    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
+builder.AddModeratoIdentity(identity => identity.AddAppRoles());
 #endif
 #endif
 #if (bearer)

@@ -25,6 +25,8 @@ public sealed record ProbeCall(
     object Message,
     MessageContext Context,
     string? UserId,
+    string? SystemActor,
+    string? TriggeredByUserId,
     ActivityTraceId? TraceId
 );
 
@@ -59,11 +61,14 @@ public sealed class ContractProbe
         MessageContext context,
         IServiceProvider scope)
     {
+        var user = scope.GetService<ICurrentUser>();
         var call = new ProbeCall(
             module,
             message,
             context,
-            scope.GetService<ICurrentUser>()?.UserId,
+            user?.UserId,
+            user?.SystemActor,
+            user?.TriggeredByUserId,
             Activity.Current?.TraceId);
         var step = _scripts.TryGetValue(module, out var steps) && steps.TryDequeue(out var next)
             ? next

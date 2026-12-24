@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 
@@ -11,8 +12,8 @@ namespace Moderato.Testing.Integration;
 
 /// <summary>Hosts the app in memory for integration tests: settings (connection strings) override the app's
 /// configuration before <c>Program</c> reads it, <see cref="TimeProvider"/> is the <see cref="Time"/> the test
-/// controls, the test authentication scheme is the default, and services can be replaced by fakes. Configure before the
-/// first client.</summary>
+/// controls, the test authentication scheme is the default and names the tenant (next to the app's tenant resolvers),
+/// and services can be replaced by fakes. Configure before the first client.</summary>
 /// <typeparam name="TEntryPoint">A type in the app's entry assembly, usually <c>Program</c>.</typeparam>
 public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
     where TEntryPoint : class
@@ -108,6 +109,8 @@ public class ModeratoWebApplicationFactory<TEntryPoint> : WebApplicationFactory<
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Time);
             services.AddModeratoTestAuthentication();
+            if (services.Any(service => service.ServiceType == typeof(TenantSelection)))
+                services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
             OutboundCalls.RefuseRealCalls(services);
             foreach (var configure in _services)
                 configure(services);

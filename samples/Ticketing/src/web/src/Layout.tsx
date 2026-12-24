@@ -1,4 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { TenantSwitcher } from '@moderato-dev/module-tenants';
 import { useAuth, useNavigation } from '@moderato-dev/shell';
 import { Button, Link, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type { ReactNode } from 'react';
@@ -40,7 +41,8 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </Stack>
           </nav>
-          <Stack direction="row" align="center">
+          <Stack direction="row" align="center" wrap>
+            <TenantSwitcher />
             <Text weight="bold" testId="user-name">
               {user.name}
             </Text>

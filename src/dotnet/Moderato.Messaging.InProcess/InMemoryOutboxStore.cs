@@ -124,6 +124,26 @@ public sealed class InMemoryOutboxStore : IOutboxStore
     }
 
     /// <inheritdoc/>
+    public Task PostponeAsync(
+        IReadOnlyCollection<Guid> messageIds,
+        DateTimeOffset until,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(messageIds);
+        lock (_lock)
+        {
+            foreach (var row in _rows.Where(
+                row => row.State == OutboxEntryState.Pending && messageIds.Contains(row.Envelope.MessageId)))
+            {
+                row.RetryAt = until;
+                row.LeasedUntil = null;
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
     public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken)
     {
         lock (_lock)

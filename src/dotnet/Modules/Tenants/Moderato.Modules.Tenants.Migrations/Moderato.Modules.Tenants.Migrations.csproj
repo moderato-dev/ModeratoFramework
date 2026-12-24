@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../Moderato.Migrations/Moderato.Migrations.csproj" />
+  </ItemGroup>
+</Project>

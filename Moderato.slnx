@@ -13,6 +13,7 @@
     <Project Path="src/dotnet/Moderato.Results/Moderato.Results.csproj" />
     <Project Path="src/dotnet/Moderato.StronglyTypedValues.Generators/Moderato.StronglyTypedValues.Generators.csproj" />
     <Project Path="src/dotnet/Moderato.StronglyTypedValues/Moderato.StronglyTypedValues.csproj" />
+    <Project Path="src/dotnet/Moderato.Units.Primitives/Moderato.Units.Primitives.csproj" />
     <Project Path="tests/Moderato.Auditing.Primitives.Tests/Moderato.Auditing.Primitives.Tests.csproj" />
     <Project Path="tests/Moderato.Contracts.Tests/Moderato.Contracts.Tests.csproj" />
     <Project Path="tests/Moderato.Localization.Generators.Tests/Moderato.Localization.Generators.Tests.csproj" />
@@ -41,6 +42,8 @@
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Settings/Moderato.Settings.csproj" />
+    <Project Path="src/dotnet/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Units/Moderato.Units.csproj" />
     <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
@@ -58,6 +61,7 @@
     <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.Tests/Moderato.Settings.Tests.csproj" />
+    <Project Path="tests/Moderato.Units.Tests/Moderato.Units.Tests.csproj" />
   </Folder>
   <Folder Name="/Level2/">
     <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
@@ -70,6 +74,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Concurrency/Moderato.EntityFrameworkCore.Concurrency.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Idempotency/Moderato.EntityFrameworkCore.Idempotency.csproj" />
@@ -77,6 +82,7 @@
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <Project Path="src/dotnet/Moderato.EntityFrameworkCore.StronglyTypedValues/Moderato.EntityFrameworkCore.StronglyTypedValues.csproj" />
+    <Project Path="src/dotnet/Moderato.EntityFrameworkCore.Units/Moderato.EntityFrameworkCore.Units.csproj" />
     <Project Path="src/dotnet/Moderato.Hosting/Moderato.Hosting.csproj" />
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
@@ -94,6 +100,7 @@
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Units.Tests/Moderato.AspNetCore.Units.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Auditing.Tests/Moderato.EntityFrameworkCore.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Combined.Tests/Moderato.EntityFrameworkCore.Combined.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Concurrency.Tests/Moderato.EntityFrameworkCore.Concurrency.Tests.csproj" />
@@ -102,6 +109,7 @@
     <Project Path="tests/Moderato.EntityFrameworkCore.Outbox.Tests/Moderato.EntityFrameworkCore.Outbox.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.Querying.Tests/Moderato.EntityFrameworkCore.Querying.Tests.csproj" />
     <Project Path="tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests/Moderato.EntityFrameworkCore.StronglyTypedValues.Tests.csproj" />
+    <Project Path="tests/Moderato.EntityFrameworkCore.Units.Tests/Moderato.EntityFrameworkCore.Units.Tests.csproj" />
     <Project Path="tests/Moderato.Hosting.Tests/Moderato.Hosting.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Hangfire.Tests/Moderato.Jobs.Hangfire.Tests.csproj" />
@@ -124,6 +132,10 @@
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Migrations/Moderato.Modules.Settings.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Tests/Moderato.Modules.Settings.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings/Moderato.Modules.Settings.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants.Contracts/Moderato.Modules.Tenants.Contracts.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants.Migrations/Moderato.Modules.Tenants.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants.Tests/Moderato.Modules.Tenants.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Tenants/Moderato.Modules.Tenants/Moderato.Modules.Tenants.csproj" />
   </Folder>
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />

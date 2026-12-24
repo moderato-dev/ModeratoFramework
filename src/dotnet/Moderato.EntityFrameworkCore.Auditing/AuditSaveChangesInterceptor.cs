@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -21,8 +22,7 @@ internal sealed class AuditSaveChangesInterceptor(
 
     public InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        if (eventData.Context is { } context && BeforeSave(
-            context) is { } state && context.Database.CurrentTransaction is null)
+        if (eventData.Context is { } context && BeforeSave(context) is { } state && !IsInTransaction(context))
         {
             state.OwnTransaction = context.Database.BeginTransaction();
         }
@@ -35,8 +35,7 @@ internal sealed class AuditSaveChangesInterceptor(
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is { } context && BeforeSave(
-            context) is { } state && context.Database.CurrentTransaction is null)
+        if (eventData.Context is { } context && BeforeSave(context) is { } state && !IsInTransaction(context))
         {
             state.OwnTransaction = await context.Database.BeginTransactionAsync(
                 cancellationToken).ConfigureAwait(false);
@@ -121,6 +120,10 @@ internal sealed class AuditSaveChangesInterceptor(
         return Task.CompletedTask;
     }
 
+    // The caller's own, or the ambient one that spans the DbContexts of several modules (a tenant with its first data).
+    private static bool IsInTransaction(DbContext context) =>
+        context.Database.CurrentTransaction is not null || Transaction.Current is not null;
+
     private SaveState? BeforeSave(DbContext context)
     {
         if (_states.TryGetValue(context, out var current))
@@ -142,8 +145,8 @@ internal sealed class AuditSaveChangesInterceptor(
 
         var time = scope.GetRequiredService<TimeProvider>();
         var now = time.GetUtcNow();
-        var userId = scope.GetService<ICurrentUser>()?.UserId;
-        StampAuditColumns(entries, now, userId);
+        var user = scope.GetService<ICurrentUser>();
+        StampAuditColumns(entries, now, user?.UserId ?? user?.SystemActor);
 
         var policy = scope.GetRequiredService<IAuditPolicy>();
         var changes = new List<PendingAudit>();
@@ -167,7 +170,7 @@ internal sealed class AuditSaveChangesInterceptor(
             return null;
 
         var sink = Sink(context);
-        var header = AuditRecordHeader.Of(scope, now, userId);
+        var header = AuditRecordHeader.Of(scope, now, user);
         foreach (var change in changes.Where(c => !c.IsWaitingForTheSave))
         {
             sink.Add(change.ToRecord(header, Guid.CreateVersion7(now)));
@@ -226,7 +229,7 @@ internal sealed class AuditSaveChangesInterceptor(
     private static void StampAuditColumns(
         List<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry> entries,
         DateTimeOffset now,
-        string? userId)
+        string? actor)
     {
         foreach (var entry in entries)
         {
@@ -236,7 +239,7 @@ internal sealed class AuditSaveChangesInterceptor(
             if (entry.State == EntityState.Added)
             {
                 entry.Property(AuditColumns.CreatedAt).CurrentValue = now;
-                entry.Property(AuditColumns.CreatedBy).CurrentValue = userId;
+                entry.Property(AuditColumns.CreatedBy).CurrentValue = actor;
             }
             else if (entry.State == EntityState.Modified)
             {
@@ -255,7 +258,7 @@ internal sealed class AuditSaveChangesInterceptor(
             }
 
             entry.Property(AuditColumns.ChangedAt).CurrentValue = now;
-            entry.Property(AuditColumns.ChangedBy).CurrentValue = userId;
+            entry.Property(AuditColumns.ChangedBy).CurrentValue = actor;
         }
     }
 

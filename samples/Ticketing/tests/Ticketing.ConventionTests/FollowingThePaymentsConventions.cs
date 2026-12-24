@@ -28,6 +28,9 @@ public sealed class FollowingThePaymentsConventions
     public void Every_handler_takes_a_CancellationToken() => Conventions.HandlersTakeCancellationToken();
 
     [Fact]
+    public void Every_use_case_saves_through_one_repository() => Conventions.HandlersWriteThroughOneRepository();
+
+    [Fact]
     public void Endpoints_leave_resource_checks_to_the_handlers() =>
         Conventions.EndpointsLeaveResourceChecksToHandlers();
 
@@ -36,6 +39,9 @@ public sealed class FollowingThePaymentsConventions
 
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Conventions.AggregatesAreMappedDirectly();
+
+    [Fact]
+    public void No_query_goes_past_the_tenant_and_unit_filter() => Conventions.QueriesKeepTheIsolationFilters();
 
     [Fact]
     public void The_migrations_assembly_is_marked_for_the_Migrator() => Conventions.MigrationsAssemblyIsMarked();

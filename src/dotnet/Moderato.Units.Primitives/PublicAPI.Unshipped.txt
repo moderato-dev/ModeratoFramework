@@ -1,0 +1,68 @@
+#nullable enable
+Moderato.Units.Primitives.InvalidUnitSlugError
+Moderato.Units.Primitives.InvalidUnitSlugError.Equals(Moderato.Units.Primitives.InvalidUnitSlugError? other) -> bool
+Moderato.Units.Primitives.InvalidUnitSlugError.InvalidUnitSlugError() -> void
+Moderato.Units.Primitives.Unit
+Moderato.Units.Primitives.Unit.ArchivedAt.get -> System.DateTimeOffset?
+Moderato.Units.Primitives.Unit.ArchivedAt.init -> void
+Moderato.Units.Primitives.Unit.Id.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.Unit.Id.init -> void
+Moderato.Units.Primitives.Unit.Name.get -> string!
+Moderato.Units.Primitives.Unit.Name.init -> void
+Moderato.Units.Primitives.Unit.Slug.get -> Moderato.Units.Primitives.UnitSlug
+Moderato.Units.Primitives.Unit.Slug.init -> void
+Moderato.Units.Primitives.Unit.Unit() -> void
+Moderato.Units.Primitives.Unit<TParent>
+Moderato.Units.Primitives.Unit<TParent>.ParentId.get -> Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.Unit<TParent>.ParentId.init -> void
+Moderato.Units.Primitives.Unit<TParent>.Unit() -> void
+Moderato.Units.Primitives.UnitId
+Moderato.Units.Primitives.UnitId.Deconstruct(out System.Guid Value) -> void
+Moderato.Units.Primitives.UnitId.Equals(Moderato.Units.Primitives.UnitId other) -> bool
+Moderato.Units.Primitives.UnitId.UnitId() -> void
+Moderato.Units.Primitives.UnitId.UnitId(System.Guid Value) -> void
+Moderato.Units.Primitives.UnitId.Value.get -> System.Guid
+Moderato.Units.Primitives.UnitId.Value.init -> void
+Moderato.Units.Primitives.UnitIdJsonConverter
+Moderato.Units.Primitives.UnitIdJsonConverter.UnitIdJsonConverter() -> void
+Moderato.Units.Primitives.UnitSlug
+Moderato.Units.Primitives.UnitSlug.Equals(Moderato.Units.Primitives.UnitSlug other) -> bool
+Moderato.Units.Primitives.UnitSlug.IsDefault.get -> bool
+Moderato.Units.Primitives.UnitSlug.UnitSlug() -> void
+Moderato.Units.Primitives.UnitSlug.Value.get -> string!
+Moderato.Units.Primitives.UnitSlugJsonConverter
+Moderato.Units.Primitives.UnitSlugJsonConverter.UnitSlugJsonConverter() -> void
+Moderato.Units.Primitives.UnitsStronglyTypedValues
+Moderato.Units.Primitives.UnitsStronglyTypedValues.Accept(Moderato.StronglyTypedValues.IStronglyTypedValueVisitor! visitor) -> void
+const Moderato.Units.Primitives.UnitSlug.Pattern = "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" -> string!
+override Moderato.Units.Primitives.InvalidUnitSlugError.<Clone>$() -> Moderato.Units.Primitives.InvalidUnitSlugError!
+override Moderato.Units.Primitives.InvalidUnitSlugError.Equals(object? obj) -> bool
+override Moderato.Units.Primitives.InvalidUnitSlugError.GetHashCode() -> int
+override Moderato.Units.Primitives.InvalidUnitSlugError.ToString() -> string!
+override Moderato.Units.Primitives.UnitId.GetHashCode() -> int
+override Moderato.Units.Primitives.UnitId.ToString() -> string!
+override Moderato.Units.Primitives.UnitSlug.GetHashCode() -> int
+override Moderato.Units.Primitives.UnitSlug.ToString() -> string!
+override sealed Moderato.Units.Primitives.InvalidUnitSlugError.Equals(Moderato.Results.InvalidError? other) -> bool
+static Moderato.Units.Primitives.InvalidUnitSlugError.operator !=(Moderato.Units.Primitives.InvalidUnitSlugError? left, Moderato.Units.Primitives.InvalidUnitSlugError? right) -> bool
+static Moderato.Units.Primitives.InvalidUnitSlugError.operator ==(Moderato.Units.Primitives.InvalidUnitSlugError? left, Moderato.Units.Primitives.InvalidUnitSlugError? right) -> bool
+static Moderato.Units.Primitives.UnitId.From(System.Guid value) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.New(System.TimeProvider! time) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.Parse(string! s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitId
+static Moderato.Units.Primitives.UnitId.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.Units.Primitives.UnitId result) -> bool
+static Moderato.Units.Primitives.UnitId.TryParse(string? s, System.IFormatProvider? provider, out Moderato.Units.Primitives.UnitId result) -> bool
+static Moderato.Units.Primitives.UnitId.operator !=(Moderato.Units.Primitives.UnitId left, Moderato.Units.Primitives.UnitId right) -> bool
+static Moderato.Units.Primitives.UnitId.operator ==(Moderato.Units.Primitives.UnitId left, Moderato.Units.Primitives.UnitId right) -> bool
+static Moderato.Units.Primitives.UnitSlug.Create(string! value) -> Moderato.Results.Result<Moderato.Units.Primitives.UnitSlug, Moderato.Units.Primitives.InvalidUnitSlugError!>
+static Moderato.Units.Primitives.UnitSlug.From(string! value) -> Moderato.Units.Primitives.UnitSlug
+static Moderato.Units.Primitives.UnitSlug.Parse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitSlug
+static Moderato.Units.Primitives.UnitSlug.Parse(string! s, System.IFormatProvider? provider) -> Moderato.Units.Primitives.UnitSlug
+static Moderato.Units.Primitives.UnitSlug.TryCreate(string! value, out Moderato.Units.Primitives.UnitSlug result, out Moderato.Results.DomainError? domainError) -> bool
+static Moderato.Units.Primitives.UnitSlug.TryParse(System.ReadOnlySpan<char> s, System.IFormatProvider? provider, out Moderato.Units.Primitives.UnitSlug result) -> bool
+static Moderato.Units.Primitives.UnitSlug.TryParse(string? s, System.IFormatProvider? provider, out Moderato.Units.Primitives.UnitSlug result) -> bool
+static Moderato.Units.Primitives.UnitSlug.operator !=(Moderato.Units.Primitives.UnitSlug left, Moderato.Units.Primitives.UnitSlug right) -> bool
+static Moderato.Units.Primitives.UnitSlug.operator ==(Moderato.Units.Primitives.UnitSlug left, Moderato.Units.Primitives.UnitSlug right) -> bool
+static Moderato.Units.Primitives.UnitsStronglyTypedValues.Catalog.get -> Moderato.StronglyTypedValues.IStronglyTypedValueCatalog!
+~override Moderato.Units.Primitives.UnitId.Equals(object obj) -> bool
+~override Moderato.Units.Primitives.UnitSlug.Equals(object obj) -> bool

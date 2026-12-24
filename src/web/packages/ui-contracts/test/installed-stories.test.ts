@@ -4,7 +4,8 @@ import { cpSync, globSync, mkdirSync, realpathSync, symlinkSync, writeFileSync }
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { bindingApp, packageRoot } from './binding-app.js';
+import { contractNames } from '../src/index.js';
+import { baseSet, bindingApp, packageRoot } from './binding-app.js';
 
 const contracts = 'node_modules/@moderato-dev/ui-contracts';
 
@@ -47,40 +48,71 @@ it.each(Object.entries(stories))('%s', (_, story) => {
   expect(renderToString(story.render())).toContain('@acme/ui-base:');
 });`;
 
-// Runs the tests of the app in a Vitest of its own.
-function runTests(files: Record<string, string>) {
-  const app = bindingApp(
-    {
-      'vitest.config.js': `import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
-export default {
-  plugins: [moderatoUi({ combine: ['@acme/ui-base', '@acme/ui-map-leaflet'], typesFile: false })],
-};`,
-      ...files,
-    },
-    installContracts,
-  );
+const vitestConfig = (
+  sets: string[],
+) => `import { moderatoUi } from '@moderato-dev/ui-contracts/vite';
+export default { plugins: [moderatoUi({ combine: ${JSON.stringify(sets)}, typesFile: false })] };`;
+
+function runVitest(root: string) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([name]) => !name.startsWith('VITEST')),
   );
-  const vitest = join(app.root, 'node_modules/vitest/vitest.mjs');
-  return spawnSync(process.execPath, [vitest, 'run'], { cwd: app.root, env, encoding: 'utf8' });
+  const vitest = join(root, 'node_modules/vitest/vitest.mjs');
+  const run = spawnSync(process.execPath, [vitest, 'run'], { cwd: root, env, encoding: 'utf8' });
+  return { status: run.status, output: run.stdout + run.stderr };
 }
 
-describe('An installed ui-contracts under Vitest', () => {
-  it('renders the bound components in its stories, the generated docs pages too', () => {
-    const run = runTests({
-      'src/stack.test.js': storiesTest('layout/Stack/Stack.stories.tsx'),
-      'src/docs.test.js': storiesTest('Docs.gen.stories.tsx'),
-    });
-    expect(run.status, run.stdout + run.stderr).toBe(0);
+describe('The contract stories of an installed ui-contracts', () => {
+  it('render the bound components under Vitest, the generated docs pages too', () => {
+    const app = bindingApp(
+      {
+        'vitest.config.js': vitestConfig(['@acme/ui-base', '@acme/ui-map-leaflet']),
+        'src/stack.test.js': storiesTest('layout/Stack/Stack.stories.tsx'),
+        'src/docs.test.js': storiesTest('Docs.gen.stories.tsx'),
+      },
+      installContracts,
+    );
+    const { status, output } = runVitest(app.root);
+    expect(status, output).toBe(0);
+  }, 60_000);
+});
+
+// As a generated feature: its adapter is a development dependency, so no package of the app names it.
+describe('An installed component set', () => {
+  it('reads the UI environment of the provider under Vitest', () => {
+    const set = '@acme/ui-text';
+    const app = bindingApp(
+      {
+        ...baseSet(
+          '@acme/ui-base',
+          contractNames.filter((name) => name !== 'Text'),
+        ),
+        ...baseSet(set, ['Text']),
+        [`node_modules/${set}/index.js`]: `import { useUiEnvironment } from '@moderato-dev/ui-contracts';
+export const Text = () => 'navigate: ' + typeof useUiEnvironment().navigate;`,
+        'vitest.config.js': vitestConfig(['@acme/ui-base', '@acme/ui-map-leaflet', set]),
+        'src/text.test.js': `import { UiProvider } from '@moderato-dev/ui-contracts';
+import { Text } from '@moderato-dev/ui-contracts/components';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { expect, it } from 'vitest';
+it('renders', () => {
+  expect(renderToString(createElement(UiProvider, { navigate() {} }, createElement(Text)))).toContain('navigate: function');
+});`,
+      },
+      installContracts,
+    );
+    const { status, output } = runVitest(app.root);
+    expect(status, output).toBe(0);
   }, 60_000);
 
-  // `package.json` of the app does not name the sets: like a feature, whose sets are development dependencies.
   it('gives the components of an installed set the environment of the provider', () => {
-    const run = runTests({
-      'node_modules/@acme/ui-base/index.js': `import { useUiEnvironment } from '@moderato-dev/ui-contracts';
+    const app = bindingApp(
+      {
+        'vitest.config.js': vitestConfig(['@acme/ui-base', '@acme/ui-map-leaflet']),
+        'node_modules/@acme/ui-base/index.js': `import { useUiEnvironment } from '@moderato-dev/ui-contracts';
 export const Button = () => 'environment: ' + typeof useUiEnvironment().navigate;`,
-      'src/environment.test.js': `import { createElement } from 'react';
+        'src/environment.test.js': `import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { UiProvider } from '@moderato-dev/ui-contracts';
@@ -89,7 +121,10 @@ it('has one context', () => {
   const page = createElement(UiProvider, { navigate: () => {} }, createElement(Button));
   expect(renderToString(page)).toContain('environment: function');
 });`,
-    });
-    expect(run.status, run.stdout + run.stderr).toBe(0);
+      },
+      installContracts,
+    );
+    const { status, output } = runVitest(app.root);
+    expect(status, output).toBe(0);
   }, 60_000);
 });

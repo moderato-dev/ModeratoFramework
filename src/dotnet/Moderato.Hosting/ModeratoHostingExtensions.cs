@@ -8,6 +8,7 @@ using Moderato.AspNetCore.Idempotency;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.AspNetCore.Units;
 using Moderato.Auditing;
 using Moderato.Localization;
 using Moderato.ServiceDefaults;
@@ -15,7 +16,7 @@ using Moderato.ServiceDefaults;
 namespace Moderato.Hosting;
 
 /// <summary>The web host in three parts (ADR-0051): <see cref="AddModeratoDefaults"/>, one line per capability
-/// (<c>AddModeratoMultiTenancy()</c>, <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>,
+/// (<c>AddModeratoMultiTenancy(...)</c>, <c>AddModeratoBff()</c> or <see cref="AddModeratoBearer"/>,
 /// <see cref="ModeratoFrontendExtensions.AddModeratoFrontend"/>), then <see cref="UseModerato"/>. The eject (the calls
 /// <see cref="UseModerato"/> makes, in order) is on the package page, section "What UseModerato does".</summary>
 public static class ModeratoHostingExtensions
@@ -63,9 +64,9 @@ public static class ModeratoHostingExtensions
         return builder;
     }
 
-    /// <summary>Builds the pipeline in its order for what the host registered: tenant resolution, the built web app,
-    /// sign-in, modules, OpenAPI and health endpoints. <paramref name="beforeAuthentication"/> adds middleware between
-    /// Problem Details and authentication.</summary>
+    /// <summary>Builds the pipeline in its order for what the host registered: tenant and unit resolution, the built
+    /// web app, sign-in, modules, OpenAPI and health endpoints. <paramref name="beforeAuthentication"/> adds middleware
+    /// between Problem Details and authentication.</summary>
     public static WebApplication UseModerato(
         this WebApplication app,
         Action<WebApplication>? beforeAuthentication = null)
@@ -76,11 +77,18 @@ public static class ModeratoHostingExtensions
         var hasFrontend = ModeratoFrontendExtensions.IsRegistered(app.Services);
         var isMultiTenant = app.Services
             .GetRequiredService<IServiceProviderIsService>()
-            .IsService(typeof(ITenantResolver));
+            .IsService(typeof(TenantSelection));
+        var hasUnits = app.Services
+            .GetRequiredService<IServiceProviderIsService>()
+            .IsService(typeof(UnitLinks));
 
         app.UseModeratoServiceDefaults();
         app.UseRequestLocalization();
         app.UseModeratoProblemDetails();
+        if (isMultiTenant)
+            app.UseModeratoTenantAddress();
+        if (hasUnits)
+            app.UseModeratoUnitAddress();
         if (hasFrontend)
             app.UseModeratoFrontend();
         beforeAuthentication?.Invoke(app);
@@ -89,10 +97,14 @@ public static class ModeratoHostingExtensions
         app.UseModeratoCurrentUser();
         if (isMultiTenant)
             app.UseModeratoTenantResolution();
+        if (hasUnits)
+            app.UseModeratoUnitResolution();
         app.UseAuthorization();
         app.UseModeratoIdempotency();
 
         (signIn?.MapEndpoints(app) ?? app).MapModules();
+        if (hasUnits)
+            app.MapModeratoUnitBreadcrumb();
         app.MapModeratoOpenApi();
         app.MapModeratoHealthEndpoints();
         return app;

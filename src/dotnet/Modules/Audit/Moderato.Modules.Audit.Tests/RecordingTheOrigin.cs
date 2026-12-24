@@ -57,16 +57,44 @@ public sealed class RecordingTheOrigin(
         Assert.All(page, record => Assert.Equal(("web", "session-1"), (record.Channel, record.SessionId)));
     }
 
+    [Fact]
+    public async Task The_message_after_a_change_shows_its_system_actor_triggered_by_the_user()
+    {
+        await using var app = await AuditApp.StartAsync(database.ConnectionString);
+        await WriteAsync(app, "sid=session-3");
+        const string actor = "system:handler:notes.notes.note-written.v1";
+
+        var page = await SearchAsync(app, new AuditRecordsQuery { SessionId = "session-3" });
+
+        Assert.Equal(
+            [
+                ("Copy of assistant note", null, actor, "user-42"),
+                ("assistant note", "user-42", null, null)
+            ],
+            page.Select(record => (TextOf(record), record.UserId, record.SystemActor, record.TriggeredByUserId)));
+        Assert.Equal(
+            ["Copy of assistant note"],
+            (await SearchAsync(app, new AuditRecordsQuery { SessionId = "session-3", SystemActor = actor }))
+                .Select(TextOf));
+        Assert.Equal(
+            ["Copy of assistant note"],
+            (await SearchAsync(
+                app,
+                new AuditRecordsQuery { SessionId = "session-3", TriggeredByUserId = "user-42" })).Select(TextOf));
+    }
+
     [Theory]
     [InlineData("""{ "application": "other" }""")]
     [InlineData("""{ "channel": "mobile" }""")]
     [InlineData("""{ "unitId": "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d49" }""")]
     [InlineData("""{ "actingForUserId": "user-8" }""")]
     [InlineData("""{ "sessionId": "session-2" }""")]
+    [InlineData("""{ "systemActor": "system:migrator" }""")]
+    [InlineData("""{ "triggeredByUserId": "user-8" }""")]
     public async Task Another_origin_finds_nothing(string query)
     {
         await using var app = await AuditApp.StartAsync(database.ConnectionString);
-        await WriteAsync(app, "client_id=assistant,acting_for=user-7");
+        await WriteAsync(app, "client_id=assistant,acting_for=user-9");
 
         Assert.Empty(
             await SearchAsync(

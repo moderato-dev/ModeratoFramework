@@ -32,7 +32,8 @@
         "resolved": "0.0.0-dev",
         "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
         "dependencies": {
-          "Moderato.Contracts": "0.0.0-dev"
+          "Moderato.Contracts": "0.0.0-dev",
+          "Moderato.Results": "0.0.0-dev"
         }
       },
       "Moderato.MultiTenancy.Abstractions": {
@@ -171,7 +172,8 @@
         "resolved": "0.0.0-dev",
         "contentHash": "mw3YCRLJkN1yFe6RPlRVAM1VVUsH0WA/cS3qcjdWcWLkiYIvtRhVQnKY+Pg3DaIC0M7rd8ihKXAq3SAWCTl0uQ==",
         "dependencies": {
-          "Microsoft.AspNetCore.Authorization": "11.0.1"
+          "Microsoft.AspNetCore.Authorization": "11.0.1",
+          "Moderato.Context": "0.0.0-dev"
         }
       },
       "Moderato.Context": {

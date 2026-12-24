@@ -14,9 +14,10 @@
 5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`).
 6. Level per module/entity (`AddAuditPolicy(module, level, audit => audit.Entity("customer", AuditLevel.Full, c => c.ExcludeValue("name")))`) and per field; child rows follow their aggregate: `ExcludeValue("lines.price")`, `Ignore("lines")` (all of them; do so for collections of many rows).
 7. Where it came from is filled in for you, over HTTP and in the messages and jobs after it: `application` (the app or a client ID), `channel` (`web`, `api`, `mobile`, `mcp`), unit, acting-for user (AI, impersonation), session. No IP or device: the session has them.
+   Who did it: a user (`userId`), or a system actor (`systemActor`: `system:job:…`, `system:handler:…`, `integration:github`) with the user who started it (`triggeredByUserId`). `CreatedBy`/`ChangedBy` hold the user or the system actor; data a migration inserts: `system:migrator`.
 8. Category per scope: `change` (default), `read` (`AuditedRead`), `security` (sign-ins, roles, keys, consent), `custom` (the app's own events). It decides who may read the record (below).
 9. An event without a changed entity (an export, a key revoked): the module's `IAuditRecorder` (`[FromKeyedServices("banking")]`): `audit.Record(key, parameters, category)` is saved with the use case, `RecordAndSaveAsync(...)` at once (no other change to save).
-10. Security events about an account: `ISecurityEventRecorder.RecordAsync(new SecurityEvent(SecurityEventKeys.KeyRevoked) { … })`. Sign-ins and role changes (`IAppUserStore`) are recorded for you by the BFF and the identity module; a feature with keys, consent or suspended tenants records its own. IDs only, never what somebody typed.
+10. Security events about an account: `ISecurityEventRecorder.RecordAsync(new SecurityEvent(SecurityEventKeys.KeyRevoked) { … })`. Sign-ins, sign-outs, refused sign-ins, role changes (`IAppUserStore`) and suspended tenants are recorded for you; a feature with keys or consent records its own. IDs only, never what somebody typed.
 11. App-specific data (the model of an AI call): `scopes.Current?.Extend("aiModel", model.Name)`; never a framework column, never personal data.
 
 A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Auditing` only; a reference to `Moderato.Modules.Audit*` fails (MOD0502, `ModulesReferenceOnlyContracts()`): the audit module can move to another process.
@@ -27,15 +28,15 @@ A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Au
 |Changes and custom events of a module|`<module>.audit.read-changes`|
 |Who viewed what in a module|`<module>.audit.read-views`|
 |Security events of the tenant|`identity.audit.read-security`|
-|Security events of all tenants, only with `AddAuditModule(a => a.WithPlatformSecurityEvents())`|`identity.audit.read-platform-security`|
+|Security events of all tenants, only with `AddAuditModule(a => a.WithPlatformSecurityEvents())`|`identity.audit.read-platform-security`, and no tenant|
 |A user's own security events, only with `a.WithOwnSecurityEvents()`|signed in|
 
 ## Wiring (per module)
-`modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; with the identity module also list `IdentityModuleTables.Schema`, else security events are never stored; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
+`modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; with the identity module also list `IdentityModule.ModuleName`, else security events are never stored; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
 
 ## Storage
 - Records go to the module's outbox in the same transaction → relay → wire contract `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`) → central audit module (at least once, stored once by `RecordId`). Broker later, same outbox.
-- Indexed on scope/trace, user, object, unit, acting-for user, session; queried with `QUERY /api/moderato/audit/records`.
+- Indexed on scope/trace, user, system actor, triggered-by user, object, unit, acting-for user, session; queried with `QUERY /api/moderato/audit/records`.
 - The audit module has its own schema, DbContext, outbox/inbox and a nullable tenant column (host work has no tenant).
 
 ## Privacy and GDPR

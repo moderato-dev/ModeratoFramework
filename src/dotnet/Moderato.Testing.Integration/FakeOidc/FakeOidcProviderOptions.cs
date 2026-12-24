@@ -18,10 +18,12 @@ public sealed class FakeOidcProviderOptions
     /// <summary>The client's secret (<c>client_secret_post</c>); empty: a public client, PKCE only.</summary>
     public string? ClientSecret { get; set; }
 
-    /// <summary>The redirect URIs the client may use, exactly. Required: an unregistered one is refused.</summary>
+    /// <summary>The redirect URIs the client may use, exactly; <c>https://*.localhost:7180/...</c> allows one subdomain
+    /// per tenant. Required: an unregistered one is refused.</summary>
     public IList<string> RedirectUris { get; } = [];
 
-    /// <summary>Where the browser may return after sign-out, exactly; an unregistered one is refused.</summary>
+    /// <summary>Where the browser may return after sign-out, as in <see cref="RedirectUris"/>; an unregistered one is
+    /// refused.</summary>
     public IList<string> PostLogoutRedirectUris { get; } = [];
 
     /// <summary>

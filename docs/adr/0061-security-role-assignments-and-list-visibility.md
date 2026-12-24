@@ -54,7 +54,19 @@ Accepted · security · 2026-12-23
 |Always store all higher keys|Impossible with levels a tenant defines; the app decides|
 
 ## Consequences
+- Built in #230: a role row has a tenant column and one unit column for every unit type (a unit id is unique over all types), so a new unit type needs no migration.
 - #230 builds the database role provider, #297 members, inheritance and the list filter, #295 settles the unit model.
 - The skill for lists carries the choice table above.
 - An app that outgrows the 1,000 ids needs a migration that fills the higher key.
-- Not measured: `TenantId` as a parameter, deep pages, Azure SQL, the expansion through the cached unit table. #297 measures the first and the last.
+- Giving a role on a unit needs the permission to manage roles there, and below it for a role that passes down.
+- Measured in #297 with `TenantId` as a parameter (1M rows, 10k units, 10 workspaces, SQL Server 2022, shared 4-vCPU machine; median):
+
+|List|First page|Page 40|Count|
+|-|-|-|-|
+|Workspace, higher key stored|2 ms|2 ms|18 ms|
+|Workspace, expanded to 1,000 units|48 ms|192 ms|97 ms|
+|Whole tenant, 500 units of the user|16 ms|171 ms|28 ms|
+|Whole tenant, no unit filter|1 ms|1 ms|72 ms|
+
+- Loading 10k units into the cached unit table: 86 ms, at most once per second, tenant and instance.
+- Not measured: Azure SQL.

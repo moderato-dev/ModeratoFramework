@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy.Primitives/Moderato.MultiTenancy.Primitives.csproj" />
+    <ProjectReference Include="../../../Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
+</Project>

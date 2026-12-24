@@ -25,7 +25,7 @@ public sealed class TranslatingProblems
 
         using var response = await GetAsync(app, tenantId: TestTenants.Initech);
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantUnknown);
+        var problem = await response.AssertProblemAsync(HttpStatusCode.NotFound, TenancyProblemCodes.TenantUnknown);
         Assert.Equal("De tenant van dit verzoek is onbekend.", problem.Detail);
         Assert.Equal(TenancyProblemCodes.TenantUnknown, problem.Extensions["messageKey"]?.ToString());
     }
@@ -37,7 +37,7 @@ public sealed class TranslatingProblems
 
         using var response = await GetAsync(app, tenantId: TestTenants.Initech);
 
-        var problem = await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantUnknown);
+        var problem = await response.AssertProblemAsync(HttpStatusCode.NotFound, TenancyProblemCodes.TenantUnknown);
         Assert.Equal("The tenant of this request is not known.", problem.Detail);
         Assert.False(problem.Extensions.ContainsKey("messageKey"));
     }
@@ -52,7 +52,7 @@ public sealed class TranslatingProblems
         var services = new ServiceCollection();
         services.AddModeratoProblemDetails();
         services.AddSingleton<ITenantCatalog>(new NoTenants());
-        services.AddModeratoTenantResolution();
+        services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
         using var provider = services.BuildServiceProvider();
 
         var localized = provider.GetRequiredService<DomainErrorLocalizer>()
@@ -72,7 +72,7 @@ public sealed class TranslatingProblems
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddSingleton<ITenantCatalog>(new NoTenants());
         builder.Services.AddModeratoCurrentUser();
-        builder.Services.AddModeratoTenantResolution();
+        builder.Services.AddModeratoTenantResolution(tenants => tenants.UseClaim());
 
         var app = builder.Build();
         app.UseRequestLocalization(

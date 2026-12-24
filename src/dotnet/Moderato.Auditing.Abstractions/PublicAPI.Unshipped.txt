@@ -49,3 +49,6 @@ override Moderato.Auditing.Abstractions.SecurityEvent.GetHashCode() -> int
 override Moderato.Auditing.Abstractions.SecurityEvent.ToString() -> string!
 static Moderato.Auditing.Abstractions.SecurityEvent.operator !=(Moderato.Auditing.Abstractions.SecurityEvent? left, Moderato.Auditing.Abstractions.SecurityEvent? right) -> bool
 static Moderato.Auditing.Abstractions.SecurityEvent.operator ==(Moderato.Auditing.Abstractions.SecurityEvent? left, Moderato.Auditing.Abstractions.SecurityEvent? right) -> bool
+const Moderato.Auditing.Abstractions.SecurityEventKeys.SignedOut = "audit.security.signed-out" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.SignedOutEverywhere = "audit.security.signed-out-everywhere" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.TenantResumed = "audit.security.tenant-resumed" -> string!

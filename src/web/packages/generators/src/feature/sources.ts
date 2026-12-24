@@ -2,10 +2,12 @@ import type { FeatureNames } from '../names.js';
 
 export function queriesModule(n: FeatureNames, apiModule: string) {
   return `import type { ListQuery } from '@moderato-dev/shell';
-import { list${n.pascal}Query } from '${apiModule}';
+import { get${n.item.pascal}Query, list${n.pascal}Query } from '${apiModule}';
 
 /** The list page's query: the URL state as the operation's parameters. Query and mutation options come from the app's API client. */
-export const list${n.pascal} = ({ page, pageSize }: ListQuery) => list${n.pascal}Query({ Page: page, PageSize: pageSize });
+export const list${n.pascal} = ({ page, pageSize, q }: ListQuery) => list${n.pascal}Query({ Search: q, Page: page, PageSize: pageSize });
+
+export const get${n.item.pascal} = get${n.item.pascal}Query;
 `;
 }
 
@@ -29,7 +31,7 @@ ${loaders}
 export function routesModule(n: FeatureNames) {
   return `import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
 import { createRoute, stripSearchParams } from '@tanstack/react-router';
-import { list${n.pascal} } from './queries.js';
+import { get${n.item.pascal}, list${n.pascal} } from './queries.js';
 
 // Sortable once the API sorts: \`listSearch(['name'], { sort: 'name' })\`.
 const ${n.camel}Search = listSearch();
@@ -44,19 +46,26 @@ export const ${n.camel}ListRoute = createRoute({
   loader: ({ context, deps }) => context.queryClient.query({ ...list${n.pascal}(deps), staleTime: 'static' }),
   component: lazyPage(() => import('./pages/${n.pascal}ListPage/${n.pascal}ListPage.js'), '${n.pascal}ListPage'),
 });
+
+export const ${n.camel}DetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '${n.kebab}/$id',
+  loader: ({ context, params }) => context.queryClient.query({ ...get${n.item.pascal}(params.id), staleTime: 'static' }),
+  component: lazyPage(() => import('./pages/${n.pascal}DetailPage/${n.pascal}DetailPage.js'), '${n.pascal}DetailPage'),
+});
 `;
 }
 
 export function indexModule(n: FeatureNames, permission: string) {
   return `import { defineFeature } from '@moderato-dev/shell';
-import { ${n.camel}ListRoute } from './routes.js';
+import { ${n.camel}DetailRoute, ${n.camel}ListRoute } from './routes.js';
 
 export { ${n.camel}Messages } from './i18n.js';
 
 /** Mount in the app: \`rootRoute.addChildren(routesOf([${n.camel}Feature, …]))\`. */
 export const ${n.camel}Feature = defineFeature({
   id: '${n.kebab}',
-  routes: [${n.camel}ListRoute],
+  routes: [${n.camel}ListRoute, ${n.camel}DetailRoute],
   navigation: [{ label: '${n.title}', labelKey: 'title', namespace: '${n.kebab}', to: '/${n.kebab}', permission: '${permission}' }],
 });
 `;

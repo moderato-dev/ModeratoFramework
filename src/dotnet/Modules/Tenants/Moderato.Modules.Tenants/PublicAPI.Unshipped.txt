@@ -1,0 +1,20 @@
+#nullable enable
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder.CreatedByPlatformAdmins() -> Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder.FreeOldSlugsAfter(System.TimeSpan period) -> Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder.FreeOldSlugsAtOnce() -> Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder.ReserveOldSlugs() -> Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!
+Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!
+Moderato.Modules.Tenants.Infrastructure.TenantsTables
+Moderato.Modules.Tenants.TenantsModule
+Moderato.Modules.Tenants.TenantsModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modules.Tenants.TenantsModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+Moderato.Modules.Tenants.TenantsModule.Name.get -> string!
+Moderato.Modules.Tenants.TenantsModule.TenantsModule() -> void
+Moderato.Modules.Tenants.TenantsModuleHostApplicationBuilderExtensions
+const Moderato.Modules.Tenants.Infrastructure.TenantsTables.Schema = "tenants" -> string!
+const Moderato.Modules.Tenants.Infrastructure.TenantsTables.SlugsTableName = "TenantSlugs" -> string!
+const Moderato.Modules.Tenants.Infrastructure.TenantsTables.TenantsTableName = "Tenants" -> string!
+const Moderato.Modules.Tenants.TenantsModule.ModuleName = "tenants" -> string!
+static Moderato.Modules.Tenants.TenantsModuleHostApplicationBuilderExtensions.AddTenantsModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Tenants.Infrastructure.TenantsModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
