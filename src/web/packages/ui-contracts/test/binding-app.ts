@@ -16,7 +16,7 @@ import { onTestFinished } from 'vitest';
 import { contractNames } from '../src/index.js';
 import { moderatoUi, type ModeratoUiOptions } from '../src/vite/index.js';
 
-const packageRoot = fileURLToPath(new URL('..', import.meta.url));
+export const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 
 type Files = Record<string, string>;
 
@@ -124,7 +124,7 @@ export interface BindingApp {
 }
 
 // A small app on disk with the feature `@acme/features-venues`, which needs `Map` of a second contract package.
-export function bindingApp(files: Files = {}): BindingApp {
+export function bindingApp(files: Files = {}, installContracts = linkContracts): BindingApp {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'moderato-ui-')));
   onTestFinished(() => {
     rmSync(root, { recursive: true, force: true });
@@ -147,7 +147,7 @@ export const page = Venue;`,
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), code);
   }
-  linkContracts(root);
+  installContracts(root);
   mkdirSync(join(root, 'node_modules/@types'), { recursive: true });
   for (const name of ['react', 'react-dom', '@types/react', '@types/node']) {
     symlinkSync(

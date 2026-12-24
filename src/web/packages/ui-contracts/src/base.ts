@@ -7,5 +7,7 @@ export interface BaseProps {
   testId?: string;
 }
 
+/** Meaning of a message or status; the adapter gives it a colour. */
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+/** Space between things, from none to extra large. */
 export type Space = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';

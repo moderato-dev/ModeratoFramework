@@ -1,5 +1,5 @@
 import { useToast } from '../../index.js';
-import { Button, Stack } from '../../components.js';
+import { Button, Stack, ToastProvider } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = { title: 'Feedback/ToastProvider' } satisfies Meta;
@@ -29,4 +29,10 @@ function ToastDemo() {
   );
 }
 
-export const Toasts: Story = { render: () => <ToastDemo /> };
+export const Toasts: Story = {
+  render: () => (
+    <ToastProvider>
+      <ToastDemo />
+    </ToastProvider>
+  ),
+};

@@ -13,7 +13,7 @@ import styles from '../data.module.css';
 import { Spinner } from '../../feedback/Spinner/Spinner.js';
 import { cx } from '../../shared/shared.js';
 import { SelectionBox } from './SelectionBox.js';
-import { sortDescriptorOf, useTableEngine } from './table-engine.js';
+import { columnIdOf, columnKey, sortDescriptorOf, useTableEngine } from './table-engine.js';
 
 /**
  * React Aria Table: grid keyboard navigation, `aria-sort`, row selection with checkboxes, row actions.
@@ -59,7 +59,9 @@ export function Table<T>({
       {...(onSortChange
         ? {
             onSortChange: (d) => {
-              table.setSorting([{ id: String(d.column), desc: d.direction === 'descending' }]);
+              table.setSorting([
+                { id: columnIdOf(String(d.column)), desc: d.direction === 'descending' },
+              ]);
             },
           }
         : {})}
@@ -80,7 +82,7 @@ export function Table<T>({
         {headers.map((header) => (
           <Column
             key={header.id}
-            id={header.id}
+            id={columnKey(header.id)}
             isRowHeader={byId.get(header.id)?.isRowHeader ?? false}
             allowsSorting={header.column.getCanSort()}
             className={cx(

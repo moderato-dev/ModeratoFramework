@@ -37,6 +37,11 @@ describe('build-llms-txt writes the index', () => {
     assert.match(text, /- \[Reference R\]\(claude\/plugins\/p\/skills\/s\/references\/r\.md\)/);
     assert.match(text, /- \[ADR-0001: First\]\(docs\/adr\/0001-first\.md\)/);
   });
+  test('with one line per UI component, whose page is no reference of its own', () => {
+    const { text } = generate({});
+    assert.match(text, /## Components\n- \[Chip\]\(claude\/plugins\/p\/skills\/s\/references\/components\/Chip\.md\): A short label\.\n/);
+    assert.equal(text.match(/Chip\.md/g).length, 1);
+  });
   test('never with a broken link', () => {
     const { status, text } = generate({ changes: { 'CHANGELOG.md': null } });
     assert.equal(status, 1);
@@ -65,7 +70,7 @@ describe('build-llms-txt --check proves the generator without a committed file',
     assert.match(stderr, /claude\/plugins\/p\/skills\/s\/SKILL\.md: no name or description/);
   });
   test('fails naming a section that lists nothing', () => {
-    const { status, stderr } = check({ 'claude/plugins/p/skills/s/references/r.md': null });
+    const { status, stderr } = check({ 'claude/plugins/p/skills/s/references/r.md': null, 'claude/plugins/p/skills/s/references/components.md': null });
     assert.equal(status, 1);
     assert.match(stderr, /section References is empty/);
   });

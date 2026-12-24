@@ -15,12 +15,17 @@ const features = tableFeatures({ rowSortingFeature });
 const sortingOf = (sort: TableSort | undefined): SortingState =>
   sort ? [{ id: sort.column, desc: sort.direction === 'descending' }] : [];
 
+// React Aria keeps rows and columns in one collection: a column key must never equal a row id.
+const columnPrefix = 'column:';
+export const columnKey = (id: string): string => `${columnPrefix}${id}`;
+export const columnIdOf = (key: string): string => key.slice(columnPrefix.length);
+
 /** React Aria's `sortDescriptor` from the TanStack sorting state. */
 export const sortDescriptorOf = ([first]: SortingState) =>
   first
     ? {
         sortDescriptor: {
-          column: first.id,
+          column: columnKey(first.id),
           direction: first.desc ? ('descending' as const) : ('ascending' as const),
         },
       }

@@ -1,15 +1,21 @@
 import type { BaseProps } from '../base.js';
 
-/** Shared by every field: label, help, error and native validation attributes. */
+/** Shared by every field: label, help, error and state. */
 export interface FieldBaseProps extends BaseProps {
-  /** Form field name; also used for `id`, error mapping and the error summary link. */
+  /** Name in the form; also used for the `id` and the link from the `ErrorSummary`. */
   name: string;
+  /** Text above or next to the field, always visible. */
   label: string;
+  /** Help that stays visible below the field. */
   description?: string;
-  /** Translated error; sets `aria-invalid` and links the message via `aria-describedby`. */
+  /** Translated error below the field; sets `aria-invalid`. */
   error?: string | undefined;
+  /** Marks the field as required; the form schema does the check. @defaultValue `false` */
   isRequired?: boolean;
+  /** Cannot be used now. @defaultValue `false` */
   isDisabled?: boolean;
+  /** Shows a value that can be read and copied, not changed. @defaultValue `false` */
   isReadOnly?: boolean;
+  /** The user left the field: the moment to validate it. */
   onBlur?: () => void;
 }

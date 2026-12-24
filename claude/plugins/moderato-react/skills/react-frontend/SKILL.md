@@ -29,6 +29,7 @@ pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStac
 |Shell: config, BFF contract, providers, errors, idle logout, testing helper|[shell.md](references/shell.md)|
 |API layer, Query, URL state, performance|[state-and-data.md](references/state-and-data.md)|
 |Forms, validation, errors|[forms-and-errors.md](references/forms-and-errors.md)|
+|Choose a UI component: one line each, then open one page (props, events, behaviour, examples)|[components.md](references/components.md)|
 |UI contracts, Tailwind adapter, tokens, a11y, i18n|[ui-and-styling.md](references/ui-and-styling.md)|
 |Write a UI adapter (client design system)|[write-a-ui-adapter.md](references/write-a-ui-adapter.md)|
 |Tests and stories|skill `frontend-testing`|

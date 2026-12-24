@@ -2,7 +2,7 @@
 
 Accepted · framework · 2026-12-08
 
-Amendment 2026-12-23 (owner, #411): a generated file that nobody edits is not kept in git. The release workflow makes `llms.txt`, commits it on the tag and attaches it to the GitHub release. Exception: injected code blocks in skills stay in git with their check (`snippets --check`), because plugins are also installed from `main`.
+Amendment 2026-12-23 (owner, #411): a generated file that nobody edits is not kept in git. The release workflow makes `llms.txt`, commits it on the tag and attaches it to the GitHub release. Exception: injected code blocks in skills stay in git with their check (`snippets --check`), because plugins are also installed from `main`. The same goes for the UI component pages (`component-docs --check`, #339).
 
 ## Context
 - Docs must stay correct, be fast to read and navigate for people and AI, and cost as few tokens as possible.

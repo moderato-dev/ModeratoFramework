@@ -9,6 +9,7 @@ Everything an AI builds from must agree. Each row: the source of truth, what mus
 |-|-|-|
 |Convention in a skill reference|checklist, Banking snippet, templates|analyzer or convention test where enforceable; `snippets --check`; docs-check (examples: bundled errors, `Match` one argument per line); `scripts/tests`|
 |Banking code (compiled, tested)|code blocks in skills and docs that come from it|`snippets --check` (in docs-check)|
+|UI contracts: TSDoc, tags (`src/web/packages/*-contracts`)|`react-frontend/references/components.md` + `components/<Name>.md`, `llms.txt` (Components), Storybook docs (`component-docs.gen.ts`, `Docs.gen.stories.tsx`; base package only): `node scripts/component-docs.mjs` writes them; examples = the first two uses in `<Name>.stories.tsx`|`component-docs --check` (in docs-check): no text or tag missing, nothing out of date|
 |Package public API|`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` per package, `<Package>.md`, skills|build: PublicApiAnalyzers RS0016/RS0017 (#10); package validation against the last release (`EnablePackageValidation` + baseline) is added at the first release|
 |Templates and generators|`new-feature`/`new-module` skills, Ticketing; app template parameters → `moderato-app.schema.json`|`template-smoke`, `cli-smoke`; harness change requests (#61)|
 |`version.json` (committed: `0.0.0-dev`, ADR-0038)|SDK, `@moderato-dev/*`, plugins, templates, devcontainer tag|`sync-version --check` (also fails on a committed real version)|
