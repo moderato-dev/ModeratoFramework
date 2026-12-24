@@ -102,6 +102,24 @@ describe('a UI adapter package', () => {
   });
 });
 
+describe('pages of a feature or an app', () => {
+  const lazy = (from: string, name: string) =>
+    `import { ${name} } from '${from}';\nexport const page = ${name}(() => import('./Page.js'), 'Page');\n`;
+
+  it.each<ModeratoRole>(['feature', 'app'])(
+    'load with lazyPage: lazyRouteComponent reloads the tab by itself when the file is gone (%s)',
+    async (role) => {
+      const code = lazy('@tanstack/react-router', 'lazyRouteComponent');
+      expect(await lint(role, 'features-accounts', 'src/routes.ts', code)).toContain(
+        'no-restricted-imports',
+      );
+      expect(
+        await lint(role, 'features-accounts', 'src/routes.ts', lazy('@moderato-dev/shell', 'lazyPage')),
+      ).not.toContain('no-restricted-imports');
+    },
+  );
+});
+
 describe('every React package', () => {
   it('checks accessibility of JSX', async () => {
     const code = 'export const Logo = () => <img src="/logo.svg" />;\n';
