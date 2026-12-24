@@ -26,7 +26,7 @@ interface DatePickerFieldProps<T extends DateValue> extends FieldBaseProps {
   onChange: NonNullable<DatePickerProps<T>['onChange']>;
   minValue: T | null;
   maxValue: T | null;
-  /** With a time: `granularity` and what goes with it. */
+  // With a time: `granularity` and what goes with it.
   time?: Pick<DatePickerProps<T>, 'granularity' | 'hideTimeZone' | 'placeholderValue'>;
 }
 
