@@ -1,7 +1,9 @@
 using System.Text.Json;
 using Moderato.Auditing;
 using Moderato.Localization;
+#if (!singleTenant)
 using Moderato.MultiTenancy;
+#endif
 using Moderato.ServiceDefaults;
 
 namespace ModeratoApp.Worker;
@@ -18,7 +20,9 @@ public static class Program
     {
         var builder = Host.CreateApplicationBuilder(args);
         builder.AddModeratoServiceDefaults();
+#if (!singleTenant)
         builder.Services.AddModeratoMultiTenancy(builder.Configuration);
+#endif
         builder.Services.AddModeratoAuditing();
         // languages.json
         builder.Services.AddModeratoLocalization(localization => localization.BaseLanguage = BaseLanguage());

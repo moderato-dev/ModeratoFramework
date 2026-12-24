@@ -10,13 +10,16 @@ using Moderato.AspNetCore.Endpoints;
 #if (authLocal)
 using Moderato.Modules.Identity;
 #endif
+#if (!singleTenant)
 using Moderato.AspNetCore.MultiTenancy;
+#endif
 using Moderato.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
+#if (!singleTenant)
 // How a request names its tenant (ADR-0064): one or more. Two that disagree are refused.
 builder.AddModeratoMultiTenancy(tenants =>
 {
@@ -36,6 +39,7 @@ builder.AddModeratoMultiTenancy(tenants =>
     tenants.UseClaim();
 #endif
 });
+#endif
 #if (bff)
 builder.AddModeratoBff();
 // Server-side session (ADR-0047) in bff.Sessions (the Migrator creates it), in every environment: without it
@@ -49,8 +53,12 @@ builder.AddModeratoBffWindowsSignIn();
 builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString(
         HostSettings.IdentityConnectionStringName,
+#if (singleTenant)
+        fallbackName: HostSettings.DefaultConnectionStringName));
+#else
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant());
+#endif
 builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
 #endif
 #endif

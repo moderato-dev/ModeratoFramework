@@ -147,20 +147,30 @@ try {
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
   if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
+  // --single-tenant (#265): no tenant code in the app or its module.
+  dotnetNew(['moderato-app', '-n', 'OneTenant', '--auth', 'local', '--single-tenant', '--worker', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  const oneTenant = join(work, 'OneTenant');
+  dotnetNew(['moderato-module', '-n', MODULE, '--app', 'OneTenant', '--single-tenant'], oneTenant);
+  for (const file of walk(oneTenant).filter((f) => /\.(cs|json|ts|tsx)$/.test(f)))
+    if (/AddModeratoMultiTenancy|ITenantContext|TenantIsolation|UsersPerTenant\(|"Tenants"|"tenantId"|tenantPath/.test(readFileSync(join(oneTenant, file), 'utf8'))) throw new Error(`--single-tenant leaves tenant code in ${file}`);
   // Template conditionals inside JSON can leave a trailing comma: every variant's locale files must still parse.
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'OneTenant']) {
     const locales = join(work, generated, 'src', 'web', 'src', 'locales');
     for (const file of readdirSync(locales).filter((f) => f.endsWith('.json'))) {
       try { JSON.parse(readFileSync(join(locales, file), 'utf8')); } catch (error) { throw new Error(`${generated}: locales/${file} is not valid JSON (${error.message})`); }
     }
   }
   // All build (warnings are errors): the build-time OpenAPI run starts the host in Production (windows, local: no Authority, OpenID Connect off).
-  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi']) {
+  for (const generated of ['NoSignIn', 'WindowsSignIn', 'LocalSignIn', 'BearerApi', 'OneTenant']) {
     const dir = join(work, generated);
     run('dotnet', ['build', join(dir, `${generated}.slnx`), '-m:1', '-warnaserror', '-v:q', ...lockFree], { cwd: dir });
   }
   rmSync(join(work, 'WindowsSignIn'), { recursive: true, force: true });
   rmSync(join(work, 'BearerApi'), { recursive: true, force: true });
+  const oneTenantConventions = ['test', ...lockFree, built, '--project', join('tests', 'OneTenant.ConventionTests')];
+  run('dotnet', oneTenantConventions, { cwd: oneTenant, env: { ...consumer, MODERATO_WRITE_EMULATOR_CONFIG: 'compose/servicebus-emulator.json' } });
+  run('dotnet', oneTenantConventions.filter((arg) => arg !== built), { cwd: oneTenant });   // the emulator config is copied at build
+  rmSync(oneTenant, { recursive: true, force: true });
 
   // --auth none (ADR-0036, #163): the web app starts without sign-in, a use case generated with --allow-anonymous builds and the app's
   // conventions pass (ServingWithoutSignIn); one generated without it is named by that convention test.

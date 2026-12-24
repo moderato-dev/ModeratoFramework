@@ -33,6 +33,10 @@
       "longName": "api-auth",
       "shortName": ""
     },
+    "singleTenant": {
+      "longName": "single-tenant",
+      "shortName": ""
+    },
     "tenants": {
       "longName": "tenants",
       "shortName": ""

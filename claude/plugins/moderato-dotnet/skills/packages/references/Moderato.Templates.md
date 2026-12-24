@@ -10,9 +10,9 @@ A new app: `dnx Moderato.Cli new <App>` does install + `moderato-app` + Claude C
 
 ## Use
 ```bash
-dotnet new moderato-app -n Ticketing --auth fake --tenant-resolvers path   # --auth fake|oidc|windows|local|none (required); --tenant-resolvers path,subdomain,header,session,claim (required: one or more, comma separated); [--tenants acme,globex] [--languages en,nl] [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
+dotnet new moderato-app -n Ticketing --auth fake --tenant-resolvers path   # --auth fake|oidc|windows|local|none (required); --tenant-resolvers path,subdomain,header,session,claim (required: one or more, comma separated) or --single-tenant; [--tenants acme,globex] [--languages en,nl] [--moderato-version x.y.z] [--local-feed <folder>] [--local-js <folder>]
 cd Ticketing
-dotnet new moderato-module -n Catalog --app Ticketing               # [--integration Sanctions]
+dotnet new moderato-module -n Catalog --app Ticketing               # [--integration Sanctions] [--single-tenant]
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command   # or query (list), get (one by ID), lookup (QUERY); [--area Products]
 ```
 
@@ -33,6 +33,7 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
+|`--single-tenant` (app and module)|off|One organisation: no tenant code, `ModeratoMultiTenancy` `false`, personas `admin` and `viewer`. An app takes it or `--tenant-resolvers`, and its modules the same (ADR-0042)|
 |`--moderato-version`|framework version|`Moderato.Sdk` version in `global.json`|
 |`--local-feed`|none|Folder of locally packed NuGet packages as the `moderato` source; packages extract into `<folder>-packages` (`globalPackagesFolder`), never the shared global packages folder (same version, new content per pack); no trailing slash|
 |`--local-js`|none|Folder of locally packed `@moderato-dev/*` tarballs (`node scripts/pack-local-js.mjs` in the framework repo, `.npm-local/`): `pnpm.overrides` in the app's `package.json` point at the files; the registry line of `.npmrc` is left out. Empty: GitHub Packages registry (ADR-0013). After repacking: `pnpm install --force`|
