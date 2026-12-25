@@ -1,4 +1,5 @@
-import { appFetch, defineFeature, type AdminPart } from '@moderato-dev/shell';
+import { defineFeature, type AdminPart } from '@moderato-dev/shell';
+import { getVenueAccess } from '@ticketing/api/catalog';
 import {
   discountCodesRoute,
   hallsRoute,
@@ -26,9 +27,7 @@ export const venueAdminPart: AdminPart = {
   description: { label: 'Name of this venue.', labelKey: 'venue.description' },
   to: '/venue',
   permission: (granted) => granted.has('catalog.venues.manage') && isBehindVenue(),
-  isAllowed: async () =>
-    isBehindVenue() &&
-    (await appFetch<{ canManage: boolean }>('/api/catalog/venues/access')).canManage,
+  isAllowed: async () => isBehindVenue() && (await getVenueAccess()).canManage,
 };
 
 export const backofficeFeature = defineFeature({

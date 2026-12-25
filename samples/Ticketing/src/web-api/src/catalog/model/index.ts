@@ -35,4 +35,5 @@ export * from './setPriceListRequest.js';
 export * from './sortDirection.js';
 export * from './ticketPrice.js';
 export * from './ticketType.js';
+export * from './venueAccessResponse.js';
 export * from './zoneLayout.js';

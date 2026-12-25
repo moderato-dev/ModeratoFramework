@@ -20,7 +20,8 @@ import type {
   RenameVenueRequest,
   SchedulePerformanceRequest,
   SchedulePerformanceResponse,
-  SetPriceListRequest
+  SetPriceListRequest,
+  VenueAccessResponse
 } from './model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -90,6 +91,52 @@ export const renameVenue = async (venueId: string,
   {
     ...options,
     ...jsonRequestOptions('PUT', renameVenueRequest, options?.headers)
+  }
+);}
+
+
+export const getGetVenueAccessUrl = () => {
+
+
+
+
+  return `/api/catalog/venues/access`
+}
+
+/**
+ * @summary Whether the caller manages the venue of the address.
+ */
+export const getVenueAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<VenueAccessResponse> => {
+
+  return apiFetch<VenueAccessResponse>(getGetVenueAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadVenueAccessUrl = () => {
+
+
+
+
+  return `/api/catalog/venues/access`
+}
+
+/**
+ * @summary Whether the caller manages the venue of the address.
+ */
+export const headVenueAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<VenueAccessResponse> => {
+
+  return apiFetch<VenueAccessResponse>(getHeadVenueAccessUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
   }
 );}
 

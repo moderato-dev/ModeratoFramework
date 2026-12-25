@@ -186,6 +186,46 @@
         }
       }
     },
+    "/api/catalog/venues/access": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Whether the caller manages the venue of the address.",
+        "operationId": "GetVenueAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Whether the caller manages the venue of the address.",
+        "operationId": "HeadVenueAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VenueAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalog/halls": {
       "post": {
         "tags": [
@@ -2279,6 +2319,19 @@
           "Student"
         ],
         "description": "The kinds of ticket; every zone has a price for each."
+      },
+      "VenueAccessResponse": {
+        "required": [
+          "canManage"
+        ],
+        "type": "object",
+        "properties": {
+          "canManage": {
+            "type": "boolean",
+            "description": "Whether the caller manages this venue: by a role on it or on the whole organisation."
+          }
+        },
+        "description": "What the caller may do with the venue of the address."
       },
       "ZoneLayout": {
         "required": [
