@@ -38,7 +38,7 @@ The API host serves `src/web/dist` (`builder.AddModeratoFrontend()`, `Moderato:F
 ## Building blocks
 |Need|Use|
 |-|-|
-|Routes, navigation|`rootRoute`, `lazyPage`, `defineFeature`, `routesOf`, `useNavigation`, `createAppRouter`|
+|Routes, navigation|`rootRoute`, `lazyPage`, `loadFile`, `defineFeature`, `routesOf`, `useNavigation`, `createAppRouter`|
 |Typed route state|`useRouteSearch(route)`, `useRouteParams(route)`|
 |List page state in the URL (ADR-0056)|Route: `const s = listSearch(['Name', 'Capacity'], { sort: 'Name', filters: { status: z.enum([...]) } })` (sort columns = the API's sort enum = `id` of the column; Zod mini, `z.catch` defaults, other params kept; `listSearch()` without sort), `validateSearch: s`, `search: { middlewares: [stripSearchParams(listDefaults(s))] }`. Page: `const list = useListSearch(route)` → `list.query` (query function), `<Table {...list.table} …/>` (sort → page 1; "clear filters" while a filter is active), `const pages = list.pagination(data)` (`null` for one page) → `{pages ? <Pagination {...pages} /> : null}`, `isLoading={list.isLoading(data)}` (also true on the way from a page beyond the last one to the last page), fields in the table's `filters` prop: `list.setFilters({ q })` + `value={list.filters.q}` (page 1, debounced 300 ms, replaces history; page and sort push). `ListQuery` types a query function|
 |Details beside a list, in the URL|`const hall = useSidePanel('hall')` (`?hall=<id>`: a link opens it, Back closes it, no filter of the list) → `<SidePanel {...hall.panel} title={…} main={<Table onRowAction={hall.open} …/>}>`; content: `{hall.id ? <HallDetails hallId={hall.id} /> : null}`. A route with its own strict search schema lists the param|

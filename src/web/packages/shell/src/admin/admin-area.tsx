@@ -1,14 +1,7 @@
-import { Card, Grid, Link, PageHeader, Text } from '@moderato-dev/ui-contracts/components';
 import { createRoute } from '@tanstack/react-router';
 import type { FeatureLabel } from '../context.js';
-import { useShell } from '../context.js';
-import {
-  defineFeature,
-  isGranted,
-  rootRoute,
-  useAllowed,
-  type RequiredPermission,
-} from '../routing.js';
+import { lazyPage } from '../lazy-page.js';
+import { defineFeature, isGranted, rootRoute, type RequiredPermission } from '../routing.js';
 import { shellNamespace } from '../shell-i18n.js';
 
 /** One part of an admin area: a screen that exists (users, roles, settings, applications) and that the admin has the right for. */
@@ -25,40 +18,6 @@ export interface AdminPart extends FeatureLabel {
   isAllowed?: () => Promise<boolean>;
 }
 
-function AdminPage({ parts }: { parts: readonly AdminPart[] }) {
-  const { messages, labelOf } = useShell();
-  const shown = useAllowed(parts);
-
-  return (
-    <>
-      <PageHeader title={messages.admin.title} />
-      {shown.length === 0 ? (
-        <Text tone="muted" testId="admin-empty">
-          {messages.admin.empty}
-        </Text>
-      ) : (
-        <Grid testId="admin">
-          {shown.map(({ id, to, description, ...label }) => (
-            <Card key={id} title={labelOf(label)} testId={`admin-${id}`}>
-              {description ? (
-                <Text tone="muted">
-                  {labelOf({
-                    ...description,
-                    ...(label.namespace ? { namespace: label.namespace } : {}),
-                  })}
-                </Text>
-              ) : null}
-              <Link to={to} variant="standalone" testId={`admin-${id}-open`}>
-                {messages.admin.open}
-              </Link>
-            </Card>
-          ))}
-        </Grid>
-      )}
-    </>
-  );
-}
-
 /**
  * The admin area at `/admin`: lists the screens an admin may open, as the app names them. The same area serves a tenant
  * and, behind a unit's address, that unit. No permitted part: no navigation entry.
@@ -70,7 +29,10 @@ export function adminArea(parts: readonly AdminPart[]) {
       createRoute({
         getParentRoute: () => rootRoute,
         path: 'admin',
-        component: () => <AdminPage parts={parts} />,
+        component: lazyPage(async () => {
+          const { AdminPage } = await import('./admin-page.js');
+          return { AdminPage: () => <AdminPage parts={parts} /> };
+        }, 'AdminPage'),
       }),
     ],
     navigation: [

@@ -157,7 +157,10 @@ public sealed class ChangingTheEmailAddressByMail(
 
         await asked.AssertStatusAsync(HttpStatusCode.NoContent);
         var row = Assert.Single(await database.Database.ReadOutboxAsync("identity", "identity.mail-queued.v1", Cancel));
-        Assert.DoesNotContain("outbox-new@contoso.test", row.Body.GetProperty("payload").GetString()!, StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "outbox-new@contoso.test",
+            row.Body.GetProperty("payload").GetString()!,
+            StringComparison.Ordinal);
     }
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;

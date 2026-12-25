@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
-using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.Notifications.Abstractions;
 
@@ -29,7 +28,7 @@ public sealed class SendingNotificationsThroughTheOutbox
         Assert.Equal("u1", stored.PartitionKey);
 
         var integrationEvent = JsonSerializer.Deserialize<NotificationQueuedIntegrationEvent>(
-            stored.Body.Span, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            stored.Body.Span, JsonSerializerOptions.Web)!;
         var handler = scope.ServiceProvider.GetRequiredService<DispatchQueuedNotification>();
         var outcome = await handler.HandleAsync(
             integrationEvent, new(Guid.NewGuid(), "x", "x", Now, 1), CancellationToken.None);
@@ -55,8 +54,9 @@ public sealed class SendingNotificationsThroughTheOutbox
         services.AddSingleton<INotificationChannel>(inbox);
         services.AddKeyedSingleton<IOutboxStore>(Module, store);
         services.AddMessaging(Module, m => m.UseNotifications<SendingNotificationsThroughTheOutbox>());
-        services.AddMessaging("notifications", m => m.SubscribesAs<NotificationQueuedIntegrationEvent, DispatchQueuedNotification>(
-            NotificationQueuedIntegrationEvent.MessageTypeOf(Module)));
+        services.AddMessaging("notifications", messaging =>
+            messaging.SubscribesAs<NotificationQueuedIntegrationEvent, DispatchQueuedNotification>(
+                NotificationQueuedIntegrationEvent.MessageTypeOf(Module)));
         return services.BuildServiceProvider();
     }
 
@@ -71,19 +71,30 @@ public sealed class SendingNotificationsThroughTheOutbox
 
         public void Append(MessageEnvelope envelope) => Appended.Add(envelope);
 
-        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(int maxCount, TimeSpan leaseDuration, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(
+            int maxCount,
+            TimeSpan leaseDuration,
+            CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
         public Task MarkSentAsync(IReadOnlyCollection<Guid> messageIds, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task MarkFailedAsync(Guid messageId, string lastError, DateTimeOffset? retryAt, CancellationToken cancellationToken) =>
+        public Task MarkFailedAsync(
+            Guid messageId,
+            string lastError,
+            DateTimeOffset? retryAt,
+            CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task PostponeAsync(IReadOnlyCollection<Guid> messageIds, DateTimeOffset until, CancellationToken cancellationToken) =>
+        public Task PostponeAsync(
+            IReadOnlyCollection<Guid> messageIds,
+            DateTimeOffset until,
+            CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class RecordingChannel : INotificationChannel

@@ -33,6 +33,8 @@
   "account.profile": "Profiel",
   "account.name": "Naam",
   "account.nameRequired": "Vul een naam in.",
+  "account.fieldRequired": "Vul “{label}” in.",
+  "account.tooLong": "Te lang: gebruik hoogstens {max} tekens.",
   "account.fromProvider": "Je aanmeldprovider beheert dit.",
   "account.email": "E-mail",
   "account.verified": "Geverifieerd",

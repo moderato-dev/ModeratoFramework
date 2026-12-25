@@ -15,8 +15,8 @@ export function LoginsSection({ logins }: { logins: readonly OwnLogin[] }) {
         <DescriptionList
           testId="logins"
           items={logins.map((login) => ({
-            term: login.scheme,
-            description: login.name ?? login.scheme,
+            term: login.name ?? t('methods.provider'),
+            description: login.issuer ?? login.scheme,
           }))}
         />
       )}

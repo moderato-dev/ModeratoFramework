@@ -33,6 +33,8 @@
   "account.profile": "Profil",
   "account.name": "Name",
   "account.nameRequired": "Gib einen Namen ein.",
+  "account.fieldRequired": "Fülle „{label}“ aus.",
+  "account.tooLong": "Zu lang: Verwende höchstens {max} Zeichen.",
   "account.fromProvider": "Dein Anmeldeanbieter verwaltet das.",
   "account.email": "E-Mail",
   "account.verified": "Bestätigt",

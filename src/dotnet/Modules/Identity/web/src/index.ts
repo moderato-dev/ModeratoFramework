@@ -1,12 +1,17 @@
 import { defineFeature, type AdminPart } from '@moderato-dev/shell';
 import { accountPage } from './accountPage.js';
-import { getUserAccess } from './api/generated/identity/index.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
 import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
 
 export { accountPage } from './accountPage.js';
 export { identityMessages } from './i18n.js';
+
+/** An admin of one unit has the right there only: their permissions do not tell. */
+const canReadUsers = async () => {
+  const { getUserAccess } = await import('./api/generated/identity/index.js');
+  return (await getUserAccess()).canRead;
+};
 
 /** For `adminArea([...])`: the users of the tenant, or of the unit the admin is in. */
 export const usersAdminPart: AdminPart = {
@@ -17,8 +22,7 @@ export const usersAdminPart: AdminPart = {
   description: { label: 'The people you manage in this app.', labelKey: 'description' },
   to: '/users',
   permission: usersPermissions.read,
-  // An admin of one unit has the right there only: their permissions do not tell.
-  isAllowed: async () => (await getUserAccess()).canRead,
+  isAllowed: canReadUsers,
 };
 
 /** For `adminArea([...])`: the roles, and with them what a role may do. */
@@ -44,7 +48,7 @@ export const identityFeature = defineFeature({
       namespace: 'identity',
       to: '/users',
       permission: usersPermissions.read,
-      isAllowed: async () => (await getUserAccess()).canRead,
+      isAllowed: canReadUsers,
     },
     {
       label: 'Roles',

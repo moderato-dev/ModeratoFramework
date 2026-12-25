@@ -1,5 +1,5 @@
 import { isApiProblem, type ApiProblem, type ApiTransport } from '@moderato-dev/api';
-import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
+import type { Metric } from 'web-vitals';
 
 export type TelemetryEvent =
   | {
@@ -118,11 +118,17 @@ export function reportWebVitals(sink: TelemetrySink): void {
       page: page(),
     });
   };
-  onLCP(send);
-  onINP(send);
-  onCLS(send);
-  onFCP(send);
-  onTTFB(send);
+  // Its own file, after the first load; the browser keeps the earlier measurements. Without the file: no measurements.
+  import('web-vitals').then(
+    ({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
+      onLCP(send);
+      onINP(send);
+      onCLS(send);
+      onFCP(send);
+      onTTFB(send);
+    },
+    () => undefined,
+  );
 }
 
 const hex = (bytes: number) => {

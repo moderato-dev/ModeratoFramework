@@ -41,6 +41,8 @@
   "account.profile": "Profile",
   "account.name": "Name",
   "account.nameRequired": "Enter a name.",
+  "account.fieldRequired": "Enter “{label}”.",
+  "account.tooLong": "Too long: use at most {max} characters.",
   "account.fromProvider": "Your sign-in provider manages this.",
   "account.email": "Email",
   "account.verified": "Verified",

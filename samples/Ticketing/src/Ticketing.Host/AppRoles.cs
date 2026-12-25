@@ -53,6 +53,9 @@ public static class AppRoles
                     .. TenantsPermissions.Platform,
                     .. AuthorizationServerPermissions.Platform,
                     ReservationsPermissions.SettingsManagePlatform,
+                    IdentityPermissions.UsersRead,
+                    IdentityPermissions.UsersDisable,
+                    IdentityPermissions.UsersEnable,
                 ]);
     }
 }

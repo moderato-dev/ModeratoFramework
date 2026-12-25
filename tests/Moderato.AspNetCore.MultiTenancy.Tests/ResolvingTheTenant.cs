@@ -51,6 +51,26 @@ public sealed class ResolvingTheTenant
         await response.AssertProblemAsync(HttpStatusCode.Forbidden, TenancyProblemCodes.TenantRequired);
     }
 
+    [Fact]
+    public async Task Leaves_a_user_without_a_tenant_in_host_scope_on_an_endpoint_that_allows_it()
+    {
+        await using var app = await TestApp.StartAsync(
+            app => app.MapGet("/both", TenantOf).RequireAuthorization().AllowPlatformUser());
+        using var platform = app.CreateClient(tenantId: null);
+        using var member = app.CreateClient(tenantId: TestTenants.Globex);
+        using var anonymous = app.CreateClient(userId: null, tenantId: null);
+
+        using var ofPlatform = await GetAsync(platform, "/both");
+        using var ofMember = await GetAsync(member, "/both");
+        using var refused = await GetAsync(anonymous, "/both");
+
+        Assert.Equal("host", await ofPlatform.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(
+            TestTenants.Globex,
+            await ofMember.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        await refused.AssertStatusAsync(HttpStatusCode.Unauthorized);
+    }
+
     [Theory]
     [InlineData(TestTenants.Initech)]
     [InlineData("acme")]

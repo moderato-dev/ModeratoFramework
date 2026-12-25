@@ -21,7 +21,7 @@ internal sealed class EnableRoleEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("EnableRole")
            .WithSummary("Switches a static role on again.")
-           .RequireAuthorization(IdentityPermissions.RolesEnable)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesEnable)
            .Audited("audit.identity.role-enabled")
            .Produces<RoleResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)

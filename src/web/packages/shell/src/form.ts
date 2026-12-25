@@ -1,3 +1,4 @@
+import { isApiProblem } from '@moderato-dev/api';
 import type { ErrorSummaryItem } from '@moderato-dev/ui-contracts';
 import {
   revalidateLogic,
@@ -114,8 +115,12 @@ export function fieldError(field: AnyFieldApi): string | undefined {
   return isShown(field.form, meta) ? firstMessage(meta.errors) : undefined;
 }
 
-/** Props for a value field contract (`TextField`, `Select`, `NumberField`, `DateField`, …). */
-export function bindField<T>(field: AnyFieldApi) {
+/**
+ * Props for a value field contract (`TextField`, `Select`, `NumberField`, `DateField`, …). `problem` is the failed save,
+ * for a field only the server can check (the current password): its reason stays at the field until the next save.
+ */
+export function bindField<T>(field: AnyFieldApi, problem?: unknown) {
+  const refused = isApiProblem(problem) ? problem.fieldErrors[field.name as string] : undefined;
   return {
     name: field.name as string,
     value: field.state.value as T,
@@ -125,7 +130,7 @@ export function bindField<T>(field: AnyFieldApi) {
     onBlur: () => {
       field.handleBlur();
     },
-    error: fieldError(field),
+    error: fieldError(field) ?? refused,
   };
 }
 

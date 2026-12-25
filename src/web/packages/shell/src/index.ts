@@ -47,7 +47,7 @@ export { FileUploadsField, type FileUploadsFieldProps } from './file-uploads-fie
 export { UnitBreadcrumb, type UnitBreadcrumbProps } from './unit-breadcrumb.js';
 export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
-export { lazyPage } from './lazy-page.js';
+export { lazyPage, loadFile } from './lazy-page.js';
 export { ProblemView } from './problem-view.js';
 export {
   bindCheckbox,
