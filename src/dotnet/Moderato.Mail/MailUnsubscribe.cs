@@ -59,7 +59,7 @@ public sealed class MailUnsubscribeTokens(
     );
 
     /// <summary>The one-click address of a mail.</summary>
-    /// <param name="recipient">The recipient of the mail.</param> <param name="template">The name of the mail type.</param>
+    /// <param name="recipient">The recipient.</param> <param name="template">The name of the mail type.</param>
     /// <param name="tenantId">The tenant of the mail, or <see langword="null"/> for the host scope.</param>
     /// <param name="topic">What the click switches off, or <see langword="null"/> for the mail type.</param>
     /// <returns>The address, a POST without page, sign-in or redirect.</returns>
