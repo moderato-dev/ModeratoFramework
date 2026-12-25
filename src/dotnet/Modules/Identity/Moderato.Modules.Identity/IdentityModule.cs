@@ -126,7 +126,12 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
         services.AddPermissions(IdentityPermissions.All);
         if (settings.AccountPage is { } page)
-            AddAccountPage(services, page.Build());
+        {
+            AddAccountPage(
+                services,
+                page.Build() with { CanChangeEmail = settings.Features.Any(feature => feature.CanChangeEmail) });
+        }
+
 
         foreach (var feature in settings.Features)
         {
