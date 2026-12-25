@@ -88,6 +88,33 @@ public sealed class ConnectingAClient(
         Assert.Equal((Errors.InvalidScope, "s-1"), (answer["error"], answer["state"]));
     }
 
+    [Theory]
+    [InlineData("response_type", null, Errors.InvalidRequest)]
+    [InlineData("response_type", "nonsense", Errors.UnsupportedResponseType)]
+    [InlineData("response_mode", "nonsense", Errors.InvalidRequest)]
+    public async Task A_client_hears_that_its_way_to_get_the_answer_is_wrong(string name, string? value, string error)
+    {
+        using var browser = await fixture.App.SignInAsync("alice");
+
+        using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl((name, value), ("state", "s-1")));
+
+        var answer = ConnectApp.AnswerIn(response);
+        Assert.Equal((error, "s-1"), (answer["error"], answer["state"]));
+    }
+
+    [Fact]
+    public async Task A_client_that_names_no_address_hears_of_an_error_at_its_only_one()
+    {
+        using var browser = await fixture.App.SignInAsync("alice");
+
+        using var works = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("redirect_uri", null)));
+        using var wrong = await browser.NavigateAsync(
+            ConnectApp.AuthorizeUrl(("redirect_uri", null), ("scope", "unknown")));
+
+        Assert.Contains("code", ConnectApp.AnswerIn(works));
+        Assert.Equal(Errors.InvalidScope, ConnectApp.AnswerIn(wrong)["error"]);
+    }
+
     [Fact]
     public async Task A_user_who_is_not_signed_in_signs_in_first_and_comes_back()
     {
