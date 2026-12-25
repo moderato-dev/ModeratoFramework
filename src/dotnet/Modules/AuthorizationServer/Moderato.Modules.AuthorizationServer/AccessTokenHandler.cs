@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
@@ -22,6 +23,7 @@ internal sealed class AccessTokenHandler(
     ILoggerFactory logger,
     UrlEncoder encoder,
     ConnectedUsers users,
+    PersonalKeyChecks keys,
     PermissionGroups groups,
     IOptions<PermissionOptions> permissions,
     RememberedTokenChecks remembered,
@@ -61,6 +63,9 @@ internal sealed class AccessTokenHandler(
         if (AccessTokenScheme.TokenIn(Request) is not { } token || SharedAddress.Of(Request).Base is not { } issuer)
             return AuthenticateResult.NoResult();
 
+        if (PersonalKeys.Parse(token) is { } key)
+            return await AuthenticateKeyAsync(key.Id, key.Hash);
+
         if (remembered.Find(token, issuer) is { } known)
             return Success(known);
 
@@ -75,6 +80,40 @@ internal sealed class AccessTokenHandler(
         var principal = PrincipalOf(accepted, user.Permissions);
         remembered.Add(token, issuer, principal, checkedAt, accepted.GetExpirationDate() ?? checkedAt);
         return Success(principal);
+    }
+
+    // Checked at every call: a revoked key, a blocked user or a suspended tenant stops it at once.
+    private async Task<AuthenticateResult> AuthenticateKeyAsync(Guid id, byte[] hash)
+    {
+        if (await keys.FindAsync(id, hash, Context.RequestAborted) is not { } key)
+            return AuthenticateResult.Fail("The access token is not valid.");
+
+        var tenants = key.TenantIds;
+        string? tenant = tenants.Length == 1 ? tenants[0] : null;
+        if (tenants.Length > 0
+            && Context.RequestServices.GetService<RequestTenantFinder>() is { } finder
+            && (await finder.FindAsync(Context, Context.RequestAborted)).Tenant is { } named)
+        {
+            tenant = named.Id.ToString();
+            if (!tenants.Contains(tenant, StringComparer.OrdinalIgnoreCase))
+                return AuthenticateResult.Fail("The key is not for this tenant.");
+        }
+
+        var claims = new List<Claim>
+        {
+            new(Claims.Subject, key.UserId),
+            new(Claims.ClientId, PersonalKeys.ClientIdOf(key.Id)),
+            new(ApplicationKinds.ChannelClaimType, ApplicationKinds.ChannelOf(ApplicationKind.PersonalKey)),
+            new(ConnectedUsers.SchemeClaimType, key.Scheme),
+        };
+        if (tenant is not null)
+            claims.Add(new Claim(users.TenantClaimType, tenant));
+        var accepted = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
+        accepted.SetScopes(key.GroupNames);
+        if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)
+            return AuthenticateResult.Fail("The user of the key can no longer use the app.");
+
+        return Success(PrincipalOf(accepted, user.Permissions));
     }
 
     protected override async Task HandleChallengeAsync(AuthenticationProperties properties)

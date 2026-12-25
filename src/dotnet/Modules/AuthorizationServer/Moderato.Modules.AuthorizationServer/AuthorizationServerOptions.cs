@@ -21,6 +21,9 @@ public sealed class AuthorizationServerOptions
     /// <summary>Clients that register themselves.</summary>
     public SelfRegistrationOptions SelfRegistration { get; set; } = new();
 
+    /// <summary>The longest a personal key may live; every key has an expiry. Default 365 days.</summary>
+    public TimeSpan PersonalKeyMaximumLifetime { get; set; } = TimeSpan.FromDays(365);
+
     internal bool HasCertificates { get; set; }
 }
 

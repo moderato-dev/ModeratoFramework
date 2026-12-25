@@ -1,0 +1,39 @@
+namespace Moderato.Modules.AuthorizationServer;
+
+// One personal key. Only the hash of the secret is kept. Tenants and Groups: names separated by spaces.
+internal sealed class PersonalKeyRow
+{
+    public const int NameMaxLength = 100;
+    public const int UserIdMaxLength = 100;
+    public const int SchemeMaxLength = 100;
+    public const int HashLength = 32;
+    public const int PrefixMaxLength = 20;
+
+    public Guid Id { get; set; }
+
+    public string UserId { get; set; } = "";
+
+    // The sign-in scheme of the session the key was made in: a role source asks for it.
+    public string Scheme { get; set; } = "";
+
+    public string Name { get; set; } = "";
+
+    // The start of the secret, shown in the list.
+    public string Prefix { get; set; } = "";
+
+    public string Groups { get; set; } = "";
+
+    public string Tenants { get; set; } = "";
+
+    public byte[] SecretHash { get; set; } = [];
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset ExpiresAt { get; set; }
+
+    public DateTimeOffset? RevokedAt { get; set; }
+
+    public string[] GroupNames => Groups.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    public string[] TenantIds => Tenants.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+}

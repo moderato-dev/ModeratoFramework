@@ -14,6 +14,10 @@ public enum ApplicationKind
 
     /// <summary>Any other program that calls the API; channel <c>api</c>.</summary>
     ApiClient,
+
+    /// <summary>A personal key of one user (<see cref="IPersonalKeys"/>); channel <c>api</c>, or <c>mcp</c> on an MCP
+    /// endpoint. Not registered with <see cref="IApplications"/>.</summary>
+    PersonalKey,
 }
 
 internal static class ApplicationKinds

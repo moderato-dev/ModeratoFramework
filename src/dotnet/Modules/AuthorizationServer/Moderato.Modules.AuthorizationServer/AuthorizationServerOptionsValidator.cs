@@ -11,6 +11,7 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class AuthorizationServerOptionsValidator(
     IServiceProviderIsService services,
     PermissionGroups groups,
+    PersonalKeyGroups keyGroups,
     IOptions<PermissionOptions> permissions
 ) : IValidateOptions<AuthorizationServerOptions>
 {
@@ -51,8 +52,13 @@ internal sealed class AuthorizationServerOptionsValidator(
             || registration.RemoveUnusedAfter <= TimeSpan.Zero)
             failures.Add($"{Section}:{nameof(options.SelfRegistration)}: every value must be positive.");
 
+        if (options.PersonalKeyMaximumLifetime <= TimeSpan.Zero)
+            failures.Add($"{Section}:{nameof(options.PersonalKeyMaximumLifetime)} must be positive.");
+
         failures.AddRange(LifetimeFailures(options));
         failures.AddRange(groups.Failures(permissions.Value));
+        failures.AddRange(keyGroups.Names.Where(name => !groups.Names.Contains(name)).Select(
+            name => $"AllowPersonalKeys names the permission group '{name}': add it with AddPermissionGroup."));
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 

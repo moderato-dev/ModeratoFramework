@@ -42,7 +42,7 @@ await applications.RegisterAsync(new ApplicationRegistration("reporting", Applic
 ```
 - `IApplications` is the one place to register, change (`RegisterAsync` again), list and remove (`RemoveAsync`: ends every connection) them. Safe at every start, on several instances. Each is an OAuth client.
 - `ApplicationKind`: `WebApplication` · `McpClient` · `ApiClient` → audit channel `web` · `mcp` · `api` (`WorkOriginOptions.ClientChannels` and `WithWorkChannel` go first).
-- The audit and `ICurrentOrigin` name the client ID as `application`. The name of the app itself (`WorkOriginOptions.Application`) is only for its own web application: kind `WebApplication`, no redirect addresses; it uses the session and gets no tokens.
+- The audit and `ICurrentOrigin` name the client ID as `application`. The name of the app itself (`WorkOriginOptions.Application`) is only for its own web application: kind `WebApplication`, no redirect addresses; it uses the session and gets no tokens. A user's own secret for a program: [personal keys](Moderato.Modules.AuthorizationServer.PersonalKeys.md).
 
 ## AI products (MCP clients)
 One client per product, not per user: the product registers itself when a user first connects it. Nobody types a client ID.
