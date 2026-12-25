@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Moderato.AspNetCore.Endpoints;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -31,6 +32,16 @@ internal sealed class PermissionGroups
             _groups[name] = group = new HashSet<string>(StringComparer.Ordinal);
         group.UnionWith(added);
     }
+
+    // What an application may ask for. One that registered itself: every group the app has now, never a stored copy.
+    public IReadOnlyCollection<string> AllowedFor(
+        IReadOnlyDictionary<string, JsonElement> properties,
+        IEnumerable<string> permissions) =>
+        SelfRegistration.In(properties) is not null
+            ? Names
+            : [.. permissions
+                .Where(permission => permission.StartsWith(Permissions.Prefixes.Scope, StringComparison.Ordinal))
+                .Select(permission => permission[Permissions.Prefixes.Scope.Length..])];
 
     public IReadOnlySet<string> PermissionsOf(IEnumerable<string> names) =>
         names.SelectMany(name => _groups.TryGetValue(name, out var permissions) ? permissions : [])

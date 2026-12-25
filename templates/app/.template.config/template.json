@@ -351,7 +351,7 @@
     "mcp": {
       "type": "parameter",
       "datatype": "bool",
-      "description": "AI clients (Claude, Codex) may use the app over MCP, as a signed-in user with that user's consent (ADR-0063, ADR-0066, ADR-0067): the endpoint /mcp with the tools of the modules, and the app's own authorization server; Production needs its certificates. Needs the users of the app: --user-scope per-tenant with --auth fake or oidc and the cookie BFF. The CLI validates that; plain dotnet new generates the app without it.",
+      "description": "AI clients (Claude, Codex) may use the app over MCP, as a signed-in user with that user's consent (ADR-0063, ADR-0066, ADR-0067): the endpoint /mcp with the tools of the modules, and the app's own authorization server; Production needs its certificates. Needs the users of the app: --user-scope per-tenant with --auth fake or oidc and the cookie BFF. Not with --single-tenant: add it by hand (Moderato.AspNetCore.Mcp.AddByHand page). The CLI validates that; plain dotnet new generates the app without it.",
       "defaultValue": "false"
     },
     "languages": {

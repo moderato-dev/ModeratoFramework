@@ -12,7 +12,6 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class SelfRegisteredClients(
     IServiceScopeFactory scopes,
     Applications applications,
-    PermissionGroups groups,
     ClientMetadataDocuments documents,
     McpClientAccess access,
     SelfRegistrationLimiter limiter,
@@ -152,7 +151,7 @@ internal sealed class SelfRegisteredClients(
                 descriptor.RedirectUris.UnionWith(metadata.RedirectUris);
                 ApplicationKinds.Set(descriptor.Properties, ApplicationKind.McpClient);
                 registration.AddTo(descriptor.Properties);
-                Applications.SetPermissions(descriptor, groups.Names);
+                Applications.SetPermissions(descriptor, groups: []);
             },
             ct);
 }

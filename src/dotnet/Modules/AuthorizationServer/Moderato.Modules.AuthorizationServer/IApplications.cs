@@ -31,7 +31,7 @@ public sealed record ApplicationRegistration(string ClientId, ApplicationKind Ki
     public IReadOnlyList<Uri> RedirectUris { get; init; } = [];
 
     /// <summary>The permission groups it may ask for (<c>AddPermissionGroup</c>). A connection has only those it asked
-    /// for.</summary>
+    /// for. One that registered itself may ask for every group the app has.</summary>
     public IReadOnlyList<string> PermissionGroups { get; init; } = [];
 
     /// <summary>It connects without asking the user, so only for an application of your own. For any other

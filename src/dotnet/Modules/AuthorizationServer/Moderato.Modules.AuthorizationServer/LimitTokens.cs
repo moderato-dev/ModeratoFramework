@@ -15,6 +15,7 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class LimitTokens(
     IOpenIddictApplicationManager applications,
     ConnectedUsers users,
+    PermissionGroups groups,
     TokenLifetimes lifetimes,
     McpClientAccess access,
     TimeProvider time
@@ -50,10 +51,10 @@ internal sealed class LimitTokens(
             return;
         }
 
-        var allowed = await applications.GetPermissionsAsync(application!, ct);
+        var allowed = groups.AllowedFor(properties, await applications.GetPermissionsAsync(application!, ct));
         principal.SetScopes(principal.GetScopes().Where(
             scope => scope is Scopes.OfflineAccess or Scopes.OpenId
-                || allowed.Contains(Permissions.Prefixes.Scope + scope)));
+                || allowed.Contains(scope)));
         var kind = ApplicationKinds.In(properties);
         principal.SetClaim(ApplicationKinds.ChannelClaimType, ApplicationKinds.ChannelOf(kind));
         foreach (var claim in principal.FindAll(ApplicationKinds.ChannelClaimType))
