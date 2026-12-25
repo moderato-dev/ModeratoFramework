@@ -9,20 +9,35 @@ namespace Moderato.Modules.AuthorizationServer;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by dependency injection.")]
 internal sealed class PersonalKeyChecks(
     IServiceScopeFactory scopes,
-    TimeProvider time
+    TimeProvider time,
+    PersonalKeyLimitPolicy limits
 )
 {
+    public PersonalKeyLimitPolicy Limits => limits;
+
+    // A tighter maximum lifetime counts for keys made before it.
+    public bool IsWithinLifetime(PersonalKeyRow row, PersonalKeyLimit limit) =>
+        row.ExpiresAt > time.GetUtcNow() && row.CreatedAt + limit.Longest > time.GetUtcNow();
+
     // Null: no such key, a wrong secret, revoked or expired.
     public async Task<PersonalKeyRow?> FindAsync(Guid id, byte[] hash, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<AuthorizationServerDbContext>();
         var row = await database.PersonalKeys.AsNoTracking().FirstOrDefaultAsync(key => key.Id == id, ct);
-        return row is not null
-            && CryptographicOperations.FixedTimeEquals(row.SecretHash, hash)
-            && row.RevokedAt is null
-            && row.ExpiresAt > time.GetUtcNow()
-                ? row
-                : null;
+        if (row is null
+            || !CryptographicOperations.FixedTimeEquals(row.SecretHash, hash)
+            || row.RevokedAt is not null
+            || !IsWithinLifetime(row, limits.For((string?)null)))
+            return null;
+
+        var now = time.GetUtcNow();
+        if (row.LastUsedAt is null || now - row.LastUsedAt > TimeSpan.FromMinutes(1))
+        {
+            await database.PersonalKeys.Where(key => key.Id == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(key => key.LastUsedAt, now), ct);
+        }
+
+        return row;
     }
 }

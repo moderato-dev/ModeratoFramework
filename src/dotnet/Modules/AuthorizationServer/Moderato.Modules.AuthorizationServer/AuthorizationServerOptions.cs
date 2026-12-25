@@ -24,6 +24,10 @@ public sealed class AuthorizationServerOptions
     /// <summary>The longest a personal key may live; every key has an expiry. Default 365 days.</summary>
     public TimeSpan PersonalKeyMaximumLifetime { get; set; } = TimeSpan.FromDays(365);
 
+    /// <summary>What a tenant allows for personal keys, per tenant ID; it can only tighten the app's limits.</summary>
+    public IDictionary<string, PersonalKeyTenantLimits> TenantPersonalKeys { get; } =
+        new Dictionary<string, PersonalKeyTenantLimits>(StringComparer.OrdinalIgnoreCase);
+
     internal bool HasCertificates { get; set; }
 }
 
@@ -54,4 +58,20 @@ public sealed class MaximumTokenLifetimes
     /// <summary>The longest a client stays connected while it does not refresh; every refresh starts it
     /// again.</summary>
     public TimeSpan? UnusedRefreshToken { get; set; }
+}
+
+/// <summary>What a tenant allows for personal keys: it can switch keys off, allow fewer permission groups and shorten
+/// the lifetime, never widen what the app allows. It counts for existing keys too.</summary>
+public sealed class PersonalKeyTenantLimits
+{
+    /// <summary><see langword="false"/> switches personal keys off in the tenant. Default true.</summary>
+    public bool IsAllowed { get; set; } = true;
+
+    /// <summary>The permission groups a key may have in the tenant, within the app's; empty: all of
+    /// the app's.</summary>
+    public IList<string> Groups { get; } = [];
+
+    /// <summary>The longest a key lives in the tenant; <see langword="null"/>: the app's
+    /// <c>PersonalKeyMaximumLifetime</c>.</summary>
+    public TimeSpan? MaximumLifetime { get; set; }
 }

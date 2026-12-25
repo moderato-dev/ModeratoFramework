@@ -33,6 +33,9 @@ internal sealed class PersonalKeyRow
 
     public DateTimeOffset? RevokedAt { get; set; }
 
+    // When the key last worked; kept up to date at most once a minute.
+    public DateTimeOffset? LastUsedAt { get; set; }
+
     public string[] GroupNames => Groups.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     public string[] TenantIds => Tenants.Split(' ', StringSplitOptions.RemoveEmptyEntries);

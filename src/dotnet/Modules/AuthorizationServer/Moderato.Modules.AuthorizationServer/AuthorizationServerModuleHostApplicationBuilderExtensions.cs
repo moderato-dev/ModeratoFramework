@@ -83,6 +83,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddSingleton(new PersonalKeyGroups(settings.PersonalKeyGroups));
         services.AddScoped<PersonalKeys>();
         services.AddScoped<IPersonalKeys>(provider => provider.GetRequiredService<PersonalKeys>());
+        services.AddSingleton<PersonalKeyLimitPolicy>();
         services.AddSingleton<PersonalKeyChecks>();
         services.AddSingleton<TokenCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<TokenCleanup>());

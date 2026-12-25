@@ -99,6 +99,10 @@ internal sealed class AccessTokenHandler(
                 return AuthenticateResult.Fail("The key is not for this tenant.");
         }
 
+        var limit = keys.Limits.For(tenant is null ? key.TenantIds : [tenant]);
+        if (!limit.IsAllowed || !keys.IsWithinLifetime(key, limit))
+            return AuthenticateResult.Fail("Personal keys are not allowed any more here.");
+
         var claims = new List<Claim>
         {
             new(Claims.Subject, key.UserId),
@@ -109,7 +113,7 @@ internal sealed class AccessTokenHandler(
         if (tenant is not null)
             claims.Add(new Claim(users.TenantClaimType, tenant));
         var accepted = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
-        accepted.SetScopes(key.GroupNames);
+        accepted.SetScopes(key.GroupNames.Where(limit.Groups.Contains));
         if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)
             return AuthenticateResult.Fail("The user of the key can no longer use the app.");
 

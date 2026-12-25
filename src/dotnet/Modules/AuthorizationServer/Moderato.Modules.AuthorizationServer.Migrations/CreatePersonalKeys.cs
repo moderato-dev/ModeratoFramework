@@ -21,6 +21,7 @@ public sealed class CreatePersonalKeys : Migration
             [CreatedAt] datetimeoffset NOT NULL,
             [ExpiresAt] datetimeoffset NOT NULL,
             [RevokedAt] datetimeoffset NULL,
+            [LastUsedAt] datetimeoffset NULL,
             CONSTRAINT [PK_PersonalKeys] PRIMARY KEY ([Id])
         );
         CREATE INDEX [IX_PersonalKeys_UserId] ON [oauth].[PersonalKeys] ([UserId]);

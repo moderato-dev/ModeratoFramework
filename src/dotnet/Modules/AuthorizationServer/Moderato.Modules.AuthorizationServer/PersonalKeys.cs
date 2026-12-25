@@ -5,7 +5,6 @@ using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
@@ -19,8 +18,7 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class PersonalKeys(
     AuthorizationServerDbContext database,
     PermissionGroups groups,
-    PersonalKeyGroups allowed,
-    IOptionsMonitor<AuthorizationServerOptions> options,
+    PersonalKeyLimitPolicy limits,
     TimeProvider time,
     IServiceProvider services
 ) : IPersonalKeys
@@ -57,13 +55,9 @@ internal sealed class PersonalKeys(
         if (string.IsNullOrWhiteSpace(key.Name) || key.Name.Length > PersonalKeyRow.NameMaxLength)
             throw Invalid($"Name the key, with at most {PersonalKeyRow.NameMaxLength} characters.", nameof(key));
 
-        CheckExpiry(key.ExpiresAt);
         string[] chosen = [.. key.PermissionGroups.Distinct(StringComparer.Ordinal)];
         if (chosen.Length == 0)
             throw Invalid("Choose at least one permission group.", nameof(key));
-
-        if (chosen.FirstOrDefault(group => !allowed.Names.Contains(group) || !groups.Names.Contains(group)) is { } no)
-            throw Invalid($"A personal key cannot have the permission group '{no}'.", nameof(key));
 
         string[] tenants =
         [
@@ -72,6 +66,14 @@ internal sealed class PersonalKeys(
                 : services.GetService<ITenantContext>()?.TenantId is { } current ? [current] : [])
                 .Select(tenant => tenant.ToString()).Distinct(StringComparer.OrdinalIgnoreCase),
         ];
+        var limit = limits.For(tenants);
+        if (!limit.IsAllowed)
+            throw Invalid("Personal keys are switched off here.", nameof(key));
+
+        CheckExpiry(key.ExpiresAt, limit.Longest);
+        if (chosen.FirstOrDefault(group => !limit.Groups.Contains(group) || !groups.Names.Contains(group)) is { } no)
+            throw Invalid($"A personal key cannot have the permission group '{no}'.", nameof(key));
+
         var row = new PersonalKeyRow
         {
             Id = Guid.CreateVersion7(),
@@ -100,20 +102,20 @@ internal sealed class PersonalKeys(
             .Select(InfoOf)];
     }
 
-    public async Task<CreatedPersonalKey?> RegenerateAsync(
+    public async Task<CreatedPersonalKey?> DuplicateAsync(
         AppUserId user,
         Guid id,
         DateTimeOffset expiresAt,
         CancellationToken ct)
     {
-        CheckExpiry(expiresAt);
         if (await FindAsync(user, id, ct) is not { RevokedAt: null } row)
             return null;
 
-        row.ExpiresAt = expiresAt;
-        var secret = NewSecret(row);
-        await database.SaveChangesAsync(ct);
-        return new CreatedPersonalKey(InfoOf(row), secret);
+        var copy = new NewPersonalKey(row.Name, expiresAt, row.GroupNames)
+        {
+            Tenants = [.. row.TenantIds.Select(tenant => TenantId.Parse(tenant, CultureInfo.InvariantCulture))],
+        };
+        return await CreateAsync(user, row.Scheme, copy, ct);
     }
 
     public async Task<bool> RevokeAsync(AppUserId user, Guid id, CancellationToken ct)
@@ -127,6 +129,95 @@ internal sealed class PersonalKeys(
         return true;
     }
 
+    public async Task<IReadOnlyList<PersonalKeyInfo>> FindAsync(
+        PersonalKeyScope scope,
+        PersonalKeyFilter filter,
+        CancellationToken ct) =>
+        [.. (await MatchingAsync(scope, filter, isTracked: false, ct)).Select(InfoOf)];
+
+    public async Task<int> CountAsync(PersonalKeyScope scope, PersonalKeyFilter filter, CancellationToken ct) =>
+        (await MatchingAsync(scope, filter, isTracked: false, ct)).Count;
+
+    public async Task<int> RevokeMatchingAsync(
+        PersonalKeyScope scope,
+        PersonalKeyFilter filter,
+        CancellationToken ct)
+    {
+        var rows = await MatchingAsync(scope, filter, isTracked: true, ct);
+        return await RevokeRowsAsync([.. rows.Where(row => row.RevokedAt is null)], ct);
+    }
+
+    public async Task<int> RevokeSelectedAsync(
+        PersonalKeyScope scope,
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        var all = new PersonalKeyFilter { IsRevokedIncluded = true };
+        var rows = await MatchingAsync(scope, all, isTracked: true, ct);
+        return await RevokeRowsAsync([.. rows.Where(row => row.RevokedAt is null && ids.Contains(row.Id))], ct);
+    }
+
+    private async Task<int> RevokeRowsAsync(List<PersonalKeyRow> rows, CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        foreach (var row in rows)
+            row.RevokedAt = now;
+
+        await database.SaveChangesAsync(ct);
+        foreach (var row in rows)
+            await RecordAsync(SecurityEventKeys.KeyRevoked, row, ct);
+
+        return rows.Count;
+    }
+
+    // Never more than the scope shows: the SQL part first, then the tenant and the rights in memory.
+    private async Task<List<PersonalKeyRow>> MatchingAsync(
+        PersonalKeyScope scope,
+        PersonalKeyFilter filter,
+        bool isTracked,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(filter);
+        var query = isTracked ? database.PersonalKeys.AsQueryable() : database.PersonalKeys.AsNoTracking();
+        if (scope.User is { } own)
+        {
+            var owner = own.ToString();
+            query = query.Where(row => row.UserId == owner);
+        }
+
+        if (filter.User is { } wanted)
+        {
+            var id = wanted.ToString();
+            query = query.Where(row => row.UserId == id);
+        }
+
+        if (!filter.IsRevokedIncluded)
+            query = query.Where(row => row.RevokedAt == null);
+
+        if (filter.ExpiresBefore is { } before)
+            query = query.Where(row => row.ExpiresAt < before);
+
+        if (filter.ExpiresAfter is { } after)
+            query = query.Where(row => row.ExpiresAt > after);
+
+        if (filter.NotUsedSince is { } since)
+            query = query.Where(row => row.LastUsedAt == null || row.LastUsedAt < since);
+
+        var rows = await query.OrderByDescending(row => row.CreatedAt).ToListAsync(ct);
+        return
+        [
+            .. rows.Where(row =>
+                IsIn(row, scope.Tenant)
+                && IsIn(row, filter.Tenant)
+                && (filter.PermissionGroup is not { } group || row.GroupNames.Contains(group, StringComparer.Ordinal))),
+        ];
+    }
+
+    private static bool IsIn(PersonalKeyRow row, TenantId? tenant) =>
+        tenant is not { } id || row.TenantIds.Contains(id.ToString(), StringComparer.OrdinalIgnoreCase);
+
     private static ArgumentException Invalid(string message, string parameter) => new(message, parameter);
 
     private static PersonalKeyInfo InfoOf(PersonalKeyRow row) => new(
@@ -137,7 +228,11 @@ internal sealed class PersonalKeys(
         [.. row.TenantIds.Select(tenant => TenantId.Parse(tenant, CultureInfo.InvariantCulture))],
         row.CreatedAt,
         row.ExpiresAt,
-        row.RevokedAt);
+        row.RevokedAt)
+    {
+        UserId = row.UserId,
+        LastUsedAt = row.LastUsedAt,
+    };
 
     private static string NewSecret(PersonalKeyRow row)
     {
@@ -148,10 +243,9 @@ internal sealed class PersonalKeys(
         return text;
     }
 
-    private void CheckExpiry(DateTimeOffset expiresAt)
+    private void CheckExpiry(DateTimeOffset expiresAt, TimeSpan longest)
     {
         var now = time.GetUtcNow();
-        var longest = options.CurrentValue.PersonalKeyMaximumLifetime;
         if (expiresAt <= now)
             throw Invalid("The expiry must be in the future.", nameof(expiresAt));
 

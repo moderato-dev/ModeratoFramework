@@ -77,6 +77,15 @@ internal sealed class AuthorizationServerOptionsValidator(
         foreach (var tenant in options.TenantMaximumLifetimes.Keys.Where(tenant => !IsTenantId(tenant)))
             yield return $"{Section}:{nameof(options.TenantMaximumLifetimes)}: '{tenant}' is not a tenant ID.";
 
+        foreach (var (tenant, limits) in options.TenantPersonalKeys)
+        {
+            if (!IsTenantId(tenant))
+                yield return $"{Section}:{nameof(options.TenantPersonalKeys)}: '{tenant}' is not a tenant ID.";
+
+            if (limits.MaximumLifetime <= TimeSpan.Zero)
+                yield return $"{Section}:{nameof(options.TenantPersonalKeys)}:{tenant}: the lifetime must be positive.";
+        }
+
         var levels = options.TenantMaximumLifetimes
             .Select(tenant => ($"{nameof(options.TenantMaximumLifetimes)}:{tenant.Key}", tenant.Value))
             .Prepend((nameof(options.PlatformMaximumLifetimes), options.PlatformMaximumLifetimes))

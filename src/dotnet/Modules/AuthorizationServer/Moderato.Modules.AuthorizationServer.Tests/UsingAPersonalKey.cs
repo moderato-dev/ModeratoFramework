@@ -1,6 +1,14 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using ModelContextProtocol.Client;
+using Moderato.AspNetCore.Mcp;
+using Moderato.Modularity;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
@@ -132,28 +140,31 @@ public sealed class UsingAPersonalKey(
     }
 
     [Fact]
-    public async Task A_new_secret_replaces_the_old_one_and_keeps_name_and_permissions()
+    public async Task A_duplicate_has_a_new_secret_and_the_old_key_keeps_working()
     {
         await using var app = await StartAsync();
         var (user, keys) = await UserAsync(app, "jan");
         var created = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
 
-        var again = await keys.RegenerateAsync(
-            user,
-            created.Key.Id,
-            app.App.Time.GetUtcNow().AddDays(60),
-            Cancel);
+        var again = await keys.DuplicateAsync(user, created.Key.Id, app.App.Time.GetUtcNow().AddDays(60), Cancel);
 
         Assert.NotNull(again);
+        Assert.NotEqual(created.Key.Id, again.Key.Id);
         Assert.NotEqual(created.Secret, again.Secret);
         Assert.Equal(created.Key.Name, again.Key.Name);
         Assert.Equal(created.Key.PermissionGroups, again.Key.PermissionGroups);
-        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, created.Secret));
+        Assert.Equal(created.Key.Tenants, again.Key.Tenants);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, created.Secret));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, again.Secret));
+        Assert.Equal(
+            [(SecurityEventKeys.KeyCreated, created.Key.ClientId), (SecurityEventKeys.KeyCreated, again.Key.ClientId)],
+            _events.Recorded.Select(e => (e.Key, (string)e.Parameters!["application"].Value!)));
+        Assert.True(await keys.RevokeAsync(user, created.Key.Id, Cancel));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, again.Secret));
     }
 
     [Fact]
-    public async Task Only_the_owner_can_revoke_or_regenerate()
+    public async Task Only_the_owner_can_revoke_or_duplicate()
     {
         await using var app = await StartAsync();
         var (user, keys) = await UserAsync(app, "kim");
@@ -161,8 +172,163 @@ public sealed class UsingAPersonalKey(
         var created = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
 
         Assert.False(await keys.RevokeAsync(other, created.Key.Id, Cancel));
-        Assert.Null(await keys.RegenerateAsync(other, created.Key.Id, app.App.Time.GetUtcNow().AddDays(1), Cancel));
+        Assert.Null(await keys.DuplicateAsync(other, created.Key.Id, app.App.Time.GetUtcNow().AddDays(1), Cancel));
         Assert.Empty(await keys.ListAsync(other, Cancel));
+    }
+
+    [Fact]
+    public async Task A_tenant_that_allows_fewer_groups_counts_for_existing_keys()
+    {
+        await using var app = await StartAsync(canOpen: true);
+        var (user, keys) = await UserAsync(app, "pia");
+        var both = NewKey(app) with { PermissionGroups = [ConnectApp.Read, ConnectApp.Open] };
+        var created = await keys.CreateAsync(user, "test", both, Cancel);
+        var permissions = (await WhoAmIAsync(app, created.Secret)).Permissions;
+        Assert.Equal([IdentityApp.OpenAccounts, IdentityApp.ReadAccounts], permissions.Order());
+
+        var onlyRead = new PersonalKeyTenantLimits { Groups = { ConnectApp.Read } };
+        LimitsOf(app).TenantPersonalKeys[TestTenants.Acme] = onlyRead;
+
+        Assert.Equal([IdentityApp.ReadAccounts], (await WhoAmIAsync(app, created.Secret)).Permissions);
+    }
+
+    [Fact]
+    public async Task A_tenant_can_switch_keys_off_for_existing_and_new_keys()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "ron");
+        var created = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
+
+        LimitsOf(app).TenantPersonalKeys[TestTenants.Acme] = new PersonalKeyTenantLimits { IsAllowed = false };
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, created.Secret));
+        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", NewKey(app), Cancel));
+    }
+
+    [Fact]
+    public async Task A_tenant_never_widens_what_the_app_allows()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "sue");
+        LimitsOf(app).TenantPersonalKeys[TestTenants.Acme] = new PersonalKeyTenantLimits
+        {
+            Groups = { ConnectApp.Read, ConnectApp.Open },
+            MaximumLifetime = TimeSpan.FromDays(3650),
+        };
+
+        var tooMuch = NewKey(app) with { PermissionGroups = [ConnectApp.Open] };
+        var tooLong = NewKey(app) with { ExpiresAt = app.App.Time.GetUtcNow().AddDays(400) };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", tooMuch, Cancel));
+        await Assert.ThrowsAsync<ArgumentException>(() => keys.CreateAsync(user, "test", tooLong, Cancel));
+    }
+
+    [Fact]
+    public async Task A_shorter_maximum_lifetime_counts_for_existing_keys()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "tom");
+        var created = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
+        LimitsOf(app).PersonalKeyMaximumLifetime = TimeSpan.FromDays(7);
+        app.App.Time.Advance(TimeSpan.FromDays(6));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, created.Secret));
+
+        app.App.Time.Advance(TimeSpan.FromDays(2));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, created.Secret));
+    }
+
+    [Fact]
+    public async Task A_tenant_can_shorten_the_lifetime_of_existing_keys()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "uli");
+        var created = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
+        LimitsOf(app).TenantPersonalKeys[TestTenants.Acme] =
+            new PersonalKeyTenantLimits { MaximumLifetime = TimeSpan.FromDays(5) };
+
+        app.App.Time.Advance(TimeSpan.FromDays(6));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, created.Secret));
+    }
+
+    [Fact]
+    public async Task An_admin_lists_filters_and_revokes_keys_within_the_scope()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "vic");
+        var globex = new[] { TenantId.Parse(TestTenants.Globex, null) };
+        var one = await keys.CreateAsync(user, "test", NewKey(app) with { Name = "one" }, Cancel);
+        var two = await keys.CreateAsync(user, "test", NewKey(app) with { Name = "two", Tenants = globex }, Cancel);
+        var three = await keys.CreateAsync(user, "test", NewKey(app) with { Name = "three" }, Cancel);
+        var everyone = PersonalKeyScope.Platform;
+        var mine = new PersonalKeyFilter { User = user };
+        var acme = PersonalKeyScope.OfTenant(TenantId.Parse(TestTenants.Acme, null));
+
+        Assert.Equal(3, (await keys.FindAsync(everyone, mine, Cancel)).Count);
+        Assert.Equal(["one", "three"], await NamesAsync(keys, acme, mine));
+        Assert.Equal(["two"], await NamesAsync(keys, everyone, mine with { Tenant = globex[0] }));
+        Assert.Empty(await NamesAsync(keys, everyone, mine with { PermissionGroup = ConnectApp.Open }));
+
+        Assert.Equal(2, await keys.CountAsync(acme, mine, Cancel));
+        Assert.Equal(1, await keys.RevokeSelectedAsync(acme, [one.Key.Id, two.Key.Id], Cancel));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, one.Secret));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, two.Secret));
+        Assert.Equal(1, await keys.RevokeMatchingAsync(acme, mine, Cancel));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, three.Secret));
+        Assert.Equal(1, await keys.RevokeMatchingAsync(everyone, mine, Cancel));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, two.Secret));
+    }
+
+    [Fact]
+    public async Task The_list_filters_on_the_end_date_and_on_last_use()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "wim");
+        var now = app.App.Time.GetUtcNow();
+        var used = await keys.CreateAsync(user, "test", NewKey(app) with { Name = "used" }, Cancel);
+        var soon = NewKey(app) with { Name = "idle", ExpiresAt = now.AddDays(5) };
+        var idle = await keys.CreateAsync(user, "test", soon, Cancel);
+        await StatusAsync(app, used.Secret);
+        var everyone = PersonalKeyScope.Platform;
+        var mine = new PersonalKeyFilter { User = user };
+
+        var listed = await keys.FindAsync(everyone, mine, Cancel);
+        Assert.Equal(now, listed.Single(key => key.Name == "used").LastUsedAt);
+        Assert.Null(listed.Single(key => key.Name == "idle").LastUsedAt);
+        Assert.Equal(["idle"], await NamesAsync(keys, everyone, mine with { NotUsedSince = now }));
+        Assert.Equal(["idle"], await NamesAsync(keys, everyone, mine with { ExpiresBefore = now.AddDays(10) }));
+        Assert.Equal(["used"], await NamesAsync(keys, everyone, mine with { ExpiresAfter = now.AddDays(10) }));
+        var ownIdle = await keys.FindAsync(PersonalKeyScope.OfUser(user), mine with { NotUsedSince = now }, Cancel);
+        Assert.Equal(idle.Key.Id, ownIdle.Single().Id);
+    }
+
+    [Fact]
+    public async Task A_key_works_on_an_mcp_endpoint_with_the_tools_of_its_groups_and_a_revoked_key_gets_401()
+    {
+        await using var app = await StartAsync(
+            arrange: builder =>
+            {
+                builder.AddModule<ConnectingAnAiClient.AccountsModule>();
+                builder.AddModeratoMcp(mcp => mcp.WithoutAudit("accounts"));
+            },
+            map: routes => routes.MapModeratoMcp("/mcp", mcp => mcp.AddModules()),
+            canOpen: true);
+        var (user, keys) = await UserAsync(app, "xan");
+        var readOnly = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
+        var both = await keys.CreateAsync(
+            user,
+            "test",
+            NewKey(app) with { PermissionGroups = [ConnectApp.Read, ConnectApp.Open] },
+            Cancel);
+
+        Assert.Equal(["find_accounts"], await ToolsAsync(app, readOnly.Secret));
+        Assert.Equal(["find_accounts", "open_account"], await ToolsAsync(app, both.Secret));
+        Assert.True(await keys.RevokeAsync(user, readOnly.Key.Id, Cancel));
+        using var http = McpClientFor(app, readOnly.Secret);
+        using var body = JsonContent.Create(new { });
+        using var refused = await http.PostAsync(new Uri("/mcp", UriKind.Relative), body, Cancel);
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
     }
 
     [Theory]
@@ -220,6 +386,38 @@ public sealed class UsingAPersonalKey(
                 (SecurityEventKeys.KeyRevoked, user.ToString(), created.Key.ClientId),
             ],
             _events.Recorded.Select(e => (e.Key, e.AccountUserId, e.Parameters!["application"].Value)));
+    }
+
+    private static async Task<string[]> NamesAsync(
+        IPersonalKeys keys,
+        PersonalKeyScope scope,
+        PersonalKeyFilter filter) =>
+        [.. (await keys.FindAsync(scope, filter, Cancel)).Select(key => key.Name).Order()];
+
+    private static AuthorizationServerOptions LimitsOf(ConnectApp app) =>
+        app.App.Services.GetRequiredService<IOptionsMonitor<AuthorizationServerOptions>>().CurrentValue;
+
+    private static HttpClient McpClientFor(ConnectApp app, string secret)
+    {
+        var client = ((TestServer)app.App.Services.GetRequiredService<IServer>()).CreateClient();
+        client.BaseAddress = new Uri("https://app.test");
+        client.DefaultRequestHeaders.Authorization = new("Bearer", secret);
+        return client;
+    }
+
+    private static async Task<string[]> ToolsAsync(ConnectApp app, string secret)
+    {
+        using var http = McpClientFor(app, secret);
+        await using var client = await ModelContextProtocol.Client.McpClient.CreateAsync(
+            new HttpClientTransport(
+                new HttpClientTransportOptions
+                {
+                    Endpoint = new Uri("https://app.test/mcp"),
+                    TransportMode = HttpTransportMode.StreamableHttp,
+                },
+                http),
+            cancellationToken: Cancel);
+        return [.. (await client.ListToolsAsync(cancellationToken: Cancel)).Select(tool => tool.Name).Order()];
     }
 
     private static NewPersonalKey NewKey(ConnectApp app) => new(
@@ -291,12 +489,19 @@ public sealed class UsingAPersonalKey(
         return (await response.Content.ReadFromJsonAsync<MeResponse>(Cancel))!;
     }
 
-    private Task<ConnectApp> StartAsync(Action<TenantResolutionBuilder>? tenants = null) =>
+    private Task<ConnectApp> StartAsync(
+        Action<TenantResolutionBuilder>? tenants = null,
+        Action<IHostApplicationBuilder>? arrange = null,
+        Action<IEndpointRouteBuilder>? map = null,
+        bool canOpen = false) =>
         ConnectApp.StartAsync(
             database,
-            server: module => module.AllowPersonalKeys(ConnectApp.Read),
+            server: module =>
+                module.AllowPersonalKeys(canOpen ? [ConnectApp.Read, ConnectApp.Open] : [ConnectApp.Read]),
             tenants: tenants,
-            services: collection => collection.AddSingleton<ISecurityEventRecorder>(_events));
+            services: collection => collection.AddSingleton<ISecurityEventRecorder>(_events),
+            arrange: arrange,
+            map: map);
 
     private sealed class RecordedEvents : ISecurityEventRecorder
     {
