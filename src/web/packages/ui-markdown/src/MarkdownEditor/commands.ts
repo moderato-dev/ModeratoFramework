@@ -115,7 +115,7 @@ function call<T>(ctx: Ctx, key: CmdKey<T>, payload?: T) {
   ctx.get(commandsCtx).call(key, payload);
 }
 
-/** An empty answer removes the link; an address that could run a script is refused. */
+// An empty answer removes the link; an address that could run a script is refused.
 function addLink(ctx: Ctx, ask: () => string | null) {
   const address = ask()?.trim();
   if (address === undefined) {
