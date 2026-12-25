@@ -23,6 +23,14 @@ function keyBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 }
 
+function saveDevice(path: string, subscription: PushSubscription) {
+  const { endpoint, keys } = subscription.toJSON();
+  return appFetch<undefined>(`${path}/devices`, {
+    method: 'PUT',
+    body: JSON.stringify({ endpoint, p256dh: keys?.p256dh, auth: keys?.auth }),
+  });
+}
+
 async function register(worker: string) {
   await navigator.serviceWorker.register(worker);
   return navigator.serviceWorker.ready;
@@ -52,23 +60,28 @@ export function usePushSubscription(path = defaultPushPath, worker = defaultPush
     void navigator.serviceWorker
       .getRegistration(worker)
       .then((registration) => registration?.pushManager.getSubscription())
-      .then((subscription) => {
-        if (!cancelled && subscription) {
-          setState('on');
+      .then(async (subscription) => {
+        // The server may not know this device (failed save, removed, other user): save it again before 'on'.
+        if (subscription) {
+          await saveDevice(path, subscription);
+          if (!cancelled) {
+            setState('on');
+          }
         }
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [worker]);
+  }, [path, worker]);
 
   const enable = useCallback(async () => {
     setPending(true);
     setError(undefined);
     try {
-      if ((await Notification.requestPermission()) !== 'granted') {
-        setState('denied');
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setState(permission === 'denied' ? 'denied' : 'off');
         return;
       }
 
@@ -78,11 +91,7 @@ export function usePushSubscription(path = defaultPushPath, worker = defaultPush
         userVisibleOnly: true,
         applicationServerKey: keyBytes(publicKey),
       });
-      const { endpoint, keys } = subscription.toJSON();
-      await appFetch<undefined>(`${path}/devices`, {
-        method: 'PUT',
-        body: JSON.stringify({ endpoint, p256dh: keys?.p256dh, auth: keys?.auth }),
-      });
+      await saveDevice(path, subscription);
       setState('on');
     } catch (failure) {
       setError(failure);

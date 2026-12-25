@@ -37,17 +37,20 @@ function browser({ permission = 'granted', subscribed = false } = {}) {
 const home = createRoute({ getParentRoute: () => rootRoute, path: '/', component: PushToggle });
 const feature = defineFeature({ id: 'push-test', routes: [home] });
 
-function show() {
+function show(failDevices = { value: false }) {
   const calls: { method: string; path: string; body: string }[] = [];
   const fetch = async (request: Request) => {
     const url = new URL(request.url);
     calls.push({ method: request.method, path: url.pathname, body: await request.text() });
+    if (failDevices.value && url.pathname.endsWith('/devices')) {
+      return new Response(null, { status: 500 });
+    }
     return url.pathname.endsWith('/key')
       ? Response.json({ publicKey: 'BAII' })
       : new Response(null, { status: 204 });
   };
-  render(testApp({ features: [feature], fetch, user: { permissions: [] } }).element);
-  return calls;
+  const view = render(testApp({ features: [feature], fetch, user: { permissions: [] } }).element);
+  return Object.assign(calls, { unmount: view.unmount });
 }
 
 afterEach(() => {
@@ -91,13 +94,53 @@ describe('The push toggle', () => {
 
     expect(await screen.findByTestId('push-state')).toHaveTextContent(/blocked/i);
     expect(subscribe).not.toHaveBeenCalled();
-    expect(calls).toEqual([]);
+    expect([...calls]).toEqual([]);
   });
 
-  it('shows a browser that already subscribed as on', async () => {
+  it('saves a subscription of the browser again for the signed-in user before it shows on', async () => {
     browser({ subscribed: true });
-    show();
+    const calls = show();
 
     expect(await screen.findByTestId('push-state')).toHaveTextContent(/on for this browser/i);
+    expect([...calls]).toEqual([
+      {
+        method: 'PUT',
+        path: '/api/notifications/push/devices',
+        body: JSON.stringify({
+          endpoint: 'https://push.example/a',
+          p256dh: 'BKey',
+          auth: 'secret',
+        }),
+      },
+    ]);
+  });
+
+  it('keeps the enable button when the server did not save the device of an existing subscription', async () => {
+    browser({ subscribed: true });
+    const fail = { value: true };
+    const first = show(fail);
+    await waitFor(() => {
+      expect(first.length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByTestId('push-state')).toBeNull();
+    expect(await screen.findByTestId('push-enable')).toBeInTheDocument();
+
+    first.unmount();
+    fail.value = false;
+    show(fail);
+    expect(await screen.findByTestId('push-state')).toHaveTextContent(/on for this browser/i);
+  });
+
+  it('keeps the enable button when the user closes the permission prompt', async () => {
+    const { subscribe } = browser({ permission: 'default' });
+    show();
+
+    await userEvent.click(await screen.findByTestId('push-enable'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('push-enable')).not.toHaveAttribute('data-pending');
+    });
+    expect(screen.queryByTestId('push-state')).toBeNull();
+    expect(subscribe).not.toHaveBeenCalled();
   });
 });
