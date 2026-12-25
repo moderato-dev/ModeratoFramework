@@ -158,6 +158,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Setting limit · lock|What a layer allows for a setting in itself and later layers (range or choices) · later layers follow this layer's value and cannot change it|-|ADR-0058|
 |Secret setting|A setting whose value is a password or key: the setting holds a `SecretReference`, the value lies in the secret store of the host (`ISecretStore`). Not a shared secret|Data Protection, Azure Key Vault|ADR-0058|
 |Setting layer|Who gave a setting its value, weak to strong: code, configuration, platform, plan, tenant, unit, user (`SettingLayer`); the strongest layer with a value wins. Not a module project layer|-|ADR-0058|
+|Setting origin|What a settings screen tells about a value: set by the app, the platform or the tenant, and locked by whom (`SettingOrigin`); the layers code and configuration are both "app"|-|ADR-0058|
+|Settings place · section|The page with all settings of an organisation (`/settings`) or of the platform (`/platform-settings`) · one module's own form in it, listed by the app|-|ADR-0058, `@moderato-dev/shell`|
 |App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 
 ## Framework work

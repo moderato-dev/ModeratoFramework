@@ -5,6 +5,7 @@ using Banking.Application.Contracts.Accounts;
 using Banking.IntegrationTests.Fixtures;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Contracts;
 using Moderato.Testing.Integration;
 
 namespace Banking.IntegrationTests.Accounts;
@@ -34,6 +35,25 @@ public sealed class ChangingAccountLimits(
             services => Task.FromResult(
                 services.GetRequiredService<IOptionsSnapshot<AccountLimitSettings>>().Value.MaxAccountsPerCustomer));
         Assert.Equal(5, maximum);
+    }
+
+    [Fact]
+    public async Task An_admin_sees_the_limit_and_that_it_is_the_default_of_the_app()
+    {
+        using var admin = api.Client(BankingApi.Acme, "admin-1", BankingPermissions.SettingsManageTenant);
+
+        using var response = await admin.GetAsync(
+            new Uri(Route, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            new()
+            {
+                MaxAccountsPerCustomer = 5,
+                MaxAccountsPerCustomerOrigin = new() { SetIn = SettingSource.App, LockedBy = null },
+                HighestMaxAccountsPerCustomer = AccountLimitSettings.HighestMaxAccountsPerCustomer,
+            },
+            await response.Content.ReadFromJsonAsync<AccountLimitsResponse>(TestContext.Current.CancellationToken));
     }
 
     [Fact]

@@ -67,7 +67,7 @@ Native options; a module never references `Moderato.Modules.Settings`.
 |-|-|
 |Handler, subscriber, job|`IOptionsSnapshot<T>.Value`: the values of the scope's tenant, the same for the whole scope|
 |Singleton|`IOptionsMonitor<T>.Get(tenantId.ToString())`; `.CurrentValue` is the platform's value|
-|Screen of an admin|`ISettingInspector.Inspect((MySettings s) => s.X)`: `Value`, `SetIn` (layer), `IsLocked` + `LockedBy`, `Limit`. Map it to what the screen shows (contracts do not see `SettingLayer`); locked = read-only with the reason, never hidden|
+|Screen of an admin|`ISettingInspector.Inspect((MySettings s) => s.X)`: `Value`, `SetIn` (layer), `IsLocked` + `LockedBy`, `Limit`. `.ToOrigin()` = who set and locked it, for the response; the screen: `react-frontend` [settings-screens.md](../../../../moderato-react/skills/react-frontend/references/settings-screens.md)|
 |Never|`IOptions<T>` (would not follow a change: `.Value` throws)|
 
 The domain gets the value as an argument, never the options: `Account.Open(customer, openAccounts, limits.Value.MaxAccountsPerCustomer, …)` ([example-application-api.md](example-application-api.md)).

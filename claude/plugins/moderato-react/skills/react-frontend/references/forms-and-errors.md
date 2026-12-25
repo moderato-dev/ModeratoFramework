@@ -45,6 +45,7 @@ const form = useForm({
 |`fieldConstraints(schema.shape.x)`|`isRequired`, `maxLength` for the field contract|
 |`<FormErrorSummary form={form} title={…} />`|Every wrong field of the last submit, in field order (test id `error-summary`); nothing before a submit|
 |`<FileUploadField path={…} … />`|A file in a form: the value is the file ID, `''` while it is not ready or refused, `null` without a file ([shell.md](shell.md))|
+|`<SecretSettingField isSet={…} … />` · `useSettingField()`|A write-only secret · where a setting comes from ([settings-screens.md](settings-screens.md))|
 |`canSave(form)`|Not default values and not submitting|
 |`<FormProblem error={save.error} />`|The failed save as one message (`Alert`, `live="assertive"`, `traceId` reference); scrolls into view on each new failure, so a button far below it needs nothing extra; nothing without an error|
 
