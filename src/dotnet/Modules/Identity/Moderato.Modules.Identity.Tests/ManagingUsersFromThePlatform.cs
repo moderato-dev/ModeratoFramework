@@ -21,6 +21,8 @@ public sealed class ManagingUsersFromThePlatform(
     SignUpDatabase database
 ) : IClassFixture<SignUpDatabase>
 {
+    private const string Identity = "/api/moderato/identity";
+
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -40,6 +42,63 @@ public sealed class ManagingUsersFromThePlatform(
         Assert.Equal(["ada"], users.Items.Select(user => user.DisplayName));
         await data.AssertProblemAsync(HttpStatusCode.Forbidden, "tenancy.tenant-required");
         await fromTenant.AssertStatusAsync(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Outside_a_tenant_an_admin_with_the_right_manages_the_accounts_of_no_tenant_only()
+    {
+        await using var app = await StartAsync();
+        using var platform = await PlatformAdminAsync(app, "outside", role: "users-admin");
+        using var colleague = await PlatformAdminAsync(app, "outside-colleague", "users-admin", "Colleague");
+        using var creator = await PlatformAdminAsync(app, "outside-creator");
+        using var member = await MemberAsync(app, await CreateTenantAsync(creator, "outside"), "gina");
+
+        var access = await ReadAsync<UserAccessResponse>(platform, HttpMethod.Get, $"{Identity}/users/access");
+        var users = await ReadAsync<PagedResult<UserListItem>>(platform, new HttpMethod("QUERY"),
+            $"{Identity}/users",
+            new { pageSize = 100 });
+        var other = Assert.Single(users.Items, user => user.DisplayName == "Colleague");
+        using var disabled = await platform.SendJsonAsync(
+            HttpMethod.Post,
+            $"{Identity}/users/{other.AppUserId}/disable");
+        using var during = await colleague.FetchAsync("/me");
+
+        Assert.True(access.CanRead);
+        Assert.DoesNotContain(users.Items, user => user.DisplayName == "gina");
+        await disabled.AssertStatusAsync(HttpStatusCode.NoContent);
+        await during.AssertStatusAsync(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Outside_a_tenant_there_are_no_users_for_an_admin_without_the_right()
+    {
+        await using var app = await StartAsync();
+        using var platform = await PlatformAdminAsync(app, "without");
+
+        var access = await ReadAsync<UserAccessResponse>(platform, HttpMethod.Get, $"{Identity}/users/access");
+        using var users = await platform.SendJsonAsync(new HttpMethod("QUERY"), $"{Identity}/users", new { });
+
+        Assert.False(access.CanRead);
+        await users.AssertStatusAsync(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task A_user_without_a_tenant_has_an_own_account_too()
+    {
+        await using var app = await StartAsync();
+        using var platform = await PlatformAdminAsync(app, "own-account");
+
+        var account = await ReadAsync<OwnAccountResponse>(platform, HttpMethod.Get, $"{Identity}/account");
+        using var saved = await platform.SendJsonAsync(
+            HttpMethod.Put,
+            $"{Identity}/account/profile",
+            new { name = account.Name, language = (string?)null, timeZone = "Europe/Brussels", fields = new { } },
+            account.Version);
+        using var sessions = await platform.FetchAsync($"{Identity}/account/sessions");
+
+        Assert.Equal("Platform admin", account.Name);
+        await saved.AssertStatusAsync(HttpStatusCode.OK);
+        await sessions.AssertStatusAsync(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -128,17 +187,21 @@ public sealed class ManagingUsersFromThePlatform(
         Assert.False(Assert.Single((await UsersAsync(platform, tenant)).Items).IsEnabled);
     }
 
-    private static async Task<Browser> PlatformAdminAsync(IdentityApp app, string subject, string role = "platform")
+    private static async Task<Browser> PlatformAdminAsync(
+        IdentityApp app,
+        string subject,
+        string role = "platform",
+        string name = "Platform admin")
     {
         await using (var scope = app.Services.CreateAsyncScope())
         {
             Assert.True(await scope.ServiceProvider.GetRequiredService<IAppUserStore>().CreateAsync(
-                new AppUser(AppUserId.New(app.Time), "Platform admin") { Roles = [role] },
+                new AppUser(AppUserId.New(app.Time), name) { Roles = [role] },
                 new UserLoginInfo(IdentityApp.OidcLoginProvider(app), subject, null),
                 Cancel));
         }
 
-        return await app.SignedInBrowserAsync(new FakeOidcUser(subject, "Platform admin"));
+        return await app.SignedInBrowserAsync(new FakeOidcUser(subject, name));
     }
 
     private static Task<Browser> MemberAsync(IdentityApp app, Guid tenant, string name, string? email = null) =>
@@ -166,6 +229,13 @@ public sealed class ManagingUsersFromThePlatform(
         return (await response.Content.ReadFromJsonAsync<PagedResult<UserListItem>>(Cancel))!;
     }
 
+    private static async Task<T> ReadAsync<T>(Browser browser, HttpMethod method, string path, object? body = null)
+    {
+        using var response = await browser.SendJsonAsync(method, path, body);
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+        return (await response.Content.ReadFromJsonAsync<T>(Cancel))!;
+    }
+
     private static Task<HttpResponseMessage> SearchAsync(Browser browser, Guid tenant) =>
         browser.SendJsonAsync(new HttpMethod("QUERY"), $"/api/moderato/tenants/{tenant}/users", new { });
 
@@ -176,6 +246,12 @@ public sealed class ManagingUsersFromThePlatform(
         identity => identity
             .AddRole("admin", RoleLevels.Tenant, IdentityPermissions.All)
             .AddRole("platform", RoleLevels.App, TenantsPermissions.All)
+            .AddRole(
+                "users-admin",
+                RoleLevels.App,
+                IdentityPermissions.UsersRead,
+                IdentityPermissions.UsersDisable,
+                IdentityPermissions.UsersEnable)
             .AddRole("teller", RoleLevels.Tenant)
             .AddRole("auditor", RoleLevels.Tenant),
         IdentityApp.OpenSignIn,
@@ -189,7 +265,7 @@ public sealed class ManagingUsersFromThePlatform(
                 .ReserveOldSlugs());
             builder.AddIdentityModule(identity =>
             {
-                identity.UseSqlServer(database.Database.ConnectionString).UseUsersPerTenant();
+                identity.UseSqlServer(database.Database.ConnectionString).UseUsersPerTenant().AddAccountPage(_ => { });
                 if (hasManagedRoles)
                     identity.ManageRoles(roles => roles.UseTenantAdminRole("admin"));
             });

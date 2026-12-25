@@ -6,6 +6,45 @@ import { assignRole, changeOwnPassword, completeIdentityAvatarUpload, copyRole, 
 /** Query keys start with 'identity': invalidate `identityQueries.all()` after a change of the module. */
 export const identityQueries = queryScope('identity');
 
+export const getOwnAccountQuery = () =>
+  identityQueries.queryOptions('getOwnAccount', (init) => getOwnAccount(init), []);
+
+export const saveOwnProfileMutation = (request?: ApiRequestInit) =>
+  identityQueries.mutationOptions('saveOwnProfile', (saveOwnProfileRequest: SaveOwnProfileRequest, init) =>
+    saveOwnProfile(saveOwnProfileRequest, { ...request, ...init }),
+  );
+
+export const changeOwnPasswordMutation = (request?: ApiRequestInit) =>
+  identityQueries.mutationOptions('changeOwnPassword', (changeOwnPasswordRequest: ChangeOwnPasswordRequest, init) =>
+    changeOwnPassword(changeOwnPasswordRequest, { ...request, ...init }),
+  );
+
+export const listOwnSessionsQuery = (params?: ListOwnSessionsParams) =>
+  identityQueries.queryOptions('listOwnSessions', (init) => listOwnSessions(params, init), [params]);
+
+export const endOwnSessionsMutation = (request?: ApiRequestInit) =>
+  identityQueries.mutationOptions('endOwnSessions', (_: ApiNoBody, init) =>
+    endOwnSessions({ ...request, ...init }),
+  );
+
+export const endOwnSessionMutation = (sessionId: string, request?: ApiRequestInit) =>
+  identityQueries.mutationOptions('endOwnSession', (_: ApiNoBody, init) =>
+    endOwnSession(sessionId, { ...request, ...init }),
+  );
+
+export const downloadOwnAvatarQuery = () =>
+  identityQueries.queryOptions('downloadOwnAvatar', (init) => downloadOwnAvatar(init), []);
+
+export const setOwnAvatarMutation = (request?: ApiRequestInit) =>
+  identityQueries.mutationOptions('setOwnAvatar', (setOwnAvatarRequest: SetOwnAvatarRequest, init) =>
+    setOwnAvatar(setOwnAvatarRequest, { ...request, ...init }),
+  );
+
+export const removeOwnAvatarMutation = (request?: ApiRequestInit) =>
+  identityQueries.mutationOptions('removeOwnAvatar', (_: ApiNoBody, init) =>
+    removeOwnAvatar({ ...request, ...init }),
+  );
+
 export const searchUsersQuery = (usersQuery: UsersQuery) =>
   identityQueries.queryOptions('searchUsers', (init) => searchUsers(usersQuery, init), [usersQuery]);
 
@@ -130,45 +169,6 @@ export const listAssignableUnitsQuery = (role: string, params?: ListAssignableUn
 export const copyRoleMutation = (role: string, request?: ApiRequestInit) =>
   identityQueries.mutationOptions('copyRole', (copyRoleRequest: CopyRoleRequest, init) =>
     copyRole(role, copyRoleRequest, { ...request, ...init }),
-  );
-
-export const getOwnAccountQuery = () =>
-  identityQueries.queryOptions('getOwnAccount', (init) => getOwnAccount(init), []);
-
-export const saveOwnProfileMutation = (request?: ApiRequestInit) =>
-  identityQueries.mutationOptions('saveOwnProfile', (saveOwnProfileRequest: SaveOwnProfileRequest, init) =>
-    saveOwnProfile(saveOwnProfileRequest, { ...request, ...init }),
-  );
-
-export const changeOwnPasswordMutation = (request?: ApiRequestInit) =>
-  identityQueries.mutationOptions('changeOwnPassword', (changeOwnPasswordRequest: ChangeOwnPasswordRequest, init) =>
-    changeOwnPassword(changeOwnPasswordRequest, { ...request, ...init }),
-  );
-
-export const listOwnSessionsQuery = (params?: ListOwnSessionsParams) =>
-  identityQueries.queryOptions('listOwnSessions', (init) => listOwnSessions(params, init), [params]);
-
-export const endOwnSessionsMutation = (request?: ApiRequestInit) =>
-  identityQueries.mutationOptions('endOwnSessions', (_: ApiNoBody, init) =>
-    endOwnSessions({ ...request, ...init }),
-  );
-
-export const endOwnSessionMutation = (sessionId: string, request?: ApiRequestInit) =>
-  identityQueries.mutationOptions('endOwnSession', (_: ApiNoBody, init) =>
-    endOwnSession(sessionId, { ...request, ...init }),
-  );
-
-export const downloadOwnAvatarQuery = () =>
-  identityQueries.queryOptions('downloadOwnAvatar', (init) => downloadOwnAvatar(init), []);
-
-export const setOwnAvatarMutation = (request?: ApiRequestInit) =>
-  identityQueries.mutationOptions('setOwnAvatar', (setOwnAvatarRequest: SetOwnAvatarRequest, init) =>
-    setOwnAvatar(setOwnAvatarRequest, { ...request, ...init }),
-  );
-
-export const removeOwnAvatarMutation = (request?: ApiRequestInit) =>
-  identityQueries.mutationOptions('removeOwnAvatar', (_: ApiNoBody, init) =>
-    removeOwnAvatar({ ...request, ...init }),
   );
 
 export const startIdentityAvatarUploadMutation = (request?: ApiRequestInit) =>

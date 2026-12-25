@@ -33,6 +33,8 @@
   "account.profile": "Profil",
   "account.name": "Nom",
   "account.nameRequired": "Saisissez un nom.",
+  "account.fieldRequired": "Remplissez « {label} ».",
+  "account.tooLong": "Trop long : utilisez au maximum {max} caractères.",
   "account.fromProvider": "Votre fournisseur de connexion gère ceci.",
   "account.email": "E-mail",
   "account.verified": "Vérifié",

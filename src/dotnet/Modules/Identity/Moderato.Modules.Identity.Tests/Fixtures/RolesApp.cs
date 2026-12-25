@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,29 +59,41 @@ internal sealed class RolesApp(
 
     public FakeTimeProvider Time => app.Time;
 
+    // The unit every request is behind the address of, as with UsePath<District>("/n/{district}").
+    public Guid? Here
+    {
+        get => Services.GetRequiredService<UnitAddress>().Unit;
+        set => Services.GetRequiredService<UnitAddress>().Unit = value;
+    }
+
     public static async Task<RolesApp> StartAsync(
         string connectionString,
         bool hasTenants = true,
         bool hasOwnRoles = true,
         Action<ManagedRolesBuilder>? roles = null,
         Action<DbContextOptionsBuilder>? database = null,
-        Action<IServiceCollection>? services = null)
+        Action<IServiceCollection>? services = null,
+        Action<ModeratoIdentityBuilder>? identity = null)
     {
         var level = hasTenants ? RoleLevels.Tenant : RoleLevels.App;
         return new RolesApp(await IdentityApp.StartAsync(
-            identity => identity
-                .AddRole(
-                    "admin",
-                    level,
-                    [.. IdentityPermissions.All, IdentityApp.ReadAccounts, IdentityApp.OpenAccounts])
-                .AddRole("helper", level, [.. IdentityPermissions.All, IdentityApp.ReadAccounts])
-                .AddRole("teller", level)
-                .AddRole("auditor", level | RoleLevels.Unit)
-                .AddRole("unit-admin", RoleLevels.Unit, UnitAdminPermissions)
-                .AddRole("local-admin", RoleLevels.Unit | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
-                .AddRole("tenant-only", level | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
-                .AddRole("guest", RoleLevels.Unit | RoleLevels.ThisLevelOnly, IdentityApp.ReadAccounts)
-                .AddRole("operator", RoleLevels.App, IdentityApp.ReadAccounts),
+            all =>
+            {
+                identity?.Invoke(all);
+                all
+                    .AddRole(
+                        "admin",
+                        level,
+                        [.. IdentityPermissions.All, IdentityApp.ReadAccounts, IdentityApp.OpenAccounts])
+                    .AddRole("helper", level, [.. IdentityPermissions.All, IdentityApp.ReadAccounts])
+                    .AddRole("teller", level)
+                    .AddRole("auditor", level | RoleLevels.Unit)
+                    .AddRole("unit-admin", RoleLevels.Unit, UnitAdminPermissions)
+                    .AddRole("local-admin", RoleLevels.Unit | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
+                    .AddRole("tenant-only", level | RoleLevels.ThisLevelOnly, UnitAdminPermissions)
+                    .AddRole("guest", RoleLevels.Unit | RoleLevels.ThisLevelOnly, IdentityApp.ReadAccounts)
+                    .AddRole("operator", RoleLevels.App, IdentityApp.ReadAccounts);
+            },
             IdentityApp.OpenSignIn,
             store: builder =>
             {
@@ -88,6 +101,9 @@ internal sealed class RolesApp(
                 builder.Services.AddModeratoETags();
                 builder.Services.AddModeratoUnits();
                 builder.Services.AddSingleton<IUnitTree, DistrictAndBranch>();
+                builder.Services.AddSingleton<UnitAddress>();
+                builder.Services.AddSingleton<IStartupFilter>(
+                    provider => provider.GetRequiredService<UnitAddress>());
                 builder.AddIdentityModule(identity =>
                 {
                     identity.UseSqlServer(connectionString).ManageRoles(managed =>
@@ -386,4 +402,25 @@ public sealed class DistrictAndBranch : IUnitTree
     public void Evict()
     {
     }
+}
+
+internal sealed class UnitAddress : IStartupFilter
+{
+    public Guid? Unit { get; set; }
+
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.Use(async (context, call) =>
+        {
+            if (Unit is { } unit)
+            {
+                var tree = context.RequestServices.GetRequiredService<IUnitTree>().GetNow();
+                context.RequestServices.GetRequiredService<UnitContextAccessor>().Set(
+                    UnitPath.Find(tree, UnitId.From(unit))!);
+            }
+
+            await call(context);
+        });
+        next(app);
+    };
 }

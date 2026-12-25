@@ -27,7 +27,7 @@ internal sealed class UserGuard(
             if (!given.Exists(units.Contains))
                 return (UserGuardError)new UserNotFoundError(userId);
 
-            if (!given.TrueForAll(units.Contains))
+            if (await reach.GetHeldAsync(permission, cancellationToken) is { } held && !given.TrueForAll(held.Contains))
                 return (UserGuardError)new UserOnOtherUnitsError(userId);
         }
 

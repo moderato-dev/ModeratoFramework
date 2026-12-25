@@ -37,6 +37,15 @@ public static class InboxEndpointRouteBuilderExtensions
                         user, tenant, archived ?? false, skip ?? 0, take ?? 20, context.RequestAborted)).ToResponse())))
             .WithName("ListNotificationInbox")
             .Produces<InboxListResponse>();
+        group.MapGet(
+                "/{id:guid}",
+                Task<IResult> (Guid id, HttpContext context) => ForUser(context, async (user, tenant, service) =>
+                    await service.GetAsync(user, tenant, id, context.RequestAborted) is { } item
+                        ? TypedResults.Ok(item.ToResponse())
+                        : Problems.From(new InboxErrors.NotFound(id))))
+            .WithName("GetNotification")
+            .Produces<InboxItemResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
         group.MapPost(
                 "/{id:guid}/read",
                 (Guid id, InboxDeviceRequest? request, HttpContext context) => ForItem(

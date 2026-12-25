@@ -27,7 +27,7 @@ internal sealed class CopyRoleEndpoint : IEndpoint
                     }))
            .WithName("CopyRole")
            .WithSummary("Copies a role, static or own, to a new own role.")
-           .RequireAuthorization(IdentityPermissions.RolesCopy)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesCopy)
            .Audited("audit.identity.role-copied")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)

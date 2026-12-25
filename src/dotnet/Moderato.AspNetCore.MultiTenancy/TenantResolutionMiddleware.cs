@@ -50,14 +50,15 @@ internal static partial class TenantResolutionMiddleware
         var isSignedIn = context.User.Identity?.IsAuthenticated == true;
         if (named.Tenant is not { } tenant)
         {
-            if (isSignedIn)
+            if (isSignedIn && !IsForPlatformUser(context, options.ClaimType))
             {
                 await Problems.Create(StatusCodes.Status403Forbidden, TenancyProblemCodes.TenantRequired,
                     "This request needs a tenant and names none.").ExecuteAsync(context);
                 return;
             }
 
-            await next(context);   // anonymous: host scope; authorization answers 401 on protected endpoints
+            // Host scope: a user of the platform, or anonymous (authorization answers 401 on protected endpoints).
+            await next(context);
             return;
         }
 
@@ -79,6 +80,10 @@ internal static partial class TenantResolutionMiddleware
         accessor.Set(tenant);
         await next(context);
     };
+
+    private static bool IsForPlatformUser(HttpContext context, string claimType) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<AllowPlatformUserMetadata>() is not null
+        && !context.User.HasClaim(claim => claim.Type == claimType);
 
     private static bool IsMember(HttpContext context, string claimType, TenantId tenant) =>
         context.User.FindAll(claimType).Any(claim => TenantId.TryParse(claim.Value, null, out var id) && id == tenant);

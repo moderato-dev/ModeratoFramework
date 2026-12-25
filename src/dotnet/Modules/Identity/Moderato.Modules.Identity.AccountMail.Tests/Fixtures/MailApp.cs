@@ -32,7 +32,10 @@ internal sealed class MailApp(
 
     public RecordedMail Mails => mails;
 
-    public static async Task<MailApp> StartAsync(string connectionString, bool hasAccountMails = true, bool hasRecordedMail = true)
+    public static async Task<MailApp> StartAsync(
+        string connectionString,
+        bool hasAccountMails = true,
+        bool hasRecordedMail = true)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var recorded = new RecordedMail(time);

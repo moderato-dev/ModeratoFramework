@@ -1,0 +1,6 @@
+{
+  "notifications.channels.mail": "Email",
+  "@notifications.channels.mail": { "description": "The name of the mail channel in the notification preferences." },
+  "notifications.mail.digest-subject": "{count} unread notifications",
+  "@notifications.mail.digest-subject": { "description": "Subject of the summary mail; count = the number of notifications." }
+}

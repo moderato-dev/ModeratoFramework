@@ -18,6 +18,13 @@ internal static class PermissionOnUnitExtensions
             .AddRequirements(new PermissionOnUnitRequirement(permission))
             .Build());
 
+    // For the tenant (or app), also behind the address of a unit: a role is there for every unit.
+    public static RouteHandlerBuilder RequirePermissionOnTenant(this RouteHandlerBuilder builder, string permission) =>
+        builder.RequireAuthorization(new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .AddRequirements(new PermissionOnTenantRequirement(permission))
+            .Build());
+
     // For the tenant (or app), or on at least one unit: the use case limits itself to those units.
     public static RouteHandlerBuilder RequirePermissionOnAnyLevel(
         this RouteHandlerBuilder builder,
@@ -30,7 +37,28 @@ internal static class PermissionOnUnitExtensions
 
 internal sealed record PermissionOnUnitRequirement(string Permission) : IAuthorizationRequirement;
 
+internal sealed record PermissionOnTenantRequirement(string Permission) : IAuthorizationRequirement;
+
 internal sealed record PermissionOnAnyLevelRequirement(string Permission) : IAuthorizationRequirement;
+
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Performance",
+    "CA1812",
+    Justification = "Created by dependency injection.")]
+internal sealed class PermissionOnTenantHandler(
+    IOptions<PermissionOptions> options
+) : AuthorizationHandler<PermissionOnTenantRequirement>
+{
+    protected override Task HandleRequirementAsync(
+        AuthorizationHandlerContext context,
+        PermissionOnTenantRequirement requirement)
+    {
+        if (context.User.HasClaim(options.Value.ClaimType, requirement.Permission))
+            context.Succeed(requirement);
+
+        return Task.CompletedTask;
+    }
+}
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",

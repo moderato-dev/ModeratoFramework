@@ -12,6 +12,11 @@ export interface OwnLogin {
   /** The sign-in scheme. */
   scheme: string;
   /**
+     * The identity provider, when the scheme knows several.
+     * @nullable
+     */
+  issuer?: string | null;
+  /**
      * The name of the provider, if it has one.
      * @nullable
      */

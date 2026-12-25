@@ -275,3 +275,6 @@ override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.Equals(object? obj)
 override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.GetHashCode() -> int
 override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.ToString() -> string!
 static Moderato.Modules.Tenants.Contracts.TenantsPermissions.Platform.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override sealed Moderato.Modules.Tenants.Contracts.NoOwnTenantError.Equals(Moderato.Results.NotFoundError? other) -> bool
+static Moderato.Modules.Tenants.Contracts.NoOwnTenantError.operator !=(Moderato.Modules.Tenants.Contracts.NoOwnTenantError? left, Moderato.Modules.Tenants.Contracts.NoOwnTenantError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.NoOwnTenantError.operator ==(Moderato.Modules.Tenants.Contracts.NoOwnTenantError? left, Moderato.Modules.Tenants.Contracts.NoOwnTenantError? right) -> bool

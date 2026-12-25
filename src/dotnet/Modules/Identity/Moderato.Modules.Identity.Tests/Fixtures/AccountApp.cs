@@ -37,6 +37,8 @@ internal sealed class AccountApp(
 
     public IServiceProvider Services => app.Services;
 
+    public FakeTimeProvider Time => time;
+
     public static async Task<AccountApp> StartAsync(string connectionString)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));

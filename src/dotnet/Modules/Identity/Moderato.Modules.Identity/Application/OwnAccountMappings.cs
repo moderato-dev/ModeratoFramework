@@ -57,9 +57,14 @@ internal static class OwnAccountMappings
     };
 
     // The provider of an OpenID Connect login is "<scheme>|<issuer>".
-    private static OwnLogin ToOwnLogin(UserLoginInfo login) => new()
+    private static OwnLogin ToOwnLogin(UserLoginInfo login)
     {
-        Scheme = login.LoginProvider.Split('|')[0],
-        Name = login.ProviderDisplayName,
-    };
+        var parts = login.LoginProvider.Split('|', 2);
+        return new OwnLogin
+        {
+            Scheme = parts[0],
+            Issuer = parts.ElementAtOrDefault(1),
+            Name = login.ProviderDisplayName,
+        };
+    }
 }

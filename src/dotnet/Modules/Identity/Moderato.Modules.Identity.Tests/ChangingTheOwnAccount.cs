@@ -130,6 +130,7 @@ public sealed class ChangingTheOwnAccount(
         const string userName = "sessions@contoso.test";
         await using var app = await StartAsync();
         using var browser = await SignInAsync(app, userName);
+        app.Time.Advance(TimeSpan.FromSeconds(1));
         using var phone = await app.SignInAsync(userName);
 
         using var listed = await browser.FetchAsync("/api/moderato/identity/account/sessions");
