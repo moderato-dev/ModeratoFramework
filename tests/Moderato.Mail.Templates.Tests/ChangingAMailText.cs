@@ -250,7 +250,8 @@ public sealed class ChangingAMailText
         DateTimeOffset PlacedAt,
         IReadOnlyList<OrderLine> Lines,
         string OrderLink
-    ) : IMailTemplate<OrderPlaced>, IMarkdownMail
+    ) : IMailTemplate<OrderPlaced>,
+        IMarkdownMail
     {
         static string IMailTemplate<OrderPlaced>.Name => Order;
 
