@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application handlers: resource-based authorization (load the resource, ask IAuthorizationService).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- The authorization core (IAuthorizationService, handlers, requirements) without the web framework: application layers and worker hosts. -->
     <PackageReference Include="Microsoft.AspNetCore.Authorization" />

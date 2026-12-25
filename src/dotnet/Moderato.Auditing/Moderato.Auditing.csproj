@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project and the host: the ambient audit scope, its carrier for messages and jobs, and the audit outbox.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />

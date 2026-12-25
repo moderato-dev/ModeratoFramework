@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the in-process transport of a modular monolith, for flow tests and local runs.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
   </ItemGroup>

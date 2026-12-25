@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Infrastructure: the durable outbox and inbox stores over the module's DbContext on SQL Server.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- SQL Server only: the lease is one UPDATE ... OUTPUT with READPAST/UPDLOCK/ROWLOCK, the order key a HiLo sequence. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />

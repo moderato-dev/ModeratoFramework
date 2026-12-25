@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the Azure Service Bus transport (a topic per publishing module, a subscription per consumer).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.ServiceBus" />
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />

@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: keeps the values of secret settings in Azure Key Vault.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Security.KeyVault.Secrets" />
     <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />

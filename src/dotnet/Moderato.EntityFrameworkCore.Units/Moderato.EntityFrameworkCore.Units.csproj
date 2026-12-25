@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Infrastructure of apps with units: unit key column, index, query filter and save guard.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <!-- The commands of ExecuteUpdate and ExecuteDelete: refused in an archived unit. -->

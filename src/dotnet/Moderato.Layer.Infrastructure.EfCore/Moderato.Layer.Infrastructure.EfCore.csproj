@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>For Infrastructure.Database: typed IDs, concurrency, tenant isolation, outbox and migrations on EF Core and SQL Server.</Description>
     <!-- Meta-package: no code, only dependencies on its parts. -->
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>

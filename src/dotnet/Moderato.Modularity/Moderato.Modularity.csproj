@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project and the host: IModule and AddModule&lt;T>(), explicit module installation in order.</Description>
+  </PropertyGroup>
 </Project>

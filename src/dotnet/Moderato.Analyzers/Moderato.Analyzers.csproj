@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>Moderato analyzers: Moderato conventions as build errors (results never ignored, exhaustive error switches, module layering).</Description>
     <TargetFramework>netstandard2.0</TargetFramework>
     <IsRoslynComponent>true</IsRoslynComponent>
     <ModeratoPackRoslynComponentDependsOn>ModeratoAddCodeFixes</ModeratoPackRoslynComponentDependsOn>

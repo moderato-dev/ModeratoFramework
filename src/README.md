@@ -35,7 +35,7 @@ Per package docs (also the package README): same folder, `<Package>.md`.
 ```bash
 node scripts/new-package.mjs Jobs.InMemory --ref Jobs.Abstractions   # --analyzer | --meta, --no-tests
 ```
-Creates the project, public API files, test project and doc (a `Modules.*` package in its module's folder; `scripts/tests/module-folders.test.mjs` checks the place, `module-frontends.test.mjs` that of its npm package), adds it to `Moderato.slnx` and `Sdk.props`. A package needs a level first (ADR-0042): the level table lives only in `scripts/lib/packages.mjs`; `scripts/tests/package-levels.test.mjs` fails on a reference to a higher level or a same-level reference the rule forbids, over every csproj and `package.json`. Then: row in `overview.md`.
+Creates the project, public API files, test project and doc (a `Modules.*` package in its module's folder; `scripts/tests/module-folders.test.mjs` checks the place, `module-frontends.test.mjs` that of its npm package), adds it to `Moderato.slnx` and `Sdk.props`. A package needs a level first (ADR-0042): the level table lives only in `scripts/lib/packages.mjs`; `scripts/tests/package-levels.test.mjs` fails on a reference to a higher level or a same-level reference the rule forbids, over every csproj and `package.json`. The same test checks that the `<Description>` starts with the project layer the package is for ("For Domain.Shared, contracts: ..."); the skeleton has a placeholder to replace. Then: row in `overview.md`.
 
 Does the package open a door (ADR-0063)? Mark it in its csproj with the line that adds it; a host with the package but without that line warns at start (`Moderato.ServiceDefaults`):
 ```xml

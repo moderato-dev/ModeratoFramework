@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For test projects: convention tests for a module by reflection, no external architecture library.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3.assert" />
     <!-- The rules name framework types: AggregateRoot, DomainError, IIntegrationEvent, PagedResult, IMessagingRegistry, IJobRegistry. -->

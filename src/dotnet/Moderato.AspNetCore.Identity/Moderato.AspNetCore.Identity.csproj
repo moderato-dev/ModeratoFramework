@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host: app users, logins, sign-in policies, roles and persona sign-in on ASP.NET Core Identity.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- The session every sign-in scheme ends in (ADR-0026, ADR-0036). -->

@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Domain.Shared, Domain, contracts and Application: results for business operations and DomainError kinds. BCL only.</Description>
+  </PropertyGroup>
 </Project>

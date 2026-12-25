@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For contracts and clients of the tenant module: ITenantDirectory and API types.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../Moderato.Contracts/Moderato.Contracts.csproj" />
     <ProjectReference Include="../../../Moderato.MultiTenancy.Primitives/Moderato.MultiTenancy.Primitives.csproj" />

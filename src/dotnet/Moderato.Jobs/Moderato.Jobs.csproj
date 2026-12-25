@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project and the host: the adapter-agnostic job runtime (registration, scheduler, executor).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />

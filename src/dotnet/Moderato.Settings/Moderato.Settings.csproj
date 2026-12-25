@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project and the host: a module's settings as layered native options (code, configuration, platform, tenant).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- ISettingsWriter, SettingLayer. -->
     <ProjectReference Include="../Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />

@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Domain project: the aggregate base class and the domain-event marker. BCL only.</Description>
+  </PropertyGroup>
 </Project>

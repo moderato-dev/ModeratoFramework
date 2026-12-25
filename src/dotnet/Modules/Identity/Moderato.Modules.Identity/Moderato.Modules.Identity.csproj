@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the identity module, with the app users of oidc and persona sign-ins and the in-app accounts of local.</Description>
+  </PropertyGroup>
   <!--
     The identity module (ADR-0062): ASP.NET Core Identity on EF Core (SQL Server) in schema `identity` stores the app users of
     every sign-in scheme; its migrations are in Moderato.Modules.Identity.Migrations.
