@@ -51,7 +51,7 @@ public sealed class ConnectingAnAiClient(
         using var http = ClientFor(app, "https://app.test/mcp");
         http.DefaultRequestHeaders.Authorization = new("Bearer", tokens.AccessToken);
 
-        await using var client = await McpClient.CreateAsync(
+        await using var client = await ModelContextProtocol.Client.McpClient.CreateAsync(
             new HttpClientTransport(
                 new HttpClientTransportOptions
                 {

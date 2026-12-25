@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Threading.Channels;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -145,7 +146,7 @@ public sealed class AnsweringACall
             var answer = await client.CallToolAsync("export_orders", progress: reported, cancellationToken: Cancel);
 
             Assert.Equal("exported", UsingToolsWithPermissions.TextOf(answer));
-            Assert.Equal(["Reading", "Writing"], reported.Messages);
+            Assert.Equal(["Reading", "Writing"], (await reported.NextAsync(2)).Order());
         });
 
     [Fact]
@@ -188,13 +189,14 @@ public sealed class AnsweringACall
         string Solution
     );
 
-    // Progress<T> posts to another thread; the test needs every report before the answer is read.
+    // The client handles notifications side by side: a report can come after a later one, or after the answer.
     private sealed class Reported : IProgress<ProgressNotificationValue>
     {
-        private readonly List<string?> _messages = [];
+        private readonly Channel<string?> _messages = Channel.CreateUnbounded<string?>();
 
-        public IReadOnlyList<string?> Messages => _messages;
+        public async Task<IReadOnlyList<string?>> NextAsync(int count) =>
+            await _messages.Reader.ReadAllAsync(Cancel).Take(count).ToListAsync(Cancel);
 
-        public void Report(ProgressNotificationValue value) => _messages.Add(value.Message);
+        public void Report(ProgressNotificationValue value) => _messages.Writer.TryWrite(value.Message);
     }
 }

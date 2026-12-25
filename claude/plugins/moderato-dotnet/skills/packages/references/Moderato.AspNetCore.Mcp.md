@@ -77,7 +77,7 @@ public Task<Result<AccountOpened, OpenAccountError>> OpenAccount(CustomerId cust
 ## Annotations
 The effect of a permission group tells the client which tools only read and which destroy; clients ask their user first.
 ```csharp
-builder.AddAuthorizationServerModule(server => server
+builder.AddAuthorizationServerModule(server => server   // with UseMcpClients(...), as on its page
     .AddPermissionGroup("read", PermissionEffect.Reads, BankingPermissions.AccountsRead)
     .AddPermissionGroup("decide", PermissionEffect.Destroys, BankingPermissions.AccountsClose));
 ```
