@@ -105,7 +105,11 @@ public sealed class ChangingTheOwnTenantProfile(
         using var noTenant = await platform.GetAsync(TenantsApp.Url("/current"), Token);
 
         Assert.Equal(other.Name, untouched!.Name);
-        Assert.False(noTenant.IsSuccessStatusCode);
+        using var noTenantChange = await Change(
+            app.CreateClient(null, TenantsPermissions.ProfileEdit), 1, "Mine", null, null);
+
+        await noTenant.AssertStatusAsync(HttpStatusCode.NotFound);
+        await noTenantChange.AssertStatusAsync(HttpStatusCode.NotFound);
     }
 
     private static HttpClient Editor(TenantsApp app, TenantResponse tenant) =>

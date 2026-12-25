@@ -145,6 +145,8 @@ describe('The admin area', () => {
     await renderApp('/admin', 'nl');
 
     expect(await screen.findByTestId('admin-users')).toHaveTextContent('Gebruikers');
+    expect(screen.getByTestId('admin-settings')).toHaveTextContent('Instellingen');
+    expect(screen.getByTestId('admin-settings')).toHaveTextContent('Naam, contact en bestellingen');
     expect(screen.getByTestId('admin-settings-open')).toHaveAttribute('href', '/settings');
     expect(screen.queryByTestId('admin-roles')).not.toBeInTheDocument();
     expect(screen.getByTestId('nav-admin')).toHaveTextContent('Beheer');

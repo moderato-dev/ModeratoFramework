@@ -61,9 +61,14 @@ internal union ReleaseSlugError(
     TenantSlugInUseError,
     ConcurrencyConflictError);
 
+internal union OwnTenantProfileError(
+    NoOwnTenantError,
+    TenantNotFoundError);
+
 internal union ChangeTenantProfileError(
     InvalidTenantNameError,
     InvalidTenantContactError,
+    NoOwnTenantError,
     TenantNotFoundError,
     StaleVersionError,
     ConcurrencyConflictError)

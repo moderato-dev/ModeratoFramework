@@ -47,7 +47,9 @@ export const features = [
     {
       id: 'settings',
       label: 'Settings',
-      description: { label: 'Name and contact of the organisation.' },
+      labelKey: 'admin.settings.title',
+      namespace: 'app',
+      description: { label: 'Name and contact of the organisation.', labelKey: 'admin.settings.description' },
       to: '/settings',
       permission: 'tenants.profile.read',
     },

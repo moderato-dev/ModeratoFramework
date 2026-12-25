@@ -38,7 +38,9 @@ export const features = [
     {
       id: 'settings',
       label: 'Settings',
-      description: { label: 'Name, contact and orders of the organisation.' },
+      labelKey: 'admin.settings.title',
+      namespace: 'app',
+      description: { label: 'Name, contact and orders of the organisation.', labelKey: 'admin.settings.description' },
       to: '/settings',
       permission: (granted) =>
         granted.has('tenants.profile.read') || granted.has('reservations.settings.manage-tenant'),

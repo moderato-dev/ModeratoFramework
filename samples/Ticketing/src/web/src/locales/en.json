@@ -16,5 +16,7 @@
   "nav./audit": "Audit log",
   "nav./admin": "Administration",
   "nav./settings": "Settings",
-  "nav./platform-settings": "Platform settings"
+  "nav./platform-settings": "Platform settings",
+  "admin.settings.title": "Settings",
+  "admin.settings.description": "Name, contact and orders of the organisation."
 }

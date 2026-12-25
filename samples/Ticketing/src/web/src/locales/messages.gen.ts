@@ -34,6 +34,10 @@ export interface AppMessages {
   'nav./settings': NoParameters;
   /** Platform settings */
   'nav./platform-settings': NoParameters;
+  /** Settings */
+  'admin.settings.title': NoParameters;
+  /** Name, contact and orders of the organisation. */
+  'admin.settings.description': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

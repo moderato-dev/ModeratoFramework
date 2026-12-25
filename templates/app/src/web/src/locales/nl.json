@@ -4,5 +4,9 @@
   "signOut": "Afmelden",
   //#endif
   "home.title": "Welkom",
-  "home.body": "Dit is de startpagina van de app."
+  "home.body": "Dit is de startpagina van de app.",
+  //#if (tenantDb && bff)
+  "admin.settings.title": "Instellingen",
+  "admin.settings.description": "Naam en contact van de organisatie."
+  //#endif
 }

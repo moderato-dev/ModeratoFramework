@@ -12,6 +12,12 @@ export interface AppMessages {
   'home.title': NoParameters;
   /** This is the start page of the app. */
   'home.body': NoParameters;
+  //#if (tenantDb && bff)
+  /** Settings */
+  'admin.settings.title': NoParameters;
+  /** Name and contact of the organisation. */
+  'admin.settings.description': NoParameters;
+  //#endif
 }
 
 declare module '@moderato-dev/i18n' {

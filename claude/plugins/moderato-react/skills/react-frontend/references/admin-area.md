@@ -15,7 +15,11 @@ tenantSettings([organisationSettingsSection, orderSettingsSection]),
 adminArea([
   usersAdminPart,   // @moderato-dev/module-identity: /users
   rolesAdminPart,   // /roles
-  { id: 'settings', label: 'Settings', to: '/settings', permission: 'tenants.profile.read' },
+  {
+    id: 'settings', label: 'Settings', labelKey: 'admin.settings.title', namespace: 'app',
+    description: { label: 'Name and contact of the organisation.', labelKey: 'admin.settings.description' },
+    to: '/settings', permission: 'tenants.profile.read',
+  },
 ]),
 ```
 |Part|From|Screen|

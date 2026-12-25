@@ -28,7 +28,7 @@ public static class AppRoles
                 [
                     .. IdentityPermissions.All,
 #if (tenantDb)
-                    // The name and contact of the own organisation; the platform role has them through All.
+                    // The name and contact of the own organisation; not the platform role, which has no tenant of its own.
                     TenantsPermissions.ProfileRead,
                     TenantsPermissions.ProfileEdit,
 #endif
@@ -37,7 +37,7 @@ public static class AppRoles
                     AuditPermissions.SecurityRead,
                 ])
 #if (tenantDb)
-            .AddRole(Platform, RoleLevels.App, [.. TenantsPermissions.All])
+            .AddRole(Platform, RoleLevels.App, [.. TenantsPermissions.Platform])
 #endif
             .AddRole(Viewer, RoleLevels.Tenant);
     }

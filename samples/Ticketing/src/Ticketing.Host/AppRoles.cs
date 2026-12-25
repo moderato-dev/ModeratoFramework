@@ -47,6 +47,6 @@ public static class AppRoles
             .AddRole(
                 Platform,
                 RoleLevels.App,
-                [.. TenantsPermissions.All, ReservationsPermissions.SettingsManagePlatform]);
+                [.. TenantsPermissions.Platform, ReservationsPermissions.SettingsManagePlatform]);
     }
 }
