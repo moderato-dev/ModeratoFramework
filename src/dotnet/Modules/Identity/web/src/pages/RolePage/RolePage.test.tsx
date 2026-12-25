@@ -46,6 +46,20 @@ describe('The permissions of a role', () => {
     });
   });
 
+  it('return to the list after a save, also when the new version arrives before the list', async () => {
+    const server = rolesBackend({ afterWrite: { listDelayMs: 60 } });
+    const page = await renderAt('/roles/teller', { fetch: server.fetch, permissions });
+    render(page.element);
+    await screen.findByTestId('role-permissions');
+
+    await userEvent.click(within(rowOf('group:accounts.transfers')).getByRole('checkbox'));
+    await userEvent.click(screen.getByTestId('role-save'));
+
+    await waitFor(() => {
+      expect(page.router.state.location.pathname).toBe('/roles');
+    });
+  });
+
   it('are shown read-only for a fixed role, which can be copied', async () => {
     const { changes } = await open(`/roles/${reader.role}`);
 

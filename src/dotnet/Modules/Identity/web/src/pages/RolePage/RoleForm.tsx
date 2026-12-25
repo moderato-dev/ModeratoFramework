@@ -1,4 +1,3 @@
-import { ifMatch, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import {
   bindField,
@@ -10,18 +9,12 @@ import {
 } from '@moderato-dev/shell';
 import { Button, Form, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
-import { useNavigate } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
-import {
-  createRoleMutation,
-  editRoleMutation,
-  identityQueries,
-  type PermissionItem,
-  type RoleResponse,
-} from '../../api/generated/identity/index.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { PermissionItem, RoleResponse } from '../../api/generated/identity/index.js';
 import { CopyRoleDialog } from './CopyRoleDialog.js';
 import { PermissionsTree } from './PermissionsTree.js';
 import { roleSchema } from './roleSchema.js';
+import { useSaveRole } from './useSaveRole.js';
 
 interface RoleFormProps {
   /** Without a role: a new own role. */
@@ -33,14 +26,10 @@ interface RoleFormProps {
 
 export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormProps) {
   const { t } = useTranslation('identity');
-  const navigate = useNavigate();
   const [isCopying, setIsCopying] = useState(false);
+  const resetForm = useRef<() => void>(null);
   const isReadOnly = role?.isStatic === true || !canSaveRole;
-  const create = useApiMutation(createRoleMutation(), { invalidates: [identityQueries.all()] });
-  const edit = useApiMutation(editRoleMutation(role?.role ?? '', role ? ifMatch(role) : {}), {
-    invalidates: [identityQueries.all()],
-  });
-  const save = role ? edit : create;
+  const save = useSaveRole(role, resetForm);
   const schema = useMemo(() => roleSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -51,17 +40,14 @@ export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormPr
     ...schemaValidation(schema),
     onSubmit: ({ value }) => {
       const { name, description, permissions } = schema.parse(value);
-      save.mutate(
-        { name, description: description || null, permissions },
-        {
-          onSuccess: () => {
-            form.reset(value);
-            void navigate({ to: '/roles' });
-          },
-        },
-      );
+      save.mutate({ name, description: description || null, permissions });
     },
   });
+  useEffect(() => {
+    resetForm.current = () => {
+      form.reset(form.state.values);
+    };
+  }, [form]);
   return (
     <Form
       aria-label={role?.name ?? t('role.new')}

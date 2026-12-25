@@ -39,6 +39,8 @@ interface RolesBackendOptions {
   roles?: RoleResponse[];
   /** Users who get a role that becomes default. */
   defaultUsers?: number;
+  /** After a write the role answers with a new version, and the list answers later than the role. */
+  afterWrite?: { listDelayMs: number };
 }
 
 /** The role API; `changes` holds every write as `METHOD path body`, with the If-Match header when there is one. */
@@ -46,8 +48,10 @@ export function rolesBackend({
   hasOwnRoles = true,
   roles = [reader, teller],
   defaultUsers = 12,
+  afterWrite,
 }: RolesBackendOptions = {}) {
   const changes: string[] = [];
+  let written = false;
   const fetch = async (request: Request): Promise<Response> => {
     const { pathname } = new URL(request.url);
     const path = pathname.replace(/^.*\/identity/, '');
@@ -56,7 +60,11 @@ export function rolesBackend({
       changes.push(
         `${request.method} ${path} ${await request.text()}${match ? ` if-match ${match}` : ''}`.trim(),
       );
+      written = true;
       return new Response(null, { status: 204 });
+    }
+    if (path === '/roles' && written && afterWrite?.listDelayMs) {
+      await new Promise((resolve) => setTimeout(resolve, afterWrite.listDelayMs));
     }
     if (path === '/roles') {
       return Response.json({ hasOwnRoles, roles });
@@ -68,7 +76,9 @@ export function rolesBackend({
       return Response.json({ users: defaultUsers });
     }
     const found = roles.find((item) => path === `/roles/${item.role}`);
-    return found ? Response.json(found) : new Response(null, { status: 404 });
+    return found
+      ? Response.json(written && afterWrite ? { ...found, version: found.version + 1 } : found)
+      : new Response(null, { status: 404 });
   };
   return { fetch, changes };
 }
