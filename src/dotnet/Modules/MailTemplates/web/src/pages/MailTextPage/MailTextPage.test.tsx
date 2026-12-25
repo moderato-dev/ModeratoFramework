@@ -104,7 +104,7 @@ describe('The text of a mail', () => {
     expect(body).toHaveValue('As the app has it');
   });
 
-  it('warns when the original changed after the text was written', async () => {
+  it('warns when the text no longer fits the mail', async () => {
     await open({ shown: { origin: 'Tenant', isOutdated: true } });
     expect(screen.getByTestId('mail-text-outdated')).toBeVisible();
   });

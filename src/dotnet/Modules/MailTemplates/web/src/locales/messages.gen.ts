@@ -40,9 +40,9 @@ export interface MailTemplatesMessages {
   'origin.Platform': NoParameters;
   /** In use: the text of the organisation. */
   'origin.Tenant': NoParameters;
-  /** The original text changed */
+  /** This text is no longer used */
   'outdated.title': NoParameters;
-  /** The app has a newer original text than when this text was written. Compare them and save again when this text is still right. */
+  /** The mail changed and this text no longer fits it, so the original is sent. Correct the text and save it. */
   'outdated.text': NoParameters;
   /** Subject */
   'subject': NoParameters;

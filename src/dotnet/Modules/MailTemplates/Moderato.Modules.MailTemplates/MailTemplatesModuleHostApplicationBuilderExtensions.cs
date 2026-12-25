@@ -12,7 +12,6 @@ public static class MailTemplatesModuleHostApplicationBuilderExtensions
     /// the changed texts are read when a mail is sent.</summary>
     /// <param name="builder">The host builder.</param>
     /// <param name="configure">Sets the database, the languages and who may change which mail.</param>
-    /// <returns>The builder.</returns>
     /// <exception cref="InvalidOperationException">The database or the languages are missing.</exception>
     public static IHostApplicationBuilder AddMailTemplatesModule(
         this IHostApplicationBuilder builder,

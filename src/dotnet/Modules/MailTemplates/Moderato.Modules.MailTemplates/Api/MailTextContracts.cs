@@ -4,23 +4,20 @@ using Moderato.Modules.MailTemplates.Domain;
 
 namespace Moderato.Modules.MailTemplates.Api;
 
-/// <summary>Where the text in use comes from.</summary>
+// Where the text in use comes from.
 [JsonConverter(typeof(JsonStringEnumConverter<MailTextOrigin>))]
 internal enum MailTextOrigin
 {
-    /// <summary>The text of the app.</summary>
     Original,
 
-    /// <summary>Changed by the platform.</summary>
     Platform,
 
-    /// <summary>Changed by the tenant.</summary>
     Tenant,
 }
 
 internal sealed record MailTextListResponse
 {
-    /// <summary>The languages a text can be changed in.</summary>
+    // The languages a text can be changed in.
     public required IReadOnlyList<string> Languages { get; init; }
 
     public required IReadOnlyList<MailTextListItem> Mails { get; init; }
@@ -32,12 +29,12 @@ internal sealed record MailTextListItem
 
     public required string Name { get; init; }
 
-    /// <summary>When the mail is sent, or its goal.</summary>
+    // When the mail is sent, or its goal.
     public required string Description { get; init; }
 
     public required bool CanEdit { get; init; }
 
-    /// <summary>The languages with a text of this level.</summary>
+    // The languages with a text of this level.
     public required IReadOnlyList<string> ChangedLanguages { get; init; }
 }
 
@@ -47,7 +44,7 @@ internal sealed record MailTextResponse
 
     public required string Name { get; init; }
 
-    /// <summary>When the mail is sent, or its goal.</summary>
+    // When the mail is sent, or its goal.
     public required string Description { get; init; }
 
     public required string Language { get; init; }
@@ -56,25 +53,25 @@ internal sealed record MailTextResponse
 
     public required bool CanEdit { get; init; }
 
-    /// <summary>The subject in use.</summary>
+    // The subject in use.
     public required string Subject { get; init; }
 
-    /// <summary>The Markdown in use.</summary>
+    // The Markdown in use.
     public required string Body { get; init; }
 
     public required MailTextOrigin Origin { get; init; }
 
-    /// <summary>The text in use no longer fits the mail of this release: the original is sent.</summary>
+    // The text in use no longer fits the mail of this release: the original is sent.
     public required bool IsOutdated { get; init; }
 
     public required string OriginalSubject { get; init; }
 
     public required string OriginalBody { get; init; }
 
-    /// <summary>The version of this level; 0: never changed.</summary>
+    // The version of this level; 0: never changed.
     public required long Version { get; init; }
 
-    /// <summary>What the text can use between <c>{{ }}</c>.</summary>
+    // What the text can use between {{ }}.
     public required IReadOnlyList<MailTextField> Fields { get; init; }
 }
 
@@ -84,17 +81,17 @@ internal sealed record MailTextField
 
     public required string Type { get; init; }
 
-    /// <summary>The fields of this field, or of one item of a list.</summary>
+    // The fields of this field, or of one item of a list.
     public required IReadOnlyList<MailTextField> Fields { get; init; }
 }
 
 internal sealed record MailTextRequest
 {
-    /// <summary>One line with placeholders.</summary>
+    // One line with placeholders.
     [MaxLength(MailTextVersion.SubjectMaxLength)]
     public required string Subject { get; init; }
 
-    /// <summary>Markdown with placeholders; no HTML.</summary>
+    // Markdown with placeholders; no HTML.
     [MaxLength(MailTextVersion.BodyMaxLength)]
     public required string Body { get; init; }
 }
@@ -103,14 +100,14 @@ internal sealed record MailTextVersionItem
 {
     public required long Version { get; init; }
 
-    /// <summary>Null: from here the original text was used again.</summary>
+    // Null: from here the original text was used again.
     public string? Subject { get; init; }
 
     public string? Body { get; init; }
 
     public required DateTimeOffset ChangedAt { get; init; }
 
-    /// <summary>The name of the admin, or the ID when the name is unknown.</summary>
+    // The name of the admin, or the ID when the name is unknown.
     public string? ChangedBy { get; init; }
 }
 
@@ -118,9 +115,9 @@ internal sealed record MailPreviewResponse
 {
     public required string Subject { get; init; }
 
-    /// <summary>The whole mail as HTML.</summary>
+    // The whole mail as HTML.
     public required string Html { get; init; }
 
-    /// <summary>The plain text version.</summary>
+    // The plain text version.
     public required string Text { get; init; }
 }

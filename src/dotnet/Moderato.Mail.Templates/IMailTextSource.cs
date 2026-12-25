@@ -6,11 +6,7 @@ namespace Moderato.Mail.Templates;
 /// Asked for every Markdown mail at the moment it is sent.</summary>
 public interface IMailTextSource
 {
-    /// <summary>Finds the text of a mail.</summary>
-    /// <param name="mailType">The name of the mail type.</param>
-    /// <param name="language">The language of the mail.</param>
-    /// <param name="tenantId">The tenant the mail was queued in; <see langword="null"/> in the host scope.</param>
-    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <summary>Finds the text of a mail type (its name) in a language; no tenant is the host scope.</summary>
     /// <returns>The text, or <see langword="null"/> to use the one in code.</returns>
     Task<MarkdownMailText?> FindAsync(
         string mailType,

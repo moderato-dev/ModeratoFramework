@@ -30,7 +30,6 @@ public sealed class MailTextEditing
     /// <summary>The text of a Markdown mail as the app wrote it.</summary>
     /// <param name="mailType">The name of the mail type.</param>
     /// <param name="language">The language.</param>
-    /// <returns>The text with its placeholders.</returns>
     /// <exception cref="InvalidOperationException">Not a registered Markdown mail, or it needs a
     /// <see cref="IMailTemplate{TSelf}.Sample"/>.</exception>
     public MarkdownMailText Original(string mailType, string language) =>
@@ -47,16 +46,9 @@ public sealed class MailTextEditing
         return Check(Markdown(mailType).Type, text);
     }
 
-    /// <summary>Writes the mail with sample data, as it would be sent.</summary>
-    /// <param name="mailType">The name of the mail type.</param>
-    /// <param name="text">A text without problems (<see cref="Check(string, MarkdownMailText)"/>).</param>
-    /// <param name="language">The language of the mail.</param>
-    /// <param name="recipient">Who looks at it.</param>
-    /// <param name="tenantId">The tenant, or <see langword="null"/> for the host scope.</param>
-    /// <param name="cancellationToken">Cancels the read of the tenant.</param>
-    /// <returns>The mail.</returns>
-    /// <exception cref="InvalidOperationException">Not a registered Markdown mail, or it needs a
-    /// <see cref="IMailTemplate{TSelf}.Sample"/>.</exception>
+    /// <summary>Writes the mail with sample data, as it would be sent, without sending it. The text has no problems
+    /// (<see cref="Check(string, MarkdownMailText)"/>), the recipient is who looks at it, and no tenant is the host
+    /// scope.</summary>
     public async Task<MailContent> PreviewAsync(
         string mailType,
         MarkdownMailText text,
