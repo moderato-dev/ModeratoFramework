@@ -13,7 +13,7 @@
 ## Monitoring
 - Alerts as code: failure rate, 5xx, latency, dependency failures, outbox backlog, with uploads also `moderato.files.infected` and `moderato.files.scan_failed` (any value > 0); one dashboard per app.
 - Application Insights default; other sinks possible.
-- Health probes: `/health/live`, `/health/ready`.
+- Health probes: `/health/live`, `/health/ready` (the web host, and the worker when `Worker__HealthPort` is set).
 
 ## Releases and backups
 - Apps: tags `vYYYY.N.P`, hotfix from the live tag on `hotfix/YYYY.N` (ADR-0046). Packages: version + changelog from Conventional Commits.

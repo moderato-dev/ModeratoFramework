@@ -107,6 +107,7 @@ public static class ModeratoOpenApiServiceCollectionExtensions
             options.AddOperationTransformer(new UnboundRouteParameterTransformer());
             options.AddOperationTransformer(new HeaderTransformer());
             options.AddOperationTransformer(new HeadOperationIdTransformer());
+            options.AddOperationTransformer(new EditableItemsTransformer());
             configure?.Invoke(options);
         });
         // PostConfigure: after the host's AddOpenApi (the XML comment transformer) whichever call comes first.

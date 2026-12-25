@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.AspNetCore.ETags;
 
@@ -26,6 +27,14 @@ public static class ETagEndpointConventionBuilderExtensions
     /// <returns>The same builder.</returns>
     public static RouteHandlerBuilder ProducesETag(this RouteHandlerBuilder builder) =>
         builder.WithMetadata(ETagMetadata.Instance).Produces(StatusCodes.Status304NotModified);
+
+    /// <summary>Declares that the items of the list this endpoint returns are edited one by one with <c>If-Match</c>:
+    /// the OpenAPI operation gets the extension <c>x-moderato-editable-items</c> and the API conventions require an
+    /// integer <c>version</c> in each item (<see cref="EditableItemsMetadata"/>).</summary>
+    /// <param name="builder">The endpoint builder.</param>
+    /// <returns>The same builder.</returns>
+    public static RouteHandlerBuilder ProducesEditableItems(this RouteHandlerBuilder builder) =>
+        builder.WithMetadata(EditableItemsMetadata.Instance);
 
     /// <summary>Requires <c>If-Match</c> with one version <c>ETag</c>: missing 428, anything else 400
     /// (<see cref="ETagProblemCodes"/>). The handler takes an <see cref="IfMatchVersion"/> parameter and maps a stale

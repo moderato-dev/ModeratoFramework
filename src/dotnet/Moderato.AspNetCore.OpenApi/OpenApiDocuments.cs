@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
+using Moderato.AspNetCore.Endpoints;
 
 namespace Moderato.AspNetCore.OpenApi;
 
@@ -62,9 +63,11 @@ public static class OpenApiDocuments
             .ThenBy(property => property.Property, StringComparer.Ordinal)];
     }
 
-    /// <summary>Every JSON response with an <c>ETag</c> header, and whether its body has an integer <c>version</c>: the
-    /// input of <c>ApiConventions.ETagResponsesCarryAVersion</c>. Reads the schema's own properties only, not
-    /// <c>allOf</c>, <c>oneOf</c> or <c>anyOf</c>.</summary>
+    /// <summary>Every JSON response with an <c>ETag</c> header, and whether its body has an integer <c>version</c>; for
+    /// an operation that declares editable items (<c>x-moderato-editable-items</c>) its 2xx JSON responses too, judged
+    /// on the item schema (the array, or the <c>items</c> array of a paged result). The input of
+    /// <c>ApiConventions.ETagResponsesCarryAVersion</c>. Reads the schema's own properties only, not <c>allOf</c>,
+    /// <c>oneOf</c> or <c>anyOf</c>.</summary>
     /// <param name="document">The document.</param>
     /// <returns>The responses, ordered by operation.</returns>
     public static IReadOnlyList<OpenApiETagResponse> ETagResponses(OpenApiDocument document)
@@ -72,23 +75,41 @@ public static class OpenApiDocuments
         ArgumentNullException.ThrowIfNull(document);
         return [.. (document.Paths ?? [])
             .SelectMany(path => (path.Value.Operations ?? [])
-                .SelectMany(operation => (operation.Value.Responses ?? [])
-                    .Where(
-                        response => response.Value.Headers?.Keys.Any(
-                            name => string.Equals(name, "ETag", StringComparison.OrdinalIgnoreCase)) == true)
-                    .Select(
-                        response => (
-                            response.Key,
-                            Schema: response.Value.Content is { } content && content.TryGetValue(
-                                "application/json",
-                                out var json) ? json.Schema : null))
-                    .Where(response => response.Schema is not null)
-                    .Select(
-                        response => new OpenApiETagResponse(
-                            $"{operation.Key.Method.ToUpperInvariant()} {path.Key} {response.Key}",
-                            HasIntegerVersion(response.Schema!)))))
+                .SelectMany(
+                    operation => ETagResponsesOf(
+                        operation.Value,
+                        $"{operation.Key.Method.ToUpperInvariant()} {path.Key}")))
             .OrderBy(response => response.Operation, StringComparer.Ordinal)];
     }
+
+    private static IEnumerable<OpenApiETagResponse> ETagResponsesOf(OpenApiOperation operation, string name)
+    {
+        var editable = operation.Extensions?.ContainsKey(EditableItemsMetadata.ExtensionName) == true;
+        foreach (var (status, response) in operation.Responses ?? [])
+        {
+            var hasETag = response.Headers?.Keys.Any(
+                header => string.Equals(header, "ETag", StringComparison.OrdinalIgnoreCase)) == true;
+            var isSuccess = status.Length == 3 && status[0] == '2';
+            var items = editable && isSuccess;
+            if (!hasETag && !items)
+                continue;
+
+            if (response.Content is not { } content || !content.TryGetValue("application/json", out var json)
+                || json.Schema is not { } schema)
+            {
+                continue;
+            }
+
+            if (hasETag)
+                yield return new OpenApiETagResponse($"{name} {status}", HasIntegerVersion(schema));
+
+            if (items && ItemSchema(schema) is { } item)
+                yield return new OpenApiETagResponse($"{name} {status} items", HasIntegerVersion(item));
+        }
+    }
+
+    private static IOpenApiSchema? ItemSchema(IOpenApiSchema schema) =>
+        schema.Items ?? (schema.Properties?.TryGetValue("items", out var items) == true ? items.Items : null);
 
     private static bool HasIntegerVersion(IOpenApiSchema schema) =>
         schema.Properties?.TryGetValue("version", out var version) == true && version.Type?.HasFlag(

@@ -82,7 +82,7 @@ public sealed class DeclaringTheUnitOfEveryEntity(
 |Every audit key has a text in every language, and the action carries each value the text (or its `.short`) uses|`AuditKeysAreTranslated(textsByLocale)`|[audit.md](../../dotnet-backend/references/audit.md)|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
-|A response with an `ETag` has an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||
+|A response with an `ETag`, and the items of a list declared with `ProducesEditableItems()`, have an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented`|waits for the AsyncAPI generator|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(EntityFrameworkAuditing.AuditedTypes<TDbContext>(host.Services))`|one test per module|
 |Every project of a module, tests included, lies in `src/<Module>/<Project>/` (ADR-0012)|`FrameworkConventions.ModulesKeepTheirProjectsTogether(root)`|once per app: `KeepingEachModuleTogether`|
