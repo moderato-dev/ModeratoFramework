@@ -24,7 +24,11 @@ export default defineConfig({
     target: browserslistToEsbuild(), // the same list
   },
   server: {
-    proxy: { '/api': proxy, '/bff': proxy },
+    proxy: {
+      '/api': proxy,
+      '/bff': proxy,
+      '^/v/[^/]+/api/': proxy, // UsePath<Venue>("/v/{venue}") in Program.cs
+    },
   },
   test: { environment: 'jsdom', setupFiles: ['./test/setup.ts'], css: false },
 });
