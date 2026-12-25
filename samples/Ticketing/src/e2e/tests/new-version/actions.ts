@@ -15,8 +15,13 @@ export async function useAnOlderFrontend(page: Page): Promise<void> {
   });
 }
 
-/** The start page calls no API, so the app does not know the server's version yet. */
+/** Opened before the deploy: the API answers with the older version, so the app knows no newer one yet. */
 export async function openTheStartPage(page: Page): Promise<void> {
+  await page.route('**/api/**', async (route) => {
+    const response = await route.fetch();
+    const headers = { ...response.headers(), 'moderato-app-version': olderVersion };
+    await route.fulfill({ response, headers });
+  });
   await signIn(page, bob, '/');
   await expect(page.getByTestId('navigation')).toBeVisible();
 }

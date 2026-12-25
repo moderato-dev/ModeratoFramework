@@ -37,6 +37,10 @@ public sealed class FollowingTheCatalogConventions
         Conventions.OnlyInAppUseCasesStayInTheApp();
 
     [Fact]
+    public void A_tool_for_AI_clients_has_a_permission_one_use_case_and_a_page_for_a_list() =>
+        Conventions.ToolsAreThinAdapters();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]

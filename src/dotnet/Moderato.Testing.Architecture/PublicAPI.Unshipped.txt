@@ -95,3 +95,4 @@ static Moderato.Testing.Architecture.ApiConventions.ETagResponsesCarryAVersion(S
 Moderato.Testing.Architecture.ModuleConventions.FoldersFollowTheAggregate() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.EnumsAreStringsOnTheWire() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.OnlyInAppUseCasesStayInTheApp() -> Moderato.Testing.Architecture.ModuleConventions!
+Moderato.Testing.Architecture.ModuleConventions.ToolsAreThinAdapters() -> Moderato.Testing.Architecture.ModuleConventions!

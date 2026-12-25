@@ -35,6 +35,7 @@ paths:
 |Result, errors, status codes, Problem Details|[results-and-errors.md](references/results-and-errors.md)|
 |Endpoints, host pipeline, OpenAPI, QUERY, paging, ETag, PATCH, idempotency|[api.md](references/api.md)|
 |Repositories, DbContext, migrations, DB conventions, caching, seeding|[data-access.md](references/data-access.md)|
+|Tools for AI clients (MCP)|[Moderato.AspNetCore.Mcp.md](../packages/references/Moderato.AspNetCore.Mcp.md)|
 |Integration events, outbox, subscribers|[messaging.md](references/messaging.md)|
 |Background jobs, recurring, adapters|[jobs.md](references/jobs.md)|
 |Long-running processes: deadlines, process manager, which tool|[long-running-processes.md](references/long-running-processes.md)|

@@ -111,6 +111,7 @@
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration.EntityFrameworkCore" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Testing.Integration.Mcp" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Domain" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Contracts" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Layer.Application" Version="$(ModeratoVersion)" />

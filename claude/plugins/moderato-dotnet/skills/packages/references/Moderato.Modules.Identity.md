@@ -43,6 +43,8 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 
 An e-mail never links a login: an unknown login with a known e-mail is a new app user. Linking = `IAppUserResolver` with verified claims.
 
+With `UseUsersPerTenant()` the platform admin sees and blocks the users of a tenant ([tenant module](Moderato.Modules.Tenants.md)), also without `ManageRoles`. A blocked local account cannot sign in; a session that is already open goes on until it ends (#165).
+
 Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in pages know no tenant of a local account: create local accounts outside a tenant.
 
 ### First admin (local accounts only)

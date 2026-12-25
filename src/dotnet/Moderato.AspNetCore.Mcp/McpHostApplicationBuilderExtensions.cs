@@ -1,8 +1,10 @@
 using System.Diagnostics.Metrics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Validation;
 using ModelContextProtocol.AspNetCore;
@@ -38,6 +40,7 @@ public static class McpHostApplicationBuilderExtensions
             return mcp;
 
         services.AddSingleton(_ => new McpEndpoints());
+        services.AddSingleton<MatcherPolicy>(_ => new HostBeforeMethod());
         services.AddSingleton(provider => new McpJson(
             provider.GetRequiredService<IOptions<JsonOptions>>(),
             provider.GetServices<IStronglyTypedValueCatalog>()));
@@ -64,7 +67,8 @@ public static class McpHostApplicationBuilderExtensions
         services.AddSingleton<IHostedService>(provider => new McpEndpointCheck(
             provider,
             provider.GetRequiredService<McpEndpoints>(),
-            provider.GetRequiredService<IOptions<ModeratoMcpOptions>>()));
+            provider.GetRequiredService<IOptions<ModeratoMcpOptions>>(),
+            provider.GetRequiredService<ILogger<McpEndpointCheck>>()));
         services.AddModeratoEndpoints();
         services.AddModeratoProblemDetails();
         services.Configure<ModeratoLocalizationOptions>(

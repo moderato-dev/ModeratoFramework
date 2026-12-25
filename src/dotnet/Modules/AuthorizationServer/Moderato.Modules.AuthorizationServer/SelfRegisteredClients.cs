@@ -128,7 +128,7 @@ internal sealed class SelfRegisteredClients(
     {
         await using var scope = scopes.CreateAsyncScope();
         var authorizations = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
-        // A product comes back under the same client ID, so a remembered consent keeps it; one that posted its
+        // A product comes back under the same client ID, so an answer of a user keeps it; one that posted its
         // registration gets a new ID each time.
         return await authorizations.FindByApplicationIdAsync(id, ct).AnyAsync(
             async (authorization, token) => source == ClientSource.MetadataDocument

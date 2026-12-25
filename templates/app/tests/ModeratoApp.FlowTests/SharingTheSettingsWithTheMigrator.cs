@@ -23,6 +23,9 @@ public sealed class SharingTheSettingsWithTheMigrator
 #if (authLocal || appUsers)
         Assert.Contains(HostSettings.IdentityConnectionStringName, names);
 #endif
+#if (aiClients)
+        Assert.Contains(HostSettings.AuthorizationServerConnectionStringName, names);
+#endif
 #if (tenantDb)
         Assert.Contains(HostSettings.TenantsConnectionStringName, names);
 #endif

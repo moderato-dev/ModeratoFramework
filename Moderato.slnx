@@ -163,10 +163,12 @@
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
     <Project Path="src/dotnet/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <Project Path="src/dotnet/Moderato.Testing.Integration.Mcp/Moderato.Testing.Integration.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Project Path="src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
     <Project Path="tests/Moderato.Testing.Architecture.Tests/Moderato.Testing.Architecture.Tests.csproj" />
     <Project Path="tests/Moderato.Testing.Integration.EntityFrameworkCore.Tests/Moderato.Testing.Integration.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="tests/Moderato.Testing.Integration.Mcp.Tests/Moderato.Testing.Integration.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.Testing.Integration.Tests/Moderato.Testing.Integration.Tests.csproj" />
     <Project Path="tests/Moderato.Testing.Tests/Moderato.Testing.Tests.csproj" />
   </Folder>

@@ -3,6 +3,7 @@ using Banking.Application.Contracts.Branches;
 using Banking.Domain.Shared;
 using Banking.Host;
 using Banking.Module;
+using Moderato.AspNetCore.Mcp;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.Units;
@@ -80,9 +81,17 @@ builder.AddAuditModule(audit => audit
 builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
 // </snippet:openapi-documents>
 
+// <snippet:host-mcp>
+// AI clients (Claude, Codex) call the tools of the modules as a user of the app; no line, no way in (ADR-0063).
+builder.AddModeratoMcp();
+// <snippet-hide>
+
 var app = builder.Build();
 
 app.UseModerato();   // the pipeline in its order; the eject: Moderato.Hosting.md, What UseModerato does
+// </snippet-hide>
+app.MapModeratoMcp(HostSettings.McpEndpoint, mcp => mcp.AddModules());   // after app.UseModerato()
+// </snippet:host-mcp>
 
 await app.RunAsync();
 

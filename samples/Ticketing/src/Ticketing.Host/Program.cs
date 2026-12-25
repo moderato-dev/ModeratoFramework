@@ -1,8 +1,12 @@
+using Catalog.Application.Contracts;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
+using Moderato.AspNetCore.Mcp;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
+using Moderato.Modules.AuthorizationServer;
 using Moderato.Modules.Identity;
 using Moderato.Modules.Tenants;
 using Moderato.ServiceDefaults;
@@ -30,6 +34,19 @@ builder.AddIdentityModule(identity => identity
     .UseUsersPerTenant()
     .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
 builder.AddModeratoIdentity(identity => identity.AddAppRoles());
+// AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.
+builder.AddAuthorizationServerModule(server => server
+    .UseSqlServerConnectionString(
+        HostSettings.AuthorizationServerConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read)
+    .UseMcpClients(mcp =>
+    {
+        mcp.Policy = McpClientPolicy.VerifiedOnly;
+        mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
+    })
+    .UseConsentMemory(ConsentMemory.AlwaysAsk));
+builder.AddModeratoMcp();
 builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).
 builder.AddModeratoSharedSecret(HostSettings.FakePspWebhookSecretKey);
@@ -49,6 +66,7 @@ if (args is [DemoData.Command, ..])
 }
 
 app.UseModerato();
+app.MapModeratoMcp(HostSettings.McpEndpoint, mcp => mcp.AddModules());
 SignUpEndpoint.Map(app.MapGroup("/api").RequireBffCsrfHeader());
 
 await app.RunAsync();

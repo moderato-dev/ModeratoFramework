@@ -79,6 +79,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |A use-case handler writes through one repository (ADR-0021)|`HandlersWriteThroughOneRepository(params exceptions)`|Application assembly: `*Handler` classes and `IIntegrationEventHandler<T>`; calls of `Save…Async`, `Add…Async`, `Update…Async`, `Delete…Async`, `Remove…Async` on a `*Repository`, in private methods and lambdas too. Two saves on one path: MOD0405|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
 |A use case with `[OnlyInApp]` stays in the app (ADR-0067)|`OnlyInAppUseCasesStayInTheApp()`|Api assembly: a class with `[McpServerTool]` or `[McpServerResource]` methods, or an endpoint with `AcceptAccessToken()`/`RequireAccessToken()`, uses no marked handler, also not through another class of the assembly|
+|A tool for AI clients is a thin adapter (ADR-0067)|`ToolsAreThinAdapters()`|Api assembly: each `[McpServerTool]` method names a permission (`[Authorize(Policy = …)]` or `[AllowAnonymous]`), calls one `*Handler` of the Application assembly (none for a tool that answers `InAppAction`) and no port or domain type, and answers a list as `PagedResult<T>` with a `PageRequest`|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
 |EF Core maps the aggregate itself (ADR-0050)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
 |No query goes past the tenant and unit filter (ADR-0065)|`QueriesKeepTheIsolationFilters(params filteredByHand)`|Infrastructure assemblies: no `IgnoreQueryFilters()` without names or with `Moderato.Tenant`/`Moderato.Unit`, no `ExecuteSql*`, `SqlQuery*`, `GetDbConnection`, `new SqlConnection`; Application and Infrastructure: no `VisibleUnits.Everywhere`/`Of` (a list over units takes them from `IUnitAccess`); a type whose SQL names the tenant and the unit itself is passed|
@@ -145,5 +146,4 @@ public sealed class FollowingTheApiConventions(
 - An error's code is read by building the error once with default arguments. A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
 
 ## Rules
-- [Convention tests](../../dotnet-testing/references/convention-tests.md)
-- [Architecture](../../dotnet-backend/references/architecture.md)
+- [Convention tests](../../dotnet-testing/references/convention-tests.md) · [Architecture](../../dotnet-backend/references/architecture.md)

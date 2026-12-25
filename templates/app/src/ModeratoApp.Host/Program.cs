@@ -10,6 +10,12 @@ using Moderato.AspNetCore.Endpoints;
 #if (appUsers)
 using Moderato.AspNetCore.Identity;
 #endif
+#if (aiClients)
+using Moderato.AspNetCore.Mcp;
+#endif
+#if (aiClients)
+using Moderato.Modules.AuthorizationServer;
+#endif
 #if (authLocal || appUsers)
 using Moderato.Modules.Identity;
 #endif
@@ -90,6 +96,22 @@ builder.AddIdentityModule(identity => identity
     .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
 builder.AddModeratoIdentity(identity => identity.AddAppRoles());
 #endif
+#if (aiClients)
+// AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.
+builder.AddAuthorizationServerModule(server => server
+    .UseSqlServerConnectionString(
+        HostSettings.AuthorizationServerConnectionStringName,
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    // Without a group a call has no permissions; one line per choice of the user:
+    // .AddPermissionGroup("read", OrdersPermissions.Read)
+    .UseMcpClients(mcp =>
+    {
+        mcp.Policy = McpClientPolicy.VerifiedOnly;
+        mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
+    })
+    .UseConsentMemory(ConsentMemory.AlwaysAsk));
+builder.AddModeratoMcp();
+#endif
 #endif
 #if (bearer)
 builder.AddModeratoBearer();
@@ -114,6 +136,9 @@ if (args is [DemoData.Command, ..])
 }
 
 app.UseModerato();
+#if (aiClients)
+app.MapModeratoMcp(HostSettings.McpEndpoint, mcp => mcp.AddModules());
+#endif
 
 await app.RunAsync();
 

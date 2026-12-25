@@ -26,6 +26,9 @@ Moderato MODERATO_VERSION. Conventions come from the Moderato plugins (`.claude/
 |Multitenancy|tenant column; a request names its tenant by: TENANT_RESOLVERS (`Program.cs`)|
 <!--#endif -->
 |Identity provider · sign-in|<Entra ID> · <BFF>|
+<!--#if (aiClients) -->
+|AI clients (MCP)|`/mcp`, tools of the modules (`IModuleWithMcp`); own authorization server, clients and consent in `Program.cs`; tool list `src/ModeratoApp.Host/mcp/tools.json` (write: `MODERATO_WRITE_MCP_TOOLS=1 dotnet test --project tests/ModeratoApp.ConventionTests`)|
+<!--#endif -->
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature (add a language: edit it, run `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/ModeratoApp.ConventionTests`, translate)|
 |Default time zone|<Europe/Brussels>|
 |Tickets|<Azure Boards>, key <1234>|

@@ -31,14 +31,38 @@ internal sealed class Consents(
         if (!IsRemembered(owner.TenantId))
             return null;
 
-        await foreach (var (_, remembered) in RememberedAsync(application, owner, ct))
+        await foreach (var (_, remembered) in AnswersAsync(application, owner, ct))
         {
-            if (asked.All(remembered.Asked.Contains)
+            if (!remembered.IsOnlyLastChoice
+                && asked.All(remembered.Asked.Contains)
                 && remembered.Fingerprint == await FingerprintAsync(application, remembered.Asked, ct))
                 return [.. asked.Where(remembered.Granted.Contains)];
         }
 
         return null;
+    }
+
+    // Null: the user never answered.
+    public async Task<LastChoice?> LastChoiceAsync(object application, ConsentOwner owner, CancellationToken ct)
+    {
+        await foreach (var (_, last) in AnswersAsync(application, owner, ct))
+            return new LastChoice(last.Asked, last.Granted);
+
+        return null;
+    }
+
+    // In every tenant. A last choice gives no access, so ending the access of an application starts here.
+    public async Task ForgetLastChoicesAsync(string userId, object application, CancellationToken ct)
+    {
+        var choices = new List<object>();
+        await foreach (var (authorization, answer) in AnswersAsync(application, userId, ct))
+        {
+            if (answer.IsOnlyLastChoice)
+                choices.Add(authorization);
+        }
+
+        foreach (var authorization in choices)
+            await authorizations.TryRevokeAsync(authorization, ct);
     }
 
     public async Task RememberAsync(
@@ -49,12 +73,10 @@ internal sealed class Consents(
         CancellationToken ct)
     {
         var old = new List<object>();
-        await foreach (var (authorization, _) in RememberedAsync(application, owner, ct))
+        await foreach (var (authorization, _) in AnswersAsync(application, owner, ct))
             old.Add(authorization);
         foreach (var authorization in old)
             await authorizations.TryRevokeAsync(authorization, ct);
-        if (!IsRemembered(owner.TenantId))
-            return;
 
         var descriptor = new OpenIddictAuthorizationDescriptor
         {
@@ -70,7 +92,10 @@ internal sealed class Consents(
                 owner.TenantId,
                 asked,
                 granted,
-                await FingerprintAsync(application, asked, ct)));
+                await FingerprintAsync(application, asked, ct))
+            {
+                IsOnlyLastChoice = !IsRemembered(owner.TenantId),
+            });
         await authorizations.CreateAsync(descriptor, ct);
     }
 
@@ -79,13 +104,19 @@ internal sealed class Consents(
         settings.CurrentValue.Memory == ConsentMemory.RememberUntilChanged
         && (tenantId is null || settings.Get(tenantId).Memory == ConsentMemory.RememberUntilChanged);
 
-    private async IAsyncEnumerable<(object Authorization, RememberedConsent Consent)> RememberedAsync(
+    private IAsyncEnumerable<(object Authorization, RememberedConsent Consent)> AnswersAsync(
         object application,
         ConsentOwner owner,
+        CancellationToken ct) =>
+        AnswersAsync(application, owner.UserId, ct).Where(answer => answer.Consent.TenantId == owner.TenantId);
+
+    private async IAsyncEnumerable<(object Authorization, RememberedConsent Consent)> AnswersAsync(
+        object application,
+        string userId,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         await foreach (var authorization in authorizations.FindAsync(
-            owner.UserId,
+            userId,
             await applications.GetIdAsync(application, ct),
             Statuses.Valid,
             AuthorizationTypes.Permanent,
@@ -93,8 +124,7 @@ internal sealed class Consents(
             ct))
         {
             if ((await authorizations.GetPropertiesAsync(authorization, ct)).TryGetValue(Property, out var stored)
-                && stored.Deserialize<RememberedConsent>() is { } consent
-                && consent.TenantId == owner.TenantId)
+                && stored.Deserialize<RememberedConsent>() is { } consent)
                 yield return (authorization, consent);
         }
     }
@@ -123,7 +153,13 @@ internal sealed class Consents(
         IReadOnlyList<string> Asked,
         IReadOnlyList<string> Granted,
         string Fingerprint
-    );
+    )
+    {
+        // Not a consent: it only fills in the next question.
+        public bool IsOnlyLastChoice { get; init; }
+    }
 }
+
+internal sealed record LastChoice(IReadOnlyList<string> Asked, IReadOnlyList<string> Granted);
 
 internal sealed record ConsentOwner(string UserId, string? TenantId);

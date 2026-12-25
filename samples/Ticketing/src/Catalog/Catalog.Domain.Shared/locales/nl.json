@@ -31,5 +31,7 @@
   "audit.field.hall.capacity": "Plaatsen",
   "audit.field.performance.title": "Titel",
   "audit.field.performance.state": "Status",
-  "audit.field.performance.hallId": "Zaal"
+  "audit.field.performance.hallId": "Zaal",
+  "permission-group.read": "Zalen en voorstellingen",
+  "permission-group.read.description": "Zalen, voorstellingen en hun prijzen bekijken"
 }

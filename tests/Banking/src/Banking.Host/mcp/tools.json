@@ -1,0 +1,142 @@
+[
+  {
+    "name": "find_accounts",
+    "description": "Lists the accounts of one customer, oldest first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "object",
+          "properties": {
+            "isClosedIncluded": {
+              "type": "boolean"
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "OpenedAt",
+                "Balance"
+              ]
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "Ascending",
+                "Descending"
+              ]
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "pageSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        }
+      },
+      "required": [
+        "customerId",
+        "query"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "accountId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "balance": {
+                "type": "number"
+              },
+              "isClosed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "accountId",
+              "name",
+              "balance",
+              "isClosed"
+            ]
+          }
+        },
+        "page": {
+          "type": "integer"
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "totalItems": {
+          "type": "integer"
+        },
+        "totalPages": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "pageSize",
+        "totalItems",
+        "totalPages"
+      ]
+    }
+  },
+  {
+    "name": "open_account",
+    "description": "Opens an account for a customer. A customer has a maximum number of open accounts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "integer"
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[\\p{L}\\p{N} .'-]+$",
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      "required": [
+        "customerId",
+        "request"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "accountId"
+      ]
+    }
+  }
+]

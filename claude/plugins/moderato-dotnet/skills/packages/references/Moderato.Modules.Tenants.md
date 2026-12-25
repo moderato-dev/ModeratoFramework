@@ -30,8 +30,8 @@ From the app's own code, alone or with a first admin and own data: `ITenants` ([
 |`PUT /{tenantId}` with `If-Match`|`tenants.rename`|200; name and slug; 409 `tenants.slug-taken`, 412|
 |`POST /{tenantId}/suspend` · `/resume`|`tenants.suspend` · `tenants.resume`|200; twice = no change|
 |`DELETE /slugs/{slug}`|`tenants.release-slug`|204; 422 `tenants.slug-in-use` for a current slug, 404 `tenants.slug-not-found`|
-|`QUERY /{tenantId}/users`|`tenants.users.read`|200 `PagedResult<UserListItem>`: the users of that tenant, also of a suspended one; 422 `tenants.users-not-supported` without the identity module's `UseUsersPerTenant()` and `ManageRoles`|
-|`POST /{tenantId}/users/{userId}/disable` · `/enable`|`tenants.users.disable` · `.enable`|204; 422 `identity.last-tenant-admin`|
+|`QUERY /{tenantId}/users`|`tenants.users.read`|200 `PagedResult<UserListItem>`: the users of that tenant, also of a suspended one; 422 `tenants.users-not-supported` without the identity module's `UseUsersPerTenant()`|
+|`POST /{tenantId}/users/{userId}/disable` · `/enable`|`tenants.users.disable` · `.enable`|204; 422 `identity.last-tenant-admin` (with `ManageRoles`)|
 
 No endpoint lists the users of all tenants, and the rest of a tenant's data stays closed for the platform.
 

@@ -281,3 +281,4 @@ Moderato.Testing.Integration.ModuleHost.DeliverAsync<TEvent>(TEvent! integration
 Moderato.Testing.Integration.ModuleHostBuilder.WithoutMultiTenancy() -> Moderato.Testing.Integration.ModuleHostBuilder!
 Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.get -> bool
 Moderato.Testing.Integration.FakeOidcUser.IsEmailVerified.init -> void
+Moderato.Testing.Integration.ModuleHostBuilder.MapEndpoints(System.Action<Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!>! map) -> Moderato.Testing.Integration.ModuleHostBuilder!

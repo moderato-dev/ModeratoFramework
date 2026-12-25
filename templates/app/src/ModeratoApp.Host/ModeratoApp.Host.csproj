@@ -44,6 +44,10 @@
     <!--#if (authLocal || appUsers) -->
     <PackageReference Include="Moderato.Modules.Identity" />
     <!--#endif -->
+    <!--#if (aiClients) -->
+    <PackageReference Include="Moderato.AspNetCore.Mcp" />
+    <PackageReference Include="Moderato.Modules.AuthorizationServer" />
+    <!--#endif -->
     <!--#if (tenantDb) -->
     <PackageReference Include="Moderato.Modules.Tenants" />
     <!--#endif -->

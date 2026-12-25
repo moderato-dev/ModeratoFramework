@@ -12,13 +12,16 @@ public sealed class McpEndpointBuilder
     private readonly McpServerPrimitiveCollection<McpServerTool> _tools = [];
     private readonly McpServerResourceCollection _resources = [];
     private readonly Dictionary<McpServerTool, string> _modulesOfTools = [];
+    private bool _hasAllModules;
 
     internal McpEndpointBuilder(PrimitiveFactory factory, IReadOnlyList<IModule> modules) =>
         (_factory, _modules) = (factory, modules);
 
-    /// <summary>Everything of every installed module, also of modules added later.</summary>
+    /// <summary>Everything of every installed module, also of modules added later: so a new app without tools
+    /// starts, with a warning.</summary>
     public McpEndpointBuilder AddModules()
     {
+        _hasAllModules = true;
         foreach (var module in _modules.Where(module => module is IModuleWithMcp))
             Add(module, []);
 
@@ -41,7 +44,7 @@ public sealed class McpEndpointBuilder
     }
 
     internal McpEndpoint Build(string pattern) =>
-        _tools.IsEmpty && _resources.IsEmpty
+        _tools.IsEmpty && _resources.IsEmpty && !_hasAllModules
             ? throw new InvalidOperationException(
                 $"The MCP endpoint '{pattern}' offers nothing: choose modules with AddModules() or AddModule<T>().")
             : new McpEndpoint(pattern, _tools, _resources, _modulesOfTools);

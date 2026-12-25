@@ -27,6 +27,7 @@ public sealed class SharingTheSettingsWithTheMigrator
                 HostSettings.SettingsConnectionStringName,
                 HostSettings.TenantsConnectionStringName,
                 HostSettings.IdentityConnectionStringName,
+                HostSettings.AuthorizationServerConnectionStringName,
                 HostSettings.JobsConnectionStringName,
             ],
             migrator.Steps.Select(step => step.ConnectionStringName));

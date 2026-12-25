@@ -24,6 +24,7 @@ internal sealed class UserConnections(
     IOpenIddictApplicationManager applications,
     IOpenIddictAuthorizationManager authorizations,
     IOpenIddictTokenManager tokens,
+    Consents consents,
     IServiceProvider services
 ) : IUserConnections
 {
@@ -41,6 +42,7 @@ internal sealed class UserConnections(
 
         var id = await applications.GetIdAsync(application, ct);
         var subject = user.ToString();
+        await consents.ForgetLastChoicesAsync(subject, application, ct);
         var ended = await authorizations.RevokeAsync(subject, id, Statuses.Valid, type: null, ct)
             + await tokens.RevokeAsync(subject, id, Statuses.Valid, type: null, ct);
         if (ended == 0)

@@ -6,6 +6,7 @@ import type { ConsentQuestion } from '../connect/questions.js';
 import type { SignInAnswer, SignInFlow, SignInProblem, SignInState } from '../flow.js';
 import english from '../locales/en.json' with { type: 'json' };
 import dutch from '../locales/nl.json' with { type: 'json' };
+import { ConnectRefusedPage } from './ConnectRefusedPage.js';
 import { RefusedPage } from './RefusedPage.js';
 import { SignInPage } from './SignInPage.js';
 
@@ -118,6 +119,18 @@ export const Refused: StoryObj = {
   ),
 };
 
+const connectRefused = (error: string, language = inEnglish) => (
+  <AccountProviders i18n={language} goTo={() => undefined}>
+    <ConnectRefusedPage appName="Contoso Orders" error={error} onOpenApp={() => undefined} />
+  </AccountProviders>
+);
+
+export const ConnectNotAllowed: StoryObj = {
+  render: () => connectRefused('unauthorized_client', inDutch),
+};
+
+export const ConnectWrongRequest: StoryObj = { render: () => connectRefused('invalid_request') };
+
 const consent: ConsentQuestion = {
   application: {
     name: 'Claude Code',
@@ -129,8 +142,20 @@ const consent: ConsentQuestion = {
   tenant: 'Contoso',
   canChooseTenant: true,
   groups: [
-    { name: 'read', title: 'Look at orders', description: 'Orders, customers and prices.' },
-    { name: 'propose', title: 'Prepare orders', description: 'You still approve them yourself.' },
+    {
+      name: 'read',
+      title: 'Look at orders',
+      description: 'Orders, customers and prices.',
+      isSelected: true,
+      isNew: false,
+    },
+    {
+      name: 'propose',
+      title: 'Prepare orders',
+      description: 'You still approve them yourself.',
+      isSelected: true,
+      isNew: false,
+    },
   ],
 };
 
@@ -154,6 +179,19 @@ export const ConsentNotVerified: StoryObj = {
       }),
       inDutch,
     ),
+};
+
+export const ConsentAskedAgain: StoryObj = {
+  render: () => {
+    const [read, propose] = consent.groups.map((group) => ({ ...group, isSelected: true }));
+    const decide = { name: 'decide', title: 'Approve orders', description: null };
+    const groups = [
+      read,
+      { ...propose, isSelected: false },
+      { ...decide, isSelected: true, isNew: true },
+    ];
+    return page(at('consent', { data: { ...consent, groups } }));
+  },
 };
 
 const tenants = [

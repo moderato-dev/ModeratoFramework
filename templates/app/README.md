@@ -92,6 +92,15 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 <!--#endif -->
 - Audit log: `/audit` (`@moderato-dev/module-audit`), for roles with `<module>.audit.read-changes` or `<module>.audit.read-views`; sign-ins: `identity.audit.read-security`.
+<!--#if (aiClients) -->
+- AI clients (`--mcp`): Claude Code connects with `claude mcp add --transport http moderatoapp https://<host>/mcp` and signs in as a
+  user of the app, who gives consent. The app is its own authorization server (connection string `AuthorizationServer`, else `Default`).
+  - A module offers tools: `IModuleWithMcp` (Moderato.AspNetCore.Mcp page). Group their permissions with `AddPermissionGroup` in
+    `Program.cs`: without a group a call has no permissions. The convention test asks for the budget at the first tool.
+  - Which AI products may connect, how long consent and tokens last: `Program.cs` and `Moderato:AuthorizationServer`.
+  - Outside Development and Testing the host refuses to start without certificates: `server.UseKeyVaultCertificates(...)`
+    (Moderato.Modules.AuthorizationServer.KeyVault page).
+<!--#endif -->
 - Locally: `dotnet run --project tools/FakeOidc` (the fake OpenID Connect provider on http://localhost:5290, Development and Testing
   only), then `dotnet run --project src/ModeratoApp.Host` and open `https://localhost:7180/bff/login`: pick a persona, no password.
 <!--#if (singleTenant) -->

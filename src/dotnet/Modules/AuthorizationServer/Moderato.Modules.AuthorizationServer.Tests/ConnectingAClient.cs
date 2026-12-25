@@ -60,7 +60,32 @@ public sealed class ConnectingAClient(
         using var response = await browser.NavigateAsync(
             ConnectApp.AuthorizeUrl(("code_challenge", challenge), ("code_challenge_method", method)));
 
-        await AssertRefusedAsync(Errors.InvalidRequest, response);
+        Assert.Equal(Errors.InvalidRequest, ConnectApp.AnswerIn(response)["error"]);
+    }
+
+    [Theory]
+    [InlineData("client_id", "somebody-else")]
+    [InlineData("client_id", null)]
+    [InlineData("redirect_uri", "https://other.test/callback")]
+    public async Task A_client_or_address_the_app_does_not_know_gets_no_answer_the_user_does(string name, string? value)
+    {
+        using var browser = await fixture.App.SignInAsync("alice");
+
+        using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl((name, value)));
+
+        Assert.Equal(Errors.InvalidRequest, ConnectApp.ShownErrorIn(response));
+    }
+
+    [Fact]
+    public async Task The_client_gets_its_state_back_with_an_error_also_before_anyone_signed_in()
+    {
+        using var browser = fixture.App.App.CreateBrowser();
+
+        using var response = await browser.NavigateAsync(
+            ConnectApp.AuthorizeUrl(("scope", "unknown"), ("state", "s-1")));
+
+        var answer = ConnectApp.AnswerIn(response);
+        Assert.Equal((Errors.InvalidScope, "s-1"), (answer["error"], answer["state"]));
     }
 
     [Fact]
@@ -113,7 +138,7 @@ public sealed class ConnectingAClient(
         using var other = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("resource", "https://other.test/mcp")));
 
         Assert.Contains("code", ConnectApp.AnswerIn(part));
-        await AssertRefusedAsync(Errors.InvalidTarget, other);
+        Assert.Equal(Errors.InvalidTarget, ConnectApp.AnswerIn(other)["error"]);
     }
 
     [Fact]
@@ -183,12 +208,5 @@ public sealed class ConnectingAClient(
         Assert.Equal(HttpStatusCode.BadRequest, old.StatusCode);
         using var still = await app.RefreshAsync(await ConnectApp.TokensInAsync(again));
         Assert.Equal(HttpStatusCode.OK, still.StatusCode);
-    }
-
-    // A request that is wrong in itself is answered here, never sent on to the client's address.
-    private static async Task AssertRefusedAsync(string error, HttpResponseMessage response)
-    {
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains($"error:{error}", await response.Content.ReadAsStringAsync(Cancel), StringComparison.Ordinal);
     }
 }

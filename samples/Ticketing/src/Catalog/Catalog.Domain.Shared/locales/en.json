@@ -43,5 +43,7 @@
   "audit.field.hall.capacity": "Seats",
   "audit.field.performance.title": "Title",
   "audit.field.performance.state": "State",
-  "audit.field.performance.hallId": "Hall"
+  "audit.field.performance.hallId": "Hall",
+  "permission-group.read": "Halls and performances",
+  "permission-group.read.description": "See halls, performances and their prices"
 }

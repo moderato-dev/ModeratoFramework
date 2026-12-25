@@ -49,6 +49,10 @@ public sealed class FollowingTheModuleConventions
         Banking.OnlyInAppUseCasesStayInTheApp();
 
     [Fact]
+    public void A_tool_for_AI_clients_has_a_permission_one_use_case_and_a_page_for_a_list() =>
+        Banking.ToolsAreThinAdapters();
+
+    [Fact]
     public void No_query_goes_past_the_tenant_and_unit_filter() => Banking.QueriesKeepTheIsolationFilters();
 
     [Fact]
