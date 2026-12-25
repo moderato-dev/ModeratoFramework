@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the platform module; dead letters of messages and jobs, listed, replayed and discarded by platform administrators.</Description>
+  </PropertyGroup>
+  <!-- The platform module in one package, a namespace per layer (ADR-0012), like Moderato.Modules.Tenants. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../Moderato.Modules.Platform.Contracts/Moderato.Modules.Platform.Contracts.csproj" />
+    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Moderato.Authorization/Moderato.Authorization.csproj" />
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.Jobs.Abstractions/Moderato.Jobs.Abstractions.csproj" />
+    <ProjectReference Include="../../../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Platform.Tests" />
+  </ItemGroup>
+</Project>
