@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Routing.Matching;
 
 namespace Moderato.AspNetCore.Mcp;
 
-// Routing looks at the method before the host: an MCP endpoint on "/" of its own host would answer 405 on the start page
-// of every other host.
+// Routing looks at the method before the host: an MCP endpoint on "/" of its own host would answer 405 on the start
+// page of every other host.
 internal sealed class HostBeforeMethod : MatcherPolicy, INodeBuilderPolicy
 {
     private readonly HostMatcherPolicy _hosts = new();
