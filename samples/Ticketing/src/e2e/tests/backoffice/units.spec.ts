@@ -48,7 +48,8 @@ test.describe('The admin area of a venue', { tag: '@backoffice' }, () => {
     await signIn(organisation.page, grace, '/admin');
     await giveRoleOnVenue(organisation.page, 'vera', 'venue-admin', 'city-theatre');
 
-    await person.page.goto('/v/city-theatre/admin');
+    // A role change ends the sessions of the user: the new right needs a new sign-in.
+    await signIn(person.page, vera, '/v/city-theatre/admin');
     const own = new UnitAdminPage(person.page);
     await expect(own.users).toBeVisible();
     await expect(own.roles).toBeVisible();
@@ -71,6 +72,9 @@ test.describe('The admin area of a venue', { tag: '@backoffice' }, () => {
     const other = new UnitAdminPage(person.page);
     await expect(other.empty).toBeVisible();
     await expect(other.admin).toBeHidden();
+    await person.page.goto('/v/riverside-hall/venue');
+    await expect(other.venueRefused).toBeVisible();
+    await expect(other.venueName).toBeHidden();
 
     await organisation.context.close();
     await person.context.close();
