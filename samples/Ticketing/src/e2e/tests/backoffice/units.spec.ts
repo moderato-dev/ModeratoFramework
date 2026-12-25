@@ -57,8 +57,13 @@ test.describe('The admin area of a venue', { tag: '@backoffice' }, () => {
     await expect(own.venueName).toHaveValue(/Theatre/);
     const name = `City Theatre ${Date.now()}`;
     await own.venueName.fill(name);
+    // Save is disabled while it saves too: only the response tells that a reload cannot abort it.
+    const saved = person.page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' && response.url().includes('/api/catalog/venues/'),
+    );
     await own.venueSave.click();
-    await expect(own.venueSave).toBeDisabled();
+    expect((await saved).status()).toBe(204);
     await person.page.reload();
     await expect(own.venueName).toHaveValue(name);
 

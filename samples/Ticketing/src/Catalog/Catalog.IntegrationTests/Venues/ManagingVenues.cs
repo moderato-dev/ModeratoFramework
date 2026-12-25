@@ -1,7 +1,12 @@
 using System.Net;
 using Catalog.Application.Contracts.Venues;
+using Catalog.Application.Venues;
 using Catalog.IntegrationTests.Fixtures;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Results;
+using Moderato.Testing;
 using Moderato.Testing.Integration;
+using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 
 namespace Catalog.IntegrationTests.Venues;
@@ -22,6 +27,19 @@ public sealed class ManagingVenues(
         using var response = await manager.PostWithKeyAsync(Route, new { slug, name = "City Theatre" });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReadAsync<CreateVenueResponse>()).VenueId;
+    }
+
+    // The test sign-in gives a permission on every unit; a role on one venue is a fixed access here.
+    private async Task<Result<RenameUnitError>> RenameAsManagerOfAsync(UnitId managed, UnitId venueId)
+    {
+        await using var scope = api.TenantScope(CatalogApi.Acme);
+        var services = scope.ServiceProvider;
+        var tree = await services.GetRequiredService<IUnitTree>().GetAsync(Cancellation);
+        var handler = new RenameVenueHandler(
+            new FixedAccess(VisibleUnits.Of(tree, [managed])),
+            services.GetRequiredService<IUnits>());
+        var request = new RenameVenueRequest { Slug = UnitSlug.Parse(NewSlug(), null), Name = "Mine" };
+        return await handler.HandleAsync(venueId, request, Cancellation);
     }
 
     [Fact]
@@ -84,6 +102,20 @@ public sealed class ManagingVenues(
     }
 
     [Fact]
+    public async Task A_manager_of_one_venue_renames_only_that_one()
+    {
+        using var manager = api.Manager();
+        var own = await OpenAsync(manager, NewSlug());
+        var other = await OpenAsync(manager, NewSlug());
+
+        var renamedOwn = await RenameAsManagerOfAsync(own, own);
+        var renamedOther = await RenameAsManagerOfAsync(own, other);
+
+        Assert.True(renamedOwn.IsSuccess, renamedOwn.ToString());
+        renamedOther.AssertFailure().Is<UnitNotFoundError>();
+    }
+
+    [Fact]
     public async Task Opening_a_venue_needs_the_right_on_the_organisation()
     {
         using var reader = api.Reader();
@@ -107,5 +139,13 @@ public sealed class ManagingVenues(
 
         Assert.True((await asManager.ReadAsync<VenueAccessResponse>()).CanManage);
         Assert.False((await asReader.ReadAsync<VenueAccessResponse>()).CanManage);
+    }
+
+    private sealed class FixedAccess(
+        VisibleUnits visible
+    ) : IUnitAccess
+    {
+        public ValueTask<VisibleUnits> GetAsync(string permission, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(visible);
     }
 }
