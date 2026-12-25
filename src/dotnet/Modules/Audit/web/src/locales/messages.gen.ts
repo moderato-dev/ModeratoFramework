@@ -248,6 +248,14 @@ export interface AuditMessages {
   'audit.identity.user-edited': NoParameters;
   /** Gave a user a one-time password */
   'audit.identity.one-time-password-set': NoParameters;
+  /** Asked for a new password by mail */
+  'audit.identity.password-reset-requested': NoParameters;
+  /** Chose a new password with a mailed link */
+  'audit.identity.password-reset': NoParameters;
+  /** Asked to change the email address */
+  'audit.identity.email-change-requested': NoParameters;
+  /** Changed the email address with a mailed link */
+  'audit.identity.email-changed': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
   /** Changed the profile of the tenant */

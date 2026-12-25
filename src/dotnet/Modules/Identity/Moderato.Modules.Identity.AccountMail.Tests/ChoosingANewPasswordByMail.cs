@@ -1,4 +1,8 @@
 using System.Net;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Moderato.Auditing.Abstractions;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Modules.Identity.AccountMail.Tests;
@@ -98,6 +102,64 @@ public sealed class ChoosingANewPasswordByMail(
 
         await weak.AssertStatusAsync(HttpStatusCode.BadRequest);
         await strong.AssertStatusAsync(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task A_provider_account_and_a_local_account_on_one_address_still_get_the_same_answer_and_the_local_one_a_mail()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await app.AddProviderAccountAsync("shared@contoso.test");
+        await app.AddLocalAccountAsync("shared@contoso.test");
+
+        var (status, mail) = await AskAsync(app, "shared@contoso.test");
+
+        Assert.Equal(HttpStatusCode.NoContent, status);
+        Assert.Equal("identity.reset-password", mail!.Template);
+    }
+
+    [Fact]
+    public async Task A_new_password_by_mail_is_recorded_as_a_security_event_of_the_user()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        var id = await app.AddLocalAccountAsync("audited@contoso.test");
+        var (_, mail) = await AskAsync(app, "audited@contoso.test");
+        using var visitor = app.Visitor();
+
+        using var reset = await MailApp.PostAsync(visitor, "/reset-password", Reset(MailLink.QueryOf(mail!), NewPassword));
+
+        await reset.AssertStatusAsync(HttpStatusCode.NoContent);
+        var record = Assert.Single(
+            await database.Database.ReadOutboxAsync("identity", "identity.audit-recorded.v1", Cancel),
+            message => message.Body.GetProperty("scopeKey").GetString() == SecurityEventKeys.PasswordChanged);
+        Assert.Equal(id.ToString(), record.Body.GetProperty("entityId").GetString());
+    }
+
+    [Fact]
+    public async Task The_mail_is_saved_encrypted_in_the_identity_outbox()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString, hasRecordedMail: false);
+        await app.AddLocalAccountAsync("outbox-reset@contoso.test");
+        using var visitor = app.Visitor();
+
+        using var response = await MailApp.PostAsync(visitor, "/forgot-password", new { email = "outbox-reset@contoso.test" });
+
+        await response.AssertStatusAsync(HttpStatusCode.NoContent);
+        var row = Assert.Single(await database.Database.ReadOutboxAsync("identity", "identity.mail-queued.v1", Cancel));
+        var payload = row.Body.GetProperty("payload").GetString()!;
+        Assert.DoesNotContain("outbox-reset@contoso.test", payload, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_link_lives_one_hour_like_the_mail()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+
+        var identity = app.Services.GetRequiredService<IOptions<IdentityOptions>>().Value;
+        var tokens = app.Services.GetRequiredService<IOptions<AccountMailTokenOptions>>().Value;
+
+        Assert.Equal(
+            (AccountMailTokenProvider.ProviderName, AccountMailTokenProvider.ProviderName, TimeSpan.FromHours(1)),
+            (identity.Tokens.PasswordResetTokenProvider, identity.Tokens.ChangeEmailTokenProvider, tokens.TokenLifespan));
     }
 
     [Fact]

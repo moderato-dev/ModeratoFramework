@@ -32,7 +32,7 @@ internal sealed class MailApp(
 
     public RecordedMail Mails => mails;
 
-    public static async Task<MailApp> StartAsync(string connectionString, bool hasAccountMails = true)
+    public static async Task<MailApp> StartAsync(string connectionString, bool hasAccountMails = true, bool hasRecordedMail = true)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var recorded = new RecordedMail(time);
@@ -63,7 +63,8 @@ internal sealed class MailApp(
                 identity.AddAccountMails();
         });
         builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
-        builder.Services.AddKeyedSingleton<IMail>(IdentityModule.ModuleName, recorded);
+        if (hasRecordedMail)
+            builder.Services.AddKeyedSingleton<IMail>(IdentityModule.ModuleName, recorded);
         builder.Services.AddSingleton<IMailTransport, NoTransport>();
         var app = builder.Build();
         app.UseModeratoProblemDetails();
@@ -75,6 +76,18 @@ internal sealed class MailApp(
         app.MapGroup("").RequireBffCsrfHeader().MapModules();
         await app.StartAsync(TestContext.Current.CancellationToken);
         return new MailApp(app, time, recorded);
+    }
+
+    // A second account on the address: what a sign-in with a provider leaves next to a local account.
+    public async Task AddProviderAccountAsync(string email)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
+        var user = new IdentityModuleUser("provider-" + email) { DisplayName = "Ada", Email = email };
+        var created = await users.CreateAsync(user);
+        Assert.True(created.Succeeded, string.Join(", ", created.Errors.Select(error => error.Code)));
+        user.GetType().GetProperty(nameof(IdentityModuleUser.IsEmailFromProvider))!.SetValue(user, true);
+        Assert.True((await users.UpdateAsync(user)).Succeeded);
     }
 
     public async Task<Guid> AddLocalAccountAsync(string email, bool hasPassword = true)

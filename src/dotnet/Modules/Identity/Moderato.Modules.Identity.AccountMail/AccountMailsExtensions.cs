@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,16 @@ public static class AccountMailsExtensions
         public override void Install(IServiceCollection services, IConfiguration configuration)
         {
             services.AddOptions<AccountMailOptions>().Configure(options => configure?.Invoke(options));
+            // The links live as long as the mails (1 hour), not for the ASP.NET Core default of 1 day.
+            services.Configure<AccountMailTokenOptions>(_ => { });
+            services.Configure<IdentityOptions>(identity =>
+            {
+                identity.Tokens.PasswordResetTokenProvider = AccountMailTokenProvider.ProviderName;
+                identity.Tokens.ChangeEmailTokenProvider = AccountMailTokenProvider.ProviderName;
+                identity.Tokens.ProviderMap[AccountMailTokenProvider.ProviderName] = new TokenProviderDescriptor(
+                    typeof(AccountMailTokenProvider));
+            });
+            services.AddTransient<AccountMailTokenProvider>();
             services.AddMailTemplate<ResetPasswordMail>();
             services.AddMailTemplate<ConfirmNewEmailMail>();
             services.AddScoped(provider => ActivatorUtilities.CreateInstance<AccountMails>(

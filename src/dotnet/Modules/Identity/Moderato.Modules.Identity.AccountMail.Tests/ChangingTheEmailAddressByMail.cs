@@ -103,6 +103,65 @@ public sealed class ChangingTheEmailAddressByMail(
         Assert.Empty(app.Mails.Queued);
     }
 
+    [Fact]
+    public async Task An_address_that_a_provider_account_has_is_taken_for_the_request_without_an_error()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await app.AddLocalAccountAsync("asker2@contoso.test");
+        await app.AddProviderAccountAsync("provided@contoso.test");
+        await app.AddLocalAccountAsync("provided@contoso.test");
+        using var browser = await app.SignInAsync("asker2@contoso.test");
+
+        using var asked = await MailApp.PostAsync(
+            browser,
+            "/email",
+            new { newEmail = "provided@contoso.test", currentPassword = MailApp.Password });
+
+        await asked.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Empty(app.Mails.Queued);
+    }
+
+    [Fact]
+    public async Task An_address_taken_after_the_mail_cannot_be_confirmed_by_the_second_account()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await app.AddLocalAccountAsync("first@contoso.test");
+        var second = await app.AddLocalAccountAsync("second@contoso.test");
+        using var firstBrowser = await app.SignInAsync("first@contoso.test");
+        using var secondBrowser = await app.SignInAsync("second@contoso.test");
+        var body = new { newEmail = "wanted@contoso.test", currentPassword = MailApp.Password };
+        using var askedFirst = await MailApp.PostAsync(firstBrowser, "/email", body);
+        using var askedSecond = await MailApp.PostAsync(secondBrowser, "/email", body);
+        var queries = app.Mails.Queued.Select(MailLink.QueryOf).ToList();
+        using var visitor = app.Visitor();
+
+        using var first = await MailApp.PostAsync(visitor, "/email/confirm", Confirm(queries[0]));
+        using var late = await MailApp.PostAsync(visitor, "/email/confirm", Confirm(queries[1]));
+
+        await first.AssertStatusAsync(HttpStatusCode.NoContent);
+        await late.AssertStatusAsync(HttpStatusCode.BadRequest);
+        Assert.Equal("second@contoso.test", (await app.FindAsync(second)).Email);
+    }
+
+    [Fact]
+    public async Task The_mail_is_saved_encrypted_in_the_identity_outbox()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString, hasRecordedMail: false);
+        await app.AddLocalAccountAsync("outbox-old@contoso.test");
+        using var browser = await app.SignInAsync("outbox-old@contoso.test");
+
+        using var asked = await MailApp.PostAsync(
+            browser,
+            "/email",
+            new { newEmail = "outbox-new@contoso.test", currentPassword = MailApp.Password });
+
+        await asked.AssertStatusAsync(HttpStatusCode.NoContent);
+        var row = Assert.Single(await database.Database.ReadOutboxAsync("identity", "identity.mail-queued.v1", Cancel));
+        Assert.DoesNotContain("outbox-new@contoso.test", row.Body.GetProperty("payload").GetString()!, StringComparison.Ordinal);
+    }
+
+    private static CancellationToken Cancel => TestContext.Current.CancellationToken;
+
     private static object Confirm(Dictionary<string, string> query) =>
         new { userId = Guid.Parse(query["userId"]), newEmail = query["newEmail"], token = query["token"] };
 }

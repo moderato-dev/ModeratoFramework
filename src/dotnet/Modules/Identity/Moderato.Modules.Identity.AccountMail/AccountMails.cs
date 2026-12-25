@@ -1,10 +1,14 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Auditing.Abstractions;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.AccountMail;
@@ -13,22 +17,28 @@ internal sealed class AccountMails(
     UserManager<IdentityModuleUser> users,
     IMail mail,
     IOptions<MailOptions> mailOptions,
-    IOptions<AccountMailOptions> options
+    IOptions<AccountMailOptions> options,
+    ISecurityEventRecorder events,
+    IServiceProvider services
 )
 {
     // The answer is the same for an unknown address: nobody learns who has an account.
     public async Task RequestPasswordResetAsync(string email)
     {
-        if (await users.FindByEmailAsync(email) is not { } user || !await IsLocalAsync(user))
-            return;
+        // Two accounts can share an address (a provider and a local one): every enabled local account gets its mail.
+        foreach (var user in await WithEmailAsync(email))
+        {
+            if (!await IsLocalAsync(user))
+                continue;
 
-        var token = await users.GeneratePasswordResetTokenAsync(user);
-        mail.To(RecipientOf(user, user.Email!))
-            .UseTemplate(new ResetPasswordMail(
-                user.DisplayName,
-                LinkTo(options.Value.ResetPasswordPath, ("userId", Id(user)), ("token", token))))
-            .Queue();
-        await Save(user);
+            var token = await users.GeneratePasswordResetTokenAsync(user);
+            mail.To(RecipientOf(user, user.Email!))
+                .UseTemplate(new ResetPasswordMail(
+                    user.DisplayName,
+                    LinkTo(options.Value.ResetPasswordPath, ("userId", Id(user)), ("token", token))))
+                .Queue();
+            await Save(user);
+        }
     }
 
     public async Task<Result<ResetPasswordError>> ResetPasswordAsync(ResetPasswordRequest request)
@@ -41,7 +51,18 @@ internal sealed class AccountMails(
         user.AccessFailedCount = 0;
         var result = await users.ResetPasswordAsync(user, request.Token, request.NewPassword);
         if (result.Succeeded)
+        {
+            var id = Id(user);
+            await events.RecordAsync(
+                new SecurityEvent(SecurityEventKeys.PasswordChanged)
+                {
+                    AccountUserId = id,
+                    UserId = id,
+                    TenantId = services.GetService<ITenantContext>()?.TenantId?.Value,
+                },
+                CancellationToken.None);
             return new Success();
+        }
 
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.InvalidToken)))
             return (ResetPasswordError)new InvalidLinkError();
@@ -56,7 +77,7 @@ internal sealed class AccountMails(
             return;
 
         // The address of another account gets no mail and the page cannot tell: nobody learns who has an account.
-        if (await users.FindByEmailAsync(newEmail) is not null)
+        if (await IsTakenAsync(newEmail, user.Id))
             return;
 
         var token = await users.GenerateChangeEmailTokenAsync(user, newEmail);
@@ -73,9 +94,22 @@ internal sealed class AccountMails(
         if (await users.FindByIdAsync(Id(request.UserId)) is not { } user || !await IsLocalAsync(user))
             return (InvalidLinkError)new InvalidLinkError();
 
+        // Free when asked is not free when confirmed: another account may have taken it since.
+        if (await IsTakenAsync(request.NewEmail, user.Id))
+            return (InvalidLinkError)new InvalidLinkError();
+
         var result = await users.ChangeEmailAsync(user, request.NewEmail, request.Token);
         return result.Succeeded ? new Success() : (InvalidLinkError)new InvalidLinkError();
     }
+
+    private async Task<List<IdentityModuleUser>> WithEmailAsync(string email)
+    {
+        var normalized = users.NormalizeEmail(email);
+        return await users.Users.Where(user => user.NormalizedEmail == normalized).ToListAsync();
+    }
+
+    private async Task<bool> IsTakenAsync(string email, Guid ownId) =>
+        (await WithEmailAsync(email)).Any(user => user.Id != ownId);
 
     public async Task<bool> IsLocalAsync(Guid userId) =>
         await users.FindByIdAsync(Id(userId)) is { } user && await IsLocalAsync(user);

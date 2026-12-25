@@ -8,6 +8,7 @@
     <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
     <ProjectReference Include="../../../Moderato.Mail.Templates/Moderato.Mail.Templates.csproj" />
     <ProjectReference Include="../../../Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>

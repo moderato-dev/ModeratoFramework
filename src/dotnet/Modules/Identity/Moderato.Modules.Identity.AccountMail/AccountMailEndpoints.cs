@@ -7,6 +7,7 @@ using Moderato.AspNetCore.Auditing;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.ServiceDefaults;
 
 namespace Moderato.Modules.Identity.AccountMail;
 
@@ -23,6 +24,7 @@ internal static class AccountMailEndpoints
            .WithName("ForgotPassword")
            .WithSummary("Mails a local account a link to choose a new password; same answer for any address.")
            .AllowAnonymous()
+           .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
            .Audited("audit.identity.password-reset-requested")
            .ProducesValidationProblem();
         app.MapPost("/account/reset-password",
@@ -35,6 +37,7 @@ internal static class AccountMailEndpoints
            .WithName("ResetPassword")
            .WithSummary("Chooses a new password with the link of the mail, which ends every session of the user.")
            .AllowAnonymous()
+           .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
            .Audited("audit.identity.password-reset")
            .ProducesValidationProblem();
         app.MapPost("/account/email",
@@ -65,6 +68,7 @@ internal static class AccountMailEndpoints
            .WithName("ChangeEmail")
            .WithSummary("Mails the new address a link; the account keeps its address until the link is opened.")
            .RequireAuthorization()
+           .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
            .Audited("audit.identity.email-change-requested")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
@@ -74,6 +78,7 @@ internal static class AccountMailEndpoints
            .WithName("ConfirmEmailChange")
            .WithSummary("Makes the new address the account's address with the link of the mail.")
            .AllowAnonymous()
+           .RequireRateLimiting(ModeratoPolicies.StrictRateLimit)
            .Audited("audit.identity.email-changed")
            .ProducesValidationProblem();
     }

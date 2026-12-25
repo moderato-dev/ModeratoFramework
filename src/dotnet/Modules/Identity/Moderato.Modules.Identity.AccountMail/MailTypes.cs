@@ -21,6 +21,16 @@ public sealed record ResetPasswordMail(string Name, string Link) : IMailTemplate
             "Hallo {{ name }},\n\nJe vroeg een nieuw wachtwoord aan voor {{ app.name }}.\n\n"
             + "::: button\n[Kies een nieuw wachtwoord]({{ link }})\n:::\n\n"
             + "Heb je dit niet gevraagd? Dan hoef je niets te doen."),
+        "fr" => new(
+            "Choisissez un nouveau mot de passe pour {{ app.name }}",
+            "Bonjour {{ name }},\n\nVous avez demandé un nouveau mot de passe pour {{ app.name }}.\n\n"
+            + "::: button\n[Choisir un nouveau mot de passe]({{ link }})\n:::\n\n"
+            + "Vous n’êtes pas à l’origine de cette demande ? Vous n’avez rien à faire."),
+        "de" => new(
+            "Wähle ein neues Passwort für {{ app.name }}",
+            "Hallo {{ name }},\n\ndu hast ein neues Passwort für {{ app.name }} angefordert.\n\n"
+            + "::: button\n[Neues Passwort wählen]({{ link }})\n:::\n\n"
+            + "Das warst nicht du? Dann musst du nichts tun."),
         _ => new(
             "Choose a new password for {{ app.name }}",
             "Hello {{ name }},\n\nYou asked for a new password for {{ app.name }}.\n\n"
@@ -48,6 +58,16 @@ public sealed record ConfirmNewEmailMail(string Name, string Link) : IMailTempla
             "Hallo {{ name }},\n\nBevestig dat dit je nieuwe e-mailadres is voor {{ app.name }}.\n\n"
             + "::: button\n[Bevestig e-mailadres]({{ link }})\n:::\n\n"
             + "Heb je dit niet gevraagd? Dan verandert er niets."),
+        "fr" => new(
+            "Confirmez votre nouvelle adresse e-mail pour {{ app.name }}",
+            "Bonjour {{ name }},\n\nConfirmez que ceci est votre nouvelle adresse e-mail pour {{ app.name }}.\n\n"
+            + "::: button\n[Confirmer l’adresse e-mail]({{ link }})\n:::\n\n"
+            + "Vous n’êtes pas à l’origine de cette demande ? Rien ne change."),
+        "de" => new(
+            "Bestätige deine neue E-Mail-Adresse für {{ app.name }}",
+            "Hallo {{ name }},\n\nbestätige, dass dies deine neue E-Mail-Adresse für {{ app.name }} ist.\n\n"
+            + "::: button\n[E-Mail-Adresse bestätigen]({{ link }})\n:::\n\n"
+            + "Das warst nicht du? Dann ändert sich nichts."),
         _ => new(
             "Confirm your new email address for {{ app.name }}",
             "Hello {{ name }},\n\nConfirm that this is your new email address for {{ app.name }}.\n\n"
