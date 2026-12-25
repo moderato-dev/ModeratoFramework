@@ -8,7 +8,8 @@ namespace Moderato.Notifications.Inbox;
 /// <summary>Registers the inbox channel.</summary>
 public static class InboxServiceCollectionExtensions
 {
-    /// <summary>Adds the inbox channel, the user operations and the retention. Needs an <see cref="INotificationInboxStore"/>
+    /// <summary>Adds the inbox channel, the user operations and the retention. Needs an
+    /// <see cref="INotificationInboxStore"/>
     /// and <c>AddModeratoNotifications</c>; the summary mails then skip items read in the inbox.</summary>
     /// <param name="services">The services.</param>
     /// <param name="configure">Sets <see cref="InboxOptions"/>.</param>
