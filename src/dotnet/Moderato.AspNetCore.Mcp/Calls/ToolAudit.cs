@@ -22,7 +22,8 @@ internal sealed class ToolAudit(
     private const string AiModel = "aiModel";
     private const int MaximumModelLength = 100;
 
-    // Current while the use case runs: what it changes is audited as a child of the call.
+    // Current while the use case runs. The record of the call is a child of this scope (IAuditRecorder), next to what
+    // the use case changes: they share this scope, the changes are not children of the record.
     public IAuditScope Begin(string key, RequestContext<CallToolRequestParams> call)
     {
         var scope = scopes.Begin(key, ParametersOf(call));
