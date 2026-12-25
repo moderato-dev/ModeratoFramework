@@ -51,6 +51,7 @@
     <Project Path="src/dotnet/Moderato.Settings/Moderato.Settings.csproj" />
     <Project Path="src/dotnet/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Units/Moderato.Units.csproj" />
+    <Project Path="src/dotnet/Moderato.WebPush/Moderato.WebPush.csproj" />
     <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
@@ -75,6 +76,7 @@
     <Project Path="tests/Moderato.Notifications.Tests/Moderato.Notifications.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.Tests/Moderato.Settings.Tests.csproj" />
     <Project Path="tests/Moderato.Units.Tests/Moderato.Units.Tests.csproj" />
+    <Project Path="tests/Moderato.WebPush.Tests/Moderato.WebPush.Tests.csproj" />
   </Folder>
   <Folder Name="/Level2/">
     <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
