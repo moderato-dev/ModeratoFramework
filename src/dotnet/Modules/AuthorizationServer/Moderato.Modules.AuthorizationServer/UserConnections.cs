@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Identity;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -25,6 +26,8 @@ internal sealed class UserConnections(
     IOpenIddictAuthorizationManager authorizations,
     IOpenIddictTokenManager tokens,
     Consents consents,
+    IApplicationConnections connections,
+    IOptionsMonitor<ConnectionSettings> settings,
     IServiceProvider services
 ) : IUserConnections,
     IUserAccessEnder
@@ -36,6 +39,16 @@ internal sealed class UserConnections(
     }
 
     Task IUserAccessEnder.EndAsync(AppUserId user, CancellationToken ct) => EndAllAsync(user, ct);
+
+    async Task IUserAccessEnder.EndAfterPasswordChangeAsync(AppUserId user, CancellationToken ct)
+    {
+        var scope = ConnectionScope.OfUser(user);
+        foreach (var connection in await connections.ListAsync(scope, ct))
+        {
+            if (EndsOnPasswordChange(connection.TenantId))
+                await connections.EndAsync(scope, connection.Id, ct);
+        }
+    }
 
     public async Task<bool> EndAsync(AppUserId user, string clientId, CancellationToken ct)
     {
@@ -54,4 +67,9 @@ internal sealed class UserConnections(
         await ConsentEvents.WithdrawnAsync(services, subject, clientId, ct);
         return true;
     }
+
+    // A tenant can only be stricter.
+    private bool EndsOnPasswordChange(string? tenantId) =>
+        settings.CurrentValue.IsEndedByPasswordChange
+        || (tenantId is not null && settings.Get(tenantId).IsEndedByPasswordChange);
 }

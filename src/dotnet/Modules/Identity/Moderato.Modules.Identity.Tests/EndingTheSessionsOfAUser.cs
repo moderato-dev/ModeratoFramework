@@ -73,6 +73,30 @@ public sealed class EndingTheSessionsOfAUser(
     }
 
     [Fact]
+    public async Task Another_password_by_the_user_or_an_administrator_ends_the_other_access_and_a_lockout_does_not()
+    {
+        var access = new OtherAccess();
+        await using var app = await StartAsync(access);
+        using var user = await app.SignInAsync("password-access-user");
+        await using var scope = app.InTenant(TestTenants.Acme);
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
+        var row = (await users.FindByIdAsync(user.Id.ToString()))!;
+
+        Assert.True((await users.AddPasswordAsync(row, "First-password-1")).Succeeded);
+        Assert.Equal(1, access.PasswordsChanged);
+        Assert.False((await users.ChangePasswordAsync(row, "Wrong-password-1", "Second-password-1")).Succeeded);
+        Assert.True((await users.SetLockoutEndDateAsync(row, app.Time.GetUtcNow().AddHours(1))).Succeeded);
+        Assert.Equal(1, access.PasswordsChanged);
+        Assert.True((await users.ChangePasswordAsync(row, "First-password-1", "Second-password-1")).Succeeded);
+        Assert.Equal(2, access.PasswordsChanged);
+        var token = await users.GeneratePasswordResetTokenAsync(row);
+        Assert.True((await users.ResetPasswordAsync(row, token, "Third-password-1")).Succeeded);
+
+        Assert.Equal(3, access.PasswordsChanged);
+        Assert.Empty(access.Ended);
+    }
+
+    [Fact]
     public async Task A_block_with_the_user_manager_ends_the_other_access_too()
     {
         var access = new OtherAccess();
@@ -260,6 +284,14 @@ public sealed class EndingTheSessionsOfAUser(
         public bool IsFailing { get; set; }
 
         public List<AppUserId> Ended { get; } = [];
+
+        public int PasswordsChanged { get; private set; }
+
+        public Task EndAfterPasswordChangeAsync(AppUserId user, CancellationToken ct)
+        {
+            PasswordsChanged++;
+            return Task.CompletedTask;
+        }
 
         public Task EndAsync(AppUserId user, CancellationToken ct)
         {

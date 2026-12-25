@@ -142,7 +142,9 @@ public static class IdentityHostApplicationBuilderExtensions
 
             var options = identity.CurrentValue;
             var now = context.Options.TimeProvider!.GetUtcNow();
-            if (options.RoleRefresh == RoleRefreshMode.Interval
+            var rechecked = context.HttpContext.Features.Get<RecheckedSignIn>()?.SignIn;
+            if (rechecked is null
+                && options.RoleRefresh == RoleRefreshMode.Interval
                 && context.Properties.Items.TryGetValue(RolesCheckedItem, out var value)
                 && DateTimeOffset.TryParse(
                     value,
@@ -155,6 +157,7 @@ public static class IdentityHostApplicationBuilderExtensions
             var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();
             if (await appUsers.RefreshAsync(
                 context.Principal,
+                rechecked,
                 context.HttpContext.RequestAborted) is not ClaimsPrincipal refreshed)
             {
                 context.RejectPrincipal();

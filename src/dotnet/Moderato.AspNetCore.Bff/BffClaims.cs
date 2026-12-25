@@ -92,6 +92,25 @@ internal static class BffClaims
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
 
+    // The same session with the permissions of now.
+    public static ClaimsPrincipal WithPermissionsOf(
+        ClaimsPrincipal signIn,
+        ClaimsPrincipal session,
+        BffOptions options,
+        string permissionClaimType)
+    {
+        var identity = (ClaimsIdentity)session.Identity!;
+        var isWindows = session.FindFirst(BffDefaults.SignInSchemeClaimType)?.Value == BffDefaults.WindowsScheme;
+        var roles = isWindows
+            ? signIn.FindAll(ClaimTypes.GroupSid).Select(claim => claim.Value)
+            : Roles(signIn, options.RoleClaimType);
+        var claims = identity.Claims.Where(claim => claim.Type != permissionClaimType)
+            .Select(claim => new Claim(claim.Type, claim.Value))
+            .Concat(Permissions(roles, options.RolePermissions).Select(p => new Claim(permissionClaimType, p)));
+        return new ClaimsPrincipal(
+            new ClaimsIdentity(claims, identity.AuthenticationType, identity.NameClaimType, identity.RoleClaimType));
+    }
+
     private static IEnumerable<string> Permissions(
         IEnumerable<string> roles,
         IDictionary<string, IList<string>> rolePermissions) =>

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.SqlServer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
@@ -20,7 +21,7 @@ public static class BffSqlServerExtensions
 
     /// <summary>Registers Microsoft's SQL Server cache (<c>bff.Sessions</c>) as the keyed
     /// <see cref="IDistributedCache"/> (<see cref="BffDefaults.SessionStoreKey"/>) that <c>AddModeratoBff()</c> keeps
-    /// the sessions in; the app's own caches stay apart.</summary>
+    /// the sessions in; users no module keeps are listed in <c>bff.UserSessions</c>.</summary>
     /// <param name="builder">The host builder.</param>
     /// <param name="connectionStringName">The name under <c>ConnectionStrings</c> (for example <c>Default</c>).</param>
     public static IHostApplicationBuilder AddModeratoBffSqlServerSessionStore(
@@ -34,12 +35,17 @@ public static class BffSqlServerExtensions
             BffDefaults.SessionStoreKey,
             (_, _) => new SqlServerCache(Options.Create(new SqlServerCacheOptions
             {
-                ConnectionString = configuration.GetConnectionString(connectionStringName)
-                    ?? throw new InvalidOperationException(
-                        $"ConnectionStrings:{connectionStringName} is missing: the BFF session store needs it."),
+                ConnectionString = ConnectionString(),
                 SchemaName = Schema,
                 TableName = Table,
             })));
+        builder.Services.TryAddSingleton(TimeProvider.System);
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IUserSessions, SqlUserSessions>(
+            provider => new SqlUserSessions(ConnectionString(), provider.GetRequiredService<TimeProvider>())));
         return builder;
+
+        string ConnectionString() => configuration.GetConnectionString(connectionStringName)
+            ?? throw new InvalidOperationException(
+                $"ConnectionStrings:{connectionStringName} is missing: the BFF session store needs it.");
     }
 }

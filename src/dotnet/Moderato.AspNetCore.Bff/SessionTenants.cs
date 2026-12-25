@@ -80,6 +80,16 @@ internal static class SessionTenants
         && context.RequestServices.GetService<ITenantMembership>() is { } membership
         && await membership.IsMemberAsync(idToken, scheme, id, context.RequestAborted);
 
+    // A provider that names tenants decides at every check, as at the sign-in.
+    public static bool IsStillIn(HttpContext context, ClaimsPrincipal session, ClaimsPrincipal signIn, BffOptions bff)
+    {
+        var named = signIn.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
+        return !IsMultiTenant(context)
+            || named.Count == 0
+            || TenantOf(context, session) is not { } tenant
+            || TryChoose(named, tenant, out _);
+    }
+
     // To where a sign-in goes back: in an app with the tenant in the path, the same page of that tenant.
     public static ValueTask<string> UrlInTenantAsync(HttpContext context, TenantId? tenant, string localUrl) =>
         tenant is { } id && context.RequestServices.GetService<TenantLinks>() is { } links

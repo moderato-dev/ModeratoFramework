@@ -59,10 +59,14 @@ internal sealed class BffApp : IAsyncDisposable
         bool isPublicClient = false,
         bool isMultiTenant = true,
         Action<TenantResolutionBuilder>? tenants = null,
-        Action<BffSessionSettings>? session = null)
+        Action<BffSessionSettings>? session = null,
+        BffApp? otherInstanceOf = null)
     {
-        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
-        var identityProvider = new FakeOidcProvider(IdentityProviderOptions(isPublicClient), time);
+        // Another instance of the same app: the same provider and clock; the test gives both one session store.
+        var time = otherInstanceOf?.Time
+            ?? new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
+        var identityProvider = otherInstanceOf?.IdentityProvider
+            ?? new FakeOidcProvider(IdentityProviderOptions(isPublicClient), time);
         var backchannel = identityProvider.CreateBackchannelHandler();
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environmentName });
         builder.WebHost.UseTestServer();
@@ -180,6 +184,16 @@ internal sealed class BffApp : IAsyncDisposable
     }
 
     public Browser CreateBrowser() => new(_app.GetTestServer(), Time);
+
+    /// <summary>A call of the identity provider's server to the app: no cookies, no headers of the shell.</summary>
+    public async Task<HttpResponseMessage> PostFromProviderAsync(
+        string path,
+        IReadOnlyDictionary<string, string> fields)
+    {
+        using var client = _app.GetTestServer().CreateClient();
+        using var content = new FormUrlEncodedContent(fields);
+        return await client.PostAsync(new Uri(Browser.Origin, path), content, TestContext.Current.CancellationToken);
+    }
 
     /// <summary>
     /// The whole sign-in: <c>/bff/login</c> (under <paramref name="at"/>, e.g. <c>/t/acme</c>), the identity provider,

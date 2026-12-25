@@ -56,3 +56,7 @@ static Moderato.Migrations.ModeratoMigrator.MigrateAsync(Microsoft.Extensions.Co
 static Moderato.Migrations.ModeratoMigrator.RunAsync(string![]! args, System.Action<Moderato.Migrations.MigratorBuilder!>! configure) -> System.Threading.Tasks.Task<int>!
 Moderato.Migrations.MigratorBuilder.Configuration.get -> Microsoft.Extensions.Configuration.IConfiguration!
 Moderato.Migrations.MigratorBuilder.MigratorBuilder(Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Migrations.Bff.CreateBffUserSessions
+Moderato.Migrations.Bff.CreateBffUserSessions.CreateBffUserSessions() -> void
+override Moderato.Migrations.Bff.CreateBffUserSessions.Down() -> void
+override Moderato.Migrations.Bff.CreateBffUserSessions.Up() -> void

@@ -11,6 +11,15 @@ Amendment (#235, owner decision 2026-12-24), replaces the shell's idle sign-out 
 - **Screen lock** instead of idle sign-out: background sync goes on, unsaved work stays. Only a sign-in later than the lock opens it, with every way the app has; a separate PIN would be a second password to manage. The lock is the browser's: it hides an unattended screen, it is no protection against someone with developer tools.
 - History: IP address and device 90 days, the app's choice; the audit log keeps the sign-in without them.
 
+Amendment (#192, #37, owner decisions 2026-12-24), replaces the token, revocation-marker and claim-role parts below:
+- **Recheck** (`Session:RecheckInterval`, 15 min, a tenant only shorter): the refresh token is the question whether the user may still sign in, not a way to call other APIs, so no access token is kept. The new ID token brings the roles of now; a refusal ends the session. Windows: the same question to the directory (`IWindowsDirectory`).
+- No answer ends nothing: an outage at the provider would sign everybody out. It is logged, and `AbsoluteLifetime` is the limit.
+- Two instances at once: the refresh lock is a lease in the session store, which a cache cannot make atomic. So the instance that is refused waits for the answer of the other before it ends the session.
+- Roles that change by a recheck end no session, unlike a change by an administrator: they come from the session itself.
+- **Logout by the provider**: a `sid` has an entry with its sessions; removing it ends them. A `sub` alone gets one time stamp. Such a session shows as open in the list until its next request.
+- **Every session is tracked**: users without a stored user (Windows) in `bff.UserSessions` of the SQL Server store.
+- **Another password** ends the connected applications too, by default; a lockout ends nothing, else anybody could sign a user out. Personal keys go on: their user made them for work without a password.
+
 ## Context
 - Users expect an installed web app to behave like a native one: no sign-in every morning, yet a stolen laptop or a fired employee must lose access.
 - ADR-0026 keeps the session in the cookie (30 min idle, 8 h absolute, browser-session cookie) with no refresh token; the shell also signs out after 30 min idle. Nothing can end a session early, and IdP roles refresh only at the next sign-in (ADR-0036).

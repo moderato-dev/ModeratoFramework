@@ -115,6 +115,20 @@ internal sealed class Browser : IDisposable
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>The permissions of the session; <see langword="null"/>: there is no session any more.</summary>
+    public async Task<IReadOnlyList<string>?> PermissionsAsync()
+    {
+        using var response = await FetchAsync(BffDefaults.UserPath);
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+            return null;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return [
+            .. (await response.JsonAsync()).GetProperty("permissions").EnumerateArray()
+                .Select(permission => permission.GetString()!),
+        ];
+    }
+
     /// <summary>Puts a cookie back, as someone who copied it would.</summary>
     public void SetCookie(BrowserCookie cookie) => _cookies[cookie.Name] = cookie;
 

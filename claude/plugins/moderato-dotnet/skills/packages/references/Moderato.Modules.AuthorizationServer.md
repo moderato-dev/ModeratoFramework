@@ -116,7 +116,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## Tokens
 - Reference tokens: the client gets a meaningless text; the content is in the database, encrypted. Each call looks it up and checks that the user is enabled and the tenant active.
 - `RememberTokenCheckFor` remembers the user and permissions of an accepted token per instance. It is the longest time a lost role on the tenant goes on. An ended connection or a revoked token stops at the next call on every instance (one lookup by key per call); blocking a user ends the connections, so that too.
-- A blocked user: every call and refresh is refused, and the block ends all connections of the user, also after unblocking. An app with an own user store calls `IUserConnections.EndAllAsync(user, ct)` itself.
+- A blocked user: every call and refresh is refused, and the block ends all connections of the user, also after unblocking. An app with an own user store calls `IUserConnections.EndAllAsync(user, ct)` itself. Another password, by the user or an administrator, ends the connections of that user: the application gets 401 and asks again. Layered setting `Connections:IsEndedByPasswordChange`, default `true`; a tenant can only be stricter, the user has no say. Personal keys go on.
 - The principal has `sub` (app user id), `name`, the tenant claim, `client_id` and the permissions. Missing permission: 403.
 - One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. A call that names no tenant is in the token's, whatever resolvers the app chose. In an app with tenants, a user in no tenant cannot connect.
 - A client may name a `resource` (RFC 8707) of this app only, e.g. `https://app.example.com/mcp`.
@@ -139,7 +139,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |`RememberTokenCheckFor`|required|`00:00:00` = ask user and roles at every call|
 |`MaximumLifetimes:AccessToken` · `:RefreshToken` · `:UnusedRefreshToken`|required|The app's maximum. `RefreshToken` counts from connecting: refreshing does not extend it. `UnusedRefreshToken` counts from the last refresh|
 |`PlatformMaximumLifetimes` · `TenantMaximumLifetimes:<tenant id>`|—|Can only shorten the level above. Read for every new token; a connection that is over a shorter maximum ends at its next refresh|
-|`McpClients:Policy` · `:VerifiedClients` · `:NamedClients` · `Consent:Memory`|required · empty · empty · required|See AI products and Consent; goes over the choice in code|
+|`McpClients:Policy` · `:VerifiedClients` · `:NamedClients` · `Consent:Memory` · `Connections:IsEndedByPasswordChange`|required · empty · empty · required · `true`|See AI products, Consent and Tokens; goes over the choice in code|
 |`SelfRegistration:PermitLimit` · `:Window` · `:RemoveUnusedAfter`|20 · 1 hour · 1 day|New clients per IP address (IPv6: per /64), per instance · how long one without a connection is kept|
 
 The lifetimes are native options (ADR-0058): any options source can fill them. A client's own lifetime (`descriptor.SetAccessTokenLifetime(…)`) counts when it is shorter.

@@ -6,6 +6,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />
+    <!-- Reads a signed-in Windows account again (IWindowsDirectory); used on Windows hosts only. -->
+    <PackageReference Include="System.DirectoryServices.AccountManagement" />
     <!-- Tenant claim type and SkipTenantResolution on the BFF endpoints. -->
     <ProjectReference Include="../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <!-- Permission claim type (PermissionOptions.ClaimType). -->
@@ -14,6 +16,9 @@
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
     <!-- Session times and the screen lock are settings (ADR-0058). -->
     <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
+    <!-- Translations of the problem codes (locales/*.json), registered with AddModeratoBff. -->
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
     <InternalsVisibleTo Include="Moderato.AspNetCore.Bff.Tests" />
     <!-- Its consent is a step of the sign-in page (IReturnStep); own steps of an app are not possible yet. -->
     <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer" />

@@ -11,4 +11,13 @@ internal static class UserAccessEnding
         foreach (var access in services.GetServices<IUserAccessEnder>())
             await access.EndAsync(user, ct);
     }
+
+    public static async Task EndAccessAfterPasswordChangeAsync(
+        this IServiceProvider services,
+        AppUserId user,
+        CancellationToken ct)
+    {
+        foreach (var access in services.GetServices<IUserAccessEnder>())
+            await access.EndAfterPasswordChangeAsync(user, ct);
+    }
 }
