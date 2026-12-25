@@ -9,7 +9,8 @@ import {
   TextField,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { findTenantUsers, userStatuses } from '../../queries.js';
+import { userStatuses } from '../../lib/tenantFilters.js';
+import { findTenantUsers } from '../../queries.js';
 import { tenantRoute } from '../../routes.js';
 import { TenantUsersTable } from './TenantUsersTable.js';
 

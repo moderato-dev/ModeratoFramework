@@ -6,6 +6,7 @@ import {
   createAppRouter,
   createShellQueryClient,
   lazyPage,
+  loadFile,
   parseRuntimeConfig,
   rootRoute,
   ShellProvider,
@@ -18,7 +19,11 @@ const page: Page = { ReportsPage: () => <p data-testid="reports">Reports</p> };
 const online = () => Promise.resolve(new Response('Healthy'));
 const offline = () => Promise.reject(new TypeError('Failed to fetch'));
 
-function open(load: () => Promise<Page>, request: () => Promise<Response> = online) {
+function open(
+  load: () => Promise<Page>,
+  request: () => Promise<Response> = online,
+  loader: () => Promise<unknown> = () => Promise.resolve(),
+) {
   const refreshApp = vi.fn();
   const queryClient = createShellQueryClient();
   const router = createAppRouter(
@@ -26,6 +31,7 @@ function open(load: () => Promise<Page>, request: () => Promise<Response> = onli
       createRoute({
         getParentRoute: () => rootRoute,
         path: 'reports',
+        loader,
         component: lazyPage(load, 'ReportsPage'),
       }),
     ]),
@@ -92,6 +98,20 @@ describe('A lazy page', () => {
     await userEvent.click(await screen.findByTestId('problem-retry'));
 
     expect(await screen.findByTestId('reports')).toBeInTheDocument();
+  });
+
+  it('offers the new version when a file of its loader is gone after a deploy', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    open(
+      () => Promise.resolve(page),
+      online,
+      () =>
+        loadFile(() =>
+          Promise.reject(new TypeError('Failed to fetch dynamically imported module: queries.js')),
+        ),
+    );
+
+    expect(await screen.findByTestId('problem-refresh')).toBeInTheDocument();
   });
 
   it('keeps the general error for a page that breaks while it loads', async () => {
