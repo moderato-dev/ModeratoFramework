@@ -30,10 +30,18 @@ export function StepScreen({ state, problem, isPending, steps, send, onLeave }: 
     );
   }
   if (state.step === 'password') {
+    const { forgotPasswordUrl } = state;
     return (
       <PasswordStep
         userName={state.userName ?? ''}
         isPending={isPending}
+        onForgot={
+          forgotPasswordUrl === undefined
+            ? undefined
+            : () => {
+                onLeave(forgotPasswordUrl);
+              }
+        }
         onSubmit={(password) => {
           send((flow) => flow.checkPassword(password));
         }}

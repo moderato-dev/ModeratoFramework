@@ -22,5 +22,7 @@ internal sealed record OwnAccount(UserProfile Profile, string Name)
 
     public bool IsEmailVerified { get; init; }
 
+    public bool IsEmailFromProvider { get; init; }
+
     public bool HasPassword { get; init; }
 }

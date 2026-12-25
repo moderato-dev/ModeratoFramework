@@ -28,15 +28,24 @@ export function ruleTexts(t: Translate, rules: PasswordRules): string[] {
 }
 
 /** Why the server refused the password; a rule of the app itself comes with its own text. */
-export function refusalTexts(t: Translate, rules: PasswordRules, problem: SignInProblem): string[] {
+export function refusalTexts(
+  t: Translate,
+  rules: PasswordRules | undefined,
+  problem: SignInProblem,
+): string[] {
   const texts: Partial<Record<string, string>> = {
-    PasswordTooShort: t('rule.minLength', { count: rules.minLength }),
-    PasswordRequiresUniqueChars: t('rule.minUnique', { count: rules.minUniqueCharacters }),
+    ...(rules && {
+      PasswordTooShort: t('rule.minLength', { count: rules.minLength }),
+      PasswordRequiresUniqueChars: t('rule.minUnique', { count: rules.minUniqueCharacters }),
+    }),
     PasswordRequiresDigit: t('rule.digit'),
     PasswordRequiresLower: t('rule.lowercase'),
     PasswordRequiresUpper: t('rule.uppercase'),
     PasswordRequiresNonAlphanumeric: t('rule.symbol'),
     PasswordUnchanged: t('rule.unchanged'),
   };
-  return (problem.reasons ?? []).map(({ code, description }) => texts[code] ?? description);
+  const reasons = (problem.reasons ?? []).map(
+    ({ code, description }) => texts[code] ?? description,
+  );
+  return [...new Set(reasons)];
 }

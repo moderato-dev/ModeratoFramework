@@ -47,6 +47,7 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.AccountMail" />
     <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />
   </ItemGroup>
 </Project>

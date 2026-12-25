@@ -7,11 +7,14 @@
 import type {
   AssignRoleParams,
   AssignableUnitsResponse,
+  ChangeEmailRequest,
   ChangeOwnPasswordRequest,
+  ConfirmEmailChangeRequest,
   CopyRoleRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
   FileUploadResponse,
+  ForgotPasswordRequest,
   HeadListAssignableUnitsParams,
   HeadListOwnSessionsParams,
   HeadListUnitMembersParams,
@@ -23,11 +26,13 @@ import type {
   MakeRoleDefaultRequest,
   OneTimePasswordResponse,
   OwnAccountResponse,
+  OwnPasswordRules,
   PagedResultOfUnitMemberItem,
   PagedResultOfUserListItem,
   PagedResultOfUserSessionItem,
   PermissionListResponse,
   RemoveRoleParams,
+  ResetPasswordRequest,
   RoleListResponse,
   RoleResponse,
   SaveOwnProfileRequest,
@@ -330,6 +335,113 @@ export const removeOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1])
     method: 'DELETE'
 
 
+  }
+);}
+
+
+export const getForgotPasswordUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/forgot-password`
+}
+
+/**
+ * @summary Mails a local account a link to choose a new password; same answer for any address.
+ */
+export const forgotPassword = async (forgotPasswordRequest: ForgotPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getForgotPasswordUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', forgotPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getGetResetPasswordRulesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/reset-password`
+}
+
+/**
+ * @summary What a new password must have, for the page of the link.
+ */
+export const getResetPasswordRules = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnPasswordRules> => {
+
+  return apiFetch<OwnPasswordRules>(getGetResetPasswordRulesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getResetPasswordUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/reset-password`
+}
+
+/**
+ * @summary Chooses a new password with the link of the mail, which ends every session of the user.
+ */
+export const resetPassword = async (resetPasswordRequest: ResetPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getResetPasswordUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', resetPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getChangeEmailUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/email`
+}
+
+/**
+ * @summary Mails the new address a link; the account keeps its address until the link is opened.
+ */
+export const changeEmail = async (changeEmailRequest: ChangeEmailRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangeEmailUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', changeEmailRequest, options?.headers)
+  }
+);}
+
+
+export const getConfirmEmailChangeUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/email/confirm`
+}
+
+/**
+ * @summary Makes the new address the account's address with the link of the mail.
+ */
+export const confirmEmailChange = async (confirmEmailChangeRequest: ConfirmEmailChangeRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getConfirmEmailChangeUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmEmailChangeRequest, options?.headers)
   }
 );}
 

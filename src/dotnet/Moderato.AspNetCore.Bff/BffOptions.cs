@@ -69,6 +69,10 @@ public sealed class BffOptions
     /// </summary>
     public string CookieName { get; set; } = "__Host-bff";
 
+    /// <summary>The page where the user of a local account asks a new password; the sign-in page links to it. Empty: no
+    /// link. Set by the package that adds it (<c>AddAccountMails()</c>), or an own page of the app.</summary>
+    public string? ForgotPasswordPath { get; set; }
+
     /// <summary>The limits of the local sign-in post (<c>AddModeratoBffLocalSignIn</c>).</summary>
     public BffLocalSignInRateLimitOptions LocalSignInRateLimit { get; } = new();
 }

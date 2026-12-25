@@ -9,7 +9,15 @@ namespace Moderato.Hosting;
 // The sign-in bundle (ADR-0069): dist/account, built by moderatoAccount() of @moderato-dev/account/vite.
 internal sealed class AccountPages
 {
-    private static readonly string[] Paths = ["/account", "/account/connect-refused", "/sign-in-refused"];
+    private static readonly string[] Paths =
+    [
+        "/account",
+        "/account/connect-refused",
+        "/account/forgot-password",
+        "/account/reset-password",
+        "/account/confirm-email",
+        "/sign-in-refused",
+    ];
 
     private readonly string _page;
     private readonly string _policy;

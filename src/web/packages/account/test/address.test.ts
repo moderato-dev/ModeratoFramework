@@ -9,6 +9,10 @@ it.each([
   ['/t/acme/sign-in-refused', 'refused', '/t/acme'],
   ['/account/connect-refused', 'connectRefused', ''],
   ['/t/acme/account/connect-refused', 'connectRefused', '/t/acme'],
+  ['/account/forgot-password', 'forgotPassword', ''],
+  ['/t/acme/account/reset-password', 'resetPassword', '/t/acme'],
+  ['/account/confirm-email/', 'confirmEmail', ''],
+  ['/elsewhere', 'signIn', ''],
 ])('%s is the page %s of the tenant path "%s"', (pathname, page, base) => {
   expect(pageOf(pathname)).toEqual({ page, base });
 });

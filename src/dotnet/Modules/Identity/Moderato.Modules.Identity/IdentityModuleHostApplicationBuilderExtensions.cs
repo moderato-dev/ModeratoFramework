@@ -54,8 +54,12 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<IdentityModuleOptions>, IdentityModuleOptionsValidator>());
         services.AddDataProtection();   // the token providers' protector
-        services.Configure<IdentityOptions>(
-            identity => identity.Stores.SchemaVersion = IdentitySchemaVersions.Version1);
+        services.Configure<IdentityOptions>(identity =>
+        {
+            identity.Stores.SchemaVersion = IdentitySchemaVersions.Version1;
+            // Any character: an email address is a user name too, and o'brien@contoso.com is not in the default list.
+            identity.User.AllowedUserNameCharacters = "";
+        });
         var identity = services.AddIdentityCore<IdentityModuleUser>()
             .AddUserManager<IdentityModuleUserManager>()
             .AddSignInManager<IdentityModuleSignInManager>()

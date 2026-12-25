@@ -4,10 +4,12 @@ import type { SignInProblem } from '../flow.js';
 
 export interface ProblemAlertProps {
   problem: SignInProblem | undefined;
+  /** For a problem without its own text; default: signing in does not work now. */
+  otherText?: string;
 }
 
-/** Why the sign-in did not go on, in the user's language. */
-export function ProblemAlert({ problem }: ProblemAlertProps) {
+/** Why it did not go on, in the user's language. */
+export function ProblemAlert({ problem, otherText }: ProblemAlertProps) {
   const { t, language } = useTranslation('account');
   if (!problem) {
     return null;
@@ -29,7 +31,7 @@ export function ProblemAlert({ problem }: ProblemAlertProps) {
       default:
         return problem.isRateLimited
           ? tooManyRequestsText(language, problem.retryAfterSeconds)
-          : t('problem.unknown');
+          : (otherText ?? t('problem.unknown'));
     }
   };
   return (

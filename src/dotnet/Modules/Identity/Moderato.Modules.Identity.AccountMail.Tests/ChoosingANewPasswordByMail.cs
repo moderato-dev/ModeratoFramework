@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Net;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 using Moderato.Auditing.Abstractions;
 using Moderato.Mail.Abstractions;
 
@@ -27,8 +29,52 @@ public sealed class ChoosingANewPasswordByMail(
 
         Assert.Equal(("identity.reset-password", "forgot@contoso.test"), (mail!.Template, mail.Recipient.Address));
         var link = MailLink.Of(mail);
-        Assert.Equal("https://app.test/reset-password", link.GetLeftPart(UriPartial.Path));
+        Assert.Equal("https://app.test/account/reset-password", link.GetLeftPart(UriPartial.Path));
         Assert.Contains("userId", MailLink.QueryOf(mail));
+    }
+
+    [Theory]
+    [InlineData("https://localhost/t/acme", "https://app.test/t/acme/account/reset-password")]
+    [InlineData("https://acme.app.test", "https://acme.app.test/account/reset-password")]
+    [InlineData("https://evil.test", "https://app.test/account/reset-password")]
+    public async Task The_link_keeps_the_tenant_of_the_address_and_no_other_host(string address, string page)
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString, tenantPath: "/t/acme");
+        var email = $"{Guid.NewGuid():N}@contoso.test";
+        await app.AddLocalAccountAsync(email);
+        using var visitor = app.Visitor();
+
+        using var asked = await MailApp.PostAsync(visitor, "/forgot-password", new { email }, address);
+
+        await asked.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Equal(page, MailLink.Of(Assert.Single(app.Mails.Queued)).GetLeftPart(UriPartial.Path));
+    }
+
+    [Fact]
+    public async Task The_answer_takes_as_long_for_an_unknown_address_as_for_a_known_one()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await app.AddLocalAccountAsync("timed@contoso.test");
+
+        var known = Stopwatch.StartNew();
+        await AskAsync(app, "timed@contoso.test");
+        known.Stop();
+        var unknown = Stopwatch.StartNew();
+        await AskAsync(app, "stranger@contoso.test");
+        unknown.Stop();
+
+        Assert.True(known.Elapsed > TimeSpan.FromSeconds(0.9), $"known: {known.Elapsed}");
+        Assert.True(unknown.Elapsed > TimeSpan.FromSeconds(0.9), $"unknown: {unknown.Elapsed}");
+    }
+
+    [Fact]
+    public async Task The_sign_in_page_links_to_the_forgot_password_page_only_with_this_package()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await using var without = await MailApp.StartAsync(database.Database.ConnectionString, hasAccountMails: false);
+
+        Assert.Equal("/account/forgot-password?returnUrl=%2Forders", await ForgotPasswordUrlAsync(app));
+        Assert.Null(await ForgotPasswordUrlAsync(without));
     }
 
     [Fact]
@@ -96,11 +142,17 @@ public sealed class ChoosingANewPasswordByMail(
         var (_, mail) = await AskAsync(app, "weak@contoso.test");
         var query = MailLink.QueryOf(mail!);
         using var visitor = app.Visitor();
+        using var rules = await visitor.FetchAsync("/api/moderato/identity/account/reset-password");
+        Assert.Equal(6, (await rules.JsonAsync()).GetProperty("minLength").GetInt32());
 
         using var weak = await MailApp.PostAsync(visitor, "/reset-password", Reset(query, "abc"));
         using var strong = await MailApp.PostAsync(visitor, "/reset-password", Reset(query, NewPassword));
 
         await weak.AssertStatusAsync(HttpStatusCode.BadRequest);
+        Assert.Contains(
+            "PasswordTooShort",
+            (await weak.JsonAsync()).GetProperty("parameters").GetProperty("rules").EnumerateArray().Select(
+                rule => rule.GetString()));
         await strong.AssertStatusAsync(HttpStatusCode.NoContent);
     }
 
@@ -192,5 +244,15 @@ public sealed class ChoosingANewPasswordByMail(
         var before = app.Mails.Queued.Count;
         using var response = await MailApp.PostAsync(visitor, "/forgot-password", new { email });
         return (response.StatusCode, app.Mails.Queued.Skip(before).SingleOrDefault());
+    }
+
+    private static async Task<string?> ForgotPasswordUrlAsync(MailApp app)
+    {
+        using var visitor = app.Visitor();
+        using var asked = await visitor.SendJsonAsync(
+            HttpMethod.Post,
+            $"{BffDefaults.SignInStepsPath}/identifier",
+            new { userName = "ada", returnUrl = "/orders" });
+        return (await asked.JsonAsync()).TryGetProperty("forgotPasswordUrl", out var url) ? url.GetString() : null;
     }
 }

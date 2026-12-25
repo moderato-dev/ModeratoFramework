@@ -29,6 +29,8 @@ Moderato.AspNetCore.Bff.BffOptions.ClientSecret.get -> string?
 Moderato.AspNetCore.Bff.BffOptions.ClientSecret.set -> void
 Moderato.AspNetCore.Bff.BffOptions.CookieName.get -> string!
 Moderato.AspNetCore.Bff.BffOptions.CookieName.set -> void
+Moderato.AspNetCore.Bff.BffOptions.ForgotPasswordPath.get -> string?
+Moderato.AspNetCore.Bff.BffOptions.ForgotPasswordPath.set -> void
 Moderato.AspNetCore.Bff.BffOptions.LocalSignInRateLimit.get -> Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions!
 Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.get -> string!
 Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.set -> void

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,7 +7,6 @@ using Microsoft.Extensions.Options;
 using Moderato.Auditing.Abstractions;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
-using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
@@ -23,7 +23,7 @@ internal sealed class AccountMails(
 )
 {
     // The answer is the same for an unknown address: nobody learns who has an account.
-    public async Task RequestPasswordResetAsync(string email)
+    public async Task RequestPasswordResetAsync(string email, HttpRequest request)
     {
         // Two accounts can share an address (a provider and a local one): every enabled local account gets its mail.
         foreach (var user in await WithEmailAsync(email))
@@ -35,7 +35,7 @@ internal sealed class AccountMails(
             mail.To(RecipientOf(user, user.Email!))
                 .UseTemplate(new ResetPasswordMail(
                     user.DisplayName,
-                    LinkTo(options.Value.ResetPasswordPath, ("userId", Id(user)), ("token", token))))
+                    LinkTo(request, options.Value.ResetPasswordPath, ("userId", Id(user)), ("token", token))))
                 .Queue();
             await Save(user);
         }
@@ -67,11 +67,10 @@ internal sealed class AccountMails(
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.InvalidToken)))
             return (ResetPasswordError)new InvalidLinkError();
 
-        return (ResetPasswordError)new NewPasswordRefusedError(
-            string.Join(' ', result.Errors.Select(error => error.Description)));
+        return (ResetPasswordError)result.ToNewPasswordRefused();
     }
 
-    public async Task RequestEmailChangeAsync(Guid userId, string newEmail)
+    public async Task RequestEmailChangeAsync(Guid userId, string newEmail, HttpRequest request)
     {
         if (await users.FindByIdAsync(Id(userId)) is not { } user || !await IsLocalAsync(user))
             return;
@@ -84,7 +83,12 @@ internal sealed class AccountMails(
         mail.To(RecipientOf(user, newEmail))
             .UseTemplate(new ConfirmNewEmailMail(
                 user.DisplayName,
-                LinkTo(options.Value.ConfirmEmailPath, ("userId", Id(user)), ("newEmail", newEmail), ("token", token))))
+                LinkTo(
+                    request,
+                    options.Value.ConfirmEmailPath,
+                    ("userId", Id(user)),
+                    ("newEmail", newEmail),
+                    ("token", token))))
             .Queue();
         await Save(user);
     }
@@ -98,6 +102,10 @@ internal sealed class AccountMails(
         if (await IsTakenAsync(request.NewEmail, user.Id))
             return (InvalidLinkError)new InvalidLinkError();
 
+        // Who signs in with the address goes on doing so with the new one; ChangeEmailAsync saves both, or nothing.
+        if (users.NormalizeName(user.UserName) == users.NormalizeName(user.Email))
+            user.UserName = request.NewEmail;
+
         var result = await users.ChangeEmailAsync(user, request.NewEmail, request.Token);
         return result.Succeeded ? new Success() : (InvalidLinkError)new InvalidLinkError();
     }
@@ -109,7 +117,8 @@ internal sealed class AccountMails(
     }
 
     private async Task<bool> IsTakenAsync(string email, Guid ownId) =>
-        (await WithEmailAsync(email)).Any(user => user.Id != ownId);
+        (await WithEmailAsync(email)).Any(user => user.Id != ownId)
+        || (await users.FindByNameAsync(email) is { } named && named.Id != ownId);
 
     public async Task<bool> IsLocalAsync(Guid userId) =>
         await users.FindByIdAsync(Id(userId)) is { } user && await IsLocalAsync(user);
@@ -135,11 +144,18 @@ internal sealed class AccountMails(
 
     private static string Id(Guid id) => id.ToString(null, CultureInfo.InvariantCulture);
 
-    private string LinkTo(string path, params (string Key, string Value)[] query)
+    private string LinkTo(HttpRequest request, string path, params (string Key, string Value)[] query)
     {
         var app = mailOptions.Value.AppUrl
             ?? throw new InvalidOperationException("The mail module needs Moderato:Mail:AppUrl for the links.");
-        return new Uri(app, path).AbsoluteUri
+        return new Uri(AddressOf(request, app), $"{request.PathBase}{path}").AbsoluteUri
             + "?" + string.Join('&', query.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value)));
     }
+
+    // The tenant of the request stays in the link: in its path base, or as a subdomain of the app's own address. Any
+    // other host is what somebody sent, never in a mail.
+    private static Uri AddressOf(HttpRequest request, Uri app) =>
+        request.Host.Host.EndsWith("." + app.Host, StringComparison.OrdinalIgnoreCase)
+            ? new UriBuilder(app) { Host = request.Host.Host }.Uri
+            : app;
 }

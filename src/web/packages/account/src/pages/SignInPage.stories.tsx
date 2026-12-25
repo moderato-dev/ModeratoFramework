@@ -46,6 +46,10 @@ const methods = [
   { name: 'windows', displayName: 'Windows', url: '/bff/login?scheme=windows' },
 ];
 const password = at('password', { userName: 'ann@contoso.com' });
+const withForgotPassword = at('password', {
+  userName: 'ann@contoso.com',
+  forgotPasswordUrl: '/account/forgot-password',
+});
 const rules = {
   minLength: 12,
   minUniqueCharacters: 1,
@@ -73,6 +77,8 @@ export const ContinueAs: StoryObj = {
 };
 
 export const Password: StoryObj = { render: () => page(password) };
+
+export const PasswordWithForgotLink: StoryObj = { render: () => page(withForgotPassword) };
 
 export const PasswordInDutch: StoryObj = { render: () => page(password, inDutch) };
 

@@ -10202,6 +10202,7 @@
           "name",
           "isNameReadOnly",
           "isEmailVerified",
+          "canChangeEmail",
           "languages",
           "fields",
           "hasAvatars",
@@ -10232,7 +10233,7 @@
               "null",
               "string"
             ],
-            "description": "The e-mail address, if known; it cannot be changed here."
+            "description": "The e-mail address, if known."
           },
           "isEmailVerified": {
             "examples": [
@@ -10240,6 +10241,13 @@
             ],
             "type": "boolean",
             "description": "Whether somebody confirmed that the address belongs to this person."
+          },
+          "canChangeEmail": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "The user can ask for another address, which a mail confirms."
           },
           "language": {
             "examples": [

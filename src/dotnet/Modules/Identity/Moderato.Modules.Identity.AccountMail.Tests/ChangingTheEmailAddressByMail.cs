@@ -46,6 +46,60 @@ public sealed class ChangingTheEmailAddressByMail(
         await again.AssertStatusAsync(HttpStatusCode.BadRequest);
         var user = await app.FindAsync(id);
         Assert.Equal(("confirmed@contoso.test", true), (user.Email, user.EmailConfirmed));
+        using var signedIn = await app.SignInAsync("confirmed@contoso.test");
+    }
+
+    [Theory]
+    [InlineData("apostrophe@contoso.test", "o'brien@contoso.test")]
+    [InlineData("accent@contoso.test", "ren\u00e9@contoso.test")]
+    public async Task An_address_with_other_characters_than_a_plain_user_name_becomes_the_user_name_too(
+        string address,
+        string newAddress)
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        var id = await app.AddLocalAccountAsync(address);
+        using var browser = await app.SignInAsync(address);
+        using var asked = await MailApp.PostAsync(
+            browser,
+            "/email",
+            new { newEmail = newAddress, currentPassword = MailApp.Password });
+        var query = MailLink.QueryOf(Assert.Single(app.Mails.Queued));
+        using var visitor = app.Visitor();
+
+        using var confirmed = await MailApp.PostAsync(visitor, "/email/confirm", Confirm(query));
+
+        await confirmed.AssertStatusAsync(HttpStatusCode.NoContent);
+        var user = await app.FindAsync(id);
+        Assert.Equal((newAddress, newAddress), (user.Email, user.UserName));
+        using var signedIn = await app.SignInAsync(newAddress);
+    }
+
+    [Fact]
+    public async Task The_account_page_offers_it_to_a_local_account_only_with_this_package()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await using var without = await MailApp.StartAsync(database.Database.ConnectionString, hasAccountMails: false);
+        await app.AddLocalAccountAsync("offered@contoso.test");
+
+        Assert.True(await CanChangeEmailAsync(app));
+        Assert.False(await CanChangeEmailAsync(without));
+    }
+
+    [Fact]
+    public async Task The_user_name_of_another_account_is_taken_too()
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        await app.AddLocalAccountAsync("named@contoso.test", email: "elsewhere@contoso.test");
+        await app.AddLocalAccountAsync("asker3@contoso.test");
+        using var browser = await app.SignInAsync("asker3@contoso.test");
+
+        using var asked = await MailApp.PostAsync(
+            browser,
+            "/email",
+            new { newEmail = "named@contoso.test", currentPassword = MailApp.Password });
+
+        await asked.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.Empty(app.Mails.Queued);
     }
 
     [Fact]
@@ -167,4 +221,11 @@ public sealed class ChangingTheEmailAddressByMail(
 
     private static object Confirm(Dictionary<string, string> query) =>
         new { userId = Guid.Parse(query["userId"]), newEmail = query["newEmail"], token = query["token"] };
+
+    private static async Task<bool> CanChangeEmailAsync(MailApp app)
+    {
+        using var browser = await app.SignInAsync("offered@contoso.test");
+        using var account = await browser.FetchAsync("/api/moderato/identity/account");
+        return (await account.JsonAsync()).GetProperty("canChangeEmail").GetBoolean();
+    }
 }

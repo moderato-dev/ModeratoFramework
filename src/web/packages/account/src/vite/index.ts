@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { pages } from '../address.js';
 import { inlineScripts, scriptHashes } from './inline-scripts.js';
 
 export interface ModeratoAccountOptions {
@@ -10,12 +11,11 @@ export interface ModeratoAccountOptions {
 const html = 'account/index.html';
 const environmentName = 'account';
 
-// `/account`, `/account/connect-refused` and `/sign-in-refused`, also under the tenant's path.
+// The addresses of `address.ts`, also under the tenant's path.
 function isAccountPage(pathname: string, tenantPath: string | undefined): boolean {
   const tenant = tenantPath?.replace('{tenant}', '[a-z0-9-]+');
-  return new RegExp(
-    `^(${tenant ?? ''})?/(account|account/connect-refused|sign-in-refused)/?$`,
-  ).test(pathname);
+  const paths = Object.values(pages).join('|');
+  return new RegExp(`^(${tenant ?? ''})?(${paths})/?$`).test(pathname);
 }
 
 /**

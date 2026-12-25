@@ -82,6 +82,18 @@ export interface IdentityMessages {
   'account.verified': NoParameters;
   /** Not verified */
   'account.notVerified': NoParameters;
+  /** New email address */
+  'account.newEmail': NoParameters;
+  /** Change your email address */
+  'account.changeEmail': NoParameters;
+  /** We mail a link to the new address. Your account keeps the old one until you open it. */
+  'account.changeEmailHelp': NoParameters;
+  /** Enter an email address, for example ann@example.com. */
+  'account.emailWrong': NoParameters;
+  /** Send the link */
+  'account.sendLink': NoParameters;
+  /** If {email} is not used by another account, a mail with a link is on its way. The link works for 1 hour. */
+  'account.linkSent': { email: string | number | boolean | null };
   /** Language */
   'account.language': NoParameters;
   /** Time zone */

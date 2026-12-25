@@ -35,7 +35,8 @@ internal sealed class MailApp(
     public static async Task<MailApp> StartAsync(
         string connectionString,
         bool hasAccountMails = true,
-        bool hasRecordedMail = true)
+        bool hasRecordedMail = true,
+        string? tenantPath = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var recorded = new RecordedMail(time);
@@ -70,7 +71,11 @@ internal sealed class MailApp(
             builder.Services.AddKeyedSingleton<IMail>(IdentityModule.ModuleName, recorded);
         builder.Services.AddSingleton<IMailTransport, NoTransport>();
         var app = builder.Build();
+        if (tenantPath is not null)
+            app.UsePathBase(tenantPath);
+
         app.UseModeratoProblemDetails();
+        app.UseRouting();
         app.UseAuthentication();
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
@@ -93,11 +98,11 @@ internal sealed class MailApp(
         Assert.True((await users.UpdateAsync(user)).Succeeded);
     }
 
-    public async Task<Guid> AddLocalAccountAsync(string email, bool hasPassword = true)
+    public async Task<Guid> AddLocalAccountAsync(string userName, bool hasPassword = true, string? email = null)
     {
         await using var scope = Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
-        var user = new IdentityModuleUser(email) { DisplayName = "Ada", Email = email };
+        var user = new IdentityModuleUser(userName) { DisplayName = "Ada", Email = email ?? userName };
         var created = hasPassword ? await users.CreateAsync(user, Password) : await users.CreateAsync(user);
         Assert.True(created.Succeeded, string.Join(", ", created.Errors.Select(error => error.Code)));
         return user.Id;
@@ -128,8 +133,8 @@ internal sealed class MailApp(
 
     public Browser Visitor() => new(app.GetTestServer(), time);
 
-    public static Task<HttpResponseMessage> PostAsync(Browser browser, string path, object body) =>
-        browser.SendJsonAsync(HttpMethod.Post, Account + path, body);
+    public static Task<HttpResponseMessage> PostAsync(Browser browser, string path, object body, string address = "") =>
+        browser.SendJsonAsync(HttpMethod.Post, address + Account + path, body);
 
     public async ValueTask DisposeAsync() => await app.DisposeAsync();
 }

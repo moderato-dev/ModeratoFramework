@@ -4,6 +4,7 @@ import { PageHeader, Stack } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
 import { getOwnAccount } from '../../queries.js';
 import { AvatarSection } from './AvatarSection.js';
+import { EmailSection } from './EmailSection.js';
 import { LoginsSection } from './LoginsSection.js';
 import { PasswordSection } from './PasswordSection.js';
 import { ProfileSection } from './ProfileSection.js';
@@ -21,6 +22,7 @@ export function AccountPage({ sections }: { sections: readonly AccountSection[] 
       <PageHeader title={t('account.title')} description={t('account.description')} />
       <ProfileSection account={account} />
       {account.hasAvatars ? <AvatarSection account={account} /> : null}
+      {account.canChangeEmail ? <EmailSection /> : null}
       {account.password ? <PasswordSection rules={account.password} /> : null}
       <LoginsSection logins={account.logins} />
       <SessionsSection />

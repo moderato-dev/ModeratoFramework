@@ -60,7 +60,7 @@ internal static class SignInFlowEndpoints
         return flow switch
         {
             null => TypedResults.Ok(await StartAsync(context, returnUrl, tenant)),
-            { UserId: null } => TypedResults.Ok(PasswordState(flow)),
+            { UserId: null } => TypedResults.Ok(await PasswordStateAsync(context, flow)),
             _ => await NextAsync(context, flow),
         };
     }
@@ -92,7 +92,7 @@ internal static class SignInFlowEndpoints
 
         var flow = new SignInFlow(SignInPage.LocalPath(request.ReturnUrl), request.Tenant, userName);
         await flows.WriteAsync(context, flow, context.RequestAborted);
-        return TypedResults.Ok(PasswordState(flow));
+        return TypedResults.Ok(await PasswordStateAsync(context, flow));
     }
 
     // One answer for every failure (no account enumeration); the log never holds the user name or password.
@@ -273,8 +273,22 @@ internal static class SignInFlowEndpoints
             : null;
     }
 
-    private static SignInState PasswordState(SignInFlow flow) =>
-        new(SignInState.Password) { UserName = flow.UserName, HasLocalAccounts = true };
+    private static async Task<SignInState> PasswordStateAsync(HttpContext context, SignInFlow flow)
+    {
+        var page = context.RequestServices.GetRequiredService<IOptions<BffOptions>>().Value.ForgotPasswordPath;
+        return new SignInState(SignInState.Password)
+        {
+            UserName = flow.UserName,
+            HasLocalAccounts = true,
+            ForgotPasswordUrl = string.IsNullOrEmpty(page)
+                ? null
+                : SignInPage.UrlOf(
+                    context.Request,
+                    page,
+                    flow.ReturnUrl,
+                    await RequestedTenantAsync(context, flow.RequestedTenant)),
+        };
+    }
 
     private static async Task<TenantId?> RequestedTenantAsync(HttpContext context, string? tenant) =>
         (await SessionTenants.TenantOfRequestAsync(context, context.RequestAborted))?.Id

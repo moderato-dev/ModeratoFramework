@@ -18,12 +18,14 @@ export interface OwnAccountResponse {
   /** The name comes from the identity provider: it cannot be changed here. */
   isNameReadOnly: boolean;
   /**
-     * The e-mail address, if known; it cannot be changed here.
+     * The e-mail address, if known.
      * @nullable
      */
   email?: string | null;
   /** Whether somebody confirmed that the address belongs to this person. */
   isEmailVerified: boolean;
+  /** The user can ask for another address, which a mail confirms. */
+  canChangeEmail: boolean;
   /**
      * The language of the app for this user; empty: the browser's.
      * @nullable

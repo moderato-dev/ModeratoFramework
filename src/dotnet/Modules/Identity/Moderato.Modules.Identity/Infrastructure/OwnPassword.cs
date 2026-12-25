@@ -21,22 +21,7 @@ internal sealed class OwnPassword(
     IServiceProvider services
 ) : IOwnPassword
 {
-    public OwnPasswordRules Rules
-    {
-        get
-        {
-            var rules = options.Value.Password;
-            return new OwnPasswordRules
-            {
-                MinLength = rules.RequiredLength,
-                MinUniqueCharacters = rules.RequiredUniqueChars,
-                IsDigitRequired = rules.RequireDigit,
-                IsLowercaseRequired = rules.RequireLowercase,
-                IsUppercaseRequired = rules.RequireUppercase,
-                IsSymbolRequired = rules.RequireNonAlphanumeric,
-            };
-        }
-    }
+    public OwnPasswordRules Rules => options.Value.Password.ToRules();
 
     public async Task<Result<ChangeOwnPasswordError>> ChangeAsync(
         Guid userId,
@@ -65,8 +50,7 @@ internal sealed class OwnPassword(
         var changed = await users.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!changed.Succeeded)
         {
-            return (ChangeOwnPasswordError)new NewPasswordRefusedError(
-                string.Join(' ', changed.Errors.Select(error => error.Description)));
+            return (ChangeOwnPasswordError)changed.ToNewPasswordRefused();
         }
 
         var id = userId.ToString(null, CultureInfo.InvariantCulture);

@@ -141,7 +141,7 @@ The tenant is the message's `tenant-id` header, not in the body. Partition key: 
 |`UseSqlServer(connectionString)` · `UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|required|The module's database (convention: connection string `Identity`, else `Default` = the app's database, one schema per module); the name is read when the first DbContext is built|
 |`KeepSignInHistoryFor(time)`|90 days|How long device and IP address of a sign-in are kept|
 |`ManageUsers()` · `ManageRoles(roles => …)`|off|Users managed in the app · Roles managed in the app; `UseTenantAdminRole(role)`, `AllowOwnRoles(levels)`, `LimitRolesPerUser(n)`|
-|`IdentityOptions`|ASP.NET Core's|Password rules, lockout (5 failures → 5 min), `RequireConfirmedAccount`, user name characters|
+|`IdentityOptions`|ASP.NET Core's|Password rules, lockout (5 failures → 5 min), `RequireConfirmedAccount`, user name characters (the module allows any, so every email address can be a user name; a narrower list refuses a new address outside it)|
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0062 · ADR-0036 · ADR-0005 (module migrations)
