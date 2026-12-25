@@ -1,9 +1,10 @@
 # Delivery and operations
 
 ## Bicep
+- The app template's `infra/main.bicep` is the App Service base (monitoring, plan, web host with managed identity, Entra-only SQL), `infra/<env>.bicepparam` per environment; CI lints it with `az bicep build`. It uses plain resources so it builds offline; a project moves to Azure Verified Modules as it grows.
 - Default template per profile; `.bicepparam` per env; lint always; what-if in PR where feasible.
 
-## Azure Pipelines
+## CI and deploy (GitHub Actions; the app template ships `.github/workflows/ci.yml` and `infra/`)
 |Stage|Contents|
 |-|-|
 |PR|Build (warnings = errors), unit/integration/convention tests, format, architecture rules, contract check, Aikido, AI review, Storybook build + axe per story, Bicep lint, coverage (info)|

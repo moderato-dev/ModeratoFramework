@@ -258,6 +258,9 @@ try {
   step(`moderato-app -n ${APP} --auth fake --worker --tenants "contoso, fabrikam" --languages en,fr`);
   dotnetNew(['moderato-app', '-n', APP, '--auth', 'fake', '--tenant-resolvers', 'path', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--worker', '--tenants', 'contoso, fabrikam', '--languages', 'en,fr', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   step('security workflow and triage files (#102)');
+  for (const f of ['.github/workflows/ci.yml', 'infra/main.bicep', 'infra/tst.bicepparam']) if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f} (#404)`);
+  if (existsSync(join(app, 'azure-pipelines.yml')) || existsSync(join(app, '.azuredevops'))) throw new Error('The generated app contains an Azure Pipelines or Azure DevOps file (#404)');
+  if (!readFileSync(join(app, 'infra', 'main.bicep'), 'utf8').includes(`param appName string = '${APP}'`)) throw new Error('infra/main.bicep does not carry the app name (#404)');
   for (const f of ['.github/workflows/security.yml', '.gitleaksignore', '.trivyignore', 'ps-rule.yaml', 'renovate.json'])
     if (!existsSync(join(app, f))) throw new Error(`The generated app lacks ${f}`);
   if (!readFileSync(join(app, '.github/workflows/security.yml'), 'utf8').includes('${{ github.workflow }}'))

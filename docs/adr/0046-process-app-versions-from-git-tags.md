@@ -12,7 +12,7 @@ Amendment (#79, 2026-12-23): a patch never breaks; Renovate covers the app's `ho
 - An app needs one version that the build, telemetry, the health endpoint and the browser agree on, without a version file to keep in sync.
 - A fix must be possible on exactly what is live while `main` moves on.
 - A SPA tab outlives a deployment: it keeps calling a newer API with an older bundle until the user reloads.
-- The app template builds with Azure Pipelines and has no deploy stage yet; it ships no service worker.
+- The app template builds with GitHub Actions (`.github/workflows/ci.yml`, #404; the Azure Pipelines file is gone, other CI systems come later, only when provable) and has no deploy stage yet; its Bicep base for App Service is in `infra/`; it ships no service worker.
 
 ## Decision
 - **Version = git tag.** Tags `vYYYY.N.P` (CalVer: year, release number in that year, patch = hotfix). MinVer computes the version from the nearest tag: `GlobalPackageReference` `MinVer` in the app's `Directory.Packages.props`, `MinVerTagPrefix` `v` in `Directory.Build.props`. An untagged commit gets MinVer's height pre-release (`2026.3.1-alpha.0.4`); a clone without tags `0.0.0-alpha.0.N`. No version file, no `-p:Version=`.

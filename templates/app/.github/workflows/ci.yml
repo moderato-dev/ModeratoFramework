@@ -1,0 +1,91 @@
+# CI of this app (GitHub Actions). Economical: only pull requests (not drafts), a release tag, and by hand; a new push cancels the run before it.
+# .NET from global.json, pnpm from package.json (packageManager), Node 22. SQL Server tests use Testcontainers (Docker is on the runner).
+# Secret MODERATO_PACKAGES_TOKEN (GitHub classic PAT, read:packages): it reads the Moderato packages from GitHub Packages (nuget.config, .npmrc; ADR-0013).
+# Releases are bundled: tag v<year>.<n>.<patch> (ADR-0046) builds that version; deploys are not part of this file.
+# Playwright flows (src/e2e) cost the most minutes: they run by hand (Actions > ci > Run workflow, e2e = true) or when the pull request has the label `e2e`.
+name: ci
+on:
+  pull_request: { types: [opened, synchronize, reopened, ready_for_review, labeled] }
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      e2e: { description: 'Also run the Playwright flows', type: boolean, default: false }
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  MODERATO_PACKAGES_TOKEN: ${{ secrets.MODERATO_PACKAGES_TOKEN }}
+jobs:
+  backend:
+    if: github.event.action != 'labeled' && github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false } # MinVer computes the app version from the nearest tag (ADR-0046): full history and tags
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: global.json }
+      - run: dotnet build ModeratoApp.slnx -c Release
+        name: Build (warnings are errors)
+      - run: dotnet test --solution ModeratoApp.slnx -c Release --no-build
+        name: Test (fast)
+      - run: dotnet test --solution ModeratoApp.slnx -c Release --no-build -p:ModeratoSlowTests=true
+        name: Test (slow, SQL Server in Testcontainers)
+      - name: OpenAPI drift (the build regenerates the documents)
+        run: |
+          git add --intent-to-add -- src/ModeratoApp.Host/openapi   # a new module's document counts too
+          git diff --exit-code -- src/ModeratoApp.Host/openapi
+
+  frontend:
+    if: github.event.action != 'labeled' && github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Format, API client drift, typecheck, lint, test, size budget
+        run: pnpm format:check && pnpm api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm size
+
+  infra:
+    if: github.event.action != 'labeled' && github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Bicep build (lint) of the base and its parameter files
+        run: |
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          for param in infra/*.bicepparam; do az bicep build-params --file "$param" --stdout > /dev/null; done
+
+  e2e:
+    if: github.event.inputs.e2e == 'true' || (github.event.pull_request.draft != true && contains(github.event.pull_request.labels.*.name, 'e2e'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: global.json }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from packageManager)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: src/e2e
+      - name: Playwright flows against the running app (scripts/e2e/run.mjs starts the host and the fake identity provider)
+        run: |
+          eval "$(bash scripts/dev/start-sql.sh)"
+          node scripts/e2e/run.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with: { name: playwright-report, path: src/e2e/test-results, if-no-files-found: ignore, retention-days: 7 }
