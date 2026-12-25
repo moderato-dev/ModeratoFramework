@@ -54,7 +54,9 @@ try {
 
   step('an empty folder, the packed NuGet folder as the only Moderato source');
   writeFileSync(join(work, 'nuget.config'), throwawayNugetConfig(nugetFeed));
-  run('dotnet', ['tool', 'exec', `Moderato.Cli@${version}`, '--yes', '--', 'new', 'Probe', '--yes', ...consumerChoices, '--no-build']);
+  // The start CLI refuses a development version without its feed: only when this gate runs on local packs.
+  const localPacks = version === '0.0.0-dev' ? ['--local-feed', nugetFeed] : [];
+  run('dotnet', ['tool', 'exec', `Moderato.Cli@${version}`, '--yes', '--', 'new', 'Probe', '--yes', ...consumerChoices, ...localPacks, '--no-build']);
 
   step('point the generated app at the throwaway feeds (nothing else changes)');
   const nugetConfig = join(app, 'nuget.config');
