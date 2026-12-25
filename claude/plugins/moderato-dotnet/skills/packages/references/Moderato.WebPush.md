@@ -29,4 +29,4 @@ if (result.Outcome == WebPushOutcome.SubscriptionGone)
 - `404`/`410` is `SubscriptionGone`: the caller removes the subscription. `429`/`5xx` is `Failed` with `RetryAfter`.
 - The private key is not in `ToString`, logs or error texts. Do not put it in a repository.
 - Storing subscriptions and choosing who gets what is the push channel, not this package.
-- Checked by hand, not in CI: a real push in Chromium, Firefox and Safari.
+- Checked by hand, not in CI: a real push in Chromium (Chrome for Testing 148, headed, persistent profile; the service worker got the decrypted text). Firefox and Safari: not run.
