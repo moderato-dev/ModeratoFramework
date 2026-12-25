@@ -61,6 +61,7 @@ describe('A form whose save fails', () => {
     renderForm(save);
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('The name is taken.');
+    expect(screen.getByRole('alert')).toHaveAttribute('data-comes-into-view', 'true');
     expect(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid');
   });
 

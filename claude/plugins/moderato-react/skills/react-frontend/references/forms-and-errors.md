@@ -45,7 +45,7 @@ const form = useForm({
 |`fieldConstraints(schema.shape.x)`|`isRequired`, `maxLength` for the field contract|
 |`<FormErrorSummary form={form} title={…} />`|Every wrong field of the last submit, in field order (test id `error-summary`); nothing before a submit|
 |`canSave(form)`|Not default values and not submitting|
-|`<FormProblem error={save.error} />`|The failed save as one message (`Alert`, `live="assertive"`, `traceId` reference); nothing without an error|
+|`<FormProblem error={save.error} />`|The failed save as one message (`Alert`, `live="assertive"`, `traceId` reference); scrolls into view on each new failure, so a button far below it needs nothing extra; nothing without an error|
 
 ## Errors
 - Error boundary per route, inside the layout (the router's `defaultErrorComponent` = `ProblemView`; its retry loads the page's data again, and coming back to a failed page asks the API again), and a global one in the shell.

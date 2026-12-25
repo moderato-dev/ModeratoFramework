@@ -7,8 +7,9 @@ import { OutOfDateProblem } from './out-of-date-problem.js';
 
 /**
  * A failed save as one message above the form (`Form` `summary`): `<FormProblem error={save.error} />`. Renders nothing
- * without an error. A validation problem the schema did not catch shows the generic `invalid` message, never on fields;
- * a call another app version answered shows "this page is out of date" with a refresh (ADR-0046).
+ * without an error. Each new failure scrolls into view, for a button far below it. A validation problem the schema did
+ * not catch shows the generic `invalid` message, never on fields; a call another app version answered shows "this page is
+ * out of date" with a refresh (ADR-0046).
  */
 export function FormProblem({
   error,
@@ -26,13 +27,14 @@ export function FormProblem({
     return null;
   }
   if (version.isOutOfDate(error)) {
-    return <OutOfDateProblem testId={testId} />;
+    return <OutOfDateProblem testId={testId} scrollIntoViewFor={error} />;
   }
   const traceId = isApiProblem(error) ? error.traceId : undefined;
   return (
     <Alert
       tone="danger"
       live="assertive"
+      scrollIntoViewFor={error}
       {...(title === undefined ? {} : { title })}
       {...(testId === undefined ? {} : { testId })}
     >
