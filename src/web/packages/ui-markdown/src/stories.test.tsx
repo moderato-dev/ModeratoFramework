@@ -37,7 +37,7 @@ const jsdomAxe: axe.RunOptions = {
 
 describe('Every story', () => {
   it('exists for every contract', () => {
-    expect(stories.length).toBeGreaterThanOrEqual(9);
+    expect(stories.length).toBeGreaterThanOrEqual(13);
   });
 
   it.each(stories)('%s renders without axe violations', async (_, Story) => {

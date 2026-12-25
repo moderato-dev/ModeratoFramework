@@ -10,7 +10,7 @@ const read = (file: string) => readFileSync(new URL(file, srcDir), 'utf8');
 describe('The Markdown UI module', () => {
   it('implements every contract', () => {
     const components = implementation satisfies typeof contracts;
-    expect(Object.keys(components).sort()).toEqual(['Markdown', 'Mermaid']);
+    expect(Object.keys(components).sort()).toEqual(['Markdown', 'MarkdownEditor', 'Mermaid']);
   });
 
   it('loads the highlighter and Mermaid only when a text needs them', () => {
@@ -20,6 +20,23 @@ describe('The Markdown UI module', () => {
     expect(importing.sort()).toEqual(['Markdown/highlight.ts', 'Mermaid/draw.ts']);
     const all = globSync('**/*.{ts,tsx}', { cwd: srcDir }).map(read).join('\n');
     expect(all).not.toMatch(/^import (?!type).*'\.\/(highlight|draw)\.js'/m);
+  });
+
+  it('loads the editor library only through the lazy chunk of the editor', () => {
+    const importing = globSync('**/*.{ts,tsx}', { cwd: srcDir }).filter(
+      (file) => !file.includes('.test.') && /^import (?!type).*'@milkdown\//m.test(read(file)),
+    );
+    expect(importing.sort()).toEqual([
+      'MarkdownEditor/EditorSurface.tsx',
+      'MarkdownEditor/commands.ts',
+      'MarkdownEditor/useMilkdown.ts',
+    ]);
+    expect(read('MarkdownEditor/MarkdownEditor.tsx')).toMatch(
+      /lazy\(\(\) => import\('\.\/EditorSurface\.js'\)\)/,
+    );
+    expect(read('MarkdownEditor/MarkdownEditor.tsx')).not.toMatch(
+      /^import (?!type).*EditorSurface/m,
+    );
   });
 
   it.each(globSync('**/*.module.css', { cwd: srcDir }))(
