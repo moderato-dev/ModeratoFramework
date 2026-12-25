@@ -88,7 +88,8 @@ internal sealed class DefaultMailLayout(
             + "<td align=\"center\" style=\"padding:16px 8px\">"
             + OutlookStart
             + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" "
-            + "style=\"width:100%;max-width:600px;table-layout:fixed;word-break:break-word;background:#ffffff;border-radius:6px\">"
+            + "style=\"width:100%;max-width:600px;table-layout:fixed;"
+            + "word-break:break-word;background:#ffffff;border-radius:6px\">"
             + $"<tr><td style=\"padding:20px;border-bottom:3px solid {style.Brand}\">{header}</td></tr>"
             + $"<tr><td style=\"padding:20px;font-size:16px;line-height:1.5\">{bodyHtml}</td></tr>"
             + "<tr><td style=\"padding:16px 20px;font-size:12px;color:#6b7280\">"
