@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Tests.Fixtures;
 using Moderato.Testing.Integration;
@@ -20,7 +19,7 @@ public sealed class ChangingTheOwnTenantProfile(
     {
         await using var app = await TenantsApp.StartAsync(database.ConnectionString);
         var tenant = await app.CreateTenantAsync(TenantsApp.NewSlug());
-        using var client = app.CreateClient(tenant.TenantId, TenantsPermissions.ProfileRead, TenantsPermissions.ProfileEdit);
+        using var client = Editor(app, tenant);
 
         var before = await client.GetFromJsonAsync<TenantProfileResponse>(TenantsApp.Url("/current"), Token);
         using var saved = await Change(client, before!.Version, "Acme Europe", "Jo Peeters", " jo@acme.example ");
@@ -38,7 +37,7 @@ public sealed class ChangingTheOwnTenantProfile(
     {
         await using var app = await TenantsApp.StartAsync(database.ConnectionString);
         var tenant = await app.CreateTenantAsync(TenantsApp.NewSlug());
-        using var client = app.CreateClient(tenant.TenantId, TenantsPermissions.ProfileRead, TenantsPermissions.ProfileEdit);
+        using var client = Editor(app, tenant);
         using var first = await Change(client, tenant.Version, "Name", "Jo", "jo@acme.example");
 
         var current = await client.GetFromJsonAsync<TenantProfileResponse>(TenantsApp.Url("/current"), Token);
@@ -94,7 +93,8 @@ public sealed class ChangingTheOwnTenantProfile(
     public async Task The_profile_belongs_to_the_tenant_of_the_request_and_a_platform_request_has_none()
     {
         await using var app = await TenantsApp.StartAsync(database.ConnectionString);
-        var (mine, other) = (await app.CreateTenantAsync(TenantsApp.NewSlug()), await app.CreateTenantAsync(TenantsApp.NewSlug()));
+        var mine = await app.CreateTenantAsync(TenantsApp.NewSlug());
+        var other = await app.CreateTenantAsync(TenantsApp.NewSlug());
         using var client = app.CreateClient(mine.TenantId, TenantsPermissions.ProfileEdit);
         using var changed = await Change(client, mine.Version, "Mine", null, null);
         using var platform = app.CreateClient(null, TenantsPermissions.ProfileRead);
@@ -108,8 +108,15 @@ public sealed class ChangingTheOwnTenantProfile(
         Assert.False(noTenant.IsSuccessStatusCode);
     }
 
+    private static HttpClient Editor(TenantsApp app, TenantResponse tenant) =>
+        app.CreateClient(tenant.TenantId, TenantsPermissions.ProfileRead, TenantsPermissions.ProfileEdit);
+
     private static Task<HttpResponseMessage> Change(
-        HttpClient client, long version, string name, string? contactName, string? contactEmail)
+        HttpClient client,
+        long version,
+        string name,
+        string? contactName,
+        string? contactEmail)
     {
         var request = new HttpRequestMessage(HttpMethod.Put, TenantsApp.Url("/current"))
         {

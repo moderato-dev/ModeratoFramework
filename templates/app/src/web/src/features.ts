@@ -17,15 +17,11 @@ import {
   tenantsMessages,
 } from '@moderato-dev/module-tenants';
 //#endif
-//#if (userScreens || (tenantDb && bff))
-import {
-  //#if (userScreens)
-  adminArea,
-  //#endif
-  //#if (tenantDb && bff)
-  tenantSettings,
-  //#endif
-} from '@moderato-dev/shell';
+//#if (userScreens)
+import { adminArea } from '@moderato-dev/shell';
+//#endif
+//#if (tenantDb && bff)
+import { tenantSettings } from '@moderato-dev/shell';
 //#endif
 import { homeFeature } from './home.js';
 // features:import
