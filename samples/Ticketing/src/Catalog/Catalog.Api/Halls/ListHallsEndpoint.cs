@@ -19,7 +19,7 @@ public sealed class ListHallsEndpoint : IEndpoint
                 CancellationToken cancellationToken) =>
                 TypedResults.Ok(await handler.HandleAsync(query, cancellationToken)))
            .WithName("ListHalls")
-           .WithSummary("Lists the halls by name, then ID; optional name search.")
+           .WithSummary("Lists the halls, sorted by name or capacity, then ID; optional name search.")
            .RequireAuthorization(CatalogPermissions.Read)
            .ProducesValidationProblem();
 }

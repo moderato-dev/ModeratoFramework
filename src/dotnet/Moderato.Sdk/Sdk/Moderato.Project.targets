@@ -64,4 +64,21 @@
       <AdditionalFiles Include="@(_ModeratoXmlDoc)" Exclude="@(AdditionalFiles)" Condition="Exists('%(FullPath)')" KeepMetadata="Identity" />
     </ItemGroup>
   </Target>
+
+  <!-- The build-time tool names a document after the project (<Host>_<module>.json): a module document gets its own name
+       (openapi/<module>.json), the combined one keeps <Host>.json. The tool's file list says which it wrote. -->
+  <Target Name="ModeratoModuleOpenApiDocuments" AfterTargets="GenerateOpenApiDocuments"
+          Condition="'$(_OpenApiDocumentsCache)' != '' and Exists('$(_OpenApiDocumentsCache)')">
+    <ReadLinesFromFile File="$(_OpenApiDocumentsCache)">
+      <Output TaskParameter="Lines" ItemName="_ModeratoOpenApiDocument" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_ModeratoModuleOpenApiDocument Include="@(_ModeratoOpenApiDocument->'%(FullPath)')"
+                                      Condition="$([System.String]::new('%(Filename)').StartsWith('$(MSBuildProjectName)_')) and Exists('%(FullPath)')" />
+      <_ModeratoModuleOpenApiDocument Update="@(_ModeratoModuleOpenApiDocument)">
+        <ModuleFile>%(RootDir)%(Directory)$([System.String]::new('%(Filename)').Substring($([MSBuild]::Add($(MSBuildProjectName.Length), 1))))%(Extension)</ModuleFile>
+      </_ModeratoModuleOpenApiDocument>
+    </ItemGroup>
+    <Move SourceFiles="@(_ModeratoModuleOpenApiDocument)" DestinationFiles="@(_ModeratoModuleOpenApiDocument->'%(ModuleFile)')" />
+  </Target>
 </Project>

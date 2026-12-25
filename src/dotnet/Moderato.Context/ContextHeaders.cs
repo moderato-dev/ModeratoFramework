@@ -49,6 +49,9 @@ public static class ContextHeaders
     /// <summary>The category of that audit scope; missing for a change.</summary>
     public const string AuditScopeCategory = "audit-scope-category";
 
+    /// <summary>The typed parameters of that audit scope's key, as JSON; missing without any.</summary>
+    public const string AuditScopeParameters = "audit-scope-parameters";
+
     /// <summary>The app-specific data of that audit scope, as JSON.</summary>
     public const string AuditScopeExtensions = "audit-scope-extensions";
 

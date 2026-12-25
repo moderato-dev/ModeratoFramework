@@ -6,7 +6,7 @@
 - `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + story (in `ui-contracts`) + adapter implementation: [write-a-ui-adapter.md](write-a-ui-adapter.md).
 - The contract is the spec (ADR-0060): TSDoc on every component, prop, event and type, defaults in `@defaultValue`; behaviour on the component in `@keyboard`, `@a11y`, `@behaviour` (nothing to say: "None: not interactive."). First sentence = what it is for and which component to take instead. In this repo `node scripts/component-docs.mjs` checks them and writes the catalogue, the pages and the Storybook docs (`Docs/<Name>`).
 - Folder rule: family folders, no atomic levels (no atoms/molecules/organisms: no debates about a component's level; ADR-0040). One folder per component, grouped by family (`actions`, `fields`, `form`, `overlays`, `navigation`, `data`, `feedback`, `layout`). `ui-contracts`: `src/<family>/<Name>/<Name>.contract.ts` + `<Name>.stories.tsx`; a family root holds only shared contract types. Adapter: `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; a family root holds only its CSS module `<family>.module.css`; a helper used by two components sits in the folder of the one it belongs to. Enforced by `ui-contracts/test/layout.test.ts` and `ui-tailwind/src/conformance.test.tsx`.
-- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, toast.
+- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, tree, modal side panel, toast.
 
 ## Binding at build time (ADR-0040)
 ```ts
@@ -23,6 +23,16 @@ moderatoUi({
 - `src/ui.gen.ts` (written in development, committed) lets `tsc` check that every contract is filled in with the right props. Outdated (also when `tsc` fails on it): `pnpm build` rewrites it and stops once; build again and commit it. `build` runs `vite build` before `tsc`: keep that order.
 - UI module (a large special, e.g. a map; ADR-0060): contract package `ui-<topic>-contracts` + implementation package. A module depends on the contract package only: [write-a-ui-adapter.md](write-a-ui-adapter.md#ui-module).
 
+## UI modules
+Optional: an app without one installs and loads nothing of it.
+|UI module|Components|For|
+|-|-|-|
+|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|`Markdown`, `Mermaid`|Text that a user or an AI wrote; safe by default, so never sanitise it yourself or render it as HTML|
+
+- Feature: the contract package in `peerDependencies`, `import { Markdown } from '@moderato-dev/ui-markdown-contracts/components'`; the implementation in `devDependencies` and in `combine` of its `vitest.config.ts`.
+- App: both packages in `dependencies`; the implementation in `combine` of `vite.config.ts`; `import '@moderato-dev/ui-markdown/styles.css'` in `main.tsx`, below that of `ui-tailwind`.
+- Images of another site in a text: the app's content security policy blocks them (`Moderato.ServiceDefaults`, CSP).
+
 ## Styling rule
 Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); components style BEM-named classes in CSS modules with `@apply` of token-backed utilities or `var(--token)`; TSX never contains utility classes.
 ```css
@@ -37,22 +47,38 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ```
 - Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
 - Enforced by tests in `ui-tailwind/src/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
-- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles (lint `moderato/no-ui-plumbing`).
+- Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles, and imports no styling or component library (lint `moderato/no-ui-plumbing`, `.ts` files too).
+- Colours that belong together keep their contrast, light and dark (text 4.5, borders and focus 3): tested in the same file; a new pair goes in its list.
+- A state that is only a background (pressed, selected) also gets a `forced-colors` rule: a high contrast theme drops backgrounds.
+
+## Layout of a screen
+|Part|Component|Brings|
+|-|-|-|
+|Around every page, once in the app's `Layout.tsx`|`AppFrame`|Header, navigation, `<main>`, "skip to content", side margins, largest width|
+|Top of the page|`PageHeader`|The only `h1`, breadcrumbs, actions for the page|
+|Space between parts|`Stack` (`lg` between sections, `md` in one, `sm` between buttons)|The only source of space|
+|Equal blocks|`Grid` of `Card`s|Columns that wrap on a narrow screen|
+
+- Right by itself, so never set it: line length of `Text` (70 characters), width of a field (32 rem), space inside a `Card` or `Form`.
+- A row that may not fit: `Stack direction="row" wrap`.
 
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 14 kB script (its files `together`), 8 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 22 kB script (its files `together`), 9 kB CSS gzipped.
 
-## Known gaps in `ui-contracts` (build them in the app, do not invent contracts in a feature)
-No toggle/seat button (use `Checkbox` with a label per seat), no date-time field (`DateField` + a time `TextField` with a `pattern`), no `ToggleButtonGroup`.
+## Known gaps in `ui-contracts`
+None open. Still missing something: build it in the app's own set (`./src/ui`, in `combine`), never as HTML in a feature, and report it (`framework-feedback`).
+
+## Moments
+`DateTimeField` takes and gives an ISO instant (what the API sends and expects): bind it to the field, no conversion. It shows the browser's time zone, like `{when, time, short}` in a text. Two of its values compare as text (`endsAt > startsAt` in the schema). Only the day matters: `DateField`.
 
 ## i18n (`@moderato-dev/i18n`)
 - ICU via FormatJS `intl-messageformat` (ADR-0045); i18next only loads namespaces. Numbers and dates take a type: `{n, number}`, `{d, date}` (FormatJS leaves `{n}` ungrouped; the generated types reject a `Date` in `{d}`). Select keys without `-` (`tooLong`).
 - One namespace per package: `defineNamespace('orders', { en: () => import('./locales/en.json', { with: { type: 'json' } }), nl: … })`; the app registers them in `createI18n({ language, namespaces })`; `pickLanguage(supported)` picks the browser's.
 - Backend errors (ADR-0045): `formatMessageKey(i18n, messageKey, parameters)` (hook `useMessageKeyFormatter()`; `ProblemView` uses it) searches the namespaces registered in `createI18n` in order, accepts ISO date strings for `date`/`time` arguments, and returns `undefined` for an unknown key, a missing parameter or a message that does not format, so the caller falls back to `detail`, then `title`.
 - Base language file `src/locales/en.json` (`"@key"` entries describe messages for translators); `moderato-i18n generate` (or the Vite plugin `moderatoI18n()` from `@moderato-dev/i18n/vite`, in dev and build) writes `messages.gen.ts`: typed keys and ICU parameters, so `t('count', { count })` is checked.
-- `moderato-i18n check` fails when `messages.gen.ts` is stale; `moderato-i18n validate --sources src` checks every language against the base (keys, placeholders, ICU, metadata) and reports unused keys. They run in `build` / `lint`; `pnpm lint` builds first, so an out-of-date generated file fails there. Never format a generated file: run its generator.
+- `moderato-i18n check` fails when `messages.gen.ts` is stale; `moderato-i18n validate --sources src` checks every language against the base (keys, placeholders, ICU, metadata), checks a message whose key a module's `Domain.Shared/locales` also has for forms the backend formats differently (write `{n, number}`, not `{n}`), and reports unused keys. They run in `build` / `lint`; `pnpm lint` builds first, so an out-of-date generated file fails there. Never format a generated file: run its generator.
 - Keys built at run time: one dotted prefix per enum in a `t()` template literal (``t(`state.${state}`)``); `moderato-i18n validate` counts every key starting with that prefix (`state.`) as used (only inside `t(`, only a prefix ending in `.`). Navigation labels: `labelKey` + `namespace` on the `NavigationItem` (the layout translates them), not a fixed string.
 - Languages: `languages.json` in the app root (base + extra, ADR-0009) is the only list: the web app's `i18n.ts` loads `locales/*.json` by `import.meta.glob`, the generator writes one file per language (a language without starter texts as a copy of the base), `moderato-i18n` takes its base from it. A new language: `MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests` writes the files and the feature `i18n.ts` loader lines, then translate.
 - Backend problems arrive translated (`detail`); frontend texts never repeat backend messages.

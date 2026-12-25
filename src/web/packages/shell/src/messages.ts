@@ -23,6 +23,14 @@ export interface ShellMessages {
     /** Over a rate limit (429); the seconds to wait when the server says so (`Retry-After`). */
     tooManyRequests: (retryAfterSeconds: number | undefined) => string;
   };
+  /** Why a file of an upload field cannot be used. */
+  file: {
+    typeNotAllowed: string;
+    tooLarge: string;
+    empty: string;
+    infected: string;
+    scanFailed: string;
+  };
   unsavedChanges: { title: string; body: string; stay: string; leave: string };
   pageNotFound: { title: string; body: string; home: string };
   colorScheme: { label: string; system: string; light: string; dark: string };
@@ -79,6 +87,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
       reference: (traceId) => text('error.reference', { traceId }),
       tooManyRequests: (seconds) => tooManyRequests(text, seconds),
     },
+    file: group('file', ['typeNotAllowed', 'tooLarge', 'empty', 'infected', 'scanFailed']),
     unsavedChanges: group('unsavedChanges', ['title', 'body', 'stay', 'leave']),
     pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
@@ -148,6 +157,7 @@ export const mergeShellMessages = (
   ...base,
   ...overrides,
   error: { ...base.error, ...overrides?.error },
+  file: { ...base.file, ...overrides?.file },
   unsavedChanges: { ...base.unsavedChanges, ...overrides?.unsavedChanges },
   pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },

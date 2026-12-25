@@ -5,6 +5,7 @@ import type {
   DialogProps,
   EmptyStateProps,
   ErrorSummaryProps,
+  FileFieldProps,
   FormProps,
   SelectProps,
   TextFieldProps,
@@ -180,5 +181,43 @@ export const TextField = ({
       onBlur={onBlur}
     />
     {error ? <p>{error}</p> : null}
+  </div>
+);
+
+export const FileField = (props: FileFieldProps) => (
+  <div>
+    <label htmlFor={props.name}>{props.label}</label>
+    <input
+      id={props.name}
+      type="file"
+      multiple={props.allowsMultiple}
+      data-testid={props.testId}
+      onChange={(e) => {
+        props.onSelect(Array.from(e.target.files ?? []));
+      }}
+    />
+    {props.files.map((file) => (
+      <div key={file.id} data-testid={`${props.testId}-file`} data-state={file.state}>
+        {file.name}
+        {file.error ? <p>{file.error}</p> : null}
+        {file.previewUrl ? (
+          <img alt="" src={file.previewUrl} data-testid={`${props.testId}-preview`} />
+        ) : null}
+        {file.canRetry ? (
+          <button
+            type="button"
+            data-testid={`${props.testId}-retry`}
+            onClick={() => props.onRetry?.(file.id)}
+          />
+        ) : null}
+        <button
+          type="button"
+          data-testid={`${props.testId}-remove`}
+          onClick={() => {
+            props.onRemove(file.id);
+          }}
+        />
+      </div>
+    ))}
   </div>
 );

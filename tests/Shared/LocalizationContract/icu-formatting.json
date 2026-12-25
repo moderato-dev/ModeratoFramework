@@ -1,5 +1,5 @@
 {
-  "$comment": "One set of ICU vectors for both stacks: Moderato.Localization.Tests (FormattingTheSharedCases) and @moderato-dev/i18n (icu-formatting.test.ts). A message formats identically in a ProblemDetails detail and in the browser. Dates: {\"date\": ISO-8601}, shown in timeZone.",
+  "$comment": "One set of ICU vectors for both stacks: Moderato.Localization.Tests (FormattingTheSharedCases) and @moderato-dev/i18n (icu-formatting.test.ts). A message formats identically in a ProblemDetails detail and in the browser. Dates: {\"date\": ISO-8601}, shown in timeZone. invalid: both parsers reject it. forbidden/allowed: the build-time checks of messages both stacks format (MODL013, MODL014; validateLocales).",
   "timeZone": "UTC",
   "cases": [
     { "name": "simple placeholders", "locale": "en", "pattern": "At most {maximum} accounts; you have {actual}.", "values": { "maximum": 5, "actual": 6 }, "expected": "At most 5 accounts; you have 6." },
@@ -77,6 +77,23 @@
     "{n, plural, one {x}}",
     "{s, select, a {x} other {y}",
     "{s, select, a x other {y}}",
-    "{s, select, too-long {x} other {y}}"
+    "{s, select, too-long {x} other {y}}",
+    "a lone } brace",
+    "'{quoted}' and a lone }"
+  ],
+  "forbidden": [
+    { "name": "number without its format", "pattern": "{n} of {n, number}", "form": "unformatted" },
+    { "name": "number of a plural without its format", "pattern": "{n, plural, one {# seat} other {# seats}}, not {n}", "form": "unformatted" },
+    { "name": "date without its format", "pattern": "{d} at {d, time, short}", "form": "unformatted" },
+    { "name": "number without its format in a case", "pattern": "{s, select, a {{n}} other {{n, number}}}", "form": "unformatted" },
+    { "name": "pound in a select in a plural", "pattern": "{n, plural, other {{s, select, a {# seats} other {x}}}}", "form": "pound" },
+    { "name": "quoted pound in a select in a plural", "pattern": "{n, plural, other {{s, select, other {'#' seats}}}}", "form": "pound" }
+  ],
+  "allowed": [
+    { "name": "text placeholder next to a number", "pattern": "{name} has {n, number}" },
+    { "name": "plural in a select", "pattern": "{s, select, a {{n, plural, other {# seats}}} other {x}}" },
+    { "name": "plural in a select in a plural", "pattern": "{n, plural, other {{s, select, other {{m, plural, other {#}}}}}}" },
+    { "name": "pound in a select outside a plural", "pattern": "{s, select, other {# 1}}" },
+    { "name": "quoted brace", "pattern": "a '}' brace" }
   ]
 }

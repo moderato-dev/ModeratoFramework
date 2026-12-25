@@ -2,8 +2,14 @@ import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, usePermission } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
-import { Badge, Button, EmptyState, Stack, Table } from '@moderato-dev/ui-contracts/components';
-import type { UserListItem } from '../../api/generated/model/index.js';
+import {
+  Button,
+  EmptyState,
+  Stack,
+  StatusBadge,
+  Table,
+} from '@moderato-dev/ui-contracts/components';
+import type { UserListItem } from '../../api/generated/tenants/index.js';
 import {
   disableTenantUser,
   enableTenantUser,
@@ -39,9 +45,9 @@ export function TenantUsersTable({
       id: 'status',
       header: t('users.column.status'),
       cell: (user) => (
-        <Badge tone={user.isEnabled ? 'success' : 'neutral'}>
+        <StatusBadge kind={user.isEnabled ? 'active' : 'inactive'}>
           {user.isEnabled ? t('users.enabled') : t('users.disabled')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {

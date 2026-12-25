@@ -37,6 +37,7 @@ public sealed class DocumentingHeaders : IAsyncLifetime
             .RequireIfMatch();
         _app.MapPost("/accounts", () => TypedResults.Created("/accounts/1", "Savings"))
             .RequireIdempotencyKey();
+        _app.MapGroup("/branches/{branch}/logo").MapGet("/{size:int}", (int size) => TypedResults.Ok("Logo"));
         _app.MapPost("/transfers", () => TypedResults.Accepted(new Uri("/transfers/1", UriKind.Relative)))
             .WithMetadata(
                 new HeaderOnlyThisTestKnows(),
@@ -49,6 +50,15 @@ public sealed class DocumentingHeaders : IAsyncLifetime
     }
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    [Fact]
+    public void A_route_parameter_no_argument_binds_is_documented_too()
+    {
+        var operation = _document.Operation("/branches/{branch}/logo/{size}", "GET");
+
+        Assert.Equal(["branch", "size"], operation.Parameters!.Select(parameter => parameter.Name).Order());
+        Assert.True(operation.Parameter("branch").Required);
+    }
 
     [Fact]
     public void A_required_If_Match_is_a_required_header_parameter()

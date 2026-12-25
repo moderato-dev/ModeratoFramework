@@ -4,7 +4,7 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 
 ## Run
 ```bash
-dotnet build                      # also writes src/Ticketing.Host/openapi/Ticketing.Host.json: commit it
+dotnet build                      # also writes src/Ticketing.Host/openapi/ (a document per module, one combined): commit it
 eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server: devcontainer or Docker host; again: docker compose up -d
 dotnet run --project src/Ticketing.Migrator
 dotnet run --project src/Ticketing.Host
@@ -21,7 +21,7 @@ dotnet run --project src/Ticketing.Host           # terminal 4: https://localhos
 ```
 Then open `https://localhost:7180/bff/login` and pick `bob` (buyer, `globex-live`): hold seats (`POST /api/reservations/orders`),
 check out, open `redirectUrl` of `GET /api/payments/orders/{orderId}/payment`, press Pay → the order is Paid. `alice` is the
-back office of `acme-events` (`QUERY /api/payments`, refunds, `QUERY /api/moderato/audit/records`). Stop: `docker compose down`.
+back office of `acme-events` (`QUERY /api/payments`, refunds, the audit log at `/audit`). Stop: `docker compose down`.
 Health: `GET /health/live` and `/health/ready`. Settings: `appsettings.json`; the local connection strings are in the
 user secrets `dotnet-Ticketing` (shared by all projects, written by `start-sql.sh`): `Default` for every database, jobs included, that has no connection string of its own.
 No secret in a committed file, also no development one: the SQL password is generated on your machine (Docker host: `.env`, git-ignored; lost it?
@@ -31,7 +31,7 @@ any other environment fails to start without it.
 ## Frontend
 The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
 ```bash
-dotnet build                      # writes the OpenAPI document the client is generated from
+dotnet build                      # writes the OpenAPI documents the client is generated from
 pnpm install
 pnpm api:generate && pnpm -r run generate   # src/web-api (one client) + message types; `pnpm api:check` fails on drift
 pnpm build                        # then dotnet run serves src/web/dist (Moderato:Frontend:Path, else wwwroot)

@@ -71,7 +71,7 @@ export const featureConfigs = (packageRoot: string): Linter.Config[] => [
     },
   },
   {
-    files: ['**/*.tsx'],
+    files: tsFiles,
     ignores: testAndStoryFiles,
     plugins: { moderato: plugin },
     rules: { 'moderato/no-ui-plumbing': 'error' },

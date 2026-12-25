@@ -2,7 +2,7 @@
 
 <!-- Generated from src/web/packages/ui-contracts/src/feedback/Badge/Badge.contract.ts: node scripts/component-docs.mjs -->
 
-A short status or category next to a name or in a table cell. A message: `Alert`.
+A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.
 
 ```tsx
 import { Badge } from '@moderato-dev/ui-contracts/components';

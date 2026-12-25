@@ -5,6 +5,8 @@
 |-|-|
 |`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling. `/components`: what features render; `/vite`: `moderatoUi`, binds them|
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
+|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|Optional UI module: `Markdown`, `Mermaid` ([ui-and-styling.md](ui-and-styling.md#ui-modules))|
+|`@moderato-dev/module-audit`|The audit log screen of the audit module ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/account`|The [sign-in pages](sign-in-pages.md): a second bundle at `/account`, without shell or features|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
 |`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
@@ -29,14 +31,14 @@ src/web-features/<name>/   one package per feature (generated)
 src/web-shared/ @<app>/shared: values more than one feature needs (add when needed)
 ```
 - Root scripts: `build lint typecheck test size` (turbo), `format` · `format:check` (Prettier), `gen:feature` (output formatted with the app's Prettier), `api:generate`, `api:check`.
-- `api:generate` / `api:check`: `moderato-api` on `src/<App>.Host/openapi/<App>.Host.json` (written by `dotnet build`, committed) into `src/web-api/src`, once per app; its `build` runs the check and the turbo `build` task lists the host document as an input, so a changed document re-runs it. Run `dotnet build` before the first `pnpm build`.
-- Flow: `dotnet build` → OpenAPI document → `pnpm api:generate` → `src/web-api` → `import … from '@<app>/api/<module>'`. After generating (module = the operation tag, kebab-case folder; `linguist-generated`):
+- `api:generate` / `api:check`: `moderato-api` on the module documents in `src/<App>.Host/openapi/` (written by `dotnet build`, committed; the combined `<App>.Host.json` is not read) into `src/web-api/src`; its `build` runs the check and the turbo `build` task lists the documents as an input, so a changed one re-runs it. Run `dotnet build` before the first `pnpm build`.
+- Flow: `dotnet build` → OpenAPI document per module → `pnpm api:generate` → `src/web-api` → `import … from '@<app>/api/<module>'`. After generating (module = its name in kebab-case; `linguist-generated`):
 ```
 src/web-api/src/
   catalog/catalog.ts     one fetch function per operationId
   catalog/queries.ts     catalogQueries scope; getPerformanceQuery(id) (GET, QUERY) · cancelPerformanceMutation(id, request?) (POST, PUT, PATCH, DELETE)
   catalog/index.ts       @<app>/api/catalog
-  model/                 one file per model, shared: @<app>/api/model
+  catalog/model/         one file per model of the module, exported by @<app>/api/catalog; two modules may use one name
   fetch.ts               the shell's appFetch
 ```
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Moderato:Frontend:Path`).
@@ -44,10 +46,10 @@ src/web-api/src/
 
 ## New feature
 ```bash
-pnpm gen:feature --args customer-notes Notes   # (name, backend module = OpenAPI tag) creates src/web-features/customer-notes
+pnpm gen:feature --args customer-notes Notes   # (name, backend module) creates src/web-features/customer-notes
                                                # + src/e2e/tests/customer-notes/ (spec, actions, pages/) and its areas.json entry
 ```
-The feature imports its queries from `@<app>/api/<Module in kebab-case>`: it builds once the host document holds the module's operations (`dotnet build`, then `pnpm api:generate`).
+The feature imports its queries from `@<app>/api/<Module in kebab-case>`: it builds once the module's document holds the operations it uses (`dotnet build`, then `pnpm api:generate`).
 Then by hand (the generator prints them):
 1. `package.json` of `src/web`: `"@<app>/features-customer-notes": "workspace:*"`; `pnpm install`.
 2. `src/web/src/features.ts`: import `customerNotesFeature`, `customerNotesMessages`; add them to `features` and `featureMessages` (at the `// features:` markers).
@@ -64,7 +66,7 @@ customer-notes/      (src/web-features/)
     pages/CustomerNotesListPage/   1 folder per page: CustomerNotesListPage.tsx + its parts + CustomerNotesListPage.test.tsx (uses testApp)
     pages/CustomerNotesDetailPage/ one item at `/customer-notes/$id`, opened from the list
     components/                    parts used by > 1 page: add when needed
-    lib/                           constants.ts (intervals, currency) · <enum>Tone.ts (badge tone per state): add when needed
+    lib/                           constants.ts (intervals, currency) · <enum>Kind.ts (StatusBadge kind per state): add when needed
   test/setup.ts  test/app.tsx      shared test setup · the feature in a test app on a fake backend (`renderAt`)
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
@@ -85,7 +87,7 @@ Shared helpers live in the packages, never copied per feature: `useFormat().mone
 - `rootRoute` (shell) renders the app layout around an `<Outlet />`, with the not-found page. Features hang routes under it; the app mounts them.
 ```ts
 // src/web/features/demo/src/routes.ts
-const demoSearch = listSearch();   // sortable once the API sorts: listSearch(['name'], { sort: 'name' })
+const demoSearch = listSearch();   // sortable once the API sorts: listSearch(['Name'], { sort: 'Name' })
 export const demoListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'demo',
@@ -104,6 +106,7 @@ export const demoFeature = defineFeature({
   navigation: [{ label: 'Demo', to: '/demo', permission: 'demo.read' }],
 });
 ```
+One of several permissions is enough: `permission: (granted) => …`. A right a user can also have on one unit: `isAllowed: () => Promise<boolean>` asks the API when `permission` says no.
 ```ts
 // src/web/playground/src/router.ts
 export const routeTree = rootRoute.addChildren(routesOf(features));

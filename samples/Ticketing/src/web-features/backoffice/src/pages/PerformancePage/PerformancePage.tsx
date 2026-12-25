@@ -3,7 +3,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useRouteParams } from '@moderato-dev/shell';
 import {
   Alert,
-  Badge,
+  StatusBadge,
   Button,
   DescriptionList,
   PageHeader,
@@ -15,7 +15,7 @@ import {
   getPerformanceQuery,
   putPerformanceOnSaleMutation,
 } from '@ticketing/api/catalog';
-import { performanceStateTone } from '../../lib/performanceStateTone.js';
+import { performanceStateKind } from '../../lib/performanceStateKind.js';
 import { performanceRoute as route } from '../../routes.js';
 import { CancelPerformanceDialog } from './CancelPerformanceDialog.js';
 import { PriceListForm } from './PriceListForm.js';
@@ -60,9 +60,9 @@ export function PerformancePage() {
           {
             term: t('performance.state'),
             description: (
-              <Badge tone={performanceStateTone[performance.state]}>
+              <StatusBadge kind={performanceStateKind[performance.state]}>
                 {t(`state.${performance.state}`)}
-              </Badge>
+              </StatusBadge>
             ),
           },
           { term: t('performance.hallName'), description: hall.name },

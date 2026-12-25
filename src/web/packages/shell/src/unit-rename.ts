@@ -1,3 +1,5 @@
+import type { ApiTransport } from '@moderato-dev/api';
+
 /**
  * The server redirects a call at the former slug of a unit to the current one. The first answer tells so before the user
  * typed anything: the page then reopens at the current address (ADR-0065). Later answers never reload the page.
@@ -5,17 +7,16 @@
 export function withUnitRename(
   apiBasePath: string,
   isInUnit: boolean,
-  fetchImpl: typeof fetch,
+  fetch: ApiTransport,
   open: (url: string) => void = (url) => {
     window.location.replace(url);
   },
-): typeof fetch {
+): ApiTransport {
   let isFirst = isInUnit;
-  return async (input, init) => {
-    const request = new Request(input, init);
+  return async (request, upload) => {
     const mayMove = isFirst;
     isFirst = false;
-    const response = await fetchImpl(request);
+    const response = await fetch(request, upload);
     const { pathname, search, hash } = window.location;
     const current =
       mayMove && response.redirected ? newBase(apiBasePath, request.url, response.url) : undefined;

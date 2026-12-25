@@ -1,0 +1,6 @@
+{
+  "budgets": [
+    { "files": "dist/**/*.js", "maxGzipKb": 5, "together": true },
+    { "files": "dist/styles.css", "maxGzipKb": 1 }
+  ]
+}

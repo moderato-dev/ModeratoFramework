@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { emptyPage, normalizePageRequest, pageRange, paginationOf } from '../src/index.js';
+import {
+  emptyPage,
+  normalizePageRequest,
+  pageRange,
+  paginationOf,
+  sortDirectionOf,
+} from '../src/index.js';
 
 const result = { items: ['a', 'b'], page: 2, pageSize: 25, totalItems: 27, totalPages: 2 };
 
@@ -19,6 +25,14 @@ describe('paging helpers', () => {
       totalPages: 2,
       onPageChange,
     });
+  });
+
+  it('names a sort direction like the backend, ascending when absent', () => {
+    expect([undefined, 'ascending' as const, 'descending' as const].map(sortDirectionOf)).toEqual([
+      'Ascending',
+      'Ascending',
+      'Descending',
+    ]);
   });
 
   it('normalizes a page request like the backend: defaults 1/25, page size at most 100', () => {

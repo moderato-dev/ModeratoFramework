@@ -5,7 +5,7 @@ import { Button, Dialog, Form, Stack, TextField } from '@moderato-dev/ui-contrac
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { z } from 'zod/mini';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/payments';
 import { paymentsQueries, refundPayment } from '@ticketing/api/payments';
 
 const refundReasonMaxLength = 200;

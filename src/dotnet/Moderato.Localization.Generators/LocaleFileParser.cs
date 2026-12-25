@@ -203,7 +203,20 @@ internal static class LocaleFileParser
                     text,
                     TextSpan.FromBounds(
                         value.RawIndex(argument.Position),
-                        value.RawIndex(argument.Position + argument.Name.Length)))));
+                        value.RawIndex(argument.Position + argument.Name.Length))),
+                argument.Type));
+            foreach (var position in parsed.Message.PoundsInSelect)
+            {
+                Diagnostics.Add(DiagnosticInfo.Create(
+                    LocalizationDiagnostics.PoundInSelect,
+                    LocationInfo.In(
+                        path,
+                        text,
+                        TextSpan.FromBounds(value.RawIndex(position), value.RawIndex(position + 1))),
+                    key,
+                    language));
+            }
+
             return new LocaleEntry(
                 key,
                 value.Value,

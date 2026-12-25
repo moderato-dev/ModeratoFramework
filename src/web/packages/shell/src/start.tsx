@@ -1,3 +1,4 @@
+import { fetchWithProgress } from '@moderato-dev/api';
 import type { QueryClient } from '@tanstack/react-query';
 import { RouterProvider, type AnyRouter } from '@tanstack/react-router';
 import { StrictMode } from 'react';
@@ -90,7 +91,7 @@ export async function startApp({
       environmentWatch,
       withAppVersion(
         versionWatch,
-        withTraceparent(withUnitRename(basepath, unitBase !== '', (request) => fetch(request))),
+        withTraceparent(withUnitRename(basepath, unitBase !== '', fetchWithProgress)),
       ),
     ),
     onProblem: (problem) => {

@@ -82,6 +82,16 @@ describe('A unit that was renamed', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
+  it('passes the body of an upload on, for its progress', async () => {
+    const send = vi.fn(() => Promise.resolve(new Response()));
+    const upload = { body: new Blob(['plan']), onProgress: vi.fn() };
+    const request = call(`${base}/api/plans/1/content`);
+
+    await withUnitRename(base, true, send)(request, upload);
+
+    expect(send).toHaveBeenCalledWith(request, upload);
+  });
+
   it('stays when the call was redirected to something else', async () => {
     const open = vi.fn();
     const fetch = withUnitRename(base, true, () => respond('https://files.example/7.pdf'), open);

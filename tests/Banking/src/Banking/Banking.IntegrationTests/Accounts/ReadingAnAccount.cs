@@ -20,9 +20,7 @@ public sealed class ReadingAnAccount(
     {
         using var teller = api.Teller();
         var accountId = await teller.OpenAccountAsync(await teller.RegisterCustomerAsync("Ada Lovelace"));
-        using var first = await teller.GetAsync(
-            new Uri($"/api/banking/accounts/{accountId}", UriKind.Relative),
-            Cancellation);
+        using var first = await teller.SendAsync(HttpMethod.Get, $"/api/banking/accounts/{accountId}");
         var etag = first.AssertETag();
 
         using var second = await teller.SendAsync(
@@ -59,10 +57,8 @@ public sealed class ReadingAnAccount(
             await teller.RegisterCustomerAsync("Alan Turing", onlineBankingUserId: "alan"));
         using var joan = api.Client(BankingApi.Acme, "joan", BankingPermissions.AccountsReadOwn);
 
-        using var mine = await joan.GetAsync(new Uri($"/api/banking/accounts/{own}", UriKind.Relative), Cancellation);
-        using var theirs = await joan.GetAsync(
-            new Uri($"/api/banking/accounts/{other}", UriKind.Relative),
-            Cancellation);
+        using var mine = await joan.SendAsync(HttpMethod.Get, $"/api/banking/accounts/{own}");
+        using var theirs = await joan.SendAsync(HttpMethod.Get, $"/api/banking/accounts/{other}");
 
         await mine.AssertStatusAsync(HttpStatusCode.OK);
         await theirs.AssertProblemAsync(HttpStatusCode.NotFound, "accounts.not-found");   // existence is not revealed
@@ -92,9 +88,7 @@ public sealed class ReadingAnAccount(
         using var globex = api.Teller(BankingApi.Globex);
         var accountId = await acme.OpenAccountAsync(await acme.RegisterCustomerAsync("Frances Allen"));
 
-        using var response = await globex.GetAsync(
-            new Uri($"/api/banking/accounts/{accountId}", UriKind.Relative),
-            Cancellation);
+        using var response = await globex.SendAsync(HttpMethod.Get, $"/api/banking/accounts/{accountId}");
 
         await response.AssertProblemAsync(HttpStatusCode.NotFound, "accounts.not-found");
     }
@@ -110,13 +104,34 @@ public sealed class ReadingAnAccount(
             api.Time.Advance(TimeSpan.FromSeconds(1));
         }
 
-        using var response = await teller.GetAsync(
-            new Uri($"/api/banking/customers/{customerId}/accounts?page=2&pageSize=2", UriKind.Relative),
-            Cancellation);
+        using var response = await teller.SendAsync(
+            HttpMethod.Get,
+            $"/api/banking/customers/{customerId}/accounts?page=2&pageSize=2");
 
         var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
             BankingJson.Options,
             Cancellation);
         Assert.Equal((3L, 2, "Account 3"), (page.TotalItems, page.TotalPages, Assert.Single(page.Items).Name));
+    }
+
+    [Fact]
+    public async Task A_customers_accounts_are_sorted_on_the_column_and_in_the_direction_asked_for()
+    {
+        using var teller = api.Teller();
+        var customerId = await teller.RegisterCustomerAsync("Barbara Liskov");
+        foreach (var name in new[] { "First", "Second" })
+        {
+            await teller.OpenAccountAsync(customerId, name);
+            api.Time.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        using var response = await teller.SendAsync(
+            HttpMethod.Get,
+            $"/api/banking/customers/{customerId}/accounts?sort=OpenedAt&direction=Descending");
+
+        var page = await response.ReadPageAsync<Banking.Application.Contracts.Accounts.AccountListItem>(
+            BankingJson.Options,
+            Cancellation);
+        Assert.Equal(["Second", "First"], page.Items.Select(a => a.Name));
     }
 }

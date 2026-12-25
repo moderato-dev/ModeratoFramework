@@ -69,6 +69,11 @@ function HallsPage() {
       >
         By name
       </button>
+      {list.table.onClearFilters ? (
+        <button type="button" onClick={list.table.onClearFilters}>
+          Clear filters
+        </button>
+      ) : null}
       <button type="button" onClick={() => pages?.onPageChange(2)}>
         Page 2
       </button>

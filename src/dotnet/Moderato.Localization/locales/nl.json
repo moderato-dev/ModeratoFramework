@@ -1,6 +1,6 @@
 {
   "concurrency.conflict": "Iemand anders heeft deze gegevens intussen gewijzigd. Laad ze opnieuw en probeer het nog eens.",
-  "concurrency.stale-version": "Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie {expected}, de huidige versie is {actual}). Laad ze opnieuw en probeer het nog eens.",
+  "concurrency.stale-version": "Deze gegevens zijn gewijzigd sinds u ze las (u stuurde versie {expected, number}, de huidige versie is {actual, number}). Laad ze opnieuw en probeer het nog eens.",
   "settings.correction-required": "Er zijn tenants met een waarde die niet meer past: kies wat ermee gebeurt.",
   "settings.invalid": "Deze waarde is niet toegestaan voor deze instelling.",
   "settings.limit-widened": "Deze grens staat meer toe dan een hoger niveau.",

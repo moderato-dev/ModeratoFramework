@@ -12,7 +12,7 @@ import type {
   TenantResponse,
   TenantsQuery,
   UsersQuery
-} from '../model/index.js';
+} from './model/index.js';
 
 import { apiFetch } from '../fetch.js';
 

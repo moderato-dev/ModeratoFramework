@@ -6,28 +6,37 @@ internal sealed class IcuMessage
 {
     private string[]? _argumentNames;
 
-    public IcuMessage(IcuNode[] nodes, IcuArgumentReference[] arguments)
+    public IcuMessage(IcuNode[] nodes, IcuArgumentReference[] arguments, int[] poundsInSelect)
     {
         Nodes = nodes;
         Arguments = arguments;
+        PoundsInSelect = poundsInSelect;
     }
 
     public IcuNode[] Nodes { get; }
 
+    // Every use, in order; a name can occur more than once.
     public IReadOnlyList<IcuArgumentReference> Arguments { get; }
 
+    // Positions of each '#' directly in a select nested in a plural: FormatJS shows it as text (ADR-0045).
+    public IReadOnlyList<int> PoundsInSelect { get; }
+
     public IReadOnlyList<string> ArgumentNames =>
-        _argumentNames ??= Arguments.Select(argument => argument.Name).ToArray();
+        _argumentNames ??= Arguments.Select(argument => argument.Name).Distinct(StringComparer.Ordinal).ToArray();
 }
 
 internal sealed class IcuArgumentReference(
     string name,
-    int position
+    int position,
+    IcuArgumentType? type
 )
 {
     public string Name { get; } = name;
 
     public int Position { get; } = position;
+
+    // A plural counts as Number; null for a select.
+    public IcuArgumentType? Type { get; } = type;
 }
 
 internal abstract class IcuNode;

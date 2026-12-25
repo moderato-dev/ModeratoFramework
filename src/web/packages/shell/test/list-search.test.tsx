@@ -78,6 +78,49 @@ describe('List search: the state of a list page lives in the URL', () => {
     expect(history.length).toBe(before);
   });
 
+  it('clears every filter at once, keeps the sort and other params, and back brings the filters back', async () => {
+    const { router, history } = renderAt(
+      '/halls?tab=history&page=3&q=ada&status=open&sort=capacity',
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'history', sort: 'capacity' });
+    });
+    expect(screen.getByRole('textbox', { name: 'Search' })).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    history.back();
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ page: 3, q: 'ada', status: 'open' });
+    });
+  });
+
+  it('clears text that is still being typed: it never reaches the URL', async () => {
+    const { router } = renderAt('/halls');
+    const input = await screen.findByRole('textbox', { name: 'Search' });
+    await userEvent.type(input, 'ada');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(input).toHaveValue('');
+    expect(router.state.location.search).toEqual({});
+  });
+
+  it('clears a filter whose text was just emptied: the old text does not come back', async () => {
+    const { router } = renderAt('/halls?q=ada&status=open');
+    const input = await screen.findByRole('textbox', { name: 'Search' });
+    await userEvent.clear(input);
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({});
+    });
+    expect(input).toHaveValue('');
+  });
+
+  it('has nothing to clear without an active filter: page, sort and other params are none', async () => {
+    renderAt('/halls?tab=history&page=2&sort=capacity');
+    await query();
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+
   it('gives Pagination props only when there is more than one page', async () => {
     renderAt('/halls');
     const pagination = JSON.parse(

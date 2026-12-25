@@ -16,7 +16,10 @@ internal static class AuditRecordConstants
 
     public const string CustomCategory = "custom";
 
-    // The entity type of a security event about an account (Moderato.Modules.Identity).
+    // The module that records security events (Moderato.Modules.Identity).
+    public const string SecurityModule = "identity";
+
+    // The entity type of a security event about an account.
     public const string UserEntityType = "user";
 
     public const int CategoryMaxLength = 16;

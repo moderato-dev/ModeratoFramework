@@ -13,6 +13,7 @@ import styles from '../data.module.css';
 import { Spinner } from '../../feedback/Spinner/Spinner.js';
 import { cx } from '../../shared/shared.js';
 import { SelectionBox } from './SelectionBox.js';
+import { TableFilters } from './TableFilters.js';
 import { columnIdOf, columnKey, sortDescriptorOf, useTableEngine } from './table-engine.js';
 
 /**
@@ -27,6 +28,8 @@ export function Table<T>({
   getRowId,
   sort,
   onSortChange,
+  filters,
+  onClearFilters,
   selectionMode = 'none',
   selectedIds,
   onSelectionChange,
@@ -45,96 +48,109 @@ export function Table<T>({
       keys === 'all' ? new Set(items.map((i) => i.id)) : new Set([...keys].map(String)),
     );
   };
-  return (
-    <AriaTable
-      aria-label={caption}
-      className={styles.table}
-      data-testid={testId}
-      aria-busy={isLoading ? true : undefined}
-      selectionMode={selectionMode}
-      {...(selectionMode === 'none' ? {} : { selectionBehavior: 'toggle' as const })}
-      {...(selectedIds ? { selectedKeys: new Set(selectedIds) } : {})}
-      {...(onSelectionChange ? { onSelectionChange: onSelection } : {})}
-      {...sortDescriptorOf(table.state.sorting)}
-      {...(onSortChange
-        ? {
-            onSortChange: (d) => {
-              table.setSorting([
-                { id: columnIdOf(String(d.column)), desc: d.direction === 'descending' },
-              ]);
-            },
-          }
-        : {})}
-      {...(onRowAction
-        ? {
-            onRowAction: (key) => {
-              onRowAction(String(key));
-            },
-          }
-        : {})}
-    >
-      <TableHeader>
-        {selectionMode === 'multiple' ? (
-          <Column className={styles['table__column']} width={48}>
-            <SelectionBox />
-          </Column>
-        ) : null}
-        {headers.map((header) => (
-          <Column
-            key={header.id}
-            id={columnKey(header.id)}
-            isRowHeader={byId.get(header.id)?.isRowHeader ?? false}
-            allowsSorting={header.column.getCanSort()}
-            className={cx(
-              styles['table__column'],
-              byId.get(header.id)?.align === 'end' && styles['table__column--end'],
-            )}
-          >
-            {({ allowsSorting, sortDirection }) => (
-              <>
-                <table.FlexRender header={header} />
-                {allowsSorting && sortDirection ? (
-                  <span className={styles['table__sort']} aria-hidden="true">
-                    {sortDirection === 'ascending' ? '▲' : '▼'}
-                  </span>
-                ) : null}
-              </>
-            )}
-          </Column>
-        ))}
-      </TableHeader>
-      <TableBody
-        items={isLoading && items.length === 0 ? [] : items}
-        renderEmptyState={() => (
-          <div className={styles['table__empty']}>
-            {isLoading ? <Spinner label={messages.table.loading} /> : emptyState}
-          </div>
-        )}
+  const noRows = filters && onClearFilters ? messages.table.noMatches : emptyState;
+  const grid = (
+    <div className={styles['table-scroll']}>
+      <AriaTable
+        aria-label={caption}
+        className={styles.table}
+        data-testid={testId}
+        aria-busy={isLoading ? true : undefined}
+        selectionMode={selectionMode}
+        {...(selectionMode === 'none' ? {} : { selectionBehavior: 'toggle' as const })}
+        {...(selectedIds ? { selectedKeys: new Set(selectedIds) } : {})}
+        {...(onSelectionChange ? { onSelectionChange: onSelection } : {})}
+        {...sortDescriptorOf(table.state.sorting)}
+        {...(onSortChange
+          ? {
+              onSortChange: (d) => {
+                table.setSorting([
+                  { id: columnIdOf(String(d.column)), desc: d.direction === 'descending' },
+                ]);
+              },
+            }
+          : {})}
+        {...(onRowAction
+          ? {
+              onRowAction: (key) => {
+                onRowAction(String(key));
+              },
+            }
+          : {})}
       >
-        {(item) => (
-          <Row
-            id={item.id}
-            className={cx(styles['table__row'], onRowAction && styles['table__row--action'])}
-          >
-            {selectionMode === 'multiple' ? (
-              <Cell className={styles['table__cell']}>
-                <SelectionBox />
-              </Cell>
-            ) : null}
-            {item.getAllCells().map((cell) => (
-              <Cell
-                key={cell.id}
-                className={cx(
-                  styles['table__cell'],
-                  byId.get(cell.column.id)?.align === 'end' && styles['table__cell--end'],
-                )}
-              >
-                <table.FlexRender cell={cell} />
-              </Cell>
-            ))}
-          </Row>
-        )}
-      </TableBody>
-    </AriaTable>
+        <TableHeader>
+          {selectionMode === 'multiple' ? (
+            <Column className={styles['table__column']} width={48}>
+              <SelectionBox />
+            </Column>
+          ) : null}
+          {headers.map((header) => (
+            <Column
+              key={header.id}
+              id={columnKey(header.id)}
+              isRowHeader={byId.get(header.id)?.isRowHeader ?? false}
+              allowsSorting={header.column.getCanSort()}
+              className={cx(
+                styles['table__column'],
+                byId.get(header.id)?.align === 'end' && styles['table__column--end'],
+              )}
+            >
+              {({ allowsSorting, sortDirection }) => (
+                <>
+                  <table.FlexRender header={header} />
+                  {allowsSorting && sortDirection ? (
+                    <span className={styles['table__sort']} aria-hidden="true">
+                      {sortDirection === 'ascending' ? '▲' : '▼'}
+                    </span>
+                  ) : null}
+                </>
+              )}
+            </Column>
+          ))}
+        </TableHeader>
+        <TableBody
+          items={isLoading && items.length === 0 ? [] : items}
+          renderEmptyState={() => (
+            <div className={styles['table__empty']}>
+              {isLoading ? <Spinner label={messages.table.loading} /> : noRows}
+            </div>
+          )}
+        >
+          {(item) => (
+            <Row
+              id={item.id}
+              className={cx(styles['table__row'], onRowAction && styles['table__row--action'])}
+            >
+              {selectionMode === 'multiple' ? (
+                <Cell className={styles['table__cell']}>
+                  <SelectionBox />
+                </Cell>
+              ) : null}
+              {item.getAllCells().map((cell) => (
+                <Cell
+                  key={cell.id}
+                  className={cx(
+                    styles['table__cell'],
+                    byId.get(cell.column.id)?.align === 'end' && styles['table__cell--end'],
+                  )}
+                >
+                  <table.FlexRender cell={cell} />
+                </Cell>
+              ))}
+            </Row>
+          )}
+        </TableBody>
+      </AriaTable>
+    </div>
+  );
+  return filters ? (
+    <div>
+      <TableFilters onClear={onClearFilters} testId={testId}>
+        {filters}
+      </TableFilters>
+      {grid}
+    </div>
+  ) : (
+    grid
   );
 }

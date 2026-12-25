@@ -26,9 +26,10 @@ internal sealed class AmbientAuditScopes(
     public IAuditScope BeginChildOf(
         AuditScopeId parentId,
         string key,
+        IReadOnlyDictionary<string, AuditValue>? parameters,
         AuditCategory category,
         IReadOnlyDictionary<string, AuditValue>? extensions) =>
-        Begin(key, parameters: null, category, parentId, extensions);
+        Begin(key, parameters, category, parentId, extensions);
 
     public static bool IsKey(string? key) =>
         key is not null && key.Length > KeyPrefix.Length && key.StartsWith(KeyPrefix, StringComparison.Ordinal);

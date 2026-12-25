@@ -1,0 +1,17 @@
+/* Mermaid reads these names; the font stays its own, because it measures the text with it. */
+.diagram {
+  --mermaid-background: var(--color-surface);
+  --mermaid-mainBkg: var(--color-primary-subtle);
+  --mermaid-primaryColor: var(--color-primary-subtle);
+  --mermaid-primaryBorderColor: var(--color-primary);
+  --mermaid-nodeBorder: var(--color-primary);
+  --mermaid-lineColor: var(--color-text-muted);
+  --mermaid-textColor: var(--color-text);
+  --mermaid-primaryTextColor: var(--color-text);
+  --mermaid-noteBkgColor: var(--color-warning-subtle);
+  --mermaid-noteBorderColor: var(--color-warning);
+  --mermaid-noteTextColor: var(--color-text);
+  --mermaid-clusterBkg: var(--color-surface-muted);
+  --mermaid-gridColor: var(--color-border-subtle);
+  --mermaid-dropShadow: none;
+}

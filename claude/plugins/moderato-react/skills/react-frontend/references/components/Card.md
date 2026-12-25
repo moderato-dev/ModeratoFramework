@@ -23,6 +23,7 @@ import { Card } from '@moderato-dev/ui-contracts/components';
 - Keyboard: None of its own; the content is in the tab order.
 - Accessibility: With a `title` a named region with a heading; without one a plain block.
 - The card itself cannot be clicked: put a `Link` or `Button` in it.
+- A long word in the title wraps.
 
 ## Props
 

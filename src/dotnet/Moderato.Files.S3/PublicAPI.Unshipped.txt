@@ -1,0 +1,14 @@
+#nullable enable
+const Moderato.Files.S3.S3Options.SectionName = "Moderato:Files:S3" -> string!
+Moderato.Files.S3.S3FilesBuilderExtensions
+Moderato.Files.S3.S3Options
+Moderato.Files.S3.S3Options.Credentials.get -> Amazon.Runtime.AWSCredentials?
+Moderato.Files.S3.S3Options.Credentials.set -> void
+Moderato.Files.S3.S3Options.IsPathStyle.get -> bool
+Moderato.Files.S3.S3Options.IsPathStyle.set -> void
+Moderato.Files.S3.S3Options.Region.get -> string?
+Moderato.Files.S3.S3Options.Region.set -> void
+Moderato.Files.S3.S3Options.S3Options() -> void
+Moderato.Files.S3.S3Options.ServiceUrl.get -> System.Uri?
+Moderato.Files.S3.S3Options.ServiceUrl.set -> void
+static Moderato.Files.S3.S3FilesBuilderExtensions.UseS3(this Moderato.Files.ModeratoFilesBuilder! files, System.Action<Moderato.Files.S3.S3Options!>? configure = null) -> Moderato.Files.ModeratoFilesBuilder!

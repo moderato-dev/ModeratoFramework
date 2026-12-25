@@ -16,11 +16,13 @@ public sealed class ModeratoFeatureOverHttp(
 ) : IClassFixture<ModeratoModuleApi>
 {
 //#if (!isGet)
-    private static readonly Uri Route = new("/api/moderato-module/moderato-area", UriKind.Relative);
+    private const string Route = "/api/moderato-module/moderato-area";
 
 //#endif
+//#if (!isCommand)
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
+//#endif
 //#if (isGet)
     [Fact]
     public async Task GET_and_HEAD_answer_the_version_as_ETag_and_HEAD_has_no_body()
@@ -152,14 +154,14 @@ public sealed class ModeratoFeatureOverHttp(
 
 //#if (isLookup)
     private static Task<HttpResponseMessage> CallAsync(HttpClient client, string? search = null) =>
-        client.QueryAsJsonAsync(Route, new ModeratoFeatureQuery { Search = search }, Cancellation);
+        client.SendAsync(HttpMethod.Query, Route, new ModeratoFeatureQuery { Search = search });
 //#else
     private static Task<HttpResponseMessage> CallAsync(HttpClient client, string? search = null) =>
-        client.GetAsync(new Uri($"{Route}?search={search}", UriKind.Relative), Cancellation);
+        client.SendAsync(HttpMethod.Get, $"{Route}?search={search}");
 //#endif
 //#else
     private static Task<HttpResponseMessage> CallAsync(HttpClient client) =>
-        client.PostAsJsonAsync(Route, new ModeratoFeatureRequest { Name = "Example" }, Cancellation);
+        client.SendAsync(HttpMethod.Post, Route, new ModeratoFeatureRequest { Name = "Example" });
 //#endif
 //#endif
 }

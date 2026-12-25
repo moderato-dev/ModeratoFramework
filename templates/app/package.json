@@ -45,6 +45,9 @@
       "@moderato-dev/eslint-config": "file:LOCAL_JS_PATH/moderato-dev-eslint-config-MODERATO_VERSION.tgz",
       "@moderato-dev/generators": "file:LOCAL_JS_PATH/moderato-dev-generators-MODERATO_VERSION.tgz",
       "@moderato-dev/i18n": "file:LOCAL_JS_PATH/moderato-dev-i18n-MODERATO_VERSION.tgz",
+//#if (bff)
+      "@moderato-dev/module-audit": "file:LOCAL_JS_PATH/moderato-dev-module-audit-MODERATO_VERSION.tgz",
+//#endif
 //#if (tenantDb && bff)
       "@moderato-dev/module-tenants": "file:LOCAL_JS_PATH/moderato-dev-module-tenants-MODERATO_VERSION.tgz",
 //#endif

@@ -6,7 +6,7 @@ export class SeatPickerPage {
   readonly seatsTaken: Locator;
 
   constructor(private readonly page: Page) {
-    this.freeSeats = page.getByRole('checkbox', { disabled: false });
+    this.freeSeats = page.getByTestId(/^seat-/).and(page.locator(':enabled'));
     this.hold = page.getByTestId('hold-seats');
     this.seatsTaken = page.getByTestId('seats-taken');
   }

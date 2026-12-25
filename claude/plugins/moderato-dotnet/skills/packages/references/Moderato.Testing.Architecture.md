@@ -52,11 +52,11 @@ public sealed class FollowingTheModuleConventions
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
         Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
         {
-            ["en"] = KeysOf("en"),
-            ["nl"] = KeysOf("nl"),
+            ["en"] = TextsOf("en").Keys,
+            ["nl"] = TextsOf("nl").Keys,
         });
 
-    // … KeysOf(locale): the keys of locales/<locale>.json
+    // … AuditKeysAreTranslated the same way; TextsOf(locale): the texts by key of locales/<locale>.json
 }
 ```
 
@@ -89,11 +89,10 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Enums are strings on the wire|`EnumsAreStringsOnTheWire()`|Application.Contracts: every enum in a property of its types, at any depth (nullable, list, dictionary value, nested type of another assembly), has `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on the enum or the property; an ignored property and a type with its own converter are skipped|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (`customerCare` → `CustomerCarePermissions`, any casing; permissions start with `customer-care.`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
-|Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
-|Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
+|Every `DomainError` documented and translated|`DomainErrorsAreDocumented(codes)` · `DomainErrorsAreTranslated(keysByLocale)`|Codes found in the error docs · translation keys per locale (waits for `Moderato.Localization`)|
+|Every audit key (`audit.<area>.<action>`) has a text in every locale, and the action carries the values the text uses|`AuditKeysAreTranslated(textsByLocale)`|All configured assemblies + the texts by key per locale. A value counts as carried when the class that uses the key names it (`["reason"] = …`, lambdas included); `<key>.short` is checked too|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|`EntityFrameworkAuditing.AuditedTypes<TDbContext>(host.Services)`: the types of `audit.Entity<T>(...)`|
-|Every message handler is registered|`MessagingConventions.EveryHandlerIsRegistered(registry, assemblies)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`)|
-|Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
+|Every message handler is registered; every subscribed integration event has a publisher in the app|`MessagingConventions`: `EveryHandlerIsRegistered(registry, assemblies)` · `EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`) · the registry of all modules (web + worker); event types published outside the app listed explicitly|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
 |A response with an `ETag` has an integer `version` property (ADR-0048: clients send it as `If-Match`)|`ApiConventions.ETagResponsesCarryAVersion(responses)`|`ETagResponse` list from `OpenApiDocuments.ETagResponses(document)`; every response with an `ETag` header and an `application/json` body (a 304 has none), per status code; only the schema's own properties; items of editable lists are not checked (#183)|
@@ -143,6 +142,7 @@ public sealed class FollowingTheApiConventions(
 
 ## Limits
 - References: direct assembly references only. `ModuleLayersPointInwards` does not see a constant of another layer (the compiler copies its value). Booleans: locals are not reflected; source-generator output (`[GeneratedCode]` and `file`-local types, e.g. OpenAPI XML comments, `[GeneratedRegex]`) is skipped.
+- `AuditKeysAreTranslated` does not see that a value is only sometimes there: add the `.short` text yourself. Two keys in one class share their values.
 - An error's code is read by building the error once with default arguments. A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
 
 ## Rules

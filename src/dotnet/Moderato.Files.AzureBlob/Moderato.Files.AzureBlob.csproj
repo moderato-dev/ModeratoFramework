@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: keeps files in Azure Blob Storage (UseAzureBlob), with managed identity (ADR-0059).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Azure.Storage.Blobs" />
+    <ProjectReference Include="../Moderato.Files/Moderato.Files.csproj" />
+    <InternalsVisibleTo Include="Moderato.Files.AzureBlob.Tests" />
+  </ItemGroup>
+</Project>

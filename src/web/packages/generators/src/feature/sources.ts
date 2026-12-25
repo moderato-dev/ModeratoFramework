@@ -33,7 +33,7 @@ export function routesModule(n: FeatureNames) {
 import { createRoute, stripSearchParams } from '@tanstack/react-router';
 import { get${n.item.pascal}, list${n.pascal} } from './queries.js';
 
-// Sortable once the API sorts: \`listSearch(['name'], { sort: 'name' })\`.
+// Sortable once the API sorts: \`listSearch(['Name'], { sort: 'Name' })\`.
 const ${n.camel}Search = listSearch();
 
 /** Lazy pages: each page is its own chunk, loaded on navigation (and preloaded on hover). */

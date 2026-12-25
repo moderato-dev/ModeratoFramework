@@ -1,0 +1,19 @@
+{
+  "audit.files.uploaded": "Fichier envoyé",
+  "audit.files.picked-up": "Fichier lié à {ownerType} {ownerId}",
+  "audit.files.deleted": "Fichier supprimé",
+  "audit.files.downloaded": "Fichier téléchargé",
+  "audit.files.infected": "Fichier refusé : il contient un logiciel malveillant",
+  "audit.files.scan-failed": "Le contrôle d'un fichier n'a pas abouti",
+  "files.already-uploaded": "Le contenu de ce fichier est déjà envoyé. Démarrez un nouvel envoi pour une nouvelle version.",
+  "files.content-mismatch": "Le contenu de ce fichier n'est pas du type {extension}. Choisissez le fichier d'origine.",
+  "files.empty": "Ce fichier est vide.",
+  "files.name-invalid": "Ce nom de fichier n'est pas valide. Utilisez au maximum {maximum} caractères, sans barres obliques.",
+  "files.not-clean": "{state, select, infected {Ce fichier est refusé : il contient un logiciel malveillant.} scanFailed {Ce fichier n''a pas pu être contrôlé. Envoyez-le de nouveau.} other {Ce fichier ne peut pas être utilisé : il n''est pas encore contrôlé ou le contrôle a trouvé un problème.}}",
+  "files.not-found": "Cet envoi n'existe pas ou a expiré. Envoyez de nouveau le fichier.",
+  "files.not-uploaded": "Le fichier n'est pas arrivé. Envoyez-le de nouveau.",
+  "files.size-mismatch": "Le fichier n'est pas arrivé entièrement. Envoyez-le de nouveau.",
+  "files.too-large": "Ce fichier est trop volumineux : {size} octets, au maximum {maximum} sont autorisés.",
+  "files.type-not-allowed": "Ce type de fichier n'est pas autorisé. Autorisés : {allowed}.",
+  "files.unknown": "Ce fichier n'existe pas ou est déjà utilisé ailleurs. Envoyez-le de nouveau."
+}

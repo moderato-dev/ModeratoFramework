@@ -8,7 +8,7 @@ export function DescriptionList({ items, testId }: DescriptionListProps) {
       {items.map((item) => (
         <div key={item.term} style={{ display: 'contents' }}>
           <dt className={styles['description-list__term']}>{item.term}</dt>
-          <dd>{item.description}</dd>
+          <dd className={styles['description-list__value']}>{item.description}</dd>
         </div>
       ))}
     </dl>

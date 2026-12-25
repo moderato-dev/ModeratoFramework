@@ -19,3 +19,12 @@ export const Cards: Story = {
     </Stack>
   ),
 };
+export const Phone: Story = {
+  render: () => (
+    <div style={{ width: '16rem' }}>
+      <Card title="Setting Tenant/Reservations:Orders:MaxTicketsPerOrder">
+        <Text>A long name wraps.</Text>
+      </Card>
+    </div>
+  ),
+};

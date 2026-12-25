@@ -22,8 +22,15 @@ export interface ListSearch<S extends ListQuery> {
   query: S;
   /** `query` with the filter values the user is still typing: bind inputs to it. */
   filters: S;
-  /** Spread on `<Table>`: controlled sort; a new sort goes back to page 1. Empty for a list without sort. */
-  table: { sort?: TableSort; onSortChange?: (sort: TableSort) => void };
+  /**
+   * Spread on `<Table>`: controlled sort (only a sortable list) and, while a filter is active, `onClearFilters`. Both
+   * go back to page 1 and push a history entry.
+   */
+  table: {
+    sort?: TableSort;
+    onSortChange?: (sort: TableSort) => void;
+    onClearFilters?: () => void;
+  };
   /** `Pagination` props from a `PagedResult` (test id `pagination`; a second list on the page sets its own after the spread), or `null` while loading or for a single page. */
   pagination: (data: PageOf | undefined) => PaginationProps | null;
   /**
@@ -35,11 +42,13 @@ export interface ListSearch<S extends ListQuery> {
   setFilters: (patch: Partial<Omit<S, 'page' | 'pageSize' | 'sort' | 'direction'>>) => void;
 }
 
-// Sortable when the route's schema is `listSearch(sortColumns, …)`: a passed-through `?sort=` is not enough.
-const isSortable = (route: AnyRoute): boolean => {
+// Only the fields of the route's schema: a passed-through `?sort=` or `?tab=` is no sort and no filter.
+const fieldsOf = (route: AnyRoute): string[] => {
   const schema = route.options.validateSearch as { shape?: Record<string, unknown> } | undefined;
-  return schema?.shape !== undefined && 'sort' in schema.shape;
+  return Object.keys(schema?.shape ?? {});
 };
+
+const noFilterFields = ['page', 'pageSize', 'sort', 'direction'];
 
 export interface UseListSearchOptions {
   /** Delay before typed filters reach the URL. Default 300 ms. */
@@ -91,31 +100,52 @@ export function useListSearch<R extends AnyRoute>(
     }
   });
 
+  const writeFilters = (next: Partial<S>, replace: boolean): void => {
+    void write({ ...next, page: 1 }, replace).then(() => {
+      setPending((current) => (current === next ? {} : current));
+    });
+  };
   const setFilters: ListSearch<S>['setFilters'] = (patch) => {
     const next = { ...pending, ...patch } as Partial<S>;
     setPending(next);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      void write({ ...next, page: 1 }, true).then(() => {
-        setPending((current) => (current === next ? {} : current));
-      });
+      writeFilters(next, true);
     }, debounceMs);
   };
 
+  const fields = fieldsOf(route);
+  const filters = { ...query, ...pending };
+  const filterFields = fields.filter((field) => !noFilterFields.includes(field));
+  const hasActiveFilter = filterFields.some(
+    (field) => ![undefined, null, ''].includes(filters[field] as never),
+  );
+  const clearFilters = (): void => {
+    // Every field, also one just emptied: its own write is still pending and is dropped here.
+    const cleared = Object.fromEntries(
+      filterFields.map((field) => [field, field === 'q' ? '' : undefined]),
+    ) as Partial<S>;
+    clearTimeout(timer.current);
+    setPending(cleared);
+    writeFilters(cleared, false);
+  };
+
   const { sort, direction = 'ascending' } = query as ListQuery;
-  const table: ListSearch<S>['table'] =
-    !isSortable(route) || sort === undefined
-      ? {}
-      : {
+  const table: ListSearch<S>['table'] = {
+    ...(fields.includes('sort') && sort !== undefined
+      ? {
           sort: { column: sort, direction },
-          onSortChange: (next) => {
+          onSortChange: (next: TableSort) => {
             void write({ sort: next.column, direction: next.direction, page: 1 }, false);
           },
-        };
+        }
+      : {}),
+    ...(hasActiveFilter ? { onClearFilters: clearFilters } : {}),
+  };
 
   return {
     query,
-    filters: { ...query, ...pending },
+    filters,
     table,
     pagination: (data) =>
       data && (data.totalPages ?? 0) > 1 && !isBeyondLastPage(data)

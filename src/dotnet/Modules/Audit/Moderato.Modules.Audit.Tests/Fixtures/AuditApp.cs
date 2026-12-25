@@ -49,7 +49,8 @@ public sealed class AuditApp : IAsyncDisposable
     public static async Task<AuditApp> StartAsync(
         string connectionString,
         bool isDeliveredTwice = false,
-        Action<AuditModuleBuilder>? configureAudit = null)
+        Action<AuditModuleBuilder>? configureAudit = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -74,6 +75,7 @@ public sealed class AuditApp : IAsyncDisposable
         if (isDeliveredTwice)
             DeliverTwice(builder.Services);
 
+        configureServices?.Invoke(builder.Services);
         var app = builder.Build();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();

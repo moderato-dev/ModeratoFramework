@@ -22,6 +22,8 @@
     <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- The document the client of the module's frontend is generated from. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <!-- The audited sample module of the end-to-end test: its changes travel through its own outbox. -->
     <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />

@@ -11,11 +11,11 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 
 |Ships|Detail|
 |-|-|
-|Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off; `InterceptorsNamespaces` for the native OpenAPI XML comment generator), deterministic|
+|Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off; `InterceptorsNamespaces` for the native OpenAPI XML comment generator), build-time OpenAPI documents of modules named `<module>.json`, deterministic|
 |Versions|Commit hash (`AssemblyInformationalVersion`, SourceLink) only in CI (`CI`/`TF_BUILD` → `ContinuousIntegrationBuild`): local builds stay incremental across commits, released builds stay traceable|
 |Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
-|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
+|Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal, no CA1812: containers create test doubles) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
 |Tests|A project with `<IsTestProject>true</IsTestProject>` is never packed or published (`IsPackable`, `IsPublishable` false): tests lie beside the code in the module's folder|
 |Local tools|`<IsPublishable>false</IsPublishable>` in the project file (web projects too): `dotnet publish` of the solution skips the project|
 |Multitenancy|`ModeratoMultiTenancy` (default `false`; the app template sets `true`, `false` with `--single-tenant`) adds the multitenancy package next to each layer package (below)|

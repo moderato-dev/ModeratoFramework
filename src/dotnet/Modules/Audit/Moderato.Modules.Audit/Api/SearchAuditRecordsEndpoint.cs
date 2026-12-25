@@ -1,10 +1,10 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Contracts;
 using Moderato.Modules.Audit.Application;
 using Moderato.Modules.Audit.Contracts;
 
@@ -12,25 +12,21 @@ namespace Moderato.Modules.Audit.Api;
 
 internal sealed class SearchAuditRecordsEndpoint : IEndpoint
 {
-    public static void Map(IEndpointRouteBuilder app)
-    {
-        var modules = app.ServiceProvider.GetRequiredService<AuditedModules>().Names;
+    public static void Map(IEndpointRouteBuilder app) =>
         app.MapQuery("/records",
             async (
                 [FromBody] AuditRecordsQuery query,
                 [FromServices] IAuditRecordReadStore records,
-                [FromServices] IOptions<PermissionOptions> permissions,
-                HttpContext context,
+                [FromServices] AuditRightsReader rights,
+                [FromServices] AuditNames names,
+                ClaimsPrincipal user,
                 CancellationToken cancellationToken) =>
             {
-                var granted = context.User.FindAll(permissions.Value.ClaimType)
-                    .Select(claim => claim.Value)
-                    .ToHashSet(StringComparer.Ordinal);
-                return TypedResults.Ok(
-                    await records.SearchAsync(query, AuditRights.Of(granted, modules), cancellationToken)
-                        .ConfigureAwait(false));
+                var granted = await rights.GetAsync(user, cancellationToken).ConfigureAwait(false);
+                var page = await records.SearchAsync(query, granted, cancellationToken).ConfigureAwait(false);
+                var items = await names.AddToAsync(page.Items, cancellationToken).ConfigureAwait(false);
+                return TypedResults.Ok(PagedResult.Create(items, query, page.TotalItems));
             })
            .WithName("SearchAuditRecords")
-           .RequireAnyPermission([.. AuditRights.Permissions(modules)]);
-    }
+           .RequireAuditRight();
 }

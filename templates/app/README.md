@@ -4,7 +4,7 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 
 ## Run
 ```bash
-dotnet build                      # also writes src/ModeratoApp.Host/openapi/ModeratoApp.Host.json: commit it
+dotnet build                      # also writes src/ModeratoApp.Host/openapi/ (a document per module, one combined): commit it
 eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server: devcontainer or Docker host; again: docker compose up -d
 dotnet run --project src/ModeratoApp.Migrator
 <!--#if (tenantDb || appUsers) -->
@@ -23,7 +23,7 @@ Devcontainer: `.devcontainer/Dockerfile` builds `FROM` the Moderato base image a
 ## Frontend
 The frontend is a pnpm workspace (React, Vite, Turborepo): the app `src/web`, its end-to-end tests `src/e2e` and one package per feature in `src/web-features/`.
 ```bash
-dotnet build                      # writes the OpenAPI document the client is generated from
+dotnet build                      # writes the OpenAPI documents the client is generated from
 pnpm install
 pnpm api:generate                 # src/web-api (@moderatoapp/api/<module>); `pnpm api:check` fails on drift
 pnpm build                        # then dotnet run serves src/web/dist (Moderato:Frontend:Path, else wwwroot)
@@ -91,6 +91,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
 <!--#endif -->
+- Audit log: `/audit` (`@moderato-dev/module-audit`), for roles with `<module>.audit.read-changes` or `<module>.audit.read-views`; sign-ins: `identity.audit.read-security`.
 <!--#if (aiClients) -->
 - AI clients (`--mcp`): Claude Code connects with `claude mcp add --transport http moderatoapp https://<host>/mcp` and signs in as a
   user of the app, who gives consent. The app is its own authorization server (connection string `AuthorizationServer`, else `Default`).

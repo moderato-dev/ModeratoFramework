@@ -1,9 +1,9 @@
 {
-  "accounts.max-reached": "Maximaal {maximum} rekeningen; u hebt er {actual}.",
+  "accounts.max-reached": "Maximaal {maximum, number} rekeningen; u hebt er {actual, number}.",
   "accounts.name-invalid": "{reason, select, empty {De rekeningnaam is verplicht.} tooLong {De rekeningnaam is te lang.} other {De rekeningnaam is ongeldig.}}",
-  "customers.not-found": "Klant {customerId} bestaat niet.",
-  "customers.blocked": "Klant {customerId} is geblokkeerd.",
-  "accounts.closed": "Rekening {accountId} is afgesloten.",
+  "customers.not-found": "Klant {customerId, number} bestaat niet.",
+  "customers.blocked": "Klant {customerId, number} is geblokkeerd.",
+  "accounts.closed": "Rekening {accountId, number} is afgesloten.",
   "branches.unknown": "Kantoor {branchCode} bestaat niet.",
   "tests.kindless": "Een fout zonder soort."
 }

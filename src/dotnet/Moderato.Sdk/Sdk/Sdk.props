@@ -77,6 +77,7 @@
     <PackageVersion Include="Moderato.AspNetCore.Bff" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Bff.SqlServer" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Files" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Units" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Mcp" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
@@ -86,6 +87,7 @@
     <PackageVersion Include="Moderato.EntityFrameworkCore.StronglyTypedValues" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Idempotency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Querying" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.EntityFrameworkCore.Files" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Units" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Http" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.ServiceDefaults" Version="$(ModeratoVersion)" />
@@ -95,6 +97,8 @@
     <PackageVersion Include="Moderato.Modules.Identity" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Identity.Contracts" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Files" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Files.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Settings" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Settings.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.Tenants.Contracts" Version="$(ModeratoVersion)" />
@@ -121,6 +125,11 @@
     <PackageVersion Include="Moderato.Idempotency.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Authorization" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Hosting" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.FileSystem" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.AzureBlob" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.S3" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Files.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Settings.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Settings" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Settings.AzureKeyVault" Version="$(ModeratoVersion)" />

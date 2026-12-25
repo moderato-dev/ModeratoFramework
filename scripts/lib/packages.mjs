@@ -38,8 +38,8 @@ export function parseNewPackageArgs(argv) {
 // bundles (Layer.*, no code) stand outside. Names without `Moderato.`; the suffix rule wins over the table.
 const LEVEL_TABLE = {
   0: ['Results', 'StronglyTypedValues', 'StronglyTypedValues.Generators', 'Contracts', 'Localization.Generators'],
-  1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Units', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess', 'Settings'],
-  2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus', 'Settings.AzureKeyVault'],
+  1: ['Domain', 'Context', 'Authorization', 'Modularity', 'Modularity.Generators', 'Localization', 'MultiTenancy', 'Units', 'Auditing', 'Jobs', 'Jobs.InMemory', 'Messaging', 'Messaging.InProcess', 'Files', 'Files.FileSystem', 'Settings'],
+  2: ['Http', 'ServiceDefaults', 'Migrations', 'Jobs.Hangfire', 'Messaging.AzureServiceBus', 'Files.AzureBlob', 'Files.S3', 'Settings.AzureKeyVault'],
 };
 const SUFFIX_LEVEL = { Primitives: 0, Abstractions: 1 };
 // Families that sit on one level as a whole (family = the name segment after `Moderato.`).
@@ -49,7 +49,7 @@ const FOUNDATIONS = ['Domain', 'Context', 'Modularity', 'Localization'];
 // The frontend of a framework module: `@moderato-dev/module-<module>` (ADR-0012).
 const MODULE_PACKAGE = /^@moderato-dev\/module-/;
 const JS_LEVEL = {
-  'ui-contracts': 0, api: 1, i18n: 1, 'ui-tailwind': 2, shell: 2, account: 2,
+  'ui-contracts': 0, 'ui-markdown-contracts': 1, api: 1, i18n: 1, 'ui-tailwind': 2, 'ui-markdown': 2, shell: 2, account: 2,
   tsconfig: 'tooling', 'eslint-config': 'tooling', 'size-budget': 'tooling', generators: 'tooling', 'ui-story-tests': 'tooling',
 };
 

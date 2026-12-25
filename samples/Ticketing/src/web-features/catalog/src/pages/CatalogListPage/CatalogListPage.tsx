@@ -2,7 +2,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   EmptyState,
   Link,
   PageHeader,
@@ -12,7 +12,7 @@ import {
   Text,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/catalog';
 import { findPerformancesOnSale } from '../../queries.js';
 import { catalogListRoute as route } from '../../routes.js';
 
@@ -39,7 +39,7 @@ export function CatalogListPage() {
     {
       id: 'state',
       header: t('column.state'),
-      cell: (p) => <Badge tone="success">{t(`state.${p.state}`)}</Badge>,
+      cell: (p) => <StatusBadge kind="active">{t(`state.${p.state}`)}</StatusBadge>,
     },
   ];
   return (

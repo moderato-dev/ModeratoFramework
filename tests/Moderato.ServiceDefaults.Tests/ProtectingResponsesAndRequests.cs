@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +27,13 @@ public sealed class ProtectingResponsesAndRequests
             using var reader = new StreamReader(context.Request.Body);
             return TypedResults.Ok((await reader.ReadToEndAsync(context.RequestAborted)).Length);
         }).WithMaxRequestBodySize(10_000);
+        routes.MapPost(
+            "/native-upload",
+            [RequestSizeLimit(10_000)] async (HttpContext context) =>
+            {
+                using var reader = new StreamReader(context.Request.Body);
+                return TypedResults.Ok((await reader.ReadToEndAsync(context.RequestAborted)).Length);
+            });
         routes.MapGet("/slow", async (HttpContext context) =>
         {
             await Task.Delay(Timeout.InfiniteTimeSpan, context.RequestAborted);
@@ -235,14 +243,16 @@ public sealed class ProtectingResponsesAndRequests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    [Fact]
-    public async Task An_endpoint_can_relax_the_body_limit_for_uploads()
+    [Theory]
+    [InlineData("/upload")]
+    [InlineData("/native-upload")]
+    public async Task An_endpoint_can_relax_the_body_limit_for_uploads(string path)
     {
         await using var host = await TestHost.StartAsync(Map, options => options.Limits.MaxRequestBodySize = 100);
         using var content = new StringContent(new string('x', 5_000));
 
         using var response = await host.CreateClient().PostAsync(
-            new Uri("/upload", UriKind.Relative),
+            new Uri(path, UriKind.Relative),
             content,
             TestContext.Current.CancellationToken);
 

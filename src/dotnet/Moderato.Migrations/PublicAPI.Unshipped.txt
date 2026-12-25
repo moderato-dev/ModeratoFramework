@@ -1,6 +1,7 @@
 #nullable enable
 Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds
 Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds.EndBffSessionsOfTextTenantIds() -> void
+Moderato.Migrations.FileTableScripts
 Moderato.Migrations.IdempotencyTableScripts
 Moderato.Migrations.ModuleMigrations
 Moderato.Migrations.ModuleMigrationsAssemblyAttribute
@@ -24,6 +25,7 @@ override Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds.Down() -> void
 override Moderato.Migrations.Bff.EndBffSessionsOfTextTenantIds.Up() -> void
 override Moderato.Migrations.TenantIdMigration.Down() -> void
 override Moderato.Migrations.TenantIdMigration.Up() -> void
+static Moderato.Migrations.FileTableScripts.CreateV1(string! schema) -> string!
 static Moderato.Migrations.IdempotencyTableScripts.CreateV1(string! schema) -> string!
 static Moderato.Migrations.IdempotencyTableScripts.CreateV2(string! schema) -> string!
 static Moderato.Migrations.ModuleMigrations.MigrateUp(string! connectionString, string! schema, System.Reflection.Assembly! migrationsAssembly, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null, System.Collections.Generic.IReadOnlyCollection<string!>? tags = null) -> void

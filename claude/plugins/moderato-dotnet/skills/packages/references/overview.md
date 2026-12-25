@@ -19,7 +19,7 @@ A package depends only on lower levels. The suffix shows the project layer: `.Pr
 |`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFoundError`, `RuleViolationError`, …), `ConcurrencyConflictError`, `StaleVersionError`|
 |`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, `[ValueObject<TValue>]`, `IValueObject`, JSON converter bases|
 |`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per value object: `Create`, `TryCreate`, `From`, parsing, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
-|`Moderato.Contracts`|`PageRequest`, `PagedResult`|
+|`Moderato.Contracts`|`PageRequest`, `PagedResult`, `SortDirection`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
 |`Moderato.MultiTenancy.Primitives`|`TenantId` (GUID, the key), `TenantSlug` (readable name), `InvalidTenantSlugError`; opt-in|
 |`Moderato.Units.Primitives`|`Unit`, `Unit<TParent>` (base of the app's unit types), `UnitId`; opt-in|
@@ -45,6 +45,9 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Jobs.InMemory`|In-memory job adapter (tests, local)|
 |`Moderato.Messaging.Abstractions` · `Moderato.Messaging`|`IOutbox`, handlers, `MessageOutcome` · registration, relay, pump, adapter ports (`IMessageTransport`, `IOutboxStore`, `IMessagingRegistry`)|
 |`Moderato.Messaging.InProcess`|In-process transport (modular monolith, tests)|
+|`Moderato.Files.Abstractions`|`FileUpload`, `IFiles`, `IFileUploads`, file errors: what a module's Application sees; opt-in|
+|`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
+|`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 
 ## Level 2: integrations that bind a technology
 Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metadata, module group) and `Moderato.Localization` (translated problems).
@@ -59,12 +62,14 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
 |`Moderato.AspNetCore.Bff.SqlServer`|The BFF session store in SQL Server (keyed `IDistributedCache`, table `bff.Sessions`; ADR-0047); opt-in in the host|`.Bff`, Microsoft SQL Server cache|
 |`Moderato.EntityFrameworkCore.Outbox` · `.Concurrency` · `.MultiTenancy` · `.Auditing` · `.StronglyTypedValues` · `.Idempotency` · `.Querying`|One concern each|EF Core (SQL Server)|
+|`Moderato.EntityFrameworkCore.Files` · `Moderato.AspNetCore.Files`|File records, malware scan, pick-up, audited downloads, cleanup · upload endpoints, download result; opt-in in the module (not in a layer package)|EF Core (SQL Server), `.Files`, `.Auditing`, `.Messaging` · `.Files.Abstractions`|
 |`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
 |`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoRateLimits` (calls per user and per application), `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, `Settings`, ASP.NET Core JwtBearer|
 |`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
+|`Moderato.Files.AzureBlob` · `Moderato.Files.S3`|File storage in Azure Blob Storage, scanned by Defender · Amazon S3 and compatible|Azure.Storage.Blobs · AWSSDK.S3|
 |`Moderato.Settings.AzureKeyVault`|Secret store of the secret settings (ADR-0058); opt-in in the host|`Settings`, Azure Key Vault SDK|
 |`Moderato.Testing`|`AssertSuccess`, `AssertFailure().Is<T>()`, `AssertRaised<T>()`|xUnit v3 assert|
 |`Moderato.Testing.Integration`|`TestSqlServer` (`MODERATO_TEST_SQL` → Testcontainers → fail), `ApiFixture`, test sign-in, HTTP assertions|Testcontainers, ASP.NET Core testing|
@@ -78,6 +83,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
 |`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited; secrets encrypted in its database (opt-in) · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 |`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
@@ -102,8 +108,10 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/tsconfig` · `eslint-config`|Strict TS; strict-type-checked, Prettier compat, `curly`, `max-lines` 150, one component per file, tests select by test id, feature boundaries; roles `library`, `feature`, `ui-adapter`, `app`, `node`, `e2e`|
 |`@moderato-dev/api`|Fetch mutator of the generated client (ProblemDetails, idempotency key, `ifMatch`), query scope, `useApiMutation`, `moderato-api` generator (orval)|
 |`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts, bound to an adapter at build time (`moderatoUi`, `/vite`); reference adapter (Tailwind tokens, BEM CSS modules)|
+|`@moderato-dev/ui-markdown-contracts` · `ui-markdown`|Optional UI module: Markdown and Mermaid diagrams, safe for text of anyone (ADR-0060)|
 |`@moderato-dev/account`|Sign-in pages at `/account`, a bundle of their own (`moderatoAccount`, `/vite`; `connectSteps`, `/connect`)|
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
+|`@moderato-dev/module-audit`|Screen of the audit module: the audit log ([page](Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
 |`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|

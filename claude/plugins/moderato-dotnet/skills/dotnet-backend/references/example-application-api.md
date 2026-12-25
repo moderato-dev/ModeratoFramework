@@ -120,4 +120,23 @@ public sealed class EligibleCustomersEndpoint : IEndpoint
            .ProducesValidationProblem();
 }
 ```
-GET list: `CustomerAccountsEndpoint` binds `[AsParameters] CustomerAccountsQuery query` (a `PageRequest`) → `.ToOk()`.
+<!-- snippet: customer-accounts-query -->
+```csharp
+// Banking.Application.Contracts/Accounts/CustomerAccountsQuery.cs
+/// <summary>A page of a customer's accounts, oldest first by default; bound from the query string.</summary>
+public sealed record CustomerAccountsQuery : PageRequest
+{
+    /// <summary>Whether closed accounts are listed too.</summary>
+    /// <example>false</example>
+    public bool IsClosedIncluded { get; init; }
+
+    /// <summary>The column to sort on.</summary>
+    /// <example>Balance</example>
+    public AccountSort Sort { get; init; }
+
+    /// <summary>The order of that column.</summary>
+    /// <example>Descending</example>
+    public SortDirection Direction { get; init; }
+}
+```
+GET list: `CustomerAccountsEndpoint` binds `[AsParameters] CustomerAccountsQuery query` (a `PageRequest`) → `.ToOk()`. `AccountSort`: enum `OpenedAt` (first = default), `Balance`, with the string converter.

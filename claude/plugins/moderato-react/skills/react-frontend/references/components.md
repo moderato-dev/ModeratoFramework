@@ -2,18 +2,22 @@
 
 <!-- Generated from the contracts: node scripts/component-docs.mjs -->
 
-Choose here, then open the page of that component only: props, events, behaviour, examples. Not in the list: [ui-and-styling.md](ui-and-styling.md), Known gaps.
+Choose here, then open the page of that component only: props, events, behaviour, examples. Not in the list: [ui-and-styling.md](ui-and-styling.md), Known gaps. A UI module is installed on its own: same page, UI modules.
 
 - [Button](components/Button.md): Starts an action: save, open a dialog, submit a form. To go to another page: `Link`.
 - [Link](components/Link.md): Goes to another page of the app or to another site. To start an action: `Button`.
+- [ToggleButton](components/ToggleButton.md): A choice that stays pressed: a seat, bold text, a filter. An action: `Button`; a setting with its own label: `Switch`; yes or no in a form: `Checkbox`.
+- [ToggleButtonGroup](components/ToggleButtonGroup.md): `ToggleButton`s that belong together: a row of seats, text styles, filters. One of a few that is saved with a form: `RadioGroup`.
 - [TextField](components/TextField.md): Text on one line, or on more lines with `rows`. A number: `NumberField`; a date: `DateField`.
 - [NumberField](components/NumberField.md): A number or an amount, written the way the user's language does (`1.234,5`). Digits that are no quantity (IBAN, postal code): `TextField`.
 - [Select](components/Select.md): Choose one of about five to fifteen options from a list that opens. Fewer: `RadioGroup`; a long list to search: `Combobox`.
 - [Checkbox](components/Checkbox.md): Yes or no that is saved with the form, or one of several choices. Applies immediately: `Switch`; one of a few: `RadioGroup`.
 - [Switch](components/Switch.md): Turns a setting on or off, immediately and without a save button. Saved with a form: `Checkbox`.
 - [RadioGroup](components/RadioGroup.md): Choose one of two to five options that are all visible. More options: `Select`.
-- [DateField](components/DateField.md): A calendar date without a time, typed or picked from a calendar.
+- [DateField](components/DateField.md): A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.
+- [DateTimeField](components/DateTimeField.md): A moment: a calendar date with a time, typed or picked from a calendar. Only the day: `DateField`.
 - [Combobox](components/Combobox.md): Choose one from a long list by typing: a customer, a country. Up to about fifteen choices: `Select`.
+- [FileField](components/FileField.md): Choose files from the device or drop them, and see how far each one is. In a form: `FileUploadField` of the shell, which uploads them too. Files that are already saved: `FileList`.
 - [Form](components/Form.md): Groups fields with one submit button, with the space between them.
 - [Field](components/Field.md): Label, help and error around a control that has no field component of its own. First look for one: `TextField`, `Select`, …
 - [ErrorSummary](components/ErrorSummary.md): All errors of a form after a failed submit, above its fields. In a feature: `FormErrorSummary` of the shell, which fills this in.
@@ -24,11 +28,14 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Breadcrumb](components/Breadcrumb.md): Shows where the user is, highest level first, and jumps to a sibling on any level: an organisation, a project. The app decides the levels.
 - [Pagination](components/Pagination.md): Walks through the pages of a list that the server returns in parts, below its `Table`.
 - [DescriptionList](components/DescriptionList.md): Facts about one thing as term and value: the read-only details of a record. Many records: `Table`.
+- [FileList](components/FileList.md): Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.
 - [Spinner](components/Spinner.md): A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.
 - [Progress](components/Progress.md): How far a longer task is: an upload, an export. A short wait of unknown length: `Spinner`.
 - [Alert](components/Alert.md): A message inside the page that stays: a failure, a warning, a notice. A short confirmation after an action: a toast (`ToastProvider`).
-- [Badge](components/Badge.md): A short status or category next to a name or in a table cell. A message: `Alert`.
+- [Badge](components/Badge.md): A short category or label next to a name or in a table cell. The status of a record: `StatusBadge`; a message: `Alert`.
+- [StatusBadge](components/StatusBadge.md): The status of a record (order, user, document), with the same colour and icon for the same meaning in the whole app. A category or a count: `Badge`.
 - [ToastProvider](components/ToastProvider.md): The place where toasts appear, once around the app (the shell renders it). Show one: `useToast().show(…)` from `@moderato-dev/ui-contracts`.
+- [AppFrame](components/AppFrame.md): The frame around every page, once per app in its `Layout`: header with navigation, and the page below it. Inside a page: `PageHeader`, `Stack`, `Card`.
 - [Stack](components/Stack.md): Puts things below or next to each other with equal space: the default for layout. Equal columns: `Grid`.
 - [Grid](components/Grid.md): Equal columns, as many as fit: cards, tiles. One row or column: `Stack`; records: `Table`.
 - [Card](components/Card.md): A framed block of content that belongs together, for example in a `Grid`.
@@ -36,4 +43,8 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Text](components/Text.md): A paragraph. A title: `Heading`; a message that needs attention: `Alert`.
 - [EmptyState](components/EmptyState.md): Shown where a list or table would be when there is nothing yet, with the first step.
 - [PageHeader](components/PageHeader.md): Top of every page: its title, the way back and the actions for the whole page.
-- [Table](components/Table.md): Many records of one kind in rows and columns, with sorting, selection and a row action. One record: `DescriptionList`.
+- [Table](components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
+- [Tree](components/Tree.md): Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.
+- [SidePanel](components/SidePanel.md): Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.
+- [Markdown](components/Markdown.md): Text that a user or an AI wrote in Markdown (an article, a description), shown with headings, lists, tables, code and diagrams. A text of the app itself: `Text`. (UI module: `@moderato-dev/ui-markdown-contracts`)
+- [Mermaid](components/Mermaid.md): A diagram described in Mermaid text: a flow, a sequence, states. A diagram inside a longer text: a `mermaid` code block in `Markdown`. (UI module: `@moderato-dev/ui-markdown-contracts`)

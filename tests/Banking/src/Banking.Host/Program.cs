@@ -28,8 +28,6 @@ builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configurat
     .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
-// in the host project: the XML comment generator intercepts this call
-builder.Services.AddOpenApi("v1");
 // </snippet:host-one-line-per-capability>
 // <snippet:host-units>
 builder.AddModeratoUnits(units => units
@@ -76,6 +74,12 @@ builder.AddAuditModule(audit => audit
     .UseSqlServerConnectionString(
         HostSettings.AuditConnectionStringName,
         fallbackName: BankingNames.DefaultConnectionStringName));
+
+// <snippet:openapi-documents>
+// One document per module and a combined one, after the last module. AddOpenApi is called here, in the host project:
+// the native XML comment generator intercepts it.
+builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
+// </snippet:openapi-documents>
 
 // <snippet:host-mcp>
 // AI clients (Claude, Codex) call the tools of the modules as a user of the app; no line, no way in (ADR-0063).

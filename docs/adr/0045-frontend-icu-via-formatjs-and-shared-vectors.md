@@ -16,10 +16,10 @@ Accepted · frontend · 2026-12-17 (owner, with the clarification on errors and 
 - `select` keys are camelCase (FormatJS rejects `-`): the generator maps enum members `TooLong` → `tooLong`, the backend parser rejects `-`.
 - Frontend-only messages may use full ICU (number and date skeletons); messages shared with the backend stay in the backend's subset.
 - User-facing errors are formatted in the frontend from ProblemDetails `messageKey` + parameters (ADR-0009); the backend subset formats only emails, PDFs and the fallback `detail`.
-- The validator forbids, in shared messages, forms that behave differently on the two sides (e.g. a bare `{n}` for a number: write `{n, number}`).
+- The validator forbids, in shared messages, forms that behave differently on the two sides (e.g. a bare `{n}` for a number: write `{n, number}`): MODL013 and MODL014 in backend files, `moderato-i18n validate` for a frontend message whose key a module's `Domain.Shared/locales` also has (#150).
 - The backend keeps its hand-written ICU subset (`Moderato.Localization`); no .NET library fits (Rejected), and the shared vectors guard it (lead's decision on #42).
 - One set of vectors, `tests/Shared/LocalizationContract/icu-formatting.json`, runs in both test suites (`FormattingTheSharedCases`, `icu-formatting.test.ts`); a behaviour difference is either fixed or listed as known below.
-- Known differences (not in the vectors): FormatJS leaves `{n}` with a number ungrouped and `{d}` with a date unformatted (use `{n, number}`, `{d, date}`; the generated types forbid a `Date` in `{d}`), returns a message with a missing argument unformatted, accepts a lone `}`, keeps `#` literal in a `select` nested in a `plural`, writes a plain space before AM/PM (.NET: narrow no-break space) and a no-break space in French percent (.NET: plain space).
+- Known differences (not in the vectors): FormatJS leaves `{n}` with a number ungrouped and `{d}` with a date unformatted (use `{n, number}`, `{d, date}`; the generated types forbid a `Date` in `{d}`), returns a message with a missing argument unformatted, accepts a lone `}` (`parseIcu` rejects it), keeps `#` literal in a `select` nested in a `plural`, writes a plain space before AM/PM (.NET: narrow no-break space) and a no-break space in French percent (.NET: plain space).
 
 ## Rejected
 |Alternative|Why|

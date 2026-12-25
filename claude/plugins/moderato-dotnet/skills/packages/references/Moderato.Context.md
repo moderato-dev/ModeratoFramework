@@ -32,6 +32,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`ContextTelemetry`|`ActivitySourceName` = `Moderato.Context`, `RestoreActivityName` = `context.restore`|
 |`ICurrentUser`|`string? UserId` of the scope; `null` = anonymous or system work, then `SystemActor` says what does it and `TriggeredByUserId` which user started it. `ClaimsPrincipal Principal`: what a handler authorizes ([Moderato.Authorization](Moderato.Authorization.md))|
 |`CurrentUserAccessor`|Scoped, settable `ICurrentUser`: `Set(userId)`, or `Set(userId, principal)` (the ASP.NET Core adapter, from the request's principal); `RunAsSystem(actor)` for work without a user|
+|`IUserNames`|The names of users by ID, for a screen such as the audit log: `FindAsync(userIds, ct)`, `SearchAsync(search, maxCount, ct)`. The identity module registers it; users elsewhere: register your own. Checks no permission|
 |`SystemActors`|Names (max 128): `Job(name)` → `system:job:…`, `Handler(subscription)` → `system:handler:…`, `Integration("github")` → `integration:github`, `Migrator` = `system:migrator`; `Find(principal)`|
 |`IContextGate`|`IsOpenAsync(headers, ct)`: may this work run now? `false` = the outbox relay and the job runtime keep it and ask again after a minute, without counting an attempt; `services.AddContextGate(factory)`|
 |`ContextGates`|For such runtimes: `scope.AreContextGatesOpenAsync(headers, ct)`, `RecheckDelay` (1 minute)|
@@ -48,7 +49,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`SystemActor` · `TriggeredByUserId`|`system-actor` · `triggered-by-user-id`|Built in: of `ICurrentUser`, only the parts that are set|
 |`OriginApplication` · `OriginChannel` · `OriginSessionId` · `OriginUnitId` · `OriginActingForUserId`|`origin-application` · `origin-channel` · `origin-session-id` · `origin-unit-id` · `origin-acting-for-user-id`|Built in: `ICurrentOrigin.Origin`, only the parts that are set|
 |`TenantId`|`tenant-id`|`Moderato.MultiTenancy`: the GUID, never the slug|
-|`AuditScopeId` · `AuditScopeKey` · `AuditScopeExtensions`|`audit-scope-id` · `audit-scope-key` · `audit-scope-extensions`|`Moderato.Auditing`|
+|`AuditScopeId` · `AuditScopeKey` · `AuditScopeParameters` · `AuditScopeExtensions`|`audit-scope-id` · `audit-scope-key` · `audit-scope-parameters` · `audit-scope-extensions`|`Moderato.Auditing`|
 
 ## Behaviour
 |Case|Result|

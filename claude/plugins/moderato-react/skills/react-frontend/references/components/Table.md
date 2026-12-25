@@ -2,7 +2,7 @@
 
 <!-- Generated from src/web/packages/ui-contracts/src/data/Table/Table.contract.ts: node scripts/component-docs.mjs -->
 
-Many records of one kind in rows and columns, with sorting, selection and a row action. One record: `DescriptionList`.
+Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
 
 ```tsx
 import { Table } from '@moderato-dev/ui-contracts/components';
@@ -34,8 +34,10 @@ import { Table } from '@moderato-dev/ui-contracts/components';
 ## Behaviour
 
 - Keyboard: Arrow keys move through rows and cells; Space selects a row; Enter runs the row action, or sorts on a column header.
-- Accessibility: A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading.
+- Accessibility: The filters are a named group before the grid; clearing them moves the focus to the first field. A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading.
 - Shows `rows` in the given order: sorting, filtering and paging happen on the server, with `Pagination` below the table.
+- No rows while a filter is active: a "nothing matches" text instead of `emptyState`.
+- Wider than its place, e.g. on a phone: the table scrolls sideways, the page does not.
 - Loading without rows shows a spinner; loading with rows keeps them visible.
 
 ## Props
@@ -47,10 +49,11 @@ import { Table } from '@moderato-dev/ui-contracts/components';
 |`rows` (required)|`readonly T[]`||The rows of this page, already sorted.|
 |`getRowId` (required)|`(row: T) => string`||The stable id of a row; selection and row action use it.|
 |`sort`|`TableSort`||The current sort: controlled, keep it in the URL.|
+|`filters`|`ReactNode`||Fields above the table that narrow its rows: controlled, keep their values in the URL.|
 |`selectionMode`|`'none' \| 'single' \| 'multiple'`|`'none'`|How many rows the user can select; `multiple` adds checkboxes.|
 |`selectedIds`|`ReadonlySet<string>`||Ids of the selected rows: controlled.|
 |`isLoading`|`boolean`|`false`|The rows are being loaded.|
-|`emptyState`|`ReactNode`||Shown when `rows` is empty and not loading: an `EmptyState`.|
+|`emptyState`|`ReactNode`||Shown when `rows` is empty, not loading and not filtered: an `EmptyState`.|
 |`testId`|`string`||Forwarded to `data-testid` for Playwright (`getByTestId`).|
 
 ## Events
@@ -58,6 +61,7 @@ import { Table } from '@moderato-dev/ui-contracts/components';
 |Name|Type|Default|What|
 |-|-|-|-|
 |`onSortChange`|`(sort: TableSort) => void`||The user chose another column or order: load the rows again.|
+|`onClearFilters`|`(() => void) \| undefined`||The user cleared all filters. Pass it only while a filter is active: with `filters` it shows the button.|
 |`onSelectionChange`|`(ids: ReadonlySet<string>) => void`||The user changed the selection; gets all selected ids.|
 |`onRowAction`|`(id: string) => void`||The user opened a row (click or Enter); gets its id.|
 

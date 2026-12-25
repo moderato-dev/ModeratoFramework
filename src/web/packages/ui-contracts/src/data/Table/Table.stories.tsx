@@ -1,5 +1,5 @@
 import type { TableColumn, TableProps, TableSort } from '../../index.js';
-import { Badge, EmptyState, Table } from '../../components.js';
+import { EmptyState, Select, StatusBadge, Table, TextField } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
@@ -36,7 +36,9 @@ const columns: TableColumn<Account>[] = [
   {
     id: 'status',
     header: 'Status',
-    cell: (a) => <Badge tone={a.status === 'open' ? 'success' : 'neutral'}>{a.status}</Badge>,
+    cell: (a) => (
+      <StatusBadge kind={a.status === 'open' ? 'active' : 'inactive'}>{a.status}</StatusBadge>
+    ),
   },
 ];
 
@@ -79,6 +81,13 @@ function SortableTable(props: Pick<TableProps<Account>, 'selectionMode' | 'onRow
 
 export const Sortable: Story = { render: () => <SortableTable onRowAction={fn()} /> };
 export const WithSelection: Story = { render: () => <SortableTable selectionMode="multiple" /> };
+export const Phone: Story = {
+  render: () => (
+    <div style={{ width: '20rem' }}>
+      <SortableTable selectionMode="multiple" />
+    </div>
+  ),
+};
 export const Loading: Story = {
   render: () => (
     <Table caption="Accounts" columns={columns} rows={[]} getRowId={(a) => a.id} isLoading />
@@ -95,3 +104,51 @@ export const Empty: Story = {
     />
   ),
 };
+
+const statuses = [
+  { value: 'open', label: 'Open' },
+  { value: 'closed', label: 'Closed' },
+];
+
+function FilteredTable({ initialName = '' }: { initialName?: string }) {
+  const [name, setName] = useState(initialName);
+  const [status, setStatus] = useState<string | null>(null);
+  const rows = accounts.filter(
+    (a) => a.name.toLowerCase().includes(name.toLowerCase()) && (!status || a.status === status),
+  );
+  const isFiltered = name !== '' || status !== null;
+  return (
+    <Table
+      caption="Accounts"
+      columns={columns}
+      rows={rows}
+      getRowId={(a) => a.id}
+      filters={
+        <>
+          <TextField name="name" type="search" label="Name" value={name} onChange={setName} />
+          <Select
+            name="status"
+            label="Status"
+            placeholder="All"
+            options={statuses}
+            value={status}
+            onChange={setStatus}
+          />
+        </>
+      }
+      onClearFilters={
+        isFiltered
+          ? () => {
+              setName('');
+              setStatus(null);
+            }
+          : undefined
+      }
+      emptyState={<EmptyState title="No accounts yet" />}
+    />
+  );
+}
+
+export const WithFilters: Story = { render: () => <FilteredTable /> };
+export const FiltersActive: Story = { render: () => <FilteredTable initialName="sav" /> };
+export const NothingMatches: Story = { render: () => <FilteredTable initialName="pension" /> };

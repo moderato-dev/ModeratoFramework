@@ -1,5 +1,13 @@
 @reference '../styles/theme.css';
 
+.filters {
+  @apply mb-4 flex flex-wrap items-end gap-4;
+}
+
+/* `relative`: hidden inputs in the cells scroll along instead of widening the page. */
+.table-scroll {
+  @apply relative overflow-x-auto;
+}
 .table {
   @apply w-full border-collapse text-sm;
 }
@@ -52,10 +60,83 @@
   outline: 2px solid var(--color-focus);
 }
 
+.files {
+  @apply flex flex-col;
+}
+.file {
+  @apply flex items-center gap-3 border-b border-border-subtle py-2;
+}
+.file__preview {
+  @apply flex size-10 shrink-0 items-center justify-center rounded-sm bg-surface-muted object-cover text-sm font-medium text-text-muted;
+}
+.file__text {
+  @apply flex min-w-0 flex-1 flex-col;
+}
+.file__name {
+  @apply text-sm font-medium wrap-anywhere;
+}
+.file__link {
+  @apply text-primary underline;
+}
+.file__size {
+  @apply text-sm text-text-muted;
+}
+.file__actions {
+  @apply flex shrink-0 gap-1;
+}
+
 .description-list {
   @apply grid gap-x-6 gap-y-2;
   grid-template-columns: max-content 1fr;
 }
 .description-list__term {
   @apply font-medium text-text-muted;
+}
+.description-list__value {
+  @apply min-w-0 wrap-anywhere;
+}
+
+.tree {
+  @apply overflow-auto text-sm outline-none;
+}
+.tree--virtual {
+  @apply h-96;
+}
+.tree__row {
+  @apply rounded-sm outline-none;
+}
+.tree__row[data-hovered] {
+  @apply bg-surface-muted;
+}
+.tree__row[data-selected] {
+  @apply bg-primary-subtle;
+}
+.tree__row[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.tree__content {
+  @apply flex min-h-10 items-center gap-2 pr-2;
+  padding-inline-start: calc((var(--tree-item-level) - 1) * var(--spacing) * 5);
+}
+.tree__row--virtual .tree__label {
+  @apply truncate;
+}
+.tree__toggle {
+  @apply inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-text-muted outline-none;
+}
+.tree__label {
+  @apply min-w-0;
+}
+.tree__row--disabled .tree__label {
+  @apply text-text-muted;
+}
+.tree__check {
+  @apply inline-flex shrink-0 cursor-pointer;
+}
+.tree__row--disabled .tree__check {
+  @apply cursor-not-allowed opacity-50;
+}
+.tree__detail {
+  @apply ml-auto shrink-0 text-text-muted;
 }

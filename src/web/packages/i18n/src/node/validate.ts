@@ -1,7 +1,10 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parameterTypes } from '../icu/parameters.js';
-import { parseIcu } from '../icu/parser.js';
+import { parseIcu, type MessageFormatElement } from '../icu/parser.js';
+import { parameterFormats } from '../icu/shared-forms.js';
+import { forbiddenForms, readSharedMessages } from './shared-messages.js';
+import { unusedKeys } from './unused-keys.js';
 
 export interface LocaleIssue {
   file: string;
@@ -15,6 +18,8 @@ export interface ValidateOptions {
   baseLanguage: string;
   /** Source directory scanned for key usage (unused keys become warnings; a `t()` call with a dotted template-literal prefix such as ``t(`state.${s}`)`` marks its keys used). */
   sources?: string;
+  /** The backend's `locales` directories: a message with a key of theirs may only use forms both sides format alike (ADR-0045). */
+  shared?: readonly string[];
 }
 
 export interface ValidationResult {
@@ -36,12 +41,12 @@ function readMessages(path: string): Messages | Error {
   }
 }
 
-function placeholders(
+function parsedMessages(
   file: string,
   messages: Messages,
   errors: LocaleIssue[],
-): Map<string, string[]> {
-  const result = new Map<string, string[]>();
+): Map<string, MessageFormatElement[]> {
+  const result = new Map<string, MessageFormatElement[]>();
   for (const [key, value] of Object.entries(messages)) {
     if (key.startsWith('@')) {
       continue;
@@ -59,25 +64,21 @@ function placeholders(
       });
       continue;
     }
-    result.set(key, [...parameterTypes(parsed.message).keys()].sort());
+    result.set(key, parsed.message);
   }
   return result;
 }
 
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) {
-      return name === 'node_modules' || name === 'dist' ? [] : sourceFiles(path);
-    }
-    return ['.ts', '.tsx', '.js', '.jsx'].includes(extname(name)) && !name.endsWith('.gen.ts')
-      ? [path]
-      : [];
-  });
-}
+const placeholders = (message: MessageFormatElement[]): string[] =>
+  [...parameterTypes(message).keys()].sort();
 
 /** CI check (ADR-0009): every language has the base's keys and placeholders, valid ICU, no extras. */
-export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions): ValidationResult {
+export function validateLocales({
+  dir,
+  baseLanguage,
+  sources,
+  shared = [],
+}: ValidateOptions): ValidationResult {
   const errors: LocaleIssue[] = [];
   const warnings: LocaleIssue[] = [];
   const baseFile = `${baseLanguage}.json`;
@@ -85,7 +86,20 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
   if (base instanceof Error) {
     return { errors: [{ file: baseFile, message: `not valid JSON: ${base.message}` }], warnings };
   }
-  const basePlaceholders = placeholders(baseFile, base, errors);
+  const baseMessages = parsedMessages(baseFile, base, errors);
+  const sharedMessages = readSharedMessages(shared, baseLanguage);
+  const checkShared = (file: string, messages: Map<string, MessageFormatElement[]>): void => {
+    for (const [key, message] of messages) {
+      const formats = sharedMessages.get(key);
+      if (formats) {
+        const known = [formats, parameterFormats(baseMessages.get(key) ?? [])];
+        errors.push(
+          ...forbiddenForms(key, message, known).map((text) => ({ file, key, message: text })),
+        );
+      }
+    }
+  };
+  checkShared(baseFile, baseMessages);
   for (const key of Object.keys(base).filter((k) => k.startsWith('@'))) {
     if (!Object.hasOwn(base, key.slice(1))) {
       errors.push({ file: baseFile, key, message: `metadata '${key}' has no message` });
@@ -101,8 +115,9 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
       errors.push({ file, message: `not valid JSON: ${messages.message}` });
       continue;
     }
-    const own = placeholders(file, messages, errors);
-    for (const key of basePlaceholders.keys()) {
+    const own = parsedMessages(file, messages, errors);
+    checkShared(file, own);
+    for (const key of baseMessages.keys()) {
       if (!Object.hasOwn(messages, key)) {
         errors.push({ file, key, message: `missing key '${key}'` });
       }
@@ -114,8 +129,10 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
         errors.push({ file, key, message: `extra key '${key}' (not in ${baseFile})` });
       }
     }
-    for (const [key, names] of own) {
-      const expected = basePlaceholders.get(key);
+    for (const [key, message] of own) {
+      const names = placeholders(message);
+      const baseMessage = baseMessages.get(key);
+      const expected = baseMessage && placeholders(baseMessage);
       if (expected && expected.join() !== names.join()) {
         const show = (list: string[]): string =>
           list.length ? list.map((n) => `{${n}}`).join(', ') : 'none';
@@ -129,19 +146,8 @@ export function validateLocales({ dir, baseLanguage, sources }: ValidateOptions)
   }
 
   if (sources) {
-    const text = sourceFiles(sources)
-      .map((f) => readFileSync(f, 'utf8'))
-      .join('\n');
-    // t(`state.${s}`): a t() call with a dotted template-literal prefix marks every key starting with it as used.
-    const prefixes = [...text.matchAll(/\bt\(\s*`([\w.-]*\.)\$\{/g)].map((m) => m[1] ?? '');
-    for (const key of basePlaceholders.keys()) {
-      if (prefixes.some((prefix) => key.startsWith(prefix))) {
-        continue;
-      }
-      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      if (!new RegExp(`['"\`]${escaped}['"\`]`).test(text)) {
-        warnings.push({ file: baseFile, key, message: `unused key '${key}'` });
-      }
+    for (const key of unusedKeys([...baseMessages.keys()], sources)) {
+      warnings.push({ file: baseFile, key, message: `unused key '${key}'` });
     }
   }
   return { errors, warnings };

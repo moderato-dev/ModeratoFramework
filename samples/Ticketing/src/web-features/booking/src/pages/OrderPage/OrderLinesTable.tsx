@@ -1,7 +1,7 @@
 import { useFormat, useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import { Table } from '@moderato-dev/ui-contracts/components';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 
 type Order = Model.OrderResponse;
 

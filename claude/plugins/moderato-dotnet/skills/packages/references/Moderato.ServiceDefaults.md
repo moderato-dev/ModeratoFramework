@@ -36,7 +36,7 @@ builder.AddModeratoSharedSecret("Payments:FakePsp:WebhookSecret");
 |Clock|`TimeProvider.System` unless the app registered one first|
 |Package without its line (ADR-0063)|A `Moderato.*` package marked as opening a door is in the app, but its `Add…()` line was not called: one warning at start names the package and the line. The feature stays off. Add the line or remove the package. How a package is marked: `src/README.md`, New package|
 |Tracing|Sources `Moderato.Context`, `Moderato.Messaging`, `Moderato.Jobs`, `Moderato.Mcp` and that of the MCP SDK, ASP.NET Core (health probes excluded), HttpClient, SqlClient (no statement text)|
-|Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, `Moderato.Mcp` and that of the MCP SDK, ASP.NET Core, HttpClient, runtime|
+|Metrics|Meters `Moderato.Messaging`, `Moderato.Jobs`, `Moderato.Files`, `Moderato.Mcp` and that of the MCP SDK, ASP.NET Core, HttpClient, runtime|
 |Logs|OpenTelemetry logger (formatted message, scopes)|
 |Exporters|OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (standard `OTEL_*` variables); Azure Monitor when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set; both optional|
 |Log buffering|Trace/Debug (`BufferedLevel`) buffered per request, dropped on success; flushed on an unhandled exception or status >= `FlushFromStatusCode` (400: 4xx recorded, 500 always). Information and up are never buffered. Outside a request, and while its services are disposed after the response, Trace/Debug are dropped (global buffer)|
@@ -49,7 +49,7 @@ builder.AddModeratoSharedSecret("Payments:FakePsp:WebhookSecret");
 |Headers|`X-Content-Type-Options`, `Content-Security-Policy`, `Permissions-Policy`, `Referrer-Policy`, HSTS (HTTPS, not Development); an endpoint's own value wins|
 |CSP|API responses: `ContentSecurityPolicy` (nothing loads). HTML pages (`text/html`, e.g. the SPA index the host serves): `HtmlContentSecurityPolicy` (same-origin scripts, styles, images, fonts, API calls; inline styles, no inline scripts or `eval`; never framed). An API-only host never sends the HTML policy. `/scalar` sends its own (a nonce per request, `Moderato.AspNetCore.OpenApi`)|
 |CORS|Only the configured origins (wildcards refused at start); none configured = no CORS|
-|Limits|Request timeout 504; body over the limit 413 (`Content-Length`, else the server's body-size feature); shutdown timeout. 413 and 504 carry a Problem Details body when the host registered `AddProblemDetails` (they run before the status code pages)|
+|Limits|An endpoint's own body limit: `WithMaxRequestBodySize`, or native `IRequestSizeLimitMetadata`. Request timeout 504; body over the limit 413 (`Content-Length`, else the server's body-size feature); shutdown timeout. 413 and 504 carry a Problem Details body when the host registered `AddProblemDetails` (they run before the status code pages)|
 
 ## Configure
 `Moderato:ServiceDefaults` (`ModeratoServiceDefaultsOptions`); code defaults first, configuration overrides; validated on start.

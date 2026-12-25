@@ -27,6 +27,14 @@ export const appFetch: ApiFetch = (url, init) => {
   return client(url, init);
 };
 
+/** The full address of an API path, for a link or an image: `apiUrl(getDownloadFloorplanUrl(id))`. */
+export function apiUrl(path: string): string {
+  if (!options) {
+    throw new Error('The API is not configured yet: call configureApi (startApp does).');
+  }
+  return options.baseUrl.replace(/\/$/, '') + path;
+}
+
 /** Retries only what a retry can fix at once (network, 5xx), twice; 4xx answers are final. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   return (

@@ -1,5 +1,5 @@
 import type { ApiProblem } from '@moderato-dev/api';
-import type { QueryClient } from '@tanstack/react-query';
+import { useQueries, type QueryClient } from '@tanstack/react-query';
 import {
   CatchNotFound,
   createRootRouteWithContext,
@@ -70,8 +70,10 @@ export interface NavigationItem {
   labelKey?: string;
   namespace?: string;
   to: string;
-  /** Shown only to users with this permission. */
-  permission?: string;
+  /** Shown only to users with this permission; a function when one of several is enough. */
+  permission?: string | ((granted: ReadonlySet<string>) => boolean);
+  /** Asked once when `permission` says no: for a right a user can also have on one unit, which their permissions do not tell. No answer is a no. */
+  isAllowed?: () => Promise<boolean>;
 }
 
 export const defineFeature = <const R extends readonly AnyRoute[]>(
@@ -86,12 +88,24 @@ export const routesOf = <const F extends readonly Feature[]>(
 /** The navigation entries the current user may see (without sign-in: all of them). */
 export function useNavigation(features: readonly Feature[]): NavigationItem[] {
   const permissions = usePermissions();
-  return features
-    .flatMap((f) => f.navigation ?? [])
-    .filter(
-      (item) =>
-        item.permission === undefined || permissions === 'all' || permissions.has(item.permission),
-    );
+  const items = features.flatMap((f) => f.navigation ?? []);
+  const isGranted = ({ permission }: NavigationItem): boolean => {
+    if (permission === undefined || permissions === 'all') {
+      return true;
+    }
+    return typeof permission === 'string' ? permissions.has(permission) : permission(permissions);
+  };
+  const asked = items.filter((item) => item.isAllowed && !isGranted(item));
+  const answers = useQueries({
+    queries: asked.map(({ to, isAllowed }) => ({
+      queryKey: ['moderato', 'navigation', to],
+      queryFn: () => isAllowed?.() ?? false,
+      staleTime: Infinity,
+      retry: false,
+      throwOnError: false,
+    })),
+  });
+  return items.filter((item) => isGranted(item) || answers[asked.indexOf(item)]?.data === true);
 }
 
 // Else the next page shows a cached error again instead of asking the API.

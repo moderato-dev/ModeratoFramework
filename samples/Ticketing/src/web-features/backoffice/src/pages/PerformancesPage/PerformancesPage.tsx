@@ -2,18 +2,19 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   EmptyState,
   Link,
   PageHeader,
   Pagination,
+  Select,
   Stack,
   Table,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import * as Model from '@ticketing/api/catalog';
 import { findPerformances } from '../../queries.js';
-import { performanceStateTone } from '../../lib/performanceStateTone.js';
+import { performanceStateKind } from '../../lib/performanceStateKind.js';
 import { performancesRoute as route } from '../../routes.js';
 import { SchedulePerformanceForm } from './SchedulePerformanceForm.js';
 
@@ -43,9 +44,9 @@ export function PerformancesPage() {
       id: 'state',
       header: t('performances.column.state'),
       cell: (p) => (
-        <Badge tone={performanceStateTone[p.state]} testId={`performance-status-${p.state}`}>
+        <StatusBadge kind={performanceStateKind[p.state]} testId={`performance-status-${p.state}`}>
           {t(`state.${p.state}`)}
-        </Badge>
+        </StatusBadge>
       ),
     },
   ];
@@ -58,6 +59,25 @@ export function PerformancesPage() {
         columns={columns}
         rows={data?.items ?? []}
         getRowId={(p) => p.performanceId}
+        testId="performances"
+        filters={
+          <Select
+            name="state"
+            label={t('performances.column.state')}
+            placeholder={t('performances.filter.all')}
+            options={Object.values(Model.PerformanceState).map((state) => ({
+              value: state,
+              label: t(`state.${state}`),
+            }))}
+            value={list.filters.state ?? null}
+            onChange={(state) => {
+              list.setFilters({
+                state: state ?? undefined,
+              });
+            }}
+            testId="performances-state"
+          />
+        }
         isLoading={list.isLoading(data)}
         emptyState={<EmptyState title={t('performances.empty')} />}
       />

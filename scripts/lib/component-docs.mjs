@@ -239,14 +239,16 @@ export function renderPage(component) {
   ].join('\n\n')}\n`;
 }
 
+const inModule = (packageName) => (packageName === '@moderato-dev/ui-contracts' ? '' : ` (UI module: \`${packageName}\`)`);
+
 /** The catalogue: one line per component, enough to choose one. */
 export const renderCatalogue = (components) => `# UI components
 
 <!-- Generated from the contracts: node scripts/component-docs.mjs -->
 
-Choose here, then open the page of that component only: props, events, behaviour, examples. Not in the list: [ui-and-styling.md](ui-and-styling.md), Known gaps.
+Choose here, then open the page of that component only: props, events, behaviour, examples. Not in the list: [ui-and-styling.md](ui-and-styling.md), Known gaps. A UI module is installed on its own: same page, UI modules.
 
-${components.map(({ name, text }) => `- [${name}](components/${name}.md): ${text}`).join('\n')}
+${components.map(({ name, text, packageName }) => `- [${name}](components/${name}.md): ${text}${inModule(packageName)}`).join('\n')}
 `;
 
 /** The same texts as data, for the docs pages in Storybook. */

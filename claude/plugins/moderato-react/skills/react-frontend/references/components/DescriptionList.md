@@ -14,6 +14,10 @@ import { DescriptionList } from '@moderato-dev/ui-contracts/components';
     { term: 'Status', description: <Badge tone="success">open</Badge> },
   ]}
 />
+
+<DescriptionList
+  items={[{ term: 'Session', description: '01JGXQ7K4M9R2T5V8W1Y3Z6B0CDEFGHJKMNPQRSTVWXYZ' }]}
+/>
 ```
 
 ## Behaviour
@@ -21,6 +25,7 @@ import { DescriptionList } from '@moderato-dev/ui-contracts/components';
 - Keyboard: None: not interactive.
 - Accessibility: A native `<dl>`: a screen reader reads each value with its term.
 - Shows the items in the given order.
+- A long value without spaces, such as an ID, wraps.
 
 ## Props
 

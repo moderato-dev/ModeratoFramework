@@ -93,7 +93,7 @@ No default: the app chooses the address and the tools. With a host of its own `/
 - An unexpected exception: a general message, no details.
 
 ## Annotations
-The effect of a permission group tells the client which tools only read and which destroy; clients ask their user first.
+The effect of a permission group tells the client which tools only read and which destroy; clients ask their user first. `PermissionEffect`: `using Moderato.AspNetCore.Endpoints;`.
 ```csharp
 builder.AddAuthorizationServerModule(server => server   // with UseMcpClients(...), as on its page
     .AddPermissionGroup("read", PermissionEffect.Reads, BankingPermissions.AccountsRead)

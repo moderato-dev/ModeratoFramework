@@ -24,31 +24,11 @@ internal static class BankingRequests
             body,
             request => request.WithIdempotencyKey(idempotencyKey ?? Guid.NewGuid().ToString()));
 
-    public static async Task<HttpResponseMessage> SendAsync(
-        this HttpClient client,
-        HttpMethod method,
-        string uri,
-        object? body = null,
-        Action<HttpRequestMessage>? configure = null)
-    {
-        using var request = new HttpRequestMessage(method, new Uri(uri, UriKind.Relative))
-        {
-            Content = body is null
-            ? null
-            : JsonContent.Create(body)
-        };
-        configure?.Invoke(request);
-        return await client.SendAsync(request, Cancellation);
-    }
-
-    public static async Task<HttpResponseMessage> PatchAsync(this HttpClient client, string uri, string operations)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Patch, new Uri(uri, UriKind.Relative))
-        {
-            Content = new StringContent(operations, Encoding.UTF8, "application/json-patch+json"),
-        };
-        return await client.SendAsync(request, Cancellation);
-    }
+    public static Task<HttpResponseMessage> PatchAsync(this HttpClient client, string uri, string operations) =>
+        client.SendAsync(
+            HttpMethod.Patch,
+            uri,
+            new StringContent(operations, Encoding.UTF8, "application/json-patch+json"));
 
     public static async Task<CustomerId> RegisterCustomerAsync(
         this HttpClient client,
@@ -84,8 +64,7 @@ internal static class BankingRequests
 
     public static async Task<JsonElement> GetJsonAsync(this HttpClient client, string uri)
     {
-        // a Location is absolute
-        using var response = await client.GetAsync(new Uri(uri, UriKind.RelativeOrAbsolute), Cancellation);
+        using var response = await client.SendAsync(HttpMethod.Get, uri);
         await response.AssertStatusAsync(HttpStatusCode.OK);
         return await response.ReadJsonAsync();
     }

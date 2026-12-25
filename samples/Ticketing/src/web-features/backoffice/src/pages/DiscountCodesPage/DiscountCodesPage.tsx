@@ -3,7 +3,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useListSearch } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import {
-  Badge,
+  StatusBadge,
   Button,
   EmptyState,
   PageHeader,
@@ -12,7 +12,7 @@ import {
   Table,
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 import { deactivateDiscountCode, reservationsQueries } from '@ticketing/api/reservations';
 import { findDiscountCodes } from '../../queries.js';
 import { discountCodesRoute as route } from '../../routes.js';
@@ -53,9 +53,9 @@ export function DiscountCodesPage() {
       id: 'state',
       header: t('codes.column.state'),
       cell: (c) => (
-        <Badge tone={c.isActive ? 'success' : 'neutral'}>
+        <StatusBadge kind={c.isActive ? 'active' : 'inactive'}>
           {c.isActive ? t('codes.active') : t('codes.inactive')}
-        </Badge>
+        </StatusBadge>
       ),
     },
     {

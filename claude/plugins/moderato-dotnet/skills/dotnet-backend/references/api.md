@@ -19,19 +19,22 @@ builder.AddModeratoMultiTenancy(tenants => tenants    // tenants from configurat
     .UsePath("/t/{tenant}"));                          // or of the URL: /t/acme/accounts
 // Authentication:Schemes:Bearer; the cookie BFF: builder.AddModeratoBff()
 builder.AddModeratoBearer();
-// in the host project: the XML comment generator intercepts this call
-builder.Services.AddOpenApi("v1");
 ```
 - Capabilities: `AddModeratoMultiTenancy(...)` with its [tenant resolvers](../../packages/references/Moderato.AspNetCore.MultiTenancy.md#choose-the-resolvers); sign-in: `AddModeratoBff()` (cookie BFF, `Moderato.AspNetCore.Bff`, [security skill](../../../../moderato-engineering/skills/security/SKILL.md)) or `AddModeratoBearer()` or `Services.AddModeratoNoSignIn()`; switch = change that line (+ package). Then `builder.AddAppModules()` (`AppModules.cs`: messaging, jobs, modules, `AddAuditModule`).
 - `UseModerato()` builds the pipeline in its order for what was registered; never hand-write it. To change the order, eject: the exact list and the reasons are in [Moderato.Hosting](../../packages/references/Moderato.Hosting.md), What UseModerato does.
 
 ## OpenAPI
-- OpenAPI 3.2 document, Scalar UI at `/scalar/v1`; example on every property (`/// <example>`), data annotations for constraints; descriptions and examples from the native XML comment generator: the host calls `builder.Services.AddOpenApi("v1")` itself next to `AddModeratoDefaults` (which adds `AddModeratoOpenApi()`; start-up fails without it).
-- Written at build to `<Host>/openapi/<Host>.json` (committed; the build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy).
-- Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); schema names are the simple type name and must be unique across modules: a collision fails the build, so give contract types of different modules different names (`ReservationsTicketType`) or set `CreateSchemaReferenceId`.
+- One OpenAPI 3.2 document per module (`/openapi/<module>.json`, `/scalar/<module>`; `<module>` = its kebab-case name) and a combined `v1` for consumers outside the app (ADR-0031). Example on every property (`/// <example>`), data annotations for constraints; descriptions and examples come from the native XML comment generator, so `AddOpenApi` is called in the host project, after the last module (start-up fails otherwise):
+<!-- snippet: openapi-documents -->
+```csharp
+// Banking.Host/Program.cs — One document per module and a combined one, after the last module. AddOpenApi is called here, in the host project: the native XML comment generator intercepts it.
+builder.AddModeratoOpenApiDocuments((name, configure) => builder.Services.AddOpenApi(name, configure));
+```
+- Written at build to `<Host>/openapi/`: `<module>.json` and the combined `<Host>.json`; commit all, delete the file of a removed module. The build starts the host with a mock server, so deployed-only settings are missing: option validation (`ValidateOnStart`) is skipped by `AddModeratoOpenApi`; your own start-up work (secret store, connections) checks `BuildTimeDocument.IsGenerating` or is lazy.
+- Names: the endpoint name is the `operationId` (HEAD of `MapGetAndHead` becomes `Head<Name>`); a schema is the simple type name, unique within its module (a collision fails the build naming both types). Two modules may each have a `TicketType`; the combined document prefixes the module (`CatalogTicketType`).
 - Enums are strings on the wire: `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on each enum in `Domain.Shared` or `Application.Contracts`; the document then lists the names. `EnumsAreStringsOnTheWire()` checks every enum a contract carries; no global converter: jobs, messages and other hosts would not have it. Test one request with the name as JSON text: a test that sends the C# enum also passes with numbers.
 - Error records must not have a parameter named `Code` (it hides `DomainError.Code`, MODL003): use `EnteredCode`.
-- A JSON Patch `test` compares the serialized text: a client sends the value exactly as it read it (a `DateTimeOffset` re-formatted with `:O` fails with 409). CI: `dotnet build -c Release && git diff --exit-code -- '**/openapi/*.json'`; the frontend generates its client from the file.
+- A JSON Patch `test` compares the serialized text: a client sends the value exactly as it read it (a `DateTimeOffset` re-formatted with `:O` fails with 409). CI: `dotnet build -c Release`, `git add --intent-to-add -- '<Host>/openapi'`, `git diff --exit-code -- '<Host>/openapi'` (a new module's file counts too); the frontend generates each module's client from its file.
 - A response with `ProducesETag()` has an integer `version` property in its body: the frontend sends it as `If-Match` (ADR-0048); convention `ETagResponsesCarryAVersion`.
 - Header metadata (`ETag`, `If-Match`, `Idempotency-Key`, `Idempotent-Replayed`, `Retry-After`) comes from `IRequestHeaderMetadata`/`IResponseHeaderMetadata` (`Moderato.AspNetCore.Endpoints`); attached by `ProducesETag()`, `RequireIfMatch()`, `RequireIdempotencyKey()`.
 
@@ -45,6 +48,7 @@ Complex searches use HTTP `QUERY` with a JSON body: `app.MapQuery(path, ([FromBo
 ## Paging
 - Always; default 25, max 100 (more → 400); out-of-range page → 200 empty list + correct metadata.
 - `PagedResult`: items, page, pageSize, totalItems, totalPages. GET lists bind `[AsParameters] <X>Query : PageRequest`.
+- Sort: a list the user can sort has `<X>Sort Sort` (enum of the sortable columns, first = default; string converter) and `SortDirection Direction` (`Moderato.Contracts`); never a free column name. GET binds enums by exact name (`?sort=Balance&direction=Descending`), another value → 400.
 - Stable default sort per type, unique key as tiebreaker. Offset paging; cursor only with a reason.
 
 ## Concurrency

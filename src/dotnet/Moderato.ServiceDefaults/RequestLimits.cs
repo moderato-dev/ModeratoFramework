@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.Extensions.Options;
 
 namespace Moderato.ServiceDefaults;
@@ -45,7 +46,10 @@ internal sealed class RequestBodyLimitMiddleware(
 
     public Task InvokeAsync(HttpContext context)
     {
-        var limit = context.GetEndpoint()?.Metadata.GetMetadata<MaxRequestBodySizeMetadata>()?.Bytes ?? _default;
+        var metadata = context.GetEndpoint()?.Metadata;
+        var limit = metadata?.GetMetadata<MaxRequestBodySizeMetadata>()?.Bytes
+            ?? metadata?.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize
+            ?? _default;
         if (context.Request.ContentLength > limit)
             return LimitProblems.WriteAsync(context, StatusCodes.Status413PayloadTooLarge).AsTask();
 

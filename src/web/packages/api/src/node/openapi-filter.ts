@@ -49,31 +49,18 @@ export const hasTaggedOperations = (document: Json, tags: readonly string[]): bo
   return isObject(paths) && Object.keys(paths).length > 0;
 };
 
-const folderOf = (tag: string) =>
-  tag
-    .replace(
-      /(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])/g,
-      '-',
-    )
-    .toLowerCase();
-
-/**
- * Each operation's tags as the folder of its module: `OAuth2Clients` → `o-auth-2-clients`, as the host routes it and
- * `pnpm gen:feature` imports it (orval would write `oauth2-clients`).
- */
-export function withFolderTags(document: Json): Json {
+/** The document with `module` as the only tag of every operation: the generator writes one folder per tag. */
+export function withModuleTag(document: Json, module: string): Json {
   if (!isObject(document.paths)) {
     return document;
   }
-  const retagged = (operation: unknown) =>
-    isObject(operation) && Array.isArray(operation.tags)
-      ? { ...operation, tags: operation.tags.map((tag) => folderOf(String(tag))) }
-      : operation;
+  const tagged = (key: string, value: unknown) =>
+    standardMethods.includes(key) && isObject(value) ? { ...value, tags: [module] } : value;
   const paths = Object.fromEntries(
     Object.entries(document.paths).map(([path, item]) => [
       path,
       isObject(item)
-        ? Object.fromEntries(Object.entries(item).map(([key, value]) => [key, retagged(value)]))
+        ? Object.fromEntries(Object.entries(item).map(([key, value]) => [key, tagged(key, value)]))
         : item,
     ]),
   );

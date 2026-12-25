@@ -1,0 +1,8 @@
+#nullable enable
+const Moderato.Files.FileSystem.FileSystemOptions.SectionName = "Moderato:Files:FileSystem" -> string!
+Moderato.Files.FileSystem.FileSystemFilesBuilderExtensions
+Moderato.Files.FileSystem.FileSystemOptions
+Moderato.Files.FileSystem.FileSystemOptions.FileSystemOptions() -> void
+Moderato.Files.FileSystem.FileSystemOptions.RootPath.get -> string?
+Moderato.Files.FileSystem.FileSystemOptions.RootPath.set -> void
+static Moderato.Files.FileSystem.FileSystemFilesBuilderExtensions.UseFileSystem(this Moderato.Files.ModeratoFilesBuilder! files, System.Action<Moderato.Files.FileSystem.FileSystemOptions!>? configure = null) -> Moderato.Files.ModeratoFilesBuilder!

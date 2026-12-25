@@ -1,0 +1,919 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Ticketing.Host | payments",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/payments/orders/{orderId}/payment": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.",
+        "operationId": "GetPaymentForOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Reads the payment of an order: where it is and the PSP page the buyer pays on; its customer's, or any with payments.read.",
+        "operationId": "HeadPaymentForOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments": {
+      "query": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Finds payments by state, order, customer and start time, newest first, then ID.",
+        "operationId": "FindPayments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindPaymentsQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfPaymentListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/{paymentId}/refund": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Asks for the full refund of a succeeded payment; the PSP pays it back asynchronously (202).",
+        "operationId": "RefundPayment",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundPaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/webhooks/fake-psp": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "The FakePsp's signed notification that a session was paid or declined (webhook; HMAC-SHA256 over the raw body).",
+        "operationId": "ReceiveFakePspNotification",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "FindPaymentsQuery": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only this state.",
+                "examples": [
+                  "Succeeded"
+                ],
+                "$ref": "#/components/schemas/PaymentState"
+              }
+            ]
+          },
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only the payment of this order.",
+            "format": "uuid"
+          },
+          "customerId": {
+            "examples": [
+              "customer-1"
+            ],
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only payments of this customer (user ID)."
+          },
+          "startedFrom": {
+            "examples": [
+              "2026-12-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only payments started at or after this time.",
+            "format": "date-time"
+          },
+          "startedBefore": {
+            "examples": [
+              "2027-01-01T00:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only payments started before this time.",
+            "format": "date-time"
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "A page of payments (HTTP `QUERY`), newest first (then ID); every filter is optional."
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The value is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "errors": {
+            "examples": [
+              {
+                "Name": [
+                  "The value is not valid."
+                ]
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The validation errors by field."
+          },
+          "code": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "reason": "invalid"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "PagedResultOfPaymentListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "PaymentListItem": {
+        "required": [
+          "paymentId",
+          "orderId",
+          "customerId",
+          "state",
+          "amountInCents",
+          "currency",
+          "startedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
+            ],
+            "type": "string",
+            "description": "The payment's ID.",
+            "format": "uuid"
+          },
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The order paid for.",
+            "format": "uuid"
+          },
+          "customerId": {
+            "examples": [
+              "customer-1"
+            ],
+            "type": "string",
+            "description": "The order's customer (user ID)."
+          },
+          "state": {
+            "description": "Where the payment is.",
+            "examples": [
+              "Succeeded"
+            ],
+            "$ref": "#/components/schemas/PaymentState"
+          },
+          "amountInCents": {
+            "examples": [
+              5000
+            ],
+            "type": "integer",
+            "description": "The amount, in cents of the currency.",
+            "format": "int32"
+          },
+          "currency": {
+            "examples": [
+              "EUR"
+            ],
+            "type": "string",
+            "description": "ISO 4217."
+          },
+          "startedAt": {
+            "examples": [
+              "2026-12-11T09:01:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it was started (checkout), UTC.",
+            "format": "date-time"
+          }
+        },
+        "description": "A payment in a list."
+      },
+      "PaymentResponse": {
+        "required": [
+          "paymentId",
+          "orderId",
+          "state",
+          "amountInCents",
+          "currency",
+          "isRefundRequested",
+          "startedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d50"
+            ],
+            "type": "string",
+            "description": "The payment's ID.",
+            "format": "uuid"
+          },
+          "orderId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The order paid for.",
+            "format": "uuid"
+          },
+          "state": {
+            "description": "Where the payment is.",
+            "examples": [
+              "Pending"
+            ],
+            "$ref": "#/components/schemas/PaymentState"
+          },
+          "amountInCents": {
+            "examples": [
+              5000
+            ],
+            "type": "integer",
+            "description": "The amount, in cents of the currency.",
+            "format": "int32"
+          },
+          "currency": {
+            "examples": [
+              "EUR"
+            ],
+            "type": "string",
+            "description": "ISO 4217."
+          },
+          "redirectUrl": {
+            "examples": [
+              "http://localhost:5280/sessions/sess_0193a6f2"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The PSP's payment page: send the buyer here while pending (absent until the session is open).",
+            "format": "uri"
+          },
+          "failureReason": {
+            "examples": [
+              "card-declined"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The PSP's reason, when it failed."
+          },
+          "isRefundRequested": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether a refund was asked for."
+          },
+          "startedAt": {
+            "examples": [
+              "2026-12-11T09:01:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it was started (checkout), UTC.",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "examples": [
+              "2026-12-11T09:03:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it succeeded, failed or was cancelled, UTC.",
+            "format": "date-time"
+          },
+          "refundedAt": {
+            "examples": [
+              "2026-12-12T10:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it was refunded, UTC.",
+            "format": "date-time"
+          },
+          "version": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The version (the ETag).",
+            "format": "int64"
+          }
+        },
+        "description": "An order's payment: where it is and where the buyer pays."
+      },
+      "PaymentState": {
+        "enum": [
+          "Pending",
+          "Succeeded",
+          "Failed",
+          "Cancelled",
+          "Refunded"
+        ],
+        "description": "Where a payment is: Pending → Succeeded | Failed | Cancelled; Succeeded → Refunded."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "At most 5 are allowed."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "code": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "actual": 6,
+                "maximum": 5
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "RefundPaymentRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "examples": [
+              "Customer complaint #1234"
+            ],
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string",
+            "description": "Why (kept with the payment and in the audit trail)."
+          }
+        },
+        "description": "Refund a succeeded payment in full."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Payments"
+    }
+  ]
+}

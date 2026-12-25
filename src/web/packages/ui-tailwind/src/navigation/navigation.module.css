@@ -43,3 +43,11 @@
 .pagination__select {
   @apply min-h-10 rounded-md border border-border bg-surface px-2;
 }
+
+@media (forced-colors: active) {
+  .pagination__page[aria-current='page'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

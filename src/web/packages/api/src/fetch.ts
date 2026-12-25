@@ -1,4 +1,5 @@
 import { ApiProblem } from './problem.js';
+import { fetchWithProgress, type ApiTransport } from './transport.js';
 
 export interface ApiRequestInfo {
   method: string;
@@ -8,8 +9,8 @@ export interface ApiRequestInfo {
 export interface ApiFetchOptions {
   /** Origin + base path of the API, e.g. `/api` behind the BFF, or a URL from the runtime config. */
   baseUrl: string;
-  /** Default `globalThis.fetch` (tests pass their own). */
-  fetch?: (request: Request) => Promise<Response>;
+  /** Default `fetchWithProgress` (tests pass their own). */
+  fetch?: ApiTransport;
   /** BFF anti-forgery header sent on every call; `false` to disable. Default `X-CSRF: 1`. */
   csrf?: { header: string; value: string } | false;
   /** Every problem (4xx logging, 401 → login, telemetry). Aborted requests are not problems. */
@@ -23,6 +24,8 @@ export interface ApiRequestInit extends RequestInit {
    * request (method, URL and body: what the server compares) and returns its key.
    */
   idempotencyKey?: string | ((request: string) => string);
+  /** How many bytes of the `body` (a `Blob` or `File`) are sent, more than once while it is sent. */
+  onUploadProgress?: (sentBytes: number) => void;
 }
 
 /** The signature the generated code expects as its fetch mutator. */
@@ -41,6 +44,18 @@ export function ifMatch(data: { readonly version: number } | number): {
 
 // An RFC 9651 string, as draft-ietf-httpapi-idempotency-key-header asks.
 const quoted = (key: string): string => `"${key.replace(/[\\"]/g, '\\$&')}"`;
+
+const bodyIds = new WeakMap<object, string>();
+
+// What makes two bodies the same request: the text, or for a file (its bytes are not read) the object itself.
+function bodyKey(body: RequestInit['body']): string {
+  if (typeof body !== 'object' || body === null) {
+    return body ?? '';
+  }
+  const id = bodyIds.get(body) ?? crypto.randomUUID();
+  bodyIds.set(body, id);
+  return id;
+}
 
 const isAbort = (e: unknown): boolean => (e as { name?: unknown } | null)?.name === 'AbortError';
 
@@ -65,9 +80,9 @@ async function readBody(response: Response): Promise<unknown> {
 /** The fetch mutator of the generated client: `apiFetch = createApiFetch({ baseUrl: '/api' })`. */
 export function createApiFetch(options: ApiFetchOptions): ApiFetch {
   const csrf = options.csrf ?? { header: 'X-CSRF', value: '1' };
-  const send = options.fetch ?? ((request: Request) => globalThis.fetch(request));
+  const send = options.fetch ?? fetchWithProgress;
   return async <T>(url: string, init: ApiRequestInit = {}): Promise<T> => {
-    const { idempotencyKey, headers: extra, ...rest } = init;
+    const { idempotencyKey, onUploadProgress, headers: extra, ...rest } = init;
     const method = (rest.method ?? 'GET').toUpperCase();
     const headers = new Headers(extra);
     if (csrf) {
@@ -78,12 +93,16 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     }
     const key =
       typeof idempotencyKey === 'function'
-        ? idempotencyKey(`${method} ${url} ${typeof rest.body === 'string' ? rest.body : ''}`)
+        ? idempotencyKey(`${method} ${url} ${bodyKey(rest.body)}`)
         : (idempotencyKey ?? (method === 'POST' ? crypto.randomUUID() : undefined));
     if (key && !headers.has('Idempotency-Key')) {
       headers.set('Idempotency-Key', quoted(key));
     }
     const info = { method, path: url };
+    const upload =
+      onUploadProgress && rest.body instanceof Blob
+        ? { body: rest.body, onProgress: onUploadProgress }
+        : undefined;
     let response: Response;
     let body: unknown;
     try {
@@ -94,6 +113,7 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
           method,
           headers,
         }),
+        upload,
       );
       body = await readBody(response);
     } catch (e) {

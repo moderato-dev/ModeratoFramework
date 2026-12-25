@@ -45,6 +45,26 @@ describe('apiFetch', () => {
     expect(calls[1]?.headers.has('Idempotency-Key')).toBe(false);
   });
 
+  it('tells two files apart when it asks for the key of a request', async () => {
+    const { apiFetch } = setup({ 'POST /api/a': { body: {} } });
+    const requests: string[] = [];
+    const send = (body: Blob) =>
+      apiFetch('/a', {
+        method: 'POST',
+        body,
+        idempotencyKey: (request) => {
+          requests.push(request);
+          return 'k';
+        },
+      });
+    const plan = new Blob(['{}']);
+    await send(plan);
+    await send(plan);
+    await send(new Blob(['{}']));
+    expect(requests[1]).toBe(requests[0]);
+    expect(requests[2]).not.toBe(requests[0]);
+  });
+
   it('sends the JSON body with its content type', async () => {
     const { apiFetch, calls } = setup({ 'QUERY /api/s': { body: [] } });
     await apiFetch('/s', { method: 'QUERY', body: JSON.stringify({ q: 'x' }) });

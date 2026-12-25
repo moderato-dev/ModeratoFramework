@@ -27,7 +27,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterCustomerRequest"
+                "$ref": "#/components/schemas/BankingRegisterCustomerRequest"
               }
             }
           },
@@ -143,7 +143,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerResponse"
+                  "$ref": "#/components/schemas/BankingCustomerResponse"
                 }
               }
             }
@@ -210,7 +210,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerResponse"
+                  "$ref": "#/components/schemas/BankingCustomerResponse"
                 }
               }
             }
@@ -263,7 +263,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerResponse"
+                  "$ref": "#/components/schemas/BankingCustomerResponse"
                 }
               }
             }
@@ -302,7 +302,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EligibleCustomersQuery"
+                "$ref": "#/components/schemas/BankingEligibleCustomersQuery"
               }
             }
           },
@@ -314,7 +314,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfCustomerLookupItem"
+                  "$ref": "#/components/schemas/BankingPagedResultOfCustomerLookupItem"
                 }
               }
             }
@@ -363,7 +363,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OpenAccountRequest"
+                "$ref": "#/components/schemas/BankingOpenAccountRequest"
               }
             }
           },
@@ -476,11 +476,28 @@
             "name": "IsClosedIncluded",
             "in": "query",
             "description": "Whether closed accounts are listed too.",
-            "required": true,
             "schema": {
               "type": "boolean"
             },
             "example": false
+          },
+          {
+            "name": "Sort",
+            "in": "query",
+            "description": "The column to sort on.",
+            "schema": {
+              "$ref": "#/components/schemas/BankingAccountSort"
+            },
+            "example": "Balance"
+          },
+          {
+            "name": "Direction",
+            "in": "query",
+            "description": "The order of that column.",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            },
+            "example": "Descending"
           },
           {
             "name": "Page",
@@ -515,7 +532,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfAccountListItem"
+                  "$ref": "#/components/schemas/BankingPagedResultOfAccountListItem"
                 }
               }
             }
@@ -583,7 +600,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
+                  "$ref": "#/components/schemas/BankingAccountResponse"
                 }
               }
             }
@@ -650,7 +667,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
+                  "$ref": "#/components/schemas/BankingAccountResponse"
                 }
               }
             }
@@ -708,7 +725,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenameAccountRequest"
+                "$ref": "#/components/schemas/BankingRenameAccountRequest"
               }
             }
           },
@@ -720,7 +737,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
+                  "$ref": "#/components/schemas/BankingAccountResponse"
                 }
               }
             }
@@ -798,7 +815,7 @@
           "content": {
             "application/json-patch+json": {
               "schema": {
-                "$ref": "#/components/schemas/JsonPatchDocument"
+                "$ref": "#/components/schemas/BankingJsonPatchDocument"
               }
             }
           },
@@ -810,7 +827,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
+                  "$ref": "#/components/schemas/BankingAccountResponse"
                 }
               }
             }
@@ -869,7 +886,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeAccountLimitsRequest"
+                "$ref": "#/components/schemas/BankingChangeAccountLimitsRequest"
               }
             }
           },
@@ -913,7 +930,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangeAccountLimitsRequest"
+                "$ref": "#/components/schemas/BankingChangeAccountLimitsRequest"
               }
             }
           },
@@ -957,7 +974,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SetSanctionsApiKeyRequest"
+                "$ref": "#/components/schemas/BankingSetSanctionsApiKeyRequest"
               }
             }
           },
@@ -1021,7 +1038,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MoneyRequest"
+                "$ref": "#/components/schemas/BankingMoneyRequest"
               }
             }
           },
@@ -1041,7 +1058,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BalanceResponse"
+                  "$ref": "#/components/schemas/BankingBalanceResponse"
                 }
               }
             }
@@ -1164,7 +1181,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MoneyRequest"
+                "$ref": "#/components/schemas/BankingMoneyRequest"
               }
             }
           },
@@ -1184,7 +1201,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BalanceResponse"
+                  "$ref": "#/components/schemas/BankingBalanceResponse"
                 }
               }
             }
@@ -1298,7 +1315,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StartTransferRequest"
+                "$ref": "#/components/schemas/BankingStartTransferRequest"
               }
             }
           },
@@ -1432,7 +1449,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransferResponse"
+                  "$ref": "#/components/schemas/BankingTransferResponse"
                 }
               }
             }
@@ -1499,7 +1516,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransferResponse"
+                  "$ref": "#/components/schemas/BankingTransferResponse"
                 }
               }
             }
@@ -1559,7 +1576,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateBranchRequest"
+                "$ref": "#/components/schemas/BankingCreateBranchRequest"
               }
             }
           },
@@ -1579,7 +1596,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateBranchResponse"
+                  "$ref": "#/components/schemas/BankingCreateBranchResponse"
                 }
               }
             }
@@ -1693,7 +1710,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RenameBranchRequest"
+                "$ref": "#/components/schemas/BankingRenameBranchRequest"
               }
             }
           },
@@ -1850,7 +1867,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountResponse"
+                  "$ref": "#/components/schemas/BankingAccountResponse"
                 }
               }
             }
@@ -1898,7 +1915,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditRecordsQuery"
+                "$ref": "#/components/schemas/AuditAuditRecordsQuery"
               }
             }
           },
@@ -1910,7 +1927,116 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfAuditRecordItem"
+                  "$ref": "#/components/schemas/AuditPagedResultOfAuditRecordItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/scopes/{scopeId}/tree": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "GetAuditScopeTree",
+        "parameters": [
+          {
+            "name": "scopeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditAuditScopeTree"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/access": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "GetAuditAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditAuditAccess"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/units": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditUnits",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditAuditFilterOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/audit/users": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "operationId": "SearchAuditUsers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditAuditFilterOptions"
                 }
               }
             }
@@ -1921,127 +2047,92 @@
   },
   "components": {
     "schemas": {
-      "AccountListItem": {
+      "AuditAuditAccess": {
         "required": [
-          "accountId",
-          "name",
-          "balance",
-          "isClosed"
+          "modules",
+          "hasUnits",
+          "hasUserNames"
         ],
         "type": "object",
         "properties": {
-          "accountId": {
+          "modules": {
             "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+              [
+                "banking"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The modules with records the caller may see, in at least one unit."
+          },
+          "hasUnits": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether `GET /audit/units` has units to filter on."
+          },
+          "hasUserNames": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether `GET /audit/users` finds users by name: the app knows the names, and the caller has a right for the whole tenant."
+          }
+        },
+        "description": "What the caller may see of the audit log, as `GET /audit/access` returns it: nothing is an empty list of modules, not a 403."
+      },
+      "AuditAuditFilterOption": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
             ],
             "type": "string",
-            "description": "The ID.",
-            "format": "uuid"
+            "description": "The ID, as the filter takes it."
           },
           "name": {
             "examples": [
-              "Holiday savings"
+              "North / Shop 1"
             ],
             "type": "string",
-            "description": "The name."
+            "description": "The name; of a unit after those above it."
+          }
+        },
+        "description": "One user or unit."
+      },
+      "AuditAuditFilterOptions": {
+        "required": [
+          "items",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditAuditFilterOption"
+            },
+            "description": "The first ones, by name."
           },
-          "balance": {
-            "examples": [
-              125.40
-            ],
-            "type": "number",
-            "description": "The balance in euro.",
-            "format": "double"
-          },
-          "isClosed": {
+          "hasMore": {
             "examples": [
               false
             ],
             "type": "boolean",
-            "description": "Whether the account is closed."
+            "description": "Whether there are more: search to find them."
           }
         },
-        "description": "An account in a customer's list."
+        "description": "The users or units to filter the audit log on, as `GET /audit/users` and `GET /audit/units` return them."
       },
-      "AccountResponse": {
-        "required": [
-          "accountId",
-          "customerId",
-          "name",
-          "balance",
-          "withdrawalLimit",
-          "isClosed",
-          "openedAt",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "accountId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The ID.",
-            "format": "uuid"
-          },
-          "customerId": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The holder.",
-            "format": "int64"
-          },
-          "name": {
-            "examples": [
-              "Holiday savings"
-            ],
-            "type": "string",
-            "description": "The name."
-          },
-          "balance": {
-            "examples": [
-              125.40
-            ],
-            "type": "number",
-            "description": "The balance in euro.",
-            "format": "double"
-          },
-          "withdrawalLimit": {
-            "examples": [
-              1000
-            ],
-            "type": "number",
-            "description": "The most the holder can withdraw at once, in euro.",
-            "format": "double"
-          },
-          "isClosed": {
-            "examples": [
-              false
-            ],
-            "type": "boolean",
-            "description": "Whether the account is closed."
-          },
-          "openedAt": {
-            "examples": [
-              "2026-03-02T09:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "When the account was opened.",
-            "format": "date-time"
-          },
-          "version": {
-            "examples": [
-              3
-            ],
-            "type": "integer",
-            "description": "The version: the `ETag`, and the `If-Match` of a change.",
-            "format": "int64"
-          }
-        },
-        "description": "An account."
-      },
-      "AuditRecordItem": {
+      "AuditAuditRecordItem": {
         "required": [
           "recordId",
           "scopeId",
@@ -2124,6 +2215,16 @@
             ],
             "description": "The user ID; `null` for system work and an anonymous caller."
           },
+          "userName": {
+            "examples": [
+              "Jos Peeters"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that user, if the app knows it."
+          },
           "systemActor": {
             "examples": [
               null
@@ -2143,6 +2244,16 @@
               "string"
             ],
             "description": "The ID of the user behind the system actor: who started or scheduled the job, or caused the message, if any."
+          },
+          "triggeredByUserName": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that user, if the app knows it."
           },
           "tenantId": {
             "examples": [
@@ -2186,6 +2297,16 @@
             "description": "The ID of the unit the work belongs to, if any.",
             "format": "uuid"
           },
+          "unitName": {
+            "examples": [
+              "North / Shop 1"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that unit after those above it, if it still exists."
+          },
           "actingForUserId": {
             "examples": [
               null
@@ -2195,6 +2316,16 @@
               "string"
             ],
             "description": "The ID of the user string? AuditRecordItem.UserId acted for (AI, impersonation), if any."
+          },
+          "actingForUserName": {
+            "examples": [
+              null
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that user, if the app knows it."
           },
           "sessionId": {
             "examples": [
@@ -2273,9 +2404,9 @@
             "description": "App-specific data (the model of an AI call); empty when the app adds none."
           }
         },
-        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client), the user ID (never a name)."
+        "description": "One stored audit record, as `QUERY /audit/records` returns it: keys and typed values (translated by the client). Names of users and units are looked up when it is read, never stored."
       },
-      "AuditRecordsQuery": {
+      "AuditAuditRecordsQuery": {
         "type": "object",
         "properties": {
           "module": {
@@ -2498,6 +2629,94 @@
         },
         "description": "The body of `QUERY /audit/records` and the security event views: every filter is optional and they combine (AND). Only the records the caller has the right for are searched, in the caller's tenant (host scope: records without a tenant). Sorted newest first, stable (`occurredAt`, then store order)."
       },
+      "AuditAuditScopeTree": {
+        "required": [
+          "rootScopeId",
+          "records",
+          "isTruncated"
+        ],
+        "type": "object",
+        "properties": {
+          "rootScopeId": {
+            "examples": [
+              "0193a6f2-7c40-7a11-8c3e-1d2f4b6a8e90"
+            ],
+            "type": "string",
+            "description": "The highest scope found above the asked one. It can have no record of its own.",
+            "format": "uuid"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditAuditRecordItem"
+            },
+            "description": "The records the caller may see, oldest first."
+          },
+          "isTruncated": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the tree is larger than what is returned."
+          }
+        },
+        "description": "Everything that followed from one business action, as `GET /audit/scopes/{scopeId}/tree` returns it: its child scopes, and the events and jobs after it. The client nests the records on `parentScopeId`."
+      },
+      "AuditPagedResultOfAuditRecordItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditAuditRecordItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
       "AuditWireChildRow": {
         "required": [
           "id",
@@ -2608,7 +2827,134 @@
         },
         "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
       },
-      "BalanceResponse": {
+      "BankingAccountListItem": {
+        "required": [
+          "accountId",
+          "name",
+          "balance",
+          "isClosed"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "type": "string",
+            "description": "The name."
+          },
+          "balance": {
+            "examples": [
+              125.40
+            ],
+            "type": "number",
+            "description": "The balance in euro.",
+            "format": "double"
+          },
+          "isClosed": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the account is closed."
+          }
+        },
+        "description": "An account in a customer's list."
+      },
+      "BankingAccountResponse": {
+        "required": [
+          "accountId",
+          "customerId",
+          "name",
+          "balance",
+          "withdrawalLimit",
+          "isClosed",
+          "openedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "customerId": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The holder.",
+            "format": "int64"
+          },
+          "name": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "type": "string",
+            "description": "The name."
+          },
+          "balance": {
+            "examples": [
+              125.40
+            ],
+            "type": "number",
+            "description": "The balance in euro.",
+            "format": "double"
+          },
+          "withdrawalLimit": {
+            "examples": [
+              1000
+            ],
+            "type": "number",
+            "description": "The most the holder can withdraw at once, in euro.",
+            "format": "double"
+          },
+          "isClosed": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the account is closed."
+          },
+          "openedAt": {
+            "examples": [
+              "2026-03-02T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the account was opened.",
+            "format": "date-time"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "An account."
+      },
+      "BankingAccountSort": {
+        "enum": [
+          "OpenedAt",
+          "Balance"
+        ],
+        "description": "The columns a customer's accounts can be sorted on; the first is the default."
+      },
+      "BankingBalanceResponse": {
         "required": [
           "accountId",
           "balance",
@@ -2643,7 +2989,7 @@
         },
         "description": "An account's balance after money moved."
       },
-      "ChangeAccountLimitsRequest": {
+      "BankingChangeAccountLimitsRequest": {
         "type": "object",
         "properties": {
           "maxAccountsPerCustomer": {
@@ -2660,7 +3006,7 @@
         },
         "description": "New account limits."
       },
-      "CreateBranchRequest": {
+      "BankingCreateBranchRequest": {
         "required": [
           "slug",
           "name"
@@ -2685,7 +3031,7 @@
         },
         "description": "Opens a branch in a region."
       },
-      "CreateBranchResponse": {
+      "BankingCreateBranchResponse": {
         "required": [
           "branchId"
         ],
@@ -2702,7 +3048,7 @@
         },
         "description": "The new branch."
       },
-      "CustomerLookupItem": {
+      "BankingCustomerLookupItem": {
         "required": [
           "customerId",
           "name",
@@ -2736,7 +3082,7 @@
         },
         "description": "A customer in a lookup."
       },
-      "CustomerResponse": {
+      "BankingCustomerResponse": {
         "required": [
           "customerId",
           "name",
@@ -2789,7 +3135,7 @@
         },
         "description": "A customer."
       },
-      "EligibleCustomersQuery": {
+      "BankingEligibleCustomersQuery": {
         "type": "object",
         "properties": {
           "search": {
@@ -2825,6 +3171,435 @@
           }
         },
         "description": "Customers who can open an account now (not blocked, below the maximum of open accounts); HTTP `QUERY`."
+      },
+      "BankingJsonPatchDocument": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "required": [
+                "op",
+                "path",
+                "value"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "add",
+                    "replace",
+                    "test"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "value": { }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path",
+                "from"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "move",
+                    "copy"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "required": [
+                "op",
+                "path"
+              ],
+              "type": "object",
+              "properties": {
+                "op": {
+                  "enum": [
+                    "remove"
+                  ],
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "BankingMoneyRequest": {
+        "required": [
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "examples": [
+              50.25
+            ],
+            "maximum": 1000000,
+            "minimum": 0.01,
+            "type": "number",
+            "description": "The amount in euro, in whole cents.",
+            "format": "double"
+          }
+        },
+        "description": "A deposit or a withdrawal."
+      },
+      "BankingOpenAccountRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Holiday savings"
+            ],
+            "maxLength": 128,
+            "pattern": "^[\\p{L}\\p{N} .'-]+$",
+            "type": "string",
+            "description": "The account's name."
+          }
+        },
+        "description": "Opens an account for a customer."
+      },
+      "BankingPagedResultOfAccountListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankingAccountListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "BankingPagedResultOfCustomerLookupItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankingCustomerLookupItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "BankingRegisterCustomerRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "maxLength": 128,
+            "pattern": "^[\\p{L}\\p{M} .'-]+$",
+            "type": "string",
+            "description": "The customer's full name."
+          },
+          "onlineBankingUserId": {
+            "examples": [
+              "3f1c9a52-8e0b-4c7d-9a61-2b5e7d0c4f18"
+            ],
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identity provider's user ID of the customer's own online banking login, if the customer has one."
+          }
+        },
+        "description": "Registers a customer."
+      },
+      "BankingRenameAccountRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Rainy day"
+            ],
+            "maxLength": 128,
+            "pattern": "^[\\p{L}\\p{N} .'-]+$",
+            "type": "string",
+            "description": "The new name."
+          }
+        },
+        "description": "Renames an account (`PUT` with `If-Match`)."
+      },
+      "BankingRenameBranchRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "ghent-centre"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs; the old one keeps redirecting."
+          },
+          "name": {
+            "examples": [
+              "Ghent Centre"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The name people read."
+          }
+        },
+        "description": "Changes the name and the slug of a branch."
+      },
+      "BankingSetSanctionsApiKeyRequest": {
+        "required": [
+          "apiKey"
+        ],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "examples": [
+              "the key from the screening provider"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The new key."
+          }
+        },
+        "description": "The bank's own key for the sanctions screening. No response ever returns it."
+      },
+      "BankingStartTransferRequest": {
+        "required": [
+          "fromAccountId",
+          "toAccountId",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "fromAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account that pays.",
+            "format": "uuid"
+          },
+          "toAccountId": {
+            "examples": [
+              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
+            ],
+            "type": "string",
+            "description": "The account that receives; another one than the paying account.",
+            "format": "uuid"
+          },
+          "amount": {
+            "examples": [
+              40.00
+            ],
+            "maximum": 1000000,
+            "minimum": 0.01,
+            "type": "number",
+            "description": "The amount in euro, in whole cents.",
+            "format": "double"
+          }
+        },
+        "description": "Moves money from one account to another."
+      },
+      "BankingTransferResponse": {
+        "required": [
+          "transferId",
+          "fromAccountId",
+          "toAccountId",
+          "amount",
+          "status",
+          "startedAt",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "transferId": {
+            "examples": [
+              "0193a6f2-9e63-7f40-9d32-7b5e4c30af69"
+            ],
+            "type": "string",
+            "description": "The ID.",
+            "format": "uuid"
+          },
+          "fromAccountId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The account that pays.",
+            "format": "uuid"
+          },
+          "toAccountId": {
+            "examples": [
+              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
+            ],
+            "type": "string",
+            "description": "The account that receives.",
+            "format": "uuid"
+          },
+          "amount": {
+            "examples": [
+              40.00
+            ],
+            "type": "number",
+            "description": "The amount in euro.",
+            "format": "double"
+          },
+          "status": {
+            "description": "How far the transfer is.",
+            "examples": [
+              "Completed"
+            ],
+            "$ref": "#/components/schemas/BankingTransferStatus"
+          },
+          "startedAt": {
+            "examples": [
+              "2026-03-02T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it was started.",
+            "format": "date-time"
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`.",
+            "format": "int64"
+          }
+        },
+        "description": "A transfer and how far it is."
+      },
+      "BankingTransferStatus": {
+        "enum": [
+          "Withdrawing",
+          "Depositing",
+          "Completed",
+          "Refused",
+          "Expired",
+          "Refunding",
+          "Refunded",
+          "RefundRefused"
+        ],
+        "description": "Where a transfer is: Withdrawing → Depositing → Completed, or back through Refunding."
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -2930,281 +3705,6 @@
           }
         }
       },
-      "JsonPatchDocument": {
-        "type": "array",
-        "items": {
-          "oneOf": [
-            {
-              "required": [
-                "op",
-                "path",
-                "value"
-              ],
-              "type": "object",
-              "properties": {
-                "op": {
-                  "enum": [
-                    "add",
-                    "replace",
-                    "test"
-                  ],
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "value": { }
-              },
-              "additionalProperties": false
-            },
-            {
-              "required": [
-                "op",
-                "path",
-                "from"
-              ],
-              "type": "object",
-              "properties": {
-                "op": {
-                  "enum": [
-                    "move",
-                    "copy"
-                  ],
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                },
-                "from": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false
-            },
-            {
-              "required": [
-                "op",
-                "path"
-              ],
-              "type": "object",
-              "properties": {
-                "op": {
-                  "enum": [
-                    "remove"
-                  ],
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false
-            }
-          ]
-        }
-      },
-      "MoneyRequest": {
-        "required": [
-          "amount"
-        ],
-        "type": "object",
-        "properties": {
-          "amount": {
-            "examples": [
-              50.25
-            ],
-            "maximum": 1000000,
-            "minimum": 0.01,
-            "type": "number",
-            "description": "The amount in euro, in whole cents.",
-            "format": "double"
-          }
-        },
-        "description": "A deposit or a withdrawal."
-      },
-      "OpenAccountRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "examples": [
-              "Holiday savings"
-            ],
-            "maxLength": 128,
-            "pattern": "^[\\p{L}\\p{N} .'-]+$",
-            "type": "string",
-            "description": "The account's name."
-          }
-        },
-        "description": "Opens an account for a customer."
-      },
-      "PagedResultOfAccountListItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AccountListItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PagedResultOfAuditRecordItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuditRecordItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
-      "PagedResultOfCustomerLookupItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "examples": [
-              [ ]
-            ],
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CustomerLookupItem"
-            },
-            "description": "The items on this page."
-          },
-          "page": {
-            "examples": [
-              1
-            ],
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "examples": [
-              25
-            ],
-            "type": "integer",
-            "description": "The maximum number of items per page.",
-            "format": "int32"
-          },
-          "totalItems": {
-            "examples": [
-              42
-            ],
-            "type": "integer",
-            "description": "The number of items over all pages.",
-            "format": "int64"
-          },
-          "totalPages": {
-            "examples": [
-              2
-            ],
-            "type": "integer",
-            "description": "The number of pages, 0 when there are no items.",
-            "format": "int32"
-          }
-        },
-        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
-      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -3293,214 +3793,12 @@
           }
         }
       },
-      "RegisterCustomerRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "examples": [
-              "Ada Lovelace"
-            ],
-            "maxLength": 128,
-            "pattern": "^[\\p{L}\\p{M} .'-]+$",
-            "type": "string",
-            "description": "The customer's full name."
-          },
-          "onlineBankingUserId": {
-            "examples": [
-              "3f1c9a52-8e0b-4c7d-9a61-2b5e7d0c4f18"
-            ],
-            "maxLength": 128,
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The identity provider's user ID of the customer's own online banking login, if the customer has one."
-          }
-        },
-        "description": "Registers a customer."
-      },
-      "RenameAccountRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "examples": [
-              "Rainy day"
-            ],
-            "maxLength": 128,
-            "pattern": "^[\\p{L}\\p{N} .'-]+$",
-            "type": "string",
-            "description": "The new name."
-          }
-        },
-        "description": "Renames an account (`PUT` with `If-Match`)."
-      },
-      "RenameBranchRequest": {
-        "required": [
-          "slug",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "slug": {
-            "examples": [
-              "ghent-centre"
-            ],
-            "type": "string",
-            "description": "The readable name in URLs; the old one keeps redirecting."
-          },
-          "name": {
-            "examples": [
-              "Ghent Centre"
-            ],
-            "maxLength": 128,
-            "type": "string",
-            "description": "The name people read."
-          }
-        },
-        "description": "Changes the name and the slug of a branch."
-      },
-      "SetSanctionsApiKeyRequest": {
-        "required": [
-          "apiKey"
-        ],
-        "type": "object",
-        "properties": {
-          "apiKey": {
-            "examples": [
-              "the key from the screening provider"
-            ],
-            "maxLength": 256,
-            "type": "string",
-            "description": "The new key."
-          }
-        },
-        "description": "The bank's own key for the sanctions screening. No response ever returns it."
-      },
-      "StartTransferRequest": {
-        "required": [
-          "fromAccountId",
-          "toAccountId",
-          "amount"
-        ],
-        "type": "object",
-        "properties": {
-          "fromAccountId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The account that pays.",
-            "format": "uuid"
-          },
-          "toAccountId": {
-            "examples": [
-              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
-            ],
-            "type": "string",
-            "description": "The account that receives; another one than the paying account.",
-            "format": "uuid"
-          },
-          "amount": {
-            "examples": [
-              40.00
-            ],
-            "maximum": 1000000,
-            "minimum": 0.01,
-            "type": "number",
-            "description": "The amount in euro, in whole cents.",
-            "format": "double"
-          }
-        },
-        "description": "Moves money from one account to another."
-      },
-      "TransferResponse": {
-        "required": [
-          "transferId",
-          "fromAccountId",
-          "toAccountId",
-          "amount",
-          "status",
-          "startedAt",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "transferId": {
-            "examples": [
-              "0193a6f2-9e63-7f40-9d32-7b5e4c30af69"
-            ],
-            "type": "string",
-            "description": "The ID.",
-            "format": "uuid"
-          },
-          "fromAccountId": {
-            "examples": [
-              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
-            ],
-            "type": "string",
-            "description": "The account that pays.",
-            "format": "uuid"
-          },
-          "toAccountId": {
-            "examples": [
-              "0193a6f2-8d52-7e3f-8c21-6a4d3b2f9e58"
-            ],
-            "type": "string",
-            "description": "The account that receives.",
-            "format": "uuid"
-          },
-          "amount": {
-            "examples": [
-              40.00
-            ],
-            "type": "number",
-            "description": "The amount in euro.",
-            "format": "double"
-          },
-          "status": {
-            "description": "How far the transfer is.",
-            "examples": [
-              "Completed"
-            ],
-            "$ref": "#/components/schemas/TransferStatus"
-          },
-          "startedAt": {
-            "examples": [
-              "2026-03-02T09:00:00+00:00"
-            ],
-            "type": "string",
-            "description": "When it was started.",
-            "format": "date-time"
-          },
-          "version": {
-            "examples": [
-              3
-            ],
-            "type": "integer",
-            "description": "The version: the `ETag`.",
-            "format": "int64"
-          }
-        },
-        "description": "A transfer and how far it is."
-      },
-      "TransferStatus": {
+      "SortDirection": {
         "enum": [
-          "Withdrawing",
-          "Depositing",
-          "Completed",
-          "Refused",
-          "Expired",
-          "Refunding",
-          "Refunded",
-          "RefundRefused"
+          "Ascending",
+          "Descending"
         ],
-        "description": "Where a transfer is: Withdrawing → Depositing → Completed, or back through Refunding."
+        "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
       }
     }
   },

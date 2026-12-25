@@ -28,6 +28,7 @@ Moderato.Testing.Architecture.ModuleAssemblies.Infrastructure(params System.Refl
 Moderato.Testing.Architecture.ModuleAssemblies.Module(params System.Reflection.Assembly![]! assemblies) -> Moderato.Testing.Architecture.ModuleAssemblies!
 Moderato.Testing.Architecture.ModuleAssemblies.ModuleAssemblies() -> void
 Moderato.Testing.Architecture.ModuleConventions
+Moderato.Testing.Architecture.ModuleConventions.AuditKeysAreTranslated<TTexts>(System.Collections.Generic.IReadOnlyDictionary<string!, TTexts>! textsByLocale) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.BooleansUseVerbPrefix() -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.DomainErrorsAreDocumented(System.Collections.Generic.IEnumerable<string!>! documentedCodes) -> Moderato.Testing.Architecture.ModuleConventions!
 Moderato.Testing.Architecture.ModuleConventions.DomainErrorsAreTranslated<TKeys>(System.Collections.Generic.IReadOnlyDictionary<string!, TKeys>! translationKeysByLocale) -> Moderato.Testing.Architecture.ModuleConventions!

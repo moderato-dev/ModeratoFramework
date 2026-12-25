@@ -29,6 +29,20 @@ public sealed class ReadingAPageWithAProjection(
         Assert.Equal(["Product 4", "Product 5", "Product 6"], page.Items.Select(p => p.Name));
     }
 
+    [Theory]
+    [InlineData(SortDirection.Ascending, "Product 1")]
+    [InlineData(SortDirection.Descending, "Product 7")]
+    public async Task Orders_by_the_chosen_column_in_the_chosen_direction(SortDirection direction, string first)
+    {
+        await using var db = database.CreateContext();
+
+        var page = await db.Products.AsNoTracking()
+            .OrderBy(p => p.PriceInCents, direction).ThenBy(p => p.Id)
+            .ToPagedResultAsync(new PageRequest { PageSize = 1 }, p => new ProductListItem(p.Id, p.Name), Cancellation);
+
+        Assert.Equal(first, Assert.Single(page.Items).Name);
+    }
+
     [Fact]
     public async Task Counts_all_matching_items_not_only_the_page()
     {

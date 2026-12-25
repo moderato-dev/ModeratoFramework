@@ -6,6 +6,7 @@ export {
   type ApiRequestInfo,
   type ApiRequestInit,
 } from './fetch.js';
+export { fetchWithProgress, type ApiTransport, type ApiUpload } from './transport.js';
 export {
   ApiProblem,
   isApiProblem,
@@ -20,6 +21,7 @@ export {
   normalizePageRequest,
   pageRange,
   paginationOf,
+  sortDirectionOf,
   type PagedResult,
   type PageRequest,
 } from './paging.js';

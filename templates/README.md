@@ -31,5 +31,5 @@ A new app in one command: `dnx Moderato.Cli new <App>` (installs the templates b
 
 ## Frontend of the app template
 - Until the first release, or to try unreleased changes: pack `@moderato-dev/*` with `node scripts/pack-local-js.mjs` (tarballs in `.npm-local/`, like `.nuget-local/`) and generate with `dotnet new moderato-app -n <App> --auth fake --tenant-resolvers path --tenant-catalog configuration --user-scope provider --local-feed <.nuget-local> --local-js <.npm-local>`. The app's `package.json` then carries `pnpm.overrides` (`file:` tarballs, absolute POSIX path: works on Windows and Linux) and `.npmrc` has no registry; without `--local-js` `.npmrc` points `@moderato-dev` at GitHub Packages (ADR-0013).
-- First run: `dotnet build` (writes the OpenAPI document), `pnpm install`, `pnpm api:generate`, `pnpm build`. Dev: `pnpm --filter @<app>/web dev` with the host on `https://localhost:7180`.
+- First run: `dotnet build` (writes the OpenAPI documents), `pnpm install`, `pnpm api:generate`, `pnpm build`. Dev: `pnpm --filter @<app>/web dev` with the host on `https://localhost:7180`.
 - The host serves `src/web/dist`: [Moderato.Templates](../claude/plugins/moderato-dotnet/skills/packages/references/Moderato.Templates.md).

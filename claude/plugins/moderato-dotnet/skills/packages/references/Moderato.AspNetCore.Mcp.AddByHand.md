@@ -23,7 +23,7 @@ builder.AddModeratoIdentity();
 - Add `identity` to the `AuditedModules(...)` of the audit module.
 
 ## 2. The app is its own authorization server
-[Moderato.Modules.AuthorizationServer](Moderato.Modules.AuthorizationServer.md#install), all steps: host, Migrator (`.AddAuthorizationServer()`), and `connectSteps` on the sign-in pages. Choose the permission groups, which AI products may connect, how long consent and tokens last. Production needs certificates.
+[Moderato.Modules.AuthorizationServer](Moderato.Modules.AuthorizationServer.md#install), all steps: host, Migrator (`.AddAuthorizationServer()`), and `connectSteps` on the sign-in pages. Choose the permission groups (`PermissionEffect`: `using Moderato.AspNetCore.Endpoints;`), which AI products may connect, how long consent and tokens last. Production needs certificates.
 
 ## 3. The endpoint and the tools
 1. [Install](Moderato.AspNetCore.Mcp.md#install): `AddModeratoMcp()`, and `app.MapModeratoMcp("/mcp", mcp => mcp.AddModules())` after `UseModerato()`.

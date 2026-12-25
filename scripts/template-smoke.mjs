@@ -48,8 +48,8 @@ const features = [
   { name: 'FindProducts', aggregate: 'Product', area: 'Products', kind: 'lookup', action: 'find' },
 ];
 
-const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
-const MODULE_CONVENTION_TESTS = 19;   // the convention test classes moderato-module adds to the app
+const APP_TESTS = 6 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 6 (API 3, OpenAPI drift 1, a document per module 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
+const MODULE_CONVENTION_TESTS = 20;   // the convention test classes moderato-module adds to the app
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -215,6 +215,12 @@ try {
         writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${code}`, text));
       }
     }
+    if (kind === 'command') {   // and so does its audit key
+      for (const locale of ['en', 'nl']) {
+        const file = noSignInModule(`${WORDS_MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
+        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `audit.${kebab(`${aggregate}s`)}.${kebab(feature)}`, feature));
+      }
+    }
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
@@ -320,7 +326,8 @@ try {
         : [`${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`, 'Not allowed.', 'Non autorisé.'];
       for (const [locale, text] of [['en', en], ['fr', fr]]) {   // the app's languages: en,fr (languages.json)
         const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
-        write(file, addTranslation(read(...file), key, text));
+        const withError = addTranslation(read(...file), key, text);
+        write(file, feature.kind === 'command' ? addTranslation(withError, `audit.${kebab(feature.area)}.${kebab(feature.name)}`, feature.name) : withError);
       }
     }
   }
@@ -331,10 +338,11 @@ try {
     if (existsSync(join(app, 'src', MODULE, `${MODULE}.Domain.Tests`, 'Products', `${name}Rules.cs`))) throw new Error(`${name}: a read has no domain test (#57)`);
   }
 
-  step('frontend: install, generate the API client from the host OpenAPI document');
+  step('frontend: install, generate the API client from the module documents of the host');
   pnpm(['install', '--no-frozen-lockfile', '--prefer-offline']);
-  const apiDocument = read('src', `${APP}.Host`, 'openapi', `${APP}.Host.json`);
-  if (!apiDocument.includes('"paths"')) throw new Error('The host did not write its OpenAPI document at build.');
+  const apiFile = ['src', `${APP}.Host`, 'openapi', `${kebab(MODULE)}.json`];
+  const apiDocument = read(...apiFile);
+  if (!apiDocument.includes('"paths"')) throw new Error('The host did not write the OpenAPI document of the module at build.');
   // The generators' tests check the generated pages against these operations: a changed feature template must reach them (#188).
   for (const [kind, operationId] of [['query', 'ListProducts'], ['get', 'GetProduct']]) {
     const fixtureFile = join(root, 'src', 'web', 'packages', 'generators', 'test', 'fixtures', `moderato-feature-${kind}.openapi.json`);
@@ -349,9 +357,9 @@ try {
   pnpm(['api:generate']);
   pnpm(['api:check']);
   console.log('   api: client generated, no drift');
-  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument.replace('"paths": {', '"paths": {\n    "/smoke-drift": { "get": { "responses": { "200": { "description": "OK" } } } },'));
+  write(apiFile, apiDocument.replace('"paths": {', '"paths": {\n    "/smoke-drift": { "get": { "responses": { "200": { "description": "OK" } } } },'));
   run(isWindows ? 'pnpm.cmd' : 'pnpm', ['api:check'], { cwd: app, shell: isWindows, expectFailure: true });
-  write(['src', `${APP}.Host`, 'openapi', `${APP}.Host.json`], apiDocument);
+  write(apiFile, apiDocument);
   console.log('   api: a changed OpenAPI document is reported as drift, as designed');
 
   step(`pnpm gen:feature --args ${FRONTEND_FEATURE} ${MODULE}`);

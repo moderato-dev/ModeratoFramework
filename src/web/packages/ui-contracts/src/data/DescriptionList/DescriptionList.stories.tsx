@@ -17,3 +17,12 @@ export const DescriptionListStory: Story = {
     />
   ),
 };
+export const Phone: Story = {
+  render: () => (
+    <div style={{ width: '16rem' }}>
+      <DescriptionList
+        items={[{ term: 'Session', description: '01JGXQ7K4M9R2T5V8W1Y3Z6B0CDEFGHJKMNPQRSTVWXYZ' }]}
+      />
+    </div>
+  ),
+};

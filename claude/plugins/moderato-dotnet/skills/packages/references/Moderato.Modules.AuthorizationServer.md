@@ -15,7 +15,7 @@ builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
     .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
         newVersionMakesTokensAfter: TimeSpan.FromDays(30))
-    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read, ReservationsPermissions.Read)
+    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read, ReservationsPermissions.Read)   // PermissionEffect: using Moderato.AspNetCore.Endpoints;
     .AddPermissionGroup("propose", PermissionEffect.Changes, ReservationsPermissions.OrdersPropose)
     .UseMcpClients(mcp =>   // which AI products may connect: required, no default
     {

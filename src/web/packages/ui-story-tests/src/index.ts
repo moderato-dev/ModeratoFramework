@@ -21,8 +21,12 @@ export async function storyTests(packageDir: string): Promise<ViteUserConfig> {
   });
   return {
     plugins: await storybookTest({ configDir: join(packageDir, '.storybook') }),
-    // Known before the first story: a package found later reloads the page and fails the story.
-    optimizeDeps: { entries: [join(packageDir, 'src/index.ts')] },
+    optimizeDeps: {
+      // Known before the first story: a package found later reloads the page and fails the story.
+      entries: [join(packageDir, 'src/index.ts')],
+      // React Aria draws every virtualized row under NODE_ENV `test`, unless this is set.
+      rolldownOptions: { transform: { define: { 'process.env.VIRT_ON': '"true"' } } },
+    },
     test: {
       name: 'stories',
       // The Storybook plugin turns writing off; the server writes the screenshots.

@@ -5,7 +5,7 @@
 }
 
 .field {
-  @apply flex flex-col gap-1;
+  @apply flex max-w-field flex-col gap-1;
 }
 .field__label {
   @apply text-sm font-medium text-text;

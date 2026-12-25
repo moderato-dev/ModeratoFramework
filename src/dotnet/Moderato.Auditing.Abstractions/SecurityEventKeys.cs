@@ -29,10 +29,11 @@ public static class SecurityEventKeys
     /// <summary>A key was revoked.</summary>
     public const string KeyRevoked = "audit.security.key-revoked";
 
-    /// <summary>A user gave an application access.</summary>
+    /// <summary>A user gave an application access: <c>{application}</c> (its client id), <c>{groups}</c>, separated by
+    /// spaces.</summary>
     public const string ConsentGiven = "audit.security.consent-given";
 
-    /// <summary>A user took the access of an application away.</summary>
+    /// <summary>A user took the access of an application away: <c>{application}</c>.</summary>
     public const string ConsentWithdrawn = "audit.security.consent-withdrawn";
 
     /// <summary>A tenant was suspended.</summary>

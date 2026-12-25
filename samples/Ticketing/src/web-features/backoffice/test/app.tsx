@@ -12,6 +12,7 @@ export const soon = new Date(Date.now() + 86_400_000).toISOString();
 interface Call {
   method: string;
   path: string;
+  search: Record<string, string>;
   headers: Headers;
   body: unknown;
 }
@@ -37,11 +38,12 @@ export function fakeHost(overrides: { performanceState?: string; payments?: unkn
     version: 4,
   });
   async function fetch(request: Request): Promise<Response> {
-    const { pathname: path } = new URL(request.url);
+    const { pathname: path, searchParams } = new URL(request.url);
     const text = request.method === 'GET' ? '' : await request.clone().text();
     calls.push({
       method: request.method,
       path,
+      search: Object.fromEntries(searchParams),
       headers: request.headers,
       body: text ? (JSON.parse(text) as unknown) : undefined,
     });

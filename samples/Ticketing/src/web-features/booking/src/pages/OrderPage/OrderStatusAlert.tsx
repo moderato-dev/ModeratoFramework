@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { Alert } from '@moderato-dev/ui-contracts/components';
-import type * as Model from '@ticketing/api/model';
+import type * as Model from '@ticketing/api/reservations';
 
 export function OrderStatusAlert({ order }: { order: Model.OrderResponse }) {
   const { t } = useTranslation('booking');

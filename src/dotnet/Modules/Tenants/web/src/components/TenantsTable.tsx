@@ -1,7 +1,7 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import { EmptyState, Link, Table } from '@moderato-dev/ui-contracts/components';
-import type { TenantListItem } from '../api/generated/model/index.js';
+import type { TenantListItem } from '../api/generated/tenants/index.js';
 import { TenantStatusBadge } from './TenantStatusBadge.js';
 
 export function TenantsTable({
