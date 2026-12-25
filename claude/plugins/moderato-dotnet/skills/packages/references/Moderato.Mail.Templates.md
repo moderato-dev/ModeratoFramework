@@ -37,9 +37,9 @@ public sealed record OrderPlaced(string Number, string Link, IReadOnlyList<Order
 |-|-|
 |Placeholders|Fluid `{{ name }}`, `{% for %}`, `{% if %}`, filters. Model properties by their camelCase name; always available: `app`, `tenant`, `recipient`, `links`, `sender`, `date`, `branding`|
 |Sandbox|Only public properties of the model graph and the context records; no includes, no code. Anything else is empty|
-|Escaping|Every string value is escaped: a value is never Markdown or HTML (no injected links, tags or formatting). Author text stays as written|
-|Markdown|No raw HTML. Links: http, https, mailto, tel only. The plain text version comes from the same Markdown (links as `text (url)`)|
-|Blocks|`::: button` (one link), `::: box` (highlighted), `::: details` (a table); colours from the layout, checked in several mail programs. Admins use the same|
+|Escaping|Every value (strings, typed values, `Uri`) is escaped as it is written out: never Markdown or HTML (no injected links, tags or formatting); comparisons in `{% if %}` see the real value. Author text stays as written|
+|Markdown|No raw HTML. Links and `<autolinks>`: http, https, mailto, tel only. The plain text version comes from the same Markdown (links as `text (url)`)|
+|Blocks|`::: button` (one link), `::: box` (highlighted), `::: details` (a table); colours from the options and tenant brand for every layout (also your own). Mailpit HTML check (2026-12-25): 94% supported, 5% partial, 1% unsupported (`border-radius`, `<body>` styles); real mail program check not run yet (#351). Admins use the same|
 |Layout|`IMailLayout` (header, footer, branding; tenant `logo` https URL and `color` `#rrggbb`); a notification footer links to the notification preferences. Register your own to replace the default|
 |Contract|`MailTemplateCatalog.All()`: name, description, kind and model fields of every type, plus `ContextVariables`: for editors (autocomplete, validation, preview)|
 |HTML in code|A type without `IMarkdownMail` keeps its own `Render`: whole HTML, no layout. `MailContent` rejects an empty plain text, so a missing one fails the first test of the mail|

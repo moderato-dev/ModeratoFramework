@@ -31,7 +31,7 @@ Section `Moderato:Mail`.
 |`MailDelivery.DeliverAsync(payload)`|`Sent`, `Dropped` (too late, logged) or `Throttled` (`RetryAfter`); a failure throws `MailSendException` with the mail type and the kind of failure, never mail data|
 |`IMailRenderer`|Writes the mail; default calls `template.Render`; the templates package replaces it|
 |`IMailUnsubscribeHandler`, `MailUnsubscribeTokens`|Optional notifications get `List-Unsubscribe` (one click, RFC 8058); the handler switches the mail off; endpoint in [Moderato.AspNetCore.Mail](Moderato.AspNetCore.Mail.md). Required for any optional notification type|
-|`IMailAttachmentSource`|Reads `MailAttachmentRef` files when sending; default: the host's `IFiles`, `Clean` files only (a file not clean yet fails the attempt, so the job tries again)|
+|`IMailAttachmentSource`|Reads `MailAttachmentRef` files when sending; default: the keyed, scoped `IFiles` of `MailAttachmentRef.Module`, opened in a scope of the mail's tenant (`OpenAsync(file, tenantId, ct)`), `Clean` files only (a file not clean yet fails the attempt, so the job tries again)|
 |`IMailTenantSource`|Optional: tenant name, slug and branding for the `Tenant` variable|
 |`IMailVault`|Encrypts waiting mails; Data Protection in [Moderato.Mail.Messaging](Moderato.Mail.Messaging.md)|
 

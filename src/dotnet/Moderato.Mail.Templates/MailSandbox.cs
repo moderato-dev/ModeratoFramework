@@ -1,20 +1,20 @@
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
-using System.Text;
+using System.Text.Encodings.Web;
 using Fluid;
-using Fluid.Values;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Mail.Templates;
 
 // Fluid, sandboxed (ML-13): only public properties of the model graph and context records, no includes or code.
-// Strings are escaped as they enter the template (ML-23): a value is never Markdown or HTML.
+// Every value is escaped as it is written out (ML-23): a value is never Markdown or HTML. Not on the way in, so
+// comparisons in the template still see the real value.
 internal sealed class MailSandbox
 {
     private static readonly FluidParser Parser = new();
-    private readonly TemplateOptions _markdown = Options(isEscaping: true);
-    private readonly TemplateOptions _plain = Options(isEscaping: false);
+    private readonly TemplateOptions _markdown = Options();
+    private readonly TemplateOptions _plain = Options();
 
     public MailSandbox(IEnumerable<Type> modelTypes)
     {
@@ -33,17 +33,18 @@ internal sealed class MailSandbox
     }
 
     public async Task<string> RenderMarkdownAsync(string source, MailContext context, IMailTemplate model) =>
-        await RenderAsync(_markdown, source, context, model).ConfigureAwait(false);
+        await RenderAsync(_markdown, MarkdownEncoder.Instance, source, context, model).ConfigureAwait(false);
 
     // The subject: plain text, one line.
     public async Task<string> RenderSubjectAsync(string source, MailContext context, IMailTemplate model)
     {
-        var subject = await RenderAsync(_plain, source, context, model).ConfigureAwait(false);
+        var subject = await RenderAsync(_plain, NullEncoder.Default, source, context, model).ConfigureAwait(false);
         return string.Join(' ', subject.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)).Trim();
     }
 
     private static async Task<string> RenderAsync(
         TemplateOptions options,
+        TextEncoder encoder,
         string source,
         MailContext context,
         IMailTemplate model)
@@ -65,22 +66,16 @@ internal sealed class MailSandbox
         fluid.SetValue("sender", context.Sender);
         fluid.SetValue("date", context.SendDate);
         fluid.SetValue("branding", context.Tenant?.Branding ?? new Dictionary<string, string>());
-        return await template.RenderAsync(fluid, NullEncoder.Default).ConfigureAwait(false);
+        return await template.RenderAsync(fluid, encoder).ConfigureAwait(false);
     }
 
-    private static TemplateOptions Options(bool isEscaping)
+    private static TemplateOptions Options()
     {
         var options = new TemplateOptions { MemberAccessStrategy = new DefaultMemberAccessStrategy() };
         options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
         options.FileProvider = null;
-        if (isEscaping)
-            options.ValueConverters.Add(Escaped);
-
         return options;
     }
-
-    private static object? Escaped(object value) =>
-        value is string text ? new StringValue(MailEscaping.Escape(text)) : null;
 
     // The type and, recursively, the types of its properties (lists and nullables unwrapped).
     private static void Allow(TemplateOptions options, HashSet<Type> allowed, Type type)
@@ -117,26 +112,43 @@ internal sealed class MailSandbox
         string.Create(CultureInfo.InvariantCulture, $"{char.ToLowerInvariant(name[0])}{name[1..]}");
 }
 
-internal static class MailEscaping
+// Backslash-escapes every ASCII punctuation character: valid Markdown for all of them, and the plain text version
+// unescapes them again.
+internal sealed class MarkdownEncoder : TextEncoder
 {
-    // Every ASCII punctuation character is backslash-escaped: valid Markdown for all of them, and the plain text
-    // version unescapes them again.
-    public static string Escape(string text)
+    public static MarkdownEncoder Instance { get; } = new();
+
+    public override int MaxOutputCharactersPerInputCharacter => 2;
+
+    public override bool WillEncode(int unicodeScalar) =>
+        unicodeScalar is > ' ' and < 0x7F && !char.IsAsciiLetterOrDigit((char)unicodeScalar);
+
+    public override unsafe int FindFirstCharacterToEncode(char* text, int textLength)
     {
-        var escaped = new StringBuilder(text.Length + 8);
-        foreach (var character in text)
+        for (var i = 0; i < textLength; i++)
         {
-            if (char.IsAsciiLetterOrDigit(character) || !char.IsAscii(character) || char.IsWhiteSpace(character)
-                || char.IsControl(character))
-            {
-                escaped.Append(character);
-            }
-            else
-            {
-                escaped.Append('\\').Append(character);
-            }
+            if (WillEncode(text[i]))
+                return i;
         }
 
-        return escaped.ToString();
+        return -1;
+    }
+
+    public override unsafe bool TryEncodeUnicodeScalar(
+        int unicodeScalar,
+        char* buffer,
+        int bufferLength,
+        out int numberOfCharactersWritten)
+    {
+        if (bufferLength < 2)
+        {
+            numberOfCharactersWritten = 0;
+            return false;
+        }
+
+        buffer[0] = '\\';
+        buffer[1] = (char)unicodeScalar;
+        numberOfCharactersWritten = 2;
+        return true;
     }
 }

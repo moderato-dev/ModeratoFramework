@@ -10,7 +10,7 @@ using Markdig.Syntax.Inlines;
 namespace Moderato.Mail.Templates;
 
 // Markdown to the HTML and the plain text of a mail. No raw HTML (ML-23); only http, https, mailto and tel links.
-// Building blocks, also for admins: ::: button, ::: box and ::: details (a table), checked in several mail programs.
+// Building blocks, also for admins: ::: button, ::: box and ::: details (a table).
 internal static class MailMarkdown
 {
     private static readonly string[] Schemes = ["http", "https", "mailto", "tel"];
@@ -27,6 +27,12 @@ internal static class MailMarkdown
         foreach (var link in document.Descendants<LinkInline>())
         {
             if (!IsSafe(link.Url))
+                link.Url = "";
+        }
+
+        foreach (var link in document.Descendants<AutolinkInline>())
+        {
+            if (!link.IsEmail && !IsSafe(link.Url))
                 link.Url = "";
         }
 
@@ -170,6 +176,9 @@ internal static class MailMarkdown
                         text.Append(label);
                         if (!link.IsImage && !string.IsNullOrEmpty(link.Url) && label != link.Url)
                             text.Append(" (").Append(link.Url).Append(')');
+                        break;
+                    case AutolinkInline autolink:
+                        text.Append(autolink.Url);
                         break;
                     case ContainerInline inner:
                         text.Append(Inlines(inner));

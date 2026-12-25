@@ -34,11 +34,13 @@ Moderato.Mail.Abstractions.MailApp.Url.get -> System.Uri!
 Moderato.Mail.Abstractions.MailApp.Url.init -> void
 Moderato.Mail.Abstractions.MailAttachmentRef
 Moderato.Mail.Abstractions.MailAttachmentRef.<Clone>$() -> Moderato.Mail.Abstractions.MailAttachmentRef!
-Moderato.Mail.Abstractions.MailAttachmentRef.Deconstruct(out string! OwnerType, out string! OwnerId, out System.Guid FileId) -> void
+Moderato.Mail.Abstractions.MailAttachmentRef.Deconstruct(out string! Module, out string! OwnerType, out string! OwnerId, out System.Guid FileId) -> void
 Moderato.Mail.Abstractions.MailAttachmentRef.Equals(Moderato.Mail.Abstractions.MailAttachmentRef? other) -> bool
 Moderato.Mail.Abstractions.MailAttachmentRef.FileId.get -> System.Guid
 Moderato.Mail.Abstractions.MailAttachmentRef.FileId.init -> void
-Moderato.Mail.Abstractions.MailAttachmentRef.MailAttachmentRef(string! OwnerType, string! OwnerId, System.Guid FileId) -> void
+Moderato.Mail.Abstractions.MailAttachmentRef.MailAttachmentRef(string! Module, string! OwnerType, string! OwnerId, System.Guid FileId) -> void
+Moderato.Mail.Abstractions.MailAttachmentRef.Module.get -> string!
+Moderato.Mail.Abstractions.MailAttachmentRef.Module.init -> void
 Moderato.Mail.Abstractions.MailAttachmentRef.OwnerId.get -> string!
 Moderato.Mail.Abstractions.MailAttachmentRef.OwnerId.init -> void
 Moderato.Mail.Abstractions.MailAttachmentRef.OwnerType.get -> string!

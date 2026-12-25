@@ -23,7 +23,8 @@ internal sealed class MailTransportCheck(
                 + "register your own IMailTransport. There is no default.");
         }
 
-        if (services.GetService<IMailUnsubscribeHandler>() is null
+        // The handler is usually scoped (a DbContext): ask the registrations, not the root provider (ValidateScopes).
+        if (services.GetService<IServiceProviderIsService>()?.IsService(typeof(IMailUnsubscribeHandler)) != true
             && templates.Registrations.Any(r => r is { Kind: MailKind.Notification, IsRequired: false }))
         {
             throw new InvalidOperationException(

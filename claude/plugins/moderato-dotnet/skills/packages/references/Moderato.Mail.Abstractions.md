@@ -24,7 +24,7 @@ mail.To(MailRecipient.User(user.Id, user.Email, user.Name)).UseTemplate(new Rese
 |-|-|
 |`IMailTemplate<TSelf>`|A mail type: record = the data of one mail; `Name`, `Description`, `LatestSendTime`, `Kind`, `IsRequired` (a notification the user cannot switch off), `Render(context)`|
 |`IMarkdownMail`|A mail type written in Markdown with Fluid placeholders, `Text(language)`; rendered by [Moderato.Mail.Templates](Moderato.Mail.Templates.md)|
-|`MailBuilder`|`UseTemplate(model)`, `From(sender)`, `InLanguage(code)`, `Attach(MailAttachmentRef)` (a `Clean` file of the files package), `Queue()`|
+|`MailBuilder`|`UseTemplate(model)`, `From(sender)`, `InLanguage(code)`, `Attach(MailAttachmentRef(module, ownerType, ownerId, fileId))` (a `Clean` file of the files package; `module` = key of its `IFiles`), `Queue()`|
 |`MailSender`|`System` (default), `Named("support")`, `OnBehalfOf(user)`: the user is only Reply-To, never From|
 |`MailKind`|`Transactional` (audited) or `Notification` (not)|
 |`MailContext`|Always available: `App`, `Tenant`, `Recipient` (name, language, time zone), `Links`, `SendDate`, `Sender`|

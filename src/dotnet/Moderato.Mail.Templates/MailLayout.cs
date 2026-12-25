@@ -54,7 +54,7 @@ public sealed record MailStyle(
     string Box
 );
 
-internal sealed partial class DefaultMailLayout(
+internal sealed class DefaultMailLayout(
     Microsoft.Extensions.Options.IOptions<MailLayoutOptions> options
 ) : IMailLayout
 {
@@ -95,11 +95,14 @@ internal sealed partial class DefaultMailLayout(
             : "";
         return $"{bodyText.TrimEnd()}\n\n--\n{name}{(footer.Length > 0 ? $"\n{footer}" : "")}{preferences}\n";
     }
+}
 
+// The colours of every layout, also an app's own: from the options and the tenant's branding.
+internal static partial class MailStyles
+{
     // A tenant's colour only when it is a plain hex colour: it ends up in a style attribute.
-    public MailStyle StyleOf(MailContext context)
+    public static MailStyle Of(MailLayoutOptions settings, MailContext context)
     {
-        var settings = options.Value;
         var brand = context.Tenant?.Branding.TryGetValue("color", out var color) == true && HexColor().IsMatch(color)
             ? color
             : settings.BrandColor;

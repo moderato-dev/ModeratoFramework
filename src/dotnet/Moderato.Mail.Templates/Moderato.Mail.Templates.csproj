@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>For the host: writes mails from Markdown with sandboxed Fluid placeholders inside a code-owned master layout, with ready building blocks (AddModeratoMailTemplates; ADR-0070).</Description>
   </PropertyGroup>
   <ItemGroup>

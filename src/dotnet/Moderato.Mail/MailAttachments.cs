@@ -2,6 +2,8 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Files.Abstractions;
 using Moderato.Mail.Abstractions;
+using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Mail;
 
@@ -10,24 +12,48 @@ public interface IMailAttachmentSource
 {
     /// <summary>Reads one file.</summary>
     /// <param name="file">The reference.</param>
+    /// <param name="tenantId">The tenant the mail was queued in, or <see langword="null"/> for the host scope.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The attachment.</returns>
     /// <exception cref="MailSendException">Missing or not <c>Clean</c> yet: the job tries again.</exception>
-    Task<OutgoingAttachment> OpenAsync(MailAttachmentRef file, CancellationToken cancellationToken);
+    Task<OutgoingAttachment> OpenAsync(MailAttachmentRef file, Guid? tenantId, CancellationToken cancellationToken);
 }
 
-// Files of the files package: only Clean ones (ADR-0059, ML-19). IFiles is the host's, found when a mail has files.
+// Files of the files package: only Clean ones (ADR-0059, ML-19). IFiles is keyed per module and scoped: open a scope
+// in the mail's tenant and ask for the module's.
 internal sealed class FilesMailAttachmentSource(
-    IServiceProvider services
+    IServiceScopeFactory scopes
 ) : IMailAttachmentSource
 {
     private static readonly HttpClient Storage = new();
 
-    [SuppressMessage("Maintainability", "CA1508", Justification = "False positive on the FileDownload union.")]
-    public async Task<OutgoingAttachment> OpenAsync(MailAttachmentRef file, CancellationToken cancellationToken)
+    public async Task<OutgoingAttachment> OpenAsync(
+        MailAttachmentRef file,
+        Guid? tenantId,
+        CancellationToken cancellationToken)
     {
-        var files = services.GetService<IFiles>()
-            ?? throw new MailSendException("A mail has attachments but no files package is registered.");
+        var scope = scopes.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            if (tenantId is { } tenant)
+            {
+                var accessor = scope.ServiceProvider.GetService<TenantContextAccessor>()
+                    ?? throw new MailSendException("A tenant mail has attachments but no tenant scope is possible.");
+                accessor.Set(new TenantId(tenant));
+            }
+
+            var files = scope.ServiceProvider.GetKeyedService<IFiles>(file.Module)
+                ?? throw new MailSendException("A mail has attachments but its files module is not registered.");
+            return await ReadAsync(files, file, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    [SuppressMessage("Maintainability", "CA1508", Justification = "False positive on the FileDownload union.")]
+    private static async Task<OutgoingAttachment> ReadAsync(
+        IFiles files,
+        MailAttachmentRef file,
+        CancellationToken cancellationToken)
+    {
         var owner = new FileOwner(file.OwnerType, file.OwnerId);
         var delivered = await files.DownloadAsync(owner, file.FileId, cancellationToken).ConfigureAwait(false);
         if (delivered is null || delivered.Download is FileMissing)

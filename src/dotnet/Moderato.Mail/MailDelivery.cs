@@ -188,7 +188,7 @@ public sealed class MailDelivery(
             ReplyToName = sender.ReplyTo?.DisplayName,
             Html = content.Html,
             ListUnsubscribe = registration is { Kind: MailKind.Notification, IsRequired: false }
-                ? unsubscribe?.Create(recipient, mail.Template)
+                ? unsubscribe?.Create(recipient, mail.Template, mail.TenantId)
                 : null,
             Attachments = await OpenAttachmentsAsync(mail, cancellationToken).ConfigureAwait(false),
         };
@@ -205,7 +205,7 @@ public sealed class MailDelivery(
             ?? throw new MailSendException("A mail has attachments but no attachment source is registered.");
         var opened = new List<OutgoingAttachment>(mail.Attachments.Count);
         foreach (var file in mail.Attachments)
-            opened.Add(await source.OpenAsync(file, cancellationToken).ConfigureAwait(false));
+            opened.Add(await source.OpenAsync(file, mail.TenantId, cancellationToken).ConfigureAwait(false));
 
         return opened;
     }

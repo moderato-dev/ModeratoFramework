@@ -6,7 +6,8 @@ namespace Moderato.Mail.Templates;
 // keeps its own Render and gets no layout.
 internal sealed class MarkdownMailRenderer(
     MailSandbox sandbox,
-    IMailLayout layout
+    IMailLayout layout,
+    Microsoft.Extensions.Options.IOptions<MailLayoutOptions> layoutOptions
 ) : IMailRenderer
 {
     public async Task<MailContent> RenderAsync(
@@ -18,9 +19,7 @@ internal sealed class MarkdownMailRenderer(
             return mailType.Render(context);
 
         var text = markdown.Text(context.Recipient.Language);
-        var style = layout is DefaultMailLayout standard
-            ? standard.StyleOf(context)
-            : new MailStyle("#2563eb", "#1f2937", "#f3f4f6", "#eff6ff");
+        var style = MailStyles.Of(layoutOptions.Value, context);
         var subject = await sandbox.RenderSubjectAsync(text.Subject, context, mailType).ConfigureAwait(false);
         var body = await sandbox.RenderMarkdownAsync(text.Body, context, mailType).ConfigureAwait(false);
         var (html, plain) = MailMarkdown.Convert(body, style);

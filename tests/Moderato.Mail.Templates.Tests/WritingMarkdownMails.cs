@@ -61,6 +61,54 @@ public sealed class WritingMarkdownMails
     }
 
     [Fact]
+    public async Task A_strongly_typed_value_and_a_uri_are_never_markdown_either()
+    {
+        const string evil = "[x](https://evil.test)";
+        var mail = await RenderAsync(new Typed("ok", new Code(evil), new Uri("https://a.test/?q=" + evil)));
+
+        Assert.DoesNotContain("href=\"https://evil.test", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<a ", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("[x](https://evil.test)", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_comparison_in_the_template_sees_the_real_value_not_an_escaped_one()
+    {
+        var mail = await RenderAsync(new Typed("in-progress", new Code("c"), new Uri("https://a.test")));
+
+        Assert.Contains("RUNNING", mail.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("OTHER", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_autolink_to_a_script_is_removed_and_a_safe_one_stays_in_the_plain_text()
+    {
+        var mail = await RenderAsync(new Raw("<javascript:alert(1)> and <https://a.test/x> and <tim@a.test>"));
+
+        Assert.DoesNotContain("javascript:", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://a.test/x\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("https://a.test/x", mail.Text, StringComparison.Ordinal);
+        Assert.Contains("mailto:tim@a.test", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_own_layout_still_gets_the_colours_of_the_options_and_the_tenant()
+    {
+        var tenant = new MailTenant(Guid.NewGuid(), "Acme", "acme")
+        {
+            Branding = new Dictionary<string, string> { ["color"] = "#112233" },
+        };
+        var body = new Raw("::: button\n[Go](https://app.test)\n:::\n\n::: box\nHi\n:::");
+
+        var plain = await RenderAsync(body, extra: s => s.AddSingleton<IMailLayout, OwnLayout>()
+            .Configure<MailLayoutOptions>(o => o.BoxColor = "#abcdef"));
+        var branded = await RenderAsync(body, tenant, s => s.AddSingleton<IMailLayout, OwnLayout>());
+
+        Assert.Contains("background:#abcdef", plain.Html, StringComparison.Ordinal);
+        Assert.Contains("background:#112233", branded.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_subject_is_one_line()
     {
         var mail = await RenderAsync(new Welcome("Tim\r\nBcc: evil@x.test", "x"));
@@ -158,7 +206,7 @@ public sealed class WritingMarkdownMails
     [Fact]
     public void Each_mail_type_declares_its_model_contract()
     {
-        var catalog = Provider(new Welcome("Tim", "x")).GetRequiredService<MailTemplateCatalog>();
+        var catalog = Provider().GetRequiredService<MailTemplateCatalog>();
 
         var welcome = Assert.Single(catalog.All(), m => m.Name == "app.welcome");
         Assert.Equal("Sent to a new user.", welcome.Description);
@@ -168,7 +216,7 @@ public sealed class WritingMarkdownMails
         Assert.Contains(catalog.All(), m => m is { Name: "app.digest", Kind: MailKind.Notification });
     }
 
-    private static ServiceProvider Provider(IMailTemplate? _ = null)
+    private static ServiceProvider Provider(Action<IServiceCollection>? extra = null)
     {
         var services = new ServiceCollection();
         services.AddModeratoMail(configure: o =>
@@ -181,13 +229,17 @@ public sealed class WritingMarkdownMails
         services.AddMailTemplate<Raw>();
         services.AddMailTemplate<Digest>();
         services.AddMailTemplate<CodeMail>();
+        services.AddMailTemplate<Typed>();
+        extra?.Invoke(services);
         services.AddModeratoMailTemplates();
         return services.BuildServiceProvider();
     }
 
-    private static async Task<MailContent> RenderAsync(IMailTemplate mail, MailTenant? tenant = null)
+    private static async Task<MailContent> RenderAsync(IMailTemplate mail,
+        MailTenant? tenant = null,
+        Action<IServiceCollection>? extra = null)
     {
-        using var provider = Provider();
+        using var provider = Provider(extra);
         var context = new MailContext(
             new MailApp("Test App", new Uri("https://app.test")),
             tenant,
@@ -234,6 +286,29 @@ public sealed class WritingMarkdownMails
         MarkdownMailText IMarkdownMail.Text(string language) => new("Digest", "Things happened.");
 
         static string IMailTemplate<Digest>.Name => "app.digest";
+    }
+
+    private readonly record struct Code(string Value)
+    {
+        public override string ToString() => Value;
+    }
+
+    private sealed record Typed(string Status, Code Code, Uri Link) : IMailTemplate<Typed>, IMarkdownMail
+    {
+        public static string Description => "Typed values.";
+
+        MarkdownMailText IMarkdownMail.Text(string language) => new(
+            "Typed",
+            "{{ code }} {{ link }}\n\n{% if status == \"in-progress\" %}RUNNING{% else %}OTHER{% endif %}");
+
+        static string IMailTemplate<Typed>.Name => "app.typed";
+    }
+
+    private sealed class OwnLayout : IMailLayout
+    {
+        public string Html(string bodyHtml, MailContext context, MailStyle style) => bodyHtml;
+
+        public string Text(string bodyText, MailContext context) => bodyText;
     }
 
     private sealed record CodeMail : IMailTemplate<CodeMail>

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
 
@@ -51,6 +52,35 @@ public sealed class UnsubscribingAndAttaching
     }
 
     [Fact]
+    public async Task The_address_holds_the_tenant_of_the_mail()
+    {
+        var tenant = Guid.NewGuid();
+        var harness = new Harness();
+        await harness.SendAsync<News>(tenant);
+        var address = Assert.Single(harness.Transport.Sent).ListUnsubscribe!;
+
+        var read = harness.Tokens.TryRead(Uri.UnescapeDataString(address.Query["?token=".Length..]));
+
+        Assert.Equal(tenant, read?.TenantId);
+    }
+
+    [Fact]
+    public async Task A_scoped_unsubscribe_handler_does_not_stop_the_start_when_scopes_are_validated()
+    {
+        var services = new ServiceCollection();
+        services.AddScoped<IMailUnsubscribeHandler, NoHandler>();
+        services.AddSingleton<IMailTransport>(new RecordingTransport { IsDevCatcher = true });
+        await using var provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+        await new MailTransportCheck(
+            provider,
+            new MailTemplates([Registration<News>(MailKind.Notification, false)]),
+            new Hosting("Production"),
+            Options.Create(new MailOptions())).StartAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
     public void A_changed_or_foreign_token_is_not_read()
     {
         var harness = new Harness();
@@ -64,7 +94,7 @@ public sealed class UnsubscribingAndAttaching
     {
         var harness = new Harness();
 
-        var file = new MailAttachmentRef("order", "7", Guid.Parse("00000000-0000-0000-0000-000000000001"));
+        var file = new MailAttachmentRef("docs", "order", "7", Guid.Parse("00000000-0000-0000-0000-000000000001"));
 
         await harness.SendAsync<Receipt>(file);
 
@@ -79,7 +109,7 @@ public sealed class UnsubscribingAndAttaching
         var harness = new Harness();
 
         var failure = await Assert.ThrowsAsync<MailSendException>(
-            () => harness.SendAsync<Receipt>(new MailAttachmentRef("order", "7", Guid.Empty)));
+            () => harness.SendAsync<Receipt>(new MailAttachmentRef("docs", "order", "7", Guid.Empty)));
 
         Assert.Empty(harness.Transport.Sent);
         Assert.DoesNotContain("tim@example.com", failure.Message, StringComparison.Ordinal);
@@ -161,7 +191,10 @@ public sealed class UnsubscribingAndAttaching
 
     private sealed class Files : IMailAttachmentSource
     {
-        public Task<OutgoingAttachment> OpenAsync(MailAttachmentRef file, CancellationToken cancellationToken) =>
+        public Task<OutgoingAttachment> OpenAsync(
+            MailAttachmentRef file,
+            Guid? tenantId,
+            CancellationToken cancellationToken) =>
             file.FileId == Guid.Empty
                 ? throw new MailSendException("An attachment is not clean (Scanning).")
                 : Task.FromResult(new OutgoingAttachment("invoice.pdf", "application/pdf", new byte[] { 1, 2, 3 }));
@@ -207,7 +240,15 @@ public sealed class UnsubscribingAndAttaching
 
         public MailUnsubscribeTokens Tokens { get; }
 
+        public Task<MailDeliveryResult> SendAsync<T>(Guid tenantId)
+            where T : IMailTemplate<T>, new() =>
+            SendAsync<T>(tenantId, []);
+
         public Task<MailDeliveryResult> SendAsync<T>(params MailAttachmentRef[] files)
+            where T : IMailTemplate<T>, new() =>
+            SendAsync<T>(null, files);
+
+        private Task<MailDeliveryResult> SendAsync<T>(Guid? tenantId, MailAttachmentRef[] files)
             where T : IMailTemplate<T>, new() =>
             _delivery.DeliverAsync(
                 new ReversibleVault().Protect(JsonSerializer.Serialize(new QueuedMail(
@@ -218,17 +259,22 @@ public sealed class UnsubscribingAndAttaching
                     Now)
                 {
                     Attachments = files,
+                    TenantId = tenantId,
                 })),
                 TestContext.Current.CancellationToken);
     }
 
     private sealed class Services(
         IMailUnsubscribeHandler? handler
-    ) : IServiceProvider
+    ) : IServiceProvider,
+    IServiceProviderIsService
     {
         public object? GetService(Type serviceType) => serviceType == typeof(IMailTransport)
             ? new RecordingTransport { IsDevCatcher = true }
-            : serviceType == typeof(IMailUnsubscribeHandler) ? handler : null;
+            : serviceType == typeof(IServiceProviderIsService) ? this : null;
+
+        public bool IsService(Type serviceType) =>
+            serviceType == typeof(IMailUnsubscribeHandler) && handler is not null;
     }
 
     private sealed class Hosting(
