@@ -11,7 +11,7 @@ import {
   type FileLimits,
   type FileUpload,
 } from './file-uploads.js';
-import { describeError } from './messages.js';
+import { describeError } from './describe-error.js';
 import { sendFile } from './send-file.js';
 
 export interface UseFileUploadsOptions extends FileLimits {

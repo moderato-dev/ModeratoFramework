@@ -10,7 +10,7 @@ import type { RuntimeConfig } from './config.js';
 import { ShellContext, type ShellContextValue } from './context.js';
 import { ErrorBoundary } from './error-boundary.js';
 import { defaultShellMessages, mergeShellMessages, type ShellMessages } from './messages.js';
-import { shellMessagesOf } from './shell-i18n.js';
+import { shellMessagesOf, shellNamespace } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
 import { TenantGate } from './tenant-gate.js';
@@ -104,6 +104,10 @@ export function ShellProvider({
         i18n && language ? shellMessagesOf(i18n) : defaultShellMessages,
         messages?.shell,
       ),
+      labelOf: ({ label, labelKey, namespace }) =>
+        i18n && labelKey
+          ? i18n.t(labelKey, { ns: namespace ?? shellNamespace, defaultValue: label })
+          : label,
     }),
     [config, auth, telemetry, session, version, refreshApp, i18n, language, messages?.shell],
   );

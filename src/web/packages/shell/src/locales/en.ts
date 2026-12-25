@@ -40,6 +40,21 @@ export const en = {
   'noTenant.body':
     'Ask the administrator of your organisation to add you, or open the address of your organisation.',
   'noTenant.signOut': 'Sign out',
+  /** The settings places. A platform admin reads the `setIn` and `lockedBy` texts too. */
+  'settings.title': 'Settings',
+  'settings.platformTitle': 'Platform settings',
+  'settings.choose': 'Choose a section to see its settings.',
+  'settings.setInApp': 'Default of the app.',
+  'settings.setInPlatform': 'Set by the platform.',
+  'settings.setInTenant': 'Set by your organisation.',
+  'settings.lockedByPlatform':
+    'The platform locked this setting: it is the same for every organisation.',
+  'settings.lockedByTenant': 'Your organisation locked this setting: it is the same for everyone.',
+  'settings.secretSet': 'A value is set and never shown. Type a new one to replace it.',
+  'settings.secretNotSet': 'Not set yet.',
+  'settings.secretRemoved': 'The value is removed when you save.',
+  'settings.removeSecret': 'Remove the value',
+  'settings.keepSecret': 'Keep the value',
   /** The breadcrumb of the units: what a screen reader calls the first level, and the state of a read-only unit. */
   'units.tenant': 'Organisation',
   'units.archived': 'Archived',

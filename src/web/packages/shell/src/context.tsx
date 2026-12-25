@@ -6,11 +6,22 @@ import type { SessionWatch } from './session.js';
 import type { TelemetrySink } from './telemetry.js';
 import type { AppVersionWatch } from './version.js';
 
+/** A text a feature names in its own i18n namespace. */
+export interface FeatureLabel {
+  /** The fallback and the English text. */
+  label: string;
+  /** Key of the text in `namespace`. */
+  labelKey?: string;
+  namespace?: string;
+}
+
 export interface ShellContextValue {
   config: RuntimeConfig;
   /** The BFF client; `false` in an app without sign-in (ADR-0036 `none`). */
   auth: BffAuth | false;
   messages: ShellMessages;
+  /** The label of a feature in the current language. */
+  labelOf: (label: FeatureLabel) => string;
   /** Whether the session is gone (the session-expired dialog); inert without sign-in. */
   session: SessionWatch;
   telemetry: TelemetrySink;

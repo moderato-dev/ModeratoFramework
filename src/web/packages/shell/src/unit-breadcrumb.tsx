@@ -1,7 +1,7 @@
 import type { BreadcrumbLevel } from '@moderato-dev/ui-contracts';
 import { Breadcrumb } from '@moderato-dev/ui-contracts/components';
 import { useShell } from './context.js';
-import { describeError } from './messages.js';
+import { describeError } from './describe-error.js';
 import { pageAddress, siblingBase } from './unit-path.js';
 import { switchUnit } from './unit-switch.js';
 import { useAuth } from './use-auth.js';

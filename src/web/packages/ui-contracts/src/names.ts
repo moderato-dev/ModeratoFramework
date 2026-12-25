@@ -32,6 +32,7 @@ import type { EmptyStateProps } from './layout/EmptyState/EmptyState.contract.js
 import type { GridProps } from './layout/Grid/Grid.contract.js';
 import type { HeadingProps } from './layout/Heading/Heading.contract.js';
 import type { PageHeaderProps } from './layout/PageHeader/PageHeader.contract.js';
+import type { SectionLayoutProps } from './layout/SectionLayout/SectionLayout.contract.js';
 import type { StackProps } from './layout/Stack/Stack.contract.js';
 import type { TextProps } from './layout/Text/Text.contract.js';
 import type { BreadcrumbProps } from './navigation/Breadcrumb/Breadcrumb.contract.js';
@@ -87,6 +88,7 @@ export interface UiComponents {
   Text: ComponentType<TextProps>;
   EmptyState: ComponentType<EmptyStateProps>;
   PageHeader: ComponentType<PageHeaderProps>;
+  SectionLayout: ComponentType<SectionLayoutProps>;
 }
 
 export type ContractName = keyof UiComponents;
@@ -133,6 +135,7 @@ export const contractNames = [
   'Text',
   'EmptyState',
   'PageHeader',
+  'SectionLayout',
   'Tree',
   'SidePanel',
 ] as const satisfies readonly ContractName[];

@@ -1,5 +1,4 @@
-import { isApiProblem } from '@moderato-dev/api';
-import { retryAfterSeconds, retryWait } from '@moderato-dev/i18n';
+import { retryWait } from '@moderato-dev/i18n';
 import type { DeepPartial } from '@moderato-dev/ui-contracts';
 import { shellLocales, type ShellKey } from './locales/index.js';
 
@@ -38,6 +37,24 @@ export interface ShellMessages {
   sessionExpired: { title: string; body: string; signIn: string };
   /** The page of a signed-in user without a tenant. */
   noTenant: { title: string; body: string; signOut: string };
+  /** The settings places (`tenantSettings`, `platformSettings`) and where a value comes from (`useSettingField`). */
+  settings: {
+    title: string;
+    platformTitle: string;
+    /** Beside the list, no section open. */
+    choose: string;
+    setInApp: string;
+    setInPlatform: string;
+    setInTenant: string;
+    lockedByPlatform: string;
+    lockedByTenant: string;
+    /** A secret field: the value itself is never shown. */
+    secretSet: string;
+    secretNotSet: string;
+    secretRemoved: string;
+    removeSecret: string;
+    keepSecret: string;
+  };
   /** The breadcrumb of the units (`UnitBreadcrumb`). */
   units: { tenant: string; archived: string };
   /** The new version banner (ADR-0046). */
@@ -93,6 +110,21 @@ export function toShellMessages(text: ShellText): ShellMessages {
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
     noTenant: group('noTenant', ['title', 'body', 'signOut']),
+    settings: group('settings', [
+      'title',
+      'platformTitle',
+      'choose',
+      'setInApp',
+      'setInPlatform',
+      'setInTenant',
+      'lockedByPlatform',
+      'lockedByTenant',
+      'secretSet',
+      'secretNotSet',
+      'secretRemoved',
+      'removeSecret',
+      'keepSecret',
+    ]),
     units: group('units', ['tenant', 'archived']),
     newVersion: group('newVersion', ['title', 'body', 'missingPage', 'refresh']),
     outOfDate: group('outOfDate', ['title', 'body']),
@@ -107,49 +139,6 @@ export const englishText: ShellText = (key, values = {}) =>
 /** The English texts: the shell without i18n. */
 export const defaultShellMessages: ShellMessages = toShellMessages(englishText);
 
-/** Formats a `messageKey` + `parameters` from the app's catalogue; `undefined` when the key is unknown. */
-export type FormatMessageKey = (
-  key: string,
-  parameters?: Record<string, unknown>,
-) => string | undefined;
-
-/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. A rate limit: its `messageKey` text, else when to try again. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
-export function describeError(
-  error: unknown,
-  messages: ShellMessages,
-  formatKey?: FormatMessageKey,
-): string {
-  if (!isApiProblem(error)) {
-    return messages.error.unexpected;
-  }
-  const ofKey = error.messageKey
-    ? formatKey?.(error.messageKey, { ...error.parameters })
-    : undefined;
-  if (error.isRateLimited) {
-    return ofKey ?? messages.error.tooManyRequests(retryAfterSeconds(error.response));
-  }
-  switch (error.kind) {
-    case 'network':
-      return messages.error.network;
-    case 'server':
-      return messages.error.server;
-    case 'forbidden':
-      return messages.error.forbidden;
-    case 'validation':
-      return ofKey ?? messages.error.invalid;
-    case 'business':
-      if (error.isConcurrencyConflict) {
-        return messages.error.conflict;
-      }
-      if (error.isNotFound) {
-        return messages.error.notFound;
-      }
-      return ofKey ?? error.detail ?? error.title ?? messages.error.unexpected;
-    case 'unauthorized':
-      return messages.error.unexpected;
-  }
-}
-
 export const mergeShellMessages = (
   base: ShellMessages,
   overrides: DeepPartial<ShellMessages> | undefined,
@@ -162,6 +151,7 @@ export const mergeShellMessages = (
   pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
   noTenant: { ...base.noTenant, ...overrides?.noTenant },
+  settings: { ...base.settings, ...overrides?.settings },
   units: { ...base.units, ...overrides?.units },
   newVersion: { ...base.newVersion, ...overrides?.newVersion },
   outOfDate: { ...base.outOfDate, ...overrides?.outOfDate },
