@@ -4,7 +4,14 @@ import { z } from 'zod/mini';
 import { LastSignIn } from './api/generated/identity/index.js';
 import { userStatuses } from './lib/userFilters.js';
 import { userTabs } from './lib/userTabs.js';
-import { findUsers, getUser, getUserAccess } from './queries.js';
+import {
+  findPermissions,
+  findRoles,
+  findUsers,
+  getRole,
+  getUser,
+  getUserAccess,
+} from './queries.js';
 
 const usersSearch = listSearch(['Name', 'LastSignIn'], {
   sort: 'Name',
@@ -38,4 +45,30 @@ export const userRoute = createRoute({
       context.queryClient.query({ ...getUserAccess(), staleTime: 'static' }),
     ]),
   component: lazyPage(() => import('./pages/UserPage/UserPage.js'), 'UserPage'),
+});
+
+export const rolesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'roles',
+  loader: ({ context }) => context.queryClient.query({ ...findRoles(), staleTime: 'static' }),
+  component: lazyPage(() => import('./pages/RolesPage/RolesPage.js'), 'RolesPage'),
+});
+
+export const newRoleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'roles/new',
+  loader: ({ context }) => context.queryClient.query({ ...findPermissions(), staleTime: 'static' }),
+  component: lazyPage(() => import('./pages/RolePage/NewRolePage.js'), 'NewRolePage'),
+});
+
+export const roleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'roles/$role',
+  loader: ({ context, params }) =>
+    Promise.all([
+      context.queryClient.query({ ...getRole(params.role), staleTime: 'static' }),
+      context.queryClient.query({ ...findRoles(), staleTime: 'static' }),
+      context.queryClient.query({ ...findPermissions(), staleTime: 'static' }),
+    ]),
+  component: lazyPage(() => import('./pages/RolePage/RolePage.js'), 'RolePage'),
 });

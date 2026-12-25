@@ -3,8 +3,12 @@ import type { ListQuery } from '@moderato-dev/shell';
 import {
   getUserAccessQuery,
   getUserPermissionsQuery,
+  getRoleQuery,
   getUserQuery,
   listAssignableUnitsQuery,
+  listPermissionsQuery,
+  listRolesQuery,
+  previewDefaultRoleQuery,
   listUserSessionsQuery,
   searchUsersQuery,
   type UserSort,
@@ -45,3 +49,14 @@ export const findUserSessions = (
 /** The units on which the signed-in user may give the role. */
 export const suggestUnits = (role: string, search: string) =>
   listAssignableUnitsQuery(role, search ? { search } : {});
+
+/** The roles of the app: fixed ones, and the own roles when the app switched them on. */
+export const findRoles = listRolesQuery;
+
+export const getRole = getRoleQuery;
+
+/** Every permission of the app, and whether the signed-in user holds it. */
+export const findPermissions = listPermissionsQuery;
+
+/** How many existing users get a role when it becomes a default role. */
+export const previewDefault = previewDefaultRoleQuery;

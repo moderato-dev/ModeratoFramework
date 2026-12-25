@@ -198,6 +198,72 @@ export interface IdentityMessages {
   'sessions.empty': NoParameters;
   /** No sign-ins */
   'sessions.none': NoParameters;
+  /** Roles */
+  'roles.title': NoParameters;
+  /** The roles of this app. A role is a set of permissions; give it to a user on the page of that user. */
+  'roles.description': NoParameters;
+  /** This app has fixed roles only. You can read them, not change them. */
+  'roles.fixedOnly': NoParameters;
+  /** No roles */
+  'roles.none': NoParameters;
+  /** Users */
+  'roles.users': NoParameters;
+  /** Fixed */
+  'roles.fixed': NoParameters;
+  /** Make default */
+  'roles.makeDefault': NoParameters;
+  /** Make {name} a default role */
+  'roles.defaultNamed': { name: string | number | boolean | null };
+  /** Switch off */
+  'roles.disable': NoParameters;
+  /** Switch off {name} */
+  'roles.disableNamed': { name: string | number | boolean | null };
+  /** Switch on */
+  'roles.enable': NoParameters;
+  /** Switch on {name} */
+  'roles.enableNamed': { name: string | number | boolean | null };
+  /** Delete */
+  'roles.delete': NoParameters;
+  /** Delete {name} */
+  'roles.deleteNamed': { name: string | number | boolean | null };
+  /** Not default */
+  'roles.notDefault': NoParameters;
+  /** Make {name} no longer a default role */
+  'roles.notDefaultNamed': { name: string | number | boolean | null };
+  /** New role */
+  'role.new': NoParameters;
+  /** Role */
+  'role.title': NoParameters;
+  /** Name */
+  'role.name': NoParameters;
+  /** Enter a name. */
+  'role.nameRequired': NoParameters;
+  /** The name is at most {max} characters. */
+  'role.nameTooLong': { max: string | number | boolean | null };
+  /** Description */
+  'role.description': NoParameters;
+  /** Permissions */
+  'role.permissions': NoParameters;
+  /** Check a permission, or a whole module or category. You can only choose permissions you have yourself. */
+  'role.permissionsHint': NoParameters;
+  /** A fixed role cannot be changed. Copy it to an own role to change the permissions. */
+  'role.permissionsReadOnly': NoParameters;
+  /** This is a fixed role of the app: read-only. */
+  'role.fixed': NoParameters;
+  /** Copy to own role */
+  'copy.action': NoParameters;
+  /** Copy {name} */
+  'copy.title': { name: string | number | boolean | null };
+  /** {name} (copy) */
+  'copy.name': { name: string | number | boolean | null };
+  /** Copy */
+  'copy.confirm': NoParameters;
+  /** Make {name} a default role */
+  'default.title': { name: string | number | boolean | null };
+  /** Make default */
+  'default.confirm': NoParameters;
+  /** {count, plural, =0 {No existing user gets {name}.} one {# existing user gets {name}, now and for every new user.} other {# existing users get {name}, now and for every new user.}} */
+  'default.consequence': { count: number; name: string | number | boolean | null };
 }
 
 declare module '@moderato-dev/i18n' {

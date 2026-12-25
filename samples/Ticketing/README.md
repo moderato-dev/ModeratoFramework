@@ -46,7 +46,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; roles and their permissions: `AppRoles.cs`.
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
-  the address named at the creation of a tenant is its `admin`. Screen: `/users` (`@moderato-dev/module-identity`): search, filter, block and unblock; roles have no screen yet (#442). Reservations cancels the unpaid orders of a user without any role left.
+  the address named at the creation of a tenant is its `admin`. Screen: `/users` (`@moderato-dev/module-identity`): search, filter, block and unblock; one page per user; roles: `/roles`. Reservations cancels the unpaid orders of a user without any role left.
 - Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo and the platform administrator (`petra`). Screens: `@moderato-dev/module-tenants`.
 - AI clients: `claude mcp add --transport http ticketing https://localhost:7180/mcp`; the user signs in and gives consent. Tools: `PerformanceTools`
   (Catalog, read only). The app is its own authorization server; outside Development and Testing it needs certificates (`UseKeyVaultCertificates`).

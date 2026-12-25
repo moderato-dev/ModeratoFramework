@@ -120,7 +120,7 @@ A static role grants nothing outside its levels: a user without a tenant who hol
 ## Screen
 `@moderato-dev/module-identity` (en, nl, fr, de), needs `ManageRoles` or `ManageUsers`; example `samples/Ticketing/src/web/src/features.ts`.
 
-- `identityFeature` in `features`, `identityMessages` in `featureMessages`: `/users`, menu entry included: search, filters, sort and page in the URL; block and unblock one or several users. `/users/<id>?tab=roles`: `profile` (default), `sign-in-methods`, `roles`, `sessions`, `history`; a tab without the right is not there. Not yet: roles themselves (#442).
+- `identityFeature` in `features`, `identityMessages` in `featureMessages`: `/users`, menu entry included: search, filters, sort and page in the URL; block and unblock one or several users. `/users/<id>?tab=roles`: `profile` (default), `sign-in-methods`, `roles`, `sessions`, `history`; a tab without the right is not there. `/roles` (menu entry for `identity.roles.read`): fixed roles are read-only and can be copied; with own roles (`ManageRoles`): new role at `/roles/new`, `/roles/<role>` with the permissions as a tree by module and category (an item or a whole group; what the admin does not hold is disabled), make default (asks first, with the number of existing users who get it), switch off, delete.
 - A tenant admin sees the own tenant, an admin of a unit the users of that unit. A platform admin opens a tenant first ([tenant module](Moderato.Modules.Tenants.md#screens)); no list over all tenants.
 
 ## Events
