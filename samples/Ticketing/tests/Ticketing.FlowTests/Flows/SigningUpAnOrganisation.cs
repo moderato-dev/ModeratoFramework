@@ -54,7 +54,8 @@ public sealed class SigningUpAnOrganisation(
     {
         using var response = await SignUpAsync("acme-events", "Main hall");
 
-        await response.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
+        Assert.Contains("\"field\":\"Slug\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
     }
 
     private async Task<HttpResponseMessage> SignUpAsync(string slug, string hallName, string adminEmail = Nora)

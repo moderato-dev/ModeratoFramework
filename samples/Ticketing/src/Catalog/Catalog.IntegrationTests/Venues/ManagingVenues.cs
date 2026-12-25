@@ -67,7 +67,8 @@ public sealed class ManagingVenues(
 
         using var again = await manager.PostWithKeyAsync(Route, new { slug, name = "Another" });
 
-        await again.AssertProblemAsync(HttpStatusCode.Conflict, "units.slug-taken");
+        var problem = await again.AssertProblemAsync(HttpStatusCode.Conflict, "units.slug-taken");
+        Assert.Contains("\"field\":\"Slug\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
         using var otherOrganisation = api.Manager(CatalogApi.Globex);
         await OpenAsync(otherOrganisation, slug);
     }
@@ -86,6 +87,21 @@ public sealed class ManagingVenues(
         using var atNewAddress = await manager.GetAsync(
             new Uri($"/v/{renamed}/api/catalog/halls", UriKind.Relative), Cancellation);
         Assert.Equal(HttpStatusCode.OK, atNewAddress.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_venue_is_not_renamed_to_a_slug_in_use()
+    {
+        using var manager = api.Manager();
+        var used = NewSlug();
+        await OpenAsync(manager, used);
+        var venueId = await OpenAsync(manager, NewSlug());
+
+        using var response = await manager.SendAsync(
+            HttpMethod.Put, $"{Route}/{venueId}", new { slug = used, name = "Another" });
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "units.slug-taken");
+        Assert.Contains("\"field\":\"Slug\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
