@@ -1,11 +1,13 @@
 using Catalog.Api.Halls;
 using Catalog.Api.Performances;
+using Catalog.Api.Venues;
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
 using Catalog.Application.Performances.EventHandlers;
 using Catalog.Application.Performances.Jobs;
+using Catalog.Application.Venues;
 using Catalog.Domain.Performances.Events;
 using Catalog.Domain.Shared;
 using Catalog.Infrastructure.Database;
@@ -44,6 +46,8 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
         services.AddCatalogDatabase(configuration);
 
         services.AddScoped<CreateHallHandler>();
+        services.AddScoped<CreateVenueHandler>();
+        services.AddScoped<RenameVenueHandler>();
         services.AddScoped<GetHallHandler>();
         services.AddScoped<ChangeHallLayoutHandler>();
         services.AddScoped<ListHallsHandler>();
@@ -72,6 +76,9 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app) => app
+        .Map<CreateVenueEndpoint>()
+        .Map<RenameVenueEndpoint>()
+        .Map<GetVenueAccessEndpoint>()
         .Map<CreateHallEndpoint>()
         .Map<GetHallEndpoint>()
         .Map<ChangeHallLayoutEndpoint>()

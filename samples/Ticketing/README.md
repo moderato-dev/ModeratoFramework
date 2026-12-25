@@ -47,6 +47,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
   the address named at the creation of a tenant is its `admin`. Screen: `/users` (`@moderato-dev/module-identity`): search, filter, block and unblock; one page per user; roles: `/roles`. Reservations cancels the unpaid orders of a user without any role left.
+- Venues (ADR-0065): the one unit type, `Venue` in Catalog (`Catalog.Application.Contracts/Venues`, table `catalog.Venues`, `AddModeratoUnits` in `Program.cs`: `/v/{venue}`); `seed` opens `city-theatre` and `riverside-hall` per organisation. Behind a venue's address, `/v/city-theatre/admin` lists members (`/users`), roles (`/roles`) and the settings of that venue (`/venue`: its name); `venue-admin` (`AppRoles`) is given on one venue and sees only that one.
 - Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo and the platform administrator (`petra`). Screens: `@moderato-dev/module-tenants`.
 - AI clients: `claude mcp add --transport http ticketing https://localhost:7180/mcp`; the user signs in and gives consent. Tools: `PerformanceTools`
   (Catalog, read only). The app is its own authorization server; outside Development and Testing it needs certificates (`UseKeyVaultCertificates`).
@@ -57,6 +58,7 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 |-|-|
 |`alice` · `grace`|`admin` (back office), `acme-events` · `globex-live`|
 |`bob`, `carol`|`viewer` (buyers), `globex-live`|
+|`vera`|`venue-admin` on the venue `city-theatre` of `globex-live` only (the role is given in the admin area; the E2E does it): the admin area of that venue, no other|
 |`petra`|`platform`, no tenant: chooses an organisation at `/`, manages its users at `/tenants/<id>`, changes the platform's order settings at `/platform-settings`; its data stays closed|
 |`nora`|None: the first admin of the organisation you sign up below. Signed in without it: "You do not belong to an organisation yet"|
 

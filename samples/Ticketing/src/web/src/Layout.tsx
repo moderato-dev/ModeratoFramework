@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { TenantSwitcher } from '@moderato-dev/module-tenants';
-import { useAuth, useNavigation } from '@moderato-dev/shell';
+import { UnitBreadcrumb, useAuth, useNavigation } from '@moderato-dev/shell';
 import { AppFrame, Button, Link, Text } from '@moderato-dev/ui-contracts/components';
 import type { ReactNode } from 'react';
 import { features } from './features.js';
@@ -48,6 +48,7 @@ export function Layout({ children }: { children: ReactNode }) {
       }
       actions={
         <>
+          <UnitBreadcrumb kinds={{ venue: t('unit.venue') }} />
           <TenantSwitcher />
           <Text weight="bold" testId="user-name">
             {user.name}

@@ -1,4 +1,5 @@
 using Catalog.Application.Contracts.Halls;
+using Catalog.Application.Contracts.Venues;
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Halls;
 using Catalog.Application.Performances;
@@ -9,6 +10,8 @@ using Moderato.Modules.Tenants.Contracts;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.DiscountCodes;
 using Reservations.Domain.Shared.DiscountCodes.Errors;
@@ -28,6 +31,13 @@ public static partial class DemoData
         ("Stalls", ["A", "B", "C"], 10, 4500),
         ("Balcony", ["D", "E"], 9, 3500),
         ("Boxes", ["F", "G"], 6, 6500),
+    ];
+
+    // The venues of every organisation: the unit type (ADR-0065).
+    private static readonly (string Slug, string Name)[] Venues =
+    [
+        ("city-theatre", "City Theatre"),
+        ("riverside-hall", "Riverside Hall"),
     ];
 
     // The admins are personas of personas.json.
@@ -83,6 +93,7 @@ public static partial class DemoData
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
+        await SeedVenuesAsync(services, cancellationToken);
         var createCode = services.GetRequiredService<CreateDiscountCodeHandler>();
         var welcome = await createCode.HandleAsync(
             Code(WelcomeCode, 10, 100, now, performanceId: null),
@@ -130,6 +141,20 @@ public static partial class DemoData
             throw Failed("PREMIERE25", premiereCode.Error);
 
         return true;
+    }
+
+    private static async Task SeedVenuesAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var units = services.GetRequiredService<IUnits>();
+        var time = services.GetRequiredService<TimeProvider>();
+        foreach (var (slug, name) in Venues)
+        {
+            var created = await units.CreateAsync(
+                new Venue { Id = UnitId.New(time), Slug = UnitSlug.From(slug), Name = name },
+                cancellationToken);
+            if (created.IsFailure && created.Error is not UnitSlugTakenError)
+                throw Failed(slug, created.Error);
+        }
     }
 
     private static async Task<PerformanceId> OnSaleAsync(

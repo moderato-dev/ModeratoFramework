@@ -1,3 +1,4 @@
+using Catalog.Application.Contracts.Venues;
 using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
@@ -10,19 +11,25 @@ using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.EntityFrameworkCore.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.Units;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.StronglyTypedValues;
+using Moderato.Units;
 
 namespace Catalog.Infrastructure.Database;
 
 public sealed class CatalogDbContext(
     DbContextOptions<CatalogDbContext> options,
     ITenantContext tenantContext,
+    IUnitContext unitContext,
     IEnumerable<IStronglyTypedValueCatalog> catalogs
 ) : DbContext(options),
-    ITenantIsolatedDbContext
+    ITenantIsolatedDbContext,
+    IUnitIsolatedDbContext
 {
     public TenantIsolation TenantIsolation { get; } = new(tenantContext);
+
+    public UnitIsolation UnitIsolation { get; } = new(unitContext);
 
     internal DbSet<Hall> Halls => Set<Hall>();
 
@@ -39,9 +46,12 @@ public sealed class CatalogDbContext(
         modelBuilder.HasDefaultSchema(CatalogNames.Schema);
         modelBuilder.ApplyModeratoOutbox();
         modelBuilder.ApplyModeratoIdempotency();
+        // Venues are the unit type; halls and performances are the same in every venue.
+        modelBuilder.Entity<Venue>().ToTable("Venues").IsUnit().IsTenantOwned();
         modelBuilder.Entity<Hall>(hall =>
         {
             hall.ToTable("Halls");
+            hall.IsSharedAcrossUnits();
             hall.Property(h => h.Name).HasMaxLength(StringLengths.Name)
                 .HasConversion(name => name.Value, value => HallName.FromStorage(value));
             hall.Ignore(h => h.Layout);
@@ -62,6 +72,7 @@ public sealed class CatalogDbContext(
         modelBuilder.Entity<Performance>(performance =>
         {
             performance.ToTable("Performances");
+            performance.IsSharedAcrossUnits();
             performance.Property(p => p.Title).HasMaxLength(StringLengths.Name)
                 .HasConversion(title => title.Value, value => PerformanceTitle.FromStorage(value));
             performance.ComplexProperty(p => p.Times, times =>

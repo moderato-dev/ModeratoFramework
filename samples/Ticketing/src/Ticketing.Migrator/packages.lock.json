@@ -276,7 +276,8 @@
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "payments.database.migrations": {
@@ -290,7 +291,8 @@
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "reservations.database.migrations": {
@@ -304,7 +306,8 @@
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "FluentMigrator": {
@@ -495,6 +498,16 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "QhBVebA1KjZsfEhV8cNqFzOw1OSkqsz1L3/Q0T/0S1ltaE6Aiw627Mdgt07Jbe93crA+tYClaj9ugKxhN5+69w=="
+      },
+      "Moderato.Units.Primitives": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "O/lrIBNi71uzV8nfE7RzFHD4KTF9UOaKkw2TmlBbrkSJIooWNanXUIn7oQJbpQQToWbMG2UTwwsR9XPEE+s83w==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.StronglyTypedValues": "0.0.0-dev"
+        }
       },
       "Newtonsoft.Json": {
         "type": "CentralTransitive",

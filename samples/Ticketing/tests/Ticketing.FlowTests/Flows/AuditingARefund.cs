@@ -22,6 +22,8 @@ public sealed class AuditingARefund(
         var payment = await api.CheckOutAsync(buyer, orderId);
         using var paid = await api.PspNotifiesAsync(payment);
         using var office = api.BackOffice();
+        using var auditor = await api.AuditorAsync(TicketingApi.Acme, Cancellation);
+        using var globexAuditor = await api.AuditorAsync(TicketingApi.Globex, Cancellation);
         var reason = $"Audit check {payment.PaymentId}";
 
         using var accepted = await office.PostWithKeyAsync(
@@ -30,24 +32,23 @@ public sealed class AuditingARefund(
         await accepted.AssertStatusAsync(HttpStatusCode.Accepted);
         await api.SettleAsync(
             async () => (await buyer.FindPaymentAsync(orderId))!.State == PaymentState.Refunded
-                && (await ChangesAsync(payment.PaymentId, TicketingApi.Acme)).Contains(
+                && (await ChangesAsync(auditor, payment.PaymentId)).Contains(
                     reason,
                     StringComparison.Ordinal),
             Cancellation);
 
         Assert.Contains(
             "audit.payments.refund-requested",
-            await ChangesAsync(payment.PaymentId, TicketingApi.Acme),
+            await ChangesAsync(auditor, payment.PaymentId),
             StringComparison.Ordinal);
         Assert.DoesNotContain(
             reason,
-            await ChangesAsync(payment.PaymentId, TicketingApi.Globex),
+            await ChangesAsync(globexAuditor, payment.PaymentId),
             StringComparison.Ordinal);
     }
 
-    private async Task<string> ChangesAsync(PaymentId paymentId, string tenant)
+    private static async Task<string> ChangesAsync(HttpClient auditor, PaymentId paymentId)
     {
-        using var auditor = api.Client(tenant, $"auditor@{tenant}", "payments.audit.read-changes");
         using var response = await auditor.QueryAsync(
             "/api/moderato/audit/records",
             new { module = "payments", entityType = "payment", entityId = paymentId.ToString(), pageSize = 100 });

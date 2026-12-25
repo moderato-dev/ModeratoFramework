@@ -4,6 +4,8 @@ import type { NoParameters } from '@moderato-dev/i18n';
 export interface AppMessages {
   /** Main */
   'navigation': NoParameters;
+  /** Venue */
+  'unit.venue': NoParameters;
   /** Sign out */
   'signOut': NoParameters;
   /** Ticketing */

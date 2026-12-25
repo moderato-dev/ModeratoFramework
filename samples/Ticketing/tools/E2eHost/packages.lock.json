@@ -20,13 +20,13 @@
       },
       "Azure.Core": {
         "type": "Transitive",
-        "resolved": "1.62.0",
-        "contentHash": "C0ijs91ZW2uhF/VwGLXeayb+RwTWhDxKnrsmqPWg5HkYtPQ93mzaydyMCjAzE0AG5yHc1bpaPc+NPlZUgz3w8g==",
+        "resolved": "1.65.1",
+        "contentHash": "TEB0J0suBhQVmCpn3lrTC51pi5tZ1IY7loUdKtxUgXZmq5o6QTsVCaXoq9ZP0r8JQAx1BcOk4Jq4RWE15XSqmw==",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "10.0.10",
-          "Microsoft.Identity.Client": "4.84.2",
-          "Microsoft.Identity.Client.Extensions.Msal": "4.84.2",
-          "System.ClientModel": "1.15.0",
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.16",
+          "Microsoft.Identity.Client": "4.92.0",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.92.0",
+          "System.ClientModel": "1.17.1",
           "System.Memory.Data": "10.0.10"
         }
       },
@@ -93,8 +93,8 @@
       },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
-        "resolved": "10.0.10",
-        "contentHash": "TFI6OKYE1XZz4SGuTSH70c6SBdPpFktXsoa1gCxTr3mKrhmXirnvaS0tKz+J3ZWICEAmMpEGn59nO4ICtUpQXA=="
+        "resolved": "10.0.16",
+        "contentHash": "7Fwh7T05No/iZs7TrNhld6/un77sPV7I5sPW3liBQRtmdEMUGS+tpb6IutuvZ0ylpqBYFvuY/hPCUTswVweFQA=="
       },
       "Microsoft.Data.SqlClient.Extensions.Abstractions": {
         "type": "Transitive",
@@ -201,18 +201,18 @@
       },
       "Microsoft.Identity.Client": {
         "type": "Transitive",
-        "resolved": "4.84.2",
-        "contentHash": "Va9FjmABSgj/lcUfHH0pBNQkmS7SNyepz2ERV7Yynp6QgEYpFdSqR6Vzy1WWipN8GS5pBHuXoZbqaDWuARCrHQ==",
+        "resolved": "4.92.0",
+        "contentHash": "mvzvyZ0pG8gODD8+76u1HfpHzHk/Df8ylLdrrJImWdbAcV0PUx41Q/S3eojIAhH9T+upRf2cxKRli9208GC3Bw==",
         "dependencies": {
           "Microsoft.IdentityModel.Abstractions": "8.14.0"
         }
       },
       "Microsoft.Identity.Client.Extensions.Msal": {
         "type": "Transitive",
-        "resolved": "4.84.2",
-        "contentHash": "+D98LaU3dOu/Nzs6kgbBJapMvH7iwYcAeC99XwSkpmEadsPv6rozecOl9P6m4A3RfpOuPt9e6J6TwwUUp3+M4w==",
+        "resolved": "4.92.0",
+        "contentHash": "dQm4p27eitqWdJiIMoqn043Yx19OiFpHqYZGrP3cW5Ew3h3dQSPwD0kLC6xPlzVCQPYuAaNDl6f0xh//uLFVDQ==",
         "dependencies": {
-          "Microsoft.Identity.Client": "4.84.2",
+          "Microsoft.Identity.Client": "4.92.0",
           "System.Security.Cryptography.ProtectedData": "4.5.0"
         }
       },
@@ -557,10 +557,10 @@
       },
       "System.ClientModel": {
         "type": "Transitive",
-        "resolved": "1.15.0",
-        "contentHash": "y6zQLInrpX+oGL1gXM04DrUSu1O1esWxt4rD/zrujTnzIFChn/noD1OiVVpTrU8ZvglwqO2Uw038svUR3SiAOg==",
+        "resolved": "1.17.1",
+        "contentHash": "ltK6IgyDvC4LYOFzKyOVUWr3U44zMkqZI/v5KGENU7efNNKXHxneEzFBcQVY7tyP+otCdeknIwofK21Yl685fA==",
         "dependencies": {
-          "System.Memory.Data": "10.0.9"
+          "System.Memory.Data": "10.0.10"
         }
       },
       "System.Configuration.ConfigurationManager": {
@@ -601,6 +601,7 @@
           "Catalog.Application": "[1.0.0, )",
           "Moderato.AspNetCore.Mcp": "[0.0.0-dev, )",
           "Moderato.AspNetCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.AspNetCore.Units": "[0.0.0-dev, )",
           "Moderato.Layer.Api": "[0.0.0-dev, )"
         }
       },
@@ -610,7 +611,8 @@
           "Catalog.Application.Contracts": "[1.0.0, )",
           "Catalog.Domain": "[1.0.0, )",
           "Moderato.Layer.Application": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )",
+          "Moderato.Units.Abstractions": "[0.0.0-dev, )"
         }
       },
       "catalog.application.contracts": {
@@ -618,7 +620,8 @@
         "dependencies": {
           "Catalog.Domain.Shared": "[1.0.0, )",
           "Moderato.Layer.Contracts": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "catalog.domain": {
@@ -626,14 +629,16 @@
         "dependencies": {
           "Catalog.Domain.Shared": "[1.0.0, )",
           "Moderato.Layer.Domain": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "catalog.domain.shared": {
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "catalog.infrastructure.database": {
@@ -642,6 +647,7 @@
           "Catalog.Application": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Moderato.EntityFrameworkCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.EntityFrameworkCore.Units": "[0.0.0-dev, )",
           "Moderato.Layer.Infrastructure.EfCore": "[0.0.0-dev, )"
         }
       },
@@ -657,6 +663,7 @@
         "type": "Project",
         "dependencies": {
           "Moderato.AspNetCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.AspNetCore.Units": "[0.0.0-dev, )",
           "Moderato.Layer.Api": "[0.0.0-dev, )",
           "Payments.Application": "[1.0.0, )"
         }
@@ -666,6 +673,7 @@
         "dependencies": {
           "Moderato.Layer.Application": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )",
+          "Moderato.Units.Abstractions": "[0.0.0-dev, )",
           "Payments.Application.Contracts": "[1.0.0, )",
           "Payments.Domain": "[1.0.0, )",
           "Reservations.Application.Contracts": "[1.0.0, )"
@@ -676,6 +684,7 @@
         "dependencies": {
           "Moderato.Layer.Contracts": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )",
           "Payments.Domain.Shared": "[1.0.0, )"
         }
       },
@@ -684,6 +693,7 @@
         "dependencies": {
           "Moderato.Layer.Domain": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )",
           "Payments.Domain.Shared": "[1.0.0, )"
         }
       },
@@ -691,7 +701,8 @@
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "payments.infrastructure.database": {
@@ -699,6 +710,7 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Moderato.EntityFrameworkCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.EntityFrameworkCore.Units": "[0.0.0-dev, )",
           "Moderato.Layer.Infrastructure.EfCore": "[0.0.0-dev, )",
           "Payments.Application": "[1.0.0, )"
         }
@@ -724,6 +736,7 @@
         "type": "Project",
         "dependencies": {
           "Moderato.AspNetCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.AspNetCore.Units": "[0.0.0-dev, )",
           "Moderato.Layer.Api": "[0.0.0-dev, )",
           "Reservations.Application": "[1.0.0, )"
         }
@@ -735,6 +748,7 @@
           "Moderato.Layer.Application": "[0.0.0-dev, )",
           "Moderato.Modules.Identity.Contracts": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )",
+          "Moderato.Units.Abstractions": "[0.0.0-dev, )",
           "Payments.Application.Contracts": "[1.0.0, )",
           "Reservations.Application.Contracts": "[1.0.0, )",
           "Reservations.Domain": "[1.0.0, )"
@@ -745,6 +759,7 @@
         "dependencies": {
           "Moderato.Layer.Contracts": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )",
           "Reservations.Domain.Shared": "[1.0.0, )"
         }
       },
@@ -753,6 +768,7 @@
         "dependencies": {
           "Moderato.Layer.Domain": "[0.0.0-dev, )",
           "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )",
           "Reservations.Domain.Shared": "[1.0.0, )"
         }
       },
@@ -760,7 +776,8 @@
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "reservations.infrastructure.database": {
@@ -768,6 +785,7 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Moderato.EntityFrameworkCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.EntityFrameworkCore.Units": "[0.0.0-dev, )",
           "Moderato.Layer.Infrastructure.EfCore": "[0.0.0-dev, )",
           "Reservations.Application": "[1.0.0, )"
         }
@@ -788,6 +806,7 @@
           "Moderato.AspNetCore.Identity": "[0.0.0-dev, )",
           "Moderato.AspNetCore.Mcp": "[0.0.0-dev, )",
           "Moderato.AspNetCore.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.AspNetCore.Units": "[0.0.0-dev, )",
           "Moderato.Hosting": "[0.0.0-dev, )",
           "Moderato.Jobs.Hangfire": "[0.0.0-dev, )",
           "Moderato.Layer.Api": "[0.0.0-dev, )",
@@ -799,6 +818,7 @@
           "Moderato.Modules.Settings": "[0.0.0-dev, )",
           "Moderato.Modules.Tenants": "[0.0.0-dev, )",
           "Moderato.MultiTenancy": "[0.0.0-dev, )",
+          "Moderato.Units": "[0.0.0-dev, )",
           "Payments.Module": "[1.0.0, )",
           "Reservations.Module": "[1.0.0, )"
         }
@@ -1280,6 +1300,19 @@
           "Moderato.StronglyTypedValues": "0.0.0-dev"
         }
       },
+      "Moderato.EntityFrameworkCore.Units": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "bqGYLe9z9I18HG1ONHNjKYzoR4WQyz+sO8etBub3b63GKczExK55opTd5haBr4oZeA6u1STblE553O9GrhrwbQ==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Moderato.EntityFrameworkCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.Units": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev"
+        }
+      },
       "Moderato.Files": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
@@ -1305,6 +1338,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "oeGy2mDiTnfD62Pp70p/PBy4gDuYO3/KuAtNQFYOcn5zIIckOWqyPu9Lp3FjvIysZWWgluMWZCiQ83PAU0LRCA==",
         "dependencies": {
+          "Azure.Core": "1.65.1",
           "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.1",
           "Microsoft.AspNetCore.Diagnostics.Middleware": "11.1.0",
@@ -1469,6 +1503,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "fk8ph9r0f0YYsZ7NmjAnIy3djwjvhKDta59SYZF+noajjWAQf1mEthtsXwOiHcnxLnoRVSyaVQQADcxhFkFj6Q==",
         "dependencies": {
+          "Azure.Core": "1.65.1",
           "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
           "Microsoft.AspNetCore.Diagnostics.Middleware": "11.1.0",
           "Microsoft.Extensions.Telemetry": "11.1.0",
@@ -1567,6 +1602,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "wk3yttQsKunGU+vPfQyaBOaggNIa/9xNkKfNuXmDvcE4nYEP8M7/19J1fFCkqELvFVBmU3IU+fZDV90z3i6pkg==",
         "dependencies": {
+          "Azure.Core": "1.65.1",
           "Azure.Messaging.ServiceBus": "7.21.0",
           "Moderato.Messaging": "0.0.0-dev"
         }
@@ -1837,6 +1873,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "ijJ+MWoHu7CR1WSKL4EBRnkILoGLc/AwbhCaObAkw3HM+mdwDWX1xMH7TkBMATjjyBWU/UWjhbCg92OXQ5ycmg==",
         "dependencies": {
+          "Azure.Core": "1.65.1",
           "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
           "Microsoft.AspNetCore.Diagnostics.Middleware": "11.1.0",
           "Microsoft.Extensions.Telemetry": "11.1.0",

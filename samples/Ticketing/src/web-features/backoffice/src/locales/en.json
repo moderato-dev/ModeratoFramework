@@ -134,5 +134,11 @@
   "settings.orders.toCorrect": "{count, plural, one {# organisation allows} other {# organisations allow}} more than {max} seats in one order.",
   "settings.orders.correctNearest": "Lower to {max}",
   "settings.orders.correctReset": "Use the default",
-  "form.tooLong": "Use at most {max} characters."
+  "form.tooLong": "Use at most {max} characters.",
+  "venue.title": "Venue",
+  "venue.description": "Name of this venue.",
+  "venue.name": "Name",
+  "venue.nameRequired": "Enter a name.",
+  "venue.none": "Open a venue first: pick one below.",
+  "venue.saved": "Saved."
 }

@@ -28,11 +28,22 @@
           "Moderato.StronglyTypedValues": "0.0.0-dev"
         }
       },
+      "Moderato.Units.Primitives": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "O/lrIBNi71uzV8nfE7RzFHD4KTF9UOaKkw2TmlBbrkSJIooWNanXUIn7oQJbpQQToWbMG2UTwwsR9XPEE+s83w==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.StronglyTypedValues": "0.0.0-dev"
+        }
+      },
       "payments.domain.shared": {
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "Moderato.Contracts": {

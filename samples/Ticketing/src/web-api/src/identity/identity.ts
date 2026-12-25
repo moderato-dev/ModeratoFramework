@@ -6,16 +6,22 @@
  */
 import type {
   AssignRoleParams,
+  AssignableUnitsResponse,
   ChangeOwnPasswordRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
+  HeadListAssignableUnitsParams,
   HeadListOwnSessionsParams,
+  HeadListUnitMembersParams,
   HeadListUserSessionsParams,
+  ListAssignableUnitsParams,
   ListOwnSessionsParams,
+  ListUnitMembersParams,
   ListUserSessionsParams,
   MakeRoleDefaultRequest,
   OneTimePasswordResponse,
   OwnAccountResponse,
+  PagedResultOfUnitMemberItem,
   PagedResultOfUserListItem,
   PagedResultOfUserSessionItem,
   PermissionListResponse,
@@ -1041,6 +1047,134 @@ export const removeRole = async (userId: string,
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getListUnitMembersUrl = (unitId: string,
+    params?: ListUnitMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/units/${encodeURIComponent(String(unitId))}/members?${stringifiedParams}` : `/api/moderato/identity/units/${encodeURIComponent(String(unitId))}/members`
+}
+
+/**
+ * @summary Lists the users with a role on a unit, or on a unit above it that also counts here.
+ */
+export const listUnitMembers = async (unitId: string,
+    params?: ListUnitMembersParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUnitMemberItem> => {
+
+  return apiFetch<PagedResultOfUnitMemberItem>(getListUnitMembersUrl(unitId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListUnitMembersUrl = (unitId: string,
+    params?: HeadListUnitMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/units/${encodeURIComponent(String(unitId))}/members?${stringifiedParams}` : `/api/moderato/identity/units/${encodeURIComponent(String(unitId))}/members`
+}
+
+/**
+ * @summary Lists the users with a role on a unit, or on a unit above it that also counts here.
+ */
+export const headListUnitMembers = async (unitId: string,
+    params?: HeadListUnitMembersParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUnitMemberItem> => {
+
+  return apiFetch<PagedResultOfUnitMemberItem>(getHeadListUnitMembersUrl(unitId,params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getListAssignableUnitsUrl = (role: string,
+    params?: ListAssignableUnitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units?${stringifiedParams}` : `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units`
+}
+
+/**
+ * @summary Lists the units on which the caller may give a role: the first 20 whose name matches.
+ */
+export const listAssignableUnits = async (role: string,
+    params?: ListAssignableUnitsParams, options?: Parameters<typeof apiFetch>[1]): Promise<AssignableUnitsResponse> => {
+
+  return apiFetch<AssignableUnitsResponse>(getListAssignableUnitsUrl(role,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListAssignableUnitsUrl = (role: string,
+    params?: HeadListAssignableUnitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units?${stringifiedParams}` : `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units`
+}
+
+/**
+ * @summary Lists the units on which the caller may give a role: the first 20 whose name matches.
+ */
+export const headListAssignableUnits = async (role: string,
+    params?: HeadListAssignableUnitsParams, options?: Parameters<typeof apiFetch>[1]): Promise<AssignableUnitsResponse> => {
+
+  return apiFetch<AssignableUnitsResponse>(getHeadListAssignableUnitsUrl(role,params),
+  {
+    ...options,
+    method: 'HEAD'
 
 
   }

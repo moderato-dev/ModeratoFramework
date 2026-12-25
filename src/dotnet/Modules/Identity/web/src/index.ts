@@ -13,6 +13,17 @@ const canReadUsers = async () => {
   return (await getUserAccess()).canRead;
 };
 
+/** As for the users; the roles have no access endpoint, but their list is refused without the right on this unit. */
+const canReadRoles = async () => {
+  const { listRoles } = await import('./api/generated/identity/index.js');
+  try {
+    await listRoles();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /** For `adminArea([...])`: the users of the tenant, or of the unit the admin is in. */
 export const usersAdminPart: AdminPart = {
   id: 'users',
@@ -34,6 +45,7 @@ export const rolesAdminPart: AdminPart = {
   description: { label: 'The roles of this app.', labelKey: 'roles.description' },
   to: '/roles',
   permission: rolesPermissions.read,
+  isAllowed: canReadRoles,
 };
 
 /** The users an administrator manages, those of the own tenant or, for an administrator of a unit, of that unit:
@@ -56,6 +68,7 @@ export const identityFeature = defineFeature({
       namespace: 'identity',
       to: '/roles',
       permission: rolesPermissions.read,
+      isAllowed: canReadRoles,
     },
   ],
 });

@@ -27,6 +27,7 @@ import {
   backofficeMessages,
   orderSettingsSection,
   platformOrderSettingsSection,
+  venueAdminPart,
 } from '@ticketing/features-backoffice';
 import { bookingFeature, bookingMessages } from '@ticketing/features-booking';
 import { catalogFeature, catalogMessages } from '@ticketing/features-catalog';
@@ -49,6 +50,7 @@ export const features = [
     usersAdminPart,
     rolesAdminPart,
     applicationsAdminPart,
+    venueAdminPart, // the settings of one venue: only behind a venue's address
     {
       id: 'settings',
       label: 'Settings',
