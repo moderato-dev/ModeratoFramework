@@ -19,6 +19,7 @@
 9. An event without a changed entity (an export, a key revoked): the module's `IAuditRecorder` (`[FromKeyedServices("banking")]`): `audit.Record(key, parameters, category)` is saved with the use case, `RecordAndSaveAsync(...)` at once (no other change to save).
 10. Security events about an account: `ISecurityEventRecorder.RecordAsync(new SecurityEvent(SecurityEventKeys.KeyRevoked) { … })`. Sign-ins, sign-outs, refused sign-ins, role changes (`IAppUserStore`) and suspended tenants are recorded for you; a feature with keys or consent records its own. IDs only, never what somebody typed.
 11. App-specific data (the model of an AI call): `scopes.Current?.Extend("aiModel", model.Name)`; never a framework column, never personal data.
+12. Calls of AI clients (MCP) are recorded for you: `audit.mcp.tool-called`, `audit.mcp.tool-refused`, in the module of the tool ([Moderato.AspNetCore.Mcp](../../packages/references/Moderato.AspNetCore.Mcp.md#audit-metrics-and-traces)).
 
 A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Auditing` only; a reference to `Moderato.Modules.Audit*` fails (MOD0502, `ModulesReferenceOnlyContracts()`): the audit module can move to another process.
 

@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using System.Threading.Channels;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -137,17 +136,21 @@ public sealed class AnsweringACall
             Assert.Contains("Zoë", UsingToolsWithPermissions.TextOf(first), StringComparison.Ordinal);
         });
 
+    // Not with the SDK's client: it stops listening at the answer, also when a report is still on its way.
     [Fact]
-    public async Task A_long_call_reports_its_progress() =>
-        await OrdersApp.WithClientAsync(async client =>
-        {
-            var reported = new Reported();
+    public async Task A_long_call_reports_its_progress()
+    {
+        await using var app = await OrdersApp.StartAsync();
+        using var client = app.CreateHttpClient(permissions: Permissions.AccountsRead);
 
-            var answer = await client.CallToolAsync("export_orders", progress: reported, cancellationToken: Cancel);
+        var answer = await RawCall.SendAsync(
+            client,
+            new { name = "export_orders", _meta = new { progressToken = "export" } });
 
-            Assert.Equal("exported", UsingToolsWithPermissions.TextOf(answer));
-            Assert.Equal(["Reading", "Writing"], (await reported.NextAsync(2)).Order());
-        });
+        Assert.Contains("\"Reading\"", answer, StringComparison.Ordinal);
+        Assert.Contains("\"Writing\"", answer, StringComparison.Ordinal);
+        Assert.Contains("exported", answer, StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task A_resource_with_an_id_reads_its_use_case() =>
@@ -188,15 +191,4 @@ public sealed class AnsweringACall
         string Rule,
         string Solution
     );
-
-    // The client handles notifications side by side: a report can come after a later one, or after the answer.
-    private sealed class Reported : IProgress<ProgressNotificationValue>
-    {
-        private readonly Channel<string?> _messages = Channel.CreateUnbounded<string?>();
-
-        public async Task<IReadOnlyList<string?>> NextAsync(int count) =>
-            await _messages.Reader.ReadAllAsync(Cancel).Take(count).ToListAsync(Cancel);
-
-        public void Report(ProgressNotificationValue value) => _messages.Writer.TryWrite(value.Message);
-    }
 }

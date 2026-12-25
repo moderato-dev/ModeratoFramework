@@ -6,12 +6,16 @@ namespace Moderato.AspNetCore.Mcp;
 internal sealed class McpEndpoint(
     string pattern,
     McpServerPrimitiveCollection<McpServerTool> tools,
-    McpServerResourceCollection resources
+    McpServerResourceCollection resources,
+    IReadOnlyDictionary<McpServerTool, string> modules
 )
 {
     public string Pattern { get; } = pattern;
 
     public IEnumerable<IMcpServerPrimitive> Primitives => tools.Concat<IMcpServerPrimitive>(resources);
+
+    // The module of each tool.
+    public IReadOnlyDictionary<McpServerTool, string> Modules { get; } = modules;
 
     public void Fill(McpServerOptions options)
     {
@@ -25,6 +29,9 @@ internal sealed class McpEndpoints
     private readonly List<McpEndpoint> _endpoints = [];
 
     public IReadOnlyList<McpEndpoint> All => _endpoints;
+
+    public string? ModuleOf(McpServerTool tool) =>
+        _endpoints.Select(endpoint => endpoint.Modules.GetValueOrDefault(tool)).FirstOrDefault(name => name is not null);
 
     public void Add(McpEndpoint endpoint) => _endpoints.Add(endpoint);
 }

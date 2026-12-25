@@ -10,5 +10,7 @@
   "mcp.solution-find-it": "Look up the right id with a tool that lists or finds it. It may also not be visible to this user.",
   "mcp.solution-read-state": "Read the current state first. Do not repeat the same call: it only works in another state.",
   "mcp.solution-follow-rule": "Change the call so it follows the rule, or tell the user why it is not possible.",
-  "mcp.solution-read-again": "Someone changed it in the meantime: read it again, then repeat the call on the new data."
+  "mcp.solution-read-again": "Someone changed it in the meantime: read it again, then repeat the call on the new data.",
+  "audit.mcp.tool-called": "AI used {tool}",
+  "audit.mcp.tool-refused": "AI was refused {tool}"
 }

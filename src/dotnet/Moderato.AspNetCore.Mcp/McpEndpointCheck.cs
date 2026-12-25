@@ -1,13 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Moderato.Auditing.Abstractions;
 
 namespace Moderato.AspNetCore.Mcp;
 
-// A permission nobody declares fails the start, not the first list of tools.
+// A permission nobody declares, or a call nobody would audit, fails the start, not the first call.
 internal sealed class McpEndpointCheck(
     IServiceProvider services,
-    McpEndpoints endpoints
+    McpEndpoints endpoints,
+    IOptions<ModeratoMcpOptions> options
 ) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -27,6 +30,23 @@ internal sealed class McpEndpointCheck(
                     }
                 }
             }
+        }
+
+        RequireAudit();
+    }
+
+    private void RequireAudit()
+    {
+        var known = services.GetRequiredService<IServiceProviderIsKeyedService>();
+        var unaudited = endpoints.All.SelectMany(endpoint => endpoint.Modules.Values)
+            .FirstOrDefault(module =>
+                options.Value.IsAudited(module) && !known.IsKeyedService(typeof(IAuditRecorder), module));
+        if (unaudited is not null)
+        {
+            throw new InvalidOperationException(
+                $"Module '{unaudited}' has tools for AI clients, but no audit to record their calls in: add "
+                + "UseEntityFrameworkAuditing(...) to the module, or choose "
+                + $"AddModeratoMcp(mcp => mcp.WithoutAudit(\"{unaudited}\")).");
         }
     }
 

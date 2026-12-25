@@ -1,3 +1,4 @@
+using System.Diagnostics.Metrics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,6 +9,8 @@ using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Server;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.Auditing;
+using Moderato.Auditing.Abstractions;
 using Moderato.Localization;
 using Moderato.StronglyTypedValues;
 
@@ -20,11 +23,17 @@ public static class McpHostApplicationBuilderExtensions
     /// choose the address and the tools with
     /// <see cref="McpEndpointRouteBuilderExtensions.MapModeratoMcp"/>.</summary>
     /// <param name="builder">The host builder.</param>
+    /// <param name="configure">Choices of the host; the calls are audited unless it says otherwise.</param>
     /// <returns>The SDK's builder, for its own options and filters.</returns>
-    public static IMcpServerBuilder AddModeratoMcp(this IHostApplicationBuilder builder)
+    public static IMcpServerBuilder AddModeratoMcp(
+        this IHostApplicationBuilder builder,
+        Action<ModeratoMcpOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         var services = builder.Services;
+        if (configure is not null)
+            services.Configure(configure);
+
         var mcp = services.AddMcpServer();
         if (services.Any(service => service.ServiceType == typeof(McpEndpoints)))
             return mcp;
@@ -44,8 +53,18 @@ public static class McpHostApplicationBuilderExtensions
             provider.GetRequiredService<McpJson>(),
             provider.GetRequiredService<ProblemText>(),
             provider.GetRequiredService<IOptions<ValidationOptions>>()));
-        services.AddSingleton<IHostedService>(
-            provider => new McpEndpointCheck(provider, provider.GetRequiredService<McpEndpoints>()));
+        services.AddModeratoAuditing();
+        services.AddMetrics();
+        services.AddHttpContextAccessor();
+        services.AddSingleton(provider => new ToolMetrics(provider.GetRequiredService<IMeterFactory>()));
+        services.AddSingleton(provider => new ToolAudit(
+            provider.GetRequiredService<McpEndpoints>(),
+            provider.GetRequiredService<IAuditScopeFactory>(),
+            provider.GetRequiredService<IOptions<ModeratoMcpOptions>>()));
+        services.AddSingleton<IHostedService>(provider => new McpEndpointCheck(
+            provider,
+            provider.GetRequiredService<McpEndpoints>(),
+            provider.GetRequiredService<IOptions<ModeratoMcpOptions>>()));
         services.AddModeratoEndpoints();
         services.AddModeratoProblemDetails();
         services.Configure<ModeratoLocalizationOptions>(
@@ -61,11 +80,17 @@ public static class McpHostApplicationBuilderExtensions
                     await configured(context, server, cancellationToken);
             };
         });
-        return mcp
+        mcp
             .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
             .AddAuthorizationFilters()
             .WithRequestFilters(filters => filters
+                .AddCallToolFilter(ObserveCalls.Audit)
                 .AddCallToolFilter(AnswerErrors.OfTool)
                 .AddReadResourceFilter(AnswerErrors.OfResource));
+#pragma warning disable MCPEXP002 // AddAuthorizationFilters() is there; only what comes before it sees a refused call.
+        services.PostConfigure<McpServerOptions>(
+            options => options.Filters.Request.CallToolWithAlternateFilters.Insert(0, ObserveCalls.Measure));
+#pragma warning restore MCPEXP002
+        return mcp;
     }
 }

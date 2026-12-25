@@ -18,6 +18,9 @@
     <!-- The rule and the solution of an error in the language of the call (locales/*.json). -->
     <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+    <!-- Every call is audited in the module of its tool. -->
+    <ProjectReference Include="../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
     <ProjectReference Include="../Moderato.Modularity/Moderato.Modularity.csproj" />
   </ItemGroup>

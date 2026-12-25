@@ -70,7 +70,7 @@ public sealed class ConnectingAnAiClient(
         arrange: builder =>
         {
             builder.AddModule<AccountsModule>();
-            builder.AddModeratoMcp();
+            builder.AddModeratoMcp(mcp => mcp.WithoutAudit("accounts"));
         },
         map: app =>
         {
