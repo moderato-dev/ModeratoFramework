@@ -7,7 +7,9 @@
   "paths": {
     "/api/moderato/tenants": {
       "query": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Lists the tenants.",
         "operationId": "SearchTenants",
         "requestBody": {
@@ -34,7 +36,9 @@
         }
       },
       "post": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Creates a tenant.",
         "operationId": "CreateTenant",
         "requestBody": {
@@ -83,7 +87,9 @@
     },
     "/api/moderato/tenants/{tenantId}": {
       "get": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Reads a tenant and its former slugs.",
         "operationId": "GetTenant",
         "parameters": [
@@ -148,7 +154,9 @@
         }
       },
       "head": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Reads a tenant and its former slugs.",
         "operationId": "HeadTenant",
         "parameters": [
@@ -213,7 +221,9 @@
         }
       },
       "put": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Changes the name and the slug of a tenant (If-Match required).",
         "operationId": "RenameTenant",
         "parameters": [
@@ -312,7 +322,9 @@
     },
     "/api/moderato/tenants/{tenantId}/suspend": {
       "post": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Suspends a tenant: nobody gets in, the data is kept.",
         "operationId": "SuspendTenant",
         "parameters": [
@@ -362,7 +374,9 @@
     },
     "/api/moderato/tenants/{tenantId}/resume": {
       "post": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Lifts the suspension of a tenant.",
         "operationId": "ResumeTenant",
         "parameters": [
@@ -412,7 +426,9 @@
     },
     "/api/moderato/tenants/slugs/{slug}": {
       "delete": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Releases a former slug: it no longer redirects and can be claimed.",
         "operationId": "ReleaseTenantSlug",
         "parameters": [
@@ -461,7 +477,9 @@
     },
     "/api/moderato/tenants/{tenantId}/users": {
       "query": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Lists the users of a tenant.",
         "operationId": "SearchTenantUsers",
         "parameters": [
@@ -521,7 +539,9 @@
     },
     "/api/moderato/tenants/{tenantId}/users/{userId}/disable": {
       "post": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Disables a user of a tenant: no sign-in, and the session ends.",
         "operationId": "DisableTenantUser",
         "parameters": [
@@ -580,7 +600,9 @@
     },
     "/api/moderato/tenants/{tenantId}/users/{userId}/enable": {
       "post": {
-        "tags": ["Tenants"],
+        "tags": [
+          "Tenants"
+        ],
         "summary": "Lets a disabled user of a tenant in again.",
         "operationId": "EnableTenantUser",
         "parameters": [
@@ -636,46 +658,314 @@
           }
         }
       }
+    },
+    "/api/moderato/tenants/current": {
+      "get": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Reads the name and contact of the tenant the request works in.",
+        "operationId": "GetOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Reads the name and contact of the tenant the request works in.",
+        "operationId": "HeadOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Changes the name and contact of the tenant the request works in (If-Match required).",
+        "operationId": "ChangeOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTenantProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ChangeTenantProfileRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Acme Europe"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The display name."
+          },
+          "contactName": {
+            "examples": [
+              "Jo Peeters"
+            ],
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who to contact; empty clears it."
+          },
+          "contactEmail": {
+            "examples": [
+              "jo@acme.example"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The address to contact the tenant on; empty clears it."
+          }
+        },
+        "description": "Changes the profile of the own tenant (`PUT` with `If-Match`)."
+      },
       "CreateTenantRequest": {
-        "required": ["slug", "name"],
+        "required": [
+          "slug",
+          "name"
+        ],
         "type": "object",
         "properties": {
           "slug": {
-            "examples": ["acme"],
+            "examples": [
+              "acme"
+            ],
             "type": "string",
             "description": "The readable name in URLs; unique."
           },
           "name": {
-            "examples": ["Acme Corporation"],
+            "examples": [
+              "Acme Corporation"
+            ],
             "maxLength": 128,
             "type": "string",
             "description": "The display name."
           },
           "firstAdminEmail": {
-            "examples": ["ada@acme.example"],
+            "examples": [
+              "ada@acme.example"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The first tenant admin: the first sign-in with this address, verified by the identity provider, gets the role. Needs the identity module with roles managed in the app."
           }
         },
         "description": "Creates a tenant: the body of `POST /api/moderato/tenants`."
       },
       "FormerSlugItem": {
-        "required": ["slug"],
+        "required": [
+          "slug"
+        ],
         "type": "object",
         "properties": {
           "slug": {
-            "examples": ["acme-old"],
+            "examples": [
+              "acme-old"
+            ],
             "type": "string",
             "description": "The former slug."
           },
           "freeFrom": {
-            "examples": ["2027-03-01T09:00:00+00:00"],
-            "type": ["null", "string"],
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "From when another tenant can claim it; empty: only after an administrator releases it.",
             "format": "date-time"
           }
@@ -686,35 +976,62 @@
         "type": "object",
         "properties": {
           "type": {
-            "examples": ["https://docs.example.com/errors/<code>"],
-            "type": ["null", "string"],
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A link to the documentation of the error."
           },
           "title": {
-            "examples": ["One or more validation errors occurred."],
-            "type": ["null", "string"],
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The status phrase."
           },
           "status": {
-            "examples": [400],
-            "type": ["null", "integer"],
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
             "description": "The HTTP status.",
             "format": "int32"
           },
           "detail": {
-            "examples": ["The value is not valid."],
-            "type": ["null", "string"],
+            "examples": [
+              "The value is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The error, translated to the request language."
           },
           "instance": {
-            "examples": ["/api/<module>/<resource>"],
-            "type": ["null", "string"],
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The request path."
           },
           "errors": {
             "examples": [
               {
-                "Name": ["The value is not valid."]
+                "Name": [
+                  "The value is not valid."
+                ]
               }
             ],
             "type": "object",
@@ -727,12 +1044,16 @@
             "description": "The validation errors by field."
           },
           "code": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The translation key of detail."
           },
@@ -743,25 +1064,41 @@
               }
             ],
             "type": "object",
-            "additionalProperties": {},
+            "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
-            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
             "type": "string",
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
       },
       "LastSignIn": {
-        "enum": ["In7Days", "In30Days", "NotIn90Days", "Never", null]
+        "enum": [
+          "In7Days",
+          "In30Days",
+          "NotIn90Days",
+          "Never",
+          null
+        ]
       },
       "PagedResultOfTenantListItem": {
-        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
-            "examples": [[]],
+            "examples": [
+              [ ]
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TenantListItem"
@@ -769,25 +1106,33 @@
             "description": "The items on this page."
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "type": "integer",
             "description": "The 1-based page number.",
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "type": "integer",
             "description": "The maximum number of items per page.",
             "format": "int32"
           },
           "totalItems": {
-            "examples": [42],
+            "examples": [
+              42
+            ],
             "type": "integer",
             "description": "The number of items over all pages.",
             "format": "int64"
           },
           "totalPages": {
-            "examples": [2],
+            "examples": [
+              2
+            ],
             "type": "integer",
             "description": "The number of pages, 0 when there are no items.",
             "format": "int32"
@@ -796,11 +1141,19 @@
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "PagedResultOfUserListItem": {
-        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
-            "examples": [[]],
+            "examples": [
+              [ ]
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserListItem"
@@ -808,25 +1161,33 @@
             "description": "The items on this page."
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "type": "integer",
             "description": "The 1-based page number.",
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "type": "integer",
             "description": "The maximum number of items per page.",
             "format": "int32"
           },
           "totalItems": {
-            "examples": [42],
+            "examples": [
+              42
+            ],
             "type": "integer",
             "description": "The number of items over all pages.",
             "format": "int64"
           },
           "totalPages": {
-            "examples": [2],
+            "examples": [
+              2
+            ],
             "type": "integer",
             "description": "The number of pages, 0 when there are no items.",
             "format": "int32"
@@ -838,38 +1199,67 @@
         "type": "object",
         "properties": {
           "type": {
-            "examples": ["https://docs.example.com/errors/<code>"],
-            "type": ["null", "string"],
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A link to the documentation of the error."
           },
           "title": {
-            "examples": ["Unprocessable Entity"],
-            "type": ["null", "string"],
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The status phrase."
           },
           "status": {
-            "examples": [422],
-            "type": ["null", "integer"],
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
             "description": "The HTTP status.",
             "format": "int32"
           },
           "detail": {
-            "examples": ["At most 5 are allowed."],
-            "type": ["null", "string"],
+            "examples": [
+              "At most 5 are allowed."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The error, translated to the request language."
           },
           "instance": {
-            "examples": ["/api/<module>/<resource>"],
-            "type": ["null", "string"],
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The request path."
           },
           "code": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The translation key of detail."
           },
@@ -881,27 +1271,36 @@
               }
             ],
             "type": "object",
-            "additionalProperties": {},
+            "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
-            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
             "type": "string",
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
       },
       "RenameTenantRequest": {
-        "required": ["slug", "name"],
+        "required": [
+          "slug",
+          "name"
+        ],
         "type": "object",
         "properties": {
           "slug": {
-            "examples": ["acme-europe"],
+            "examples": [
+              "acme-europe"
+            ],
             "type": "string",
             "description": "The slug; what happens to the former one is the app's choice."
           },
           "name": {
-            "examples": ["Acme Europe"],
+            "examples": [
+              "Acme Europe"
+            ],
             "maxLength": 128,
             "type": "string",
             "description": "The display name."
@@ -910,59 +1309,135 @@
         "description": "Changes the name and the slug of a tenant (`PUT` with `If-Match`)."
       },
       "SortDirection": {
-        "enum": ["Ascending", "Descending"],
+        "enum": [
+          "Ascending",
+          "Descending"
+        ],
         "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
       },
       "TenantListItem": {
-        "required": ["tenantId", "slug", "name", "isSuspended"],
+        "required": [
+          "tenantId",
+          "slug",
+          "name",
+          "isSuspended"
+        ],
         "type": "object",
         "properties": {
           "tenantId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
             "type": "string",
             "description": "The ID; never changes.",
             "format": "uuid"
           },
           "slug": {
-            "examples": ["acme"],
+            "examples": [
+              "acme"
+            ],
             "type": "string",
             "description": "The readable name in URLs."
           },
           "name": {
-            "examples": ["Acme Corporation"],
+            "examples": [
+              "Acme Corporation"
+            ],
             "type": "string",
             "description": "The display name."
           },
           "isSuspended": {
-            "examples": [false],
+            "examples": [
+              false
+            ],
             "type": "boolean",
             "description": "Whether the tenant is suspended: nobody gets in, the data is kept."
           }
         },
         "description": "A tenant in a list."
       },
+      "TenantProfileResponse": {
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Acme Corporation"
+            ],
+            "type": "string",
+            "description": "The display name. The slug in the address stays as it is."
+          },
+          "contactName": {
+            "examples": [
+              "Jo Peeters"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who to contact at the tenant; none when not given."
+          },
+          "contactEmail": {
+            "examples": [
+              "jo@acme.example"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The address to contact the tenant on; none when not given."
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "The profile of the own tenant: what its admins keep up to date."
+      },
       "TenantResponse": {
-        "required": ["tenantId", "slug", "name", "isSuspended", "formerSlugs", "version"],
+        "required": [
+          "tenantId",
+          "slug",
+          "name",
+          "isSuspended",
+          "formerSlugs",
+          "version"
+        ],
         "type": "object",
         "properties": {
           "tenantId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
             "type": "string",
             "description": "The ID; never changes.",
             "format": "uuid"
           },
           "slug": {
-            "examples": ["acme"],
+            "examples": [
+              "acme"
+            ],
             "type": "string",
             "description": "The readable name in URLs."
           },
           "name": {
-            "examples": ["Acme Corporation"],
+            "examples": [
+              "Acme Corporation"
+            ],
             "type": "string",
             "description": "The display name."
           },
           "isSuspended": {
-            "examples": [false],
+            "examples": [
+              false
+            ],
             "type": "boolean",
             "description": "Whether the tenant is suspended: nobody gets in, the data is kept."
           },
@@ -974,7 +1449,9 @@
             "description": "The slugs of before a rename that this tenant still holds, by slug."
           },
           "version": {
-            "examples": [3],
+            "examples": [
+              3
+            ],
             "type": "integer",
             "description": "The version: the `ETag`, and the `If-Match` of a rename.",
             "format": "int64"
@@ -986,18 +1463,30 @@
         "type": "object",
         "properties": {
           "search": {
-            "examples": ["acme"],
+            "examples": [
+              "acme"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Part of the name or the slug."
           },
           "isSuspended": {
-            "examples": [false],
-            "type": ["null", "boolean"],
+            "examples": [
+              false
+            ],
+            "type": [
+              "null",
+              "boolean"
+            ],
             "description": "Only suspended tenants, or only active ones; empty: both."
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
@@ -1005,7 +1494,9 @@
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "maximum": 100,
             "minimum": 1,
             "type": "integer",
@@ -1016,28 +1507,43 @@
         "description": "The body of `QUERY /api/moderato/tenants`: the tenants, by name."
       },
       "UserListItem": {
-        "required": ["appUserId", "displayName", "isEnabled"],
+        "required": [
+          "appUserId",
+          "displayName",
+          "isEnabled"
+        ],
         "type": "object",
         "properties": {
           "appUserId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
             "type": "string",
             "description": "The app user ID.",
             "format": "uuid"
           },
           "displayName": {
-            "examples": ["Ada Lovelace"],
+            "examples": [
+              "Ada Lovelace"
+            ],
             "type": "string",
             "description": "The name shown in the app."
           },
           "isEnabled": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the user can sign in."
           },
           "lastSignInAt": {
-            "examples": ["2026-12-24T09:30:00+00:00"],
-            "type": ["null", "string"],
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The last sign-in; empty: never.",
             "format": "date-time"
           }
@@ -1045,27 +1551,45 @@
         "description": "A user in a list."
       },
       "UserSort": {
-        "enum": ["Name", "LastSignIn"],
+        "enum": [
+          "Name",
+          "LastSignIn"
+        ],
         "description": "The columns the users can be sorted on; the first is the default."
       },
       "UsersQuery": {
         "type": "object",
         "properties": {
           "search": {
-            "examples": ["ada"],
+            "examples": [
+              "ada"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Part of the display name."
           },
           "isEnabled": {
-            "examples": [true],
-            "type": ["null", "boolean"],
+            "examples": [
+              true
+            ],
+            "type": [
+              "null",
+              "boolean"
+            ],
             "description": "Only users who can sign in, or only disabled ones; empty: both."
           },
           "role": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Only users with this role (its key), on any level the caller sees."
           },
           "lastSignIn": {
@@ -1075,23 +1599,31 @@
               },
               {
                 "description": "Only users who last signed in then; empty: all.",
-                "examples": ["NotIn90Days"],
+                "examples": [
+                  "NotIn90Days"
+                ],
                 "$ref": "#/components/schemas/LastSignIn"
               }
             ]
           },
           "sort": {
             "description": "The column to sort on.",
-            "examples": ["LastSignIn"],
+            "examples": [
+              "LastSignIn"
+            ],
             "$ref": "#/components/schemas/UserSort"
           },
           "direction": {
             "description": "The order of that column.",
-            "examples": ["Descending"],
+            "examples": [
+              "Descending"
+            ],
             "$ref": "#/components/schemas/SortDirection"
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
@@ -1099,7 +1631,9 @@
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "maximum": 100,
             "minimum": 1,
             "type": "integer",

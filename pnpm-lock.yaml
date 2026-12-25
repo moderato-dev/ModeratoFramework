@@ -194,6 +194,9 @@ importers:
       '@moderato-dev/ui-tailwind':
         specifier: workspace:*
         version: link:../../../../web/packages/ui-tailwind
+      '@tanstack/react-form':
+        specifier: 1.33.6
+        version: 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)

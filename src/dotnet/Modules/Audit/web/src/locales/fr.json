@@ -117,6 +117,7 @@
   "audit.identity.user-edited": "Profil d’un utilisateur modifié",
   "audit.identity.one-time-password-set": "Mot de passe à usage unique donné à un utilisateur",
   "audit.tenants.created": "Locataire créé",
+  "audit.tenants.profile-changed": "Profil du locataire modifié",
   "audit.tenants.renamed": "Locataire renommé",
   "audit.tenants.suspended": "Locataire suspendu",
   "audit.tenants.resumed": "Suspension du locataire levée",

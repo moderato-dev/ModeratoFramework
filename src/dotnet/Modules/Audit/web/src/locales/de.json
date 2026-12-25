@@ -117,6 +117,7 @@
   "audit.identity.user-edited": "Profil eines Benutzers geändert",
   "audit.identity.one-time-password-set": "Einem Benutzer ein Einmalpasswort gegeben",
   "audit.tenants.created": "Mandant erstellt",
+  "audit.tenants.profile-changed": "Mandantenprofil geändert",
   "audit.tenants.renamed": "Mandant umbenannt",
   "audit.tenants.suspended": "Mandant gesperrt",
   "audit.tenants.resumed": "Sperre des Mandanten aufgehoben",

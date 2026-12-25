@@ -30,6 +30,12 @@ public static class TenantsPermissions
     /// <summary>Let a disabled user of a tenant in again.</summary>
     public const string UsersEnable = "tenants.users.enable";
 
+    /// <summary>Read the profile of the own tenant: name and contact. A tenant role, not a platform one.</summary>
+    public const string ProfileRead = "tenants.profile.read";
+
+    /// <summary>Change the profile of the own tenant. A tenant role, not a platform one.</summary>
+    public const string ProfileEdit = "tenants.profile.edit";
+
     /// <summary>Every permission of the module.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
@@ -42,5 +48,7 @@ public static class TenantsPermissions
         UsersRead,
         UsersDisable,
         UsersEnable,
+        ProfileRead,
+        ProfileEdit,
     ];
 }

@@ -33,5 +33,15 @@
   "users.disable": "Bloquer",
   "users.disableNamed": "Bloquer {name}",
   "users.enable": "Débloquer",
-  "users.enableNamed": "Débloquer {name}"
+  "users.enableNamed": "Débloquer {name}",
+  "settings.title": "Organisation",
+  "settings.description": "Nom et contact",
+  "settings.name": "Nom",
+  "settings.nameRequired": "Saisissez un nom.",
+  "settings.nameTooLong": "Saisissez {max} caractères au maximum.",
+  "settings.contactName": "Personne de contact",
+  "settings.contactEmail": "E-mail du contact",
+  "settings.emailInvalid": "Saisissez une adresse e-mail valide.",
+  "settings.save": "Enregistrer",
+  "settings.loading": "L'organisation est en cours de chargement"
 }

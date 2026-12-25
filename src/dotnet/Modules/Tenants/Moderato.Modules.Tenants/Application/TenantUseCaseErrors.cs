@@ -60,3 +60,18 @@ internal union ReleaseSlugError(
     TenantSlugNotFoundError,
     TenantSlugInUseError,
     ConcurrencyConflictError);
+
+internal union ChangeTenantProfileError(
+    InvalidTenantNameError,
+    InvalidTenantContactError,
+    TenantNotFoundError,
+    StaleVersionError,
+    ConcurrencyConflictError)
+{
+    public static implicit operator ChangeTenantProfileError(SaveTenantError error) => error switch
+    {
+        // The slug does not change here, so only a concurrent change can fail the save.
+        TenantSlugTakenError => new ConcurrencyConflictError(),
+        ConcurrencyConflictError e => e,
+    };
+}

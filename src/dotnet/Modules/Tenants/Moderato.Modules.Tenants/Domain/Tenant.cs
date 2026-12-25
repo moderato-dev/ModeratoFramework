@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using Moderato.Contracts;
 using Moderato.Domain;
 using Moderato.MultiTenancy.Primitives;
@@ -16,6 +17,10 @@ internal sealed class Tenant : AggregateRoot
 
     public string Name { get; private set; } = string.Empty;
 
+    public string? ContactName { get; private set; }
+
+    public string? ContactEmail { get; private set; }
+
     public TenantStatus Status { get; private set; }
 
     public static bool IsValidName(string name) =>
@@ -28,6 +33,20 @@ internal sealed class Tenant : AggregateRoot
     {
         Slug = slug;
         Name = name.Trim();
+    }
+
+    public static bool IsValidContactEmail(string? email) =>
+        string.IsNullOrWhiteSpace(email)
+        || (email.Trim().Length <= StringLengths.Email
+            && MailAddress.TryCreate(email.Trim(), out var address)
+            && address.Address == email.Trim());
+
+    // The slug stays: it is in every address, and only the platform changes it.
+    public void ChangeProfile(string name, string? contactName, string? contactEmail)
+    {
+        Name = name.Trim();
+        ContactName = string.IsNullOrWhiteSpace(contactName) ? null : contactName.Trim();
+        ContactEmail = string.IsNullOrWhiteSpace(contactEmail) ? null : contactEmail.Trim();
     }
 
     public void Suspend() => Status = TenantStatus.Suspended;
