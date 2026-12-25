@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api layer: Idempotency-Key on create endpoints; the same request again gets the stored response.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- IIdempotencyStore and the key, request, response and claim types. -->

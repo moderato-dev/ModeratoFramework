@@ -40,6 +40,9 @@
     <CustomAfterDirectoryBuildTargets Condition="'$(CustomAfterDirectoryBuildTargets)' == ''">$(MSBuildThisFileDirectory)Moderato.Project.targets</CustomAfterDirectoryBuildTargets>
   </PropertyGroup>
 
+  <!-- Third-party versions the framework and its apps share (pins included): an app never copies them (#53). -->
+  <Import Project="Moderato.ThirdParty.props" />
+
   <!-- Moderato packages always match the SDK. Never repeat them in Directory.Packages.props. -->
   <ItemGroup>
     <PackageVersion Include="Moderato.Analyzers" Version="$(ModeratoVersion)" />

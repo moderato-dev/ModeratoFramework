@@ -2,6 +2,7 @@
   <!-- The start CLI (#147): a .NET tool package, run with `dnx Moderato.Cli new <App>`. It installs the matching
        Moderato.Templates and runs `dotnet new moderato-app`; the parameters live in moderato-app.schema.json. -->
   <PropertyGroup>
+    <Description>Start CLI (dotnet tool moderato): turns an empty repository into a Moderato app that builds.</Description>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>moderato</ToolCommandName>

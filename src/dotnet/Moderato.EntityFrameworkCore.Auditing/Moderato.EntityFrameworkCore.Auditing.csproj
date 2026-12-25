@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Infrastructure: audits a module's EF Core changes with a SaveChanges interceptor.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />

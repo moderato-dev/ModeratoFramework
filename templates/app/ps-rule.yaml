@@ -6,9 +6,28 @@ include:
   module:
     - PSRule.Rules.Azure
 configuration:
-  AZURE_BICEP_FILE_EXPANSION: true
+  # Expand the parameter files (infra/*.bicepparam): main.bicep has required parameters without a default.
+  AZURE_BICEP_PARAMS_FILE_EXPANSION: true
+  AZURE_BICEP_FILE_EXPANSION: false
 output:
   culture: [en-US]
+rule:
+  exclude:
+    # Reason: the web app reaches SQL through AllowAzureServices (0.0.0.0) until the project adds a private endpoint. Expires 2027-06-30.
+    - Azure.SQL.AllowAzureAccess
+    # Reason: B1 is the plan of tst and acc (planSku in their bicepparam); prd sets P1v3. Expires 2027-06-30.
+    - Azure.AppService.MinPlan
+    # Reason: Defender for SQL, vulnerability assessment and a maintenance window cost money or need a storage account; the project turns them on for production. Expires 2027-06-30.
+    - Azure.SQL.DefenderCloud
+    - Azure.SQL.VAScan
+    - Azure.SQL.MaintenanceWindow
+    # Reason: local (key) ingestion stays on until the app sends telemetry with Entra tokens. Expires 2027-06-30.
+    - Azure.AppInsights.LocalAuth
+    # Reason: one instance in one zone is the base; zone redundancy needs P1v3+ with 2+ instances, chosen per project. Expires 2027-06-30.
+    - Azure.AppService.AvailabilityZone
+    - Azure.AppService.PlanInstanceCount
+    # Reason: log replication to a second region is a project choice (cost). Expires 2027-06-30.
+    - Azure.Log.Replication
 # suppression:
 #   # Reason: public by design (the web app). Expires 2027-03-31.
 #   Azure.AppService.HTTPS: [app-web]

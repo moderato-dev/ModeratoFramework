@@ -187,4 +187,31 @@ describe('Moderato.Sdk', () => {
       assert.deepEqual(references(layer, ['-p:ModeratoUnits=true']), [layer, ...family].sort());
     });
   });
+
+  // #53: an app never copies the framework's third-party pins into its Directory.Packages.props.
+  describe('third-party versions', () => {
+    const versions = () => Object.fromEntries(JSON.parse(evaluate(['-getItem:PackageVersion'])).Items.PackageVersion.map((i) => [i.Identity, i.Version]));
+
+    test('come from the SDK, including the transitive security pins', () => {
+      const v = versions();
+      for (const id of ['Microsoft.EntityFrameworkCore', 'Hangfire.Core', 'Newtonsoft.Json', 'Microsoft.Bcl.Cryptography', 'xunit.v3']) assert.ok(v[id], id);
+    });
+
+    test('are listed once: the framework repo file only has what the SDK does not', () => {
+      const sdk = new Set([...sdkFile('Moderato.ThirdParty.props').matchAll(/PackageVersion Include="([^"]+)"/g)].map((m) => m[1]));
+      const repo = [...readFileSync(new URL('../../Directory.Packages.props', import.meta.url), 'utf8').matchAll(/PackageVersion Include="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(repo.filter((id) => sdk.has(id)), []);
+    });
+
+    test('the app template lists none of them', () => {
+      const app = readFileSync(new URL('../../templates/app/Directory.Packages.props', import.meta.url), 'utf8');
+      assert.doesNotMatch(app.replace(/<!--[\s\S]*?-->/g, ''), /<PackageVersion /);
+    });
+  });
+
+  // #53: the XML docs of NuGet packages are copied next to a host's assemblies.
+  test('a host copies the XML docs of its NuGet packages to the output, unless opted out', () => {
+    const targets = sdkFile('Moderato.Project.targets');
+    assert.match(targets, /Target Name="ModeratoCopyPackageXmlDocs"[^>]*\s+Condition="'\$\(OutputType\)' == 'Exe' and '\$\(ModeratoCopyPackageXmlDocs\)' != 'false'"/);
+  });
 });

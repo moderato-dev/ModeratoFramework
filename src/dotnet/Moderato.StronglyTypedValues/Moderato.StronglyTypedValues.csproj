@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Domain.Shared and contracts: strongly typed IDs and value objects ([StronglyTypedId], [ValueObject]).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
   </ItemGroup>

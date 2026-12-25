@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the central audit module, subscribing to the audit records of every module and answering queries.</Description>
+  </PropertyGroup>
   <!--
     A reusable business module in one package (not the 8-project module layout): see its package doc, "Layout".
     The endpoints need ASP.NET Core; the store is EF Core on SQL Server, like the module outbox it receives through.

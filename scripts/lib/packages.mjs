@@ -150,9 +150,20 @@ const itemGroup = (lines) => (lines.length ? ['  <ItemGroup>', ...lines.map((l) 
 const propertyGroup = (lines) => (lines.length ? ['  <PropertyGroup>', ...lines.map((l) => `    ${l}`), '  </PropertyGroup>'] : []);
 const project = (...groups) => ['<Project Sdk="Microsoft.NET.Sdk">', ...groups.flat(), '</Project>', ''].join('\n');
 
+// ADR-0042 / #125: a package <Description> starts with the project layer it is for ("For Domain.Shared, contracts: ...").
+const LAYER_WORDS = /^For (the )?(.{0,40}?\b)?(Domain\.Shared|Domain|contracts?|Application|application code|Api|Module|Infrastructure|host|web host|tests?|test projects?|integration test projects?)\b/i;
+
+/** The problem with a package's `<Description>`, or undefined. Tooling (Sdk, Analyzers, Templates, Cli) only needs one. */
+export function descriptionViolation(id, description) {
+  if (!description?.trim()) return `${id} has no <Description>`;
+  if (packageLevel(id) === 'tooling') return undefined;
+  return LAYER_WORDS.test(description) ? undefined : `${id}: <Description> must start with the project layer it is for ("For Domain.Shared, contracts: ..."), found "${description.slice(0, 50)}"`;
+}
+
 /** Package project: everything else (framework, strictness, packing, README) comes from src/dotnet/Directory.Build.*. */
 export function packageCsproj({ id, analyzer = false, meta = false, refs = [] }) {
-  const props = [];
+  // Layer first (descriptionViolation): replace the placeholder text, keep "For <layer>:".
+  const props = ['<Description>For the Module project: what the package does.</Description>'];
   if (analyzer) props.push('<TargetFramework>netstandard2.0</TargetFramework>', '<IsRoslynComponent>true</IsRoslynComponent>');
   if (meta) props.push(
     '<!-- Meta-package: no code, only dependencies on its parts. -->',

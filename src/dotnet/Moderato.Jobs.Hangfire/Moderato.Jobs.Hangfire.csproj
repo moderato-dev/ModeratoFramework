@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the production job adapter on Hangfire and SQL Server.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- The dashboard helper maps endpoints; Hangfire runs in the ASP.NET Core host (hosting.md). -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

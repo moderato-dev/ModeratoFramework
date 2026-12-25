@@ -65,6 +65,18 @@
     </ItemGroup>
   </Target>
 
+  <!-- XML docs of NuGet packages next to the host's assemblies (runtime readers of docs: OpenAPI, MCP tool descriptions). Hosts only;
+       opt out with <ModeratoCopyPackageXmlDocs>false</ModeratoCopyPackageXmlDocs>. -->
+  <Target Name="ModeratoCopyPackageXmlDocs" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(OutputType)' == 'Exe' and '$(ModeratoCopyPackageXmlDocs)' != 'false'">
+    <ItemGroup>
+      <_ModeratoPackageDll Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll' and '%(ReferenceCopyLocalPaths.NuGetPackageId)' != ''" />
+      <_ModeratoPackageXml Include="@(_ModeratoPackageDll->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <_ModeratoPackageXmlExisting Include="@(_ModeratoPackageXml)" Condition="Exists('%(FullPath)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ModeratoPackageXmlExisting)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
   <!-- The build-time tool names a document after the project (<Host>_<module>.json): a module document gets its own name
        (openapi/<module>.json), the combined one keeps <Host>.json. The tool's file list says which it wrote. -->
   <Target Name="ModeratoModuleOpenApiDocuments" AfterTargets="GenerateOpenApiDocuments"

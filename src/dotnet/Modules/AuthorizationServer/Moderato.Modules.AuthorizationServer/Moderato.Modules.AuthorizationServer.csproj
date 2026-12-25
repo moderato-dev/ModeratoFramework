@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: an OAuth 2.1 authorization server (consent, refresh, revoke, metadata, per-tenant connections).</Description>
+  </PropertyGroup>
   <!-- The app as its own OAuth 2.1 authorization server (ADR-0066): OpenIddict, stored in schema `oauth`. -->
   <ItemGroup>
     <AssemblyMetadata Include="Moderato:OpensDoor" Value="builder.AddAuthorizationServerModule(...)" />

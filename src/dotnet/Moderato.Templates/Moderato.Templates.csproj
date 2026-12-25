@@ -3,6 +3,7 @@
        so no PackageVersion in Sdk.props. The templates are the folders templates/{app,module,feature}; templates/project is
        the copyable project folder and not part of the pack. Tested by scripts/template-smoke.mjs. -->
   <PropertyGroup>
+    <Description>dotnet new templates for a Moderato app, module and feature, derived from the compiled Banking reference.</Description>
     <PackageType>Template</PackageType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoDefaultExcludes>true</NoDefaultExcludes>

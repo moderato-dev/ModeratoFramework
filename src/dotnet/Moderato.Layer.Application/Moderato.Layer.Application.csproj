@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>For the Application project: results and the abstractions of tenant, user, audit, jobs and messaging.</Description>
     <!-- Meta-package: no code, only dependencies on its parts. -->
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>

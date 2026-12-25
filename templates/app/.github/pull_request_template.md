@@ -1,5 +1,5 @@
 ## Ticket
-<!-- AB#1234 -->
+<!-- Closes #1234 -->
 
 ## What and why
 <!-- 1–2 sentences -->

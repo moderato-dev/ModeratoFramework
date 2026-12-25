@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For contracts and messages: paging, sorting, setting origin, string lengths and the integration-event envelope.</Description>
+  </PropertyGroup>
 </Project>

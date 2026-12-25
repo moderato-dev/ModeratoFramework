@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host Migrator: the migrations of the files module.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../Moderato.Migrations/Moderato.Migrations.csproj" />
   </ItemGroup>

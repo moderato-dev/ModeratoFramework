@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the authorization server certificates kept in Azure Key Vault.</Description>
+  </PropertyGroup>
   <!-- The authorization server's certificates from Azure Key Vault (ADR-0066): apart, so other apps carry no Azure SDK. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For integration test projects: the schema-versus-model test of a module with a DbContext.</Description>
+  </PropertyGroup>
   <!--
     EF Core test helpers for the integration tests of a module with a DbContext: the schema-vs-model test (ADR-0005).
     Its own package so Moderato.Testing.Integration does not pull EF Core into every test project (fake OIDC, hosts without EF).

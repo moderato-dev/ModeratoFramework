@@ -5,7 +5,7 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 ## Install
  1. `global.json`: `"msbuild-sdks": { "Moderato.Sdk": "<version>" }`
 2. `Directory.Build.props`: `<Sdk Name="Moderato.Sdk" />`
-3. Remove `Moderato.*` entries from `Directory.Packages.props`.
+3. Remove `Moderato.*` and the third-party entries the SDK carries (`Moderato.ThirdParty.props`) from `Directory.Packages.props`.
 
 ## Contents
 
@@ -13,7 +13,8 @@ MSBuild SDK with Moderato's build settings, analyzers and package versions.
 |-|-|
 |Build|net11.0 default, nullable, implicit usings, warnings as errors, `AnalysisLevel` latest-all, code style in build, XML docs (CS1591 off; `InterceptorsNamespaces` for the native OpenAPI XML comment generator), build-time OpenAPI documents of modules named `<module>.json`, deterministic|
 |Versions|Commit hash (`AssemblyInformationalVersion`, SourceLink) only in CI (`CI`/`TF_BUILD` → `ContinuousIntegrationBuild`): local builds stay incremental across commits, released builds stay traceable|
-|Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*`; adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
+|Packages|Central package management + transitive pinning; `PackageVersion` of all `Moderato.*` and of the third-party packages the framework uses, security pins included (`Moderato.ThirdParty.props`: an app never copies them, it only lists packages of its own); adds `Moderato.Analyzers` (opt out: `ModeratoAnalyzers=false`)|
+|XML docs|A host (`OutputType` Exe) copies the XML docs of its NuGet packages next to its assemblies (opt out: `ModeratoCopyPackageXmlDocs=false`)|
 |Lock files|`packages.lock.json` per project; locked mode in CI (opt out: `ModeratoLockFiles=false`)|
 |Rules|`Moderato.globalconfig` (CA1716 skips namespaces, so `<Module>.Domain.Shared` builds); `Moderato.Tests.globalconfig` (underscored test names, no `LoggerMessage`, no CA2000: fixtures and hosts own disposal, no CA1812: containers create test doubles) for projects with `<IsTestProject>true</IsTestProject>`; an xUnit v3 test project also needs `<OutputType>Exe</OutputType>`|
 |Tests|A project with `<IsTestProject>true</IsTestProject>` is never packed or published (`IsPackable`, `IsPublishable` false): tests lie beside the code in the module's folder|

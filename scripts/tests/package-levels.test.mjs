@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { repoRoot } from '../lib/paths.mjs';
-import { packageLevel, levelRuleViolation, packagePaths } from '../lib/packages.mjs';
+import { packageLevel, levelRuleViolation, packagePaths, descriptionViolation } from '../lib/packages.mjs';
 import { packageIds } from '../lib/package-ids.mjs';
 import { jsManifests } from '../lib/jspackages.mjs';
 
@@ -75,4 +75,20 @@ describe('the allowed lists of Domain and Domain.Shared follow the level table (
     assert.deepEqual(named('src/dotnet/Moderato.Analyzers/Architecture/BclOnlyReferences.cs', 'Names ='), expected));
   test('ModuleConventions names level 0 without .Primitives, Moderato.Domain and the bundles', () =>
     assert.deepEqual(named('src/dotnet/Moderato.Testing.Architecture/ModuleConventions.References.cs', 'BclOnlyNames ='), expected));
+});
+
+describe('every package <Description> starts with its project layer (ADR-0042, #125)', () => {
+  test('all packages', () => {
+    const problems = packageIds(root).map((id) => {
+      const text = readFileSync(join(root, packagePaths(id).project), 'utf8');
+      return descriptionViolation(id, /<Description>([^<]*)<\/Description>/.exec(text)?.[1]);
+    }).filter(Boolean);
+    assert.deepEqual(problems, []);
+  });
+  test('a missing or layer-less description is a violation, a layer-first one is not', () => {
+    assert.match(descriptionViolation('Moderato.Results', undefined), /no <Description>/);
+    assert.match(descriptionViolation('Moderato.Results', 'Results for business operations.'), /must start with the project layer/);
+    assert.equal(descriptionViolation('Moderato.Results', 'For Domain.Shared: results.'), undefined);
+    assert.equal(descriptionViolation('Moderato.Sdk', 'Moderato build SDK.'), undefined);
+  });
 });
