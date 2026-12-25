@@ -4,6 +4,7 @@
  * Ticketing.Host | reservations
  * OpenAPI spec version: 1.0.0
  */
+import type { SettingOrigin } from './settingOrigin.js';
 
 /**
  * The order settings that apply to this tenant now.
@@ -13,8 +14,6 @@ export interface OrderSettingsResponse {
   maxSeatsPerOrder: number;
   /** The highest value this tenant may set. */
   highestMaxSeatsPerOrder: number;
-  /** Whether the tenant set the value itself; otherwise it follows the platform or the app. */
-  isOwnValue: boolean;
-  /** Whether the platform locked the setting: show it read-only. */
-  isLockedByPlatform: boolean;
+  /** Who set the maximum, and who locked it. */
+  maxSeatsPerOrderOrigin: SettingOrigin;
 }

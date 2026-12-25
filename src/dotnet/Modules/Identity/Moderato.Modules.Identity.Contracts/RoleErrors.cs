@@ -52,3 +52,23 @@ public sealed record TooManyRolesError(int Maximum) : RuleViolationError("identi
 /// <param name="AppUserId">The ID.</param>
 public sealed record UserNotFoundError(Guid AppUserId) : NotFoundError("identity.user-not-found");
 
+/// <summary>Nobody disables their own account.</summary>
+public sealed record OwnAccountError() : RuleViolationError("identity.own-account");
+
+/// <summary>The user also has a role on a unit where the signed-in user may not manage users.</summary>
+/// <param name="AppUserId">The user.</param>
+public sealed record UserOnOtherUnitsError(Guid AppUserId) : RuleViolationError("identity.user-on-other-units");
+
+/// <summary>An identity provider owns the profile: change it there.</summary>
+/// <param name="AppUserId">The user.</param>
+public sealed record ProfileReadOnlyError(Guid AppUserId) : RuleViolationError("identity.profile-read-only");
+
+/// <summary>The user signs in with an identity provider: there is no password here.</summary>
+/// <param name="AppUserId">The user.</param>
+public sealed record NoLocalAccountError(Guid AppUserId) : RuleViolationError("identity.no-local-account");
+
+/// <summary>Nobody gives their own account a one-time password: that would skip the old one.</summary>
+public sealed record OwnPasswordError() : RuleViolationError("identity.own-password");
+
+/// <summary>The roles for the whole tenant (or app) come from outside the app: change them there.</summary>
+public sealed record ExternalRolesError() : RuleViolationError("identity.roles-external");

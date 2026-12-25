@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Description>For the host: modules, service defaults, execution context, tenancy, audit and the runtimes, wired once.</Description>
     <!-- Meta-package: no code, only dependencies on its parts. -->
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoWarn>$(NoWarn);NU5128</NoWarn>

@@ -31,6 +31,19 @@
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
         }
       },
+      "Moderato.EntityFrameworkCore.Units": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "bqGYLe9z9I18HG1ONHNjKYzoR4WQyz+sO8etBub3b63GKczExK55opTd5haBr4oZeA6u1STblE553O9GrhrwbQ==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Moderato.EntityFrameworkCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.Units": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev"
+        }
+      },
       "Moderato.Layer.Infrastructure.EfCore": {
         "type": "Direct",
         "requested": "[0.0.0-dev, )",
@@ -232,7 +245,8 @@
           "Catalog.Application.Contracts": "[1.0.0, )",
           "Catalog.Domain": "[1.0.0, )",
           "Moderato.Layer.Application": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Abstractions": "[0.0.0-dev, )",
+          "Moderato.Units.Abstractions": "[0.0.0-dev, )"
         }
       },
       "catalog.application.contracts": {
@@ -240,7 +254,8 @@
         "dependencies": {
           "Catalog.Domain.Shared": "[1.0.0, )",
           "Moderato.Layer.Contracts": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "catalog.domain": {
@@ -248,14 +263,16 @@
         "dependencies": {
           "Catalog.Domain.Shared": "[1.0.0, )",
           "Moderato.Layer.Domain": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "catalog.domain.shared": {
         "type": "Project",
         "dependencies": {
           "Moderato.Layer.Domain.Shared": "[0.0.0-dev, )",
-          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )"
+          "Moderato.MultiTenancy.Primitives": "[0.0.0-dev, )",
+          "Moderato.Units.Primitives": "[0.0.0-dev, )"
         }
       },
       "Microsoft.Bcl.Cryptography": {
@@ -593,6 +610,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "RlWhyO/7sbV0B5sdBuQVvoghVPq3AG6WErJOuUc5/L0BedS+gx5mmZzg5OnDdakDl0bcNfwRJx7Q2lYlS7Lppg==",
         "dependencies": {
+          "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev"
         }
       },
@@ -610,6 +628,36 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "MnGIOh1mZRDOMo/ixcFtlQQ5lvEH4l1Za1/8JG4HqqXvX/djCr48LN1bhRiqAlaXOZWXu229tjoThc7leClxQg=="
+      },
+      "Moderato.Units": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "SnqRKzDgnrXxncN4khpaOQKv73U3hdgpqrF13c5x5wNadtXSt6odIK9M9wE0x1fGWY+I0cCBrOrSarF9EKep5A==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev",
+          "Moderato.Units.Primitives": "0.0.0-dev"
+        }
+      },
+      "Moderato.Units.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "IV3XkaqlbCWFbRNcMbs2A/NFSXx0aoDpGJzmRCSAOCsujSmCoDJGjKZpanTn8TMLNQWUhskm8of8TDcJP2jklQ==",
+        "dependencies": {
+          "Moderato.Units.Primitives": "0.0.0-dev"
+        }
+      },
+      "Moderato.Units.Primitives": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "O/lrIBNi71uzV8nfE7RzFHD4KTF9UOaKkw2TmlBbrkSJIooWNanXUIn7oQJbpQQToWbMG2UTwwsR9XPEE+s83w==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.StronglyTypedValues": "0.0.0-dev"
+        }
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

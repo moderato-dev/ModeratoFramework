@@ -30,7 +30,28 @@ public static class TenantsPermissions
     /// <summary>Let a disabled user of a tenant in again.</summary>
     public const string UsersEnable = "tenants.users.enable";
 
-    /// <summary>Every permission of the module.</summary>
+    /// <summary>Read the profile of the own tenant: name and contact. A tenant role, not a platform one.</summary>
+    public const string ProfileRead = "tenants.profile.read";
+
+    /// <summary>Change the profile of the own tenant. A tenant role, not a platform one.</summary>
+    public const string ProfileEdit = "tenants.profile.edit";
+
+    /// <summary>The permissions for platform roles: all but the profile of the own tenant, which a platform request
+    /// (no tenant) does not have.</summary>
+    public static IReadOnlyList<string> Platform { get; } =
+    [
+        Read,
+        Create,
+        Rename,
+        Suspend,
+        Resume,
+        ReleaseSlug,
+        UsersRead,
+        UsersDisable,
+        UsersEnable,
+    ];
+
+    /// <summary>Every permission of the module: what the module registers.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
         Read,
@@ -42,5 +63,7 @@ public static class TenantsPermissions
         UsersRead,
         UsersDisable,
         UsersEnable,
+        ProfileRead,
+        ProfileEdit,
     ];
 }

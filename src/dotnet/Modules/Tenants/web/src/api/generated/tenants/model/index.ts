@@ -5,18 +5,23 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './changeTenantProfileRequest.js';
 export * from './createTenantRequest.js';
 export * from './formerSlugItem.js';
 export * from './httpValidationProblemDetails.js';
 export * from './httpValidationProblemDetailsErrors.js';
 export * from './httpValidationProblemDetailsParameters.js';
+export * from './lastSignIn.js';
 export * from './pagedResultOfTenantListItem.js';
 export * from './pagedResultOfUserListItem.js';
 export * from './problemDetails.js';
 export * from './problemDetailsParameters.js';
 export * from './renameTenantRequest.js';
+export * from './sortDirection.js';
 export * from './tenantListItem.js';
+export * from './tenantProfileResponse.js';
 export * from './tenantResponse.js';
 export * from './tenantsQuery.js';
 export * from './userListItem.js';
+export * from './userSort.js';
 export * from './usersQuery.js';

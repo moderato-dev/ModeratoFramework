@@ -1,0 +1,8 @@
+{
+  "identity.link-invalid": "Deze link is fout, al gebruikt of verlopen. Vraag een nieuwe mail aan.",
+  "identity.email-not-changeable": "Het e-mailadres van dit account kan hier niet worden gewijzigd.",
+  "mail.identity.reset-password.name": "Nieuw wachtwoord kiezen",
+  "mail.identity.reset-password.description": "Verstuurd naar een account dat een nieuw wachtwoord vraagt.",
+  "mail.identity.confirm-new-email.name": "Nieuw e-mailadres bevestigen",
+  "mail.identity.confirm-new-email.description": "Verstuurd naar het nieuwe adres wanneer iemand het e-mailadres van het account wijzigt."
+}

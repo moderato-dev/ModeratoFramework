@@ -5,7 +5,8 @@ public sealed record FakePspSessionRequest(
     string MerchantAccount,
     int AmountInCents,
     string Currency,
-    string Description
+    string Description,
+    Uri ReturnUrl
 );
 
 public sealed record FakePspSessionResponse(string Id, Uri Url);

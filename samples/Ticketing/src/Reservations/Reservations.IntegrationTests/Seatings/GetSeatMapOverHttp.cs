@@ -72,7 +72,7 @@ public sealed class GetSeatMapOverHttp(
     [Fact]
     public async Task A_draft_an_unknown_performance_and_another_tenants_performance_have_no_seat_map()
     {
-        var draft = await api.DraftAsync();
+        var draft = api.Draft();
         var globexShow = await api.OnSaleAsync(tenant: ReservationsApi.Globex);
         using var customer = api.Customer();
 

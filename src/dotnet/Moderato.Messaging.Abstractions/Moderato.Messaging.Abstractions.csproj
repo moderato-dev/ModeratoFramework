@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application and repositories: the outbox, event handlers and outcomes app code uses. No broker SDK.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
     <ProjectReference Include="../Moderato.Domain/Moderato.Domain.csproj" />

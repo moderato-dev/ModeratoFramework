@@ -34,7 +34,7 @@ export interface StartAppOptions extends Pick<
   container?: Element;
   configUrl?: string;
   /**
-   * `false`: an app without user sign-in (`--auth none`, ADR-0036): no BFF client, no `/bff` calls, no idle sign-out,
+   * `false`: an app without user sign-in (`--auth none`, ADR-0036): no BFF client, no `/bff` calls, no screen lock,
    * a 401 is shown as a problem instead of sending to login. Default `true`. The template sets it, never a runtime probe.
    */
   signIn?: boolean;
@@ -114,6 +114,7 @@ export async function startApp({
         queryClient={queryClient}
         telemetry={telemetry}
         navigate={(to) => void router.navigate({ to })}
+        basePath={basepath}
         versionWatch={versionWatch}
         sessionWatch={sessionWatch}
         environmentWatch={environmentWatch}

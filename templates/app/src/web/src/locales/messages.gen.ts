@@ -8,6 +8,12 @@ export interface AppMessages {
   /** Sign out */
   'signOut': NoParameters;
   //#endif
+  //#if (tenantDb && bff)
+  /** Settings */
+  'admin.settings.title': NoParameters;
+  /** Name and contact of the organisation. */
+  'admin.settings.description': NoParameters;
+  //#endif
   /** Welcome */
   'home.title': NoParameters;
   /** This is the start page of the app. */

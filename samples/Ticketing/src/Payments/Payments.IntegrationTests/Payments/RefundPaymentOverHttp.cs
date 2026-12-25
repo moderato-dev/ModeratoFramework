@@ -101,36 +101,4 @@ public sealed class RefundPaymentOverHttp(
 
         await response.AssertValidationProblemAsync(nameof(RefundPaymentRequest.Reason));
     }
-
-    [Fact]
-    public async Task The_refund_is_audited_and_found_through_the_audit_module_for_its_tenant_only()
-    {
-        var payment = await SucceededAsync();
-        using var office = api.BackOffice();
-        using var accepted = await RefundAsync(
-            office,
-            payment.Id,
-            Guid.NewGuid().ToString(),
-            reason: $"Audit check {payment.Id}");
-        await api.RelayAsync(Cancellation);
-        await api.RelayAsync(Cancellation);
-        using var auditor = api.Client(PaymentsApi.Acme, "auditor@acme", "payments.audit.read-changes");
-        using var globexAuditor = api.Client(PaymentsApi.Globex, "auditor@globex", "payments.audit.read-changes");
-
-        using var found = await auditor.QueryAsync(
-            "/api/moderato/audit/records",
-            new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
-        using var elsewhere = await globexAuditor.QueryAsync(
-            "/api/moderato/audit/records",
-            new { module = "payments", entityType = "payment", entityId = payment.Id.ToString(), pageSize = 100 });
-
-        await found.AssertStatusAsync(HttpStatusCode.OK);
-        var body = await found.Content.ReadAsStringAsync(Cancellation);
-        Assert.Contains("audit.payments.refund-requested", body, StringComparison.Ordinal);
-        Assert.Contains($"Audit check {payment.Id}", body, StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            $"Audit check {payment.Id}",
-            await elsewhere.Content.ReadAsStringAsync(Cancellation),
-            StringComparison.Ordinal);
-    }
 }

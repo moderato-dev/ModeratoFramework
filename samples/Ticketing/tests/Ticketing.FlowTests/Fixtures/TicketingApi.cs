@@ -1,10 +1,14 @@
 using Catalog.Application.Contracts;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Identity;
 using Moderato.Http;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Migrations;
+using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
 using Payments.Domain.Shared;
@@ -107,6 +111,21 @@ public class TicketingApi(
 
     public HttpClient Programmer(string tenant = Acme) =>
         Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
+
+    // In an app with units the audit log asks the roles in the database, not the claims: the auditor is a stored user.
+    public async Task<HttpClient> AuditorAsync(string tenant, CancellationToken cancellationToken)
+    {
+        var id = AppUserId.New(Time);
+        await using var scope = Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
+        var users = scope.ServiceProvider.GetRequiredService<IAppUserStore>();
+        await users.CreateAsync(
+            new AppUser(id, "Auditor"),
+            new UserLoginInfo("test", id.ToString(), "Test"),
+            cancellationToken);
+        await users.SetRolesAsync(id, [AppRoles.Admin], cancellationToken);
+        return Client(tenant, id.ToString());
+    }
 
     public HttpClient BackOffice(string tenant = Acme) =>
         Client(

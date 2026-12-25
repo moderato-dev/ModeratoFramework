@@ -1,5 +1,6 @@
 {
   "navigation": "Hoofdmenu",
+  "unit.venue": "Locatie",
   "signOut": "Afmelden",
   "appName": "Ticketing",
   "home.title": "Welkom bij Ticketing",
@@ -11,5 +12,12 @@
   "nav./backoffice/performances": "Voorstellingen beheren",
   "nav./backoffice/discount-codes": "Kortingscodes",
   "nav./backoffice/payments": "Betalingen",
-  "nav./audit": "Auditlog"
+  "nav./applications": "AI-producten",
+  "nav./platform-applications": "AI-producten van alle organisaties",
+  "nav./audit": "Auditlog",
+  "nav./admin": "Beheer",
+  "nav./settings": "Instellingen",
+  "nav./platform-settings": "Platforminstellingen",
+  "admin.settings.title": "Instellingen",
+  "admin.settings.description": "Naam, contact en bestellingen van de organisatie."
 }

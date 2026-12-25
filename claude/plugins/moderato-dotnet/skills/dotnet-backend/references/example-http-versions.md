@@ -1,4 +1,4 @@
-# Example: GET with ETag, PUT with If-Match, PATCH
+# Example: GET with ETag, PUT with If-Match, PATCH (use cases on an existing aggregate)
 
 Source: `tests/Banking/src/Banking/Banking.Api/Accounts`. The version of the aggregate is the `ETag`; a write names the version it read. Contracts, handler, POST: [example-application-api.md](example-application-api.md).
 
@@ -50,6 +50,40 @@ public sealed class RenameAccountEndpoint : IEndpoint
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict);
+}
+```
+
+<!-- snippet: rename-account-handler -->
+```csharp
+// Banking.Application/Accounts/RenameAccountHandler.cs — Load, compare the version, one domain method, save.
+public sealed class RenameAccountHandler(
+    IAccountRepository accounts
+)
+{
+    public async Task<Result<AccountResponse, RenameAccountError>> HandleAsync(
+        AccountId accountId, RenameAccountRequest request, long expectedVersion, CancellationToken cancellationToken)
+    {
+        var name = AccountName.Create(request.Name);
+        if (name.IsFailure)
+            return (RenameAccountError)name.Error;
+
+        var account = await accounts.GetAsync(accountId, cancellationToken);
+        if (account is null)
+            return (RenameAccountError)new AccountErrors.NotFound(accountId);
+
+        if (account.Version != expectedVersion)
+            return (RenameAccountError)new StaleVersionError(expectedVersion, account.Version);
+
+        var renamed = account.Rename(name.Value);
+        if (renamed.IsFailure)
+            return (RenameAccountError)renamed.Error;
+
+        var saved = await accounts.SaveAsync(account, cancellationToken);
+        if (saved.IsFailure)
+            return (RenameAccountError)saved.Error;
+
+        return account.ToResponse();
+    }
 }
 ```
 The handler gets `expected.Version` and returns `StaleVersionError` when the stored version differs (412), `ConcurrencyConflictError` when a save in between wins (409).

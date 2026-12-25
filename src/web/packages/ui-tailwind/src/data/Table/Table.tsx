@@ -10,9 +10,9 @@ import {
   type Selection,
 } from 'react-aria-components';
 import styles from '../data.module.css';
-import { Spinner } from '../../feedback/Spinner/Spinner.js';
 import { cx } from '../../shared/shared.js';
 import { SelectionBox } from './SelectionBox.js';
+import { TableEmpty } from './TableEmpty.js';
 import { TableFilters } from './TableFilters.js';
 import { columnIdOf, columnKey, sortDescriptorOf, useTableEngine } from './table-engine.js';
 
@@ -110,11 +110,9 @@ export function Table<T>({
         </TableHeader>
         <TableBody
           items={isLoading && items.length === 0 ? [] : items}
-          renderEmptyState={() => (
-            <div className={styles['table__empty']}>
-              {isLoading ? <Spinner label={messages.table.loading} /> : noRows}
-            </div>
-          )}
+          // React Aria keeps a drawn row per item: other columns or checkboxes draw it again.
+          dependencies={[columns, selectionMode]}
+          renderEmptyState={() => <TableEmpty isLoading={isLoading}>{noRows}</TableEmpty>}
         >
           {(item) => (
             <Row

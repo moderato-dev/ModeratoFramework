@@ -91,6 +91,7 @@ internal sealed class PerTenantIdentityModuleDbContext(
                 .IsUnique()
                 .HasFilter("[Name] IS NOT NULL");
         });
+        builder.Entity<UserSessionRow>(IsInTenant);
         builder.Entity<NamedTenantAdmin>(named =>
         {
             named.ToTable(IdentityModuleTables.NamedTenantAdminsTableName);

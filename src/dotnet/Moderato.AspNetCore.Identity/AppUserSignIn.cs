@@ -54,6 +54,7 @@ internal sealed class AppUserSignIn(
             return null;
         }
 
+        await store.KeepProviderProfileAsync(user.Id, ProviderProfile.Of(signIn), ct);
         if (isFirstAdmin)
         {
             await firstAdmin!.ClaimAsync(user.Id, ct);
@@ -133,8 +134,15 @@ internal sealed class AppUserSignIn(
         {
             DatabaseRoleSource => user,
             ClaimsRoleSource claims when !claims.ReadsClaims(scheme, signIn) => user,
-            _ => await CopyRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct), ct),
+            _ => await SyncRolesAsync(user, await roleSource.GetRolesAsync(user.Id, scheme, signIn, ct), ct),
         };
+
+    private async Task<AppUser> SyncRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
+    {
+        var synced = await CopyRolesAsync(user, roles, ct);
+        await store.MarkRolesSyncedAsync(user.Id, ct);
+        return synced;
+    }
 
     private async Task<AppUser> CopyRolesAsync(AppUser user, IReadOnlyList<string> roles, CancellationToken ct)
     {

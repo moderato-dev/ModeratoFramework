@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api layer: one class per endpoint (IEndpoint), grouped per module under the host route prefix.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Moderato.Authorization/Moderato.Authorization.csproj" />

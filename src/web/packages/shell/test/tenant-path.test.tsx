@@ -1,3 +1,4 @@
+import { Link as UiLink } from '@moderato-dev/ui-contracts/components';
 import { createBrowserHistory, createRoute, Link } from '@tanstack/react-router';
 import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +61,15 @@ describe('startApp in the path of a tenant', () => {
     const orders = createRoute({
       getParentRoute: () => rootRoute,
       path: '/orders',
-      component: () => <Link to="/">Home</Link>,
+      component: () => (
+        <>
+          <Link to="/">Home</Link>
+          <UiLink to="/users">Users</UiLink>
+          <UiLink to="https://example.org/" isExternal>
+            Example
+          </UiLink>
+        </>
+      ),
     });
     const queryClient = createShellQueryClient();
     const router = createAppRouter(rootRoute.addChildren([orders]), queryClient, {
@@ -71,6 +80,11 @@ describe('startApp in the path of a tenant', () => {
     await startApp({ router, queryClient, container });
 
     expect(await screen.findByRole('link', { name: 'Home' })).toHaveAttribute('href', '/t/acme/');
+    expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/t/acme/users');
+    expect(screen.getByRole('link', { name: 'Example' })).toHaveAttribute(
+      'href',
+      'https://example.org/',
+    );
     expect(calls).toContain('/t/acme/bff/user');
   });
 });

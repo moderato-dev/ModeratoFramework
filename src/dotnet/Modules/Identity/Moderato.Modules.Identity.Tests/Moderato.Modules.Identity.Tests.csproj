@@ -16,6 +16,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity.AccountMail/Moderato.Modules.Identity.AccountMail.csproj" />
     <!-- The module's migrations, as the app's Migrator runs them. -->
     <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
@@ -27,7 +28,14 @@
     <ProjectReference Include="../../Tenants/Moderato.Modules.Tenants.Migrations/Moderato.Modules.Tenants.Migrations.csproj" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
+    <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/FakeTimeCache.cs" Link="Fixtures/FakeTimeCache.cs" />
+    <!-- Avatars: the files module of the host. -->
+    <ProjectReference Include="../../Files/Moderato.Modules.Files/Moderato.Modules.Files.csproj" />
+    <ProjectReference Include="../../Files/Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.Files.FileSystem/Moderato.Files.FileSystem.csproj" />
     <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- The API description the frontend of the module is generated from. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Using Include="Xunit" />
     <Using Include="Moderato.Testing.Integration" />
     <Using Include="Moderato.AspNetCore.Bff.Tests" />

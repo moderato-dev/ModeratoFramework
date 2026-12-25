@@ -17,8 +17,8 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
-/// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c> and
-/// <c>/bff/sign-in</c>, the steps of the sign-in page.
+/// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c>,
+/// <c>/bff/sign-in</c> (the steps of the sign-in page) and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
@@ -38,15 +38,20 @@ public static class BffEndpointRouteBuilderExtensions
         group.MapGet("/tenant-no-access", TenantNoAccess);
         group.MapGet("/user", User).RequireBffCsrfHeader();
         group.MapGet("/schemes", Schemes).RequireBffCsrfHeader();
+        var known = app.ServiceProvider.GetRequiredService<IServiceProviderIsService>();
         SignInFlowEndpoints.Map(
             group,
-            hasLocalAccounts: app.ServiceProvider.GetRequiredService<IServiceProviderIsService>()
-                .IsService(typeof(LocalSignIn)));
+            hasLocalAccounts: known.IsService(typeof(LocalSignIn)));
+        if (known.IsService(typeof(IUserSessions)))
+            UserSessionEndpoints.Map(group);
         return group;
     }
 
-    private static Microsoft.AspNetCore.Http.HttpResults.ContentHttpResult SignedIn(HttpContext context)
+    private static IResult SignedIn(HttpContext context, string? to)
     {
+        if (to is not null)
+            return TypedResults.LocalRedirect(SignInPage.LocalPath(to));
+
         context.Response.Headers.CacheControl = "no-store";
         context.Response.Headers.ContentSecurityPolicy = Bff.SignedInPage.ContentSecurityPolicy;
         return TypedResults.Content(Bff.SignedInPage.Html, "text/html; charset=utf-8");
@@ -94,7 +99,9 @@ public static class BffEndpointRouteBuilderExtensions
                 "The URL or a header names another tenant than the tenant parameter.");
 
         var requested = named ?? (SessionTenants.IsMultiTenant(context) ? tenant : null);
-        if (await IsSignedInToAsync(context, store, requested))
+        if (ScreenLock.IsUnlock(target))
+            requested ??= SessionTenants.IsMultiTenant(context) ? SessionTenants.TenantOf(context, context.User) : null;
+        else if (await IsSignedInToAsync(context, store, requested))
             return TypedResults.LocalRedirect(
                 await SessionTenants.UrlInTenantAsync(
                     context,
@@ -166,7 +173,7 @@ public static class BffEndpointRouteBuilderExtensions
             state.Items[BffTicketStore.KeyItem] = browser.Key;
         }
 
-        return state;
+        return ScreenLock.Mark(state, target);
     }
 
     private static async Task<IResult> Schemes(
@@ -228,6 +235,7 @@ public static class BffEndpointRouteBuilderExtensions
 
     private static async Task<IResult> User(
         HttpContext context,
+        TimeProvider time,
         IOptions<TenantResolutionOptions> tenancy,
         IOptions<PermissionOptions> permissions)
     {
@@ -239,10 +247,16 @@ public static class BffEndpointRouteBuilderExtensions
         var sub = user.FindFirst(BffClaims.Subject)?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         var sessionId = user.FindFirst(BffDefaults.SessionIdClaimType)?.Value ?? "";
         var tenantId = user.FindFirst(tenancy.Value.ClaimType)?.Value;
+        var signedInAt = SessionLifetime.SignedInAt(
+            context.Features.Get<IAuthenticateResultFeature>()?.AuthenticateResult?.Properties);
+        var lockAfter = SessionLifetime.SettingsOf(context, user).LockAfter;
+        var profile = context.RequestServices.GetService<IBffUserProfiles>() is { } profiles
+            ? await profiles.FindAsync(sub, context.RequestAborted)
+            : null;
         return TypedResults.Ok(new BffUserResponse(
             sub,
-            user.Identity?.Name ?? sub,
-            user.FindFirst(BffClaims.Email)?.Value,
+            profile?.Name ?? user.Identity?.Name ?? sub,
+            profile?.Email ?? user.FindFirst(BffClaims.Email)?.Value,
             tenantId,
             await TenantSlugOfAsync(context, tenantId),
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
@@ -252,6 +266,9 @@ public static class BffEndpointRouteBuilderExtensions
         {
             // With the header alone, the app may still name a tenant on its API calls.
             IsTenantMissing = tenantId is null && SessionTenants.IsTenantOfPage(context),
+            Language = profile?.Language,
+            SignedInSecondsAgo = signedInAt is { } at ? (long)(time.GetUtcNow() - at).TotalSeconds : null,
+            LockAfterSeconds = lockAfter > TimeSpan.Zero ? (long)lockAfter.TotalSeconds : null,
         });
     }
 

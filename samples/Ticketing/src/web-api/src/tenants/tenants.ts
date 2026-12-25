@@ -5,10 +5,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  ChangeTenantProfileRequest,
   CreateTenantRequest,
   PagedResultOfTenantListItem,
   PagedResultOfUserListItem,
   RenameTenantRequest,
+  TenantProfileResponse,
   TenantResponse,
   TenantsQuery,
   UsersQuery
@@ -289,6 +291,73 @@ export const enableTenantUser = async (tenantId: string,
     method: 'POST'
 
 
+  }
+);}
+
+
+export const getGetOwnTenantProfileUrl = () => {
+
+
+
+
+  return `/api/moderato/tenants/current`
+}
+
+/**
+ * @summary Reads the name and contact of the tenant the request works in.
+ */
+export const getOwnTenantProfile = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TenantProfileResponse> => {
+
+  return apiFetch<TenantProfileResponse>(getGetOwnTenantProfileUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadOwnTenantProfileUrl = () => {
+
+
+
+
+  return `/api/moderato/tenants/current`
+}
+
+/**
+ * @summary Reads the name and contact of the tenant the request works in.
+ */
+export const headOwnTenantProfile = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TenantProfileResponse> => {
+
+  return apiFetch<TenantProfileResponse>(getHeadOwnTenantProfileUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getChangeOwnTenantProfileUrl = () => {
+
+
+
+
+  return `/api/moderato/tenants/current`
+}
+
+/**
+ * @summary Changes the name and contact of the tenant the request works in (If-Match required).
+ */
+export const changeOwnTenantProfile = async (changeTenantProfileRequest: ChangeTenantProfileRequest, options?: Parameters<typeof apiFetch>[1]): Promise<TenantProfileResponse> => {
+
+  return apiFetch<TenantProfileResponse>(getChangeOwnTenantProfileUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeTenantProfileRequest, options?.headers)
   }
 );}
 

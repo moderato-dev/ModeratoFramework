@@ -1,0 +1,71 @@
+#nullable enable
+Moderato.WebPush.VapidKeys
+Moderato.WebPush.VapidKeys.ExportPrivateKey() -> string!
+Moderato.WebPush.VapidKeys.PublicKey.get -> string!
+Moderato.WebPush.WebPushClient
+Moderato.WebPush.WebPushClient.SendAsync(Moderato.WebPush.WebPushSubscription! subscription, byte[]! payload, Moderato.WebPush.WebPushSendOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Moderato.WebPush.WebPushResult!>!
+Moderato.WebPush.WebPushClient.SendTextAsync(Moderato.WebPush.WebPushSubscription! subscription, string! message, Moderato.WebPush.WebPushSendOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Moderato.WebPush.WebPushResult!>!
+Moderato.WebPush.WebPushClient.WebPushClient(System.Net.Http.HttpClient! http, Moderato.WebPush.VapidKeys! keys, string! subject, System.TimeProvider? time = null) -> void
+Moderato.WebPush.WebPushOptions
+Moderato.WebPush.WebPushOptions.PrivateKey.get -> string!
+Moderato.WebPush.WebPushOptions.PrivateKey.set -> void
+Moderato.WebPush.WebPushOptions.PublicKey.get -> string!
+Moderato.WebPush.WebPushOptions.PublicKey.set -> void
+Moderato.WebPush.WebPushOptions.Subject.get -> string!
+Moderato.WebPush.WebPushOptions.Subject.set -> void
+Moderato.WebPush.WebPushOptions.WebPushOptions() -> void
+Moderato.WebPush.WebPushOutcome
+Moderato.WebPush.WebPushOutcome.Delivered = 0 -> Moderato.WebPush.WebPushOutcome
+Moderato.WebPush.WebPushOutcome.Failed = 2 -> Moderato.WebPush.WebPushOutcome
+Moderato.WebPush.WebPushOutcome.SubscriptionGone = 1 -> Moderato.WebPush.WebPushOutcome
+Moderato.WebPush.WebPushResult
+Moderato.WebPush.WebPushResult.<Clone>$() -> Moderato.WebPush.WebPushResult!
+Moderato.WebPush.WebPushResult.Deconstruct(out Moderato.WebPush.WebPushOutcome Outcome, out int StatusCode, out System.TimeSpan? RetryAfter) -> void
+Moderato.WebPush.WebPushResult.Equals(Moderato.WebPush.WebPushResult? other) -> bool
+Moderato.WebPush.WebPushResult.Outcome.get -> Moderato.WebPush.WebPushOutcome
+Moderato.WebPush.WebPushResult.Outcome.init -> void
+Moderato.WebPush.WebPushResult.RetryAfter.get -> System.TimeSpan?
+Moderato.WebPush.WebPushResult.RetryAfter.init -> void
+Moderato.WebPush.WebPushResult.StatusCode.get -> int
+Moderato.WebPush.WebPushResult.StatusCode.init -> void
+Moderato.WebPush.WebPushResult.WebPushResult(Moderato.WebPush.WebPushOutcome Outcome, int StatusCode, System.TimeSpan? RetryAfter = null) -> void
+Moderato.WebPush.WebPushSendOptions
+Moderato.WebPush.WebPushSendOptions.TimeToLive.get -> System.TimeSpan
+Moderato.WebPush.WebPushSendOptions.TimeToLive.init -> void
+Moderato.WebPush.WebPushSendOptions.Topic.get -> string?
+Moderato.WebPush.WebPushSendOptions.Topic.init -> void
+Moderato.WebPush.WebPushSendOptions.Urgency.get -> Moderato.WebPush.WebPushUrgency
+Moderato.WebPush.WebPushSendOptions.Urgency.init -> void
+Moderato.WebPush.WebPushSendOptions.WebPushSendOptions() -> void
+Moderato.WebPush.WebPushServiceCollectionExtensions
+Moderato.WebPush.WebPushSubscription
+Moderato.WebPush.WebPushSubscription.<Clone>$() -> Moderato.WebPush.WebPushSubscription!
+Moderato.WebPush.WebPushSubscription.Auth.get -> string!
+Moderato.WebPush.WebPushSubscription.Auth.init -> void
+Moderato.WebPush.WebPushSubscription.Deconstruct(out string! Endpoint, out string! P256dh, out string! Auth) -> void
+Moderato.WebPush.WebPushSubscription.Endpoint.get -> string!
+Moderato.WebPush.WebPushSubscription.Endpoint.init -> void
+Moderato.WebPush.WebPushSubscription.Equals(Moderato.WebPush.WebPushSubscription? other) -> bool
+Moderato.WebPush.WebPushSubscription.P256dh.get -> string!
+Moderato.WebPush.WebPushSubscription.P256dh.init -> void
+Moderato.WebPush.WebPushSubscription.WebPushSubscription(string! Endpoint, string! P256dh, string! Auth) -> void
+Moderato.WebPush.WebPushUrgency
+Moderato.WebPush.WebPushUrgency.High = 3 -> Moderato.WebPush.WebPushUrgency
+Moderato.WebPush.WebPushUrgency.Low = 1 -> Moderato.WebPush.WebPushUrgency
+Moderato.WebPush.WebPushUrgency.Normal = 2 -> Moderato.WebPush.WebPushUrgency
+Moderato.WebPush.WebPushUrgency.VeryLow = 0 -> Moderato.WebPush.WebPushUrgency
+const Moderato.WebPush.WebPushOptions.SectionName = "Moderato:WebPush" -> string!
+override Moderato.WebPush.VapidKeys.ToString() -> string!
+override Moderato.WebPush.WebPushResult.Equals(object? obj) -> bool
+override Moderato.WebPush.WebPushResult.GetHashCode() -> int
+override Moderato.WebPush.WebPushResult.ToString() -> string!
+override Moderato.WebPush.WebPushSubscription.Equals(object? obj) -> bool
+override Moderato.WebPush.WebPushSubscription.GetHashCode() -> int
+override Moderato.WebPush.WebPushSubscription.ToString() -> string!
+static Moderato.WebPush.VapidKeys.FromBase64Url(string! publicKey, string! privateKey) -> Moderato.WebPush.VapidKeys!
+static Moderato.WebPush.VapidKeys.Generate() -> Moderato.WebPush.VapidKeys!
+static Moderato.WebPush.WebPushResult.operator !=(Moderato.WebPush.WebPushResult? left, Moderato.WebPush.WebPushResult? right) -> bool
+static Moderato.WebPush.WebPushResult.operator ==(Moderato.WebPush.WebPushResult? left, Moderato.WebPush.WebPushResult? right) -> bool
+static Moderato.WebPush.WebPushServiceCollectionExtensions.AddModeratoWebPush(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.WebPush.WebPushOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.WebPush.WebPushSubscription.operator !=(Moderato.WebPush.WebPushSubscription? left, Moderato.WebPush.WebPushSubscription? right) -> bool
+static Moderato.WebPush.WebPushSubscription.operator ==(Moderato.WebPush.WebPushSubscription? left, Moderato.WebPush.WebPushSubscription? right) -> bool

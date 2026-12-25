@@ -8,6 +8,8 @@ import type {
   ChangeHallLayoutRequest,
   CreateHallRequest,
   CreateHallResponse,
+  CreateVenueRequest,
+  CreateVenueResponse,
   FindPerformancesQuery,
   HallResponse,
   JsonPatchDocument,
@@ -15,9 +17,11 @@ import type {
   PagedResultOfHallListItem,
   PagedResultOfPerformanceListItem,
   PerformanceResponse,
+  RenameVenueRequest,
   SchedulePerformanceRequest,
   SchedulePerformanceResponse,
-  SetPriceListRequest
+  SetPriceListRequest,
+  VenueAccessResponse
 } from './model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -47,6 +51,95 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export const getCreateVenueUrl = () => {
+
+
+
+
+  return `/api/catalog/venues`
+}
+
+/**
+ * @summary Opens a venue.
+ */
+export const createVenue = async (createVenueRequest: CreateVenueRequest, options?: Parameters<typeof apiFetch>[1]): Promise<CreateVenueResponse> => {
+
+  return apiFetch<CreateVenueResponse>(getCreateVenueUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', createVenueRequest, options?.headers)
+  }
+);}
+
+
+export const getRenameVenueUrl = (venueId: string,) => {
+
+
+
+
+  return `/api/catalog/venues/${encodeURIComponent(String(venueId))}`
+}
+
+/**
+ * @summary Changes the name and the slug of a venue.
+ */
+export const renameVenue = async (venueId: string,
+    renameVenueRequest: RenameVenueRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getRenameVenueUrl(venueId),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', renameVenueRequest, options?.headers)
+  }
+);}
+
+
+export const getGetVenueAccessUrl = () => {
+
+
+
+
+  return `/api/catalog/venues/access`
+}
+
+/**
+ * @summary Whether the caller manages the venue of the address.
+ */
+export const getVenueAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<VenueAccessResponse> => {
+
+  return apiFetch<VenueAccessResponse>(getGetVenueAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadVenueAccessUrl = () => {
+
+
+
+
+  return `/api/catalog/venues/access`
+}
+
+/**
+ * @summary Whether the caller manages the venue of the address.
+ */
+export const headVenueAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<VenueAccessResponse> => {
+
+  return apiFetch<VenueAccessResponse>(getHeadVenueAccessUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
 
 export const getCreateHallUrl = () => {
 

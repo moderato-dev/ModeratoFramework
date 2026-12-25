@@ -5,14 +5,14 @@
 |-|-|
 |`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling. `/components`: what features render; `/vite`: `moderatoUi`, binds them|
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
-|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|Optional UI module: `Markdown`, `Mermaid` ([ui-and-styling.md](ui-and-styling.md#ui-modules))|
+|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|Optional UI module: `Markdown`, `MarkdownEditor`, `Mermaid`, `TemplateField`, `HtmlPreview` ([ui-and-styling.md](ui-and-styling.md#ui-modules))|
 |`@moderato-dev/module-audit`|The audit log screen of the audit module ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/account`|The [sign-in pages](sign-in-pages.md): a second bundle at `/account`, without shell or features|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
 |`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
 |`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|
 |`@moderato-dev/eslint-config`, `tsconfig`, `size-budget`|`moderato({ role })`, `app.json`/`library.json`, `moderato-size`|
-|`@moderato-dev/module-<module>`|The screens of a framework module, such as `module-tenants`: its feature, messages and blocks for the layout ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.md#screens))|
+|`@moderato-dev/module-<module>`|The screens of a framework module, such as `module-tenants` and `module-identity`: its feature, messages and blocks for the layout ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Tenants.md#screens))|
 |`@moderato-dev/generators`|`registerModeratoGenerators(plop, fixed?)`: the `moderato-feature` generator|
 |`@<app>/features-<name>`|A feature package (generated); exports a `Feature` and its i18n namespace|
 |`src/web`|Thin app: adapter, shell, features list, layout|
@@ -42,7 +42,7 @@ src/web-api/src/
   fetch.ts               the shell's appFetch
 ```
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Moderato:Frontend:Path`).
-- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0054).
+- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0054).
 
 ## New feature
 ```bash

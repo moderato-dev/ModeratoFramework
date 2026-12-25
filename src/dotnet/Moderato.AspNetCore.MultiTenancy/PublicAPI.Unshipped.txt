@@ -25,6 +25,7 @@ static Moderato.AspNetCore.MultiTenancy.RequestContextApplicationBuilderExtensio
 static Moderato.AspNetCore.MultiTenancy.RequestContextApplicationBuilderExtensions.UseModeratoTenantResolution(this Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> Microsoft.AspNetCore.Builder.IApplicationBuilder!
 static Moderato.AspNetCore.MultiTenancy.RequestContextServiceCollectionExtensions.AddModeratoCurrentUser(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.AspNetCore.MultiTenancy.CurrentUserOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata.Instance.get -> Moderato.AspNetCore.MultiTenancy.SkipTenantResolutionMetadata!
+static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.AllowPlatformUser<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.AspNetCore.MultiTenancy.TenantEndpointConventionBuilderExtensions.SkipTenantResolution<TBuilder>(this TBuilder builder) -> TBuilder
 Moderato.AspNetCore.MultiTenancy.MultiTenancyHostApplicationBuilderExtensions
 const Moderato.AspNetCore.MultiTenancy.TenancyProblemCodes.TenantSuspended = "tenancy.tenant-suspended" -> string!
@@ -84,3 +85,4 @@ Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ChannelClaimType.get -> strin
 Moderato.AspNetCore.MultiTenancy.WorkOriginOptions.ChannelClaimType.set -> void
 Moderato.AspNetCore.MultiTenancy.ClientAddress
 static Moderato.AspNetCore.MultiTenancy.ClientAddress.LimitKeyOf(System.Net.IPAddress? address) -> string!
+Moderato.AspNetCore.MultiTenancy.TenantLinks.UriOfAsync(Moderato.MultiTenancy.Primitives.TenantId tenant, System.Uri! appUrl, string! localPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Uri!>

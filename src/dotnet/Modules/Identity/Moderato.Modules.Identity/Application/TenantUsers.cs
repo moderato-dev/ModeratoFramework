@@ -13,7 +13,7 @@ internal sealed class TenantUsers(
     public Task<PagedResult<UserListItem>> SearchAsync(UsersQuery query, CancellationToken cancellationToken)
     {
         _ = tenant.RequiredTenantId;
-        return users.SearchAsync(query, cancellationToken);
+        return users.SearchAsync(query, units: null, cancellationToken);
     }
 
     public Task<Result<SwitchTenantUserError>> DisableAsync(Guid appUserId, CancellationToken cancellationToken) =>
@@ -32,7 +32,8 @@ internal sealed class TenantUsers(
         if (current is null)
             return (SwitchTenantUserError)new UserNotFoundError(appUserId);
 
-        if (current == isEnabled)
+        // Blocking again is a retry: ending the tokens of the user may have failed.
+        if (isEnabled && current.Value)
             return new Success();
 
         var saved = await users.SetEnabledAsync(appUserId, isEnabled, cancellationToken);

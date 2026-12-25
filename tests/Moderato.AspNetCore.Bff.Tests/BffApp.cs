@@ -58,7 +58,8 @@ internal sealed class BffApp : IAsyncDisposable
         bool hasSessionStore = true,
         bool isPublicClient = false,
         bool isMultiTenant = true,
-        Action<TenantResolutionBuilder>? tenants = null)
+        Action<TenantResolutionBuilder>? tenants = null,
+        Action<BffSessionSettings>? session = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var identityProvider = new FakeOidcProvider(IdentityProviderOptions(isPublicClient), time);
@@ -89,7 +90,7 @@ internal sealed class BffApp : IAsyncDisposable
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
         builder.Services.AddPermissions(ReadAccounts, OpenAccounts);
-        builder.AddModeratoBff(configure);
+        builder.AddModeratoBff(configure, session);
         builder.Services.Configure<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme, options =>
         {
             options.BackchannelHttpHandler = backchannel;

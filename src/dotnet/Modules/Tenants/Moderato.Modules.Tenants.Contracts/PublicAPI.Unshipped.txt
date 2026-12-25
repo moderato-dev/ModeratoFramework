@@ -223,3 +223,48 @@ static Moderato.Modules.Tenants.Contracts.TenantsQuery.operator !=(Moderato.Modu
 static Moderato.Modules.Tenants.Contracts.TenantsQuery.operator ==(Moderato.Modules.Tenants.Contracts.TenantsQuery? left, Moderato.Modules.Tenants.Contracts.TenantsQuery? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.operator !=(Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? left, Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError.operator ==(Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? left, Moderato.Modules.Tenants.Contracts.TenantUsersNotSupportedError? right) -> bool
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.<Clone>$() -> Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest!
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.ChangeTenantProfileRequest() -> void
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.ContactEmail.get -> string?
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.ContactEmail.init -> void
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.ContactName.get -> string?
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.ContactName.init -> void
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.Equals(Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest? other) -> bool
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.Name.init -> void
+Moderato.Modules.Tenants.Contracts.InvalidTenantContactError
+Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.Equals(Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? other) -> bool
+Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.InvalidTenantContactError() -> void
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.<Clone>$() -> Moderato.Modules.Tenants.Contracts.TenantProfileResponse!
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.ContactEmail.get -> string?
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.ContactEmail.init -> void
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.ContactName.get -> string?
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.ContactName.init -> void
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.Equals(Moderato.Modules.Tenants.Contracts.TenantProfileResponse? other) -> bool
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.Name.get -> string!
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.Name.init -> void
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.TenantProfileResponse() -> void
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.Version.get -> long
+Moderato.Modules.Tenants.Contracts.TenantProfileResponse.Version.init -> void
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.ProfileEdit = "tenants.profile.edit" -> string!
+const Moderato.Modules.Tenants.Contracts.TenantsPermissions.ProfileRead = "tenants.profile.read" -> string!
+override Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.InvalidTenantContactError!
+override Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.ToString() -> string!
+override Moderato.Modules.Tenants.Contracts.TenantProfileResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Tenants.Contracts.TenantProfileResponse.GetHashCode() -> int
+override Moderato.Modules.Tenants.Contracts.TenantProfileResponse.ToString() -> string!
+override sealed Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.Equals(Moderato.Results.InvalidError? other) -> bool
+static Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.operator !=(Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest? left, Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest? right) -> bool
+static Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest.operator ==(Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest? left, Moderato.Modules.Tenants.Contracts.ChangeTenantProfileRequest? right) -> bool
+static Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.operator !=(Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? left, Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.operator ==(Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? left, Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantProfileResponse.operator !=(Moderato.Modules.Tenants.Contracts.TenantProfileResponse? left, Moderato.Modules.Tenants.Contracts.TenantProfileResponse? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantProfileResponse.operator ==(Moderato.Modules.Tenants.Contracts.TenantProfileResponse? left, Moderato.Modules.Tenants.Contracts.TenantProfileResponse? right) -> bool
+static Moderato.Modules.Tenants.Contracts.TenantsPermissions.Platform.get -> System.Collections.Generic.IReadOnlyList<string!>!

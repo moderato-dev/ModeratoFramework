@@ -20,6 +20,9 @@ public static class SecurityEventKeys
     /// user was in.</summary>
     public const string SignedOutEverywhere = "audit.security.signed-out-everywhere";
 
+    /// <summary>A user ended own sessions, on this device or others: <c>{count}</c>.</summary>
+    public const string SessionsEnded = "audit.security.sessions-ended";
+
     /// <summary>A user got or lost roles: <c>{added}</c>, <c>{removed}</c>, separated by commas.</summary>
     public const string RolesChanged = "audit.security.roles-changed";
 

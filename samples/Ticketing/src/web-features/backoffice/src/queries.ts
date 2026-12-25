@@ -29,6 +29,12 @@ export const findPerformances = ({
 }: ListQuery & { state?: Model.PerformanceState | undefined }) =>
   findPerformancesQuery({ page, pageSize, ...(state ? { state } : {}) });
 
+export const performancesOnSale = findPerformancesQuery({
+  state: 'OnSale',
+  page: 1,
+  pageSize: maxPageSize,
+});
+
 export const findDiscountCodes = ({ page, pageSize }: ListQuery) =>
   findDiscountCodesQuery({ page, pageSize });
 

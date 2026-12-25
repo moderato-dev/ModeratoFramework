@@ -12,7 +12,7 @@ namespace Moderato.AspNetCore.MultiTenancy;
 public sealed class TenantLinks(
     IOptions<TenantResolutionOptions> options,
     ITenantCatalog catalog
-)
+) : ITenantLinks
 {
     /// <summary><c>/orders</c> → <c>/t/acme/orders</c>, in the app's path format. Unchanged without <c>UsePath</c>, or
     /// when it names a tenant already; with <c>/{tenant}</c>, where any first segment could be one, only when it names
@@ -47,6 +47,22 @@ public sealed class TenantLinks(
 
         var path = PathOf(known.Slug, localPath);
         return path != localPath && await NamesKnownTenantAsync(localPath, cancellationToken) ? localPath : path;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<Uri> UriOfAsync(
+        TenantId tenant,
+        Uri appUrl,
+        string localPath,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(appUrl);
+        var url = new Uri(appUrl, await PathOfAsync(tenant, localPath, cancellationToken));
+        return options.Value.PathFormat is null
+            && options.Value.BaseDomains.Contains(appUrl.Host, StringComparer.OrdinalIgnoreCase)
+            && await catalog.FindAsync(tenant, cancellationToken) is { } known
+                ? new UriBuilder(url) { Host = $"{known.Slug.Value}.{appUrl.Host}" }.Uri
+                : url;
     }
 
     private async ValueTask<bool> NamesKnownTenantAsync(string localPath, CancellationToken cancellationToken) =>

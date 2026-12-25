@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application and the host: carries trace, culture, user, origin, tenant and audit scope across a hop with no DI scope.</Description>
+  </PropertyGroup>
 </Project>

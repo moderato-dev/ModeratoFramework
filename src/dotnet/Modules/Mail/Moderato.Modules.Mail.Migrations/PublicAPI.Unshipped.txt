@@ -1,0 +1,11 @@
+#nullable enable
+const Moderato.Migrations.MailMigratorBuilderExtensions.ConnectionStringName = "Mail" -> string!
+const Moderato.Modules.Mail.Migrations.MailMigrations.Schema = "mail" -> string!
+Moderato.Migrations.MailMigratorBuilderExtensions
+Moderato.Modules.Mail.Migrations.CreateMail
+Moderato.Modules.Mail.Migrations.CreateMail.CreateMail() -> void
+Moderato.Modules.Mail.Migrations.MailMigrations
+override Moderato.Modules.Mail.Migrations.CreateMail.Down() -> void
+override Moderato.Modules.Mail.Migrations.CreateMail.Up() -> void
+static Moderato.Migrations.MailMigratorBuilderExtensions.AddMail(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "Mail") -> Moderato.Migrations.MigratorBuilder!
+static Moderato.Modules.Mail.Migrations.MailMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

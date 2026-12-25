@@ -5,6 +5,8 @@
   "@tenants.exists": { "description": "TenantExistsError: only for code that passes an ID." },
   "tenants.name-invalid": "Enter a name of at most 128 characters.",
   "@tenants.name-invalid": { "description": "InvalidTenantNameError." },
+  "tenants.contact-invalid": "Enter a valid email address.",
+  "@tenants.contact-invalid": { "description": "InvalidTenantContactError." },
   "tenants.slug-taken": "This short name is already taken. Choose another one.",
   "@tenants.slug-taken": { "description": "TenantSlugTakenError: in use, or still held after a rename." },
   "tenants.slug-not-found": "No tenant holds this short name.",

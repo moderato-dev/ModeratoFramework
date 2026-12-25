@@ -8,9 +8,9 @@ namespace Moderato.Modules.AuthorizationServer;
 /// <summary>The clients that are connected to the app as a user.</summary>
 public interface IUserConnections
 {
-    /// <summary>Ends every connection of a user, access and refresh tokens. Call it when the app blocks a user: a
-    /// blocked user is refused anyway, this keeps the old connections closed when the user is unblocked
-    /// later.</summary>
+    /// <summary>Ends every connection of a user, access and refresh tokens. Blocking a user in the identity module does
+    /// it; an app with an own user store calls it. A blocked user is refused anyway, this keeps the old connections
+    /// closed when the user is unblocked later.</summary>
     Task EndAllAsync(AppUserId user, CancellationToken ct);
 
     /// <summary>Takes the access of one application away, in every tenant: ends its connections as this user and
@@ -26,13 +26,16 @@ internal sealed class UserConnections(
     IOpenIddictTokenManager tokens,
     Consents consents,
     IServiceProvider services
-) : IUserConnections
+) : IUserConnections,
+    IUserAccessEnder
 {
     public async Task EndAllAsync(AppUserId user, CancellationToken ct)
     {
         await authorizations.RevokeBySubjectAsync(user.ToString(), ct);
         await tokens.RevokeBySubjectAsync(user.ToString(), ct);
     }
+
+    Task IUserAccessEnder.EndAsync(AppUserId user, CancellationToken ct) => EndAllAsync(user, ct);
 
     public async Task<bool> EndAsync(AppUserId user, string clientId, CancellationToken ct)
     {

@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application and Infrastructure of multi-tenant apps: the read-only ITenantContext and tenant-owned markers.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- TenantId: the type travels into contracts; the interfaces stay here. -->
     <ProjectReference Include="../Moderato.MultiTenancy.Primitives/Moderato.MultiTenancy.Primitives.csproj" />

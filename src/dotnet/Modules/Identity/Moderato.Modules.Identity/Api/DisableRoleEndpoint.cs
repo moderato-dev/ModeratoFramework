@@ -21,7 +21,7 @@ internal sealed class DisableRoleEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("DisableRole")
            .WithSummary("Switches a static role off: it grants nothing.")
-           .RequireAuthorization(IdentityPermissions.RolesDisable)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesDisable)
            .Audited("audit.identity.role-disabled")
            .Produces<RoleResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)

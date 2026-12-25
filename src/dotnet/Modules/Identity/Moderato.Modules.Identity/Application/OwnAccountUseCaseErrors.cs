@@ -1,0 +1,33 @@
+using Moderato.Files.Abstractions;
+using Moderato.Modules.Identity.Contracts;
+using Moderato.Results;
+
+namespace Moderato.Modules.Identity.Application;
+
+internal union SaveOwnProfileError(
+    UserNotFoundError,
+    InvalidProfileNameError,
+    ProfileNameReadOnlyError,
+    UnknownLanguageError,
+    UnknownTimeZoneError,
+    InvalidProfileFieldError,
+    StaleVersionError,
+    ConcurrencyConflictError);
+
+internal union SetOwnAvatarError(
+    UserNotFoundError,
+    FileErrors.Unknown,
+    FileErrors.NotClean,
+    ConcurrencyConflictError);
+
+internal union RemoveOwnAvatarError(
+    UserNotFoundError,
+    ConcurrencyConflictError);
+
+internal union ChangeOwnPasswordError(
+    UserNotFoundError,
+    NoPasswordError,
+    WrongPasswordError,
+    PasswordLockedOutError,
+    UnchangedPasswordError,
+    NewPasswordRefusedError);

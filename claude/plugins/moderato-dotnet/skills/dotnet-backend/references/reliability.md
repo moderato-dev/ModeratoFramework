@@ -5,7 +5,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 ## Transaction boundary
 - One use case = one `SaveChanges` of the module's DbContext: aggregate + outbox rows + audit records + inbox row + idempotency record commit together. Handlers never begin or commit transactions.
 - A handler saves once: MOD0405 (a second save on any path, a loop included), `HandlersWriteThroughOneRepository()` (one repository, private methods included). A job may save per step.
-- A use case that changes one aggregate and creates another: one repository method saves both, `db.AddAggregate(order)` then `db.SaveAggregateAsync(seating, ct)` (Ticketing: `ISeatingRepository.SaveWithOrderAsync`). A change of a second existing aggregate: the module's own integration event ([messaging.md](messaging.md)).
+- A use case that changes one aggregate and creates another: one method on the repository of the changed one saves both (`ISeatingRepository.SaveWithOrderAsync(seating, order, ct)`): dispatch the domain events of both, `db.AddAggregate(order)`, then `db.SaveAggregateAsync(seating, ct)`. A conflict on the changed one stores neither. Handler: change first (`seating.Hold(...)`, return its error), then create with the outcome (`Order.Place(...)`). A change of a second existing aggregate: the module's own integration event ([messaging.md](messaging.md)).
 - Never a transaction across modules. Cross-module calls are read-only; changes in another module go through an integration event. One exception: creating a tenant with its first admin and data (`ITenants.CreateAsync(…, setUp)`, [multitenancy.md](multitenancy.md#sign-up)).
 - Side effects outside the database (mail, external APIs, job scheduling) run in a subscriber or job, never before the commit. They can run twice: pass the external service an idempotency key ([integrations.md](integrations.md#errors-and-resilience)), a scheduled job a deduplication key; the same key on every run (MOD0602).
 
@@ -20,6 +20,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 |-|-|
 |Save|Version guard: `SaveAggregateAsync` → `ConcurrencyConflictError` (409)|
 |Unique value taken at the same moment|`SaveErrors.OnUniqueIndex` → the module's `StateConflictError` (409)|
+|Hard rule over several aggregates (no two performances overlap in a hall)|The aggregate that owns the rule guards it (the hall): load it first, then read the others, and raise its version in the save of the changed one: `db.Entry(hall).Property(h => h.Version).CurrentValue = hall.Version + 1` (Ticketing: `IPerformanceRepository.SaveScheduledAsync`). Of two saves at once the second is a `ConcurrencyConflictError` (409)|
 |`If-Match` stale|Handler compares first → `StaleVersionError` (412)|
 |Subscriber|`saved.Match(success: () => MessageOutcome.Handled, failure: MessageOutcome.From)` (`ConcurrencyError` → retry)|
 |Job|Conflict → throw; the retry reloads|

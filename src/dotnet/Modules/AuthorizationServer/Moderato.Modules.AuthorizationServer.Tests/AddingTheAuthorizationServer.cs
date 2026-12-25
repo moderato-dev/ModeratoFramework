@@ -102,6 +102,15 @@ public sealed class AddingTheAuthorizationServer
         () => WebApplication.CreateSlimBuilder().AddAuthorizationServerModule(_ => { }));
 
     [Fact]
+    public void A_module_without_a_choice_about_the_message_to_users_is_refused()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => WebApplication.CreateSlimBuilder()
+            .AddAuthorizationServerModule(server => server.UseSqlServer("Server=nowhere;Database=none")));
+
+        Assert.Contains("UseNewConnectionNotice", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_permission_group_with_a_permission_nobody_declares_stops_the_start()
     {
         var exception = await Assert.ThrowsAsync<OptionsValidationException>(
@@ -125,6 +134,7 @@ public sealed class AddingTheAuthorizationServer
         var builder = WebApplication.CreateSlimBuilder();
         builder.AddAuthorizationServerModule(server => server
             .UseSqlServer("Server=nowhere;Database=none")
+            .UseNewConnectionNotice(NewConnectionNotice.None)
             .AddPermissionGroup("read", PermissionEffect.Reads, "shop.orders.read")
             .AddPermissionGroup("work", PermissionEffect.Changes, "shop.orders.read", "shop.orders.change")
             .AddPermissionGroup("other", "shop.stock.count"));
@@ -177,6 +187,7 @@ public sealed class AddingTheAuthorizationServer
         builder.AddAuthorizationServerModule(module =>
         {
             module.UseSqlServer("Server=nowhere;Database=none");
+            module.UseNewConnectionNotice(NewConnectionNotice.None);
             if (mcpClients is { } policy)
                 module.UseMcpClients(mcp => mcp.Policy = policy);
             server?.Invoke(module);

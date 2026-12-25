@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    HTTP tests of the whole host against real SQL Server (one database per test class): every row of the scenario table
+    HTTP tests of the Catalog module alone (no app host) against real SQL Server (one database per test class): every row of the scenario table
     (integration-tests.md), and the asynchronous flows with the relay and the jobs run by hand on a fake clock.
   -->
   <PropertyGroup>
@@ -22,10 +22,9 @@
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Layer.Testing" />
     <PackageReference Include="Moderato.Testing.Integration.Mcp" />
-    <ProjectReference Include="../../Ticketing.Host/Ticketing.Host.csproj" />
-    <!-- The fixture migrates each test database with the Migrator's own code. -->
-    <ProjectReference Include="../../Ticketing.Migrator/Ticketing.Migrator.csproj" />
-    <ProjectReference Include="../Catalog.Infrastructure.Database/Catalog.Infrastructure.Database.csproj" />
+    <ProjectReference Include="../Catalog.Module/Catalog.Module.csproj" />
+    <!-- The fixture migrates each test database with the module's own migrations. -->
+    <ProjectReference Include="../Catalog.Database.Migrations/Catalog.Database.Migrations.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

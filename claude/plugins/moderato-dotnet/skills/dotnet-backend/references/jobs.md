@@ -72,6 +72,7 @@ services.AddJobs(Name, jobs => jobs
         JobSchedule.Every(TimeSpan.FromHours(1)), PublishDailyBalanceSummaryJob.TimeZone, RecurringScope.Host));
 ```
 - One job per args type in the host. Recurring: 5-field cron or `Every` (clock-aligned: divides an hour or a day), IANA zone, `RecurringScope.Host` (once) or `PerTenant` (once per tenant of `ITenantCatalog`, tenant in the context; no overlap per tenant, a failing tenant retries alone).
+- `PerTenant` is one declaration, one recurring ID, one entry in the registry (no tenant on it), never one per tenant: at every occurrence the runtime reads `ITenantCatalog` and enqueues one job per tenant. A new tenant is in from the next occurrence.
 - Misfire: after downtime an occurrence runs once. DST: the runtime evaluates every schedule (`GetNextOccurrence`), also on Hangfire: Hangfire's own recurring jobs (Cronos) run step schedules twice in the autumn overlap, so the adapter does not use them (ADR-0020).
 - Declarations are applied at start; recurring IDs of this module no longer declared are removed. No run-time recurring jobs.
 

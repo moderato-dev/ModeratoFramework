@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the optional settings module that stores platform and tenant values, limits and locks.</Description>
+  </PropertyGroup>
   <!-- The runtime layers of every module's settings (ADR-0058). No endpoints: each module's own API changes its settings. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

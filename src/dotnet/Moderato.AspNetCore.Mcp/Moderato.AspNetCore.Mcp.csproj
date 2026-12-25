@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Api layer and host: endpoints, tools and resources for AI clients (MCP) with permissions and paging.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="Moderato:OpensDoor" Value="builder.AddModeratoMcp()" />
   </ItemGroup>

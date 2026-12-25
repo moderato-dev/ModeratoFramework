@@ -10,6 +10,8 @@ namespace Moderato.Modules.Identity.Application;
 internal sealed class AssignRole(
     RoleCatalog catalog,
     IRoleAssignmentStore assignments,
+    KnownRoles known,
+    UserReach reach,
     IServiceProvider services
 )
 {
@@ -17,8 +19,11 @@ internal sealed class AssignRole(
         AppUserId userId,
         CancellationToken cancellationToken)
     {
-        if (await assignments.GetAsync(userId.Value, cancellationToken) is not { } roles)
+        if (await assignments.GetAsync(userId.Value, cancellationToken) is not { } roles
+            || !await reach.ContainsAsync(userId.Value, IdentityPermissions.RoleAssignmentsRead, cancellationToken))
+        {
             return new UserNotFoundError(userId.Value);
+        }
 
         var names = (await catalog.GetAllAsync(cancellationToken)).ToDictionary(role => role.Key, role => role.Name);
         return roles.ToResponse(names);
@@ -30,6 +35,9 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        if (unitId is null && known.HasExternalRoles)
+            return (AssignRoleError)new ExternalRolesError();
+
         if (await catalog.FindAsync(key, cancellationToken) is not { } role)
             return (AssignRoleError)new RoleNotFoundError(key);
 
@@ -66,6 +74,9 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        if (unitId is null && known.HasExternalRoles)
+            return (AssignRoleError)new ExternalRolesError();
+
         var role = await catalog.FindAsync(key, cancellationToken);
         var missing = await NotHeldAsync(
             IdentityPermissions.RoleAssignmentsRemove,

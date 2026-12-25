@@ -16,6 +16,7 @@ export function showUser(queryClient: QueryClient, user: User) {
 
   queryClient.setQueryData(userQueryKey, user);
   if (!isSameUser(previous, user)) {
+    queryClient.getMutationCache().clear();
     // Reset, not clear: the queries on screen drop their data at once and load again as the new user.
     const userQueryHash = hashKey(userQueryKey);
     void queryClient.resetQueries({ predicate: (query) => query.queryHash !== userQueryHash });

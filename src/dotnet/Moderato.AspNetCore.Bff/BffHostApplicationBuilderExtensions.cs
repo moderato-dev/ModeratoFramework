@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -15,6 +14,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 
 namespace Moderato.AspNetCore.Bff;
 
@@ -23,17 +24,17 @@ namespace Moderato.AspNetCore.Bff;
 /// </summary>
 public static class BffHostApplicationBuilderExtensions
 {
-    private const string AbsoluteExpiryItem = BffTicketStore.AbsoluteExpiryItem;
+    private static readonly TimeSpan ShortestTime = TimeSpan.FromMinutes(1);
     private static readonly string[] DefaultScopes = ["openid", "profile", "email"];
 
     /// <summary>Makes the session cookie the default scheme (401 and 403, never a redirect); OpenID Connect signs in
     /// only through <c>/bff/login</c>. <c>UseModerato()</c> adds the middleware, the endpoints and the CSRF check.
-    /// Options bind from <c>Moderato:Bff</c>; <paramref name="configure"/> runs after binding.</summary>
-    /// <param name="builder">The host builder; options bind from <c>Moderato:Bff</c>.</param>
-    /// <param name="configure">Changes after binding, e.g. in tests.</param>
+    /// Options bind from <c>Moderato:Bff</c>; <paramref name="configure"/> runs after binding.
+    /// <paramref name="session"/>: the app's defaults; configuration, platform and tenant go over them.</summary>
     public static IHostApplicationBuilder AddModeratoBff(
         this IHostApplicationBuilder builder,
-        Action<BffOptions>? configure = null)
+        Action<BffOptions>? configure = null,
+        Action<BffSessionSettings>? session = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         var services = builder.Services;
@@ -49,6 +50,7 @@ public static class BffHostApplicationBuilderExtensions
                     provider.GetRequiredService<IAuthenticationSchemeProvider>())));
 
         services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType ??= BffDefaults.SessionIdClaimType);
+        AddSessionSettings(services, session);
         AddCookie(services);
         services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);
@@ -56,7 +58,7 @@ public static class BffHostApplicationBuilderExtensions
         services.TryAddSingleton(provider => new BffTicketStore(
             SessionCache(provider),
             provider.GetRequiredService<IDataProtectionProvider>(),
-            provider.GetRequiredService<IOptions<BffOptions>>().Value,
+            provider.GetRequiredService<IOptionsMonitor<BffSessionSettings>>(),
             provider.GetRequiredService<TimeProvider>()));
         services.TryAddSingleton(provider => new SignInFlowStore(
             SessionCache(provider),
@@ -67,15 +69,24 @@ public static class BffHostApplicationBuilderExtensions
             ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(
                 provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
         services.AddOptions<CookieAuthenticationOptions>(BffDefaults.CookieScheme)
-            .Configure<IOptions<BffOptions>, BffTicketStore, IOptions<TenantResolutionOptions>>((
+            .Configure<
+                IOptions<BffOptions>,
+                BffTicketStore,
+                IOptions<TenantResolutionOptions>,
+                IOptionsMonitor<BffSessionSettings>,
+                TimeProvider>((
                 cookie,
                 bff,
                 store,
-                tenancy) =>
+                tenancy,
+                sessions,
+                time) =>
         {
             ConfigureCookie(cookie, bff.Value);
             cookie.Events.OnSignedIn = async context =>
             {
+                if (context.HttpContext.Items[BffTicketStore.ReplacedSessionsItem] is IReadOnlyList<string> replaced)
+                    await KeptSessions.EndAsync(context.HttpContext, replaced);
                 await RememberedUser.RememberAsync(context.HttpContext, context.Principal!);
                 await BffSecurityEvents.SignedInAsync(
                     context.HttpContext,
@@ -83,7 +94,7 @@ public static class BffHostApplicationBuilderExtensions
                     tenancy.Value.ClaimType);
             };
             cookie.SessionStore = store;
-            cookie.CookieManager = new BffCookieManager();
+            cookie.CookieManager = new BffCookieManager(sessions, time);
         });
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)
             .Configure<IOptions<BffOptions>, IOptions<TenantResolutionOptions>, IOptions<PermissionOptions>>((
@@ -143,6 +154,29 @@ public static class BffHostApplicationBuilderExtensions
         return builder;
     }
 
+    private static void AddSessionSettings(IServiceCollection services, Action<BffSessionSettings>? choose)
+    {
+        // Before AddSettings: configuration goes over the choice in code. For every tenant too, hence ConfigureAll.
+        if (choose is not null)
+            services.ConfigureAll(choose);
+        services.AddPermissions(BffPermissions.All);
+        services.AddSettings<BffSessionSettings>(BffSessionSettings.Section, session => session
+            .Setting(s => s.IdleTimeout, SettingLayer.Platform, SettingLayer.Tenant)
+            .Setting(s => s.AbsoluteLifetime, SettingLayer.Platform, SettingLayer.Tenant)
+            .Setting(s => s.LockAfter, SettingLayer.Platform, SettingLayer.Tenant)
+            .Limit(s => s.IdleTimeout, SettingLimit.AtLeast(ShortestTime))
+            .Limit(s => s.AbsoluteLifetime, SettingLimit.AtLeast(ShortestTime))
+            .Limit(s => s.LockAfter, SettingLimit.AtLeast(TimeSpan.Zero))
+            .OnlyLoweredByTenants(s => s.IdleTimeout)
+            .OnlyLoweredByTenants(s => s.AbsoluteLifetime)
+            .ChangedWith(SettingLayer.Platform, BffPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, BffPermissions.SettingsManageTenant))
+            .Validate(
+                s => s.LockAfter == TimeSpan.Zero || s.LockAfter >= ShortestTime,
+                $"{BffSessionSettings.Section}:{nameof(BffSessionSettings.LockAfter)} is at least a minute, or zero "
+                + "for no lock.");
+    }
+
     // AddCookie() with the handler of the BFF.
     private static void AddCookie(IServiceCollection services)
     {
@@ -193,29 +227,32 @@ public static class BffHostApplicationBuilderExtensions
         cookie.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         cookie.Cookie.SameSite = SameSiteMode.Strict;
         cookie.Cookie.Path = "/";
-        cookie.ExpireTimeSpan = bff.IdleTimeout;
         cookie.SlidingExpiration = true;
 
         cookie.Events.OnRedirectToLogin = context => Status(context.Response, StatusCodes.Status401Unauthorized);
         cookie.Events.OnRedirectToAccessDenied = context => Status(context.Response, StatusCodes.Status403Forbidden);
-        cookie.Events.OnSigningIn = context =>
+        cookie.Events.OnSigningIn = async context =>
         {
-            // survives closing the browser (ADR-0047); the store entry expires with the ticket
-            context.Properties.IsPersistent = true;
-            var expiry = context.Options.TimeProvider!.GetUtcNow() + bff.AbsoluteLifetime;
-            context.Properties.Items[AbsoluteExpiryItem] = expiry.ToString("O", CultureInfo.InvariantCulture);
-            return Task.CompletedTask;
+            var now = context.Options.TimeProvider!.GetUtcNow();
+            var settings = SessionLifetime.SettingsOf(context.HttpContext, context.Principal!);
+            SessionLifetime.Start(context.Properties, settings, now);
+            await KeptSessions.StartAsync(
+                context.HttpContext,
+                context.Principal!,
+                context.Properties,
+                SessionLifetime.EndOf(context.Properties, settings, now));
         };
         cookie.Events.OnValidatePrincipal = async context =>
         {
-            if (context.Properties.Items.TryGetValue(AbsoluteExpiryItem, out var value)
-                && DateTimeOffset.TryParse(
-                    value,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.RoundtripKind,
-                    out var expiry)
-                && context.Options.TimeProvider!.GetUtcNow() < expiry
-                && !await TenantPages.IsSuspendedAsync(context.HttpContext, context.Principal))
+            var now = context.Options.TimeProvider!.GetUtcNow();
+            var settings = SessionLifetime.SettingsOf(context.HttpContext, context.Principal!);
+            if (!SessionLifetime.IsOver(context.Properties, settings, now)
+                && !await TenantPages.IsSuspendedAsync(context.HttpContext, context.Principal)
+                && !await KeptSessions.IsEndedAsync(
+                    context.HttpContext,
+                    context.Principal!,
+                    context.Properties,
+                    SessionLifetime.EndOf(context.Properties, settings, now)))
                 return;
 
             context.RejectPrincipal();

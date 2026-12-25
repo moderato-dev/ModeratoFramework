@@ -1,0 +1,8 @@
+{
+  "notifications.channels.mail": "E-mail",
+  "@notifications.channels.mail": { "description": "The name of the mail channel in the notification preferences." },
+  "notifications.mail.digest-subject": "{count} ongelezen meldingen",
+  "@notifications.mail.digest-subject": { "description": "Subject of the summary mail; count = the number of notifications." },
+  "notifications.mail.preferences": "Voorkeuren voor meldingen",
+  "@notifications.mail.preferences": { "description": "Link in a notification mail to the page with the notification preferences." }
+}

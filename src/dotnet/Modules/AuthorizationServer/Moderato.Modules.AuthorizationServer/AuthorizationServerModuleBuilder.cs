@@ -27,6 +27,10 @@ public sealed class AuthorizationServerModuleBuilder
 
     internal ConsentMemory? ConsentMemory { get; private set; }
 
+    internal NewConnectionNotice? ConnectionNotice { get; private set; }
+
+    internal HashSet<string> PersonalKeyGroups { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Whether the user is asked again when an application connects again: the app's own default.
     /// Configuration (<see cref="ConsentSettings.Section"/>) and the platform admin can change it, a tenant can only be
     /// stricter. The host does not start without a choice from one of them.</summary>
@@ -34,6 +38,15 @@ public sealed class AuthorizationServerModuleBuilder
     public AuthorizationServerModuleBuilder UseConsentMemory(ConsentMemory memory)
     {
         ConsentMemory = memory;
+        return this;
+    }
+
+    /// <summary>Whether a user hears that a new application got access to their account. Required, no default.
+    /// </summary>
+    /// <param name="notice">The choice.</param>
+    public AuthorizationServerModuleBuilder UseNewConnectionNotice(NewConnectionNotice notice)
+    {
+        ConnectionNotice = notice;
         return this;
     }
 
@@ -45,6 +58,17 @@ public sealed class AuthorizationServerModuleBuilder
     {
         ArgumentNullException.ThrowIfNull(choose);
         McpClients = choose;
+        return this;
+    }
+
+    /// <summary>Lets users make personal keys (<see cref="IPersonalKeys"/>) and says which permission groups a key may
+    /// have: Studio's factory key gets <c>read</c> and <c>propose</c>, never <c>decide</c>. Without this call no key
+    /// can be made. A key never does more than its user may.</summary>
+    /// <param name="groups">Groups declared with <c>AddPermissionGroup</c>.</param>
+    public AuthorizationServerModuleBuilder AllowPersonalKeys(params IEnumerable<string> groups)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        PersonalKeyGroups.UnionWith(groups);
         return this;
     }
 

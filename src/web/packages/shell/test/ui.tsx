@@ -1,15 +1,22 @@
-import type {
-  AlertProps,
-  BreadcrumbProps,
-  ButtonProps,
-  DialogProps,
-  EmptyStateProps,
-  ErrorSummaryProps,
-  FileFieldProps,
-  FormProps,
-  SelectProps,
-  TextFieldProps,
-  TextProps,
+import {
+  useUiEnvironment,
+  type AlertProps,
+  type BreadcrumbProps,
+  type ButtonProps,
+  type CardProps,
+  type DialogProps,
+  type EmptyStateProps,
+  type ErrorSummaryProps,
+  type FileFieldProps,
+  type FormProps,
+  type GridProps,
+  type LinkProps,
+  type PageHeaderProps,
+  type SectionLayoutProps,
+  type SelectProps,
+  type StackProps,
+  type TextFieldProps,
+  type TextProps,
 } from '@moderato-dev/ui-contracts';
 import { useState, type ReactNode } from 'react';
 
@@ -109,6 +116,81 @@ export const EmptyState = ({ title, action, testId }: EmptyStateProps) => (
 
 export const Text = ({ children, testId }: TextProps) => <p data-testid={testId}>{children}</p>;
 
+export const Grid = ({ children, testId }: GridProps) => <div data-testid={testId}>{children}</div>;
+
+export const Card = ({ title, children, testId }: CardProps) => (
+  <section data-testid={testId}>
+    <h2>{title}</h2>
+    {children}
+  </section>
+);
+
+export function Link({ to, children, isExternal, testId }: LinkProps) {
+  const { hrefOf } = useUiEnvironment();
+  return (
+    <a href={isExternal ? to : hrefOf(to)} data-testid={testId}>
+      {children}
+    </a>
+  );
+}
+
+export const Stack = ({ children, testId }: StackProps) => (
+  <div data-testid={testId}>{children}</div>
+);
+
+export const PageHeader = ({ title }: PageHeaderProps) => <h1>{title}</h1>;
+
+export const Badge = ({ children, testId }: { children: ReactNode; testId?: string }) => (
+  <span data-testid={testId}>{children}</span>
+);
+
+export const Popover = ({
+  trigger,
+  children,
+  testId,
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+  testId?: string;
+}) => (
+  <div data-testid={testId}>
+    <div data-testid="bell-trigger">{trigger}</div>
+    {children}
+  </div>
+);
+
+export const Spinner = () => <p data-testid="loading" />;
+
+export const SectionLayout = ({
+  label,
+  items,
+  currentId,
+  listTo,
+  children,
+  testId,
+}: SectionLayoutProps) => (
+  <div>
+    <nav aria-label={label}>
+      {items.map((item) => (
+        <a
+          key={item.id}
+          href={item.to}
+          data-testid={`${testId}-${item.id}`}
+          aria-current={item.id === currentId ? 'page' : undefined}
+        >
+          {item.label} {item.description}
+        </a>
+      ))}
+    </nav>
+    {currentId === undefined ? null : (
+      <a href={listTo} data-testid={`${testId}-back`}>
+        {label}
+      </a>
+    )}
+    {children}
+  </div>
+);
+
 export const ToastProvider = ({ children }: { children: ReactNode }) => children;
 
 export const Select = ({ name, label, options, value, onChange, testId }: SelectProps) => (
@@ -165,12 +247,22 @@ export const TextField = ({
   onBlur,
   error,
   isRequired,
+  isReadOnly,
+  description,
+  type,
+  autoComplete,
   maxLength,
+  testId,
 }: TextFieldProps) => (
   <div>
     <label htmlFor={name}>{label}</label>
     <input
       id={name}
+      type={type}
+      autoComplete={autoComplete}
+      readOnly={isReadOnly}
+      aria-describedby={description ? `${name}-description` : undefined}
+      data-testid={testId}
       value={value}
       required={isRequired}
       maxLength={maxLength}
@@ -180,6 +272,7 @@ export const TextField = ({
       }}
       onBlur={onBlur}
     />
+    {description ? <p id={`${name}-description`}>{description}</p> : null}
     {error ? <p>{error}</p> : null}
   </div>
 );

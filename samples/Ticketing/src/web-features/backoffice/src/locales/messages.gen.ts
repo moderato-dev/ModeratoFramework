@@ -28,6 +28,18 @@ export interface BackofficeMessages {
   'hall.zone': NoParameters;
   /** Enter a name for the zone. */
   'hall.zoneRequired': NoParameters;
+  /** Zone {number} */
+  'hall.zone.title': { number: string | number | boolean | null };
+  /** Add a zone */
+  'hall.zone.add': NoParameters;
+  /** Remove zone {number} */
+  'hall.zone.remove': { number: string | number | boolean | null };
+  /** Remove zone */
+  'hall.zone.removeShort': NoParameters;
+  /** Give every zone its own name. */
+  'hall.zone.duplicate': NoParameters;
+  /** A hall has at most 26 rows in all its zones. */
+  'hall.tooManyRows': NoParameters;
   /** Number of rows */
   'hall.rows': NoParameters;
   /** Enter how many rows (1 to 26). */
@@ -126,6 +138,8 @@ export interface BackofficeMessages {
   'codes.column.code': NoParameters;
   /** Discount */
   'codes.column.percentage': NoParameters;
+  /** Performance */
+  'codes.column.performance': NoParameters;
   /** Used */
   'codes.column.redemptions': NoParameters;
   /** Valid until */
@@ -142,6 +156,8 @@ export interface BackofficeMessages {
   'codes.active': NoParameters;
   /** Inactive */
   'codes.inactive': NoParameters;
+  /** Every performance */
+  'codes.everyPerformance': NoParameters;
   /** Deactivate {code} */
   'codes.deactivate': { code: string | number | boolean | null };
   /** Deactivate */
@@ -160,6 +176,10 @@ export interface BackofficeMessages {
   'code.percentage': NoParameters;
   /** Enter a percentage from 1 to 100. */
   'code.percentageRequired': NoParameters;
+  /** Performance */
+  'code.performance': NoParameters;
+  /** {title}, {when, date, long} */
+  'code.performance.option': { title: string | number | boolean | null; when: number | Date | null };
   /** Valid from */
   'code.validFrom': NoParameters;
   /** Valid until */
@@ -212,8 +232,58 @@ export interface BackofficeMessages {
   'refund.submit': NoParameters;
   /** Keep payment */
   'refund.keep': NoParameters;
+  /** Loading the settings… */
+  'settings.loading': NoParameters;
+  /** Save */
+  'settings.save': NoParameters;
+  /** Cancel */
+  'settings.cancel': NoParameters;
+  /** Use the default */
+  'settings.useDefault': NoParameters;
+  /** Orders */
+  'settings.orders': NoParameters;
+  /** Seats per order */
+  'settings.orders.description': NoParameters;
+  /** Most seats in one order */
+  'settings.orders.seats': NoParameters;
+  /** At most {max}. */
+  'settings.orders.seatsHelp': { max: string | number | boolean | null };
+  /** Enter a whole number from 1 to {max}. */
+  'settings.orders.seatsBetween': { max: string | number | boolean | null };
+  /** For every organisation without a number of its own. */
+  'settings.orders.defaultHelp': NoParameters;
+  /** The default cannot be more than an organisation may choose. */
+  'settings.orders.defaultAboveLimit': NoParameters;
+  /** Most an organisation may choose */
+  'settings.orders.highest': NoParameters;
+  /** Empty: no limit of the platform. */
+  'settings.orders.highestHelp': NoParameters;
+  /** The same for every organisation */
+  'settings.orders.lock': NoParameters;
+  /** Organisations see the number but cannot change it. A number of their own counts again after unlocking. */
+  'settings.orders.lockHelp': NoParameters;
+  /** Some organisations are above the limit */
+  'settings.orders.correct': NoParameters;
+  /** {count, plural, one {# organisation allows} other {# organisations allow}} more than {max} seats in one order. */
+  'settings.orders.toCorrect': { count: number; max: string | number | boolean | null };
+  /** Lower to {max} */
+  'settings.orders.correctNearest': { max: string | number | boolean | null };
+  /** Use the default */
+  'settings.orders.correctReset': NoParameters;
   /** Use at most {max} characters. */
   'form.tooLong': { max: string | number | boolean | null };
+  /** Venue */
+  'venue.title': NoParameters;
+  /** Name of this venue. */
+  'venue.description': NoParameters;
+  /** Name */
+  'venue.name': NoParameters;
+  /** Enter a name. */
+  'venue.nameRequired': NoParameters;
+  /** Open a venue first: pick one below. */
+  'venue.none': NoParameters;
+  /** Saved. */
+  'venue.saved': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

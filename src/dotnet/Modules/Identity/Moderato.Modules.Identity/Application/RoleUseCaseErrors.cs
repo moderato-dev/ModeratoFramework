@@ -20,12 +20,73 @@ internal union SaveUserError(
     LastTenantAdminError,
     ConcurrencyConflictError);
 
+internal union UserGuardError(
+    UserNotFoundError,
+    UserOnOtherUnitsError,
+    PermissionsNotHeldError);
+
+internal union EditUserError(
+    UserNotFoundError,
+    UserOnOtherUnitsError,
+    PermissionsNotHeldError,
+    ProfileReadOnlyError,
+    LastTenantAdminError,
+    ConcurrencyConflictError)
+{
+    public static implicit operator EditUserError(UserGuardError error) => error switch
+    {
+        UserNotFoundError e => e,
+        UserOnOtherUnitsError e => e,
+        PermissionsNotHeldError e => e,
+    };
+
+    public static implicit operator EditUserError(SaveUserError error) => error switch
+    {
+        UserNotFoundError e => e,
+        LastTenantAdminError e => e,
+        ConcurrencyConflictError e => e,
+    };
+}
+
+internal union OneTimePasswordError(
+    UserNotFoundError,
+    UserOnOtherUnitsError,
+    PermissionsNotHeldError,
+    OwnPasswordError,
+    NoLocalAccountError,
+    LastTenantAdminError,
+    ConcurrencyConflictError)
+{
+    public static implicit operator OneTimePasswordError(UserGuardError error) => error switch
+    {
+        UserNotFoundError e => e,
+        UserOnOtherUnitsError e => e,
+        PermissionsNotHeldError e => e,
+    };
+
+    public static implicit operator OneTimePasswordError(SaveUserError error) => error switch
+    {
+        UserNotFoundError e => e,
+        LastTenantAdminError e => e,
+        ConcurrencyConflictError e => e,
+    };
+}
+
 internal union SwitchUserError(
     UserNotFoundError,
+    OwnAccountError,
+    UserOnOtherUnitsError,
     PermissionsNotHeldError,
     LastTenantAdminError,
     ConcurrencyConflictError)
 {
+    public static implicit operator SwitchUserError(UserGuardError error) => error switch
+    {
+        UserNotFoundError e => e,
+        UserOnOtherUnitsError e => e,
+        PermissionsNotHeldError e => e,
+    };
+
     public static implicit operator SwitchUserError(SaveUserError error) => error switch
     {
         UserNotFoundError e => e,
@@ -67,7 +128,8 @@ internal union AssignRoleError(
     UserNotFoundError,
     UnitNotFoundError,
     TooManyRolesError,
-    LastTenantAdminError)
+    LastTenantAdminError,
+    ExternalRolesError)
 {
     public static implicit operator AssignRoleError(SaveAssignmentError error) => error switch
     {

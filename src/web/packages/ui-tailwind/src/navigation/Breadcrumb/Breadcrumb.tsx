@@ -1,8 +1,13 @@
 import { useUiEnvironment, type BreadcrumbProps } from '@moderato-dev/ui-contracts';
+import { lazy, Suspense } from 'react';
 import styles from './Breadcrumb.module.css';
 import { cx } from '../../shared/shared.js';
 import { BreadcrumbItem } from './BreadcrumbItem.js';
-import { HiddenLevels } from './HiddenLevels.js';
+
+// Loaded for three or more levels only, as the list of a level.
+const HiddenLevels = lazy(async () => ({
+  default: (await import('./HiddenLevels.js')).HiddenLevels,
+}));
 
 // More levels need more room before they all show; the width of the breadcrumb decides, not that of the window.
 const manyLevels = 4;
@@ -37,7 +42,9 @@ export function Breadcrumb({ levels, testId, ...list }: BreadcrumbProps) {
         ))}
         {between.length > 0 ? (
           <li className={cx(styles['breadcrumb__level'], styles['breadcrumb__level--more'])}>
-            <HiddenLevels {...list} levels={between} {...(testId ? { testId } : {})} />
+            <Suspense>
+              <HiddenLevels {...list} levels={between} {...(testId ? { testId } : {})} />
+            </Suspense>
           </li>
         ) : null}
       </ol>

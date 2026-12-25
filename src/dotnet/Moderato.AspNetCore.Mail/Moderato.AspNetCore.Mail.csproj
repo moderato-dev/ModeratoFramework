@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the one-click unsubscribe endpoint of notification mails (MapMailUnsubscribe, RFC 8058; ADR-0070).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Mail/Moderato.Mail.csproj" />
+  </ItemGroup>
+</Project>

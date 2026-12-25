@@ -35,7 +35,7 @@ builder.AddModeratoMultiTenancy(tenants => tenants
 |`UseClaim()`|Nothing: the one tenant in the token or session|No|Bearer tokens for one tenant|
 |`UseResolver<T>()`|What the app reads|-|Everything else|
 
-- Path: the app sees `/orders` on path base `/t/acme`; endpoints and routes stay as they are. `LinkGenerator`, `CreatedAtRoute` and `Request.PathBase` keep the tenant; the host puts the format in `/config.json` (`tenantPath`), so the shell's router and calls use it too. Outside a request of the tenant (mail, job): `TenantLinks.PathOf(slug, "/orders")`.
+- Path: the app sees `/orders` on path base `/t/acme`; endpoints and routes stay as they are. `LinkGenerator`, `CreatedAtRoute` and `Request.PathBase` keep the tenant; the host puts the format in `/config.json` (`tenantPath`), so the shell's router and calls use it too. Outside a request of the tenant (mail, push, job): `TenantLinks.PathOf(slug, "/orders")`, or by ID through the port `ITenantLinks` (`PathOfAsync`, `UriOfAsync`: the whole address, also with a subdomain). Mail and notification links use it.
 - `/{tenant}`: every first segment is a tenant, except `ReservedNames`. `PathOf` adds the tenant unless the path starts with that same tenant.
 - An authentication handler whose credential is for one tenant sets `CredentialTenantFeature`: that tenant counts when no resolver names one (access tokens of [AuthorizationServer](Moderato.Modules.AuthorizationServer.md)).
 - The URL or header alone grants nothing: the user needs the tenant in the claim `ClaimType` (a token may carry several) or, with the BFF, a session in it.
@@ -89,6 +89,7 @@ app.MapPost("/webhooks/payments",
 |Former slug after a rename that still redirects|307 to the same page with the new slug (path, subdomain)|
 |Suspended tenant|403 `tenancy.tenant-suspended`, whatever the credential (session, token, key)|
 |Endpoint or group with `SkipTenantResolution()`|Host scope until `TenantSelection.TrySelectAsync`; for webhooks|
+|Endpoint or group with `AllowPlatformUser()`|A request that names a tenant: as always. Without one, a user without any tenant runs in host scope instead of 403; a user of a tenant keeps the 403. For a screen that serves both, such as users and the own account (identity module)|
 |Endpoint or group with `RequirePlatformUser()`|Host scope, for users of the platform only: a user of a tenant gets 403 `tenancy.platform-user-required`, whatever the permissions. Tenant management and cross-tenant administration; next to `RequireAuthorization(permission)`|
 |`TrySelectAsync` with an invalid or unknown ID, or a suspended tenant|`false`, tenant not set: answer 404|
 |Signed in|`ICurrentUser.UserId` = first of `UserIdClaimTypes` the principal has|

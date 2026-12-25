@@ -18,8 +18,8 @@ internal sealed class DisableUserEndpoint : IEndpoint
             ([FromRoute] AppUserId userId, [FromServices] ManageUsers handler, CancellationToken cancellationToken) =>
                 handler.DisableAsync(userId, cancellationToken).ToNoContent())
            .WithName("DisableUser")
-           .WithSummary("Disables a user: no sign-in, and the session ends.")
-           .RequireAuthorization(IdentityPermissions.UsersDisable)
+           .WithSummary("Disables a user: no sign-in, and every session and connected application ends.")
+           .RequirePermissionOnAnyLevel(IdentityPermissions.UsersDisable)
            .Audited("audit.identity.user-disabled")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

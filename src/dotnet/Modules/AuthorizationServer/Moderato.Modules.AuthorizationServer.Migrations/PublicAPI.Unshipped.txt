@@ -1,11 +1,19 @@
 #nullable enable
-const Moderato.Migrations.AuthorizationServerMigratorBuilderExtensions.ConnectionStringName = "AuthorizationServer" -> string!
-const Moderato.Modules.AuthorizationServer.Migrations.AuthorizationServerMigrations.Schema = "oauth" -> string!
 Moderato.Migrations.AuthorizationServerMigratorBuilderExtensions
 Moderato.Modules.AuthorizationServer.Migrations.AuthorizationServerMigrations
 Moderato.Modules.AuthorizationServer.Migrations.CreateAuthorizationServer
 Moderato.Modules.AuthorizationServer.Migrations.CreateAuthorizationServer.CreateAuthorizationServer() -> void
+Moderato.Modules.AuthorizationServer.Migrations.CreateOutbox
+Moderato.Modules.AuthorizationServer.Migrations.CreateOutbox.CreateOutbox() -> void
+Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys
+Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys.CreatePersonalKeys() -> void
+const Moderato.Migrations.AuthorizationServerMigratorBuilderExtensions.ConnectionStringName = "AuthorizationServer" -> string!
+const Moderato.Modules.AuthorizationServer.Migrations.AuthorizationServerMigrations.Schema = "oauth" -> string!
 override Moderato.Modules.AuthorizationServer.Migrations.CreateAuthorizationServer.Down() -> void
 override Moderato.Modules.AuthorizationServer.Migrations.CreateAuthorizationServer.Up() -> void
+override Moderato.Modules.AuthorizationServer.Migrations.CreateOutbox.Down() -> void
+override Moderato.Modules.AuthorizationServer.Migrations.CreateOutbox.Up() -> void
+override Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys.Down() -> void
+override Moderato.Modules.AuthorizationServer.Migrations.CreatePersonalKeys.Up() -> void
 static Moderato.Migrations.AuthorizationServerMigratorBuilderExtensions.AddAuthorizationServer(this Moderato.Migrations.MigratorBuilder! migrator, string! connectionStringName = "AuthorizationServer") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Modules.AuthorizationServer.Migrations.AuthorizationServerMigrations.MigrateUp(string! connectionString, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void

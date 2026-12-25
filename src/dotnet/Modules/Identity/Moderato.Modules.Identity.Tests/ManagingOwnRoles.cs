@@ -24,10 +24,12 @@ public sealed class ManagingOwnRoles(
         var role = await admin.CreateAsync("Counter", IdentityApp.ReadAccounts);
 
         using var assigned = await admin.AssignAsync(user.Id, role.Role);
+        await app.SignInAgainAsync(user);
         var before = await user.MayOpenAccountsAsync();
         using var edited = await admin.EditAsync(role, "Counter", IdentityApp.OpenAccounts);
         var after = await user.MayOpenAccountsAsync();
         using var removed = await admin.RemoveAsync(user.Id, role.Role);
+        await app.SignInAgainAsync(user);
 
         Assert.Equal(HttpStatusCode.NoContent, assigned.StatusCode);
         Assert.Equal(HttpStatusCode.OK, edited.StatusCode);

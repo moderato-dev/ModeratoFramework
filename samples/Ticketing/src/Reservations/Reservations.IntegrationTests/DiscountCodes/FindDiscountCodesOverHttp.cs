@@ -41,6 +41,21 @@ public sealed class FindDiscountCodesOverHttp(
     }
 
     [Fact]
+    public async Task A_code_for_one_performance_names_it_and_a_code_for_every_performance_does_not()
+    {
+        var prefix = $"T{Guid.NewGuid():N}"[..8].ToUpperInvariant();
+        await api.CreateCodeAsync($"{prefix}-ALL");
+        await api.CreateCodeAsync($"{prefix}-ONE", performanceId: await api.OnSaleAsync());
+        using var reader = api.Reader();
+
+        using var response = await reader.QueryAsync(Route, new FindDiscountCodesQuery { CodeStartsWith = prefix });
+
+        Assert.Equal(
+            [null, "Swan Lake"],
+            (await response.ReadAsync<PagedResult<DiscountCodeListItem>>()).Items.Select(c => c.PerformanceTitle));
+    }
+
+    [Fact]
     public async Task Readers_find_codes_but_never_another_tenants()
     {
         var globexCode = await api.CreateCodeAsync(

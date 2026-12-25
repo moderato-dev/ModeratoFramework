@@ -20,6 +20,22 @@ describe('One tenant', () => {
     ]);
   });
 
+  it('takes the filters and sort of its address to the server', async () => {
+    const { fetch, sent } = backend();
+    const address = `/tenants/${acme.tenantId}?q=ada&status=blocked&sort=LastSignIn&direction=descending`;
+    render((await renderAt(address, { fetch })).element);
+
+    await screen.findByTestId(`block-${ada.appUserId}`);
+    expect(sent.find(({ url }) => url.endsWith('/users'))?.body).toEqual({
+      search: 'ada',
+      isEnabled: false,
+      sort: 'LastSignIn',
+      direction: 'Descending',
+      page: 1,
+      pageSize: 25,
+    });
+  });
+
   it('says why a user cannot be blocked', async () => {
     const { fetch } = backend({
       refusal: {

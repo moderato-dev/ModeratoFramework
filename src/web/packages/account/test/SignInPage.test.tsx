@@ -124,6 +124,24 @@ describe('too many requests', () => {
 });
 
 describe('the password', () => {
+  it('links to the page for a forgotten one only when the app has it', async () => {
+    const forgotPasswordUrl = '/account/forgot-password?returnUrl=%2F';
+    const { goTo, user } = await renderSignIn([
+      ok(state('password', { userName: 'ann', forgotPasswordUrl })),
+      refused('bff.credentials-refused'),
+    ]);
+
+    await user.click(screen.getByTestId('forgot-password'));
+
+    expect(goTo).toHaveBeenCalledWith(forgotPasswordUrl);
+  });
+
+  it('has no link without that page', async () => {
+    await renderSignIn([ok(state('password', { userName: 'ann' }))]);
+
+    expect(screen.queryByTestId('forgot-password')).not.toBeInTheDocument();
+  });
+
   it('stays on the page after a refusal', async () => {
     const { user } = await renderSignIn([
       ok(state('password', { userName: 'ann' })),

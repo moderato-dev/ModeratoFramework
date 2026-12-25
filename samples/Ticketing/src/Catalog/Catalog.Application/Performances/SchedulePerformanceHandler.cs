@@ -33,9 +33,10 @@ public sealed class SchedulePerformanceHandler(
         if (scheduled.IsFailure)
             return (SchedulePerformanceError)scheduled.Error;
 
-        var saved = await performances.SaveAsync(scheduled.Value, cancellationToken);
-        return saved.IsFailure
-            ? throw new InvalidOperationException("A new performance cannot conflict: its ID is new.")
-            : new SchedulePerformanceResponse { PerformanceId = scheduled.Value.Id };
+        var saved = await performances.SaveScheduledAsync(scheduled.Value, hall, cancellationToken);
+        if (saved.IsFailure)
+            return (SchedulePerformanceError)saved.Error;
+
+        return new SchedulePerformanceResponse { PerformanceId = scheduled.Value.Id };
     }
 }

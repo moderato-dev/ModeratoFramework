@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { TenantSwitcher } from '@moderato-dev/module-tenants';
-import { useAuth, useNavigation } from '@moderato-dev/shell';
+import { UnitBreadcrumb, useAuth, useNavigation } from '@moderato-dev/shell';
 import { AppFrame, Button, Link, Text } from '@moderato-dev/ui-contracts/components';
 import type { ReactNode } from 'react';
 import { features } from './features.js';
@@ -12,7 +12,12 @@ const navigationLabels = {
   '/backoffice/performances': 'nav./backoffice/performances',
   '/backoffice/discount-codes': 'nav./backoffice/discount-codes',
   '/backoffice/payments': 'nav./backoffice/payments',
+  '/applications': 'nav./applications',
+  '/platform-applications': 'nav./platform-applications',
   '/audit': 'nav./audit',
+  '/admin': 'nav./admin',
+  '/settings': 'nav./settings',
+  '/platform-settings': 'nav./platform-settings',
 } as const;
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -43,6 +48,7 @@ export function Layout({ children }: { children: ReactNode }) {
       }
       actions={
         <>
+          <UnitBreadcrumb kinds={{ venue: t('unit.venue') }} />
           <TenantSwitcher />
           <Text weight="bold" testId="user-name">
             {user.name}

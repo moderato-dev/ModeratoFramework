@@ -40,7 +40,10 @@ internal static class TenantSignIn
             return await SessionTenants.UrlInTenantAsync(context, tenant, BffDefaults.TenantSuspendedPath);
         }
 
-        await context.SignInAsync(BffDefaults.CookieScheme, session, new AuthenticationProperties());
+        await context.SignInAsync(
+            BffDefaults.CookieScheme,
+            session,
+            ScreenLock.Mark(new AuthenticationProperties(), target));
         return await SessionTenants.UrlInTenantAsync(context, tenant, target);
     }
 }

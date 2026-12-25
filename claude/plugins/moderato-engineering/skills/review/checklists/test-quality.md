@@ -1,7 +1,7 @@
 # Test quality
 - [ ] Every rule/bugfix has a test that fails without the change.
 - [ ] Domain rules tested on the domain, not only via the API.
-- [ ] Names read as a specification.
+- [ ] Names read as a specification; domain tests: a class per behaviour (`SettingAPriceList`), not one per aggregate.
 - [ ] Stored-aggregate factories or functional builders; no long initialisers.
 - [ ] `FakeTimeProvider`; no `DateTime.Now`, no sleeps.
 - [ ] No domain mocks; fakes for ports.

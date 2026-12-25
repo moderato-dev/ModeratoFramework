@@ -10,7 +10,7 @@ import type { RuntimeConfig } from './config.js';
 import { ShellContext, type ShellContextValue } from './context.js';
 import { ErrorBoundary } from './error-boundary.js';
 import { defaultShellMessages, mergeShellMessages, type ShellMessages } from './messages.js';
-import { shellMessagesOf } from './shell-i18n.js';
+import { shellMessagesOf, shellNamespace } from './shell-i18n.js';
 import { createSessionWatch, type SessionWatch } from './session.js';
 import { LayoutContext, type LayoutComponent } from './routing.js';
 import { TenantGate } from './tenant-gate.js';
@@ -28,14 +28,17 @@ import {
   validationMismatchLogger,
   type TelemetrySink,
 } from './telemetry.js';
+import { UserLanguage } from './user-language.js';
 import { useLanguage } from './use-language.js';
 
 export interface ShellProviderProps {
   config: RuntimeConfig;
-  /** The BFF client, or `false`: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no idle sign-out, no user. Required, so a forgotten client does not compile. */
+  /** The BFF client, or `false`: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no screen lock, no user. Required, so a forgotten client does not compile. */
   auth: BffAuth | false;
   queryClient: QueryClient;
   navigate: (to: string) => void;
+  /** The path the app runs under, for the address of a link, e.g. `/t/acme`. `startApp` passes the tenant's and the unit's; default: the root. */
+  basePath?: string;
   telemetry?: TelemetrySink;
   i18n?: I18n;
   /** Overrides; the shell texts come from its own i18n namespace `shell` (en, nl), else English. */
@@ -67,6 +70,7 @@ export function ShellProvider({
   auth,
   queryClient,
   navigate,
+  basePath = '',
   telemetry = createTelemetrySink(undefined),
   i18n,
   messages,
@@ -104,6 +108,10 @@ export function ShellProvider({
         i18n && language ? shellMessagesOf(i18n) : defaultShellMessages,
         messages?.shell,
       ),
+      labelOf: ({ label, labelKey, namespace }) =>
+        i18n && labelKey
+          ? i18n.t(labelKey, { ns: namespace ?? shellNamespace, defaultValue: label })
+          : label,
     }),
     [config, auth, telemetry, session, version, refreshApp, i18n, language, messages?.shell],
   );
@@ -122,12 +130,17 @@ export function ShellProvider({
     <>
       <EnvironmentBanner watch={environment} options={environmentBanner} />
       <NewVersionBanner />
+      {auth && i18n ? <UserLanguage i18n={i18n} /> : null}
       {auth ? <TenantGate noTenantPage={noTenantPage}>{page}</TenantGate> : page}
     </>
   );
   const content = (
     <ShellContext value={shell}>
-      <UiProvider navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
+      <UiProvider
+        navigate={navigate}
+        basePath={basePath}
+        {...(messages?.ui ? { messages: messages.ui } : {})}
+      >
         <ErrorBoundary onError={onError}>
           <QueryClientProvider client={queryClient}>
             <ToastProvider>

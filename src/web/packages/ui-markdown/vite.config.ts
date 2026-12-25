@@ -19,6 +19,7 @@ export default defineConfig({
         /^react-dom(\/|$)/,
         /^(react-markdown|remark-gfm|mermaid)$/,
         /^shiki\//,
+        /^@milkdown\//,
         /^@moderato-dev\//,
       ],
       // One file per component: the highlighter and Mermaid stay apart, loaded when a text needs them.

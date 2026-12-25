@@ -39,10 +39,7 @@ public sealed class StartingAPaymentAtCheckout(
     {
         var (orderId, checkout) = Order(amountInCents: 4200);
 
-        var delivered = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
-            checkout,
-            orderId.ToString());
+        var delivered = await api.DeliverAsync(checkout);
         await api.RelayAsync(Cancellation);
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
@@ -56,6 +53,9 @@ public sealed class StartingAPaymentAtCheckout(
             call => call.Body!.Contains(payment.Id.ToString(), StringComparison.Ordinal));
         Assert.Equal(payment.Id.ToString(), opened.IdempotencyKey);
         Assert.Equal(PaymentsApi.Acme, JsonElement.Parse(opened.Body!).GetProperty("merchantAccount").GetString());
+        Assert.Equal(
+            $"https://ticketing.test/booking/orders/{orderId}",
+            JsonElement.Parse(opened.Body!).GetProperty("returnUrl").GetString());
         Assert.Equal(api.Psp.SessionOf(payment.Id.Value).Id, payment.ProviderReference);
         Assert.Equal(new Uri($"https://psp.test/sessions/{payment.ProviderReference}"), payment.RedirectUrl);
     }
@@ -67,20 +67,12 @@ public sealed class StartingAPaymentAtCheckout(
         var messageId = Guid.CreateVersion7();
 
         var first = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
             checkout,
-            orderId.ToString(),
             messageId: messageId);
         var duplicate = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
             checkout,
-            orderId.ToString(),
-            messageId: messageId,
-            deliveryCount: 2);
-        var again = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
-            checkout,
-            orderId.ToString());
+            messageId: messageId);
+        var again = await api.DeliverAsync(checkout);
         await api.RelayAsync(Cancellation);
 
         Assert.Equal(
@@ -95,10 +87,7 @@ public sealed class StartingAPaymentAtCheckout(
     {
         var (orderId, checkout) = Order(amountInCents: 5000, checkoutAmount: 4000);
 
-        var delivered = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
-            checkout,
-            orderId.ToString());
+        var delivered = await api.DeliverAsync(checkout);
 
         Assert.Equal(DeliveryStatus.Rejected, delivered.Status);
         Assert.Contains("payments.order-not-payable", delivered.Reason, StringComparison.Ordinal);
@@ -112,14 +101,8 @@ public sealed class StartingAPaymentAtCheckout(
         var unknownId = new ReservationsOrderId(Guid.CreateVersion7());
         var unknown = expired with { OrderId = unknownId };
 
-        var first = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
-            expired,
-            expiredId.ToString());
-        var second = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
-            unknown,
-            unknownId.ToString());
+        var first = await api.DeliverAsync(expired);
+        var second = await api.DeliverAsync(unknown);
 
         Assert.Equal((DeliveryStatus.Rejected, DeliveryStatus.Rejected), (first.Status, second.Status));
     }
@@ -130,9 +113,7 @@ public sealed class StartingAPaymentAtCheckout(
         var (orderId, checkout) = Order();
 
         var delivered = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
             checkout,
-            orderId.ToString(),
             tenant: PaymentsApi.Globex);
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);

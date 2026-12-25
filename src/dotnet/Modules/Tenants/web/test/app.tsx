@@ -21,6 +21,7 @@ export const ada = {
   appUserId: '0193f000-0000-7000-8000-00000000000a',
   displayName: 'Ada Lovelace',
   isEnabled: true,
+  lastSignInAt: '2026-12-24T09:30:00+00:00',
 };
 
 export const allPermissions = [

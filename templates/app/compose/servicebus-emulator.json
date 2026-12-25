@@ -7,6 +7,41 @@
         //#if (authLocal || appUsers || tenantDb)
         "Topics": [
           //#if (authLocal || appUsers)
+          //#if (aiClients)
+          {
+            "Name": "authorizationServer",
+            "Properties": {
+              "DefaultMessageTimeToLive": "PT1H",
+              "DuplicateDetectionHistoryTimeWindow": "PT5M",
+              "RequiresDuplicateDetection": true
+            },
+            "Subscriptions": [
+              {
+                "Name": "audit.authorizationServer.audit-recorded.v1",
+                "Properties": {
+                  "DeadLetteringOnMessageExpiration": true,
+                  "DefaultMessageTimeToLive": "PT1H",
+                  "LockDuration": "PT1M",
+                  "MaxDeliveryCount": 10,
+                  "ForwardDeadLetteredMessagesTo": "",
+                  "ForwardTo": "",
+                  "RequiresSession": true
+                },
+                "Rules": [
+                  {
+                    "Name": "$Default",
+                    "Properties": {
+                      "FilterType": "Correlation",
+                      "CorrelationFilter": {
+                        "Label": "authorizationServer.audit-recorded.v1"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          //#endif
           {
             "Name": "identity",
             "Properties": {

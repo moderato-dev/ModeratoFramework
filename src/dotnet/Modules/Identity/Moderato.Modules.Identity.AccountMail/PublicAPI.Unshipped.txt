@@ -1,0 +1,113 @@
+#nullable enable
+Moderato.Modules.Identity.AccountMail.AccountMailOptions
+Moderato.Modules.Identity.AccountMail.AccountMailOptions.AccountMailOptions() -> void
+Moderato.Modules.Identity.AccountMail.AccountMailOptions.ConfirmEmailPath.get -> string!
+Moderato.Modules.Identity.AccountMail.AccountMailOptions.ConfirmEmailPath.set -> void
+Moderato.Modules.Identity.AccountMail.AccountMailOptions.ResetPasswordPath.get -> string!
+Moderato.Modules.Identity.AccountMail.AccountMailOptions.ResetPasswordPath.set -> void
+Moderato.Modules.Identity.AccountMail.AccountMailsExtensions
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ChangeEmailRequest!
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.ChangeEmailRequest() -> void
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.CurrentPassword.get -> string!
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.CurrentPassword.init -> void
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.Equals(Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.NewEmail.get -> string!
+Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.NewEmail.init -> void
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest!
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.ConfirmEmailChangeRequest() -> void
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.Equals(Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.NewEmail.get -> string!
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.NewEmail.init -> void
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.Token.get -> string!
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.Token.init -> void
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.UserId.get -> System.Guid
+Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.UserId.init -> void
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail!
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.ConfirmNewEmailMail(string! Name, string! Link) -> void
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Deconstruct(out string! Name, out string! Link) -> void
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Equals(Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail? other) -> bool
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Link.get -> string!
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Link.init -> void
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Name.get -> string!
+Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Name.init -> void
+Moderato.Modules.Identity.AccountMail.EmailNotChangeableError
+Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.EmailNotChangeableError() -> void
+Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.Equals(Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? other) -> bool
+Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest
+Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest!
+Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Email.get -> string!
+Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Email.init -> void
+Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Equals(Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.ForgotPasswordRequest() -> void
+Moderato.Modules.Identity.AccountMail.InvalidLinkError
+Moderato.Modules.Identity.AccountMail.InvalidLinkError.Equals(Moderato.Modules.Identity.AccountMail.InvalidLinkError? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvalidLinkError.InvalidLinkError() -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ResetPasswordMail!
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Deconstruct(out string! Name, out string! Link) -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Equals(Moderato.Modules.Identity.AccountMail.ResetPasswordMail? other) -> bool
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Link.get -> string!
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Link.init -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Name.get -> string!
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Name.init -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordMail.ResetPasswordMail(string! Name, string! Link) -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ResetPasswordRequest!
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Equals(Moderato.Modules.Identity.AccountMail.ResetPasswordRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.NewPassword.get -> string!
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.NewPassword.init -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.ResetPasswordRequest() -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Token.get -> string!
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Token.init -> void
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.UserId.get -> System.Guid
+Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.UserId.init -> void
+override Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.EmailNotChangeableError!
+override Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvalidLinkError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvalidLinkError!
+override Moderato.Modules.Identity.AccountMail.InvalidLinkError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvalidLinkError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvalidLinkError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.ResetPasswordMail.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.ResetPasswordMail.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.ToString() -> string!
+override sealed Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.InvalidLinkError.Equals(Moderato.Results.InvalidError? other) -> bool
+static Moderato.Modules.Identity.AccountMail.AccountMailsExtensions.AddAccountMails(this Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder! identity, System.Action<Moderato.Modules.Identity.AccountMail.AccountMailOptions!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+static Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.operator !=(Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? left, Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.operator ==(Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? left, Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.operator !=(Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? left, Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.operator ==(Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? left, Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.Description.get -> string!
+static Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.operator !=(Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail? left, Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail.operator ==(Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail? left, Moderato.Modules.Identity.AccountMail.ConfirmNewEmailMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.operator !=(Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? left, Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.operator ==(Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? left, Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.operator !=(Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? left, Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.operator ==(Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? left, Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvalidLinkError.operator !=(Moderato.Modules.Identity.AccountMail.InvalidLinkError? left, Moderato.Modules.Identity.AccountMail.InvalidLinkError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvalidLinkError.operator ==(Moderato.Modules.Identity.AccountMail.InvalidLinkError? left, Moderato.Modules.Identity.AccountMail.InvalidLinkError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Description.get -> string!
+static Moderato.Modules.Identity.AccountMail.ResetPasswordMail.operator !=(Moderato.Modules.Identity.AccountMail.ResetPasswordMail? left, Moderato.Modules.Identity.AccountMail.ResetPasswordMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ResetPasswordMail.operator ==(Moderato.Modules.Identity.AccountMail.ResetPasswordMail? left, Moderato.Modules.Identity.AccountMail.ResetPasswordMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.operator !=(Moderato.Modules.Identity.AccountMail.ResetPasswordRequest? left, Moderato.Modules.Identity.AccountMail.ResetPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.operator ==(Moderato.Modules.Identity.AccountMail.ResetPasswordRequest? left, Moderato.Modules.Identity.AccountMail.ResetPasswordRequest? right) -> bool

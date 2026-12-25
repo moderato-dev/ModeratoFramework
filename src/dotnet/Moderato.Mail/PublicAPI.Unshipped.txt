@@ -1,0 +1,110 @@
+#nullable enable
+Moderato.Mail.IMailAttachmentSource
+Moderato.Mail.IMailAttachmentSource.OpenAsync(Moderato.Mail.Abstractions.MailAttachmentRef! file, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.OutgoingAttachment!>!
+Moderato.Mail.IMailRenderer
+Moderato.Mail.IMailRenderer.RenderAsync(Moderato.Mail.Abstractions.IMailTemplate! mailType, Moderato.Mail.Abstractions.MailContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.MailContent!>!
+Moderato.Mail.IMailThrottle
+Moderato.Mail.IMailThrottle.TryAcquire(System.Guid? tenantId, string! provider, out System.TimeSpan retryAfter) -> bool
+Moderato.Mail.IMailUnsubscribeHandler
+Moderato.Mail.IMailUnsubscribeHandler.UnsubscribeAsync(Moderato.Mail.MailUnsubscription! unsubscription, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Mail.IMailVault
+Moderato.Mail.IMailVault.Protect(string! plain) -> string!
+Moderato.Mail.IMailVault.Unprotect(string! protectedText) -> string!
+Moderato.Mail.MailDelivery
+Moderato.Mail.MailDelivery.DeliverAsync(string! payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.MailDeliveryResult!>!
+Moderato.Mail.MailDelivery.MailDelivery(Moderato.Mail.IMailVault! vault, Moderato.Mail.MailTemplates! templates, Moderato.Mail.IMailRenderer! renderer, Moderato.Mail.Abstractions.IMailTransport! transport, Moderato.Mail.IMailThrottle! throttle, System.Collections.Generic.IEnumerable<Moderato.Mail.Abstractions.IMailRecipientLanguage!>! languages, Microsoft.Extensions.Options.IOptions<Moderato.Mail.MailOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<Moderato.Mail.MailDelivery!>! logger, Moderato.Mail.Abstractions.IMailTenantSource? tenants = null, Moderato.Mail.IMailAttachmentSource? attachments = null, Moderato.Mail.MailUnsubscribeTokens? unsubscribe = null, Moderato.MultiTenancy.Abstractions.ITenantLinks? tenantLinks = null) -> void
+Moderato.Mail.MailDelivery.TemplateOf(string! payload) -> string!
+Moderato.Mail.MailDelivery.TenantOf(string! payload) -> System.Guid?
+Moderato.Mail.MailDeliveryResult
+Moderato.Mail.MailDeliveryResult.<Clone>$() -> Moderato.Mail.MailDeliveryResult!
+Moderato.Mail.MailDeliveryResult.Deconstruct(out Moderato.Mail.MailDeliveryStatus Status) -> void
+Moderato.Mail.MailDeliveryResult.Equals(Moderato.Mail.MailDeliveryResult? other) -> bool
+Moderato.Mail.MailDeliveryResult.MailDeliveryResult(Moderato.Mail.MailDeliveryStatus Status) -> void
+Moderato.Mail.MailDeliveryResult.RetryAfter.get -> System.TimeSpan
+Moderato.Mail.MailDeliveryResult.RetryAfter.init -> void
+Moderato.Mail.MailDeliveryResult.Status.get -> Moderato.Mail.MailDeliveryStatus
+Moderato.Mail.MailDeliveryResult.Status.init -> void
+Moderato.Mail.MailDeliveryStatus
+Moderato.Mail.MailDeliveryStatus.Dropped = 1 -> Moderato.Mail.MailDeliveryStatus
+Moderato.Mail.MailDeliveryStatus.Sent = 0 -> Moderato.Mail.MailDeliveryStatus
+Moderato.Mail.MailDeliveryStatus.Throttled = 2 -> Moderato.Mail.MailDeliveryStatus
+Moderato.Mail.MailOptions
+Moderato.Mail.MailOptions.AccountPath.get -> string!
+Moderato.Mail.MailOptions.AccountPath.set -> void
+Moderato.Mail.MailOptions.AppName.get -> string!
+Moderato.Mail.MailOptions.AppName.set -> void
+Moderato.Mail.MailOptions.AppUrl.get -> System.Uri?
+Moderato.Mail.MailOptions.AppUrl.set -> void
+Moderato.Mail.MailOptions.DefaultLanguage.get -> string!
+Moderato.Mail.MailOptions.DefaultLanguage.set -> void
+Moderato.Mail.MailOptions.DefaultTimeZone.get -> string!
+Moderato.Mail.MailOptions.DefaultTimeZone.set -> void
+Moderato.Mail.MailOptions.FailedRetention.get -> System.TimeSpan
+Moderato.Mail.MailOptions.FailedRetention.set -> void
+Moderato.Mail.MailOptions.MailOptions() -> void
+Moderato.Mail.MailOptions.MaxAttempts.get -> int
+Moderato.Mail.MailOptions.MaxAttempts.set -> void
+Moderato.Mail.MailOptions.MaxMailsPerMinute.get -> int
+Moderato.Mail.MailOptions.MaxMailsPerMinute.set -> void
+Moderato.Mail.MailOptions.NotificationPreferencesPath.get -> string?
+Moderato.Mail.MailOptions.NotificationPreferencesPath.set -> void
+Moderato.Mail.MailOptions.Profiles.get -> System.Collections.Generic.Dictionary<string!, Moderato.Mail.Abstractions.SenderProfile!>!
+Moderato.Mail.MailOptions.Protection.get -> Moderato.Mail.MailProtection!
+Moderato.Mail.MailOptions.SignInPath.get -> string!
+Moderato.Mail.MailOptions.SignInPath.set -> void
+Moderato.Mail.MailOptions.System.get -> Moderato.Mail.Abstractions.SenderProfile?
+Moderato.Mail.MailOptions.System.set -> void
+Moderato.Mail.MailOptions.UnsubscribePath.get -> string!
+Moderato.Mail.MailOptions.UnsubscribePath.set -> void
+Moderato.Mail.MailOptions.UnsubscribeScope.get -> Moderato.Mail.MailUnsubscribeScope
+Moderato.Mail.MailOptions.UnsubscribeScope.set -> void
+Moderato.Mail.MailProtection
+Moderato.Mail.MailProtection.AllowedAddresses.get -> System.Collections.ObjectModel.Collection<string!>!
+Moderato.Mail.MailProtection.AllowedDomains.get -> System.Collections.ObjectModel.Collection<string!>!
+Moderato.Mail.MailProtection.IsSendingToEveryone.get -> bool
+Moderato.Mail.MailProtection.IsSendingToEveryone.set -> void
+Moderato.Mail.MailProtection.MailProtection() -> void
+Moderato.Mail.MailProtection.TestMailbox.get -> string?
+Moderato.Mail.MailProtection.TestMailbox.set -> void
+Moderato.Mail.MailSendException
+Moderato.Mail.MailSendException.MailSendException() -> void
+Moderato.Mail.MailSendException.MailSendException(string! message) -> void
+Moderato.Mail.MailSendException.MailSendException(string! message, System.Exception! innerException) -> void
+Moderato.Mail.MailServiceCollectionExtensions
+Moderato.Mail.MailTemplates
+Moderato.Mail.MailTemplates.Names.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Moderato.Mail.MailUnsubscribeScope
+Moderato.Mail.MailUnsubscribeScope.AllOptional = 1 -> Moderato.Mail.MailUnsubscribeScope
+Moderato.Mail.MailUnsubscribeScope.ThisType = 0 -> Moderato.Mail.MailUnsubscribeScope
+Moderato.Mail.MailUnsubscribeTokens
+Moderato.Mail.MailUnsubscribeTokens.Create(Moderato.Mail.Abstractions.MailRecipient! recipient, string! template, System.Guid? tenantId = null, string? topic = null) -> System.Uri!
+Moderato.Mail.MailUnsubscribeTokens.MailUnsubscribeTokens(Moderato.Mail.IMailVault! vault, Microsoft.Extensions.Options.IOptions<Moderato.Mail.MailOptions!>! options) -> void
+Moderato.Mail.MailUnsubscribeTokens.TryRead(string! token) -> Moderato.Mail.MailUnsubscription?
+Moderato.Mail.MailUnsubscription
+Moderato.Mail.MailUnsubscription.<Clone>$() -> Moderato.Mail.MailUnsubscription!
+Moderato.Mail.MailUnsubscription.Deconstruct(out Moderato.Mail.Abstractions.MailRecipient! Recipient, out string! Template, out Moderato.Mail.MailUnsubscribeScope Scope, out System.Guid? TenantId) -> void
+Moderato.Mail.MailUnsubscription.Equals(Moderato.Mail.MailUnsubscription? other) -> bool
+Moderato.Mail.MailUnsubscription.MailUnsubscription(Moderato.Mail.Abstractions.MailRecipient! Recipient, string! Template, Moderato.Mail.MailUnsubscribeScope Scope, System.Guid? TenantId = null) -> void
+Moderato.Mail.MailUnsubscription.Recipient.get -> Moderato.Mail.Abstractions.MailRecipient!
+Moderato.Mail.MailUnsubscription.Recipient.init -> void
+Moderato.Mail.MailUnsubscription.Scope.get -> Moderato.Mail.MailUnsubscribeScope
+Moderato.Mail.MailUnsubscription.Scope.init -> void
+Moderato.Mail.MailUnsubscription.Template.get -> string!
+Moderato.Mail.MailUnsubscription.Template.init -> void
+Moderato.Mail.MailUnsubscription.TenantId.get -> System.Guid?
+Moderato.Mail.MailUnsubscription.TenantId.init -> void
+const Moderato.Mail.MailOptions.SectionName = "Moderato:Mail" -> string!
+override Moderato.Mail.MailDeliveryResult.Equals(object? obj) -> bool
+override Moderato.Mail.MailDeliveryResult.GetHashCode() -> int
+override Moderato.Mail.MailDeliveryResult.ToString() -> string!
+override Moderato.Mail.MailUnsubscription.Equals(object? obj) -> bool
+override Moderato.Mail.MailUnsubscription.GetHashCode() -> int
+override Moderato.Mail.MailUnsubscription.ToString() -> string!
+static Moderato.Mail.MailDeliveryResult.operator !=(Moderato.Mail.MailDeliveryResult? left, Moderato.Mail.MailDeliveryResult? right) -> bool
+static Moderato.Mail.MailDeliveryResult.operator ==(Moderato.Mail.MailDeliveryResult? left, Moderato.Mail.MailDeliveryResult? right) -> bool
+static Moderato.Mail.MailServiceCollectionExtensions.AddMailTemplate<TTemplate>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Mail.MailServiceCollectionExtensions.AddModeratoMail(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration? configuration = null, System.Action<Moderato.Mail.MailOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Mail.MailUnsubscription.operator !=(Moderato.Mail.MailUnsubscription? left, Moderato.Mail.MailUnsubscription? right) -> bool
+static Moderato.Mail.MailUnsubscription.operator ==(Moderato.Mail.MailUnsubscription? left, Moderato.Mail.MailUnsubscription? right) -> bool
+Moderato.Mail.MailUnsubscription.Topic.get -> string?
+Moderato.Mail.MailUnsubscription.Topic.init -> void

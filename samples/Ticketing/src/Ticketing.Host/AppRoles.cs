@@ -2,6 +2,7 @@ using Catalog.Application.Contracts;
 using Catalog.Domain.Shared;
 using Moderato.AspNetCore.Identity;
 using Moderato.Modules.Audit.Contracts;
+using Moderato.Modules.AuthorizationServer;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Settings;
 using Moderato.Modules.Tenants.Contracts;
@@ -17,6 +18,7 @@ public static class AppRoles
     public const string Admin = "admin";
     public const string Platform = "platform";
     public const string Viewer = "viewer";
+    public const string VenueAdmin = "venue-admin";
 
     private static readonly string[] AuditedModules =
         [CatalogNames.Module, ReservationsNames.Module, PaymentsNames.Module];
@@ -36,15 +38,36 @@ public static class AppRoles
                     ReservationsPermissions.SettingsManageTenant,
                     .. PaymentsPermissions.All,
                     .. IdentityPermissions.All,
+                    TenantsPermissions.ProfileRead,
+                    TenantsPermissions.ProfileEdit,
+                    .. AuthorizationServerPermissions.Tenant,
                     .. AuditedModules.SelectMany(
                         module => new[] { $"{module}.audit.read-changes", $"{module}.audit.read-views" }),
                     $"{SettingsModule.ModuleName}.audit.read-changes",
                     AuditPermissions.SecurityRead,
                 ])
+            // Given on one venue (and nowhere else): its members, roles and settings.
+            .AddRole(
+                VenueAdmin,
+                RoleLevels.Unit,
+                CatalogPermissions.Read,
+                CatalogPermissions.VenuesManage,
+                IdentityPermissions.UsersRead,
+                IdentityPermissions.RolesRead,
+                IdentityPermissions.RoleAssignmentsRead,
+                IdentityPermissions.RoleAssignmentsAssign,
+                IdentityPermissions.RoleAssignmentsRemove)
             .AddRole(Viewer, RoleLevels.Tenant, CatalogPermissions.Read, ReservationsPermissions.OrdersPlace)
             .AddRole(
                 Platform,
                 RoleLevels.App,
-                [.. TenantsPermissions.All, ReservationsPermissions.SettingsManagePlatform]);
+                [
+                    .. TenantsPermissions.Platform,
+                    .. AuthorizationServerPermissions.Platform,
+                    ReservationsPermissions.SettingsManagePlatform,
+                    IdentityPermissions.UsersRead,
+                    IdentityPermissions.UsersDisable,
+                    IdentityPermissions.UsersEnable,
+                ]);
     }
 }

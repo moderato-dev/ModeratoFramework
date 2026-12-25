@@ -1,0 +1,198 @@
+const Moderato.Notifications.NotificationOptions.SectionName = "Moderato:Notifications" -> string!
+Moderato.Notifications.DigestItem
+Moderato.Notifications.DigestItem.<Clone>$() -> Moderato.Notifications.DigestItem!
+Moderato.Notifications.DigestItem.Deconstruct(out Moderato.Notifications.Abstractions.NotificationDelivery! Delivery, out Moderato.Notifications.Abstractions.NotificationFrequency! Frequency) -> void
+Moderato.Notifications.DigestItem.Delivery.get -> Moderato.Notifications.Abstractions.NotificationDelivery!
+Moderato.Notifications.DigestItem.Delivery.init -> void
+Moderato.Notifications.DigestItem.DigestItem(Moderato.Notifications.Abstractions.NotificationDelivery! Delivery, Moderato.Notifications.Abstractions.NotificationFrequency! Frequency) -> void
+Moderato.Notifications.DigestItem.Equals(Moderato.Notifications.DigestItem? other) -> bool
+Moderato.Notifications.DigestItem.Frequency.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+Moderato.Notifications.DigestItem.Frequency.init -> void
+Moderato.Notifications.INotificationDigestSender
+Moderato.Notifications.INotificationDigestSender.SendAsync(Moderato.Notifications.NotificationDigest! digest, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.INotificationDigestStore
+Moderato.Notifications.INotificationDigestStore.AddAsync(Moderato.Notifications.DigestItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.INotificationDigestStore.IsReadAsync(System.Guid notificationId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.INotificationDigestStore.PendingAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Notifications.DigestItem!>!>!
+Moderato.Notifications.INotificationDigestStore.RemoveAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! notificationIds, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.INotificationLinkSigner
+Moderato.Notifications.INotificationLinkSigner.Sign(string! purpose, string! payload, System.TimeSpan lifetime) -> string!
+Moderato.Notifications.INotificationLinkSigner.Verify(string! purpose, string! token) -> string?
+Moderato.Notifications.INotificationPolicy
+Moderato.Notifications.INotificationPolicy.GetAsync(string! typeKey, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.NotificationTypePolicy!>!
+Moderato.Notifications.INotificationPreferenceStore
+Moderato.Notifications.INotificationPreferenceStore.GetAsync(string! userId, System.Guid? tenantId, string! typeKey, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.NotificationPreference?>!
+Moderato.Notifications.INotificationPreferenceStore.SaveAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.NotificationPreference! preference, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.INotificationTranslator
+Moderato.Notifications.INotificationTranslator.Translate(Moderato.Notifications.Abstractions.NotificationText! text, string! language) -> string!
+Moderato.Notifications.INotificationUsers
+Moderato.Notifications.INotificationUsers.FindAsync(string! userId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.NotificationUser?>!
+Moderato.Notifications.NotificationActionClaim
+Moderato.Notifications.NotificationActionClaim.<Clone>$() -> Moderato.Notifications.NotificationActionClaim!
+Moderato.Notifications.NotificationActionClaim.ActionKey.get -> string!
+Moderato.Notifications.NotificationActionClaim.ActionKey.init -> void
+Moderato.Notifications.NotificationActionClaim.Deconstruct(out string! UserId, out System.Guid NotificationId, out string! TypeKey, out string! ActionKey) -> void
+Moderato.Notifications.NotificationActionClaim.Equals(Moderato.Notifications.NotificationActionClaim? other) -> bool
+Moderato.Notifications.NotificationActionClaim.NotificationActionClaim(string! UserId, System.Guid NotificationId, string! TypeKey, string! ActionKey) -> void
+Moderato.Notifications.NotificationActionClaim.NotificationId.get -> System.Guid
+Moderato.Notifications.NotificationActionClaim.NotificationId.init -> void
+Moderato.Notifications.NotificationActionClaim.TypeKey.get -> string!
+Moderato.Notifications.NotificationActionClaim.TypeKey.init -> void
+Moderato.Notifications.NotificationActionClaim.UserId.get -> string!
+Moderato.Notifications.NotificationActionClaim.UserId.init -> void
+Moderato.Notifications.NotificationDigest
+Moderato.Notifications.NotificationDigest.<Clone>$() -> Moderato.Notifications.NotificationDigest!
+Moderato.Notifications.NotificationDigest.Deconstruct(out string! UserId, out string! Language, out System.Collections.Generic.IReadOnlyList<System.Linq.IGrouping<string!, Moderato.Notifications.Abstractions.NotificationDelivery!>!>! Groups) -> void
+Moderato.Notifications.NotificationDigest.Equals(Moderato.Notifications.NotificationDigest? other) -> bool
+Moderato.Notifications.NotificationDigest.Groups.get -> System.Collections.Generic.IReadOnlyList<System.Linq.IGrouping<string!, Moderato.Notifications.Abstractions.NotificationDelivery!>!>!
+Moderato.Notifications.NotificationDigest.Groups.init -> void
+Moderato.Notifications.NotificationDigest.Language.get -> string!
+Moderato.Notifications.NotificationDigest.Language.init -> void
+Moderato.Notifications.NotificationDigest.NotificationDigest(string! UserId, string! Language, System.Collections.Generic.IReadOnlyList<System.Linq.IGrouping<string!, Moderato.Notifications.Abstractions.NotificationDelivery!>!>! Groups) -> void
+Moderato.Notifications.NotificationDigest.TenantId.get -> System.Guid?
+Moderato.Notifications.NotificationDigest.TenantId.init -> void
+Moderato.Notifications.NotificationDigest.UserId.get -> string!
+Moderato.Notifications.NotificationDigest.UserId.init -> void
+Moderato.Notifications.NotificationDigestRunner
+Moderato.Notifications.NotificationDigestRunner.NotificationDigestRunner(Moderato.Notifications.INotificationDigestStore! store, Moderato.Notifications.INotificationDigestSender! sender, Moderato.Notifications.INotificationUsers! users, Microsoft.Extensions.Logging.ILogger<Moderato.Notifications.NotificationDigestRunner!>! logger, System.Collections.Generic.IEnumerable<Moderato.Notifications.INotificationReadState!>? readStates = null) -> void
+Moderato.Notifications.NotificationDigestRunner.RunAsync(System.DateTimeOffset now, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.NotificationDispatcher
+Moderato.Notifications.NotificationDispatcher.DispatchAsync(Moderato.Notifications.Abstractions.QueuedNotification! notification, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Moderato.Notifications.NotificationDispatcher.NotificationDispatcher(Moderato.Notifications.NotificationTypes! types, Moderato.Notifications.NotificationRouter! router, Moderato.Notifications.INotificationUsers! users, Moderato.Notifications.INotificationTranslator! translator, System.Collections.Generic.IEnumerable<Moderato.Notifications.Abstractions.INotificationChannel!>! channels, Microsoft.Extensions.Logging.ILogger<Moderato.Notifications.NotificationDispatcher!>! logger, Moderato.Notifications.INotificationDigestStore? digests = null) -> void
+Moderato.Notifications.NotificationLinks
+Moderato.Notifications.NotificationLinks.ActionToken(Moderato.Notifications.NotificationActionClaim! claim) -> string?
+Moderato.Notifications.NotificationLinks.NotificationLinks(Moderato.Notifications.NotificationTypes! types, Moderato.Notifications.INotificationPolicy! policy, Moderato.Notifications.INotificationPreferenceStore! preferences, Moderato.Notifications.INotificationLinkSigner! signer, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.NotificationOptions!>! options) -> void
+Moderato.Notifications.NotificationLinks.ReadAction(string! token) -> Moderato.Notifications.NotificationActionClaim?
+Moderato.Notifications.NotificationLinks.UnsubscribeAsync(string! token, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.NotificationLinks.UnsubscribeTokenAsync(string! typeKey, string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+Moderato.Notifications.NotificationOptions
+Moderato.Notifications.NotificationOptions.DirectActionLifetime.get -> System.TimeSpan
+Moderato.Notifications.NotificationOptions.DirectActionLifetime.set -> void
+Moderato.Notifications.NotificationOptions.NotificationOptions() -> void
+Moderato.Notifications.NotificationPreference
+Moderato.Notifications.NotificationPreference.<Clone>$() -> Moderato.Notifications.NotificationPreference!
+Moderato.Notifications.NotificationPreference.Channels.get -> System.Collections.Generic.IReadOnlyDictionary<string!, bool>!
+Moderato.Notifications.NotificationPreference.Channels.init -> void
+Moderato.Notifications.NotificationPreference.Deconstruct(out string! TypeKey, out System.Collections.Generic.IReadOnlyDictionary<string!, bool>! Channels, out Moderato.Notifications.Abstractions.NotificationFrequency? MailFrequency) -> void
+Moderato.Notifications.NotificationPreference.Equals(Moderato.Notifications.NotificationPreference? other) -> bool
+Moderato.Notifications.NotificationPreference.MailFrequency.get -> Moderato.Notifications.Abstractions.NotificationFrequency?
+Moderato.Notifications.NotificationPreference.MailFrequency.init -> void
+Moderato.Notifications.NotificationPreference.NotificationPreference(string! TypeKey, System.Collections.Generic.IReadOnlyDictionary<string!, bool>! Channels, Moderato.Notifications.Abstractions.NotificationFrequency? MailFrequency) -> void
+Moderato.Notifications.NotificationPreference.TypeKey.get -> string!
+Moderato.Notifications.NotificationPreference.TypeKey.init -> void
+Moderato.Notifications.NotificationRoute
+Moderato.Notifications.NotificationRoute.<Clone>$() -> Moderato.Notifications.NotificationRoute!
+Moderato.Notifications.NotificationRoute.Channels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.NotificationRoute.Channels.init -> void
+Moderato.Notifications.NotificationRoute.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Channels, out Moderato.Notifications.Abstractions.NotificationFrequency! MailFrequency) -> void
+Moderato.Notifications.NotificationRoute.Equals(Moderato.Notifications.NotificationRoute? other) -> bool
+Moderato.Notifications.NotificationRoute.MailFrequency.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+Moderato.Notifications.NotificationRoute.MailFrequency.init -> void
+Moderato.Notifications.NotificationRoute.NotificationRoute(System.Collections.Generic.IReadOnlyList<string!>! Channels, Moderato.Notifications.Abstractions.NotificationFrequency! MailFrequency) -> void
+Moderato.Notifications.NotificationRouter
+Moderato.Notifications.NotificationRouter.NotificationRouter(Moderato.Notifications.INotificationPolicy! policy, Moderato.Notifications.INotificationPreferenceStore! preferences) -> void
+Moderato.Notifications.NotificationRouter.ResolveAsync(Moderato.Notifications.NotificationTypeDefinition! type, string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.NotificationRoute!>!
+Moderato.Notifications.NotificationServiceCollectionExtensions
+Moderato.Notifications.NotificationTypeDefinition
+Moderato.Notifications.NotificationTypeDefinition.<Clone>$() -> Moderato.Notifications.NotificationTypeDefinition!
+Moderato.Notifications.NotificationTypeDefinition.Actions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationAction!>!
+Moderato.Notifications.NotificationTypeDefinition.Actions.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Channels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.NotificationTypeDefinition.Channels.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Deconstruct(out string! Key, out System.Type! Type, out string! Description, out string! RecipientRule, out System.Collections.Generic.IReadOnlyList<string!>! Channels, out System.Collections.Generic.IReadOnlyList<string!>! DefaultChannels, out bool IsRequired, out System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationAction!>! Actions, out System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationFrequency!>! MailChoices, out Moderato.Notifications.Abstractions.NotificationFrequency! DefaultMailFrequency, out Moderato.Notifications.Abstractions.NotificationUnsubscribeScope Unsubscribe, out Moderato.Notifications.Abstractions.NotificationLockScreen? LockScreen) -> void
+Moderato.Notifications.NotificationTypeDefinition.DefaultChannels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.NotificationTypeDefinition.DefaultChannels.init -> void
+Moderato.Notifications.NotificationTypeDefinition.DefaultMailFrequency.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+Moderato.Notifications.NotificationTypeDefinition.DefaultMailFrequency.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Description.get -> string!
+Moderato.Notifications.NotificationTypeDefinition.Description.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Equals(Moderato.Notifications.NotificationTypeDefinition? other) -> bool
+Moderato.Notifications.NotificationTypeDefinition.IsRequired.get -> bool
+Moderato.Notifications.NotificationTypeDefinition.IsRequired.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Key.get -> string!
+Moderato.Notifications.NotificationTypeDefinition.Key.init -> void
+Moderato.Notifications.NotificationTypeDefinition.LockScreen.get -> Moderato.Notifications.Abstractions.NotificationLockScreen?
+Moderato.Notifications.NotificationTypeDefinition.LockScreen.init -> void
+Moderato.Notifications.NotificationTypeDefinition.MailChoices.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationFrequency!>!
+Moderato.Notifications.NotificationTypeDefinition.MailChoices.init -> void
+Moderato.Notifications.NotificationTypeDefinition.NotificationTypeDefinition(string! Key, System.Type! Type, string! Description, string! RecipientRule, System.Collections.Generic.IReadOnlyList<string!>! Channels, System.Collections.Generic.IReadOnlyList<string!>! DefaultChannels, bool IsRequired, System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationAction!>! Actions, System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationFrequency!>! MailChoices, Moderato.Notifications.Abstractions.NotificationFrequency! DefaultMailFrequency, Moderato.Notifications.Abstractions.NotificationUnsubscribeScope Unsubscribe, Moderato.Notifications.Abstractions.NotificationLockScreen? LockScreen) -> void
+Moderato.Notifications.NotificationTypeDefinition.RecipientRule.get -> string!
+Moderato.Notifications.NotificationTypeDefinition.RecipientRule.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Type.get -> System.Type!
+Moderato.Notifications.NotificationTypeDefinition.Type.init -> void
+Moderato.Notifications.NotificationTypeDefinition.Unsubscribe.get -> Moderato.Notifications.Abstractions.NotificationUnsubscribeScope
+Moderato.Notifications.NotificationTypeDefinition.Unsubscribe.init -> void
+Moderato.Notifications.NotificationTypePolicy
+Moderato.Notifications.NotificationTypePolicy.<Clone>$() -> Moderato.Notifications.NotificationTypePolicy!
+Moderato.Notifications.NotificationTypePolicy.CanUserChoose.get -> bool?
+Moderato.Notifications.NotificationTypePolicy.CanUserChoose.init -> void
+Moderato.Notifications.NotificationTypePolicy.DefaultChannels.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Moderato.Notifications.NotificationTypePolicy.DefaultChannels.init -> void
+Moderato.Notifications.NotificationTypePolicy.DefaultMailFrequency.get -> Moderato.Notifications.Abstractions.NotificationFrequency?
+Moderato.Notifications.NotificationTypePolicy.DefaultMailFrequency.init -> void
+Moderato.Notifications.NotificationTypePolicy.DisabledChannels.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Moderato.Notifications.NotificationTypePolicy.DisabledChannels.init -> void
+Moderato.Notifications.NotificationTypePolicy.Equals(Moderato.Notifications.NotificationTypePolicy? other) -> bool
+Moderato.Notifications.NotificationTypePolicy.IsRequired.get -> bool?
+Moderato.Notifications.NotificationTypePolicy.IsRequired.init -> void
+Moderato.Notifications.NotificationTypePolicy.NotificationTypePolicy() -> void
+Moderato.Notifications.NotificationTypes
+Moderato.Notifications.NotificationTypes.All.get -> System.Collections.Generic.IReadOnlyCollection<Moderato.Notifications.NotificationTypeDefinition!>!
+Moderato.Notifications.NotificationTypes.Find(string! key) -> Moderato.Notifications.NotificationTypeDefinition?
+Moderato.Notifications.NotificationUser
+Moderato.Notifications.NotificationUser.<Clone>$() -> Moderato.Notifications.NotificationUser!
+Moderato.Notifications.NotificationUser.Deconstruct(out string! Language, out string! TimeZone) -> void
+Moderato.Notifications.NotificationUser.Equals(Moderato.Notifications.NotificationUser? other) -> bool
+Moderato.Notifications.NotificationUser.Language.get -> string!
+Moderato.Notifications.NotificationUser.Language.init -> void
+Moderato.Notifications.NotificationUser.NotificationUser(string! Language, string! TimeZone) -> void
+Moderato.Notifications.NotificationUser.TimeZone.get -> string!
+Moderato.Notifications.NotificationUser.TimeZone.init -> void
+override Moderato.Notifications.DigestItem.Equals(object? obj) -> bool
+override Moderato.Notifications.DigestItem.GetHashCode() -> int
+override Moderato.Notifications.DigestItem.ToString() -> string!
+override Moderato.Notifications.NotificationActionClaim.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationActionClaim.GetHashCode() -> int
+override Moderato.Notifications.NotificationActionClaim.ToString() -> string!
+override Moderato.Notifications.NotificationDigest.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationDigest.GetHashCode() -> int
+override Moderato.Notifications.NotificationDigest.ToString() -> string!
+override Moderato.Notifications.NotificationPreference.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationPreference.GetHashCode() -> int
+override Moderato.Notifications.NotificationPreference.ToString() -> string!
+override Moderato.Notifications.NotificationRoute.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationRoute.GetHashCode() -> int
+override Moderato.Notifications.NotificationRoute.ToString() -> string!
+override Moderato.Notifications.NotificationTypeDefinition.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationTypeDefinition.GetHashCode() -> int
+override Moderato.Notifications.NotificationTypeDefinition.ToString() -> string!
+override Moderato.Notifications.NotificationTypePolicy.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationTypePolicy.GetHashCode() -> int
+override Moderato.Notifications.NotificationTypePolicy.ToString() -> string!
+override Moderato.Notifications.NotificationUser.Equals(object? obj) -> bool
+override Moderato.Notifications.NotificationUser.GetHashCode() -> int
+override Moderato.Notifications.NotificationUser.ToString() -> string!
+static Moderato.Notifications.DigestItem.operator !=(Moderato.Notifications.DigestItem? left, Moderato.Notifications.DigestItem? right) -> bool
+static Moderato.Notifications.DigestItem.operator ==(Moderato.Notifications.DigestItem? left, Moderato.Notifications.DigestItem? right) -> bool
+static Moderato.Notifications.NotificationActionClaim.operator !=(Moderato.Notifications.NotificationActionClaim? left, Moderato.Notifications.NotificationActionClaim? right) -> bool
+static Moderato.Notifications.NotificationActionClaim.operator ==(Moderato.Notifications.NotificationActionClaim? left, Moderato.Notifications.NotificationActionClaim? right) -> bool
+static Moderato.Notifications.NotificationDigest.operator !=(Moderato.Notifications.NotificationDigest? left, Moderato.Notifications.NotificationDigest? right) -> bool
+static Moderato.Notifications.NotificationDigest.operator ==(Moderato.Notifications.NotificationDigest? left, Moderato.Notifications.NotificationDigest? right) -> bool
+static Moderato.Notifications.NotificationDigestRunner.IsDue(Moderato.Notifications.Abstractions.NotificationFrequency! frequency, System.DateTimeOffset now, System.TimeZoneInfo! timeZone) -> bool
+static Moderato.Notifications.NotificationPreference.operator !=(Moderato.Notifications.NotificationPreference? left, Moderato.Notifications.NotificationPreference? right) -> bool
+static Moderato.Notifications.NotificationPreference.operator ==(Moderato.Notifications.NotificationPreference? left, Moderato.Notifications.NotificationPreference? right) -> bool
+static Moderato.Notifications.NotificationRoute.operator !=(Moderato.Notifications.NotificationRoute? left, Moderato.Notifications.NotificationRoute? right) -> bool
+static Moderato.Notifications.NotificationRoute.operator ==(Moderato.Notifications.NotificationRoute? left, Moderato.Notifications.NotificationRoute? right) -> bool
+static Moderato.Notifications.NotificationServiceCollectionExtensions.AddModeratoNotifications(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Notifications.NotificationOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Notifications.NotificationServiceCollectionExtensions.AddNotificationType<TType>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Notifications.NotificationTypeDefinition.operator !=(Moderato.Notifications.NotificationTypeDefinition? left, Moderato.Notifications.NotificationTypeDefinition? right) -> bool
+static Moderato.Notifications.NotificationTypeDefinition.operator ==(Moderato.Notifications.NotificationTypeDefinition? left, Moderato.Notifications.NotificationTypeDefinition? right) -> bool
+static Moderato.Notifications.NotificationTypePolicy.None.get -> Moderato.Notifications.NotificationTypePolicy!
+static Moderato.Notifications.NotificationTypePolicy.operator !=(Moderato.Notifications.NotificationTypePolicy? left, Moderato.Notifications.NotificationTypePolicy? right) -> bool
+static Moderato.Notifications.NotificationTypePolicy.operator ==(Moderato.Notifications.NotificationTypePolicy? left, Moderato.Notifications.NotificationTypePolicy? right) -> bool
+static Moderato.Notifications.NotificationUser.operator !=(Moderato.Notifications.NotificationUser? left, Moderato.Notifications.NotificationUser? right) -> bool
+static Moderato.Notifications.NotificationUser.operator ==(Moderato.Notifications.NotificationUser? left, Moderato.Notifications.NotificationUser? right) -> bool
+Moderato.Notifications.INotificationReadState
+Moderato.Notifications.INotificationReadState.IsReadAsync(System.Guid notificationId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.NotificationPaths
+static Moderato.Notifications.NotificationPaths.Detail(System.Guid notificationId) -> string!

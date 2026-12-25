@@ -353,7 +353,7 @@ describe('An app without sign-in (auth: false)', () => {
     });
     render(
       <ShellProvider
-        config={parseRuntimeConfig({ apiBaseUrl: '/api', idleTimeoutMinutes: 1 })}
+        config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
         auth={false}
         queryClient={queryClient}
         navigate={vi.fn()}

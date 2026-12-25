@@ -18,7 +18,7 @@ internal sealed class PreviewDefaultRoleEndpoint : IEndpoint
                 handler.PreviewDefaultAsync(role, cancellationToken).ToResult(ok => TypedResults.Ok(ok)))
            .WithName("PreviewDefaultRole")
            .WithSummary("Counts the existing users that get the role when it becomes a default role.")
-           .RequireAuthorization(IdentityPermissions.RolesSetDefault)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesSetDefault)
            .Produces<DefaultRolePreviewResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

@@ -15,4 +15,9 @@ export interface UserListItem {
   displayName: string;
   /** Whether the user can sign in. */
   isEnabled: boolean;
+  /**
+     * The last sign-in; empty: never.
+     * @nullable
+     */
+  lastSignInAt?: string | null;
 }

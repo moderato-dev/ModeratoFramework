@@ -130,6 +130,30 @@ describe('The size budget', () => {
     expect(checkBudget(project(budget, {})).ok).toBe(false);
   });
 
+  it('measures the stylesheets of the first load apart, without those of a lazy page or an earlier build (#344)', () => {
+    const budget = {
+      budgets: [
+        { files: 'dist/index.html', maxGzipKb: 3, initial: 'styles' },
+        { files: 'dist/assets/*.css', maxGzipKb: 3, each: true },
+      ],
+    };
+    const files = {
+      'dist/index.html': `<script type="module" src="/assets/index-1.js"></script>
+        <link rel="stylesheet" crossorigin href="/assets/index-1.css">`,
+      'dist/assets/index-1.js': random(9000),
+      'dist/assets/index-1.css': random(1500),
+      'dist/assets/EditorPage-1.css': random(1500),
+    };
+    const lazy = checkBudget(project(budget, files));
+    expect(lazy.ok).toBe(true);
+    expect(formatReport(lazy)).toMatch(/first load styles \d\.\d kB gzip ≤ 3 kB \(1 file\)/);
+
+    const atStart = project(budget, { ...files, 'dist/assets/index-1.css': random(5000) });
+    expect(checkBudget(atStart).entries[0]).toMatchObject({ ok: false, matched: 1 });
+    const later = project(budget, { ...files, 'dist/assets/EditorPage-1.css': random(5000) });
+    expect(checkBudget(later).entries[1]?.over).toEqual(['dist/assets/EditorPage-1.css']);
+  });
+
   it('runs as a CLI with an exit code', () => {
     const ok = project({ budgets: [{ files: 'dist/*.js', maxGzipKb: 5 }] }, { 'dist/x.js': 'x' });
     expect(main(['--cwd', ok])).toBe(0);

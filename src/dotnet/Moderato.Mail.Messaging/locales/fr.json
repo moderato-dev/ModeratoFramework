@@ -1,0 +1,4 @@
+{
+  "audit.mail.queued": "Mail {template} mis en file d'attente pour {recipient}",
+  "@audit.mail.queued": { "description": "Audit scope of a queued mail (ADR-0070)." }
+}

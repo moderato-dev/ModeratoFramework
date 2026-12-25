@@ -2,6 +2,7 @@
   "tenants.not-found": "Deze tenant bestaat niet.",
   "tenants.exists": "Er bestaat al een tenant met deze id.",
   "tenants.name-invalid": "Vul een naam in van hoogstens 128 tekens.",
+  "tenants.contact-invalid": "Vul een geldig e-mailadres in.",
   "tenants.slug-taken": "Deze korte naam is al bezet. Kies een andere.",
   "tenants.slug-not-found": "Geen enkele tenant houdt deze korte naam vast.",
   "tenants.slug-in-use": "Deze korte naam is in gebruik. Alleen een oude kan worden vrijgegeven.",

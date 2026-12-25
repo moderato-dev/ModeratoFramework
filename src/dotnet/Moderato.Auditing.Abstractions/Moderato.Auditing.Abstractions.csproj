@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application and Module code: IAuditScopeFactory, IAuditScope, IAuditRecorder and security events.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- AuditLevel, AuditScopeId: the record model travels; the interfaces stay here. -->
     <ProjectReference Include="../Moderato.Auditing.Primitives/Moderato.Auditing.Primitives.csproj" />

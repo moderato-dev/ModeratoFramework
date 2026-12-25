@@ -59,6 +59,7 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<CreateTenantWithAdmin>();
         services.AddScoped<GetTenant>();
         services.AddScoped<RenameTenant>();
+        services.AddScoped<OwnTenantProfile>();
         services.AddScoped<ChangeTenantStatus>();
         services.AddScoped<ReleaseSlug>();
         services.AddScoped<ManageTenantUsers>();
@@ -88,5 +89,9 @@ public sealed class TenantsModule : IFrameworkModule, IModuleWithEndpoints
             .Map<SearchTenantUsersEndpoint>()
             .Map<DisableTenantUserEndpoint>()
             .Map<EnableTenantUserEndpoint>();
+        // The admins of a tenant keep the profile of their own tenant: in tenant scope, never another one.
+        app.MapGroup("")
+           .Map<GetOwnTenantProfileEndpoint>()
+           .Map<ChangeOwnTenantProfileEndpoint>();
     }
 }

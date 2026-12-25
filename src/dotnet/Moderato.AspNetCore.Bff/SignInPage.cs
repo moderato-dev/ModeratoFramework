@@ -9,7 +9,10 @@ namespace Moderato.AspNetCore.Bff;
 internal static class SignInPage
 {
     public static string UrlOf(HttpRequest request, string returnUrl, TenantId? tenant) =>
-        $"{request.PathBase}{BffDefaults.SignInPagePath}?{Query(returnUrl, tenant)}";
+        UrlOf(request, BffDefaults.SignInPagePath, returnUrl, tenant);
+
+    public static string UrlOf(HttpRequest request, string page, string returnUrl, TenantId? tenant) =>
+        $"{request.PathBase}{page}?{Query(returnUrl, tenant)}";
 
     public static string LoginUrlOf(HttpRequest request, string? scheme, string returnUrl, TenantId? tenant) =>
         $"{request.PathBase}{BffDefaults.LoginPath}?"

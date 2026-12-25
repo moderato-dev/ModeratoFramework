@@ -1,11 +1,11 @@
-import { createContext, use, useId } from 'react';
+import { FormIdContext } from '@moderato-dev/ui-contracts';
+import { use, useId } from 'react';
 import styles from './shared.module.css';
 
 export const cx = (...classes: (string | false | null | undefined)[]): string =>
   classes.filter(Boolean).join(' ');
 
-/** Gives the fields of one form unique ids, so the error summary can link to them. */
-export const FormIdContext = createContext<string | null>(null);
+export { FormIdContext };
 
 /** Id of a field input: `<form id>-<name>` inside a Form, else a unique id. */
 export function useFieldId(name: string): string {

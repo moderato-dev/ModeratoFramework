@@ -48,6 +48,12 @@ export interface TenantsMessages {
   'users.column.name': NoParameters;
   /** Status */
   'users.column.status': NoParameters;
+  /** Last sign-in */
+  'users.column.lastSignIn': NoParameters;
+  /** {at, date, medium} {at, time, short} */
+  'users.at': { at: number | Date | null };
+  /** Never */
+  'users.never': NoParameters;
   /** Action */
   'users.column.action': NoParameters;
   /** {count, plural, =0 {No users} one {# user} other {# users}} */
@@ -55,9 +61,9 @@ export interface TenantsMessages {
   /** No user found */
   'users.empty': NoParameters;
   /** Active */
-  'users.enabled': NoParameters;
+  'users.active': NoParameters;
   /** Blocked */
-  'users.disabled': NoParameters;
+  'users.blocked': NoParameters;
   /** Block */
   'users.disable': NoParameters;
   /** Block {name} */
@@ -66,6 +72,26 @@ export interface TenantsMessages {
   'users.enable': NoParameters;
   /** Unblock {name} */
   'users.enableNamed': { name: string | number | boolean | null };
+  /** Organisation */
+  'settings.title': NoParameters;
+  /** Name and contact */
+  'settings.description': NoParameters;
+  /** Name */
+  'settings.name': NoParameters;
+  /** Enter a name. */
+  'settings.nameRequired': NoParameters;
+  /** Enter at most {max} characters. */
+  'settings.nameTooLong': { max: string | number | boolean | null };
+  /** Contact person */
+  'settings.contactName': NoParameters;
+  /** Contact email */
+  'settings.contactEmail': NoParameters;
+  /** Enter a valid email address. */
+  'settings.emailInvalid': NoParameters;
+  /** Save */
+  'settings.save': NoParameters;
+  /** Loading the organisation */
+  'settings.loading': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

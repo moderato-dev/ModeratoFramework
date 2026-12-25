@@ -5,14 +5,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-//#if (!tenantDb)
 using Microsoft.Extensions.Options;
-//#endif
 using Moderato.AspNetCore.Bff;
 using Moderato.Migrations;
-//#if (tenantDb)
-using Moderato.Modules.Tenants.Contracts;
-//#endif
 using Moderato.Testing.Integration;
 using ModeratoApp.FlowTests.Fixtures;
 //#if (tenantDb)
@@ -70,6 +65,15 @@ public sealed class SigningInAsTheFirstAdmin(
         };
         using var users = await browser.SendAsync(request, Cancellation);
         await users.AssertStatusAsync(HttpStatusCode.OK);
+
+        // The accounts of no organisation, such as this one.
+        using var own = new HttpRequestMessage(new HttpMethod("QUERY"), "/api/moderato/identity/users")
+        {
+            Content = JsonContent.Create(new { }),
+        };
+        using var accounts = await browser.SendAsync(own, Cancellation);
+        await accounts.AssertStatusAsync(HttpStatusCode.OK);
+        Assert.Contains(Email, await accounts.Content.ReadAsStringAsync(Cancellation), StringComparison.Ordinal);
 //#endif
     }
 
@@ -86,7 +90,8 @@ public sealed class SigningInAsTheFirstAdmin(
         Cancellation);
 
 //#if (tenantDb)
-    private static IEnumerable<string> Offered() => TenantsPermissions.All;
+    private IEnumerable<string> Offered() =>
+        api.Services.GetRequiredService<IOptions<BffOptions>>().Value.RolePermissions["platform"];
 //#else
     private IEnumerable<string> Offered() =>
         api.Services.GetRequiredService<IOptions<BffOptions>>().Value.RolePermissions.Values

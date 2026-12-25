@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project and host of apps with units: the unit of the current scope with every unit above it.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <!-- The unit of a job or a message: its ID in the headers, the units above it from the tree. -->
     <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />

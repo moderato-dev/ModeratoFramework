@@ -1,9 +1,11 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Moderato.Context;
 
 namespace Moderato.Modules.AuthorizationServer;
 
 /// <summary>What kind of application calls the app; it decides the channel the audit records.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ApplicationKind>))]
 public enum ApplicationKind
 {
     /// <summary>A web application, the app itself included; channel <c>web</c>.</summary>
@@ -14,6 +16,10 @@ public enum ApplicationKind
 
     /// <summary>Any other program that calls the API; channel <c>api</c>.</summary>
     ApiClient,
+
+    /// <summary>A personal key of one user (<see cref="IPersonalKeys"/>); channel <c>api</c>, or <c>mcp</c> on an MCP
+    /// endpoint. Not registered with <see cref="IApplications"/>.</summary>
+    PersonalKey,
 }
 
 internal static class ApplicationKinds

@@ -42,6 +42,11 @@ export function MyOrdersPage() {
       ),
     },
     {
+      id: 'performance',
+      header: t('orders.column.performance'),
+      cell: (o) => o.performanceTitle,
+    },
+    {
       id: 'placed',
       header: t('orders.column.placed'),
       cell: (o) => t('orders.placed', { when: new Date(o.placedAt) }),

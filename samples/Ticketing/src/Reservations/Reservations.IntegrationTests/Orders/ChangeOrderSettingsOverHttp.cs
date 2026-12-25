@@ -1,4 +1,5 @@
 using System.Net;
+using Moderato.Contracts;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;
 using Reservations.Application.Contracts.Orders;
@@ -70,9 +71,9 @@ public sealed class ChangeOrderSettingsOverHttp(
         await refused.AssertStatusAsync(HttpStatusCode.BadRequest);
         var settings = await SettingsAsync(acme);
         Assert.Equal(
-            (3, 4, true, false),
-            (settings.MaxSeatsPerOrder, settings.HighestMaxSeatsPerOrder, settings.IsOwnValue,
-                settings.IsLockedByPlatform));
+            (3, 4, SettingSource.Tenant, null),
+            (settings.MaxSeatsPerOrder, settings.HighestMaxSeatsPerOrder, settings.MaxSeatsPerOrderOrigin.SetIn,
+                settings.MaxSeatsPerOrderOrigin.LockedBy));
     }
 
     [Fact]
@@ -87,8 +88,38 @@ public sealed class ChangeOrderSettingsOverHttp(
         await refused.AssertProblemAsync(HttpStatusCode.Conflict, "settings.locked");
         var settings = await SettingsAsync(acme);
         Assert.Equal(
-            (5, false, true),
-            (settings.MaxSeatsPerOrder, settings.IsOwnValue, settings.IsLockedByPlatform));
+            (5, new SettingOrigin { SetIn = SettingSource.Platform, LockedBy = SettingSource.Platform }),
+            (settings.MaxSeatsPerOrder, settings.MaxSeatsPerOrderOrigin));
+    }
+
+    [Fact]
+    public async Task The_platform_reads_its_own_default_limit_and_lock()
+    {
+        using var platform = PlatformAdmin();
+
+        var before = await PlatformSettingsAsync(platform);
+        await ChangePlatformAsync(
+            platform,
+            new() { MaxSeatsPerOrder = 5, HighestMaxSeatsPerOrder = 6, IsLocked = true });
+
+        Assert.Equal(
+            new()
+            {
+                MaxSeatsPerOrder = SeatingConstants.MaxSeatsPerOrder,
+                MaxSeatsPerOrderOrigin = new() { SetIn = SettingSource.App, LockedBy = null },
+                HighestMaxSeatsPerOrder = null,
+                IsLocked = false,
+            },
+            before);
+        Assert.Equal(
+            new()
+            {
+                MaxSeatsPerOrder = 5,
+                MaxSeatsPerOrderOrigin = new() { SetIn = SettingSource.Platform, LockedBy = null },
+                HighestMaxSeatsPerOrder = 6,
+                IsLocked = true,
+            },
+            await PlatformSettingsAsync(platform));
     }
 
     [Theory]
@@ -206,6 +237,14 @@ public sealed class ChangeOrderSettingsOverHttp(
             TestContext.Current.CancellationToken);
 
     private static async Task<int> MaximumAsync(HttpClient client) => (await SettingsAsync(client)).MaxSeatsPerOrder;
+
+    private static async Task<PlatformOrderSettingsResponse> PlatformSettingsAsync(HttpClient client)
+    {
+        using var response = await client.GetAsync(
+            new Uri(PlatformRoute, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        return await response.ReadAsync<PlatformOrderSettingsResponse>();
+    }
 
     private static async Task<OrderSettingsResponse> SettingsAsync(HttpClient client)
     {

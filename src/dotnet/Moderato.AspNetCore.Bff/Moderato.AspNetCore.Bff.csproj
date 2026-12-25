@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host: the server side of the cookie BFF (OpenID Connect code flow with PKCE, session cookie, API proxy).</Description>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
@@ -9,6 +12,8 @@
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- Sign-ins are security events (ISecurityEventRecorder, when the host has one). -->
     <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <!-- Session times and the screen lock are settings (ADR-0058). -->
+    <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
     <InternalsVisibleTo Include="Moderato.AspNetCore.Bff.Tests" />
     <!-- Its consent is a step of the sign-in page (IReturnStep); own steps of an app are not possible yet. -->
     <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer" />

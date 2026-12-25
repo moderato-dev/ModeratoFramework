@@ -24,7 +24,8 @@ Accepted · frontend · 2026-12-23
 |Table|TanStack Table inside our `Table` contract, list state in the URL (ADR-0056)|
 |Markdown rendering|react-markdown + remark-gfm, raw HTML off; shiki, loaded lazily|
 |Mermaid|`mermaid`, loaded only when shown, `securityLevel: strict`|
-|Markdown editor|MDXEditor behind our contract, after its spike and the owner's approval (#344); Milkdown as fallback|
+|Markdown editor|Milkdown (core and presets, own toolbar) behind our `MarkdownEditor` contract, loaded only on a page that edits (#344)|
+- Milkdown was chosen over MDXEditor (it loses text that Milkdown keeps) and over a plain text field. No library type is in the contract and the value is Markdown, so a wiki or real-time editing can be added later.
 
 - No library type appears in a contract.
 - `Tree` has one contract with an optional virtualised mode (`isVirtualized`): react-aria's Tree in its Virtualizer. The spike passed (#340, below); headless-tree + TanStack Virtual stays the fallback behind the same contract.

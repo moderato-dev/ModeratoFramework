@@ -1,0 +1,159 @@
+#nullable enable
+Moderato.Notifications.Inbox.INotificationInboxStore
+Moderato.Notifications.Inbox.INotificationInboxStore.AddAsync(Moderato.Notifications.Inbox.InboxItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Inbox.INotificationInboxStore.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.DateTimeOffset at, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.INotificationInboxStore.DeleteCreatedBeforeAsync(System.DateTimeOffset cutoff, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.INotificationInboxStore.IsHandledAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.INotificationInboxStore.ListAsync(Moderato.Notifications.Inbox.InboxQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
+Moderato.Notifications.Inbox.INotificationInboxStore.MarkAllReadAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.INotificationInboxStore.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.INotificationInboxStore.UnreadCountAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.AddAsync(Moderato.Notifications.Inbox.InboxItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.DateTimeOffset at, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.DeleteCreatedBeforeAsync(System.DateTimeOffset cutoff, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.InMemoryNotificationInboxStore() -> void
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.IsHandledAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.ListAsync(Moderato.Notifications.Inbox.InboxQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.MarkAllReadAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.UnreadCountAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InboxChannel
+Moderato.Notifications.Inbox.InboxChannel.InboxChannel(Moderato.Notifications.Inbox.INotificationInboxStore! store) -> void
+Moderato.Notifications.Inbox.InboxChannel.Key.get -> string!
+Moderato.Notifications.Inbox.InboxChannel.NameKey.get -> string!
+Moderato.Notifications.Inbox.InboxChannel.SendAsync(Moderato.Notifications.Abstractions.NotificationDelivery! delivery, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Inbox.InboxErrors
+Moderato.Notifications.Inbox.InboxErrors.NotFound
+Moderato.Notifications.Inbox.InboxErrors.NotFound.Deconstruct(out System.Guid NotificationId) -> void
+Moderato.Notifications.Inbox.InboxErrors.NotFound.Equals(Moderato.Notifications.Inbox.InboxErrors.NotFound? other) -> bool
+Moderato.Notifications.Inbox.InboxErrors.NotFound.NotFound(System.Guid NotificationId) -> void
+Moderato.Notifications.Inbox.InboxErrors.NotFound.NotificationId.get -> System.Guid
+Moderato.Notifications.Inbox.InboxErrors.NotFound.NotificationId.init -> void
+Moderato.Notifications.Inbox.InboxItem
+Moderato.Notifications.Inbox.InboxItem.<Clone>$() -> Moderato.Notifications.Inbox.InboxItem!
+Moderato.Notifications.Inbox.InboxItem.About.get -> Moderato.Notifications.Abstractions.NotificationEntityLink?
+Moderato.Notifications.Inbox.InboxItem.About.init -> void
+Moderato.Notifications.Inbox.InboxItem.Actions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationDeliveryAction!>!
+Moderato.Notifications.Inbox.InboxItem.Actions.init -> void
+Moderato.Notifications.Inbox.InboxItem.ArchivedAt.get -> System.DateTimeOffset?
+Moderato.Notifications.Inbox.InboxItem.ArchivedAt.init -> void
+Moderato.Notifications.Inbox.InboxItem.Body.get -> string!
+Moderato.Notifications.Inbox.InboxItem.Body.init -> void
+Moderato.Notifications.Inbox.InboxItem.CreatedAt.get -> System.DateTimeOffset
+Moderato.Notifications.Inbox.InboxItem.CreatedAt.init -> void
+Moderato.Notifications.Inbox.InboxItem.Deconstruct(out System.Guid Id, out string! UserId, out string! TypeKey, out string! Title, out string! Body, out System.DateTimeOffset CreatedAt) -> void
+Moderato.Notifications.Inbox.InboxItem.Equals(Moderato.Notifications.Inbox.InboxItem? other) -> bool
+Moderato.Notifications.Inbox.InboxItem.Id.get -> System.Guid
+Moderato.Notifications.Inbox.InboxItem.Id.init -> void
+Moderato.Notifications.Inbox.InboxItem.InboxItem(System.Guid Id, string! UserId, string! TypeKey, string! Title, string! Body, System.DateTimeOffset CreatedAt) -> void
+Moderato.Notifications.Inbox.InboxItem.IsHandled.get -> bool
+Moderato.Notifications.Inbox.InboxItem.ReadAt.get -> System.DateTimeOffset?
+Moderato.Notifications.Inbox.InboxItem.ReadAt.init -> void
+Moderato.Notifications.Inbox.InboxItem.ReadOnDevice.get -> string?
+Moderato.Notifications.Inbox.InboxItem.ReadOnDevice.init -> void
+Moderato.Notifications.Inbox.InboxItem.TenantId.get -> System.Guid?
+Moderato.Notifications.Inbox.InboxItem.TenantId.init -> void
+Moderato.Notifications.Inbox.InboxItem.Title.get -> string!
+Moderato.Notifications.Inbox.InboxItem.Title.init -> void
+Moderato.Notifications.Inbox.InboxItem.TypeKey.get -> string!
+Moderato.Notifications.Inbox.InboxItem.TypeKey.init -> void
+Moderato.Notifications.Inbox.InboxItem.UserId.get -> string!
+Moderato.Notifications.Inbox.InboxItem.UserId.init -> void
+Moderato.Notifications.Inbox.InboxOptions
+Moderato.Notifications.Inbox.InboxOptions.InboxOptions() -> void
+Moderato.Notifications.Inbox.InboxOptions.PollInterval.get -> System.TimeSpan?
+Moderato.Notifications.Inbox.InboxOptions.PollInterval.set -> void
+Moderato.Notifications.Inbox.InboxOptions.Retention.get -> System.TimeSpan?
+Moderato.Notifications.Inbox.InboxOptions.Retention.set -> void
+Moderato.Notifications.Inbox.InboxPage
+Moderato.Notifications.Inbox.InboxPage.<Clone>$() -> Moderato.Notifications.Inbox.InboxPage!
+Moderato.Notifications.Inbox.InboxPage.Deconstruct(out System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Inbox.InboxItem!>! Items, out bool HasMore) -> void
+Moderato.Notifications.Inbox.InboxPage.Equals(Moderato.Notifications.Inbox.InboxPage? other) -> bool
+Moderato.Notifications.Inbox.InboxPage.HasMore.get -> bool
+Moderato.Notifications.Inbox.InboxPage.HasMore.init -> void
+Moderato.Notifications.Inbox.InboxPage.InboxPage(System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Inbox.InboxItem!>! Items, bool HasMore) -> void
+Moderato.Notifications.Inbox.InboxPage.Items.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Inbox.InboxItem!>!
+Moderato.Notifications.Inbox.InboxPage.Items.init -> void
+Moderato.Notifications.Inbox.InboxQuery
+Moderato.Notifications.Inbox.InboxQuery.<Clone>$() -> Moderato.Notifications.Inbox.InboxQuery!
+Moderato.Notifications.Inbox.InboxQuery.Deconstruct(out string! UserId, out System.Guid? TenantId, out bool IsArchived, out int Skip, out int Take) -> void
+Moderato.Notifications.Inbox.InboxQuery.Equals(Moderato.Notifications.Inbox.InboxQuery? other) -> bool
+Moderato.Notifications.Inbox.InboxQuery.InboxQuery(string! UserId, System.Guid? TenantId, bool IsArchived, int Skip, int Take) -> void
+Moderato.Notifications.Inbox.InboxQuery.IsArchived.get -> bool
+Moderato.Notifications.Inbox.InboxQuery.IsArchived.init -> void
+Moderato.Notifications.Inbox.InboxQuery.Skip.get -> int
+Moderato.Notifications.Inbox.InboxQuery.Skip.init -> void
+Moderato.Notifications.Inbox.InboxQuery.Take.get -> int
+Moderato.Notifications.Inbox.InboxQuery.Take.init -> void
+Moderato.Notifications.Inbox.InboxQuery.TenantId.get -> System.Guid?
+Moderato.Notifications.Inbox.InboxQuery.TenantId.init -> void
+Moderato.Notifications.Inbox.InboxQuery.UserId.get -> string!
+Moderato.Notifications.Inbox.InboxQuery.UserId.init -> void
+Moderato.Notifications.Inbox.InboxRead
+Moderato.Notifications.Inbox.InboxRead.<Clone>$() -> Moderato.Notifications.Inbox.InboxRead!
+Moderato.Notifications.Inbox.InboxRead.At.get -> System.DateTimeOffset
+Moderato.Notifications.Inbox.InboxRead.At.init -> void
+Moderato.Notifications.Inbox.InboxRead.Deconstruct(out System.DateTimeOffset At, out string! Device) -> void
+Moderato.Notifications.Inbox.InboxRead.Device.get -> string!
+Moderato.Notifications.Inbox.InboxRead.Device.init -> void
+Moderato.Notifications.Inbox.InboxRead.Equals(Moderato.Notifications.Inbox.InboxRead? other) -> bool
+Moderato.Notifications.Inbox.InboxRead.InboxRead(System.DateTimeOffset At, string! Device) -> void
+Moderato.Notifications.Inbox.InboxRetention
+Moderato.Notifications.Inbox.InboxRetention.InboxRetention(Moderato.Notifications.Inbox.INotificationInboxStore! store, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Inbox.InboxOptions!>! options) -> void
+Moderato.Notifications.Inbox.InboxRetention.RunAsync(System.DateTimeOffset now, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InboxService
+Moderato.Notifications.Inbox.InboxService.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InboxService.GetStateAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxState!>!
+Moderato.Notifications.Inbox.InboxService.InboxService(Moderato.Notifications.Inbox.INotificationInboxStore! store, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Inbox.InboxOptions!>! options, System.TimeProvider! time) -> void
+Moderato.Notifications.Inbox.InboxService.ListAsync(string! userId, System.Guid? tenantId, bool isArchived, int skip, int take, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
+Moderato.Notifications.Inbox.InboxService.MarkAllReadAsync(string! userId, System.Guid? tenantId, string! device, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InboxService.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, string! device, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InboxServiceCollectionExtensions
+Moderato.Notifications.Inbox.InboxState
+Moderato.Notifications.Inbox.InboxState.<Clone>$() -> Moderato.Notifications.Inbox.InboxState!
+Moderato.Notifications.Inbox.InboxState.Deconstruct(out int UnreadCount, out int PollIntervalSeconds) -> void
+Moderato.Notifications.Inbox.InboxState.Equals(Moderato.Notifications.Inbox.InboxState? other) -> bool
+Moderato.Notifications.Inbox.InboxState.InboxState(int UnreadCount, int PollIntervalSeconds) -> void
+Moderato.Notifications.Inbox.InboxState.PollIntervalSeconds.get -> int
+Moderato.Notifications.Inbox.InboxState.PollIntervalSeconds.init -> void
+Moderato.Notifications.Inbox.InboxState.UnreadCount.get -> int
+Moderato.Notifications.Inbox.InboxState.UnreadCount.init -> void
+const Moderato.Notifications.Inbox.InboxOptions.SectionName = "Moderato:Notifications:Inbox" -> string!
+const Moderato.Notifications.Inbox.InboxService.MaxPageSize = 100 -> int
+override Moderato.Notifications.Inbox.InboxErrors.NotFound.<Clone>$() -> Moderato.Notifications.Inbox.InboxErrors.NotFound!
+override Moderato.Notifications.Inbox.InboxErrors.NotFound.Equals(object? obj) -> bool
+override Moderato.Notifications.Inbox.InboxErrors.NotFound.GetHashCode() -> int
+override Moderato.Notifications.Inbox.InboxErrors.NotFound.ToString() -> string!
+override Moderato.Notifications.Inbox.InboxItem.Equals(object? obj) -> bool
+override Moderato.Notifications.Inbox.InboxItem.GetHashCode() -> int
+override Moderato.Notifications.Inbox.InboxItem.ToString() -> string!
+override Moderato.Notifications.Inbox.InboxPage.Equals(object? obj) -> bool
+override Moderato.Notifications.Inbox.InboxPage.GetHashCode() -> int
+override Moderato.Notifications.Inbox.InboxPage.ToString() -> string!
+override Moderato.Notifications.Inbox.InboxQuery.Equals(object? obj) -> bool
+override Moderato.Notifications.Inbox.InboxQuery.GetHashCode() -> int
+override Moderato.Notifications.Inbox.InboxQuery.ToString() -> string!
+override Moderato.Notifications.Inbox.InboxRead.Equals(object? obj) -> bool
+override Moderato.Notifications.Inbox.InboxRead.GetHashCode() -> int
+override Moderato.Notifications.Inbox.InboxRead.ToString() -> string!
+override Moderato.Notifications.Inbox.InboxState.Equals(object? obj) -> bool
+override Moderato.Notifications.Inbox.InboxState.GetHashCode() -> int
+override Moderato.Notifications.Inbox.InboxState.ToString() -> string!
+override sealed Moderato.Notifications.Inbox.InboxErrors.NotFound.Equals(Moderato.Results.NotFoundError? other) -> bool
+static Moderato.Notifications.Inbox.InboxErrors.NotFound.operator !=(Moderato.Notifications.Inbox.InboxErrors.NotFound? left, Moderato.Notifications.Inbox.InboxErrors.NotFound? right) -> bool
+static Moderato.Notifications.Inbox.InboxErrors.NotFound.operator ==(Moderato.Notifications.Inbox.InboxErrors.NotFound? left, Moderato.Notifications.Inbox.InboxErrors.NotFound? right) -> bool
+static Moderato.Notifications.Inbox.InboxItem.operator !=(Moderato.Notifications.Inbox.InboxItem? left, Moderato.Notifications.Inbox.InboxItem? right) -> bool
+static Moderato.Notifications.Inbox.InboxItem.operator ==(Moderato.Notifications.Inbox.InboxItem? left, Moderato.Notifications.Inbox.InboxItem? right) -> bool
+static Moderato.Notifications.Inbox.InboxPage.operator !=(Moderato.Notifications.Inbox.InboxPage? left, Moderato.Notifications.Inbox.InboxPage? right) -> bool
+static Moderato.Notifications.Inbox.InboxPage.operator ==(Moderato.Notifications.Inbox.InboxPage? left, Moderato.Notifications.Inbox.InboxPage? right) -> bool
+static Moderato.Notifications.Inbox.InboxQuery.operator !=(Moderato.Notifications.Inbox.InboxQuery? left, Moderato.Notifications.Inbox.InboxQuery? right) -> bool
+static Moderato.Notifications.Inbox.InboxQuery.operator ==(Moderato.Notifications.Inbox.InboxQuery? left, Moderato.Notifications.Inbox.InboxQuery? right) -> bool
+static Moderato.Notifications.Inbox.InboxRead.operator !=(Moderato.Notifications.Inbox.InboxRead? left, Moderato.Notifications.Inbox.InboxRead? right) -> bool
+static Moderato.Notifications.Inbox.InboxRead.operator ==(Moderato.Notifications.Inbox.InboxRead? left, Moderato.Notifications.Inbox.InboxRead? right) -> bool
+static Moderato.Notifications.Inbox.InboxServiceCollectionExtensions.AddModeratoNotificationInbox(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Notifications.Inbox.InboxOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Notifications.Inbox.InboxState.operator !=(Moderato.Notifications.Inbox.InboxState? left, Moderato.Notifications.Inbox.InboxState? right) -> bool
+static Moderato.Notifications.Inbox.InboxState.operator ==(Moderato.Notifications.Inbox.InboxState? left, Moderato.Notifications.Inbox.InboxState? right) -> bool
+Moderato.Notifications.Inbox.INotificationInboxStore.GetAsync(string! userId, System.Guid? tenantId, System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxItem?>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.GetAsync(string! userId, System.Guid? tenantId, System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxItem?>!
+Moderato.Notifications.Inbox.InboxService.GetAsync(string! userId, System.Guid? tenantId, System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxItem?>!

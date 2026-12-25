@@ -4,7 +4,7 @@ import { LoadUser } from './load-user.js';
 
 /**
  * Loads the user from the BFF; without a session it navigates to login (the whole app needs a user).
- * Signs out after `idleTimeoutMinutes` without activity in any tab.
+ * Locks the screen after the lock time of the backend (`Moderato:Bff:Session:LockAfter`) without activity in any tab.
  */
 export function AuthProvider({
   children,
@@ -13,14 +13,14 @@ export function AuthProvider({
   children: ReactNode;
   loading?: ReactNode;
 }) {
-  const { auth, config } = useShell();
+  const { auth } = useShell();
   if (!auth) {
     throw new Error(
       'AuthProvider needs the BFF client (ShellProvider auth); an app without sign-in renders none.',
     );
   }
   return (
-    <LoadUser auth={auth} idleTimeoutMs={config.idleTimeoutMinutes * 60_000} loading={loading}>
+    <LoadUser auth={auth} loading={loading}>
       {children}
     </LoadUser>
   );

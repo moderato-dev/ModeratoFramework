@@ -24,7 +24,7 @@ public sealed class ServingTheFrontend : IDisposable
     {
         Directory.CreateDirectory(Path.Combine(_folder, "assets"));
         File.WriteAllText(Path.Combine(_folder, "index.html"), Index);
-        File.WriteAllText(Path.Combine(_folder, "config.json"), """{ "apiBaseUrl": "/", "idleTimeoutMinutes": 15 }""");
+        File.WriteAllText(Path.Combine(_folder, "config.json"), """{ "apiBaseUrl": "/", "supportPhone": "112" }""");
     }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
@@ -63,7 +63,7 @@ public sealed class ServingTheFrontend : IDisposable
 
         var config = await ConfigOf(app);
 
-        Assert.Equal(15, config["idleTimeoutMinutes"]!.GetValue<int>());
+        Assert.Equal("112", config["supportPhone"]!.GetValue<string>());
         Assert.Equal("""{"name":"Testing"}""", config["environment"]!.ToJsonString());
     }
 
@@ -162,6 +162,9 @@ public sealed class ServingTheFrontend : IDisposable
     [InlineData("/account?returnUrl=%2F")]
     [InlineData("/sign-in-refused")]
     [InlineData("/account/connect-refused?error=invalid_request")]
+    [InlineData("/account/forgot-password")]
+    [InlineData("/account/reset-password?userId=1&token=2")]
+    [InlineData("/account/confirm-email")]
     [InlineData("/account/index.html")]
     public async Task The_sign_in_pages_run_only_the_scripts_of_their_build_and_are_never_kept_or_framed(string path)
     {

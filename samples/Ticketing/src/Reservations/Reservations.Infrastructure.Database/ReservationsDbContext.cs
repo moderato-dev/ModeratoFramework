@@ -6,6 +6,7 @@ using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.EntityFrameworkCore.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.Units;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.StronglyTypedValues;
 using Reservations.Domain.DiscountCodes;
@@ -49,6 +50,7 @@ public sealed class ReservationsDbContext(
         modelBuilder.Entity<Seating>(seating =>
         {
             seating.ToTable("Seatings");
+            seating.IsSharedAcrossUnits();
             seating.Property(s => s.PriceLevel).HasConversion<string>()
                 .HasMaxLength(StringLengths.Code).IsUnicode(false);
             seating.Property(s => s.ClosedReason).HasConversion<string>()
@@ -71,6 +73,7 @@ public sealed class ReservationsDbContext(
         modelBuilder.Entity<Order>(order =>
         {
             order.ToTable("Orders");
+            order.IsSharedAcrossUnits();
             order.Property(o => o.CustomerId).HasMaxLength(OrderConstants.CustomerIdMaxLength);
             order.Property(o => o.State).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
             order.Property(o => o.PriceLevel).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);
@@ -109,6 +112,7 @@ public sealed class ReservationsDbContext(
         modelBuilder.Entity<DiscountCode>(discountCode =>
         {
             discountCode.ToTable("DiscountCodes");
+            discountCode.IsSharedAcrossUnits();
             discountCode.Property(d => d.Code).HasMaxLength(DiscountCodeConstants.CodeMaxLength);
             discountCode.Ignore(d => d.Redemptions);
             discountCode.PrimitiveCollection<List<OrderId>>("_redemptions").HasColumnName("Redemptions")

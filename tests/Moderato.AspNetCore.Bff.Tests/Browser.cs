@@ -72,12 +72,23 @@ internal sealed class Browser : IDisposable
         object? body = null,
         long? version = null)
     {
-        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.RelativeOrAbsolute));
         request.Headers.Add("X-CSRF", "1");
         if (body is not null)
             request.Content = JsonContent.Create(body);
         if (version is not null)
             request.Headers.IfMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue($"\"{version}\""));
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>An upload of the shell: the file as the body.</summary>
+    public async Task<HttpResponseMessage> PutContentAsync(string path, byte[] content)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri(path, UriKind.Relative))
+        {
+            Content = new ByteArrayContent(content)
+        };
+        request.Headers.Add("X-CSRF", "1");
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 

@@ -32,3 +32,6 @@ public sealed record TenantSlugNotFoundError(TenantSlug Slug) : NotFoundError("t
 /// <summary>The slug is the current one of a tenant: only a former slug can be released.</summary>
 /// <param name="Slug">The slug.</param>
 public sealed record TenantSlugInUseError(TenantSlug Slug) : RuleViolationError("tenants.slug-in-use");
+
+/// <summary>The contact address is not an email address.</summary>
+public sealed record InvalidTenantContactError() : InvalidError("tenants.contact-invalid");

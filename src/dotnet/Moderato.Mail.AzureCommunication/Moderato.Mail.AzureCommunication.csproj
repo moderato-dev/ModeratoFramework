@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: sends mail through Azure Communication Services Email, with managed identity or a connection string (AddModeratoMailAzureCommunication; ADR-0070).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Azure.Communication.Email" />
+    <!-- Direct, so Dependabot keeps it current: security fixes of the Azure SDK arrive through Azure.Core. -->
+    <PackageReference Include="Azure.Core" />
+    <ProjectReference Include="../Moderato.Mail/Moderato.Mail.csproj" />
+    <InternalsVisibleTo Include="Moderato.Mail.AzureCommunication.Tests" />
+  </ItemGroup>
+</Project>

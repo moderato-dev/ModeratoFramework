@@ -102,6 +102,9 @@ internal sealed class Applications(
         if (!Enum.IsDefined(application.Kind))
             throw Invalid("Choose the kind of the application.");
 
+        if (application.Kind == ApplicationKind.PersonalKey)
+            throw Invalid("A personal key is made by its user (IPersonalKeys), not registered.");
+
         if (application.PermissionGroups.FirstOrDefault(group => !groups.Names.Contains(group)) is { } unknown)
             throw Invalid($"The app has no permission group '{unknown}': add it with server.AddPermissionGroup(...).");
 

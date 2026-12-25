@@ -80,7 +80,12 @@ builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString(
         HostSettings.IdentityConnectionStringName,
 #if (singleTenant)
-        fallbackName: HostSettings.DefaultConnectionStringName));
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .ManageUsers());
+#elseif (tenantDb)
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant()
+    .ManageUsers());
 #else
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant());
@@ -109,7 +114,9 @@ builder.AddAuthorizationServerModule(server => server
         mcp.Policy = McpClientPolicy.VerifiedOnly;
         mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
     })
-    .UseConsentMemory(ConsentMemory.AlwaysAsk));
+    .UseConsentMemory(ConsentMemory.AlwaysAsk)
+    // With notifications in the app: NewConnectionNotice.Notification.
+    .UseNewConnectionNotice(NewConnectionNotice.None));
 builder.AddModeratoMcp();
 #endif
 #endif

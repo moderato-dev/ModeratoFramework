@@ -20,13 +20,18 @@ app.MapPost("/sessions", (SessionRequest request, HttpContext context, Sessions 
     if (key.Length == 0)
         return Results.Problem("Idempotency-Key is required.", statusCode: StatusCodes.Status400BadRequest);
 
+    if (request.ReturnUrl is { } returnUrl
+        && !(returnUrl.IsAbsoluteUri && returnUrl.Scheme is ("http" or "https")))
+        return Results.Problem("returnUrl is an absolute http(s) URL.", statusCode: StatusCodes.Status400BadRequest);
+
     var session = sessions.Open(key, () => new CheckoutSession(
         $"sess_{Guid.NewGuid():N}",
         request.Reference,
         request.MerchantAccount,
         request.AmountInCents,
         request.Currency,
-        request.Description ?? "Payment"));
+        request.Description ?? "Payment",
+        request.ReturnUrl));
     var url = new Uri($"{context.Request.Scheme}://{context.Request.Host}/sessions/{session.Id}");
     return Results.Created(url, new SessionResponse(session.Id, url));
 });
@@ -110,5 +115,5 @@ static IResult Complete(
     _ = Task.Run(
         () => webhooks.SendAsync(session, type, reason, lifetime.ApplicationStopping),
         lifetime.ApplicationStopping);
-    return Results.Redirect($"/sessions/{id}");
+    return Results.Redirect(session.ReturnUrl?.AbsoluteUri ?? $"/sessions/{id}");
 }

@@ -17,6 +17,12 @@ export interface BffUserResponse {
   logoutUrl: string;
   /** The app needs a tenant and this user has none: a user of the platform, or without permissions one who belongs to no organisation yet. */
   isTenantMissing?: boolean;
+  /** Seconds since the sign-in. */
+  signedInSecondsAgo?: number;
+  /** Seconds without activity before the screen locks; absent: never. */
+  lockAfterSeconds?: number;
+  /** The language the user chose in the account; left out: the browser's. */
+  language?: string;
 }
 
 export interface User {
@@ -30,6 +36,12 @@ export interface User {
   permissions: ReadonlySet<string>;
   logoutUrl: string;
   isTenantMissing?: boolean;
+  /** When the user signed in, by the clock of this browser (milliseconds): opens a screen that locked before it. */
+  signedInAt?: number;
+  /** Seconds without activity before the screen locks; absent: never. */
+  lockAfterSeconds?: number;
+  /** The language the user chose; absent: the app keeps the browser's. */
+  language?: string;
 }
 
 export interface BffAuth {
@@ -81,6 +93,11 @@ function toUser(body: unknown): User {
     permissions: new Set(b.permissions),
     logoutUrl: b.logoutUrl,
     ...(b.isTenantMissing === true ? { isTenantMissing: true } : {}),
+    ...(typeof b.signedInSecondsAgo === 'number'
+      ? { signedInAt: Date.now() - b.signedInSecondsAgo * 1000 }
+      : {}),
+    ...(typeof b.lockAfterSeconds === 'number' ? { lockAfterSeconds: b.lockAfterSeconds } : {}),
+    ...(typeof b.language === 'string' && b.language ? { language: b.language } : {}),
   };
 }
 

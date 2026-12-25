@@ -1,5 +1,6 @@
 using Catalog.Application.Contracts.Performances;
 using Catalog.Application.Performances;
+using Catalog.Domain.Shared.Performances;
 using Microsoft.EntityFrameworkCore;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
@@ -21,5 +22,19 @@ public sealed class PerformanceReadStore(
             .WhereIf(query.StartsBefore is not null, p => p.Times.Start < query.StartsBefore)
             .OrderBy(p => p.Times.Start).ThenBy(p => p.Id)
             .ToPagedResultAsync(query, PerformanceMappings.ToListItem, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<PerformanceId, string>> GetTitlesAsync(
+        IReadOnlyCollection<PerformanceId> performanceIds,
+        CancellationToken cancellationToken)
+    {
+        if (performanceIds.Count == 0)
+            return new Dictionary<PerformanceId, string>();
+
+        var ids = performanceIds.ToList();
+        return await db.Performances.AsNoTracking()
+            .Where(p => ids.Contains(p.Id))
+            .Select(p => new { p.Id, Title = p.Title.Value })
+            .ToDictionaryAsync(p => p.Id, p => p.Title, cancellationToken);
     }
 }

@@ -13,7 +13,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Operation (authorization)|What a caller does with one resource (`OrderOperations.Read`); a resource handler decides who may, the use-case handler asks `CanAsync`|`OperationAuthorizationRequirement`, `AuthorizationHandler<TRequirement, TResource>`|#211, `Moderato.Authorization`|
 |Permission category / level|Display group of permissions (like Azure DevOps PAT scopes) / optional preset of dependent permissions; storage stays explicit permissions|-|ADR-0039, #83|
 |Role source|The one origin of an app user's roles per app/environment (claims, groups, database, own)|-|ADR-0036 (`IRoleSource`)|
-|Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
+|Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`, with `ManageUsers` also a screen)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
 |Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|
@@ -28,9 +28,12 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
 |Platform user|An app user in no tenant: the sign-in named none; with an app-wide role a platform admin (`tenants.read`: tenant list, chooser, switcher), without one the no-tenant page|-|ADR-0062|
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
-|Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
+|Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session (with the identity module at once)|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
-|Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused|-|ADR-0069 (`@moderato-dev/account`)|
+|User session|One sign-in of an app user and its state: open or ended, device, IP address; the rows together are the sign-in history|-|ADR-0047 (`IUserSessions`, `identity.UserSessions`)|
+|Session stamp|A value of the user that every session copies; a new one ends them all|As Identity's security stamp|ADR-0047|
+|Screen lock|Covers the page after a time without activity; the session stays, signing in opens it|-|ADR-0047 (`Moderato:Bff:Session:LockAfter`)|
+|Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused, forgotten password|-|ADR-0069 (`@moderato-dev/account`)|
 |Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
 |First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
@@ -55,7 +58,9 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Tool (MCP)|One use case an AI client can call, with its own permission|`[McpServerTool]`|ADR-0067 (`IModuleWithMcp`)|
 |Tool list|What `tools/list` tells an AI client: names, parameters and descriptions; committed as `mcp/tools.json`, with a budget of the app|MCP `tools/list`|ADR-0067 (`McpToolList`)|
 |Critical action (only in the app)|A use case only a person does, in the app itself; an AI client gets a link; the app decides which|-|ADR-0067 (`[OnlyInApp]`, `AppLinks`)|
-|Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
+|Personal key|A secret of one user for a program: bearer token with fixed groups (read, propose), expiry and tenants; hashed, shown once, revocable|API key (personal access token)|ADR-0066 (`IPersonalKeys`)|
+|Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`, `IApplicationConnections`)|
+|New connection notice|The message to the user when an application gets access; the host chooses whether there is one|-|ADR-0066 (`NewConnectionNotice`)|
 |Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
 |Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|
@@ -116,6 +121,17 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
 |Module host|Test host of one module without an app (`ModuleHostBuilder` in `Moderato.Testing.Integration`): the module, the platform defaults, test sign-in, fake clock, in-memory test server|-|ADR-0044 (Tests)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
+|Notification inbox|A user's in-app list of notifications (unread, read, archived); not the message inbox above|-|Moderato.Notifications.Inbox|
+|Mail type|One mail in code: a record with its data, name, description and text; queued with `mail.To(..).UseTemplate(..).Queue()`|-|ADR-0070|
+|Sender profile|Who a mail is from: the system, a named profile (own From and Reply-To) or on behalf of a user (the user only as Reply-To)|`MailAddress` (From, ReplyTo)|ADR-0070|
+|Mail catcher|A server that catches every mail for a developer to read and delivers none (Mailpit); its provider sets `IsDevCatcher`|-|ADR-0070|
+|Recipient protection|Acceptance: listed addresses and domains get the mail, all others go to one test mailbox with the original recipient in the subject (`Moderato:Mail:Protection`)|-|ADR-0070|
+|Mail building block|A ready piece of mail Markdown, also for admins: `::: button`, `::: box`, `::: details`; colours from the master layout|-|ADR-0070|
+|Mail model contract|The fields a mail type's model offers plus the context variables every mail has; editors use it (`MailTemplateCatalog`)|-|ADR-0070|
+|One-click unsubscribe|`List-Unsubscribe` with a POST address (RFC 8058) on optional notification mails; works without page or sign-in|-|ADR-0070|
+|Failed mail|A mail that failed after all attempts: kept encrypted, listed for admins by type, time and error, never content|Dead letter|ADR-0070|
+|Notification type|One notification in code: a record with its data, key, channels, actions and translatable text; queued with `notifications.To(..).Send(..).Queue()`|-|ADR-0071|
+|Summary mail|One mail that bundles the unread notifications of a user on a schedule (daily, weekly or own days)|Digest|ADR-0071|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
 |Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|
 |Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
@@ -158,6 +174,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Setting limit · lock|What a layer allows for a setting in itself and later layers (range or choices) · later layers follow this layer's value and cannot change it|-|ADR-0058|
 |Secret setting|A setting whose value is a password or key: the setting holds a `SecretReference`, the value lies in the secret store of the host (`ISecretStore`). Not a shared secret|Data Protection, Azure Key Vault|ADR-0058|
 |Setting layer|Who gave a setting its value, weak to strong: code, configuration, platform, plan, tenant, unit, user (`SettingLayer`); the strongest layer with a value wins. Not a module project layer|-|ADR-0058|
+|Setting origin|What a settings screen tells about a value: set by the app, the platform or the tenant, and locked by whom (`SettingOrigin`); the layers code and configuration are both "app"|-|ADR-0058|
+|Settings place · section|The page with all settings of an organisation (`/settings`) or of the platform (`/platform-settings`) · one module's own form in it, listed by the app|-|ADR-0058, `@moderato-dev/shell`|
 |App languages|The one list of an app's languages, `languages.json` in the app root: a base language (fallback, source of the typed keys) and extra languages; every `locales` folder holds one `<language>.json` per entry (`MODERATO_WRITE_LOCALES=1` writes missing ones from the base)|`RequestLocalizationOptions` supported cultures|ADR-0009|
 
 ## Framework work

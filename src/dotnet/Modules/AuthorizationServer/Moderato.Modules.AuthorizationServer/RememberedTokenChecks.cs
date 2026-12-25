@@ -20,11 +20,11 @@ internal sealed class RememberedTokenChecks(
 
     private TimeSpan Duration => options.CurrentValue.RememberTokenCheckFor!.Value;
 
-    public ClaimsPrincipal? Find(string token, Uri issuer) =>
+    public RememberedTokenCheck? Find(string token, Uri issuer) =>
         _checks.TryGetValue(KeyOf(token, issuer), out Check? check)
         && time.GetUtcNow() < check!.ExpiresAt
         && time.GetUtcNow() < check.CheckedAt + Duration
-            ? check.Principal.Clone()
+            ? new RememberedTokenCheck(check.Principal.Clone(), check.TokenId)
             : null;
 
     // checkedAt: from before the lookup, so a block during the lookup does not add time.
@@ -32,6 +32,7 @@ internal sealed class RememberedTokenChecks(
         string token,
         Uri issuer,
         ClaimsPrincipal principal,
+        Guid tokenId,
         DateTimeOffset checkedAt,
         DateTimeOffset expiresAt)
     {
@@ -40,7 +41,7 @@ internal sealed class RememberedTokenChecks(
 
         _checks.Set(
             KeyOf(token, issuer),
-            new Check(principal.Clone(), checkedAt, expiresAt),
+            new Check(principal.Clone(), tokenId, checkedAt, expiresAt),
             new MemoryCacheEntryOptions { Size = 1, AbsoluteExpirationRelativeToNow = Duration });
     }
 
@@ -49,5 +50,12 @@ internal sealed class RememberedTokenChecks(
     private static string KeyOf(string token, Uri issuer) =>
         Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes($"{issuer}\n{token}")));
 
-    private sealed record Check(ClaimsPrincipal Principal, DateTimeOffset CheckedAt, DateTimeOffset ExpiresAt);
+    private sealed record Check(
+        ClaimsPrincipal Principal,
+        Guid TokenId,
+        DateTimeOffset CheckedAt,
+        DateTimeOffset ExpiresAt
+    );
 }
+
+internal sealed record RememberedTokenCheck(ClaimsPrincipal Principal, Guid TokenId);

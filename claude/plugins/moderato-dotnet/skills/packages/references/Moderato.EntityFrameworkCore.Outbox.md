@@ -34,7 +34,7 @@ return MessageOutcome.Handled;
 |Type|Meaning|
 |-|-|
 |`ApplyModeratoOutbox()`|`ModelBuilder` extension: maps the tables and the sequence into the default schema|
-|`UseEntityFrameworkOutbox<TDbContext>()` · `AddEntityFrameworkOutbox<TDbContext>(module)`|Keyed scoped `IOutboxStore` + `IInboxStore` over the scope's DbContext; a save interceptor nudges the relay|
+|`UseEntityFrameworkOutbox<TDbContext>()` · `AddEntityFrameworkOutbox<TDbContext>(module)`|Keyed scoped `IOutboxStore`, `IInboxStore` and `IOutboxUnitOfWork` over the scope's DbContext; a save interceptor nudges the relay|
 |`OutboxTables`|Table and sequence names the model maps (the DDL: `OutboxTableScripts` in `Moderato.Migrations`)|
 |`DeleteInboxMessagesProcessedBeforeAsync(cutoff, ct)`|`DbContext` extension for the module's retention job|
 

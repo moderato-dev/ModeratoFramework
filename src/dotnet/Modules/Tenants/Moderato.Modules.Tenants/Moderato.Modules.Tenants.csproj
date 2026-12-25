@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the tenant module; tenants in the database, created, renamed and suspended at run time.</Description>
+  </PropertyGroup>
   <!-- The tenant module (ADR-0064) in one package, a namespace per layer (ADR-0012), like Moderato.Modules.Audit. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

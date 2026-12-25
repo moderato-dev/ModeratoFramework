@@ -6,8 +6,8 @@ namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
 /// The BFF (section <c>Moderato:Bff</c>): the identity provider (any OpenID Connect provider: Entra ID in Azure, the
-/// fake provider locally), the mapping of its claims to the Moderato claims, and the session lifetime. Validated at
-/// start.
+/// fake provider locally), the mapping of its claims to the Moderato claims. How long a session lasts:
+/// <see cref="BffSessionSettings"/>. Validated at start.
 /// </summary>
 public sealed class BffOptions
 {
@@ -64,20 +64,14 @@ public sealed class BffOptions
     public string TenantClaimType { get; set; } = "tenant_id";
 
     /// <summary>
-    /// The session ends after this long without a request (sliding). Default 30 days (ADR-0047): the app-like sign-in.
-    /// </summary>
-    public TimeSpan IdleTimeout { get; set; } = TimeSpan.FromDays(30);
-
-    /// <summary>
-    /// The session ends this long after sign-in, active or not. Default 90 days. At least <see cref="IdleTimeout"/>.
-    /// </summary>
-    public TimeSpan AbsoluteLifetime { get; set; } = TimeSpan.FromDays(90);
-
-    /// <summary>
     /// The session cookie's name; starts with <c>__Host-</c> (Secure, path <c>/</c>, no domain). Cookies ignore the
     /// port: give apps that share a host name (localhost) their own name.
     /// </summary>
     public string CookieName { get; set; } = "__Host-bff";
+
+    /// <summary>The page where the user of a local account asks a new password; the sign-in page links to it. Empty: no
+    /// link. Set by the package that adds it (<c>AddAccountMails()</c>), or an own page of the app.</summary>
+    public string? ForgotPasswordPath { get; set; }
 
     /// <summary>The limits of the local sign-in post (<c>AddModeratoBffLocalSignIn</c>).</summary>
     public BffLocalSignInRateLimitOptions LocalSignInRateLimit { get; } = new();
@@ -99,10 +93,6 @@ internal sealed class BffOptionsValidator(
             failures.Add($"{BffDefaults.SectionName}:RoleClaimType is required.");
         if (string.IsNullOrWhiteSpace(options.TenantClaimType))
             failures.Add($"{BffDefaults.SectionName}:TenantClaimType is required.");
-        if (options.IdleTimeout <= TimeSpan.Zero)
-            failures.Add($"{BffDefaults.SectionName}:IdleTimeout must be positive.");
-        if (options.AbsoluteLifetime < options.IdleTimeout)
-            failures.Add($"{BffDefaults.SectionName}:AbsoluteLifetime must be at least IdleTimeout.");
         if (!options.CookieName.StartsWith("__Host-", StringComparison.Ordinal))
             failures.Add($"{BffDefaults.SectionName}:CookieName must start with __Host-.");
         failures.AddRange(RateLimitFailures(options.LocalSignInRateLimit));

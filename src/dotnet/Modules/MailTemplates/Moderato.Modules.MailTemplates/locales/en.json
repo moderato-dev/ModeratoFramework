@@ -1,0 +1,22 @@
+{
+  "mail-templates.not-found": "This mail or language does not exist.",
+  "@mail-templates.not-found": { "description": "MailTextNotFoundError." },
+  "mail-templates.not-editable": "The text of this mail cannot be changed here.",
+  "@mail-templates.not-editable": { "description": "MailTextNotEditableError: the app chose who may change this mail." },
+  "mail-templates.no-own-address": "Your account has no email address to send the test mail to.",
+  "@mail-templates.no-own-address": { "description": "NoOwnMailAddressError: a test mail goes to the admin only." },
+  "mail-templates.text-empty": "Write a text.",
+  "@mail-templates.text-empty": { "description": "InvalidMailTextError: subject or body." },
+  "mail-templates.text-unknown-field": "{name} is not a field of this mail. Choose one from the list.",
+  "@mail-templates.text-unknown-field": { "description": "InvalidMailTextError; name: the field as written." },
+  "mail-templates.text-not-allowed": "{name} cannot be used in the text of a mail.",
+  "@mail-templates.text-not-allowed": { "description": "InvalidMailTextError; name: a filter or range." },
+  "mail-templates.text-html": "Use Markdown, not HTML: {name}",
+  "@mail-templates.text-html": { "description": "InvalidMailTextError; name: the HTML tag." },
+  "mail-templates.text-link": "The link “{name}” does not work in a mail. Start it with https://, http://, mailto: or tel:.",
+  "@mail-templates.text-link": { "description": "InvalidMailTextError; name: the address as written." },
+  "mail-templates.text-syntax": "A placeholder or tag is not complete: {name}",
+  "@mail-templates.text-syntax": { "description": "InvalidMailTextError; name: the message of the template parser, English." },
+  "mail-templates.text-too-long": "The mail becomes too long with this text. Use fewer or shorter repeated parts.",
+  "@mail-templates.text-too-long": { "description": "InvalidMailTextError; no parameters." }
+}

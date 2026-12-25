@@ -1,0 +1,12 @@
+{
+  "mail-templates.not-found": "Diese E-Mail oder Sprache gibt es nicht.",
+  "mail-templates.not-editable": "Der Text dieser E-Mail kann hier nicht geändert werden.",
+  "mail-templates.no-own-address": "Dein Konto hat keine E-Mail-Adresse für die Test-E-Mail.",
+  "mail-templates.text-empty": "Schreibe einen Text.",
+  "mail-templates.text-unknown-field": "{name} ist kein Feld dieser E-Mail. Wähle eines aus der Liste.",
+  "mail-templates.text-not-allowed": "{name} kann im Text einer E-Mail nicht verwendet werden.",
+  "mail-templates.text-html": "Verwende Markdown, kein HTML: {name}",
+  "mail-templates.text-link": "Der Link „{name}“ funktioniert in einer E-Mail nicht. Beginne mit https://, http://, mailto: oder tel:.",
+  "mail-templates.text-syntax": "Ein Feld oder Tag ist nicht vollständig: {name}",
+  "mail-templates.text-too-long": "Die E-Mail wird mit diesem Text zu lang. Verwende weniger oder kürzere Wiederholungen."
+}

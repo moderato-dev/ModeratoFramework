@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and modules: queues mails through the outbox of a module, encrypted with Data Protection (ADR-0070).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Texts of the audit key (locales/*.json). -->
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- IDataProtectionProvider. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../Moderato.Mail/Moderato.Mail.csproj" />
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../Moderato.Auditing.Abstractions/Moderato.Auditing.Abstractions.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Mail.Messaging.Tests" />
+  </ItemGroup>
+</Project>

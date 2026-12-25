@@ -33,6 +33,7 @@ export { EmptyState } from './layout/EmptyState/EmptyState.js';
 export { Grid } from './layout/Grid/Grid.js';
 export { Heading } from './layout/Heading/Heading.js';
 export { PageHeader } from './layout/PageHeader/PageHeader.js';
+export { SectionLayout } from './layout/SectionLayout/SectionLayout.js';
 export { Stack } from './layout/Stack/Stack.js';
 export { Text } from './layout/Text/Text.js';
 export { Breadcrumb } from './navigation/Breadcrumb/Breadcrumb.js';

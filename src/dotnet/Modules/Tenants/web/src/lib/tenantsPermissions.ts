@@ -4,4 +4,6 @@ export const tenantsPermissions = {
   usersRead: 'tenants.users.read',
   usersDisable: 'tenants.users.disable',
   usersEnable: 'tenants.users.enable',
+  profileRead: 'tenants.profile.read',
+  profileEdit: 'tenants.profile.edit',
 } as const;

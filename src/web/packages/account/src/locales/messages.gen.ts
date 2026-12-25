@@ -38,6 +38,8 @@ export interface AccountMessages {
   'changePassword.body': NoParameters;
   /** New password */
   'changePassword.new': NoParameters;
+  /** Enter a new password. */
+  'changePassword.required': NoParameters;
   /** Repeat the new password */
   'changePassword.repeat': NoParameters;
   /** The two passwords are not the same. */
@@ -58,6 +60,50 @@ export interface AccountMessages {
   'rule.symbol': NoParameters;
   /** Choose another password than the one you were given. */
   'rule.unchanged': NoParameters;
+  /** Forgot your password? */
+  'forgotPassword.link': NoParameters;
+  /** Forgot your password? */
+  'forgotPassword.title': NoParameters;
+  /** Enter the email address of your account. We send you a link to choose a new password. */
+  'forgotPassword.body': NoParameters;
+  /** Email address */
+  'forgotPassword.email': NoParameters;
+  /** Enter an email address, for example ann@example.com. */
+  'forgotPassword.emailWrong': NoParameters;
+  /** Send the link */
+  'forgotPassword.submit': NoParameters;
+  /** Look in your mail */
+  'forgotPassword.sentTitle': NoParameters;
+  /** If {email} has an account with a password here, a mail is on its way. Its link works for 1 hour. No mail? Look in your spam folder, or try another address. */
+  'forgotPassword.sentBody': { email: string | number | boolean | null };
+  /** Back to sign in */
+  'backToSignIn': NoParameters;
+  /** Choose a new password */
+  'resetPassword.title': NoParameters;
+  /** Save the password */
+  'resetPassword.submit': NoParameters;
+  /** Your password is changed */
+  'resetPassword.doneTitle': NoParameters;
+  /** You are signed out everywhere. Sign in with your new password. */
+  'resetPassword.doneBody': NoParameters;
+  /** This link does not work */
+  'linkInvalid.title': NoParameters;
+  /** It was used already, or it is older than 1 hour. Ask for a new mail. */
+  'linkInvalid.resetBody': NoParameters;
+  /** Ask for a new mail */
+  'linkInvalid.newMail': NoParameters;
+  /** It was used already, or it is older than 1 hour. Change your email address again on your account page: you then get a new mail. */
+  'linkInvalid.confirmBody': NoParameters;
+  /** Confirm your new email address */
+  'confirmEmail.title': NoParameters;
+  /** Your account gets the email address {email}. */
+  'confirmEmail.body': { email: string | number | boolean | null };
+  /** Confirm */
+  'confirmEmail.submit': NoParameters;
+  /** Your email address is changed */
+  'confirmEmail.doneTitle': NoParameters;
+  /** From now on your account uses {email}. If you signed in with your old address, use the new one next time. */
+  'confirmEmail.doneBody': { email: string | number | boolean | null };
   /** Give access? */
   'consent.title': NoParameters;
   /** Not verified */
@@ -130,6 +176,8 @@ export interface AccountMessages {
   'problem.expired': NoParameters;
   /** Signing in does not work now. Check your connection and try again. */
   'problem.unknown': NoParameters;
+  /** This does not work now. Check your connection and try again. */
+  'problem.other': NoParameters;
   /** Try again */
   'retry': NoParameters;
   /** Loading… */

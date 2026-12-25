@@ -21,7 +21,7 @@ services.AddMessaging(LessonsNames.Module, m => m
 
 |Type|What|
 |-|-|
-|`IdentityPermissions`|One permission per action on users, roles and assignments (`identity.users.…`, `identity.roles.…`, `identity.role-assignments.…`)|
+|`IdentityPermissions`|One permission per action on users, sessions, roles and assignments (`identity.users.…`, `identity.sessions.…`, `identity.roles.…`, `identity.role-assignments.…`)|
 |`IAccessResolver` → `UserAccess`|The current user's permissions: `Has(p)` whole tenant, `Has(p, unitId)` with roles on higher units, `HasOnAnyLevel(p)`, `UnitsWith(p)` → `VisibleUnits`; needs `ManageRoles`. A system actor has every declared permission|
 |`ITenantAdmins`|`AddAsync(appUserId)` · `NameFirstAsync(email)`: the first admin of a tenant, for a sign-up of the app; checks no permission|
 |`ITenantUsers`|The users of the tenant of the scope for the platform (the tenant module uses it): `SearchAsync`, `DisableAsync`, `EnableAsync`; needs `UseUsersPerTenant()`; checks no permission|

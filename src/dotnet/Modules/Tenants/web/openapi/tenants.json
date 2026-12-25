@@ -636,10 +636,237 @@
           }
         }
       }
+    },
+    "/api/moderato/tenants/current": {
+      "get": {
+        "tags": ["Tenants"],
+        "summary": "Reads the name and contact of the tenant the request works in.",
+        "operationId": "GetOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": ["Tenants"],
+        "summary": "Reads the name and contact of the tenant the request works in.",
+        "operationId": "HeadOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Tenants"],
+        "summary": "Changes the name and contact of the tenant the request works in (If-Match required).",
+        "operationId": "ChangeOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTenantProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ChangeTenantProfileRequest": {
+        "required": ["name"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": ["Acme Europe"],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The display name."
+          },
+          "contactName": {
+            "examples": ["Jo Peeters"],
+            "maxLength": 128,
+            "type": ["null", "string"],
+            "description": "Who to contact; empty clears it."
+          },
+          "contactEmail": {
+            "examples": ["jo@acme.example"],
+            "maxLength": 256,
+            "type": ["null", "string"],
+            "description": "The address to contact the tenant on; empty clears it."
+          }
+        },
+        "description": "Changes the profile of the own tenant (`PUT` with `If-Match`)."
+      },
       "CreateTenantRequest": {
         "required": ["slug", "name"],
         "type": "object",
@@ -752,6 +979,9 @@
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
+      },
+      "LastSignIn": {
+        "enum": ["In7Days", "In30Days", "NotIn90Days", "Never", null]
       },
       "PagedResultOfTenantListItem": {
         "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
@@ -906,6 +1136,10 @@
         },
         "description": "Changes the name and the slug of a tenant (`PUT` with `If-Match`)."
       },
+      "SortDirection": {
+        "enum": ["Ascending", "Descending"],
+        "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
+      },
       "TenantListItem": {
         "required": ["tenantId", "slug", "name", "isSuspended"],
         "type": "object",
@@ -933,6 +1167,34 @@
           }
         },
         "description": "A tenant in a list."
+      },
+      "TenantProfileResponse": {
+        "required": ["name", "version"],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": ["Acme Corporation"],
+            "type": "string",
+            "description": "The display name. The slug in the address stays as it is."
+          },
+          "contactName": {
+            "examples": ["Jo Peeters"],
+            "type": ["null", "string"],
+            "description": "Who to contact at the tenant; none when not given."
+          },
+          "contactEmail": {
+            "examples": ["jo@acme.example"],
+            "type": ["null", "string"],
+            "description": "The address to contact the tenant on; none when not given."
+          },
+          "version": {
+            "examples": [3],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "The profile of the own tenant: what its admins keep up to date."
       },
       "TenantResponse": {
         "required": ["tenantId", "slug", "name", "isSuspended", "formerSlugs", "version"],
@@ -1027,9 +1289,19 @@
             "examples": [true],
             "type": "boolean",
             "description": "Whether the user can sign in."
+          },
+          "lastSignInAt": {
+            "examples": ["2026-12-24T09:30:00+00:00"],
+            "type": ["null", "string"],
+            "description": "The last sign-in; empty: never.",
+            "format": "date-time"
           }
         },
         "description": "A user in a list."
+      },
+      "UserSort": {
+        "enum": ["Name", "LastSignIn"],
+        "description": "The columns the users can be sorted on; the first is the default."
       },
       "UsersQuery": {
         "type": "object",
@@ -1044,6 +1316,34 @@
             "examples": [true],
             "type": ["null", "boolean"],
             "description": "Only users who can sign in, or only disabled ones; empty: both."
+          },
+          "role": {
+            "examples": ["teller"],
+            "maxLength": 256,
+            "type": ["null", "string"],
+            "description": "Only users with this role (its key), on any level the caller sees."
+          },
+          "lastSignIn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only users who last signed in then; empty: all.",
+                "examples": ["NotIn90Days"],
+                "$ref": "#/components/schemas/LastSignIn"
+              }
+            ]
+          },
+          "sort": {
+            "description": "The column to sort on.",
+            "examples": ["LastSignIn"],
+            "$ref": "#/components/schemas/UserSort"
+          },
+          "direction": {
+            "description": "The order of that column.",
+            "examples": ["Descending"],
+            "$ref": "#/components/schemas/SortDirection"
           },
           "page": {
             "examples": [1],
@@ -1062,7 +1362,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name."
+        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there."
       }
     }
   },

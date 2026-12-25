@@ -1,4 +1,5 @@
 using Catalog.Application.Contracts.Performances;
+using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Performances;
 using Catalog.Domain.Shared.Performances.Errors;
@@ -8,6 +9,7 @@ namespace Catalog.Application.Performances;
 
 public sealed class ChangePerformanceHandler(
     IPerformanceRepository performances,
+    IHallRepository halls,
     TimeProvider time
 )
 {
@@ -46,17 +48,26 @@ public sealed class ChangePerformanceHandler(
         if (times.IsFailure)
             return (ChangePerformanceError)times.Error;
 
-        if (times.Value != performance.Times)
+        if (times.Value == performance.Times)
         {
-            var schedule = await performances.GetHallScheduleAsync(performance.HallId, times.Value, cancellationToken);
-            var moved = performance.Reschedule(times.Value, schedule, time);
-            if (moved.IsFailure)
-                return (ChangePerformanceError)moved.Error;
+            var saved = await performances.SaveAsync(performance, cancellationToken);
+            if (saved.IsFailure)
+                return (ChangePerformanceError)saved.Error;
+
+            return performance.ToResponse();
         }
 
-        var saved = await performances.SaveAsync(performance, cancellationToken);
-        if (saved.IsFailure)
-            return (ChangePerformanceError)saved.Error;
+        // before its schedule: the version of the hall guards the schedule
+        var hall = await halls.GetAsync(performance.HallId, cancellationToken) ?? throw new InvalidOperationException(
+            $"Performance {performanceId} has no hall {performance.HallId}.");
+        var schedule = await performances.GetHallScheduleAsync(hall.Id, times.Value, cancellationToken);
+        var moved = performance.Reschedule(times.Value, schedule, time);
+        if (moved.IsFailure)
+            return (ChangePerformanceError)moved.Error;
+
+        var rescheduled = await performances.SaveScheduledAsync(performance, hall, cancellationToken);
+        if (rescheduled.IsFailure)
+            return (ChangePerformanceError)rescheduled.Error;
 
         return performance.ToResponse();
     }

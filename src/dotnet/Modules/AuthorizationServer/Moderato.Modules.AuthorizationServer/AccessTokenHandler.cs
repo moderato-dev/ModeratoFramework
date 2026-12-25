@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
@@ -14,7 +15,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-// OpenIddict checks the token; this handler checks its user and remembers the answer as long as the host allows. It
+// OpenIddict checks the token; this handler checks its user and remembers that as long as the host allows. It
 // also serves the protected resource metadata (RFC 9728) and client registration (RFC 7591), which OpenIddict does not.
 [SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
 internal sealed class AccessTokenHandler(
@@ -22,9 +23,11 @@ internal sealed class AccessTokenHandler(
     ILoggerFactory logger,
     UrlEncoder encoder,
     ConnectedUsers users,
+    PersonalKeyChecks keys,
     PermissionGroups groups,
     IOptions<PermissionOptions> permissions,
     RememberedTokenChecks remembered,
+    LiveConnections connections,
     ClientRegistrationEndpoint registration,
     TimeProvider time
 ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder),
@@ -61,8 +64,16 @@ internal sealed class AccessTokenHandler(
         if (AccessTokenScheme.TokenIn(Request) is not { } token || SharedAddress.Of(Request).Base is not { } issuer)
             return AuthenticateResult.NoResult();
 
+        if (PersonalKeys.Parse(token) is { } key)
+            return await AuthenticateKeyAsync(key.Id, key.Hash);
+
         if (remembered.Find(token, issuer) is { } known)
-            return Success(known);
+        {
+            // Asked at every call, whatever is remembered: another instance may have ended the connection.
+            return await connections.IsLiveAsync(known.TokenId, Context.RequestAborted)
+                ? Success(known.Principal)
+                : AuthenticateResult.Fail("The access token is not valid.");
+        }
 
         var checkedAt = time.GetUtcNow();
         var result = await Context.AuthenticateAsync(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
@@ -73,8 +84,56 @@ internal sealed class AccessTokenHandler(
             return AuthenticateResult.Fail("The user of the access token can no longer use the app.");
 
         var principal = PrincipalOf(accepted, user.Permissions);
-        remembered.Add(token, issuer, principal, checkedAt, accepted.GetExpirationDate() ?? checkedAt);
+        if (Guid.TryParse(accepted.GetTokenId(), out var tokenId))
+        {
+            remembered.Add(
+                token,
+                issuer,
+                principal,
+                tokenId,
+                checkedAt,
+                accepted.GetExpirationDate() ?? checkedAt);
+        }
+
         return Success(principal);
+    }
+
+    // Checked at every call: a revoked key, a blocked user or a suspended tenant stops it at once.
+    private async Task<AuthenticateResult> AuthenticateKeyAsync(Guid id, byte[] hash)
+    {
+        if (await keys.FindAsync(id, hash, Context.RequestAborted) is not { } key)
+            return AuthenticateResult.Fail("The access token is not valid.");
+
+        var tenants = key.TenantIds;
+        string? tenant = tenants.Length == 1 ? tenants[0] : null;
+        if (tenants.Length > 0
+            && Context.RequestServices.GetService<RequestTenantFinder>() is { } finder
+            && (await finder.FindAsync(Context, Context.RequestAborted)).Tenant is { } named)
+        {
+            tenant = named.Id.ToString();
+            if (!tenants.Contains(tenant, StringComparer.OrdinalIgnoreCase))
+                return AuthenticateResult.Fail("The key is not for this tenant.");
+        }
+
+        var limit = keys.Limits.For(tenant is null ? key.TenantIds : [tenant]);
+        if (!limit.IsAllowed || !keys.IsWithinLifetime(key, limit))
+            return AuthenticateResult.Fail("Personal keys are not allowed any more here.");
+
+        var claims = new List<Claim>
+        {
+            new(Claims.Subject, key.UserId),
+            new(Claims.ClientId, PersonalKeys.ClientIdOf(key.Id)),
+            new(ApplicationKinds.ChannelClaimType, ApplicationKinds.ChannelOf(ApplicationKind.PersonalKey)),
+            new(ConnectedUsers.SchemeClaimType, key.Scheme),
+        };
+        if (tenant is not null)
+            claims.Add(new Claim(users.TenantClaimType, tenant));
+        var accepted = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
+        accepted.SetScopes(key.GroupNames.Where(limit.Groups.Contains));
+        if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)
+            return AuthenticateResult.Fail("The user of the key can no longer use the app.");
+
+        return Success(PrincipalOf(accepted, user.Permissions));
     }
 
     protected override async Task HandleChallengeAsync(AuthenticationProperties properties)

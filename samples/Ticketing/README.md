@@ -46,7 +46,8 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; roles and their permissions: `AppRoles.cs`.
 - App users (`Moderato.Modules.Identity`, ADR-0062): who signs in is stored in schema `identity`, per tenant, and keeps the same app user id
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
-  the address named at the creation of a tenant is its `admin`. No screens yet (#99, #442). Reservations cancels the unpaid orders of a user without any role left.
+  the address named at the creation of a tenant is its `admin`. Screen: `/users` (`@moderato-dev/module-identity`): search, filter, block and unblock; one page per user; roles: `/roles`. Reservations cancels the unpaid orders of a user without any role left.
+- Venues (ADR-0065): the one unit type, `Venue` in Catalog (`Catalog.Application.Contracts/Venues`, table `catalog.Venues`, `AddModeratoUnits` in `Program.cs`: `/v/{venue}`); `seed` opens `city-theatre` and `riverside-hall` per organisation. Behind a venue's address, `/v/city-theatre/admin` lists members (`/users`), roles (`/roles`) and the settings of that venue (`/venue`: its name); `venue-admin` (`AppRoles`) is given on one venue and sees only that one.
 - Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo and the platform administrator (`petra`). Screens: `@moderato-dev/module-tenants`.
 - AI clients: `claude mcp add --transport http ticketing https://localhost:7180/mcp`; the user signs in and gives consent. Tools: `PerformanceTools`
   (Catalog, read only). The app is its own authorization server; outside Development and Testing it needs certificates (`UseKeyVaultCertificates`).
@@ -57,7 +58,8 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
 |-|-|
 |`alice` · `grace`|`admin` (back office), `acme-events` · `globex-live`|
 |`bob`, `carol`|`viewer` (buyers), `globex-live`|
-|`petra`|`platform`, no tenant: chooses an organisation at `/`, manages its users at `/tenants/<id>`, changes the platform's order settings (API only); its data stays closed|
+|`vera`|`venue-admin` on the venue `city-theatre` of `globex-live` only (the role is given in the admin area; the E2E does it): the admin area of that venue, no other|
+|`petra`|`platform`, no tenant: chooses an organisation at `/`, manages its users at `/tenants/<id>`, changes the platform's order settings at `/platform-settings`; its data stays closed|
 |`nora`|None: the first admin of the organisation you sign up below. Signed in without it: "You do not belong to an organisation yet"|
 
 ### Sign up an organisation
@@ -104,7 +106,7 @@ Switch the `moderato` source in `nuget.config` to your feed before the first com
 |`features-backoffice`|`/backoffice/halls`, `/performances`, `/performances/:id` (price list, put on sale, cancel), `/discount-codes`, `/payments` (refund)|`catalog.halls.manage`, `catalog.performances.manage`, `reservations.discounts.manage`, `payments.read` / `payments.refund`|
 
 Demo: start the stack above, `pnpm build`, open https://localhost:7180 and pick `bob`, `carol` (buyers, `globex-live`) or `alice`
-(back office, `acme-events`). After paying at FakePsp go back to *My orders* (FakePsp has no return URL).
+(back office, `acme-events`). After paying at FakePsp you are back at your order.
 
 ### End-to-end tests (Playwright, `src/e2e`)
 ```bash

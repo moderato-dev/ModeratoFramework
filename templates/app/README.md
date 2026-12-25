@@ -87,6 +87,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 - App users (`--user-scope per-tenant`): who signs in is stored per tenant (`AddIdentityModule` in `Program.cs`, connection string `Identity`, else `Default`) and gets the role `viewer`; roles are given in the app (`/api/moderato/identity`),
   not by the identity provider. Roles: `src/ModeratoApp.Host/AppRoles.cs`; their permissions: there or in `Moderato:Identity:RolePermissions`
   (replace the `example.*` placeholders). `seed` names `admin@<tenant>.example` the first admin of each tenant: run it before the first sign-in.
+  Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: search, filter, block and unblock; one page per user: profile, sign-in methods, roles, sessions and sign-in history; with own roles, `/roles` for roles and their permissions.
 <!--#else -->
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
@@ -139,6 +140,9 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   fake provider. Accounts: create them with `UserManager<IdentityModuleUser>.CreateAsync(user, password)` (your register endpoint, a seed);
   role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions` in `appsettings.json` (the same in every environment). Password reset:
   `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The password check limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
+<!--#if (localUsers) -->
+- Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: block and unblock an account, change its name, give it a one-time password, see its roles, sessions and sign-in history.
+<!--#endif -->
 <!--#if (tenantDb) -->
 - First admin: give the Migrator the secret settings `Moderato:Identity:FirstAdmin:Email` and `Moderato:Identity:FirstAdmin:Password` (12 characters or more; locally: environment variables with `__`) and run it: it adds one account with the role `platform` (manages the tenants at `/tenants`), only while there is none (`AddFirstAdmin` in `DatabaseMigrations.cs`). Sign in, choose an own password, then remove the password from the settings.
 <!--#else -->
@@ -160,7 +164,7 @@ Generated with `--auth none` (ADR-0036): no user sign-in. The host registers onl
 fake provider), so every endpoint of the app's modules allows anonymous access: generate use cases with
 `dotnet new moderato-feature ... --allow-anonymous` (`AllowAnonymous()`, no permission); the convention test `ServingWithoutSignIn`
 fails on one that requires authorization. Framework module endpoints (audit) keep their permission: anonymous callers get 401 (a signed-in user cannot exist). The web
-app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no idle sign-out, no user menu; permission checks in the
+app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no screen lock, no user menu; permission checks in the
 client let everything through. Adding sign-in later: regenerate with `--auth oidc` and copy `Program.cs`, `appsettings*.json`,
 `tools/FakeOidc`, `personas.json`, `main.tsx` and `Layout.tsx`; replace `AllowAnonymous()` with `RequireAuthorization(<permission>)`.
 <!--#endif -->
@@ -211,7 +215,8 @@ dotnet new moderato-module -n Catalog --app ModeratoApp        # in this folder;
 dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product --kind command
 ```
 Moderato packages come from GitHub Packages (`nuget.config`, `.npmrc`; ADR-0013): set `MODERATO_PACKAGES_TOKEN` (a classic PAT with `read:packages`) locally and as a secret pipeline variable. Export it in your shell profile: without it every `pnpm` call warns `Failed to replace env in config: ${MODERATO_PACKAGES_TOKEN}` (the GitHub Packages `.npmrc` reads it). Generated with a local feed: switch the `moderato` source to GitHub Packages and remove its `globalPackagesFolder` before the first commit.
-`renovate.json`: weekly update PRs on `develop` and `hotfix/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. GitHub: install the Renovate app. Azure DevOps: run Renovate from a pipeline (the config is platform neutral). The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a secret: a Mend app repo or org secret on GitHub, `RENOVATE_SECRETS` in the Azure DevOps pipeline (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
+`renovate.json`: weekly update PRs on `develop` and `hotfix/*` (patch only there). One `moderato` group moves the SDK, `Moderato.*`, `@moderato-dev/*` and the devcontainer tag together; its `automerge` stays `false` until you record the risk analysis. Install the Renovate app on GitHub. The Moderato feeds (GitHub Packages, `ghcr.io`) need the read-only `MODERATO_PACKAGES_TOKEN` as a Mend app repo or org secret (the `hostRules` read it). Not yet covered (follow-up): Moderato plugins in the group, and `upgrade` code fixes in the update PR (needs self-hosted Renovate `postUpgradeTasks`).
 
-`azure-pipelines.yml`: build, fast and slow tests, OpenAPI drift, frontend checks; Chromatic, SonarQube and Aikido present but disabled.
+`.github/workflows/ci.yml` (GitHub Actions only for now): on pull requests (not drafts), release tags and by hand: build, fast and slow tests, OpenAPI drift, frontend checks, Bicep lint; the Playwright flows (`src/e2e`) by hand or with the pull request label `e2e`. Secret `MODERATO_PACKAGES_TOKEN`. Other CI systems follow only when they can be proven, chosen through the start CLI.
+`infra/`: Bicep base for Azure App Service (Linux): Log Analytics and Application Insights, plan, web host with a managed identity, Azure SQL with Entra-only sign-in; one `.bicepparam` per environment (`tst`, `acc`, `prd`). `az deployment group create -g <rg> -f infra/main.bicep -p infra/tst.bicepparam`; PSRule for Azure checks it in `security.yml`. Add Key Vault, Service Bus and the rest next to it.
 `.github/workflows/security.yml`: gitleaks, Trivy, PSRule for Azure (Semgrep and ZAP optional via repository variables); triage in `.gitleaksignore`, `.trivyignore`, `ps-rule.yaml`, every entry with reason and expiry. `renovate.json` keeps actions and tools pinned.

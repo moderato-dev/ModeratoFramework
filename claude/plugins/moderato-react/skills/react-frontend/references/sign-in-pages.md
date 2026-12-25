@@ -1,11 +1,11 @@
 # Sign-in pages
 
-`/account`, `/account/connect-refused` and `/sign-in-refused`: a small bundle next to the app (ADR-0069), because a script on the password page can read the password. The [BFF](../../../../moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.md#sign-in-flow) decides the step; the page only shows it.
+`/account…` and `/sign-in-refused`: a small bundle next to the app (ADR-0069), because a script on the password page can read the password. The [BFF](../../../../moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Bff.md#sign-in-flow) decides the step; the page only shows it.
 
 |Part|Where|
 |-|-|
 |Start|`src/web/account/main.tsx`: `startAccount({ appName, languages })`; `account/index.html`|
-|Build|`moderatoAccount()` in `vite.config.ts`: `vite build` also writes `dist/account/` (every script inline, their hashes in `script-hashes.json`). The dev server shows all three addresses; with `UsePath`: `moderatoAccount({ tenantPath: '/t/{tenant}' })`|
+|Build|`moderatoAccount()` in `vite.config.ts`: `vite build` also writes `dist/account/` (every script inline, their hashes in `script-hashes.json`). The dev server shows all addresses; with `UsePath`: `moderatoAccount({ tenantPath: '/t/{tenant}' })`|
 |Host|`AddModeratoFrontend()` serves it with its [strict headers](../../../../moderato-dotnet/skills/packages/references/Moderato.Hosting.md)|
 |Look and texts|The UI adapter and `languages.json` of the app; texts in `en` and `nl` (another language: English)|
 
@@ -16,6 +16,7 @@
 |Password|After the user name|
 |Choose your own password|The password was a one-time one: first admin, invited user|
 |Choose the organisation, give access|An application connects ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md#consent)); only with `connectSteps`|
+|Forgot password (`/account/forgot-password`), new password (`/account/reset-password`), confirm a new address (`/account/confirm-email`)|Local accounts, only with [account mails](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.AccountMail.md): the link on the password page and the links in the mails|
 |Refused (`/sign-in-refused`)|The provider or the sign-in policy let the user not in|
 |Application refused (`/account/connect-refused`)|An application cannot connect and the server may not tell it so: not allowed here, a wrong request, or try again later|
 

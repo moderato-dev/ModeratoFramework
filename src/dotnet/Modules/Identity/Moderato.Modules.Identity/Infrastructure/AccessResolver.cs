@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Identity;
 using Moderato.Authorization;
 using Moderato.Context;
 using Moderato.Modules.Identity.Application;
@@ -19,7 +18,7 @@ namespace Moderato.Modules.Identity.Infrastructure;
 internal sealed class AccessResolver(
     ICurrentUser currentUser,
     IdentityModuleDbContext db,
-    IRolePermissions permissions,
+    KnownRoles roles,
     RoleInheritance inheritance,
     IOptions<PermissionOptions> declared,
     IServiceProvider services
@@ -42,15 +41,14 @@ internal sealed class AccessResolver(
         if (!Guid.TryParse(currentUser.UserId, out var id))
             return new UserAccess([], UnitTree.Empty);
 
-        var rows = await db.AppUserRoles.AsNoTracking()
+        var rows = await db.RolesGiven(roles)
             .Where(row => row.UserId == id && db.Users.Any(user => user.Id == id && user.IsEnabled))
-            .Select(row => new { row.UnitId, row.Role })
             .ToListAsync(ct);
         var grants = new List<RoleGrant>();
         foreach (var role in rows.GroupBy(row => row.Role, StringComparer.Ordinal))
         {
             // An application with an access token never gets more than its own permissions.
-            string[] given = [.. (await permissions.GetAsync([role.Key], ct))
+            string[] given = [.. (await roles.PermissionsOfAsync(role.Key, ct))
                 .Where(permission => currentUser.Principal.IsWithinPermissionLimit(permission))];
             var isInherited = inheritance.IsInherited(role.Key);
             grants.AddRange(role.Select(row => new RoleGrant(

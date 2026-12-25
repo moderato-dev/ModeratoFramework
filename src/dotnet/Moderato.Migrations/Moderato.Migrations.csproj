@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Infrastructure and the host: database migrations per module on FluentMigrator and the app's Migrator.</Description>
+  </PropertyGroup>
   <!--
     For <M>.Database.Migrations and the app's Migrator (ModeratoMigrator) only (ADR-0005): FluentMigrator never reaches the host or another
     production assembly. No reference to EF Core: the scripts are frozen DDL, the schema-vs-model test compares them with

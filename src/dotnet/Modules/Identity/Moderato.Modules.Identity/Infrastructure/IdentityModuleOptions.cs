@@ -11,6 +11,8 @@ namespace Moderato.Modules.Identity.Infrastructure;
 internal sealed class IdentityModuleOptions
 {
     public bool HasUsersPerTenant { get; set; }
+
+    public TimeSpan SignInHistoryKeptFor { get; set; }
 }
 
 // ADR-0062: whose users the tenants see is the app's choice, without a default.

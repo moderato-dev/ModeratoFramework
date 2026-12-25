@@ -252,3 +252,5 @@ static Moderato.Messaging.SendFailure.operator ==(Moderato.Messaging.SendFailure
 ~override Moderato.Messaging.OutboxBacklog.Equals(object obj) -> bool
 ~override Moderato.Messaging.OutboxBacklog.ToString() -> string
 Moderato.Messaging.IOutboxStore.PostponeAsync(System.Collections.Generic.IReadOnlyCollection<System.Guid>! messageIds, System.DateTimeOffset until, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Messaging.IOutboxUnitOfWork
+Moderato.Messaging.IOutboxUnitOfWork.SaveAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

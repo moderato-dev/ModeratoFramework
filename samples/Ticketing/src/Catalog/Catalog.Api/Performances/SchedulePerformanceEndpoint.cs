@@ -44,5 +44,6 @@ public sealed class SchedulePerformanceEndpoint : IEndpoint
                (SchedulePerformanceRequest request) => new() { ["title"] = request.Title })
            .Produces<SchedulePerformanceResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
+           .ProducesProblem(StatusCodes.Status409Conflict)
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 }

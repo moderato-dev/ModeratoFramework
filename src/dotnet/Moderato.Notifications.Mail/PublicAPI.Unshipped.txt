@@ -1,0 +1,105 @@
+#nullable enable
+Moderato.Notifications.Mail.INotificationMailAddresses
+Moderato.Notifications.Mail.INotificationMailAddresses.FindAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.MailRecipient?>!
+Moderato.Notifications.Mail.MailChannel
+Moderato.Notifications.Mail.MailChannel.Key.get -> string!
+Moderato.Notifications.Mail.MailChannel.MailChannel(System.IServiceProvider! services, Moderato.Notifications.Mail.INotificationMailAddresses! addresses, Moderato.Notifications.NotificationTypes! types, Moderato.Notifications.INotificationPolicy! policy, Moderato.Notifications.INotificationTranslator! translator, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Mail.NotificationMailOptions!>! options) -> void
+Moderato.Notifications.Mail.MailChannel.NameKey.get -> string!
+Moderato.Notifications.Mail.MailChannel.SendAsync(Moderato.Notifications.Abstractions.NotificationDelivery! delivery, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Mail.MailChannel.SendAsync(Moderato.Notifications.NotificationDigest! digest, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Mail.NotificationDigestEntry
+Moderato.Notifications.Mail.NotificationDigestEntry.<Clone>$() -> Moderato.Notifications.Mail.NotificationDigestEntry!
+Moderato.Notifications.Mail.NotificationDigestEntry.Body.get -> string!
+Moderato.Notifications.Mail.NotificationDigestEntry.Body.init -> void
+Moderato.Notifications.Mail.NotificationDigestEntry.Deconstruct(out System.Guid NotificationId, out string! Title, out string! Body) -> void
+Moderato.Notifications.Mail.NotificationDigestEntry.Equals(Moderato.Notifications.Mail.NotificationDigestEntry? other) -> bool
+Moderato.Notifications.Mail.NotificationDigestEntry.NotificationDigestEntry(System.Guid NotificationId, string! Title, string! Body) -> void
+Moderato.Notifications.Mail.NotificationDigestEntry.NotificationId.get -> System.Guid
+Moderato.Notifications.Mail.NotificationDigestEntry.NotificationId.init -> void
+Moderato.Notifications.Mail.NotificationDigestEntry.Title.get -> string!
+Moderato.Notifications.Mail.NotificationDigestEntry.Title.init -> void
+Moderato.Notifications.Mail.NotificationDigestMail
+Moderato.Notifications.Mail.NotificationDigestMail.<Clone>$() -> Moderato.Notifications.Mail.NotificationDigestMail!
+Moderato.Notifications.Mail.NotificationDigestMail.Deconstruct(out string! Subject, out System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Mail.NotificationDigestEntry!>! Entries) -> void
+Moderato.Notifications.Mail.NotificationDigestMail.Entries.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Mail.NotificationDigestEntry!>!
+Moderato.Notifications.Mail.NotificationDigestMail.Entries.init -> void
+Moderato.Notifications.Mail.NotificationDigestMail.Equals(Moderato.Notifications.Mail.NotificationDigestMail? other) -> bool
+Moderato.Notifications.Mail.NotificationDigestMail.NotificationDigestMail(string! Subject, System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Mail.NotificationDigestEntry!>! Entries) -> void
+Moderato.Notifications.Mail.NotificationDigestMail.Render(Moderato.Mail.Abstractions.MailContext! context) -> Moderato.Mail.Abstractions.MailContent!
+Moderato.Notifications.Mail.NotificationDigestMail.Subject.get -> string!
+Moderato.Notifications.Mail.NotificationDigestMail.Subject.init -> void
+Moderato.Notifications.Mail.NotificationMail
+Moderato.Notifications.Mail.NotificationMail.<Clone>$() -> Moderato.Notifications.Mail.NotificationMail!
+Moderato.Notifications.Mail.NotificationMail.Actions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.Mail.NotificationMail.Actions.init -> void
+Moderato.Notifications.Mail.NotificationMail.Body.get -> string!
+Moderato.Notifications.Mail.NotificationMail.Body.init -> void
+Moderato.Notifications.Mail.NotificationMail.Deconstruct(out System.Guid NotificationId, out string! Title, out string! Body, out System.Collections.Generic.IReadOnlyList<string!>! Actions) -> void
+Moderato.Notifications.Mail.NotificationMail.Equals(Moderato.Notifications.Mail.NotificationMail? other) -> bool
+Moderato.Notifications.Mail.NotificationMail.NotificationId.get -> System.Guid
+Moderato.Notifications.Mail.NotificationMail.NotificationId.init -> void
+Moderato.Notifications.Mail.NotificationMail.NotificationMail(System.Guid NotificationId, string! Title, string! Body, System.Collections.Generic.IReadOnlyList<string!>! Actions) -> void
+Moderato.Notifications.Mail.NotificationMail.Render(Moderato.Mail.Abstractions.MailContext! context) -> Moderato.Mail.Abstractions.MailContent!
+Moderato.Notifications.Mail.NotificationMail.Title.get -> string!
+Moderato.Notifications.Mail.NotificationMail.Title.init -> void
+Moderato.Notifications.Mail.NotificationMailOptions
+Moderato.Notifications.Mail.NotificationMailOptions.Module.get -> string?
+Moderato.Notifications.Mail.NotificationMailOptions.Module.set -> void
+Moderato.Notifications.Mail.NotificationMailOptions.NotificationMailOptions() -> void
+Moderato.Notifications.Mail.NotificationMailServiceCollectionExtensions
+Moderato.Notifications.Mail.NotificationMailUnsubscribe
+Moderato.Notifications.Mail.NotificationMailUnsubscribe.NotificationMailUnsubscribe(Moderato.Notifications.NotificationTypes! types, Moderato.Notifications.INotificationPolicy! policy, Moderato.Notifications.INotificationPreferenceStore! preferences) -> void
+Moderato.Notifications.Mail.NotificationMailUnsubscribe.UnsubscribeAsync(Moderato.Mail.MailUnsubscription! unsubscription, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Mail.RequiredNotificationMail
+Moderato.Notifications.Mail.RequiredNotificationMail.<Clone>$() -> Moderato.Notifications.Mail.RequiredNotificationMail!
+Moderato.Notifications.Mail.RequiredNotificationMail.Actions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.Mail.RequiredNotificationMail.Actions.init -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.Body.get -> string!
+Moderato.Notifications.Mail.RequiredNotificationMail.Body.init -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.Deconstruct(out System.Guid NotificationId, out string! Title, out string! Body, out System.Collections.Generic.IReadOnlyList<string!>! Actions) -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.Equals(Moderato.Notifications.Mail.RequiredNotificationMail? other) -> bool
+Moderato.Notifications.Mail.RequiredNotificationMail.NotificationId.get -> System.Guid
+Moderato.Notifications.Mail.RequiredNotificationMail.NotificationId.init -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.Render(Moderato.Mail.Abstractions.MailContext! context) -> Moderato.Mail.Abstractions.MailContent!
+Moderato.Notifications.Mail.RequiredNotificationMail.RequiredNotificationMail(System.Guid NotificationId, string! Title, string! Body, System.Collections.Generic.IReadOnlyList<string!>! Actions) -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.Title.get -> string!
+Moderato.Notifications.Mail.RequiredNotificationMail.Title.init -> void
+const Moderato.Notifications.Mail.NotificationMailOptions.SectionName = "Moderato:Notifications:Mail" -> string!
+override Moderato.Notifications.Mail.NotificationDigestEntry.Equals(object? obj) -> bool
+override Moderato.Notifications.Mail.NotificationDigestEntry.GetHashCode() -> int
+override Moderato.Notifications.Mail.NotificationDigestEntry.ToString() -> string!
+override Moderato.Notifications.Mail.NotificationDigestMail.Equals(object? obj) -> bool
+override Moderato.Notifications.Mail.NotificationDigestMail.GetHashCode() -> int
+override Moderato.Notifications.Mail.NotificationDigestMail.ToString() -> string!
+override Moderato.Notifications.Mail.NotificationMail.Equals(object? obj) -> bool
+override Moderato.Notifications.Mail.NotificationMail.GetHashCode() -> int
+override Moderato.Notifications.Mail.NotificationMail.ToString() -> string!
+override Moderato.Notifications.Mail.RequiredNotificationMail.Equals(object? obj) -> bool
+override Moderato.Notifications.Mail.RequiredNotificationMail.GetHashCode() -> int
+override Moderato.Notifications.Mail.RequiredNotificationMail.ToString() -> string!
+static Moderato.Notifications.Mail.NotificationDigestEntry.operator !=(Moderato.Notifications.Mail.NotificationDigestEntry? left, Moderato.Notifications.Mail.NotificationDigestEntry? right) -> bool
+static Moderato.Notifications.Mail.NotificationDigestEntry.operator ==(Moderato.Notifications.Mail.NotificationDigestEntry? left, Moderato.Notifications.Mail.NotificationDigestEntry? right) -> bool
+static Moderato.Notifications.Mail.NotificationDigestMail.Description.get -> string!
+static Moderato.Notifications.Mail.NotificationDigestMail.Kind.get -> Moderato.Mail.Abstractions.MailKind
+static Moderato.Notifications.Mail.NotificationDigestMail.Name.get -> string!
+static Moderato.Notifications.Mail.NotificationDigestMail.operator !=(Moderato.Notifications.Mail.NotificationDigestMail? left, Moderato.Notifications.Mail.NotificationDigestMail? right) -> bool
+static Moderato.Notifications.Mail.NotificationDigestMail.operator ==(Moderato.Notifications.Mail.NotificationDigestMail? left, Moderato.Notifications.Mail.NotificationDigestMail? right) -> bool
+static Moderato.Notifications.Mail.NotificationMail.Description.get -> string!
+static Moderato.Notifications.Mail.NotificationMail.Kind.get -> Moderato.Mail.Abstractions.MailKind
+static Moderato.Notifications.Mail.NotificationMail.Name.get -> string!
+static Moderato.Notifications.Mail.NotificationMail.operator !=(Moderato.Notifications.Mail.NotificationMail? left, Moderato.Notifications.Mail.NotificationMail? right) -> bool
+static Moderato.Notifications.Mail.NotificationMail.operator ==(Moderato.Notifications.Mail.NotificationMail? left, Moderato.Notifications.Mail.NotificationMail? right) -> bool
+static Moderato.Notifications.Mail.NotificationMailServiceCollectionExtensions.AddModeratoNotificationMail(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Notifications.Mail.NotificationMailOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.Notifications.Mail.RequiredNotificationMail.Description.get -> string!
+static Moderato.Notifications.Mail.RequiredNotificationMail.IsRequired.get -> bool
+static Moderato.Notifications.Mail.RequiredNotificationMail.Kind.get -> Moderato.Mail.Abstractions.MailKind
+static Moderato.Notifications.Mail.RequiredNotificationMail.Name.get -> string!
+static Moderato.Notifications.Mail.RequiredNotificationMail.operator !=(Moderato.Notifications.Mail.RequiredNotificationMail? left, Moderato.Notifications.Mail.RequiredNotificationMail? right) -> bool
+static Moderato.Notifications.Mail.RequiredNotificationMail.operator ==(Moderato.Notifications.Mail.RequiredNotificationMail? left, Moderato.Notifications.Mail.RequiredNotificationMail? right) -> bool
+Moderato.Notifications.Mail.MailChannel.CommitAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Mail.NotificationMail.PreferencesTitle.get -> string!
+Moderato.Notifications.Mail.NotificationMail.PreferencesTitle.init -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.PreferencesTitle.get -> string!
+Moderato.Notifications.Mail.RequiredNotificationMail.PreferencesTitle.init -> void
+Moderato.Notifications.Mail.NotificationDigestMail.PreferencesTitle.get -> string!
+Moderato.Notifications.Mail.NotificationDigestMail.PreferencesTitle.init -> void

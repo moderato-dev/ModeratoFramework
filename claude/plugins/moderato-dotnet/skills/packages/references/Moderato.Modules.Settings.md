@@ -34,7 +34,7 @@ Optional module (ADR-0058) that stores the platform and tenant values, limits an
 |Refresh fails|Keeps the last known values, logs, tries again|
 |Correction after a tighter limit|Job `settings.correct-values`, every 5 minutes: changes only values that do not fit, in the scope of their tenant, audited as `system:job:settings.correct-values`, triggered by the admin who asked. Chosen twice before it ran: the last choice counts. A result the settings class refuses is logged and skipped; the value in use stays within the limit|
 |No jobs runtime|The host does not start|
-|Not built|Admin screens (#365)|
+|Admin screens|Built by each module in the settings places of the shell ([settings-screens.md](../../../../moderato-react/skills/react-frontend/references/settings-screens.md))|
 
 ## Secrets in the database
 For a host without a vault. ASP.NET Core Data Protection encrypts the values; its key ring decides how safe they are.

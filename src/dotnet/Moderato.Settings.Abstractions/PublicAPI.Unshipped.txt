@@ -200,3 +200,5 @@ static Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.operator !=(M
 static Moderato.Settings.Abstractions.SettingsErrors.NotChangeable.operator ==(Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? left, Moderato.Settings.Abstractions.SettingsErrors.NotChangeable? right) -> bool
 static Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.operator !=(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? left, Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? right) -> bool
 static Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit.operator ==(Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? left, Moderato.Settings.Abstractions.SettingsErrors.OutsideLimit? right) -> bool
+Moderato.Settings.Abstractions.SettingStateExtensions
+static Moderato.Settings.Abstractions.SettingStateExtensions.ToOrigin<TValue>(this Moderato.Settings.Abstractions.SettingState<TValue>! state) -> Moderato.Contracts.SettingOrigin!

@@ -20,6 +20,7 @@ import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { createDiscountCodeMutation, reservationsQueries } from '@ticketing/api/reservations';
 import { createCodeSchema, percentageMax } from './createCodeSchema.js';
+import { PerformanceSelect } from './PerformanceSelect.js';
 
 export function CreateDiscountCodeForm() {
   const { t } = useTranslation('backoffice');
@@ -31,6 +32,7 @@ export function CreateDiscountCodeForm() {
     defaultValues: {
       code: '',
       percentage: null as number | null,
+      performanceId: null as string | null,
       validFrom: null as string | null,
       validUntil: null as string | null,
       maxRedemptions: null as number | null,
@@ -82,6 +84,14 @@ export function CreateDiscountCodeForm() {
                 maxValue={percentageMax}
                 step={1}
                 testId="code-percentage"
+              />
+            )}
+          </form.Field>
+          <form.Field name="performanceId">
+            {(field) => (
+              <PerformanceSelect
+                {...bindField<string | null>(field)}
+                {...fieldConstraints(schema.shape.performanceId)}
               />
             )}
           </form.Field>

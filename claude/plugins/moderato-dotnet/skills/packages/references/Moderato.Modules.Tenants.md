@@ -8,7 +8,7 @@ A new app: `dotnet new moderato-app … --tenant-catalog database` does all of t
 2. `builder.AddTenantsModule(...)`; its catalog replaces the configured one, before or after `AddModeratoMultiTenancy`. `Moderato:MultiTenancy:Tenants` is then not read: delete it.
 3. Migration: `.AddTenants()` in the app's Migrator ([Moderato.Modules.Tenants.Migrations](Moderato.Modules.Tenants.Migrations.md)).
 4. Audit: add `TenantsModule.ModuleName` to `AuditedModules(...)` ([Moderato.Modules.Audit](Moderato.Modules.Audit.md)).
-5. Give the permissions of [Moderato.Modules.Tenants.Contracts](Moderato.Modules.Tenants.Contracts.md) to platform roles only: `.AddRole("platform", RoleLevels.App, TenantsPermissions.All)`.
+5. Give the permissions of [Moderato.Modules.Tenants.Contracts](Moderato.Modules.Tenants.Contracts.md) to platform roles: `.AddRole("platform", RoleLevels.App, TenantsPermissions.Platform)`; the tenant admin role only `ProfileRead` and `ProfileEdit` (the own organisation); the platform role gets neither (it has no tenant of its own).
 6. Screens: npm package `@moderato-dev/module-tenants` ([below](#screens)).
 
 ## Use
@@ -33,6 +33,9 @@ From the app's own code, alone or with a first admin and own data: `ITenants` ([
 |`QUERY /{tenantId}/users`|`tenants.users.read`|200 `PagedResult<UserListItem>`: the users of that tenant, also of a suspended one; 422 `tenants.users-not-supported` without the identity module's `UseUsersPerTenant()`|
 |`POST /{tenantId}/users/{userId}/disable` · `/enable`|`tenants.users.disable` · `.enable`|204; 422 `identity.last-tenant-admin` (with `ManageRoles`)|
 
+|`GET /current`|`tenants.profile.read`|200 `TenantProfileResponse` (name, contact name, contact email) + `ETag`: the tenant of the request, in tenant scope; never another one; 403 `tenancy.tenant-required` without a tenant (platform request)|
+|`PUT /current` with `If-Match`|`tenants.profile.edit`|200; name and contact; the slug stays (only the platform renames); 400 `tenants.contact-invalid`, 412|
+
 No endpoint lists the users of all tenants, and the rest of a tenant's data stays closed for the platform.
 
 ## Screens
@@ -40,9 +43,10 @@ No endpoint lists the users of all tenants, and the rest of a tenant's data stay
 
 |Export|Where|
 |-|-|
-|`tenantsFeature`, `tenantsMessages`|`features` and `featureMessages`: `/tenants` (list, search, status) and `/tenants/<id>` (its users, block and unblock), menu entry included|
+|`tenantsFeature`, `tenantsMessages`|`features` and `featureMessages`: `/tenants` (list, search, status) and `/tenants/<id>` (its users: search, status, last sign-in, block and unblock), menu entry included|
 |`<TenantChooser>{start page}</TenantChooser>`|The route `/`: the platform administrator chooses a tenant, everybody else sees the start page|
 |`<TenantSwitcher />`|The layout: to another tenant without signing out; nothing for others|
+|`organisationSettingsSection`|`tenantSettings([organisationSettingsSection, …])`: name and contact of the own organisation at `/settings/organisation`; read-only without `tenants.profile.edit`|
 |`useIsPlatformAdmin()`|Own screens|
 
 - Choosing a tenant opens its management page, never its data. Without `tenants.users.read` the screens do not mention users: leave it out of the role in an app that keeps no users.

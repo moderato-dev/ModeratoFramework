@@ -45,6 +45,7 @@ export const Heading: Story = { render: () => <ContractDocs name="Heading" /> };
 export const Text: Story = { render: () => <ContractDocs name="Text" /> };
 export const EmptyState: Story = { render: () => <ContractDocs name="EmptyState" /> };
 export const PageHeader: Story = { render: () => <ContractDocs name="PageHeader" /> };
+export const SectionLayout: Story = { render: () => <ContractDocs name="SectionLayout" /> };
 export const Table: Story = { render: () => <ContractDocs name="Table" /> };
 export const Tree: Story = { render: () => <ContractDocs name="Tree" /> };
 export const SidePanel: Story = { render: () => <ContractDocs name="SidePanel" /> };

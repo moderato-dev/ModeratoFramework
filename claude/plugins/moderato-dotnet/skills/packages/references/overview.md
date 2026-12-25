@@ -2,6 +2,16 @@
 
 Small packages, each with one job and only the dependencies of its layer. `Moderato.Layer.*` packages bundle them per layer for a quick start; replace a layer package by its parts when a project needs control. Versions always come from `Moderato.Sdk`. Every package has a doc `<Package>.md` in this folder (also its nupkg README).
 
+## Namespaces
+The namespace is the package name, extension methods included (`AddModeratoJobs` → `using Moderato.Jobs;`). Find the type in the tables below or in `<Package>.md`: its package is the `using`. A layer package has no types: use the namespace of the part. Exceptions:
+
+|Package|Namespace|
+|-|-|
+|`Moderato.StronglyTypedValues`: JSON converter bases|`Moderato.StronglyTypedValues.Json`|
+|`Moderato.Modules.<Name>` (not AuthorizationServer: its package name): its builder, tables and stored user (`IdentityModuleBuilder`, `AuditTables`)|`Moderato.Modules.<Name>.Infrastructure`|
+|`Moderato.Modules.<Name>.Migrations`: `AddAudit()`, `AddIdentity()`, … on the Migrator|`Moderato.Migrations`|
+|`Moderato.Modules.AuthorizationServer.KeyVault`|`Moderato.Modules.AuthorizationServer`|
+
 ## Build tooling (outside the levels)
 |Package|Contents|Depends on|
 |-|-|-|
@@ -19,7 +29,7 @@ A package depends only on lower levels. The suffix shows the project layer: `.Pr
 |`Moderato.Results`|`Result<T, TError>`, `Result<TError>`, `DomainError`, error kinds (`NotFoundError`, `RuleViolationError`, …), `ConcurrencyConflictError`, `StaleVersionError`|
 |`Moderato.StronglyTypedValues`|`[StronglyTypedId]`, `IStronglyTypedValue<TSelf, TValue>`, `IId<TSelf, TValue>`, `IStronglyTypedValueCatalog`, `IStronglyTypedValueVisitor`, `AddStronglyTypedValues`, `[ValueObject<TValue>]`, `IValueObject`, JSON converter bases|
 |`Moderato.StronglyTypedValues.Generators`|Per ID: `IParsable`, `IId` implementation, `[JsonConverter]`; per value object: `Create`, `TryCreate`, `From`, parsing, `[JsonConverter]`; per assembly: `<Module>StronglyTypedValues.Catalog`|
-|`Moderato.Contracts`|`PageRequest`, `PagedResult`, `SortDirection`|
+|`Moderato.Contracts`|`PageRequest`, `PagedResult`, `SortDirection`, `SettingOrigin`|
 |`Moderato.Localization.Generators`|Translation keys from `DomainError`, `MODL0xx` analyzer for locale files|
 |`Moderato.MultiTenancy.Primitives`|`TenantId` (GUID, the key), `TenantSlug` (readable name), `InvalidTenantSlugError`; opt-in|
 |`Moderato.Units.Primitives`|`Unit`, `Unit<TParent>` (base of the app's unit types), `UnitId`; opt-in|
@@ -48,6 +58,9 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Files.Abstractions`|`FileUpload`, `IFiles`, `IFileUploads`, file errors: what a module's Application sees; opt-in|
 |`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
+|`Moderato.Mail.Abstractions` · `Moderato.Mail`|`IMail` builder, `IMailTemplate`, `MailSender`, `IMailTransport` · sending: current text, language, sender profiles, throttling per tenant and provider; opt-in (ADR-0070)|
+|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `.Mail` · `.Push` · `AspNetCore.Notifications`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; mail channel with summary mails; web push channel; opt-in (ADR-0071)|
+|`Moderato.WebPush`|Encrypts, signs (VAPID) and sends web push messages; no packages besides .NET; the push channel uses it (ADR-0071)|
 
 ## Level 2: integrations that bind a technology
 Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metadata, module group) and `Moderato.Localization` (translated problems).
@@ -82,8 +95,13 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |-|-|
 |`Moderato.Modules.Audit.Contracts` · `Moderato.Modules.Audit` · `.Migrations`|Reusable audit module (ADR-0004): `QUERY /api/moderato/audit/records` types · the module · its migrations (for the app's Migrator); the wire contract it consumes lives in `Auditing.Primitives`|
 |`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited; secrets encrypted in its database (opt-in) · its migrations (for the app's Migrator)|
+|`Moderato.Modules.Identity.AccountMail`|Opt-in: forgot password and email change with re-verification by mail for local accounts ([page](Moderato.Modules.Identity.AccountMail.md))|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
+|`Moderato.Mail.Templates` · `Moderato.AspNetCore.Mail`|Markdown mails with sandboxed Fluid placeholders in a code-owned master layout, building blocks, model contracts · the one-click unsubscribe endpoint (ADR-0070)|
+|`Moderato.Mail.Smtp` · `Moderato.Mail.AzureCommunication`|Mail providers, one chosen by the app: SMTP (MailKit, Mailpit in dev) · Azure Communication Services (managed identity) (ADR-0070)|
+|`Moderato.Mail.Messaging` · `Moderato.Modules.Mail` · `.Migrations`|Queues mail through a module's outbox, encrypted (Data Protection) · central mail module (ADR-0070): send job with retries, list of failed mails, schema `mail` · its migrations|
+|`Moderato.Modules.MailTemplates` · `.Migrations`|Optional: admins change the Markdown text of mails per language, platform and tenant, with versions, preview and test mail (ADR-0070) · its migrations|
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 |`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
@@ -116,6 +134,9 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/generators`|`turbo gen moderato-feature`|
 |`@moderato-dev/ui-story-tests` (not published)|Every story in Chromium, light and dark: axe + approved screenshot (ADR-0060)|
 |`@moderato-dev/size-budget`|Gzipped bundle budgets that fail the build|
+|`@moderato-dev/module-identity`|Screens of the identity module: the users an administrator manages, one page per user, and the roles with their permissions as a tree ([page](Moderato.Modules.Identity.md#screen))|
+|`@moderato-dev/module-authorization-server`|Applications, connections and personal keys for admins and on the account page, and which AI products may connect ([page](Moderato.Modules.AuthorizationServer.Screens.md))|
+|`@moderato-dev/module-mail-templates`|Screens for admins to change the texts of mails ([page](Moderato.Modules.MailTemplates.md#screens))|
 |`@moderato-dev/module-tenants`|Screens of the tenant module for the platform administrator ([page](Moderato.Modules.Tenants.md#screens))|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

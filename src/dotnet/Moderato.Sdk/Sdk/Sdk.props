@@ -40,6 +40,9 @@
     <CustomAfterDirectoryBuildTargets Condition="'$(CustomAfterDirectoryBuildTargets)' == ''">$(MSBuildThisFileDirectory)Moderato.Project.targets</CustomAfterDirectoryBuildTargets>
   </PropertyGroup>
 
+  <!-- Third-party versions the framework and its apps share (pins included): an app never copies them (#53). -->
+  <Import Project="Moderato.ThirdParty.props" />
+
   <!-- Moderato packages always match the SDK. Never repeat them in Directory.Packages.props. -->
   <ItemGroup>
     <PackageVersion Include="Moderato.Analyzers" Version="$(ModeratoVersion)" />
@@ -80,6 +83,8 @@
     <PackageVersion Include="Moderato.AspNetCore.Files" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Units" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Mcp" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Mail" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Notifications" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
@@ -107,6 +112,11 @@
     <PackageVersion Include="Moderato.Modules.AuthorizationServer" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.AuthorizationServer.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Modules.AuthorizationServer.KeyVault" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Mail" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Mail.Migrations" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.Identity.AccountMail" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.MailTemplates" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Modules.MailTemplates.Migrations" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Integration" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Testing.Architecture" Version="$(ModeratoVersion)" />
@@ -136,5 +146,18 @@
     <PackageVersion Include="Moderato.Units.Primitives" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Units" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Units.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.Messaging" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.Smtp" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.AzureCommunication" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.Templates" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Messaging" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Inbox" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Mail" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Push" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.WebPush" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

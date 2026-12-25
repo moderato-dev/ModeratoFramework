@@ -26,6 +26,33 @@ export interface UiMessages {
     remove: string;
   };
   toast: { region: string; dismiss: string };
+  /** `MarkdownEditor`: the editor itself is named by the label of the field. */
+  markdownEditor: {
+    toolbar: string;
+    bold: string;
+    italic: string;
+    strikethrough: string;
+    code: string;
+    heading: string;
+    bulletList: string;
+    orderedList: string;
+    taskList: string;
+    quote: string;
+    codeBlock: string;
+    table: string;
+    link: string;
+    /** Asked when a link is added; the answer is the web address. */
+    linkAddress: string;
+    loading: string;
+  };
+  templateField: {
+    /** Button that opens the list of fields. */
+    insertField: string;
+    /** Name of the list of fields. */
+    fields: string;
+    /** Announced while the user types a field. */
+    found: (count: number) => string;
+  };
   breadcrumbs: { label: string };
   /** `Breadcrumb`; `breadcrumbs` is the trail above a page title (`PageHeader`). */
   breadcrumb: {
@@ -70,6 +97,28 @@ export const defaultUiMessages: UiMessages = {
     remove: 'Remove',
   },
   toast: { region: 'Notifications', dismiss: 'Dismiss' },
+  markdownEditor: {
+    toolbar: 'Formatting',
+    bold: 'Bold',
+    italic: 'Italic',
+    strikethrough: 'Strikethrough',
+    code: 'Code',
+    heading: 'Heading',
+    bulletList: 'Bulleted list',
+    orderedList: 'Numbered list',
+    taskList: 'Task list',
+    quote: 'Quote',
+    codeBlock: 'Code block',
+    table: 'Table',
+    link: 'Link',
+    linkAddress: 'Web address of the link',
+    loading: 'Loading the editor…',
+  },
+  templateField: {
+    insertField: 'Insert a field',
+    fields: 'Fields',
+    found: (count) => (count === 1 ? '1 field' : `${count} fields`),
+  },
   breadcrumbs: { label: 'Breadcrumbs' },
   breadcrumb: {
     label: 'Where you are',

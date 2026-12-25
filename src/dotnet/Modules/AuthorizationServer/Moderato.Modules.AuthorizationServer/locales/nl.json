@@ -1,0 +1,4 @@
+{
+  "authorization-server.application-connected.body": "{application} ({clientId}) kan de app nu als jou gebruiken. Was jij dit niet? Beëindig de verbinding op je accountpagina.",
+  "authorization-server.application-connected.title": "{application} is verbonden met je account"
+}

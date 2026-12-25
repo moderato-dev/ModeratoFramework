@@ -29,6 +29,7 @@ public union OpenAccountError(
 ```
 - Handler: `if (opened.IsFailure)` + newline + `return (OpenAccountError)opened.Error;` (the widening operator); other errors: `(OpenAccountError)name.Error`.
 - Union → union only through the widening operator, never an inline `switch` in a handler: after `x is { } broken` on a nullable union, CA1508 calls every inline arm "always true" (a false positive); `return (OpenAccountError)broken;` is clean.
+- "No error" as a nullable union (`OpenAccountRuleError?`): `if (isAllowed)` + newline + `return null;`, then `return new CustomerErrors.Blocked(id);`. Never `isAllowed ? null : new CustomerErrors.Blocked(id)` (CS8604): the `null` becomes a union around nothing, so `HasValue` is true; `!` hides that bug. In an expression, cast the case to the nullable union: `isAllowed ? null : (OpenAccountRuleError?)new CustomerErrors.Blocked(id)`.
 - Add `ConcurrencyConflictError` to a union only when the use case saves an existing aggregate; a use case that creates cannot conflict (`OpenAccountError` has none). It can violate a unique index: repository `AddAsync` returns that error ([data-access.md](data-access.md#repositories)).
 
 ## Domain errors

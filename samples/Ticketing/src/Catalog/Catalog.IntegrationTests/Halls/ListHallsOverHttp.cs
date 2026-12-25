@@ -1,9 +1,9 @@
 using System.Net;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
+using Catalog.Domain.Shared;
 using Catalog.IntegrationTests.Fixtures;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
+using Catalog.Module;
 using Moderato.Contracts;
 using Moderato.Testing.Integration;
 
@@ -88,8 +88,12 @@ public sealed class ListHallsOverHttp(
     [Fact]
     public async Task When_the_store_fails_the_caller_gets_a_generic_500_with_a_trace_id_and_no_details()
     {
-        using var failing = api.Factory.WithWebHostBuilder(host => host.ConfigureTestServices(services =>
-            services.AddScoped<IHallReadStore>(_ => new FailingHallReadStore())));
+        await using var failing = await ModuleHostBuilder.For<CatalogModule>()
+            .WithConnectionString(CatalogNames.ConnectionStringName, api.Database.ConnectionString)
+            .WithTenants(CatalogApi.Acme)
+            .ConfigureServices(CatalogApi.AddUnitResolution)
+            .ReplaceService<IHallReadStore>(new FailingHallReadStore())
+            .StartAsync(TestContext.Current.CancellationToken);
         using var reader = failing.CreateClientAs(
             user => user.WithId("reader").InTenant(CatalogApi.Acme).WithPermissions("catalog.read"));
 

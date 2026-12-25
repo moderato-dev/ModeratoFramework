@@ -140,6 +140,8 @@ export interface AuditMessages {
   'audit.security.signed-out': NoParameters;
   /** Signed out everywhere */
   'audit.security.signed-out-everywhere': NoParameters;
+  /** Ended {count, plural, one {# own session} other {# own sessions}} */
+  'audit.security.sessions-ended': { count: number };
   /** Sign-in failed: {reason} */
   'audit.security.sign-in-failed': { reason: string | number | boolean | null };
   /** the user is blocked */
@@ -226,8 +228,44 @@ export interface AuditMessages {
   'audit.identity.user-disabled': NoParameters;
   /** Unblocked a user */
   'audit.identity.user-enabled': NoParameters;
+  /** Signed a user out everywhere */
+  'audit.identity.user-sessions-ended': NoParameters;
+  /** Ended a session of a user */
+  'audit.identity.user-session-ended': NoParameters;
+  /** Changed the own profile */
+  'audit.identity.own-profile-changed': NoParameters;
+  /** Changed the own password */
+  'audit.identity.own-password-changed': NoParameters;
+  /** Signed out everywhere */
+  'audit.identity.own-sessions-ended': NoParameters;
+  /** Ended an own session */
+  'audit.identity.own-session-ended': NoParameters;
+  /** Changed the own avatar */
+  'audit.identity.own-avatar-changed': NoParameters;
+  /** Removed the own avatar */
+  'audit.identity.own-avatar-removed': NoParameters;
+  /** Changed the profile of a user */
+  'audit.identity.user-edited': NoParameters;
+  /** Gave a user a one-time password */
+  'audit.identity.one-time-password-set': NoParameters;
+  /** Asked for a new password by mail */
+  'audit.identity.password-reset-requested': NoParameters;
+  /** Chose a new password with a mailed link */
+  'audit.identity.password-reset': NoParameters;
+  /** Asked to change the email address */
+  'audit.identity.email-change-requested': NoParameters;
+  /** Changed the email address with a mailed link */
+  'audit.identity.email-changed': NoParameters;
+  /** Changed the text of a mail */
+  'audit.mail-templates.text-changed': NoParameters;
+  /** Went back to the original text of a mail */
+  'audit.mail-templates.text-reset': NoParameters;
+  /** Sent a test mail to themselves */
+  'audit.mail-templates.test-sent': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
+  /** Changed the profile of the tenant */
+  'audit.tenants.profile-changed': NoParameters;
   /** Renamed a tenant */
   'audit.tenants.renamed': NoParameters;
   /** Suspended the tenant */
@@ -240,16 +278,28 @@ export interface AuditMessages {
   'audit.tenants.user-disabled': NoParameters;
   /** Unblocked a user of the tenant */
   'audit.tenants.user-enabled': NoParameters;
+  /** Ended the connection of an application */
+  'audit.authorization-server.connection-ended': NoParameters;
+  /** Ended every connection of an application */
+  'audit.authorization-server.connections-ended': NoParameters;
+  /** Revoked a personal key */
+  'audit.authorization-server.personal-key-revoked': NoParameters;
+  /** Changed which AI products may connect */
+  'audit.authorization-server.mcp-clients-changed': NoParameters;
   /** File */
   'audit.entity.file': NoParameters;
   /** User */
   'audit.entity.user': NoParameters;
+  /** Profile */
+  'audit.entity.user-profile': NoParameters;
   /** Role */
   'audit.entity.role': NoParameters;
   /** Role of user */
   'audit.entity.role-assignment': NoParameters;
   /** Tenant administrator */
   'audit.entity.named-tenant-admin': NoParameters;
+  /** Mail text */
+  'audit.entity.mail-text': NoParameters;
   /** Tenant */
   'audit.entity.tenant': NoParameters;
   /** Short name of tenant */
@@ -274,6 +324,12 @@ export interface AuditMessages {
   'audit.field.role-assignment.unitId': NoParameters;
   /** Email */
   'audit.field.named-tenant-admin.email': NoParameters;
+  /** Mail */
+  'audit.field.mail-text.mailType': NoParameters;
+  /** Language */
+  'audit.field.mail-text.language': NoParameters;
+  /** Version */
+  'audit.field.mail-text.number': NoParameters;
   /** Name */
   'audit.field.tenant.name': NoParameters;
   /** Short name */

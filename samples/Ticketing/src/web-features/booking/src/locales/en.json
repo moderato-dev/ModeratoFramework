@@ -80,6 +80,7 @@
   "orders.title": "My orders",
   "orders.description": "Your orders and their status.",
   "orders.caption": "My orders",
+  "orders.column.performance": "Performance",
   "orders.column.order": "Order",
   "orders.column.placed": "Placed",
   "orders.column.tickets": "Tickets",

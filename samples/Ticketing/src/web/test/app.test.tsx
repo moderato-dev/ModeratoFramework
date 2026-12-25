@@ -10,7 +10,7 @@ import {
   ShellProvider,
 } from '@moderato-dev/shell';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,10 +19,11 @@ import { features } from '../src/features.js';
 import { createAppI18n } from '../src/i18n.js';
 import { Layout } from '../src/Layout.js';
 
-async function renderApp(path: string, language = 'en') {
+async function renderApp(path: string, language = 'en', unitPaths?: string[]) {
   const config = parseRuntimeConfig({
     apiBaseUrl: 'http://localhost',
     bffBaseUrl: 'http://localhost',
+    ...(unitPaths ? { unitPaths } : {}),
   });
   const assign = vi.fn();
   const auth = createBffAuth({
@@ -59,6 +60,35 @@ describe('The app', () => {
     );
     expect(screen.getByTestId('navigation')).toHaveAccessibleName('Main');
     expect(screen.getByTestId('user-name')).toHaveTextContent('Test User');
+  });
+
+  it('shows the venue of the address in the header, to switch to another', async () => {
+    window.history.pushState({}, '', '/v/city-theatre/');
+    server.use(
+      http.get('http://localhost/api/moderato/units/current', () =>
+        HttpResponse.json({
+          levels: [
+            {
+              unitType: 'venue',
+              id: '0197a3a0-0000-7000-8000-0000000000e1',
+              slug: 'city-theatre',
+              name: 'City Theatre',
+              isArchived: false,
+              hasList: true,
+            },
+          ],
+        }),
+      ),
+    );
+    try {
+      await renderApp('/', 'en', ['/v/{venue}']);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('units')).toHaveTextContent('City Theatre');
+      });
+    } finally {
+      window.history.pushState({}, '', '/');
+    }
   });
 
   it('speaks the user language', async () => {
@@ -111,8 +141,45 @@ describe('A user without a tenant', () => {
     await renderApp('/');
 
     expect(await screen.findByTestId('tenant-acme-events')).toHaveTextContent('Acme Events');
-    expect(screen.getByTestId('tenant-switcher')).toBeInTheDocument();
+    expect(await screen.findByTestId('tenant-switcher')).toBeInTheDocument();
     expect(screen.getByTestId('nav-tenants')).toHaveTextContent('Organisations');
+  });
+});
+
+describe('The settings', () => {
+  it('has a place for the platform and one for the organisation, each for its own admin', async () => {
+    const petra: BffUserResponse = {
+      sub: 'p',
+      name: 'Petra',
+      permissions: ['reservations.settings.manage-platform'],
+      logoutUrl: '/bff/logout?sid=p',
+    };
+    server.use(http.get('*/bff/user', () => HttpResponse.json(petra)));
+    await renderApp('/platform-settings', 'nl');
+
+    expect(await screen.findByTestId('settings-orders')).toHaveTextContent('Bestellingen');
+    expect(screen.getByTestId('nav-platform-settings')).toHaveTextContent('Platforminstellingen');
+    expect(screen.queryByTestId('nav-settings')).not.toBeInTheDocument();
+  });
+});
+
+describe('The admin area', () => {
+  it('lists the screens the admin may open, and no others', async () => {
+    const tessa: BffUserResponse = {
+      sub: 't',
+      name: 'Tessa',
+      permissions: ['identity.users.read', 'tenants.profile.read'],
+      logoutUrl: '/bff/logout?sid=t',
+    };
+    server.use(http.get('*/bff/user', () => HttpResponse.json(tessa)));
+    await renderApp('/admin', 'nl');
+
+    expect(await screen.findByTestId('admin-users')).toHaveTextContent('Gebruikers');
+    expect(screen.getByTestId('admin-settings')).toHaveTextContent('Instellingen');
+    expect(screen.getByTestId('admin-settings')).toHaveTextContent('Naam, contact en bestellingen');
+    expect(screen.getByTestId('admin-settings-open')).toHaveAttribute('href', '/settings');
+    expect(screen.queryByTestId('admin-roles')).not.toBeInTheDocument();
+    expect(screen.getByTestId('nav-admin')).toHaveTextContent('Beheer');
   });
 });
 

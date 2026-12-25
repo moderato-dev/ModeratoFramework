@@ -56,7 +56,7 @@ public sealed class PuttingAPerformanceOnSaleReachesSubscribers(
             Headers = row.HeaderValues.ToDictionary(),
             PartitionKey = row.PartitionKey,
         };
-        var pump = api.Factory.Services.GetRequiredService<IMessagePump>();
+        var pump = api.Services.GetRequiredService<IMessagePump>();
 
         var subscription = $"{CatalogApi.ProbeModule}.{PerformanceCancelledIntegrationEvent.MessageType}";
 

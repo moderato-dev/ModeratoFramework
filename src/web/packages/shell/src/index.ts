@@ -47,7 +47,7 @@ export { FileUploadsField, type FileUploadsFieldProps } from './file-uploads-fie
 export { UnitBreadcrumb, type UnitBreadcrumbProps } from './unit-breadcrumb.js';
 export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
-export { lazyPage } from './lazy-page.js';
+export { lazyPage, loadFile } from './lazy-page.js';
 export { ProblemView } from './problem-view.js';
 export {
   bindCheckbox,
@@ -62,13 +62,8 @@ export {
 export { createSessionWatch, type SessionWatch, type SessionWatchOptions } from './session.js';
 export { sessionChannelName, type SessionChannel, type SessionMessage } from './session-channel.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
-export { useIdleTimeout, type IdleTimeoutOptions } from './idle.js';
-export {
-  defaultShellMessages,
-  describeError,
-  type FormatMessageKey,
-  type ShellMessages,
-} from './messages.js';
+export { describeError, type FormatMessageKey } from './describe-error.js';
+export { defaultShellMessages, type ShellMessages } from './messages.js';
 export {
   createAppRouter,
   defineFeature,
@@ -80,8 +75,25 @@ export {
   type Feature,
   type LayoutComponent,
   type NavigationItem,
+  type RequiredPermission,
   type ShellRouterContext,
 } from './routing.js';
+export { AccountSections, type AccountSection } from './account-sections.js';
+export { adminArea, type AdminPart } from './admin/admin-area.js';
+export {
+  platformSettings,
+  tenantSettings,
+  type SettingsSection,
+} from './settings/settings-features.js';
+export {
+  SecretSettingField,
+  type SecretSettingFieldProps,
+} from './settings/secret-setting-field.js';
+export {
+  useSettingChoice,
+  useSettingField,
+  type SettingOrigin,
+} from './settings/use-setting-field.js';
 export {
   listDefaults,
   listSearch,
@@ -116,4 +128,17 @@ export {
   type TelemetryEvent,
   type TelemetrySink,
 } from './telemetry.js';
+export { useDebounced } from './use-debounced.js';
 export { useSidePanel, type SidePanelState } from './use-side-panel.js';
+export { NotificationBell } from './notifications/notification-bell.js';
+export { NotificationInbox } from './notifications/notification-inbox.js';
+export { NotificationDetail } from './notifications/notification-detail.js';
+export { PushToggle } from './notifications/push-toggle.js';
+export { usePushSubscription } from './notifications/push-subscription.js';
+export type { PushState } from './notifications/push-subscription.js';
+export { notificationsFeature } from './notifications/notifications-feature.js';
+export type { NotificationTargets } from './notifications/notification-targets.js';
+export { notificationDetailPath } from './notifications/inbox-api.js';
+export { useNotification } from './notifications/use-notification.js';
+export { useInbox, useInboxState } from './notifications/use-inbox.js';
+export type { InboxItem, InboxPage, InboxState } from './notifications/inbox-api.js';

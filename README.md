@@ -24,7 +24,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 |Project template (copyable files)|`templates/project/`|Built|
 |Version sync, docs check, AI index, changelog|`scripts/`, `llms.txt` (made at a release, attached to it), `CHANGELOG.md`|Built|
 |Skill evals|`claude/EVALS.md`|Built|
-|CI|`.github/workflows/` (CI on ready PRs; on demand: nightly slow tests + smoke gates + Ticketing, evals, E2E), Dependabot; apps: `templates/app/azure-pipelines.yml`|Framework CI on GitHub Actions; the app template's Azure Pipelines file has not run|
+|CI|`.github/workflows/` (CI on ready PRs; on demand: nightly slow tests + smoke gates + Ticketing, evals, E2E), Dependabot; apps: `templates/app/.github/workflows/ci.yml`, `infra/`, `.github/pull_request_template.md`|Framework CI on GitHub Actions; the app template's GitHub Actions CI, security (PSRule on `infra/`) and Bicep have not run|
 |Docs site, remote MCP (ADR-0016)|—|Planned|
 
 ## Not yet verified
@@ -33,7 +33,7 @@ Opinionated framework for business apps on .NET 11, React and Azure. Everything 
 - The BFF is not tested against Entra.
 - Hangfire with several processes.
 - `dotnet publish` with the frontend.
-- The app template's Azure Pipelines file has not run.
+- The app template's `ci.yml` and `security.yml` (PSRule on `infra/`) and `infra/main.bicep` have not run on GitHub or in Azure.
 
 ## Principles
 1. Platform first: standard .NET / ASP.NET Core / React; nothing paid by default.

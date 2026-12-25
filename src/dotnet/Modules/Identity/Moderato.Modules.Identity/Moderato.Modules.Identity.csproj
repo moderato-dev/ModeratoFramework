@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the identity module, with the app users of oidc and persona sign-ins and the in-app accounts of local.</Description>
+  </PropertyGroup>
   <!--
     The identity module (ADR-0062): ASP.NET Core Identity on EF Core (SQL Server) in schema `identity` stores the app users of
     every sign-in scheme; its migrations are in Moderato.Modules.Identity.Migrations.
@@ -38,7 +41,13 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
   </ItemGroup>
+  <!-- Avatars (AddAccountPage). -->
   <ItemGroup>
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Files/Moderato.EntityFrameworkCore.Files.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.AccountMail" />
     <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />
   </ItemGroup>
 </Project>

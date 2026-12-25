@@ -1,6 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
@@ -19,8 +21,15 @@ public sealed class KeepingATenantAdmin(
         await using var app = await StartAsync();
         using var first = await app.SignInAsync("last-first", TestTenants.Acme, "admin");
 
+        using var deputy = await app.SignInAsync("last-deputy");
+        var own = await first.CreateAsync(
+            "Deputy",
+            [.. IdentityPermissions.All, IdentityApp.ReadAccounts, IdentityApp.OpenAccounts]);
+        using var given = await first.AssignAsync(deputy.Id, own.Role);
+        await app.SignInAgainAsync(deputy);
+
         using var removed = await first.RemoveAsync(first.Id, "admin");
-        using var disabled = await first.SwitchUserAsync(first.Id, "disable");
+        using var disabled = await deputy.SwitchUserAsync(first.Id, "disable");
         await using var scope = InAcme(app);
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
         var user = (await users.FindByIdAsync(first.Id.ToString()))!;
@@ -41,7 +50,6 @@ public sealed class KeepingATenantAdmin(
         using var back = await app.SignInAsync("last-first", TestTenants.Acme);
         using var swapped = await back.RemoveAsync(second.Id, "admin");
         await swapped.AssertStatusAsync(HttpStatusCode.NoContent);
-        using var cleaned = await second.SwitchUserAsync(second.Id, "disable");
     }
 
     [Fact]

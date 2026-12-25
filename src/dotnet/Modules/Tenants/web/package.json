@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/tenants.json --output src/api/generated && moderato-i18n generate --namespace tenants",
+    "generate": "prettier --write openapi/tenants.json && moderato-api generate --input openapi/tenants.json --output src/api/generated && moderato-i18n generate --namespace tenants",
     "build": "moderato-api check --input openapi/tenants.json --output src/api/generated && moderato-i18n check --namespace tenants && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace tenants --sources src",
@@ -26,6 +26,7 @@
     "@moderato-dev/i18n": "workspace:*",
     "@moderato-dev/shell": "workspace:*",
     "@moderato-dev/ui-contracts": "workspace:*",
+    "@tanstack/react-form": "^1.33.0",
     "@tanstack/react-query": "^5.108.0",
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.0.0",
@@ -39,6 +40,7 @@
     "@moderato-dev/tsconfig": "workspace:*",
     "@moderato-dev/ui-contracts": "workspace:*",
     "@moderato-dev/ui-tailwind": "workspace:*",
+    "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
     "@testing-library/dom": "10.4.2",

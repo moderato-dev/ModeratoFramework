@@ -75,6 +75,9 @@ public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
             scope.ServiceProvider.GetRequiredKeyedService<IInboxStore>(Module));
     }
 
+    public IOutboxUnitOfWork UnitOfWorkOf(OrdersDbContext db) =>
+        _scopes[db].ServiceProvider.GetRequiredKeyedService<IOutboxUnitOfWork>(Module);
+
     public Task CommitAsync(IOutboxStore store) =>
         _scopes[store].ServiceProvider.GetRequiredService<OrdersDbContext>().SaveChangesAsync(
             TestContext.Current.CancellationToken);

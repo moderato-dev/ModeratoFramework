@@ -4,8 +4,9 @@ namespace Moderato.Modules.AuthorizationServer;
 /// The maximum lifetimes are read again for every token, so a change counts from the next one.</summary>
 public sealed class AuthorizationServerOptions
 {
-    /// <summary>How long a token check may be remembered; zero: every call is checked. Required, no default: it is the
-    /// longest time a blocked user or a revoked token goes on.</summary>
+    /// <summary>How long the user and permissions of a token may be remembered; zero: every call checks them. Required,
+    /// no default: it is the longest time a lost role goes on. An ended connection or a revoked token stops at the next
+    /// call, whatever this is.</summary>
     public TimeSpan? RememberTokenCheckFor { get; set; }
 
     /// <summary>The app's maximum lifetimes. All are required, no default.</summary>
@@ -20,6 +21,13 @@ public sealed class AuthorizationServerOptions
 
     /// <summary>Clients that register themselves.</summary>
     public SelfRegistrationOptions SelfRegistration { get; set; } = new();
+
+    /// <summary>The longest a personal key may live; every key has an expiry. Default 365 days.</summary>
+    public TimeSpan PersonalKeyMaximumLifetime { get; set; } = TimeSpan.FromDays(365);
+
+    /// <summary>What a tenant allows for personal keys, per tenant ID; it can only tighten the app's limits.</summary>
+    public IDictionary<string, PersonalKeyTenantLimits> TenantPersonalKeys { get; } =
+        new Dictionary<string, PersonalKeyTenantLimits>(StringComparer.OrdinalIgnoreCase);
 
     internal bool HasCertificates { get; set; }
 }
@@ -51,4 +59,20 @@ public sealed class MaximumTokenLifetimes
     /// <summary>The longest a client stays connected while it does not refresh; every refresh starts it
     /// again.</summary>
     public TimeSpan? UnusedRefreshToken { get; set; }
+}
+
+/// <summary>What a tenant allows for personal keys: it can switch keys off, allow fewer permission groups and shorten
+/// the lifetime, never widen what the app allows. It counts for existing keys too.</summary>
+public sealed class PersonalKeyTenantLimits
+{
+    /// <summary><see langword="false"/> switches personal keys off in the tenant. Default true.</summary>
+    public bool IsAllowed { get; set; } = true;
+
+    /// <summary>The permission groups a key may have in the tenant, within the app's; empty: all of
+    /// the app's.</summary>
+    public IList<string> Groups { get; } = [];
+
+    /// <summary>The longest a key lives in the tenant; <see langword="null"/>: the app's
+    /// <c>PersonalKeyMaximumLifetime</c>.</summary>
+    public TimeSpan? MaximumLifetime { get; set; }
 }

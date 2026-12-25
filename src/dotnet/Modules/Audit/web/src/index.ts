@@ -1,5 +1,4 @@
 import { defineFeature } from '@moderato-dev/shell';
-import { getAuditAccess } from './api/generated/audit/index.js';
 import { canReadAudit } from './lib/auditRights.js';
 import { auditLogRoute } from './routes.js';
 
@@ -18,7 +17,10 @@ export const auditFeature = defineFeature({
       namespace: 'audit',
       to: '/audit',
       permission: canReadAudit,
-      isAllowed: async () => (await getAuditAccess()).modules.length > 0,
+      isAllowed: async () => {
+        const { getAuditAccess } = await import('./api/generated/audit/index.js');
+        return (await getAuditAccess()).modules.length > 0;
+      },
     },
   ],
 });

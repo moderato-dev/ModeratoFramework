@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>The unit of a request (ADR-0065): from the path in the app's format, the redirect after a rename, the answer to a write in an archived unit, and the units of the breadcrumb.</Description>
+    <Description>For the web host of apps with units: the unit of a request (ADR-0065), from the path in the app's format.</Description>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

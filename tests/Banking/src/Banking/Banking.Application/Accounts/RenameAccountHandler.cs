@@ -6,6 +6,8 @@ using Moderato.Results;
 
 namespace Banking.Application.Accounts;
 
+// <snippet:rename-account-handler>
+// Load, compare the version, one domain method, save.
 public sealed class RenameAccountHandler(
     IAccountRepository accounts
 )
@@ -35,3 +37,4 @@ public sealed class RenameAccountHandler(
         return account.ToResponse();
     }
 }
+// </snippet:rename-account-handler>

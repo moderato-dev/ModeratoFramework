@@ -14,6 +14,11 @@ export interface OrderListItem {
   orderId: string;
   /** The performance. */
   performanceId: string;
+  /**
+     * The performance's title now; `null` without a performance or when it no longer exists.
+     * @nullable
+     */
+  performanceTitle?: string | null;
   /** The customer (user ID). */
   customerId: string;
   /** Where the order is. */

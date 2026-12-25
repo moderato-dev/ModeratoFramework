@@ -15,7 +15,7 @@ import {
 
 type Save = (values: { name: string }) => Promise<void>;
 
-function RenameForm({ save }: { save: Save }) {
+function RenameForm({ save, isReasonAtField }: { save: Save; isReasonAtField: boolean }) {
   const rename = useApiMutation((values: { name: string }) => save(values));
   const form = useForm({
     defaultValues: { name: 'Daily' },
@@ -30,14 +30,19 @@ function RenameForm({ save }: { save: Save }) {
       summary={<FormProblem error={rename.error} />}
     >
       <form.Field name="name">
-        {(field) => <TextField label="Name" {...bindField<string>(field)} />}
+        {(field) => (
+          <TextField
+            label="Name"
+            {...bindField<string>(field, isReasonAtField ? rename.error : undefined)}
+          />
+        )}
       </form.Field>
       <Button type="submit">Save</Button>
     </Form>
   );
 }
 
-function renderForm(save: Save) {
+function renderForm(save: Save, isReasonAtField = false) {
   const telemetry = vi.fn<(event: TelemetryEvent) => void>();
   render(
     <ShellProvider
@@ -47,7 +52,7 @@ function renderForm(save: Save) {
       navigate={vi.fn()}
       telemetry={telemetry}
     >
-      <RenameForm save={save} />
+      <RenameForm save={save} isReasonAtField={isReasonAtField} />
     </ShellProvider>,
   );
   return { telemetry };
@@ -85,6 +90,22 @@ describe('A form whose save fails', () => {
     expect(telemetry).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'validation-mismatch', fields: ['name'], traceId: 't-1' }),
     );
+  });
+
+  it('shows the reason at a field that takes it from the server, until the next save', async () => {
+    const save = vi
+      .fn<Save>()
+      .mockRejectedValueOnce(ApiProblem.from(400, { status: 400, errors: { Name: ['Not now.'] } }))
+      .mockResolvedValueOnce(undefined);
+    renderForm(save, true);
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => {
+      expect(screen.getByText('Not now.')).toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => {
+      expect(screen.queryByText('Not now.')).not.toBeInTheDocument();
+    });
   });
 
   it('logs no mismatch for a business problem', async () => {

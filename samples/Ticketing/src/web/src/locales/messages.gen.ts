@@ -4,6 +4,8 @@ import type { NoParameters } from '@moderato-dev/i18n';
 export interface AppMessages {
   /** Main */
   'navigation': NoParameters;
+  /** Venue */
+  'unit.venue': NoParameters;
   /** Sign out */
   'signOut': NoParameters;
   /** Ticketing */
@@ -26,8 +28,22 @@ export interface AppMessages {
   'nav./backoffice/discount-codes': NoParameters;
   /** Payments */
   'nav./backoffice/payments': NoParameters;
+  /** AI products */
+  'nav./applications': NoParameters;
+  /** AI products of all organisations */
+  'nav./platform-applications': NoParameters;
   /** Audit log */
   'nav./audit': NoParameters;
+  /** Administration */
+  'nav./admin': NoParameters;
+  /** Settings */
+  'nav./settings': NoParameters;
+  /** Platform settings */
+  'nav./platform-settings': NoParameters;
+  /** Settings */
+  'admin.settings.title': NoParameters;
+  /** Name, contact and orders of the organisation. */
+  'admin.settings.description': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

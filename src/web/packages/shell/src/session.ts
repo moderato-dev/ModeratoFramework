@@ -1,5 +1,6 @@
 import type { BffAuth, User } from './auth.js';
 import { defaultChannel, type SessionChannel } from './session-channel.js';
+import { signInActions } from './sign-in-actions.js';
 import { isSameUser } from './user-query.js';
 
 export interface SessionWatchOptions {
@@ -16,6 +17,9 @@ export interface SessionWatchOptions {
   isStandaloneIos?: () => boolean;
 }
 
+// What the browser may measure too much for the age of a sign-in: whole seconds and a slow answer.
+const signedInToleranceMs = 5000;
+
 /** Knows whether the session is gone; the session-expired dialog shows while it is (ADR-0047). */
 export interface SessionWatch {
   isExpired: () => boolean;
@@ -28,6 +32,8 @@ export interface SessionWatch {
   check: () => Promise<void>;
   /** The dialog's "Sign in": a new tab (the page and its form stay), in an iOS standalone app the same window. */
   signIn: () => void;
+  /** The lock screen's "Sign in": as `signIn`, and the user signs in again although the session is still there. */
+  unlock: () => void;
   /** Tell the other tabs this one signs out (they show the dialog). */
   announceSignOut: () => void;
   /**
@@ -37,16 +43,13 @@ export interface SessionWatch {
   start: (getShownUser?: () => User | null | undefined) => () => void;
 }
 
-const defaultIsStandaloneIos = (): boolean =>
-  (navigator as Navigator & { standalone?: boolean }).standalone === true;
-
 export function createSessionWatch({
   auth,
   bffBaseUrl = '',
   tenantBase = '',
   createChannel = defaultChannel,
-  open = (url) => void window.open(url, '_blank'),
-  isStandaloneIos = defaultIsStandaloneIos,
+  open,
+  isStandaloneIos,
 }: SessionWatchOptions): SessionWatch {
   const signedOut = `signed-out${tenantBase}` as const;
   const listeners = new Set<() => void>();
@@ -73,9 +76,12 @@ export function createSessionWatch({
   let reloadUser = false;
   let shownUser: () => User | null | undefined = () => undefined;
   // An ordinary sign-in in another tab posts no message: only the comparison finds it.
-  const isSomeoneElse = (user: User) => {
+  const isNewSignIn = (user: User) => {
     const shown = shownUser();
-    return shown ? !isSameUser(shown, user) : false;
+    return shown
+      ? !isSameUser(shown, user) ||
+          (user.signedInAt ?? 0) > (shown.signedInAt ?? 0) + signedInToleranceMs
+      : false;
   };
   const check = async () => {
     if (!auth) {
@@ -89,7 +95,7 @@ export function createSessionWatch({
       }
       if (user === null) {
         set(true);
-      } else if (expired || reloadUser || isSomeoneElse(user)) {
+      } else if (expired || reloadUser || isNewSignIn(user)) {
         reloadUser = false;
         signedIn(user);
       }
@@ -119,18 +125,7 @@ export function createSessionWatch({
       set(true);
     },
     check,
-    signIn() {
-      if (!auth) {
-        return;
-      }
-      if (isStandaloneIos()) {
-        auth.login();
-      } else {
-        open(
-          `${bffBaseUrl.replace(/\/$/, '')}/bff/login?returnUrl=${encodeURIComponent('/bff/signed-in')}`,
-        );
-      }
-    },
+    ...signInActions({ auth, bffBaseUrl, open, isStandaloneIos }),
     announceSignOut() {
       channel?.postMessage(signedOut);
     },
