@@ -39,7 +39,17 @@ internal sealed class SmtpMailTransport(
             message.ReplyTo.Add(new MailboxAddress(mail.ReplyToName, replyTo));
 
         message.Subject = mail.Subject;
-        message.Body = new BodyBuilder { TextBody = mail.Text, HtmlBody = mail.Html }.ToMessageBody();
+        if (mail.ListUnsubscribe is { } unsubscribe)
+        {
+            message.Headers.Add("List-Unsubscribe", $"<{unsubscribe.AbsoluteUri}>");
+            message.Headers.Add("List-Unsubscribe-Post", "List-Unsubscribe=One-Click");
+        }
+
+        var body = new BodyBuilder { TextBody = mail.Text, HtmlBody = mail.Html };
+        foreach (var file in mail.Attachments)
+            body.Attachments.Add(file.Name, file.Content.ToArray(), ContentType.Parse(file.ContentType));
+
+        message.Body = body.ToMessageBody();
         return message;
     }
 }

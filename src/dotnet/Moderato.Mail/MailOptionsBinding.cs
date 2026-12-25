@@ -17,6 +17,10 @@ internal static class MailOptionsBinding
         options.AccountPath = section["AccountPath"] ?? options.AccountPath;
         options.NotificationPreferencesPath =
             section["NotificationPreferencesPath"] ?? options.NotificationPreferencesPath;
+        options.UnsubscribePath = section["UnsubscribePath"] ?? options.UnsubscribePath;
+        if (Enum.TryParse<MailUnsubscribeScope>(section["UnsubscribeScope"], true, out var scope))
+            options.UnsubscribeScope = scope;
+
         options.MaxMailsPerMinute = Int(section["MaxMailsPerMinute"], options.MaxMailsPerMinute);
         options.MaxAttempts = Int(section["MaxAttempts"], options.MaxAttempts);
         if (TimeSpan.TryParse(section["FailedRetention"], CultureInfo.InvariantCulture, out var retention))

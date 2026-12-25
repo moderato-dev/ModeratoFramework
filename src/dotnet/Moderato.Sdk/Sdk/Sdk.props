@@ -83,6 +83,7 @@
     <PackageVersion Include="Moderato.AspNetCore.Files" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Units" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.AspNetCore.Mcp" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.AspNetCore.Mail" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Outbox" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.Concurrency" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.EntityFrameworkCore.MultiTenancy" Version="$(ModeratoVersion)" />
@@ -146,5 +147,6 @@
     <PackageVersion Include="Moderato.Mail.Messaging" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Mail.Smtp" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Mail.AzureCommunication" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Mail.Templates" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

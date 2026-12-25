@@ -22,15 +22,16 @@ mail.To(MailRecipient.User(user.Id, user.Email, user.Name)).UseTemplate(new Rese
 ```
 |API|Meaning|
 |-|-|
-|`IMailTemplate<TSelf>`|A mail type: record = the data of one mail; `Name`, `Description`, `LatestSendTime`, `Kind`, `Render(context)`|
-|`MailBuilder`|`UseTemplate(model)`, `From(sender)`, `InLanguage(code)`, `Queue()`|
+|`IMailTemplate<TSelf>`|A mail type: record = the data of one mail; `Name`, `Description`, `LatestSendTime`, `Kind`, `IsRequired` (a notification the user cannot switch off), `Render(context)`|
+|`IMarkdownMail`|A mail type written in Markdown with Fluid placeholders, `Text(language)`; rendered by [Moderato.Mail.Templates](Moderato.Mail.Templates.md)|
+|`MailBuilder`|`UseTemplate(model)`, `From(sender)`, `InLanguage(code)`, `Attach(MailAttachmentRef)` (a `Clean` file of the files package), `Queue()`|
 |`MailSender`|`System` (default), `Named("support")`, `OnBehalfOf(user)`: the user is only Reply-To, never From|
 |`MailKind`|`Transactional` (audited) or `Notification` (not)|
 |`MailContext`|Always available: `App`, `Tenant`, `Recipient` (name, language, time zone), `Links`, `SendDate`, `Sender`|
-|`IMailTransport`|The port a provider package implements|
+|`IMailTransport`|The port a provider package implements; `OutgoingMail` carries the HTML, `ListUnsubscribe` and `Attachments`|
 |`IMailRecipientLanguage`|Language per recipient kind (user table, own data/CMS); register one per kind|
 
 ## Rules
 - The model holds all data of the mail: nothing is fetched while sending. It is stored encrypted until sent.
-- The plain text is always written (`MailContent.Text`); HTML is optional.
+- The plain text is always written (`MailContent.Text`, an empty one throws); HTML is optional. A whole mail in HTML is allowed in code, never for admins.
 - [Mail](../../dotnet-backend/references/mail.md) · [ADR-0070](../../../../../../docs/adr/0070-backend-mail.md)

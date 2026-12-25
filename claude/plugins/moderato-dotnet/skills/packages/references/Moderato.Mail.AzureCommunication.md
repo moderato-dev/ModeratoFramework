@@ -23,6 +23,7 @@ services.AddModeratoMailAzureCommunication(builder.Configuration);
 Exactly one of the two; a wrong or missing setting stops the start.
 
 ## Rules
+- Sets `List-Unsubscribe` and `List-Unsubscribe-Post` when the mail has an unsubscribe address, and adds the attachments (mind the service's size limits).
 - The sender address of `Moderato:Mail:System` must be a verified sender (MailFrom) of a domain linked to the resource.
 - Role: `Communication and Email Service Owner` or a role with `Microsoft.Communication/CommunicationServices/Write` for the identity.
 - The service accepts the mail (`WaitUntil.Started`); delivery status is later (#353).

@@ -39,6 +39,18 @@ internal sealed class AzureCommunicationMailTransport : IMailTransport
         if (mail.ReplyTo is { } replyTo)
             message.ReplyTo.Add(new EmailAddress(replyTo, mail.ReplyToName));
 
+        if (mail.ListUnsubscribe is { } unsubscribe)
+        {
+            message.Headers["List-Unsubscribe"] = $"<{unsubscribe.AbsoluteUri}>";
+            message.Headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+        }
+
+        foreach (var file in mail.Attachments)
+        {
+            var data = BinaryData.FromBytes(file.Content);
+            message.Attachments.Add(new EmailAttachment(file.Name, file.ContentType, data));
+        }
+
         return message;
     }
 }

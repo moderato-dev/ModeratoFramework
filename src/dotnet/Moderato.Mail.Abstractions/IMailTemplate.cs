@@ -32,4 +32,7 @@ public interface IMailTemplate<TSelf> : IMailTemplate
 
     /// <summary>Whether it is a transactional mail or a notification.</summary>
     static virtual MailKind Kind => MailKind.Transactional;
+
+    /// <summary>A notification the user cannot switch off: it gets no one-click unsubscribe (ML-18).</summary>
+    static virtual bool IsRequired => false;
 }

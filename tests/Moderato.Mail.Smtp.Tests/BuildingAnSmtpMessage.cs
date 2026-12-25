@@ -30,6 +30,31 @@ public sealed class BuildingAnSmtpMessage
     }
 
     [Fact]
+    public void A_notification_carries_the_one_click_unsubscribe_headers_and_the_files()
+    {
+        var mail = new OutgoingMail("noreply@app.test", "tim@example.com", "S", "T")
+        {
+            ListUnsubscribe = new Uri("https://app.test/mail/unsubscribe?token=abc"),
+            Attachments = [new OutgoingAttachment("invoice.pdf", "application/pdf", new byte[] { 1, 2, 3 })],
+        };
+
+        var message = SmtpMailTransport.Build(mail);
+
+        Assert.Equal("<https://app.test/mail/unsubscribe?token=abc>", message.Headers["List-Unsubscribe"]);
+        Assert.Equal("List-Unsubscribe=One-Click", message.Headers["List-Unsubscribe-Post"]);
+        var file = Assert.Single(message.Attachments);
+        Assert.Equal("invoice.pdf", file.ContentDisposition?.FileName);
+    }
+
+    [Fact]
+    public void A_transactional_mail_has_no_unsubscribe_headers()
+    {
+        var message = SmtpMailTransport.Build(new OutgoingMail("a@app.test", "b@app.test", "S", "T"));
+
+        Assert.Null(message.Headers["List-Unsubscribe"]);
+    }
+
+    [Fact]
     public void A_plain_mail_has_no_html_part()
     {
         var message = SmtpMailTransport.Build(new OutgoingMail("a@app.test", "b@app.test", "S", "T"));

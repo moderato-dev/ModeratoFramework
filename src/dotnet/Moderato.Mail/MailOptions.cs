@@ -36,6 +36,12 @@ public sealed class MailOptions
     /// <summary>The notification preferences page, relative to <see cref="AppUrl"/>.</summary>
     public string NotificationPreferencesPath { get; set; } = "/account/notifications";
 
+    /// <summary>The one-click unsubscribe endpoint (<c>MapMailUnsubscribe</c>), relative to the app URL.</summary>
+    public string UnsubscribePath { get; set; } = "/mail/unsubscribe";
+
+    /// <summary>What one click on the unsubscribe button switches off; the client app chooses.</summary>
+    public MailUnsubscribeScope UnsubscribeScope { get; set; } = MailUnsubscribeScope.ThisType;
+
     /// <summary>Mails per minute per tenant and provider, counted in each app instance: with N instances the total
     /// is up to N times this; divide by the number of instances. 0 = no limit.</summary>
     public int MaxMailsPerMinute { get; set; }

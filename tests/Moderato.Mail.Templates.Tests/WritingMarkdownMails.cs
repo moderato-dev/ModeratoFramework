@@ -1,0 +1,247 @@
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Mail.Abstractions;
+
+namespace Moderato.Mail.Templates.Tests;
+
+public sealed class WritingMarkdownMails
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 25, 10, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public async Task It_fills_the_placeholders_and_puts_the_html_in_the_layout()
+    {
+        var mail = await RenderAsync(new Welcome("Tim", "https://app.test/start"));
+
+        Assert.Equal("Welcome Tim to Test App", mail.Subject);
+        Assert.Contains("Hello <strong>Tim</strong>", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("<!DOCTYPE html>", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("Test App", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_plain_text_comes_from_the_same_markdown()
+    {
+        var mail = await RenderAsync(new Welcome("Tim", "https://app.test/start"));
+
+        Assert.Contains("Hello Tim", mail.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("**", mail.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("<", mail.Text, StringComparison.Ordinal);
+        Assert.EndsWith("Test App\n", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_value_can_never_be_html_or_markdown()
+    {
+        var mail = await RenderAsync(new Welcome("<script>alert(1)</script> **bold** [click](https://evil.test)", "x"));
+
+        Assert.DoesNotContain("<script>", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<strong>bold", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"https://evil.test", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("**bold** [click](https://evil.test)", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Html_the_author_writes_in_the_markdown_is_not_passed_on()
+    {
+        var mail = await RenderAsync(new Raw("Hi <img src=x onerror=alert(1)>\n\n<div>block</div>"));
+
+        Assert.DoesNotContain("<img", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<div>block", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_link_to_a_script_is_removed()
+    {
+        var mail = await RenderAsync(new Raw("[x](javascript:alert(1)) and [ok](https://app.test/a)"));
+
+        Assert.DoesNotContain("javascript:", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://app.test/a\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("ok (https://app.test/a)", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_subject_is_one_line()
+    {
+        var mail = await RenderAsync(new Welcome("Tim\r\nBcc: evil@x.test", "x"));
+
+        Assert.DoesNotContain('\n', mail.Subject);
+        Assert.DoesNotContain('\r', mail.Subject);
+    }
+
+    [Fact]
+    public async Task Members_outside_the_model_and_context_are_not_readable()
+    {
+        var mail = await RenderAsync(new Raw("[{{ app.url.host }}] [{{ recipient.displayName | size }}]"));
+
+        Assert.Contains("[]", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_template_cannot_include_another_template()
+    {
+        var failure = await Assert.ThrowsAnyAsync<Exception>(
+            () => RenderAsync(new Raw("{% include 'secret' %}")));
+
+        Assert.DoesNotContain("secret content", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_building_blocks_are_a_button_a_box_and_a_table_of_details()
+    {
+        var mail = await RenderAsync(new Raw(
+            "::: button\n[Open]({{ link }})\n:::\n\n::: box\nCode **1234**\n:::\n\n"
+            + "::: details\n| Item | Qty |\n|-|-|\n| Coffee | 2 |\n:::\n", "https://app.test/o"));
+
+        Assert.Contains("background:#2563eb", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://app.test/o\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("border-left:4px solid #2563eb", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("<strong>1234</strong>", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("<th align=\"left\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("Open: https://app.test/o", mail.Text, StringComparison.Ordinal);
+        Assert.Contains("Item | Qty", mail.Text, StringComparison.Ordinal);
+        Assert.Contains("Coffee | 2", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_colours_come_from_the_layout_and_a_tenant_may_set_the_brand_colour()
+    {
+        var tenant = new MailTenant(Guid.NewGuid(), "Acme", "acme")
+        {
+            Branding = new Dictionary<string, string> { ["color"] = "#112233", ["logo"] = "https://cdn.test/a.png" },
+        };
+        var mail = await RenderAsync(new Raw("::: button\n[Go](https://app.test)\n:::"), tenant: tenant);
+
+        Assert.Contains("background:#112233", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("src=\"https://cdn.test/a.png\"", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_tenant_colour_that_is_not_a_hex_colour_is_ignored()
+    {
+        var tenant = new MailTenant(Guid.NewGuid(), "Acme", "acme")
+        {
+            Branding = new Dictionary<string, string> { ["color"] = "red;background:url(x)" },
+        };
+        var mail = await RenderAsync(new Raw("::: button\n[Go](https://app.test)\n:::"), tenant: tenant);
+
+        Assert.DoesNotContain("url(x)", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("background:#2563eb", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Only_a_notification_links_to_the_notification_preferences()
+    {
+        var notification = await RenderAsync(new Digest());
+        var transactional = await RenderAsync(new Welcome("Tim", "x"));
+
+        Assert.Contains("https://app.test/account/notifications", notification.Html, StringComparison.Ordinal);
+        Assert.Contains("https://app.test/account/notifications", notification.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("account/notifications", transactional.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_mail_written_in_html_in_code_keeps_its_own_content()
+    {
+        var mail = await RenderAsync(new CodeMail());
+
+        Assert.Equal("<p>Own html</p>", mail.Html);
+        Assert.Equal("Own text", mail.Text);
+    }
+
+    [Fact]
+    public void An_html_mail_without_a_plain_text_version_fails()
+    {
+        Assert.Throws<ArgumentException>(() => new MailContent("Subject", " ", "<p>Only html</p>"));
+    }
+
+    [Fact]
+    public void Each_mail_type_declares_its_model_contract()
+    {
+        var catalog = Provider(new Welcome("Tim", "x")).GetRequiredService<MailTemplateCatalog>();
+
+        var welcome = Assert.Single(catalog.All(), m => m.Name == "app.welcome");
+        Assert.Equal("Sent to a new user.", welcome.Description);
+        Assert.Equal(MailKind.Transactional, welcome.Kind);
+        Assert.Equal(["name", "link"], welcome.Fields.Select(f => f.Name));
+        Assert.Contains(MailTemplateCatalog.ContextVariables, v => v.Name == "recipient");
+        Assert.Contains(catalog.All(), m => m is { Name: "app.digest", Kind: MailKind.Notification });
+    }
+
+    private static ServiceProvider Provider(IMailTemplate? _ = null)
+    {
+        var services = new ServiceCollection();
+        services.AddModeratoMail(configure: o =>
+        {
+            o.AppName = "Test App";
+            o.AppUrl = new Uri("https://app.test");
+            o.System = new SenderProfile("noreply@app.test");
+        });
+        services.AddMailTemplate<Welcome>();
+        services.AddMailTemplate<Raw>();
+        services.AddMailTemplate<Digest>();
+        services.AddMailTemplate<CodeMail>();
+        services.AddModeratoMailTemplates();
+        return services.BuildServiceProvider();
+    }
+
+    private static async Task<MailContent> RenderAsync(IMailTemplate mail, MailTenant? tenant = null)
+    {
+        using var provider = Provider();
+        var context = new MailContext(
+            new MailApp("Test App", new Uri("https://app.test")),
+            tenant,
+            new MailRecipientContext("Tim", "en", "UTC"),
+            new MailLinks(
+                new Uri("https://app.test/sign-in"),
+                new Uri("https://app.test/account"),
+                new Uri("https://app.test/account/notifications")),
+            Now,
+            new MailSenderContext("system", null, "noreply@app.test"))
+        {
+            Kind = mail is Digest ? MailKind.Notification : MailKind.Transactional,
+        };
+        return await provider.GetRequiredService<IMailRenderer>()
+            .RenderAsync(mail, context, TestContext.Current.CancellationToken);
+    }
+
+    private sealed record Welcome(string Name, string Link) : IMailTemplate<Welcome>, IMarkdownMail
+    {
+        public static string Description => "Sent to a new user.";
+
+        MarkdownMailText IMarkdownMail.Text(string language) => new(
+            "Welcome {{ name }} to {{ app.name }}",
+            "Hello **{{ name }}**\n\n[Start]({{ link }})");
+
+        static string IMailTemplate<Welcome>.Name => "app.welcome";
+    }
+
+    private sealed record Raw(string Body, string Link = "https://app.test") : IMailTemplate<Raw>, IMarkdownMail
+    {
+        public static string Description => "Test.";
+
+        MarkdownMailText IMarkdownMail.Text(string language) => new("Raw", Body);
+
+        static string IMailTemplate<Raw>.Name => "app.raw";
+    }
+
+    private sealed record Digest : IMailTemplate<Digest>, IMarkdownMail
+    {
+        public static string Description => "A digest.";
+
+        public static MailKind Kind => MailKind.Notification;
+
+        MarkdownMailText IMarkdownMail.Text(string language) => new("Digest", "Things happened.");
+
+        static string IMailTemplate<Digest>.Name => "app.digest";
+    }
+
+    private sealed record CodeMail : IMailTemplate<CodeMail>
+    {
+        public static string Description => "Own html.";
+
+        public MailContent Render(MailContext context) => new("Own", "Own text", "<p>Own html</p>");
+
+        static string IMailTemplate<CodeMail>.Name => "app.code";
+    }
+}

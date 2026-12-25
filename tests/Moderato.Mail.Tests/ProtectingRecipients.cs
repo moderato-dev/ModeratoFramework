@@ -87,7 +87,11 @@ public sealed class ProtectingRecipients
         var services = new ServiceCollection()
             .AddSingleton<IMailTransport>(new RecordingTransport { IsDevCatcher = isCatcher })
             .BuildServiceProvider();
-        var check = new MailTransportCheck(services, new Environment(environment), Options.Create(options));
+        var check = new MailTransportCheck(
+            services,
+            new MailTemplates([]),
+            new Environment(environment),
+            Options.Create(options));
 
         if (isFailing)
         {

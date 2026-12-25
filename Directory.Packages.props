@@ -53,6 +53,9 @@
     <PackageVersion Include="MailKit" Version="4.18.2" />
     <PackageVersion Include="Azure.Communication.Email" Version="1.1.0" />
     <PackageVersion Include="Azure.Core" Version="1.65.1" />
+    <!-- Moderato.Mail.Templates: Fluid placeholders (sandboxed) in Markdown (ADR-0070). -->
+    <PackageVersion Include="Fluid.Core" Version="2.41.2" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
   </ItemGroup>
 
   <!-- Start CLI (Moderato.Cli, #147): the native command-line parser. -->

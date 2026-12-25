@@ -17,6 +17,7 @@ Section `Moderato:Mail`.
 |`Profiles`|none|Named senders (support, billing), each with own From and Reply-To|
 |`DefaultLanguage`, `DefaultTimeZone`|`en`, `UTC`|When the builder, template and recipient say nothing|
 |`SignInPath`, `AccountPath`, `NotificationPreferencesPath`|`/sign-in`, `/account`, `/account/notifications`|The `Links` variables|
+|`UnsubscribePath`, `UnsubscribeScope`|`/mail/unsubscribe`, `ThisType`|One-click unsubscribe address and what one click switches off: this type, or `AllOptional` (the app chooses)|
 |`MaxMailsPerMinute`|0 (off)|Throttling per tenant and provider, counted per app instance (N instances send up to N times the limit: divide it); a full minute reschedules the mail without using an attempt|
 |`MaxAttempts`|8|Attempts (backoff 30 s doubling) before a mail is listed as failed|
 |`FailedRetention`|30 days|How long a failed mail stays in the list|
@@ -29,6 +30,8 @@ Section `Moderato:Mail`.
 |-|-|
 |`MailDelivery.DeliverAsync(payload)`|`Sent`, `Dropped` (too late, logged) or `Throttled` (`RetryAfter`); a failure throws `MailSendException` with the mail type and the kind of failure, never mail data|
 |`IMailRenderer`|Writes the mail; default calls `template.Render`; the templates package replaces it|
+|`IMailUnsubscribeHandler`, `MailUnsubscribeTokens`|Optional notifications get `List-Unsubscribe` (one click, RFC 8058); the handler switches the mail off; endpoint in [Moderato.AspNetCore.Mail](Moderato.AspNetCore.Mail.md). Required for any optional notification type|
+|`IMailAttachmentSource`|Reads `MailAttachmentRef` files when sending; default: the host's `IFiles`, `Clean` files only (a file not clean yet fails the attempt, so the job tries again)|
 |`IMailTenantSource`|Optional: tenant name, slug and branding for the `Tenant` variable|
 |`IMailVault`|Encrypts waiting mails; Data Protection in [Moderato.Mail.Messaging](Moderato.Mail.Messaging.md)|
 

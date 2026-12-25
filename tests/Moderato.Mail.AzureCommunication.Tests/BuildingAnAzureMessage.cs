@@ -29,6 +29,22 @@ public sealed class BuildingAnAzureMessage
         Assert.Equal("help@app.test", Assert.Single(message.ReplyTo).Address);
     }
 
+    [Fact]
+    public void A_notification_carries_the_one_click_unsubscribe_headers_and_the_files()
+    {
+        var mail = new OutgoingMail("noreply@app.test", "tim@example.com", "S", "T")
+        {
+            ListUnsubscribe = new Uri("https://app.test/mail/unsubscribe?token=abc"),
+            Attachments = [new OutgoingAttachment("invoice.pdf", "application/pdf", new byte[] { 1, 2, 3 })],
+        };
+
+        var message = AzureCommunicationMailTransport.Build(mail);
+
+        Assert.Equal("<https://app.test/mail/unsubscribe?token=abc>", message.Headers["List-Unsubscribe"]);
+        Assert.Equal("List-Unsubscribe=One-Click", message.Headers["List-Unsubscribe-Post"]);
+        Assert.Equal("invoice.pdf", Assert.Single(message.Attachments).Name);
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("https://x.communication.azure.com", "endpoint=https://x.communication.azure.com/;accesskey=a2V5")]

@@ -28,6 +28,9 @@ internal sealed class MailOptionsValidator : IValidateOptions<MailOptions>
                 yield return $"{section}:{nameof(options.Profiles)}:{profile}:Address is not set.";
         }
 
+        if (!options.UnsubscribePath.StartsWith('/', StringComparison.Ordinal))
+            yield return $"{section}:{nameof(options.UnsubscribePath)} must start with '/'.";
+
         var protection = options.Protection;
         if (!protection.IsOn && (protection.AllowedAddresses.Count > 0 || protection.AllowedDomains.Count > 0))
             yield return $"{section}:Protection lists addresses but {nameof(protection.TestMailbox)} is not set.";

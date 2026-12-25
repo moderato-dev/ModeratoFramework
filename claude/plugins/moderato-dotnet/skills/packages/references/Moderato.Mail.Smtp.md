@@ -28,6 +28,7 @@ Development, Mailpit (`eval "$(bash scripts/dev/start-mailpit.sh)"` or `docker c
 A wrong or missing setting stops the start.
 
 ## Rules
+- Sets `List-Unsubscribe` and `List-Unsubscribe-Post` when the mail has an unsubscribe address, and adds the attachments.
 - Outside production a real SMTP server needs `Moderato:Mail:Protection` (see [Moderato.Mail](Moderato.Mail.md)); a catcher does not.
 - Tests: Mailpit as a container, its API (`/api/v1/messages`) reads what was sent; `-p:ModeratoMailTests=true` (Docker host).
 - [Mail](../../dotnet-backend/references/mail.md) · [ADR-0070](../../../../../../docs/adr/0070-backend-mail.md)

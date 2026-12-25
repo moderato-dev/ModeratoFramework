@@ -8,6 +8,7 @@ namespace Moderato.Mail;
 // No default provider: the app does not start until it chooses one.
 internal sealed class MailTransportCheck(
     IServiceProvider services,
+    MailTemplates templates,
     IHostEnvironment environment,
     IOptions<MailOptions> options
 ) : IHostedService
@@ -20,6 +21,14 @@ internal sealed class MailTransportCheck(
             throw new InvalidOperationException(
                 "No mail provider is chosen: add one provider package (SMTP or Azure Communication Services), or "
                 + "register your own IMailTransport. There is no default.");
+        }
+
+        if (services.GetService<IMailUnsubscribeHandler>() is null
+            && templates.Registrations.Any(r => r is { Kind: MailKind.Notification, IsRequired: false }))
+        {
+            throw new InvalidOperationException(
+                "An optional notification mail type is registered but there is no IMailUnsubscribeHandler: the "
+                + "one-click unsubscribe (List-Unsubscribe) needs one. Register it, or mark the mail type required.");
         }
 
         var protection = options.Value.Protection;
