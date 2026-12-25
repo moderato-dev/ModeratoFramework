@@ -1,4 +1,5 @@
 using Moderato.Modules.Identity.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 using Moderato.Units;
 
 namespace Moderato.Modules.Identity.Application;
@@ -7,7 +8,7 @@ namespace Moderato.Modules.Identity.Application;
 internal sealed class UserReach(
     IAccessResolver access,
     RoleCatalog catalog,
-    IUnitContext unitContext
+    IServiceProvider services
 )
 {
     // Null: every user of the tenant (or app); empty: nobody.
@@ -34,7 +35,7 @@ internal sealed class UserReach(
         if (reach is null)
             return true;
 
-        return unitContext.Path is { } path
+        return services.GetService<IUnitContext>()?.Path is { } path
             ? reach.Contains(path.Units[^1].Value.Value)
             : reach.Count > 0;
     }

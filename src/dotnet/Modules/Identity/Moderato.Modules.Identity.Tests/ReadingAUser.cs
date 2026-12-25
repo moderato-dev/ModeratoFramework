@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Moderato.Units;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity.Tests;
 using Moderato.Modules.Identity.Contracts;
@@ -11,6 +13,19 @@ public sealed class ReadingAUser(
     PerTenantIdentityDatabase database
 ) : IClassFixture<PerTenantIdentityDatabase>
 {
+    [Fact]
+    public async Task An_app_without_units_still_tells_what_the_caller_may_do_with_users()
+    {
+        await using var app = await RolesApp.StartAsync(
+            database.Database.ConnectionString,
+            services: services => services.RemoveAll<IUnitContext>());
+        using var admin = await app.SignInAsync("no-units-admin", roles: "admin");
+
+        var access = await admin.UserAccessAsync();
+
+        Assert.True(access.CanRead);
+    }
+
     [Fact]
     public async Task The_page_of_an_external_user_says_who_it_is_and_how_they_sign_in()
     {
