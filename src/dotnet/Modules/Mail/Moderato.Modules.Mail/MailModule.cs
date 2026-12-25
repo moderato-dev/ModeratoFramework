@@ -51,6 +51,7 @@ public sealed class MailModule : IFrameworkModule, IModuleWithEndpoints
                 provider.GetRequiredService<TimeProvider>(),
                 provider.GetService<ITenantContext>()));
         services.TryAddScoped<IFailedMails>(provider => provider.GetRequiredService<FailedMails>());
+        services.TryAddScoped<IFailedMailStore>(provider => provider.GetRequiredService<FailedMails>());
         services.AddMessaging(ModuleName, m =>
         {
             foreach (var module in settings.Modules)

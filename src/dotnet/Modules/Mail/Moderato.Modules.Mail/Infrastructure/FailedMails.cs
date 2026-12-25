@@ -10,7 +10,8 @@ internal sealed class FailedMails(
     IJobScheduler jobs,
     TimeProvider time,
     ITenantContext? tenant
-) : IFailedMails
+) : IFailedMails,
+    IFailedMailStore
 {
     public async Task<IReadOnlyList<FailedMailItem>> ListAsync(CancellationToken cancellationToken) =>
         await Visible()
