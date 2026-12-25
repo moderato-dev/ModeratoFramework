@@ -17,14 +17,20 @@ const isMissingFile = (error: unknown): boolean =>
   error instanceof Error && missingFile.test(error.message);
 
 /**
+ * A file a route loader needs, loaded on navigation: `await loadFile(() => import('./queries.js'))`. When the file is
+ * gone after a deploy the page offers a refresh, as with `lazyPage`.
+ */
+export async function loadFile<TFile>(importer: () => Promise<TFile>): Promise<TFile> {
+  try {
+    return await importer();
+  } catch (error) {
+    throw isMissingFile(error) ? new PageFileError(error) : error;
+  }
+}
+
+/**
  * A page in its own file, loaded on navigation: `component: lazyPage(() => import('./pages/X/XPage.js'), 'XPage')`.
  * When the file is gone after a deploy the page offers a refresh; `lazyRouteComponent` would reload the tab by itself.
  */
 export const lazyPage: typeof lazyRouteComponent = (importer, exportName) =>
-  lazyRouteComponent(async () => {
-    try {
-      return await importer();
-    } catch (error) {
-      throw isMissingFile(error) ? new PageFileError(error) : error;
-    }
-  }, exportName);
+  lazyRouteComponent(() => loadFile(importer), exportName);

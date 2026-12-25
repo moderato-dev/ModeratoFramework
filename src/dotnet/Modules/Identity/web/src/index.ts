@@ -1,6 +1,5 @@
 import { defineFeature, type AdminPart } from '@moderato-dev/shell';
 import { accountPage } from './accountPage.js';
-import { getUserAccess, listRoles } from './api/generated/identity/index.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
 import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
@@ -8,9 +7,15 @@ import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './ro
 export { accountPage } from './accountPage.js';
 export { identityMessages } from './i18n.js';
 
-// The roles list is refused without the right on the unit of the address, so asking it tells (not the permissions: an
-// admin of one unit has the right there only).
+/** An admin of one unit has the right there only: their permissions do not tell. */
+const canReadUsers = async () => {
+  const { getUserAccess } = await import('./api/generated/identity/index.js');
+  return (await getUserAccess()).canRead;
+};
+
+/** As for the users; the roles have no access endpoint, but their list is refused without the right on this unit. */
 const canReadRoles = async () => {
+  const { listRoles } = await import('./api/generated/identity/index.js');
   try {
     await listRoles();
     return true;
@@ -28,8 +33,7 @@ export const usersAdminPart: AdminPart = {
   description: { label: 'The people you manage in this app.', labelKey: 'description' },
   to: '/users',
   permission: usersPermissions.read,
-  // An admin of one unit has the right there only: their permissions do not tell.
-  isAllowed: async () => (await getUserAccess()).canRead,
+  isAllowed: canReadUsers,
 };
 
 /** For `adminArea([...])`: the roles, and with them what a role may do. */
@@ -56,7 +60,7 @@ export const identityFeature = defineFeature({
       namespace: 'identity',
       to: '/users',
       permission: usersPermissions.read,
-      isAllowed: async () => (await getUserAccess()).canRead,
+      isAllowed: canReadUsers,
     },
     {
       label: 'Roles',

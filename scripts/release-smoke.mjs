@@ -2,14 +2,14 @@
 // Release gate (#203): runs a consumer's exact first-run sequence from zero against the PACKED artifacts, before anything is published
 // (packages and tags are immutable). No repo lockfiles, no .nuget-local cache, fresh dependency resolution:
 // throwaway NuGet folder + local npm registry (Verdaccio, only @moderato-dev/*; the rest is resolved from npmjs), an empty folder,
-// `dnx Moderato.Cli new`, then dotnet build, dotnet test, pnpm install, pnpm api:generate, pnpm build, pnpm test.
+// `dnx Moderato.Cli new`, then dotnet build, dotnet test, and in the frontend the first run and the checks of the app's own CI (`frontendSteps`).
 // Usage: node scripts/release-smoke.mjs <release-folder> <version> [--keep]   (release/nuget/*.nupkg and release/npm/*.tgz)
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { isolatedDotnetEnv, removeWorkFolder } from './lib/smoke.mjs';
-import { consumerNpmrc, consumerNugetConfig, throwawayNugetConfig, verdaccioConfig } from './lib/release-smoke.mjs';
+import { consumerChoices, consumerNpmrc, consumerNugetConfig, frontendSteps, stopProcessTree, throwawayNugetConfig, verdaccioConfig } from './lib/release-smoke.mjs';
 
 const [releaseArg, version] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!releaseArg || !version) { console.error('Usage: node scripts/release-smoke.mjs <release-folder> <version> [--keep]'); process.exit(2); }
@@ -44,7 +44,7 @@ try {
   const storage = join(work, 'verdaccio');
   mkdirSync(storage, { recursive: true });
   writeFileSync(join(work, 'verdaccio.yaml'), verdaccioConfig(storage.replaceAll('\\', '/')));
-  registryProcess = spawn('npx', ['--yes', 'verdaccio@6.11.5', '--config', join(work, 'verdaccio.yaml'), '--listen', `127.0.0.1:${port}`], { env, stdio: 'ignore' });
+  registryProcess = spawn('npx', ['--yes', 'verdaccio@6.11.5', '--config', join(work, 'verdaccio.yaml'), '--listen', `127.0.0.1:${port}`], { env, stdio: 'ignore', detached: process.platform !== 'win32' });
   for (let i = 0; i < 60; i++) {
     if (spawnSync('curl', ['-fsS', `${registry}-/ping`], { stdio: 'ignore' }).status === 0) break;
     if (i === 59) throw new Error('the throwaway npm registry did not start');
@@ -54,7 +54,9 @@ try {
 
   step('an empty folder, the packed NuGet folder as the only Moderato source');
   writeFileSync(join(work, 'nuget.config'), throwawayNugetConfig(nugetFeed));
-  run('dotnet', ['tool', 'exec', `Moderato.Cli@${version}`, '--add-source', nugetFeed, '--yes', '--', 'new', 'Probe', '--yes', '--auth', 'fake', '--no-build']);
+  // The start CLI refuses a development version without its feed: only when this gate runs on local packs.
+  const localPacks = version === '0.0.0-dev' ? ['--local-feed', nugetFeed] : [];
+  run('dotnet', ['tool', 'exec', `Moderato.Cli@${version}`, '--yes', '--', 'new', 'Probe', '--yes', ...consumerChoices, ...localPacks, '--no-build']);
 
   step('point the generated app at the throwaway feeds (nothing else changes)');
   const nugetConfig = join(app, 'nuget.config');
@@ -65,17 +67,14 @@ try {
   step('the first-run sequence of a consumer');
   run('dotnet', ['build']);
   run('dotnet', ['test', '--solution', 'Probe.slnx']);
-  run('pnpm', ['install']);
-  run('pnpm', ['api:generate']);
-  run('pnpm', ['build']);
-  run('pnpm', ['test']);
+  for (const step of frontendSteps) run('pnpm', [step]);
   console.log('\nRelease smoke test passed: a fresh app from the packed artifacts builds and tests.');
 } catch (error) {
   console.error(`\nRelease smoke test failed: ${error.message}`);
   console.error(`Folder kept for inspection: ${work}`);
   process.exitCode = 1;
 } finally {
-  registryProcess?.kill();
+  if (registryProcess) stopProcessTree(registryProcess);
   spawnSync('dotnet', ['build-server', 'shutdown'], { cwd: work, env, stdio: 'ignore' });
 }
 if (process.exitCode !== 1) {

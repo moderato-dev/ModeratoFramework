@@ -5,11 +5,36 @@ import {
   errorLogger,
   newTraceparent,
   problemLogger,
+  reportWebVitals,
   withTraceparent,
   type TelemetryEvent,
+  type TelemetrySink,
 } from '../src/telemetry.js';
 
+const measured = vi.hoisted(() => (report: (metric: object) => void) => {
+  report({ name: 'LCP', value: 1200, rating: 'good', id: 'v1' });
+});
+vi.mock('web-vitals', () => ({
+  onLCP: measured,
+  onINP: () => undefined,
+  onCLS: () => undefined,
+  onFCP: () => undefined,
+  onTTFB: () => undefined,
+}));
+
 describe('Telemetry', () => {
+  it('sends the Core Web Vitals, whose file loads after the first load', async () => {
+    const sink = vi.fn<TelemetrySink>();
+    reportWebVitals(sink);
+
+    expect(sink).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(sink).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'web-vital', name: 'LCP', value: 1200, rating: 'good' }),
+      );
+    });
+  });
+
   it('logs 4xx and 5xx problems with their trace id', () => {
     const events: TelemetryEvent[] = [];
     const log = problemLogger((e) => events.push(e));
