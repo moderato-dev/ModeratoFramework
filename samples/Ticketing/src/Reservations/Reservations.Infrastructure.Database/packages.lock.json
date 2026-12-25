@@ -602,7 +602,8 @@
         "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev",
-          "Moderato.Results": "0.0.0-dev"
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.Units.Abstractions": "0.0.0-dev"
         }
       },
       "Moderato.MultiTenancy.Abstractions": {
@@ -653,6 +654,25 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "MnGIOh1mZRDOMo/ixcFtlQQ5lvEH4l1Za1/8JG4HqqXvX/djCr48LN1bhRiqAlaXOZWXu229tjoThc7leClxQg=="
+      },
+      "Moderato.Units.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "zWg8iCLSrkEhLgW+L+WIMNcsRMTf9eccd38tzOpI3HiPBncVYhBwR0NOiXeXz8CXFLkotKjy+51ZaQSNETl5ow==",
+        "dependencies": {
+          "Moderato.Units.Primitives": "0.0.0-dev"
+        }
+      },
+      "Moderato.Units.Primitives": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "cSeN/gpcH0k9zATA6KMXLKakvhln9awwEeShPFkWgP8NxvyODlNAEo4o3ba0vpBhUipEC1kdiDfbeuXGMz9UWw==",
+        "dependencies": {
+          "Moderato.Results": "0.0.0-dev",
+          "Moderato.StronglyTypedValues": "0.0.0-dev"
+        }
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",

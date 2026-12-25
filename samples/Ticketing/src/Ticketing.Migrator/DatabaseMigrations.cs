@@ -11,5 +11,6 @@ public static class DatabaseMigrations
         .AddSettings()
         .AddTenants()
         .AddIdentity(hasUsersPerTenant: true)
+        .AddAuthorizationServer()
         .AddHangfire();
 }

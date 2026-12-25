@@ -181,6 +181,19 @@ describe('moderato-app --tenant-catalog and --user-scope (#273)', () => {
   });
 });
 
+describe('moderato-app --mcp (#310)', () => {
+  const { symbols, sources } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
+  test('is off unless chosen (ADR-0063)', () => {
+    assert.equal(symbols.mcp.defaultValue, 'false');
+    assert.ok(sources[0].modifiers.some(({ condition, exclude }) =>
+      condition === '(!aiClients)' && exclude.includes('tests/ModeratoApp.ConventionTests/ListingTheToolsForAiClients.cs')));
+  });
+  test('needs the app users, as the authorization server does', () => {
+    const users = symbols.appUsers.value.replace(/^\(|\)$/g, '');
+    assert.equal(symbols.aiClients.value, `(mcp && ${users})`);
+  });
+});
+
 describe('moderato-app --tenant-resolvers (ADR-0064)', () => {
   const { symbols } = JSON.parse(readFileSync(new URL('../../templates/app/.template.config/template.json', import.meta.url), 'utf8'));
   const chosen = (value) =>

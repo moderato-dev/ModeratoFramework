@@ -118,6 +118,14 @@
       "x-unless": "singleTenant",
       "x-ask": "Always: who gives people access and roles, an administrator in the app or the identity provider? Never guess it."
     },
+    "mcp": {
+      "type": "boolean",
+      "description": "AI clients (Claude, Codex) may use the app over MCP, as a signed-in user with that user's consent: the endpoint /mcp with the tools of the modules, and the app's own authorization server, whose certificates Production needs. Off: no code for it (ADR-0063, ADR-0067). Needs userScope per-tenant with auth fake or oidc and the cookie BFF. Later: the Moderato.AspNetCore.Mcp page.",
+      "default": false,
+      "x-template-parameter": "mcp",
+      "x-unless": "singleTenant",
+      "x-ask": "When people want to use the app from an AI product; it opens a way into the app, so never guess it."
+    },
     "languages": {
       "type": "string",
       "description": "Languages of the app, comma separated language tags, the first is the base (fallback and source of the typed keys): languages.json, read by the host, the web app, the feature generator and the convention tests. A language later: add it to languages.json and run MODERATO_WRITE_LOCALES=1 dotnet test --project tests/<App>.ConventionTests.",

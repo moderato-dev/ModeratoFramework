@@ -5,7 +5,7 @@ Source: `tests/Banking/src/Banking/Banking.Module`. Everything the module needs 
 <!-- snippet: banking-module -->
 ```csharp
 // Banking.Module/BankingModule.cs — explicit; host: builder.AddModule<BankingModule>().
-public sealed class BankingModule : IModule, IModuleWithEndpoints
+public sealed class BankingModule : IModule, IModuleWithEndpoints, IModuleWithMcp
 {
     public string Name => BankingNames.Module;
 
@@ -44,6 +44,8 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<RegisterCustomerEndpoint>()
         // … one per use case
         .Map<CloseAccountEndpoint>();
+
+    // … only in an app with MCP: Moderato.AspNetCore.Mcp.md
 
     private static void AddHandlers(IServiceCollection services) => services
         .AddScoped<RegisterCustomerHandler>()

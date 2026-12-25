@@ -7,6 +7,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Banking.Application/Banking.Application.csproj" />
     <ProjectReference Include="$(ModeratoSource)Moderato.Layer.Api/Moderato.Layer.Api.csproj" />
+    <!-- Tools for AI clients (AccountTools); only in an app with MCP. -->
+    <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <!-- App: comes with ModeratoMultiTenancy=true. -->
     <ProjectReference Include="$(ModeratoSource)Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
   </ItemGroup>

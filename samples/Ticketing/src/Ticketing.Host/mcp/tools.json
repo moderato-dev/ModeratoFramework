@@ -1,0 +1,232 @@
+[
+  {
+    "name": "find_performances",
+    "description": "Finds performances by hall, state and start range, by start.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "object",
+          "properties": {
+            "hallId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "Draft",
+                "OnSale",
+                "Cancelled",
+                "Completed",
+                null
+              ]
+            },
+            "startsFrom": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "startsBefore": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "pageSize": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "performanceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "hallId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              },
+              "startsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "endsAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "Draft",
+                  "OnSale",
+                  "Cancelled",
+                  "Completed"
+                ]
+              }
+            },
+            "required": [
+              "performanceId",
+              "hallId",
+              "title",
+              "startsAt",
+              "endsAt",
+              "state"
+            ]
+          }
+        },
+        "page": {
+          "type": "integer"
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "totalItems": {
+          "type": "integer"
+        },
+        "totalPages": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "items",
+        "page",
+        "pageSize",
+        "totalItems",
+        "totalPages"
+      ]
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "get_performance",
+    "description": "Reads a performance with its price list.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "performanceId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "performanceId"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "performanceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "hallId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string"
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "Draft",
+            "OnSale",
+            "Cancelled",
+            "Completed"
+          ]
+        },
+        "prices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "maxLength": 50
+              },
+              "ticketType": {
+                "type": "string",
+                "enum": [
+                  "Adult",
+                  "Child",
+                  "Senior",
+                  "Student"
+                ]
+              },
+              "priceInCents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "required": [
+              "zone",
+              "ticketType",
+              "priceInCents"
+            ]
+          }
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "performanceId",
+        "hallId",
+        "title",
+        "startsAt",
+        "endsAt",
+        "state",
+        "prices",
+        "version"
+      ]
+    },
+    "annotations": {
+      "destructiveHint": false,
+      "readOnlyHint": true
+    }
+  }
+]

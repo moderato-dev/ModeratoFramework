@@ -13,6 +13,7 @@ using Moderato.AspNetCore.Units;
 using Moderato.Http;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Testing.Integration;
+using Moderato.Testing.Integration.Mcp;
 
 namespace Banking.IntegrationTests.Fixtures;
 
@@ -41,6 +42,7 @@ public sealed class BankingApi(
     protected override void ConfigureHost(ModuleHostBuilder builder) => builder
         .WithTenants(Acme, Globex)
         .WithCultures("en", "nl")
+        .WithMcp() // the tools on /mcp, as the host maps them; only in an app with MCP
         .WithSetting(
             ConfigurationPath.Combine(
                 ModeratoHttpClientOptions.SectionName,
