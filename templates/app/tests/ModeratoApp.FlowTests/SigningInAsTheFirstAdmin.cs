@@ -24,6 +24,7 @@ public sealed class SigningInAsTheFirstAdmin(
     ModeratoAppApi api
 ) : IClassFixture<ModeratoAppApi>
 {
+    private const string Section = "Moderato:Identity:FirstAdmin";
     private const string Email = "first-admin@example.com";
     private const string OneTimePassword = "One-time-password-1";
     private const string OwnPassword = "Own-password-1";
@@ -62,8 +63,8 @@ public sealed class SigningInAsTheFirstAdmin(
             .AddConfiguration(api.Services.GetRequiredService<IConfiguration>())
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Moderato:Identity:FirstAdmin:Email"] = Email,
-                ["Moderato:Identity:FirstAdmin:Password"] = OneTimePassword,
+                [ConfigurationPath.Combine(Section, "Email")] = Email,
+                [ConfigurationPath.Combine(Section, "Password")] = OneTimePassword,
             })
             .Build(),
         DatabaseMigrations.Configure,
