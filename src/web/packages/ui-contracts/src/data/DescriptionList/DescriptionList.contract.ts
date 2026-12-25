@@ -6,6 +6,7 @@ import type { BaseProps } from '../../base.js';
  * @keyboard None: not interactive.
  * @a11y A native `<dl>`: a screen reader reads each value with its term.
  * @behaviour Shows the items in the given order.
+ * @behaviour A long value without spaces, such as an ID, wraps.
  */
 export interface DescriptionListProps extends BaseProps {
   /** The facts; each `term` is used once. */

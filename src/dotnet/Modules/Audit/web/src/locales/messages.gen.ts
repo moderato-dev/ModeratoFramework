@@ -124,16 +124,34 @@ export interface AuditMessages {
   'value.date': { value: number | Date | null };
   /** {field} ({id}) */
   'row': { field: string | number | boolean | null; id: string | number | boolean | null };
+  /** none */
+  'value.none': NoParameters;
+  /** Action without a description */
+  'undescribed': NoParameters;
   /** Change without a described action */
   'audit.unscoped': NoParameters;
-  /** Signed in ({scheme}) */
-  'audit.security.signed-in': { scheme: string | number | boolean | null };
-  /** Signed out ({scheme}) */
-  'audit.security.signed-out': { scheme: string | number | boolean | null };
-  /** Signed out everywhere ({scheme}) */
-  'audit.security.signed-out-everywhere': { scheme: string | number | boolean | null };
-  /** Sign-in failed ({scheme}): {reason} */
-  'audit.security.sign-in-failed': { scheme: string | number | boolean | null; reason: string | number | boolean | null };
+  /** Setting */
+  'audit.entity.setting': NoParameters;
+  /** Value */
+  'audit.field.setting.value': NoParameters;
+  /** the user is blocked */
+  'audit.value.reason.disabled': NoParameters;
+  /** no access to this app */
+  'audit.value.reason.refused': NoParameters;
+  /** the user belongs to another tenant */
+  'audit.value.reason.other-tenant': NoParameters;
+  /** the tenant is suspended */
+  'audit.value.reason.tenant-suspended': NoParameters;
+  /** unknown tenant */
+  'audit.value.reason.unknown-tenant': NoParameters;
+  /** Signed in */
+  'audit.security.signed-in': NoParameters;
+  /** Signed out */
+  'audit.security.signed-out': NoParameters;
+  /** Signed out everywhere */
+  'audit.security.signed-out-everywhere': NoParameters;
+  /** Sign-in failed: {reason} */
+  'audit.security.sign-in-failed': { reason: string | number | boolean | null };
   /** Roles changed; added: {added}; removed: {removed} */
   'audit.security.roles-changed': { added: string | number | boolean | null; removed: string | number | boolean | null };
   /** Created a key */

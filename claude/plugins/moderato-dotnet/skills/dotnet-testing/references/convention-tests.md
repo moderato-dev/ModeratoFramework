@@ -6,7 +6,7 @@ Analyzers first (`Moderato.Analyzers`, feedback while typing); the rest via `Mod
 - `FollowingTheModuleConventions` (`tests/Banking/tests/Banking.ConventionTests`): `ModuleConventions.For(m => m.DomainShared(..).Domain(..).ApplicationContracts(..).Application(..).Infrastructure(..).Api(..).Module(..))`, one `[Fact]` per rule. Generated per module by `moderato-module` (`FollowingThe<Module>Conventions` in the app's convention test project).
 - `FollowingTheApiConventions`: `ApiConventions` rules fed by `EndpointCatalog.Describe(host.Services)` and the OpenAPI document of the host built with placeholder connection strings (`BankingHost`, nothing connects).
 - `ServingTheBuiltOpenApiDocument`: the files in `<Host>/openapi/` (one per module, one combined) are the documents the running host serves, no more, no less.
-- Locale input: the module's `locales/<lang>.json` keys per language, copied next to the test (`<None Include="…locales/*.json" Link="locales/…">`).
+- Locale input: the module's `locales/<lang>.json` texts per language, copied next to the test (`<None Include="…locales/*.json" Link="locales/…">`).
 - The test csproj needs `<OutputType>Exe</OutputType>` and `<IsTestProject>true</IsTestProject>`.
 - The app's root: `AppRootLocation` reads an `AssemblyMetadata` item of the test csproj (the output may lie outside the checkout):
 <!-- snippet: module-folders -->
@@ -61,6 +61,7 @@ public sealed class DeclaringTheUnitOfEveryEntity(
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|MOD0201|
 |Permissions are `<module>.<area>.<action>`, kebab-case (`hrModule` → `hr-module.…`)|`PermissionNamesFollowTheFormat(<Module>Names.Module)`|ADR-0039|
 |Every `DomainError` translated in every language|`DomainErrorsAreTranslated(keysByLocale)`|MODL002/007 at build|
+|Every audit key has a text in every language, and the action carries each value the text (or its `.short`) uses|`AuditKeysAreTranslated(textsByLocale)`|[audit.md](../../dotnet-backend/references/audit.md)|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult`||
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample`||
 |A response with an `ETag` has an integer `version` property (ADR-0048)|`ApiConventions.ETagResponsesCarryAVersion`||

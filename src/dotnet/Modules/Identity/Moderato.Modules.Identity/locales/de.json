@@ -1,8 +1,8 @@
 {
-  "audit.security.signed-in": "Angemeldet ({scheme})",
-  "audit.security.signed-out": "Abgemeldet ({scheme})",
-  "audit.security.signed-out-everywhere": "Überall abgemeldet ({scheme})",
-  "audit.security.sign-in-failed": "Anmeldung fehlgeschlagen ({scheme}): {reason}",
+  "audit.security.signed-in": "Angemeldet",
+  "audit.security.signed-out": "Abgemeldet",
+  "audit.security.signed-out-everywhere": "Überall abgemeldet",
+  "audit.security.sign-in-failed": "Anmeldung fehlgeschlagen: {reason}",
   "audit.security.roles-changed": "Rollen geändert; hinzugefügt: {added}; entfernt: {removed}",
   "audit.security.key-created": "Schlüssel erstellt",
   "audit.security.key-revoked": "Schlüssel widerrufen",

@@ -8,16 +8,10 @@ type AboutRecord = Pick<AuditRecordItem, 'entityType' | 'entityId'>;
 type ActorKind = 'job' | 'handler' | 'integration';
 const systemActorName = /^(?:system:)?(job|handler|integration):(.+)$/;
 
-const plain = ({ kind, value }: AuditWireValue): string | number | boolean => {
-  if (kind === 'wholeNumber' || kind === 'number') {
-    return Number(value);
-  }
-  return kind === 'flag' ? value === 'true' : value;
-};
-
 /**
  * Audit keys as text, from the app's translations: `audit.orders.placed` for an action, `audit.entity.order` for a type
- * of record, `audit.field.order.lines.quantity` for a field. Without a translation the key itself is shown.
+ * of record, `audit.field.order.lines.quantity` for a field, `audit.value.reason.expired` for a value that is a code.
+ * An action without a value its text needs gets `<key>.short`; without any text a general sentence, never the key.
  */
 export function useAuditText() {
   const { t } = useTranslation('audit');
@@ -25,14 +19,25 @@ export function useAuditText() {
 
   const entity = (entityType: string): string => format(`audit.entity.${entityType}`) ?? entityType;
 
+  const parameter = (name: string, { kind, value }: AuditWireValue): string | number | boolean => {
+    if (kind === 'wholeNumber' || kind === 'number') {
+      return Number(value);
+    }
+    if (kind === 'flag') {
+      return value === 'true';
+    }
+    return value === '' ? t('value.none') : (format(`audit.value.${name}.${value}`) ?? value);
+  };
+
   return {
-    action: ({ scopeKey, scopeParameters }: Described): string =>
-      format(
-        scopeKey,
-        Object.fromEntries(
-          Object.entries(scopeParameters).map(([name, value]) => [name, plain(value)]),
-        ),
-      ) ?? scopeKey,
+    action: ({ scopeKey, scopeParameters }: Described): string => {
+      const parameters = Object.fromEntries(
+        Object.entries(scopeParameters).map(([name, value]) => [name, parameter(name, value)]),
+      );
+      return (
+        format(scopeKey, parameters) ?? format(`${scopeKey}.short`, parameters) ?? t('undescribed')
+      );
+    },
     entity,
     who: ({ userId, userName, systemActor }: DoneBy): string => {
       const [, kind, name] = systemActorName.exec(systemActor ?? '') ?? [];

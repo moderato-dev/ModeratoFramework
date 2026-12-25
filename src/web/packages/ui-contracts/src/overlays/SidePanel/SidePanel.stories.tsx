@@ -2,6 +2,7 @@ import type { SidePanelProps } from '../../index.js';
 import { Button, DescriptionList, SidePanel, Table, Text } from '../../components.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { fn } from 'storybook/test';
 
 const meta = { title: 'Overlays/SidePanel' } satisfies Meta;
 export default meta;
@@ -47,6 +48,20 @@ function HallsDemo({
   );
 }
 
+export const Phone: Story = {
+  render: () => (
+    <div style={{ width: '20rem' }}>
+      <SidePanel
+        isOpen
+        onOpenChange={fn()}
+        title="Setting Tenant/Reservations:Orders:MaxTicketsPerOrder"
+        main={<Text>Settings</Text>}
+      >
+        <DescriptionList items={[{ term: 'New', description: '6' }]} />
+      </SidePanel>
+    </div>
+  ),
+};
 export const Closed: Story = { render: () => <HallsDemo /> };
 export const BesideTheList: Story = { render: () => <HallsDemo open="main" /> };
 export const Modal: Story = {

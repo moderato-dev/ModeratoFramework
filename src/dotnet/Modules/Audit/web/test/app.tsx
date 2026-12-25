@@ -97,7 +97,10 @@ const everything: AuditAccess = {
   hasUserNames: true,
 };
 
-export function backend(access: AuditAccess = everything) {
+export function backend(
+  access: AuditAccess = everything,
+  records: AuditRecordItem[] = [placed, mailed, signedIn],
+) {
   const searches: Record<string, unknown>[] = [];
   const fetch = async (request: Request): Promise<Response> => {
     const { pathname, searchParams } = new URL(request.url);
@@ -115,7 +118,7 @@ export function backend(access: AuditAccess = everything) {
     if (pathname === '/api/moderato/audit/records') {
       const body = (await request.json()) as Record<string, unknown>;
       searches.push(body);
-      const items = [placed, mailed, signedIn].filter(
+      const items = records.filter(
         (item) => body['entityId'] === undefined || item.entityId === body['entityId'],
       );
       return Response.json({
@@ -158,6 +161,8 @@ const appTexts = auditTexts({
   '../../Orders/Orders.Domain.Shared/locales/en.json': () =>
     Promise.resolve({
       'audit.orders.placed': 'Placed an order for {seats, plural, one {# seat} other {# seats}}',
+      'audit.orders.refunded': 'Refunded an order: {reason}',
+      'audit.orders.refunded.short': 'Refunded an order',
       'audit.entity.order': 'Order',
       'orders.closed': 'The order is closed.',
     }),
@@ -169,9 +174,13 @@ const auditor = ['orders.audit.read-changes', 'identity.audit.read-security'];
 
 export async function renderAt(
   path: string,
-  { access, permissions = auditor }: { access?: AuditAccess; permissions?: string[] } = {},
+  {
+    access,
+    records,
+    permissions = auditor,
+  }: { access?: AuditAccess; records?: AuditRecordItem[]; permissions?: string[] } = {},
 ) {
-  const { fetch, searches } = backend(access);
+  const { fetch, searches } = backend(access, records);
   const i18n = await createI18n({ language: 'en', namespaces: [auditMessages, appTexts] });
   const app = testApp({
     features: [orderPage, auditFeature],

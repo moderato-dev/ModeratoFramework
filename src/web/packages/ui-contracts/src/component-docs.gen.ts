@@ -1940,7 +1940,8 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "A native `<dl>`: a screen reader reads each value with its term."
     ],
     "behaviour": [
-      "Shows the items in the given order."
+      "Shows the items in the given order.",
+      "A long value without spaces, such as an ID, wraps."
     ],
     "props": [
       {
@@ -2430,7 +2431,8 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "With a `title` a named region with a heading; without one a plain block."
     ],
     "behaviour": [
-      "The card itself cannot be clicked: put a `Link` or `Button` in it."
+      "The card itself cannot be clicked: put a `Link` or `Button` in it.",
+      "A long word in the title wraps."
     ],
     "props": [
       {
@@ -2895,6 +2897,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "behaviour": [
       "Not modal: `main` and the panel are side by side and both stay usable; on a narrow screen the panel comes below.",
       "Modal: `main` is dimmed and a click outside the panel closes it.",
+      "A long word in the title wraps.",
       "Controlled: Escape, the close button and a click outside only call `onOpenChange(false)`.",
       "The focus goes into the panel when the user opens it and returns on closing to where it was, or to the record chosen last. A not modal panel that is open from the start (a deep link) leaves the focus alone."
     ],

@@ -49,7 +49,7 @@ services.AddContextCarrier<TypeRegisteredCarrier>();
 |`SystemActor` · `TriggeredByUserId`|`system-actor` · `triggered-by-user-id`|Built in: of `ICurrentUser`, only the parts that are set|
 |`OriginApplication` · `OriginChannel` · `OriginSessionId` · `OriginUnitId` · `OriginActingForUserId`|`origin-application` · `origin-channel` · `origin-session-id` · `origin-unit-id` · `origin-acting-for-user-id`|Built in: `ICurrentOrigin.Origin`, only the parts that are set|
 |`TenantId`|`tenant-id`|`Moderato.MultiTenancy`: the GUID, never the slug|
-|`AuditScopeId` · `AuditScopeKey` · `AuditScopeExtensions`|`audit-scope-id` · `audit-scope-key` · `audit-scope-extensions`|`Moderato.Auditing`|
+|`AuditScopeId` · `AuditScopeKey` · `AuditScopeParameters` · `AuditScopeExtensions`|`audit-scope-id` · `audit-scope-key` · `audit-scope-parameters` · `audit-scope-extensions`|`Moderato.Auditing`|
 
 ## Behaviour
 |Case|Result|
