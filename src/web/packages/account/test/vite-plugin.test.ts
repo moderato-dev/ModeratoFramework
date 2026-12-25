@@ -87,6 +87,7 @@ it('the dev server shows the page at its addresses, also under the path of a ten
       't/acme/account',
       'sign-in-refused',
       'account/connect-refused?error=invalid_request',
+      'account/reset-password?userId=1&token=2',
     ]) {
       const [script = ''] = /\/account\/main\.js/.exec(await bodyOf(path)) ?? [];
       expect(await bodyOf(script)).toContain('late');

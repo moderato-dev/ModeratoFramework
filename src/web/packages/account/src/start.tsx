@@ -6,6 +6,7 @@ import { AccountProviders } from './components/AccountProviders.js';
 import { createSignInFlow } from './flow.js';
 import { accountMessages } from './i18n.js';
 import { ConnectRefusedPage } from './pages/ConnectRefusedPage.js';
+import { MailPages } from './pages/MailPages.js';
 import { RefusedPage } from './pages/RefusedPage.js';
 import { SignInPage } from './pages/SignInPage.js';
 import type { SignInStep } from './step.js';
@@ -28,7 +29,7 @@ const goTo = (url: string) => {
   window.location.replace(url); // Back never returns to a finished sign-in
 };
 
-/** Starts the sign-in pages (`/account`, `/sign-in-refused`, `/account/connect-refused`) in the user's language and colour scheme. */
+/** Starts the page of the address (`/account`, `/account/reset-password`, …) in the user's language and colour scheme. */
 export async function startAccount(options: StartAccountOptions): Promise<void> {
   const { appName, languages, steps } = options;
   const root = options.container ?? document.getElementById('root');
@@ -66,6 +67,15 @@ export async function startAccount(options: StartAccountOptions): Promise<void> 
         )}
         {page === 'signIn' && (
           <SignInPage appName={appName} flow={flow} goTo={goTo} steps={steps} />
+        )}
+        {(page === 'forgotPassword' || page === 'resetPassword' || page === 'confirmEmail') && (
+          <MailPages
+            page={page}
+            appName={appName}
+            base={base}
+            search={window.location.search}
+            goTo={goTo}
+          />
         )}
       </AccountProviders>
     </StrictMode>,

@@ -33,7 +33,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |User session|One sign-in of an app user and its state: open or ended, device, IP address; the rows together are the sign-in history|-|ADR-0047 (`IUserSessions`, `identity.UserSessions`)|
 |Session stamp|A value of the user that every session copies; a new one ends them all|As Identity's security stamp|ADR-0047|
 |Screen lock|Covers the page after a time without activity; the session stays, signing in opens it|-|ADR-0047 (`Moderato:Bff:Session:LockAfter`)|
-|Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused|-|ADR-0069 (`@moderato-dev/account`)|
+|Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused, forgotten password|-|ADR-0069 (`@moderato-dev/account`)|
 |Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
 |First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|

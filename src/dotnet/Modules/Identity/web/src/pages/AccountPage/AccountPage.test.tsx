@@ -37,7 +37,11 @@ const sessions = {
   totalPages: 1,
 };
 
-function backend(refuseSave = false, fieldErrors?: Record<string, string[]>) {
+function backend(
+  refuseSave = false,
+  fieldErrors?: Record<string, string[]>,
+  canChangeEmail = true,
+) {
   const calls: { method: string; path: string; ifMatch: string | null; body: unknown }[] = [];
   const fetch = async (request: Request): Promise<Response> => {
     const { pathname } = new URL(request.url);
@@ -65,10 +69,13 @@ function backend(refuseSave = false, fieldErrors?: Record<string, string[]>) {
         { status: 412, headers: { 'Content-Type': 'application/problem+json' } },
       );
     }
+    if (request.method === 'POST') {
+      return new Response(null, { status: 204 });
+    }
     if (pathname.endsWith('/account/profile') || request.method === 'PUT') {
       return Response.json(account);
     }
-    return Response.json(account);
+    return Response.json({ ...account, canChangeEmail });
   };
   return { fetch, calls };
 }
@@ -184,6 +191,30 @@ describe('The own account', () => {
         'This is not your current password.',
       );
     });
+  });
+
+  it('asks a mail to the new address and keeps the old one', async () => {
+    const { fetch, calls } = backend();
+    render((await renderAt('/my-account', { fetch })).element);
+
+    await userEvent.type(await screen.findByTestId('email-new'), 'new@example.test');
+    await userEvent.type(screen.getByTestId('email-password'), 'Correct-horse-1');
+    await userEvent.click(screen.getByTestId('email-save'));
+
+    expect(await screen.findByTestId('email-link-sent')).toHaveTextContent('new@example.test');
+    expect(calls.find((call) => call.method === 'POST')).toMatchObject({
+      path: expect.stringMatching(/\/account\/email$/) as string,
+      body: { newEmail: 'new@example.test', currentPassword: 'Correct-horse-1' },
+    });
+    expect(screen.getByTestId('profile-email')).toHaveValue('ada@example.test');
+  });
+
+  it('offers no other address when the server cannot change it', async () => {
+    const { fetch } = backend(false, undefined, false);
+    render((await renderAt('/my-account', { fetch })).element);
+
+    expect(await screen.findByTestId('profile-email')).toBeInTheDocument();
+    expect(screen.queryByTestId('email-new')).not.toBeInTheDocument();
   });
 
   it('signs out everywhere', async () => {

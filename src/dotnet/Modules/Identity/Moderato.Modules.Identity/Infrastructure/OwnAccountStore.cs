@@ -38,6 +38,7 @@ internal sealed class OwnAccountStore(
             IsNameFromProvider = user.IsNameFromProvider,
             Email = user.Email,
             IsEmailVerified = user.Email is not null && user.EmailConfirmed,
+            IsEmailFromProvider = user.IsEmailFromProvider,
             HasPassword = user.PasswordHash is not null,
         };
     }

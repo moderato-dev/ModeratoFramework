@@ -16,6 +16,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Identity.AccountMail/Moderato.Modules.Identity.AccountMail.csproj" />
     <!-- The module's migrations, as the app's Migrator runs them. -->
     <ProjectReference Include="../Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />

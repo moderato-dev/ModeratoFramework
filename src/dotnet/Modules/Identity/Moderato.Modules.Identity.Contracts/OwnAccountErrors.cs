@@ -34,4 +34,8 @@ public sealed record UnchangedPasswordError() : InvalidError("identity.password-
 
 /// <summary>The new password does not follow the rules.</summary>
 /// <param name="Reason">What is wrong, as ASP.NET Core Identity's <c>IdentityErrorDescriber</c> says it.</param>
-public sealed record NewPasswordRefusedError(string Reason) : InvalidError("identity.new-password-refused");
+public sealed record NewPasswordRefusedError(string Reason) : InvalidError("identity.new-password-refused")
+{
+    /// <summary>The codes of the broken rules (<c>PasswordTooShort</c>), for a page with its own texts.</summary>
+    public IReadOnlyList<string> Rules { get; init; } = [];
+}

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Bff;
 using Moderato.Localization;
 using Moderato.Mail;
 using Moderato.Mail.Messaging;
@@ -13,6 +14,8 @@ namespace Moderato.Modules.Identity.AccountMail;
 /// <summary>Adds forgot password and email change to the identity module.</summary>
 public static class AccountMailsExtensions
 {
+    private const string ForgotPasswordPath = "/account/forgot-password";
+
     /// <summary>Forgot password and email change by a mailed link; needs the mail module (<c>UsedBy("identity")</c>)
     /// and a provider.</summary>
     /// <param name="identity">The settings of the identity module.</param>
@@ -30,9 +33,12 @@ public static class AccountMailsExtensions
         Action<AccountMailOptions>? configure
     ) : IdentityModuleFeature
     {
+        internal override bool CanChangeEmail => true;
+
         public override void Install(IServiceCollection services, IConfiguration configuration)
         {
             services.AddOptions<AccountMailOptions>().Configure(options => configure?.Invoke(options));
+            services.Configure<BffOptions>(bff => bff.ForgotPasswordPath ??= ForgotPasswordPath);
             // The links live as long as the mails (1 hour), not for the ASP.NET Core default of 1 day.
             services.Configure<AccountMailTokenOptions>(_ => { });
             services.Configure<IdentityOptions>(identity =>

@@ -12,6 +12,7 @@ internal static class OwnAccountMappings
         IReadOnlyList<string> languages,
         IReadOnlyList<UserLoginInfo> logins,
         OwnPasswordRules? password,
+        bool canChangeEmail,
         StoredFile? avatar)
     {
         var values = account.Profile.Fields;
@@ -21,6 +22,7 @@ internal static class OwnAccountMappings
             IsNameReadOnly = account.IsNameFromProvider,
             Email = account.Email,
             IsEmailVerified = account.IsEmailVerified,
+            CanChangeEmail = canChangeEmail,
             Language = account.Profile.Language,
             Languages = languages,
             TimeZone = account.Profile.TimeZone,

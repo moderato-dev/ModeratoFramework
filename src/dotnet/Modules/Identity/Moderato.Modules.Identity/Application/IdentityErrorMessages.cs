@@ -8,7 +8,11 @@ internal static class IdentityErrorMessages
 {
     public static IReadOnlyDictionary<string, object?>? GetParameters(DomainError error) => error switch
     {
-        NewPasswordRefusedError e => new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = e.Reason },
+        NewPasswordRefusedError e => new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["reason"] = e.Reason,
+            ["rules"] = e.Rules,
+        },
         _ => null,
     };
 }

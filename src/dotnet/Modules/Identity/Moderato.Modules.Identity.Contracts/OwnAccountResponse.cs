@@ -11,13 +11,17 @@ public sealed record OwnAccountResponse
     /// <example>false</example>
     public required bool IsNameReadOnly { get; init; }
 
-    /// <summary>The e-mail address, if known; it cannot be changed here.</summary>
+    /// <summary>The e-mail address, if known.</summary>
     /// <example>ada@contoso.example</example>
     public string? Email { get; init; }
 
     /// <summary>Whether somebody confirmed that the address belongs to this person.</summary>
     /// <example>true</example>
     public required bool IsEmailVerified { get; init; }
+
+    /// <summary>The user can ask for another address, which a mail confirms.</summary>
+    /// <example>false</example>
+    public required bool CanChangeEmail { get; init; }
 
     /// <summary>The language of the app for this user; empty: the browser's.</summary>
     /// <example>nl</example>

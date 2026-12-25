@@ -15,6 +15,7 @@ using Moderato.Messaging.InProcess;
 using Moderato.Files;
 using Moderato.Files.FileSystem;
 using Moderato.Modules.Files;
+using Moderato.Modules.Identity.AccountMail;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
@@ -46,7 +47,7 @@ public sealed class DescribingTheApi
             + "@moderato-dev/module-identity run generate` and `pnpm format`.");
     }
 
-    // With own roles, units and avatars: every endpoint the module can have.
+    // With own roles, units, avatars and account mails: every endpoint the module can have.
     private static WebApplication Build()
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -89,6 +90,7 @@ public sealed class DescribingTheApi
             .UseSqlServer("Server=none")
             .UseUsersPerTenant()
             .AddAccountPage(account => account.AllowAvatars())
+            .AddAccountMails()
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
         builder.AddModeratoIdentity(
             identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));

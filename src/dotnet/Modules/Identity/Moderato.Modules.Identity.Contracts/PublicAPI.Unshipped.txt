@@ -120,6 +120,8 @@ Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Equals(Moderato.Modu
 Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.NewPasswordRefusedError(string! Reason) -> void
 Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Reason.get -> string!
 Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Reason.init -> void
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Rules.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Rules.init -> void
 Moderato.Modules.Identity.Contracts.NoPasswordError
 Moderato.Modules.Identity.Contracts.NoPasswordError.Equals(Moderato.Modules.Identity.Contracts.NoPasswordError? other) -> bool
 Moderato.Modules.Identity.Contracts.NoPasswordError.NoPasswordError() -> void
@@ -135,6 +137,8 @@ Moderato.Modules.Identity.Contracts.OwnAccountResponse.Email.init -> void
 Moderato.Modules.Identity.Contracts.OwnAccountResponse.Equals(Moderato.Modules.Identity.Contracts.OwnAccountResponse? other) -> bool
 Moderato.Modules.Identity.Contracts.OwnAccountResponse.Fields.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.OwnProfileField!>!
 Moderato.Modules.Identity.Contracts.OwnAccountResponse.Fields.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.CanChangeEmail.get -> bool
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.CanChangeEmail.init -> void
 Moderato.Modules.Identity.Contracts.OwnAccountResponse.HasAvatars.get -> bool
 Moderato.Modules.Identity.Contracts.OwnAccountResponse.HasAvatars.init -> void
 Moderato.Modules.Identity.Contracts.OwnAccountResponse.IsEmailVerified.get -> bool

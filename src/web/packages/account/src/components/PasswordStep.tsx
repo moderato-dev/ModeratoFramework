@@ -6,10 +6,12 @@ import { AccountField } from './AccountField.js';
 export interface PasswordStepProps {
   userName: string;
   isPending: boolean;
+  /** Undefined: the app has no such page. */
+  onForgot: (() => void) | undefined;
   onSubmit: (password: string) => void;
 }
 
-export function PasswordStep({ userName, isPending, onSubmit }: PasswordStepProps) {
+export function PasswordStep({ userName, isPending, onForgot, onSubmit }: PasswordStepProps) {
   const { t } = useTranslation('account');
   const [password, setPassword] = useState('');
   const [isMissing, setIsMissing] = useState(false);
@@ -38,6 +40,11 @@ export function PasswordStep({ userName, isPending, onSubmit }: PasswordStepProp
       <Button type="submit" variant="primary" testId="password-submit" isPending={isPending}>
         {t('password.submit')}
       </Button>
+      {onForgot && (
+        <Button variant="ghost" testId="forgot-password" onPress={onForgot}>
+          {t('forgotPassword.link')}
+        </Button>
+      )}
     </Form>
   );
 }

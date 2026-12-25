@@ -516,6 +516,155 @@
         }
       }
     },
+    "/api/moderato/identity/account/forgot-password": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Mails a local account a link to choose a new password; same answer for any address.",
+        "operationId": "ForgotPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/reset-password": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "What a new password must have, for the page of the link.",
+        "operationId": "GetResetPasswordRules",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnPasswordRules"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Chooses a new password with the link of the mail, which ends every session of the user.",
+        "operationId": "ResetPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/email": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Mails the new address a link; the account keeps its address until the link is opened.",
+        "operationId": "ChangeEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/email/confirm": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Makes the new address the account's address with the link of the mail.",
+        "operationId": "ConfirmEmailChange",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/users": {
       "query": {
         "tags": ["Identity"],
@@ -2820,6 +2969,22 @@
         },
         "description": "Units on which the caller may give a role, by name; search when there are more."
       },
+      "ChangeEmailRequest": {
+        "required": ["newEmail", "currentPassword"],
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "examples": ["ada@fabrikam.test"],
+            "type": "string",
+            "description": "The new email address."
+          },
+          "currentPassword": {
+            "type": "string",
+            "description": "The password of the signed-in user."
+          }
+        },
+        "description": "Asks a mail to the new address; the address changes when its link is opened."
+      },
       "ChangeOwnPasswordRequest": {
         "required": ["currentPassword", "newPassword"],
         "type": "object",
@@ -2836,6 +3001,26 @@
           }
         },
         "description": "Chooses another password."
+      },
+      "ConfirmEmailChangeRequest": {
+        "required": ["userId", "newEmail", "token"],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The user of the link.",
+            "format": "uuid"
+          },
+          "newEmail": {
+            "type": "string",
+            "description": "The new email address of the link."
+          },
+          "token": {
+            "type": "string",
+            "description": "The token of the link."
+          }
+        },
+        "description": "Makes the new address the account's address with the link of the mail."
       },
       "CopyRoleRequest": {
         "required": ["name"],
@@ -2908,6 +3093,18 @@
           }
         },
         "description": "How far an upload is."
+      },
+      "ForgotPasswordRequest": {
+        "required": ["email"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "examples": ["ada@contoso.test"],
+            "type": "string",
+            "description": "The email address of the local account."
+          }
+        },
+        "description": "Asks a mail to choose a new password."
       },
       "GivenRoleItem": {
         "required": ["role", "name", "isDefault", "isDisabled", "isExternal", "canRemove"],
@@ -3061,6 +3258,7 @@
           "name",
           "isNameReadOnly",
           "isEmailVerified",
+          "canChangeEmail",
           "languages",
           "fields",
           "hasAvatars",
@@ -3082,12 +3280,17 @@
           "email": {
             "examples": ["ada@contoso.example"],
             "type": ["null", "string"],
-            "description": "The e-mail address, if known; it cannot be changed here."
+            "description": "The e-mail address, if known."
           },
           "isEmailVerified": {
             "examples": [true],
             "type": "boolean",
             "description": "Whether somebody confirmed that the address belongs to this person."
+          },
+          "canChangeEmail": {
+            "examples": [false],
+            "type": "boolean",
+            "description": "The user can ask for another address, which a mail confirms."
           },
           "language": {
             "examples": ["nl"],
@@ -3542,6 +3745,26 @@
           }
         },
         "description": "A user that stays as it was."
+      },
+      "ResetPasswordRequest": {
+        "required": ["userId", "token", "newPassword"],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The user of the link.",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "description": "The token of the link."
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "The new password."
+          }
+        },
+        "description": "Chooses a new password with the link of the mail."
       },
       "RoleListResponse": {
         "required": ["hasOwnRoles", "roles"],

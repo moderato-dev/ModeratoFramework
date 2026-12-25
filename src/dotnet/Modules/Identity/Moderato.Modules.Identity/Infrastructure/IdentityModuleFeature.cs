@@ -10,6 +10,9 @@ namespace Moderato.Modules.Identity.Infrastructure;
 /// the app.</summary>
 public abstract class IdentityModuleFeature
 {
+    // The account page then offers it to a local account.
+    internal virtual bool CanChangeEmail => false;
+
     /// <summary>Registers the services of the feature.</summary>
     /// <param name="services">The services of the host.</param>
     /// <param name="configuration">The configuration of the host.</param>

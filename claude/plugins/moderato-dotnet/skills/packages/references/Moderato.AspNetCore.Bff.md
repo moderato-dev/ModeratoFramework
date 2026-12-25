@@ -58,7 +58,7 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 Security events: with an `ISecurityEventRecorder` ([`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)) every sign-in, own password chosen, own sessions ended (their number), sign-out (`everywhere=true`: once, in the tenant of the request) and refused sign-in is recorded: a refused password, a user outside the requested tenant (`other-tenant`) and a suspended tenant (`tenant-suspended`), the last two in that tenant; a failure to record fails the sign-in. Not a sign-out: a session that expired or was ended by the server. Not recorded: rate-limited attempts (logged only, else an attacker fills the audit log) and failures at the identity provider (it has its own log).
 
 ## Sign-in flow
-The server owns it (ADR-0069): every answer is the state to show, `{ step, methods, hasLocalAccounts, continueAs?, userName?, data?, url? }`. The cookie `__Host-bff-sign-in` holds only an id, new at every step; the flow lies encrypted in the session store for 15 minutes. Leaving halfway = not signed in. Every call needs `X-CSRF: 1`, also without a session.
+The server owns it (ADR-0069): every answer is the state to show, `{ step, methods, hasLocalAccounts, continueAs?, userName?, forgotPasswordUrl?, data?, url? }`. The cookie `__Host-bff-sign-in` holds only an id, new at every step; the flow lies encrypted in the session store for 15 minutes. Leaving halfway = not signed in. Every call needs `X-CSRF: 1`, also without a session.
 
 |Request|Answer|
 |-|-|
@@ -101,6 +101,7 @@ The order of the steps is the framework's (`ISignInStep`, internal). A client th
 |`Session:LockAfter`|0 = no lock|Time without a key, click or touch before the screen locks; at least a minute. A tenant chooses its own|
 |`LocalSignInRateLimit.UserNamePermitLimit` · `UserNameWindow`|10 · 1 min|Local sign-in attempts per client IP (IPv6: per /64) + user name (any spelling Identity treats as the same)|
 |`LocalSignInRateLimit.IpPermitLimit` · `IpWindow`|100 · 1 min|Local sign-in attempts per client IP (IPv6: per /64), all user names; raise it for a large office behind one IP. Attempts the strict limit refused do not count|
+|`ForgotPasswordPath`|empty = no link|Page for a forgotten password, linked from the password page; [`AddAccountMails()`](Moderato.Modules.Identity.AccountMail.md) sets it|
 |`CookieName`|`__Host-bff`|Must start with `__Host-`; cookies ignore ports: one name per app on localhost|
 
 `Session` is a layered setting (`BffSessionSettings`, ADR-0058): app code (`AddModeratoBff(session: s => …)`) → configuration → platform → tenant. Change it with `ISettingsWriter.ChangeAsync<BffSessionSettings>(layer, …)`; permissions: `BffPermissions`.
