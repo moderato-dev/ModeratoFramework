@@ -64,5 +64,5 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 
 ## Tests
 - `src/Payments/Payments.Domain.Tests`: the aggregate.
-- `src/Payments/Payments.IntegrationTests`: subscribers, webhook, endpoints, audit; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
-- `tests/Ticketing.FlowTests`: the flows through all three modules.
+- `src/Payments/Payments.IntegrationTests`: the module without the app: subscribers, webhook, endpoints; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
+- `tests/Ticketing.FlowTests`: the flows through all three modules, and the refund in the audit log.

@@ -4,7 +4,6 @@ using Catalog.IntegrationTests.Fixtures;
 using ModelContextProtocol.Client;
 using Moderato.Contracts;
 using Moderato.Testing.Integration.Mcp;
-using Ticketing.Host;
 
 namespace Catalog.IntegrationTests.Performances;
 
@@ -69,5 +68,7 @@ public sealed class FindingPerformancesFromAnAiClient(
     }
 
     private Task<McpClient> ConnectAsync(string tenant, params string[] permissions) =>
-        api.Client(tenant, "reader-1", permissions).ConnectMcpAsync(HostSettings.McpEndpoint, Cancellation);
+        api.Client(tenant, "reader-1", permissions).ConnectMcpAsync(
+            McpTestClientExtensions.ModuleEndpoint,
+            Cancellation);
 }

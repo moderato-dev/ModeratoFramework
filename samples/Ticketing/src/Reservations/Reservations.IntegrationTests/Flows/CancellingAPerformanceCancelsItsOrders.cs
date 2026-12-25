@@ -24,8 +24,7 @@ public sealed class CancellingAPerformanceCancelsItsOrders(
         await api.RelayAsync(Cancellation);
 
         await api.CancelPerformanceAsync(performanceId);
-        // performance cancelled → sales closed, cancel-order jobs enqueued
-        await api.RelayAsync(Cancellation);
+        await api.RelayAsync(Cancellation);                              // sales closed → cancel-order jobs
         await api.Jobs.AdvanceAsync(TimeSpan.FromSeconds(1), api.Time.Advance, Cancellation);
         await api.RelayAsync(Cancellation);                              // orders cancelled → seats released
 
@@ -63,9 +62,9 @@ public sealed class CancellingAPerformanceCancelsItsOrders(
     [Fact]
     public async Task A_cancelled_draft_never_had_a_seating_and_is_ignored()
     {
-        var draft = await api.DraftAsync();
+        var draft = api.Draft();
 
-        await api.CancelPerformanceAsync(draft);
+        await api.CancelPerformanceAsync(draft, isOnSale: false);
         await api.RelayAsync(Cancellation);
 
         Assert.Empty(await ReservationsTables.ReadOutboxAsync(api.Database.ConnectionString, draft.ToString()));

@@ -41,6 +41,7 @@ public static class TicketingCalls
     public static async Task<PerformanceId> OnSaleAsync(
         this TicketingApi api,
         int seats = 8,
+        TimeSpan? startsIn = null,
         string tenant = TicketingApi.Acme)
     {
         using var programmer = api.Programmer(tenant);
@@ -55,7 +56,7 @@ public static class TicketingCalls
             ],
         });
         await hall.AssertStatusAsync(HttpStatusCode.Created);
-        var startsAt = api.Time.GetUtcNow().AddDays(7);
+        var startsAt = api.Time.GetUtcNow() + (startsIn ?? TimeSpan.FromDays(7));
         using var scheduled = await programmer.PostWithKeyAsync("/api/catalog/"
             + "performances", new SchedulePerformanceRequest
         {
@@ -183,14 +184,17 @@ public static class TicketingCalls
         return await response.ReadAsync<OrderResponse>();
     }
 
-    public static async Task<SeatState> SeatAsync(this HttpClient client, PerformanceId performanceId, string seat)
+    public static async Task<SeatMapResponse> SeatMapAsync(this HttpClient client, PerformanceId performanceId)
     {
         using var response = await client.SendAsync(
             HttpMethod.Get,
             $"/api/reservations/performances/{performanceId}/seat-map");
         await response.AssertStatusAsync(HttpStatusCode.OK);
-        return (await response.ReadAsync<SeatMapResponse>()).Seats.Single(s => s.Seat == seat).State;
+        return await response.ReadAsync<SeatMapResponse>();
     }
+
+    public static async Task<SeatState> SeatAsync(this HttpClient client, PerformanceId performanceId, string seat) =>
+        (await client.SeatMapAsync(performanceId)).Seats.Single(s => s.Seat == seat).State;
 
     public static async Task<PaymentResponse?> FindPaymentAsync(this HttpClient client, OrderId orderId)
     {

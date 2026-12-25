@@ -1,24 +1,21 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Http;
-using Moderato.Messaging;
-using Moderato.Migrations;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
 using Payments.Application.Contracts;
+using Payments.Database.Migrations;
 using Payments.Domain.Shared;
 using Payments.Infrastructure.FakePsp;
+using Payments.Module;
 using Reservations.Application.Contracts.Orders;
-using Ticketing.Host;
-using Ticketing.Host.Seeding;
-using Ticketing.Migrator;
 
 namespace Payments.IntegrationTests.Fixtures;
 
 public sealed class PaymentsApi(
     TestSqlServer sqlServer
-) : ApiFixture<Program>(sqlServer)
+) : ModuleFixture<PaymentsModule>(sqlServer)
 {
     public const string Acme = "0193f000-0000-7000-8000-000000000001";
     public const string Globex = "0193f000-0000-7000-8000-000000000002";
@@ -26,56 +23,38 @@ public sealed class PaymentsApi(
 
     protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
     public FakePspServer Psp { get; } = new();
-    public ScriptedPayableOrders Orders => Factory.Services.GetRequiredService<ScriptedPayableOrders>();
+    public ScriptedPayableOrders Orders { get; } = new();
 
     public AsyncServiceScope TenantScope(string tenant = Acme)
     {
-        var scope = Factory.Services.CreateAsyncScope();
+        var scope = Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         return scope;
     }
 
-    public override async ValueTask InitializeAsync()
+    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
-        await base.InitializeAsync();
-        await DemoData.CreateTenantsAsync(Services, CancellationToken.None);
+        PaymentsMigrations.MigrateUp(connectionString);
+        return Task.CompletedTask;
     }
 
-    protected override IReadOnlyCollection<string> OtherConnectionStringNames =>
-        [HostSettings.DefaultConnectionStringName];
-
-    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken) =>
-        ModeratoMigrator.MigrateAsync(
-            MigrationConfiguration(connectionString),
-            DatabaseMigrations.Configure,
-            cancellationToken);
-
-    protected override void ConfigureFactory(ModeratoWebApplicationFactory<Program> factory) => factory
-        .WithSetting("environment", "Testing")
+    protected override void ConfigureHost(ModuleHostBuilder builder) => builder
+        .WithTenants(Acme, Globex)
+        .WithCultures("en", "nl")
+        .WithSetting(PspSetting(nameof(FakePspOptions.WebhookSecret)), WebhookSecret)
         .WithSetting(
-            ConfigurationPath.Combine(OutboxRelayOptions.SectionName, nameof(OutboxRelayOptions.IsEnabled)),
-            "false")
-        .WithSetting(
-            ConfigurationPath.Combine(WebHostOptions.Section, nameof(WebHostOptions.IsJobsWorkerEnabled)),
-            "false")
-        .WithSetting(
-            ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)),
-            WebhookSecret)
-        .WithSetting(
-            ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.ReturnUrl)),
+            PspSetting(nameof(FakePspOptions.ReturnUrl)),
             "https://ticketing.test/booking/orders/{orderId}")
-        .WithSetting(
-            ConfigurationPath.Combine(
-                ModeratoHttpClientOptions.SectionName,
-                FakePspClient.ClientName,
-                nameof(ModeratoHttpClientOptions.AttemptTimeout)),
-            "00:00:00.200")
+        .WithSetting(PspClientSetting(nameof(ModeratoHttpClientOptions.BaseAddress)), "https://psp.example.com/")
+        .WithSetting(PspClientSetting(nameof(ModeratoHttpClientOptions.AttemptTimeout)), "00:00:00.200")
+        .ReplaceService<IPayableOrders>(Orders)
         .ConfigureServices(services =>
-        {
-            services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp);
-            services.AddSingleton<ScriptedPayableOrders>();
-            services.AddScoped<IPayableOrders>(provider => provider.GetRequiredService<ScriptedPayableOrders>());
-        });
+            services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp));
+
+    private static string PspSetting(string name) => ConfigurationPath.Combine(FakePspOptions.Section, name);
+
+    private static string PspClientSetting(string name) =>
+        ConfigurationPath.Combine(ModeratoHttpClientOptions.SectionName, FakePspClient.ClientName, name);
 
     public HttpClient Client(string tenant, string userId, params string[] permissions) =>
         CreateClientAs(user => user.WithId(userId).InTenant(tenant).WithPermissions(permissions));

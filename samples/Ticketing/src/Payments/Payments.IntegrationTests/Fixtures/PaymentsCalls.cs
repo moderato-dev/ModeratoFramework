@@ -1,11 +1,10 @@
 using System.Text;
-using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 using Moderato.Messaging;
 using Moderato.Testing.Integration;
 using Payments.Domain.Payments;
-using Payments.Domain.Shared;
 using Payments.Domain.Shared.Payments;
 using Payments.Infrastructure.FakePsp;
 using Reservations.Application.Contracts.Orders;
@@ -27,31 +26,18 @@ public static class PaymentsCalls
             PaymentsJson.Options,
             Cancellation) ?? throw new InvalidOperationException("Empty body.");
 
-    public static Task<DeliveryResult> DeliverAsync<TEvent>(
+    public static async Task<DeliveryResult> DeliverAsync<TEvent>(
         this PaymentsApi api,
-        string type,
         TEvent integrationEvent,
-        string partitionKey,
         string tenant = PaymentsApi.Acme,
-        Guid? messageId = null,
-        int deliveryCount = 1)
-    {
-        var envelope = new MessageEnvelope
-        {
-            MessageId = messageId ?? Guid.CreateVersion7(),
-            Type = type,
-            Source = type.Split('.')[0],
-            OccurredAt = api.Time.GetUtcNow(),
-            Body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, PaymentsJson.Options),
-            Headers = new Dictionary<string, string> { ["tenant-id"] = tenant },
-            PartitionKey = partitionKey,
-        };
-        return api.Factory.Services.GetRequiredService<IMessagePump>().DeliverAsync(
-            $"{PaymentsNames.Module}.{type}",
-            envelope,
-            deliveryCount,
-            Cancellation);
-    }
+        Guid? messageId = null)
+        where TEvent : class, IIntegrationEvent<TEvent> =>
+        Assert.Single(
+            await api.Host.DeliverAsync(
+                integrationEvent,
+                tenant,
+                messageId ?? Guid.CreateVersion7(),
+                Cancellation));
 
     public static async Task<Payment> CheckedOutAsync(
         this PaymentsApi api,
@@ -70,7 +56,6 @@ public static class PaymentsCalls
                 expiresAt,
                 customerId));
         var delivered = await api.DeliverAsync(
-            OrderCheckoutRequestedIntegrationEvent.MessageType,
             new OrderCheckoutRequestedIntegrationEvent(
                 orderId,
                 new PerformanceId(Guid.CreateVersion7()),
@@ -79,7 +64,6 @@ public static class PaymentsCalls
                 "ada@example.com",
                 "Ada Lovelace",
                 expiresAt),
-            orderId.ToString(),
             tenant);
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
         await api.RelayAsync(Cancellation);
