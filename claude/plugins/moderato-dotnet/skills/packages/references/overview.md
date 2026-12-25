@@ -8,7 +8,7 @@ The namespace is the package name, extension methods included (`AddModeratoJobs`
 |Package|Namespace|
 |-|-|
 |`Moderato.StronglyTypedValues`: JSON converter bases|`Moderato.StronglyTypedValues.Json`|
-|`Moderato.Modules.<Name>`: its builder, tables and stored user (`IdentityModuleBuilder`, `AuditTables`)|`Moderato.Modules.<Name>.Infrastructure`|
+|`Moderato.Modules.<Name>` (not AuthorizationServer: its package name): its builder, tables and stored user (`IdentityModuleBuilder`, `AuditTables`)|`Moderato.Modules.<Name>.Infrastructure`|
 |`Moderato.Modules.<Name>.Migrations`: `AddAudit()`, `AddIdentity()`, … on the Migrator|`Moderato.Migrations`|
 |`Moderato.Modules.AuthorizationServer.KeyVault`|`Moderato.Modules.AuthorizationServer`|
 
