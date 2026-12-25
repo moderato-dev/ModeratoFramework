@@ -31,13 +31,15 @@ const stories = await loadStories();
 
 // jsdom has no layout or colours: contrast is checked by the Storybook a11y addon in a real browser.
 const jsdomAxe: axe.RunOptions = {
+  // jsdom does not load the document of a frame.
+  iframes: false,
   runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
   rules: { 'color-contrast': { enabled: false } },
 };
 
 describe('Every story', () => {
   it('exists for every contract', () => {
-    expect(stories.length).toBeGreaterThanOrEqual(13);
+    expect(stories.length).toBeGreaterThanOrEqual(19);
   });
 
   it.each(stories)('%s renders without axe violations', async (_, Story) => {

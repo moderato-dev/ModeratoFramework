@@ -45,6 +45,14 @@ export interface UiMessages {
     linkAddress: string;
     loading: string;
   };
+  templateField: {
+    /** Button that opens the list of fields. */
+    insertField: string;
+    /** Name of the list of fields. */
+    fields: string;
+    /** Announced while the user types a field. */
+    found: (count: number) => string;
+  };
   breadcrumbs: { label: string };
   /** `Breadcrumb`; `breadcrumbs` is the trail above a page title (`PageHeader`). */
   breadcrumb: {
@@ -105,6 +113,11 @@ export const defaultUiMessages: UiMessages = {
     link: 'Link',
     linkAddress: 'Web address of the link',
     loading: 'Loading the editor…',
+  },
+  templateField: {
+    insertField: 'Insert a field',
+    fields: 'Fields',
+    found: (count) => (count === 1 ? '1 field' : `${count} fields`),
   },
   breadcrumbs: { label: 'Breadcrumbs' },
   breadcrumb: {
