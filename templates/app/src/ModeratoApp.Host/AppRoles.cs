@@ -27,6 +27,11 @@ public static class AppRoles
                 RoleLevels.Tenant,
                 [
                     .. IdentityPermissions.All,
+#if (tenantDb)
+                    // The name and contact of the own organisation; the platform role has them through All.
+                    TenantsPermissions.ProfileRead,
+                    TenantsPermissions.ProfileEdit,
+#endif
                     // The audit log: per module of the app also "<module>.audit.read-changes" and ".read-views".
                     $"{IdentityModule.ModuleName}.audit.read-changes",
                     AuditPermissions.SecurityRead,

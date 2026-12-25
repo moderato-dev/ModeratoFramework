@@ -133,6 +133,24 @@ describe('The settings', () => {
   });
 });
 
+describe('The admin area', () => {
+  it('lists the screens the admin may open, and no others', async () => {
+    const tessa: BffUserResponse = {
+      sub: 't',
+      name: 'Tessa',
+      permissions: ['identity.users.read', 'tenants.profile.read'],
+      logoutUrl: '/bff/logout?sid=t',
+    };
+    server.use(http.get('*/bff/user', () => HttpResponse.json(tessa)));
+    await renderApp('/admin', 'nl');
+
+    expect(await screen.findByTestId('admin-users')).toHaveTextContent('Gebruikers');
+    expect(screen.getByTestId('admin-settings-open')).toHaveAttribute('href', '/settings');
+    expect(screen.queryByTestId('admin-roles')).not.toBeInTheDocument();
+    expect(screen.getByTestId('nav-admin')).toHaveTextContent('Beheer');
+  });
+});
+
 describe('The audit log', () => {
   it('tells what happened with the texts of the modules', async () => {
     const placed = {

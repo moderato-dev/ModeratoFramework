@@ -3,10 +3,29 @@ import type { NamespaceDefinition } from '@moderato-dev/i18n';
 import { auditFeature, auditMessages, auditTexts } from '@moderato-dev/module-audit';
 //#endif
 //#if (userScreens)
-import { identityFeature, identityMessages } from '@moderato-dev/module-identity';
+import {
+  identityFeature,
+  identityMessages,
+  rolesAdminPart,
+  usersAdminPart,
+} from '@moderato-dev/module-identity';
 //#endif
 //#if (tenantDb && bff)
-import { tenantsFeature, tenantsMessages } from '@moderato-dev/module-tenants';
+import {
+  organisationSettingsSection,
+  tenantsFeature,
+  tenantsMessages,
+} from '@moderato-dev/module-tenants';
+//#endif
+//#if (userScreens || (tenantDb && bff))
+import {
+  //#if (userScreens)
+  adminArea,
+  //#endif
+  //#if (tenantDb && bff)
+  tenantSettings,
+  //#endif
+} from '@moderato-dev/shell';
 //#endif
 import { homeFeature } from './home.js';
 // features:import
@@ -19,6 +38,25 @@ export const features = [
   //#endif
   //#if (userScreens)
   identityFeature,
+  //#endif
+  //#if (tenantDb && bff)
+  tenantSettings([organisationSettingsSection]),
+  //#endif
+  //#if (userScreens)
+  // One place for the admin: the screens above, by what the admin may open.
+  adminArea([
+    usersAdminPart,
+    rolesAdminPart,
+    //#if (tenantDb && bff)
+    {
+      id: 'settings',
+      label: 'Settings',
+      description: { label: 'Name and contact of the organisation.' },
+      to: '/settings',
+      permission: 'tenants.profile.read',
+    },
+    //#endif
+  ]),
   //#endif
   //#if (bff)
   auditFeature,

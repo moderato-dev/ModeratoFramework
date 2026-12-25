@@ -54,11 +54,8 @@ function AdminPage({ parts }: { parts: readonly AdminPart[] }) {
 }
 
 /**
- * The admin area at `/admin`: one place that lists the screens an admin manages, by the parts the app names, in this
- * order. It builds no screen of its own: each part is the screen that exists (users, roles, settings, applications).
- * The same area serves a tenant and, in a unit, that unit: the address behind the unit is the same, and what the admin
- * sees follows their permissions there. The app decides which parts it lists; without a permitted part the entry
- * disappears from the navigation.
+ * The admin area at `/admin`: lists the screens an admin may open, as the app names them. The same area serves a tenant
+ * and, behind a unit's address, that unit. No permitted part: no navigation entry.
  */
 export function adminArea(parts: readonly AdminPart[]) {
   return defineFeature({

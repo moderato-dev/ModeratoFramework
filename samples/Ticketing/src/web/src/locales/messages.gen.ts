@@ -28,6 +28,8 @@ export interface AppMessages {
   'nav./backoffice/payments': NoParameters;
   /** Audit log */
   'nav./audit': NoParameters;
+  /** Administration */
+  'nav./admin': NoParameters;
   /** Settings */
   'nav./settings': NoParameters;
   /** Platform settings */

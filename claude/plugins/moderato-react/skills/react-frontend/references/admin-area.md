@@ -1,0 +1,31 @@
+# Admin area (#272, #434)
+
+One place per level where an admin finds what they manage. It builds no screen: each part is a screen that exists.
+|Level|Address|Who|
+|-|-|-|
+|Organisation (tenant)|`/admin`|Admin of the organisation|
+|Unit|`/admin` behind the unit (`/w/core/p/studio/admin`)|Admin of that unit; same screens, the data is that of the unit (ADR-0061)|
+
+The address behind a tenant or unit is the same, so one `adminArea` serves every level; what the admin sees follows their permissions there. The app decides which parts it lists and in what order.
+
+## Parts
+```ts
+// samples/Ticketing/src/web/src/features.ts
+tenantSettings([organisationSettingsSection, orderSettingsSection]),
+adminArea([
+  usersAdminPart,   // @moderato-dev/module-identity: /users
+  rolesAdminPart,   // /roles
+  { id: 'settings', label: 'Settings', to: '/settings', permission: 'tenants.profile.read' },
+]),
+```
+|Part|From|Screen|
+|-|-|-|
+|Users, Roles|`usersAdminPart`, `rolesAdminPart` (identity)|`/users`, `/roles`|
+|Settings|own part, `to: '/settings'`|The settings place; the section of the organisation is `organisationSettingsSection` (tenants)|
+|Applications|the app, when it has the screen (#261)|-|
+|Settings of a unit|the app: a screen of its own unit type, as a part|-|
+
+- `permission` = the permission of the screen itself. A part the admin may not open is not listed; a direct link is refused by the screen, as always.
+- Without a permitted part the navigation entry is gone; the page says so.
+- Add `'/admin'` to the navigation labels of `Layout.tsx` and its `locales` (`nav./admin`).
+- Test ids: `admin`, `admin-<id>`, `admin-<id>-open`, `admin-empty`.
