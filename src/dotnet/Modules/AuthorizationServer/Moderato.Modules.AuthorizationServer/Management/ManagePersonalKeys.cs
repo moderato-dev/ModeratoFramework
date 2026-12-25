@@ -17,7 +17,8 @@ internal sealed class ManagePersonalKeys(
         CancellationToken ct)
     {
         var working = new PersonalKeyFilter { ExpiresAfter = time.GetUtcNow() };
-        var found = await keys.FindAsync(scopes.PersonalKeysOf(reach), working, ct);
+        var scope = scopes.PersonalKeysOf(reach);
+        var found = (await keys.FindAsync(scope, working, ct)).Select(key => key.SeenIn(scope)).ToList();
         return await ManagementMappings.PageOf(found, page).MapAsync<PersonalKeyInfo, PersonalKeyItem>(
             async shown =>
             {

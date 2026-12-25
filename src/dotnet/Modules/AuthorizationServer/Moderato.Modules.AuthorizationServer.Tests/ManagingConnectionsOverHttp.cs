@@ -161,6 +161,25 @@ public sealed class ManagingConnectionsOverHttp(
     }
 
     [Fact]
+    public async Task An_admin_never_sees_the_other_tenants_of_a_personal_key()
+    {
+        await using var app = await StartAsync();
+        await KeyOfAsync(app, "kaat", "both", TestTenants.Globex, TestTenants.Acme);
+        using var owner = await app.SignInAsync("kaat");
+        await app.GiveRolesAsync("admin-l", AdminRole);
+        using var admin = await app.SignInAsync("admin-l");
+
+        var seen = Assert.Single(
+            await ItemsAsync(admin, "/personal-keys?pageSize=100"),
+            key => key.GetProperty("name").GetString() == "both");
+
+        Assert.Equal("kaat", seen.GetProperty("userName").GetString());
+        Assert.Equal(["Acme"], TenantNamesOf(seen));
+        var own = Assert.Single(await ItemsAsync(owner, "/account/personal-keys"));
+        Assert.Equal(["Acme", "Globex"], TenantNamesOf(own));
+    }
+
+    [Fact]
     public async Task An_admin_changes_which_products_connect_and_an_empty_field_follows_the_platform_again()
     {
         var writer = new RecordingWriter();
@@ -207,7 +226,11 @@ public sealed class ManagingConnectionsOverHttp(
                     services.AddSingleton(writer);
             });
 
-    private static async Task<CreatedPersonalKey> KeyOfAsync(ConnectApp app, string user, string name)
+    private static async Task<CreatedPersonalKey> KeyOfAsync(
+        ConnectApp app,
+        string user,
+        string name,
+        params string[] tenants)
     {
         var id = AppUserId.Parse((await app.WhoAmIAsync(await app.ConnectAsync(user))).UserId!, null);
         await using var scope = app.App.Services.CreateAsyncScope();
@@ -216,10 +239,17 @@ public sealed class ManagingConnectionsOverHttp(
             "oidc",
             new NewPersonalKey(name, app.App.Time.GetUtcNow().AddDays(1), [ConnectApp.Read])
             {
-                Tenants = [TenantId.Parse(TestTenants.Acme, null)],
+                Tenants =
+                [
+                    .. (tenants.Length > 0 ? tenants : [TestTenants.Acme])
+                        .Select(tenant => TenantId.Parse(tenant, null)),
+                ],
             },
             Cancel);
     }
+
+    private static IEnumerable<string?> TenantNamesOf(JsonElement key) =>
+        key.GetProperty("tenantNames").EnumerateArray().Select(tenant => tenant.GetString()).Order();
 
     private static async Task<JsonElement> JsonAsync(Browser browser, string path)
     {

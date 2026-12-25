@@ -54,6 +54,10 @@ internal static class ManagementMappings
             LastUsedAt = key.LastUsedAt,
         };
 
+    // An admin of a tenant never learns in which other tenants a key works.
+    public static PersonalKeyInfo SeenIn(this PersonalKeyInfo key, PersonalKeyScope scope) =>
+        scope.Tenant is { } tenant ? key with { Tenants = [tenant] } : key;
+
     public static Owner Owner(this ApplicationConnection connection) => new(connection.UserId, connection.TenantId);
 
     public static Owner Owner(this PersonalKeyInfo key) =>
