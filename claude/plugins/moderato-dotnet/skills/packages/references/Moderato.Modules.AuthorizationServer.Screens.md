@@ -18,6 +18,9 @@ Who works as which user, and ending that: for admins, and for users on their acc
 - `personalKeysSection` only with `AllowPersonalKeys`. Creating a key on the screen: #493.
 - Ending works at once: access and refresh token, and the remembered consent.
 
+## Module
+`AddAuthorizationServerModule` puts the module `authorizationServer` in the module registry, also with `None`: it has an outbox (`oauth.OutboxMessages`: run the Migrator) and an audit event to subscribe to. With `AuditedModules(<all modules>)` and Service Bus: regenerate `compose/servicebus-emulator.json`.
+
 ## API (`/api/moderato/authorization-server`, session only)
 |Endpoint|What|
 |-|-|
@@ -30,7 +33,7 @@ The same behind `/platform` for a platform user, and `/account/connections` · `
 
 ## Message about a new connection
 `UseNewConnectionNotice` is required: `None`, or `Notification`: the user gets a message (inbox and mail) when an application gets access. Not when it connects again while an earlier connection still works.
-1. The app has [notifications](Moderato.Notifications.Messaging.md) and [messaging](Moderato.Messaging.md); run the Migrator (table `oauth.OutboxMessages`).
+1. The app has [notifications](Moderato.Notifications.Messaging.md) and [messaging](Moderato.Messaging.md).
 2. The module that dispatches subscribes: `SubscribesAs<NotificationQueuedIntegrationEvent, DispatchQueuedNotification>(NotificationQueuedIntegrationEvent.MessageTypeOf("authorizationServer"))`.
 
 The message is stored in the transaction of the connection. The type `authorization-server.application-connected` is required: a user cannot switch it off.
