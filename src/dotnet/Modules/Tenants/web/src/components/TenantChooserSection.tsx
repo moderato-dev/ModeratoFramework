@@ -3,11 +3,13 @@ import { Link, PageHeader, Stack, TextField } from '@moderato-dev/ui-contracts/c
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useDebounced } from '../lib/useDebounced.js';
+import { useSeesTenantUsers } from '../lib/useSeesTenantUsers.js';
 import { suggestTenants } from '../queries.js';
 import { TenantsTable } from './TenantsTable.js';
 
 export function TenantChooserSection() {
   const { t } = useTranslation('tenants');
+  const seesUsers = useSeesTenantUsers();
   const [search, setSearch] = useState('');
   const { data } = useQuery({
     ...suggestTenants(useDebounced(search)),
@@ -15,7 +17,10 @@ export function TenantChooserSection() {
   });
   return (
     <Stack gap="lg">
-      <PageHeader title={t('chooser.title')} description={t('chooser.description')} />
+      <PageHeader
+        title={t('chooser.title')}
+        description={seesUsers ? t('chooser.description') : undefined}
+      />
       <TextField
         name="tenant-search"
         type="search"

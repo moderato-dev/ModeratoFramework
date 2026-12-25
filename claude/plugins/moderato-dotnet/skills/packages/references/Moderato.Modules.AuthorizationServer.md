@@ -103,7 +103,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## What it answers
 |Path|What|
 |-|-|
-|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only. An error goes to the client, at a redirect address registered as its own; else (unknown client or address, an AI product the policy keeps out) the user sees `/account/connect-refused` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)) with the error code, and the log has the details|
+|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only; `response_mode=form_post` is refused (ASP.NET Core's `AddOpenIdConnect` default: set `ResponseMode = "query"`). Every error goes to the client with its `state`, at a redirect address registered as its own; else (unknown client or address, an AI product the policy keeps out) the user sees `/account/connect-refused` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)) with the error code, and the log has the details|
 |`/connect/register`|A client registers itself (JSON); 403 unless the policy is `All`|
 |`/connect/token` · `/connect/revoke`|Tokens, refresh tokens (scope `offline_access`) · ends a token|
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|

@@ -45,7 +45,7 @@ No endpoint lists the users of all tenants, and the rest of a tenant's data stay
 |`<TenantSwitcher />`|The layout: to another tenant without signing out; nothing for others|
 |`useIsPlatformAdmin()`|Own screens|
 
-- Choosing a tenant opens its management page, never its data.
+- Choosing a tenant opens its management page, never its data. Without `tenants.users.read` the screens do not mention users: leave it out of the role in an app that keeps no users.
 - Not yet: a switcher for users with several tenants (one sign-on, #246); create, rename and suspend have endpoints, no screens.
 - The first platform administrator: a stored app user without a tenant that has the platform role (`IAppUserStore.CreateAsync` in host scope; `samples/Ticketing/src/Ticketing.Host/Seeding/PlatformAdmin.cs`), or a role from the identity provider. Local accounts: `.AddFirstAdmin("platform", hasUsersPerTenant: true)` in the Migrator ([Moderato.Modules.Identity](Moderato.Modules.Identity.md)).
 

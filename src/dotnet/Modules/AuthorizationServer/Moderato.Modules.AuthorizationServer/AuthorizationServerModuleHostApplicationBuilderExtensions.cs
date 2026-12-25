@@ -155,6 +155,8 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         {
             options.CodeChallengeMethods.Clear();
             options.CodeChallengeMethods.Add(CodeChallengeMethods.Sha256);
+            // Its page needs an inline script and a form to another site; the content security policy allows neither.
+            options.ResponseModes.Remove(ResponseModes.FormPost);
         });
         // RequireResourceOfThisApp checks them: the app's address is known per request only.
         server.DisableResourceValidation().IgnoreResourcePermissions();
