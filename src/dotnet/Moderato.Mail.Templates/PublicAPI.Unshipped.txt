@@ -42,6 +42,7 @@ Moderato.Mail.Templates.MailStyle.Text.get -> string!
 Moderato.Mail.Templates.MailStyle.Text.init -> void
 Moderato.Mail.Templates.MailTemplateCatalog
 Moderato.Mail.Templates.MailTemplateCatalog.All() -> System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailTemplateInfo!>!
+Moderato.Mail.Templates.MailTemplateCatalog.Original(string! mailType, string! language) -> Moderato.Mail.Abstractions.MarkdownMailText!
 Moderato.Mail.Templates.MailTemplateInfo
 Moderato.Mail.Templates.MailTemplateInfo.<Clone>$() -> Moderato.Mail.Templates.MailTemplateInfo!
 Moderato.Mail.Templates.MailTemplateInfo.Deconstruct(out string! Name, out string! Description, out Moderato.Mail.Abstractions.MailKind Kind, out System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailModelField!>! Fields) -> void
@@ -60,7 +61,6 @@ Moderato.Mail.Templates.MailTemplateInfo.Name.init -> void
 Moderato.Mail.Templates.MailTemplatesServiceCollectionExtensions
 Moderato.Mail.Templates.MailTextEditing
 Moderato.Mail.Templates.MailTextEditing.Check(string! mailType, Moderato.Mail.Abstractions.MarkdownMailText! text) -> System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailTextProblem!>!
-Moderato.Mail.Templates.MailTextEditing.Original(string! mailType, string! language) -> Moderato.Mail.Abstractions.MarkdownMailText!
 Moderato.Mail.Templates.MailTextEditing.PreviewAsync(string! mailType, Moderato.Mail.Abstractions.MarkdownMailText! text, string! language, Moderato.Mail.Abstractions.MailRecipient! recipient, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.MailContent!>!
 Moderato.Mail.Templates.MailTextException
 Moderato.Mail.Templates.MailTextException.Problem.get -> Moderato.Mail.Templates.MailTextProblem!
@@ -78,6 +78,7 @@ Moderato.Mail.Templates.MailTextProblem.Name.init -> void
 Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.Empty = 0 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.Html = 4 -> Moderato.Mail.Templates.MailTextProblemKind
+Moderato.Mail.Templates.MailTextProblemKind.Link = 6 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.NotAllowed = 3 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.Syntax = 1 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.TooLong = 5 -> Moderato.Mail.Templates.MailTextProblemKind

@@ -34,7 +34,7 @@ adminArea([
 |Settings of a unit|the app: a screen of its own unit type (name, archive), as a part: `venueAdminPart` of `samples/Ticketing` (`/venue`, the name of the venue; only behind a venue's address, `isAllowed` asks `GET /venues/access` for the venue of the address)|-|
 
 - `isAllowed` (async): for a right the admin has on one unit only, which their permissions do not tell. `usersAdminPart` asks the server (`GET /users/access`, for the unit of the address), `rolesAdminPart` asks `GET /roles` (refused without the right on that unit), the unit settings part asks its own endpoint. The server filters every list by the units the admin may see (ADR-0061).
-- `permission` = the permission of the screen itself. A part the admin may not open is not listed; a direct link is refused by the screen, as always.
+- `permission` = the permission of the screen itself. A part the admin may not open is not listed; a direct link is refused by the screen, as always: for a right on one unit the screen asks the same endpoint as `isAllowed` before it shows a form (`VenuePage` of `samples/Ticketing`).
 - Without a permitted part the navigation entry is gone; the page says so.
 - Add `'/admin'` to the navigation labels of `Layout.tsx` and its `locales` (`nav./admin`).
 - Test ids: `admin`, `admin-<id>`, `admin-<id>-open`, `admin-empty`.

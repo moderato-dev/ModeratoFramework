@@ -7,6 +7,7 @@ export class UnitAdminPage {
   readonly venueOpen: Locator;
   readonly venueName: Locator;
   readonly venueSave: Locator;
+  readonly venueRefused: Locator;
   readonly empty: Locator;
   readonly admin: Locator;
 
@@ -18,6 +19,7 @@ export class UnitAdminPage {
     this.venueOpen = page.getByTestId('admin-venue-open');
     this.venueName = page.getByTestId('venue-name');
     this.venueSave = page.getByTestId('venue-save');
+    this.venueRefused = page.getByTestId('venue-refused');
     this.empty = page.getByTestId('admin-empty');
   }
 }

@@ -12,7 +12,7 @@ const venue = {
   hasList: true,
 };
 
-function hostWith(levels: unknown[]) {
+function hostWith(levels: unknown[], canManage = true) {
   const host = fakeHost();
   const renamed: unknown[] = [];
   return {
@@ -23,6 +23,9 @@ function hostWith(levels: unknown[]) {
         const { pathname } = new URL(request.url);
         if (pathname === '/api/moderato/units/current') {
           return Response.json({ levels });
+        }
+        if (pathname === '/api/catalog/venues/access') {
+          return Response.json({ canManage });
         }
         if (pathname === '/api/moderato/units/options') {
           return Response.json({ items: [venue], hasMore: false });
@@ -66,6 +69,16 @@ describe('The settings of a venue', () => {
     expect(await screen.findByTestId('venue-name')).toBeInvalid();
     await userEvent.click(screen.getByTestId('venue-save'));
     expect(renamed).toEqual([]);
+  });
+
+  it('are refused to who does not manage this venue', async () => {
+    const { host } = hostWith([venue], false);
+    await renderAt('/venue', host, []);
+
+    expect(await screen.findByTestId('venue-refused')).toHaveTextContent(
+      'You do not have access to this.',
+    );
+    expect(screen.queryByTestId('venue-name')).not.toBeInTheDocument();
   });
 
   it('list the venues to open when the address names none', async () => {

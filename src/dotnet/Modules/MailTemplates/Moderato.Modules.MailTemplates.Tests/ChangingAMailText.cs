@@ -103,6 +103,7 @@ public sealed class ChangingAMailText(
     [Theory]
     [InlineData("{{ nummer }}", "ok", "subject", "mail-templates.text-unknown-field")]
     [InlineData("ok", "<b>Hi</b>", "body", "mail-templates.text-html")]
+    [InlineData("ok", "[x](javascript:alert(1))", "body", "mail-templates.text-link")]
     [InlineData("ok", "{{ number", "body", "mail-templates.text-syntax")]
     [InlineData("ok", "{{ 1 | format_number: 'D900000000' }}", "body", "mail-templates.text-too-long")]
     public async Task A_text_that_cannot_be_used_is_refused_at_its_field(
@@ -132,6 +133,9 @@ public sealed class ChangingAMailText(
         var own = (await tenant.ReadAsync())["mails"]!.AsArray();
         using var hidden = await tenant.GetAsync("/shop.invoice/nl");
         using var hiddenChange = await tenant.ChangeAsync("/shop.invoice/nl", "Mine", "Body", 0);
+        using var hiddenReset = await tenant.ResetAsync("/shop.invoice/nl", 0);
+        using var hiddenPreview = await tenant.TryAsync("/shop.invoice/nl/preview", "Mine", "Body");
+        using var hiddenTest = await tenant.TryAsync("/shop.invoice/nl/test-mail", "Mine", "Body");
         using var nobody = await platform.ChangeAsync("/shop.security-notice/nl", "Mine", "Body", 0);
         using var language = await platform.GetAsync("/shop.invoice/fr");
 
@@ -142,6 +146,9 @@ public sealed class ChangingAMailText(
         Assert.Equal(["shop.order-placed"], own.Select(mail => (string?)mail!["mailType"]));
         await hidden.AssertStatusAsync(HttpStatusCode.NotFound);
         await hiddenChange.AssertStatusAsync(HttpStatusCode.NotFound);
+        await hiddenReset.AssertStatusAsync(HttpStatusCode.NotFound);
+        await hiddenPreview.AssertStatusAsync(HttpStatusCode.NotFound);
+        await hiddenTest.AssertStatusAsync(HttpStatusCode.NotFound);
         await nobody.AssertStatusAsync(HttpStatusCode.UnprocessableEntity);
         await language.AssertStatusAsync(HttpStatusCode.NotFound);
     }
