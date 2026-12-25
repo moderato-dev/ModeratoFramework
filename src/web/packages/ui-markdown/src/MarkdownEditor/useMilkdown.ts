@@ -12,14 +12,15 @@ import { history } from '@milkdown/kit/plugin/history';
 import { listener, listenerCtx } from '@milkdown/kit/plugin/listener';
 import { commonmark, listItemKeymap } from '@milkdown/kit/preset/commonmark';
 import { gfm, taskCheckboxPlugin } from '@milkdown/kit/preset/gfm';
-import { replaceAll } from '@milkdown/kit/utils';
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { flush, syncValue } from './syncValue.js';
 import styles from './MarkdownEditor.module.css';
 
 export interface EditorState {
   value: string;
   onChange: (value: string) => void;
   onBlur: (() => void) | undefined;
+  id: string | undefined;
   labelId: string;
   describedBy: string | undefined;
   isInvalid: boolean;
@@ -68,7 +69,9 @@ export function useMilkdown(state: EditorState) {
               latest.current.onChange(shown.current);
             }
           })
-          .blur(() => {
+          .blur((c) => {
+            // The debounced report goes first, so onBlur sees the whole text.
+            c.get(listenerCtx).flusher?.();
             latest.current.onBlur?.();
           });
       })
@@ -86,33 +89,31 @@ export function useMilkdown(state: EditorState) {
       }
       editor.current = made;
       quiet.current = false;
+      syncValue(made, latest.current.value, shown, quiet);
+      made.ctx.get(editorViewCtx).setProps({});
     });
     return () => {
       disposed = true;
       quiet.current = true;
       if (editor.current === made) {
         editor.current = null;
+        flush(made);
         void made.destroy();
       }
     };
   }, []);
 
   useEffect(() => {
-    const made = editor.current;
-    if (!made || state.value === shown.current) {
-      return;
+    if (editor.current) {
+      syncValue(editor.current, state.value, shown, quiet);
     }
-    quiet.current = true;
-    made.action(replaceAll(state.value));
-    shown.current = state.value;
-    quiet.current = false;
   }, [state.value]);
 
   // Attributes and editable are read from `latest`: ask the view to read them again.
-  const { describedBy, isInvalid, isRequired, isEditable, labelId } = state;
+  const { describedBy, isInvalid, isRequired, isEditable, labelId, id } = state;
   useEffect(() => {
     editor.current?.ctx.get(editorViewCtx).setProps({});
-  }, [describedBy, isInvalid, isRequired, isEditable, labelId]);
+  }, [describedBy, isInvalid, isRequired, isEditable, labelId, id]);
 
   return { host, editor };
 }
@@ -124,6 +125,10 @@ function attributesOf(now: EditorState): Record<string, string> {
     'aria-multiline': 'true',
     'aria-labelledby': now.labelId,
   };
+  if (now.id) {
+    attributes.id = now.id;
+    attributes.tabindex = '0';
+  }
   if (now.describedBy) {
     attributes['aria-describedby'] = now.describedBy;
   }

@@ -1,4 +1,5 @@
 export * from './base.js';
+export * from './form-id.js';
 export * from './actions/Button/Button.contract.js';
 export * from './actions/Link/Link.contract.js';
 export * from './actions/ToggleButton/ToggleButton.contract.js';

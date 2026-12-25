@@ -1,6 +1,6 @@
 import type { MarkdownEditorProps } from '@moderato-dev/ui-markdown-contracts';
-import { useUiEnvironment } from '@moderato-dev/ui-contracts';
-import { lazy, Suspense, useId } from 'react';
+import { FormIdContext, useUiEnvironment } from '@moderato-dev/ui-contracts';
+import { lazy, Suspense, use, useId } from 'react';
 import styles from './MarkdownEditor.module.css';
 
 // The editor library is a chunk of its own: only a page that edits loads it.
@@ -24,6 +24,8 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
   } = props;
   const { messages } = useUiEnvironment();
   const id = useId();
+  const formId = use(FormIdContext);
+  const fieldId = formId ? `${formId}-${name}` : undefined;
   const labelId = `${id}-label`;
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -51,6 +53,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
             value={value}
             onChange={onChange}
             onBlur={onBlur}
+            id={fieldId}
             labelId={labelId}
             describedBy={describedBy}
             isInvalid={Boolean(error)}

@@ -1,3 +1,4 @@
+import { ErrorSummary, Form } from '@moderato-dev/ui-contracts/components';
 import { MarkdownEditor } from '@moderato-dev/ui-markdown-contracts/components';
 import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -154,7 +155,64 @@ describe('MarkdownEditor', () => {
     await waitFor(() => {
       expect(box).toHaveTextContent('From outside');
     });
+    await new Promise((resolve) => setTimeout(resolve, 400));
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows a value that changed while the editor was still being made', async () => {
+    const { rerender } = render(
+      <UiProvider navigate={noop}>
+        <MarkdownEditor name="description" label="Description" value="Old" onChange={noop} />
+      </UiProvider>,
+    );
+    rerender(
+      <UiProvider navigate={noop}>
+        <MarkdownEditor name="description" label="Description" value="Newer" onChange={noop} />
+      </UiProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Description' })).toHaveTextContent('Newer');
+    });
+  });
+
+  it('has the whole text in onChange before onBlur, also when the user leaves at once', async () => {
+    const calls: string[] = [];
+    const user = userEvent.setup();
+    render(
+      <UiProvider navigate={noop}>
+        <MarkdownEditor
+          name="description"
+          label="Description"
+          value=""
+          onChange={(next) => calls.push(`change:${next.trim()}`)}
+          onBlur={() => calls.push('blur')}
+        />
+      </UiProvider>,
+    );
+    await user.click(await editor());
+    await user.keyboard('Quick');
+    await user.tab();
+    expect(calls.at(-1)).toBe('blur');
+    expect(calls.at(-2)).toBe('change:Quick');
+  });
+
+  it('is the target of its link in the error summary', async () => {
+    Element.prototype.scrollIntoView = noop;
+    const user = userEvent.setup();
+    render(
+      <UiProvider navigate={noop}>
+        <Form onSubmit={noop} aria-label="Edit">
+          <ErrorSummary
+            title="Fix"
+            errors={[{ name: 'description', message: 'Write something' }]}
+          />
+          <MarkdownEditor name="description" label="Description" value="" onChange={noop} />
+        </Form>
+      </UiProvider>,
+    );
+    const box = await editor();
+    await user.click(screen.getByRole('link', { name: 'Write something' }));
+    expect(box).toHaveFocus();
   });
 
   it('adds only a link that cannot run a script', async () => {
