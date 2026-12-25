@@ -1,3 +1,4 @@
+using Moderato.Authorization;
 using Moderato.Results;
 using Payments.Application.Contracts.Payments;
 using Payments.Domain.Payments;
@@ -6,6 +7,7 @@ using Payments.Domain.Shared.Payments.Errors;
 
 namespace Payments.Application.Payments;
 
+[OnlyInApp]
 public sealed class RefundPaymentHandler(
     IPaymentRepository payments
 )

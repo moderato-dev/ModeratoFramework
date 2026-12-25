@@ -57,7 +57,7 @@ internal sealed class TestApp : IAsyncDisposable
         builder.AddModule<BankingModule>();
         builder.AddModule<SupportModule>();
         var calls = new RecordedCalls();
-        foreach (var module in new[] { "banking", "support", "orders", "watched" })
+        foreach (var module in new[] { "banking", "support", "orders", "watched", "refunds" })
             builder.Services.AddKeyedScoped(module, (scope, _) => calls.For(module, scope));
         builder.AddModeratoMcp();
         arrange?.Invoke(builder);

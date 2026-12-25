@@ -2,6 +2,8 @@
 
 Accepted · backend · 2026-12-23
 
+Amendment 2026-12-25: a critical action has no tool, a link into the app instead (#259); a call is audited before it runs (#308)
+
 ## Context
 - AI products (Claude Code, claude.ai, Codex) use an app through MCP, over the internet (#305).
 - The official C# SDK implements the protocol. The protocol itself still changes: sessions are gone from the 2026-07-28 version; sampling, roots and logging are deprecated.
@@ -13,6 +15,8 @@ Accepted · backend · 2026-12-23
 - Transport: Streamable HTTP, stateless. Everything a tool needs comes with each call (tenant and unit from the address or token, ids as parameters).
 - Tools use the SDK attributes: `[McpServerToolType]`, `[McpServerTool]`, `[Authorize(Policy = ...)]`. A tool is a thin adapter to one use case and holds no rules.
 - Moderato adds only what the SDK lacks, as SDK filters: `Result` → MCP answer with field, rule and solution (#307), audit and metrics (#308).
+- Every call is audited in the module of the tool, before the use case runs; no audit, no call. What the client says about itself (the AI model) is recorded, never trusted.
+- A critical action stays in the app: the use case is marked `[OnlyInApp]`, has no tool and takes no access token. The client app decides which. A tool may answer with a link to the page. Stronger sign-in for an AI: later (#424).
 - An error is text, not structured content: clients check structured content against the output schema of the tool.
 - Modules register their tools explicitly. The client app chooses the address (under the tenant, an own host, or one for the whole app) and how tools are grouped into endpoints (#306); no default.
 
@@ -28,10 +32,11 @@ Accepted · backend · 2026-12-23
 |Own protocol implementation|Much work, follows a moving standard|
 |Own attributes or wrapper around the SDK|Extra API; an SDK change would touch the wrapper and every tool|
 |Sessions on the server, for now|Would let the app report changes by itself and remember choices, but needs sticky sessions or a session store, and the newest protocol version dropped them. The SDK still has the setting; looked at again later (#312)|
+|Fresh sign-in for a critical action of an AI|Owner: the person does it in the app; a link is enough|
 |stdio transport|For programs on the user's computer, not for a hosted app|
 
 ## Consequences
 - Runs on several instances without extra setup.
-- The server cannot send a message on its own; a tool that needs a confirmation answers "needs confirmation" (#259).
+- The server cannot send a message on its own; a confirmation asked by the server comes later (#311).
 - A breaking SDK change touches the thin tool classes and the filters, not the use cases.
 - Which optional features Codex supports is not verified; test before relying on them.

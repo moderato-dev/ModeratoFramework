@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Mcp
 
-Status: endpoints, tools and resources with a permission, answers and errors, paging, annotations, progress, audit and metrics per call. Not yet: contract tests (#309), template option (#310).
+Status: endpoints, tools and resources with a permission, answers and errors, paging, annotations, progress, links into the app, audit and metrics per call. Not yet: contract tests (#309), template option (#310).
 
 Lets AI clients (Claude, Codex) use the app over MCP, on the official C# SDK (ADR-0067): Streamable HTTP, no sessions. Opt-in (ADR-0063). Clients connect through [Moderato.Modules.AuthorizationServer](Moderato.Modules.AuthorizationServer.md).
 
@@ -91,6 +91,12 @@ builder.AddAuthorizationServerModule(server => server   // with UseMcpClients(..
 - In several groups: the smallest effect. The tool's own `[McpServerTool(ReadOnly = true)]` goes first.
 - Without the authorization server module: `services.Configure<PermissionOptions>(o => o.SetEffect(PermissionEffect.Reads, …))`.
 - Only a hint: it gives and refuses nothing.
+
+## Only in the app
+A critical action (a refund) has no tool. A tool can send the user to the page: `Task<InAppAction>` from `links.DoInAppAsync(instruction, "/backoffice/payments", ct)`, with `AppLinks links` in the constructor. When and how: [critical actions](../../../../moderato-engineering/skills/security/references/critical-actions.md).
+- The answer: `isDone` false, `message` for the AI, `instruction`, `link`, and the names of `tenant` and `unit`.
+- The link has the tenant and unit of the call when they are in the app's addresses (`UsePath`). A tenant that is only in the session is named, not chosen: the user may have to switch.
+- `mcp.AppAddress`: required when the endpoint has a host of its own; `https://{tenant}.example.com` with a subdomain per tenant.
 
 ## Resources and progress
 ```csharp

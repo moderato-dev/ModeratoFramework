@@ -11,6 +11,11 @@ public sealed class ModeratoMcpOptions
     /// <c>gen_ai.request.model</c>.</summary>
     public string AiModelMetaKey { get; set; } = "gen_ai.request.model";
 
+    /// <summary>The address of the web app for the links of <see cref="AppLinks"/>, e.g.
+    /// <c>https://app.example.com</c>, or <c>https://{tenant}.example.com</c> with a subdomain per tenant. Without it
+    /// the address of the call; required when the MCP endpoint has a host of its own.</summary>
+    public string? AppAddress { get; set; }
+
     /// <summary>The calls to the tools of these modules are not audited. Without it a module with tools and no audit
     /// stops the start.</summary>
     /// <param name="modules">Their names (<c>IModule.Name</c>).</param>

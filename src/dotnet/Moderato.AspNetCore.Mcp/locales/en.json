@@ -11,6 +11,7 @@
   "mcp.solution-read-state": "Read the current state first. Do not repeat the same call: it only works in another state.",
   "mcp.solution-follow-rule": "Change the call so it follows the rule, or tell the user why it is not possible.",
   "mcp.solution-read-again": "Someone changed it in the meantime: read it again, then repeat the call on the new data.",
+  "mcp.only-in-app": "Only a person can do this, in the app. Give the user this link and say what to do there; do not say it is done.",
   "audit.mcp.tool-called": "AI used {tool}",
   "audit.mcp.tool-refused": "AI was refused {tool}"
 }

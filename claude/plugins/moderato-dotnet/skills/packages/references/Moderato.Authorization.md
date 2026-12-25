@@ -64,6 +64,7 @@ public sealed class GetAccountHandler(
 |`ClaimsPrincipal.HasPermission(permission, claimType = "permission")`|The authenticated principal carries the permission claim; a system actor has every permission except `tenants.*`|
 |`ClaimsPrincipal.IsWithinPermissionLimit(permission)`|Whether the calling application may use it at all (claim `ModeratoClaimTypes.PermissionLimit`, only with an access token); for code that reads the user's rights from somewhere else|
 |`ClaimsPrincipal.FindUserId()`|First of `moderato:user-id` (= `ICurrentUser.UserId`, from `CurrentUserOptions.UserIdClaimTypes`), `NameIdentifier`, `sub` (authenticated identities); `null` when anonymous|
+|`[OnlyInApp]`|On a handler: only a person does this, in the app; no tool for AI clients and no access token reaches it ([critical actions](../../../../moderato-engineering/skills/security/references/critical-actions.md))|
 |`ModeratoClaimTypes.Permission` · `CurrentUserId` · `UserId`|`permission` · `moderato:user-id` · `[NameIdentifier, sub]`|
 
 ## Behaviour

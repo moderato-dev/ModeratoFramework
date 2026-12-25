@@ -19,7 +19,7 @@ There is **no retry endpoint**: a failed payment cancels the order in Reservatio
 |-|-|-|
 |`GET\|HEAD /orders/{orderId}/payment`|The order's payment with the PSP page (`redirectUrl`); ETag|the buyer of the order, or `payments.read`; others 404|
 |`QUERY /`|Paged list, newest first; filters `state`, `orderId`, `customerId`, `startedFrom`, `startedBefore`|`payments.read`|
-|`POST /{paymentId}/refund`|202 + `Location`; refund at the PSP follows; `Idempotency-Key`; audited `audit.payments.refund-requested`|`payments.refund`|
+|`POST /{paymentId}/refund`|202 + `Location`; refund at the PSP follows; `Idempotency-Key`; audited `audit.payments.refund-requested`; only in the app (`[OnlyInApp]`): no tool for an AI|`payments.refund`|
 |`POST /webhooks/fake-psp`|The PSP's notification; tenant = the signed merchant account; audited `audit.payments.notification-received`|anonymous, HMAC-signed|
 
 Webhook: header `FakePsp-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`, constant-time compare, 5 min tolerance.

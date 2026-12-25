@@ -19,11 +19,10 @@ namespace Moderato.AspNetCore.Mcp;
 /// <summary>Lets AI clients (Claude, Codex) use the app over MCP, on the official SDK (ADR-0067).</summary>
 public static class McpHostApplicationBuilderExtensions
 {
-    /// <summary>Adds the MCP server: Streamable HTTP without sessions, and a permission per tool. It opens nothing yet:
-    /// choose the address and the tools with
-    /// <see cref="McpEndpointRouteBuilderExtensions.MapModeratoMcp"/>.</summary>
+    /// <summary>Adds the MCP server: Streamable HTTP without sessions, a permission and an audit record per call. It
+    /// opens nothing yet: <see cref="McpEndpointRouteBuilderExtensions.MapModeratoMcp"/> does.</summary>
     /// <param name="builder">The host builder.</param>
-    /// <param name="configure">Choices of the host; the calls are audited unless it says otherwise.</param>
+    /// <param name="configure">Choices of the host.</param>
     /// <returns>The SDK's builder, for its own options and filters.</returns>
     public static IMcpServerBuilder AddModeratoMcp(
         this IHostApplicationBuilder builder,
@@ -56,6 +55,7 @@ public static class McpHostApplicationBuilderExtensions
         services.AddModeratoAuditing();
         services.AddMetrics();
         services.AddHttpContextAccessor();
+        services.AddScoped(provider => new AppLinks(provider));
         services.AddSingleton(provider => new ToolMetrics(provider.GetRequiredService<IMeterFactory>()));
         services.AddSingleton(provider => new ToolAudit(
             provider.GetRequiredService<McpEndpoints>(),

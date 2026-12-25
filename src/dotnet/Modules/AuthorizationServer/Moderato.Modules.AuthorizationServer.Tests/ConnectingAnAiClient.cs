@@ -3,12 +3,14 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Server;
 using Moderato.AspNetCore.Mcp;
+using Moderato.Authorization;
 using Moderato.Modularity;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
@@ -65,15 +67,32 @@ public sealed class ConnectingAnAiClient(
         Assert.Equal(expected, tools.Select(tool => tool.Name).Order());
     }
 
+    [Fact]
+    public async Task Its_token_does_not_reach_an_action_that_is_only_in_the_app()
+    {
+        await using var app = await StartAsync();
+        await app.GiveRolesAsync("ida", "teller");
+        var tokens = await app.ConnectAsync("ida", scope: "offline_access read open");
+        using var http = ClientFor(app, "https://app.test");
+        http.DefaultRequestHeaders.Authorization = new("Bearer", tokens.AccessToken);
+
+        using var refused = await http.PostAsync(new Uri("/refunds", UriKind.Relative), content: null, Cancel);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+    }
+
     private Task<ConnectApp> StartAsync() => ConnectApp.StartAsync(
         database,
         arrange: builder =>
         {
             builder.AddModule<AccountsModule>();
+            builder.Services.AddScoped<RefundHandler>();
             builder.AddModeratoMcp(mcp => mcp.WithoutAudit("accounts"));
         },
         map: app =>
         {
+            app.MapPost("/refunds", ([FromServices] RefundHandler handler) => handler.Handle())
+                .RequireAuthorization(IdentityApp.OpenAccounts);
             app.MapModeratoMcp("/mcp", mcp => mcp.AddModules());
             app.MapModeratoMcp("/", mcp => mcp.AddModules()).RequireHost(OwnHost);
         });
@@ -95,6 +114,12 @@ public sealed class ConnectingAnAiClient(
 
         public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<AccountTools>();
     }
+}
+
+[OnlyInApp]
+public sealed class RefundHandler
+{
+    public string Handle() => $"refunded by {this}";
 }
 
 [McpServerToolType]

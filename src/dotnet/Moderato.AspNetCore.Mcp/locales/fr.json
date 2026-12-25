@@ -11,6 +11,7 @@
   "mcp.solution-read-state": "Lisez d’abord l’état actuel. Ne répétez pas le même appel : il ne fonctionne que dans un autre état.",
   "mcp.solution-follow-rule": "Modifiez l’appel pour respecter la règle, ou expliquez à l’utilisateur pourquoi c’est impossible.",
   "mcp.solution-read-again": "Quelqu’un l’a modifié entre-temps : relisez-le, puis répétez l’appel sur les nouvelles données.",
+  "mcp.only-in-app": "Seule une personne peut le faire, dans l’application. Donnez ce lien à l’utilisateur et dites-lui quoi y faire ; ne dites pas que c’est fait.",
   "audit.mcp.tool-called": "L’IA a utilisé {tool}",
   "audit.mcp.tool-refused": "L’IA s’est vu refuser {tool}"
 }

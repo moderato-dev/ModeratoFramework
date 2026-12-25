@@ -52,6 +52,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Permission effect|What the use cases behind a permission do at most: read, change or destroy; an AI client shows it with each tool|MCP tool annotations (`readOnlyHint`, `destructiveHint`)|ADR-0067 (`PermissionEffect`)|
 |MCP endpoint|Address where AI clients find tools and resources of the app; the app chooses which modules are on it|MCP server|ADR-0067 (`MapModeratoMcp`)|
 |Tool (MCP)|One use case an AI client can call, with its own permission|`[McpServerTool]`|ADR-0067 (`IModuleWithMcp`)|
+|Critical action (only in the app)|A use case only a person does, in the app itself; an AI client gets a link; the app decides which|-|ADR-0067 (`[OnlyInApp]`, `AppLinks`)|
 |Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
 |Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|

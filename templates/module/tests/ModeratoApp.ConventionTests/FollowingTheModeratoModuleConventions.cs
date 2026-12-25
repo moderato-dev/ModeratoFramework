@@ -40,6 +40,10 @@ public sealed class FollowingTheModeratoModuleConventions
         Conventions.EndpointsLeaveResourceChecksToHandlers();
 
     [Fact]
+    public void A_use_case_that_is_only_in_the_app_has_no_tool_and_takes_no_access_token() =>
+        Conventions.OnlyInAppUseCasesStayInTheApp();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]

@@ -4,6 +4,7 @@
 - [ ] AI products: `McpClientPolicy.All` only when unknown clients are really wanted; the name of an application with `IsVerified` false is always shown as not verified.
 - [ ] The server calls an address a user or client chose: `https`, public addresses only (checked at connecting), no redirects, limits on size and time.
 - [ ] MCP (`MapModeratoMcp`): each endpoint offers only what its audience needs; every tool has `[Authorize(Policy = <permission>)]`, is a thin adapter to one use case and holds no rule or check of its own; the effect of each permission group is right (`Reads` only when nothing changes).
+- [ ] Critical actions ([critical-actions.md](../../security/references/critical-actions.md)): the owner of the app chose them, each handler has `[OnlyInApp]`, a tool about one only gives a link; `WithoutAudit` only for a module that has no audit at all.
 - [ ] Object-level + tenant check on every access, in the handler (`CanAsync` + resource `AuthorizationHandler`), not the endpoint; 404 where existence is sensitive.
 - [ ] A use case that publishes a message or plans a job checks the user's permission first; the handler or job behind it has full rights within the tenant (ADR-0068). Work of a hosted service or webhook names its system actor (`RunAsSystem`).
 - [ ] Input validated at the edge; no raw input in errors.

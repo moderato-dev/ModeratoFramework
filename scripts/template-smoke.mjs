@@ -49,7 +49,7 @@ const features = [
 ];
 
 const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
-const MODULE_CONVENTION_TESTS = 15;   // the convention test classes moderato-module adds to the app
+const MODULE_CONVENTION_TESTS = 16;   // the convention test classes moderato-module adds to the app
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
