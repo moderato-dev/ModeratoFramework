@@ -38,6 +38,45 @@ public sealed class EndingAConnection(
     }
 
     [Fact]
+    public async Task An_ended_connection_is_refused_at_the_next_call_although_its_check_is_remembered()
+    {
+        await using var app = await ConnectApp.StartAsync(fixture, RememberOneMinute);
+        var tokens = await app.ConnectAsync("hal");
+        var other = await app.ConnectAsync("ivy");
+        var id = AppUserId.Parse((await app.WhoAmIAsync(tokens)).UserId!, null);
+        Assert.Equal(HttpStatusCode.OK, await app.StatusOfCallAsync(tokens));
+        Assert.Equal(HttpStatusCode.OK, await app.StatusOfCallAsync(other));
+
+        // In a scope of its own: as another instance would, nothing tells the remembered checks.
+        await using (var scope = app.App.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IApplicationConnections>().EndAllAsync(
+                ConnectionScope.OfUser(id),
+                clientId: null,
+                TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await app.StatusOfCallAsync(tokens));
+        Assert.Equal(HttpStatusCode.OK, await app.StatusOfCallAsync(other));
+    }
+
+    [Fact]
+    public async Task A_revoked_token_is_refused_at_the_next_call_although_its_check_is_remembered()
+    {
+        await using var app = await ConnectApp.StartAsync(fixture, RememberOneMinute);
+        var tokens = await app.ConnectAsync("jan");
+        Assert.Equal(HttpStatusCode.OK, await app.StatusOfCallAsync(tokens));
+
+        using var revoked = await app.PostAsync(
+            AuthorizationServerDefaults.RevocationPath,
+            ("client_id", ConnectApp.ClientId),
+            ("token", tokens.AccessToken));
+
+        Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await app.StatusOfCallAsync(tokens));
+    }
+
+    [Fact]
     public async Task A_blocked_user_is_refused_at_the_next_call_when_nothing_is_remembered()
     {
         var app = fixture.App;

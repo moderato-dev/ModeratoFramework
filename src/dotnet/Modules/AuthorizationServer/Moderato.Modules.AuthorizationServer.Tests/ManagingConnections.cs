@@ -27,6 +27,8 @@ public sealed class ManagingConnections(
         Assert.Equal(TestTenants.Globex, listed.TenantId);
         Assert.Equal(ApplicationKind.ApiClient, listed.Kind);
         Assert.Contains(ConnectApp.Read, listed.PermissionGroups);
+        Assert.Equal(TimeSpan.Zero, listed.ConnectedAt.Offset);
+        Assert.Equal(app.App.Time.GetUtcNow(), listed.ConnectedAt, TimeSpan.FromMinutes(1));
     }
 
     [Fact]

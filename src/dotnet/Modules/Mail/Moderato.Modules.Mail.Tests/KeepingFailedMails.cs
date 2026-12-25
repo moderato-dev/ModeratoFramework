@@ -105,26 +105,22 @@ public sealed class KeepingFailedMails(
     }
 
     [Fact]
-    public async Task A_tenant_sees_only_its_own_failed_mails_and_the_host_sees_all()
+    public async Task A_tenant_sees_only_its_own_failed_mails_and_the_host_those_of_no_tenant()
     {
         var acme = new TenantId(Guid.NewGuid());
-        var other = new TenantId(Guid.NewGuid());
-        using (var scope = Scope(acme))
-            await SucceedAsync(scope, Payload(acme.Value), attempt: 3);
-        using (var scope = Scope(other))
-            await SucceedAsync(scope, Payload(other.Value), attempt: 3);
-
         using var acmeScope = Scope(acme);
         using var hostScope = Scope(tenant: null);
-        var seenByAcme = await acmeScope.ServiceProvider.GetRequiredService<IFailedMails>()
-            .ListAsync(TestContext.Current.CancellationToken);
-        var seenByHost = await hostScope.ServiceProvider.GetRequiredService<IFailedMails>()
-            .ListAsync(TestContext.Current.CancellationToken);
+        await SucceedAsync(acmeScope, Payload(acme.Value), attempt: 3);
+        await SucceedAsync(hostScope, Payload(), attempt: 3);
+        var ofAcme = acmeScope.ServiceProvider.GetRequiredService<IFailedMails>();
+        var ofHost = hostScope.ServiceProvider.GetRequiredService<IFailedMails>();
 
-        Assert.Single(seenByAcme);
-        Assert.Equal(2, seenByHost.Count);
-        Assert.False(await acmeScope.ServiceProvider.GetRequiredService<IFailedMails>()
-            .DeleteAsync(seenByHost.Except(seenByAcme).Single().Id, TestContext.Current.CancellationToken));
+        var seenByAcme = Assert.Single(await ofAcme.ListAsync(TestContext.Current.CancellationToken));
+        var seenByHost = Assert.Single(await ofHost.ListAsync(TestContext.Current.CancellationToken));
+
+        Assert.NotEqual(seenByAcme.Id, seenByHost.Id);
+        Assert.False(await ofAcme.DeleteAsync(seenByHost.Id, TestContext.Current.CancellationToken));
+        Assert.False(await ofHost.SendAgainAsync(seenByAcme.Id, TestContext.Current.CancellationToken));
     }
 
     [Fact]

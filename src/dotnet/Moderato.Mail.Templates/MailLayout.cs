@@ -58,12 +58,20 @@ internal sealed class DefaultMailLayout(
     Microsoft.Extensions.Options.IOptions<MailLayoutOptions> options
 ) : IMailLayout
 {
+    // Outlook on Windows ignores max-width, so only there a table of a fixed width goes around it. No media query: some
+    // mail programs drop them.
+    private const string OutlookStart = "<!--[if mso]><table role=\"presentation\" width=\"600\" cellpadding=\"0\" "
+        + "cellspacing=\"0\"><tr><td><![endif]-->";
+
+    private const string OutlookEnd = "<!--[if mso]></td></tr></table><![endif]-->";
+
     public string Html(string bodyHtml, MailContext context, MailStyle style)
     {
         var name = Encode(context.Tenant?.Name ?? context.App.Name);
         var header = context.Tenant?.Branding.TryGetValue("logo", out var logo) == true
             && Uri.TryCreate(logo, UriKind.Absolute, out var logoUrl) && logoUrl.Scheme == Uri.UriSchemeHttps
-            ? $"<img src=\"{Encode(logoUrl.AbsoluteUri)}\" alt=\"{name}\" height=\"40\" style=\"border:0\">"
+            ? $"<img src=\"{Encode(logoUrl.AbsoluteUri)}\" alt=\"{name}\" height=\"40\" "
+                + "style=\"border:0;height:auto;max-height:40px;max-width:100%\">"
             : $"<strong style=\"font-size:18px\">{name}</strong>";
         var preferences = context is { Kind: MailKind.Notification, Links.NotificationPreferences: { } page }
             ? $"<p><a href=\"{Encode(page.AbsoluteUri)}\" "
@@ -72,16 +80,20 @@ internal sealed class DefaultMailLayout(
         var footerText = options.Value.FooterText;
         var footer = footerText.Length > 0 ? $"<p>{Encode(footerText)}</p>" : "";
         var language = Encode(context.Recipient.Language);
-        return $"<!DOCTYPE html><html lang=\"{language}\"><body style=\"margin:0;background:{style.Background};"
+        return $"<!DOCTYPE html><html lang=\"{language}\"><head><meta charset=\"utf-8\">"
+            + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>"
+            + $"<body style=\"margin:0;background:{style.Background};"
             + $"font-family:Arial,Helvetica,sans-serif;color:{style.Text}\">"
             + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr>"
-            + "<td align=\"center\" style=\"padding:24px\">"
-            + "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" "
-            + "style=\"max-width:600px;background:#ffffff;border-radius:6px\">"
-            + $"<tr><td style=\"padding:20px 32px;border-bottom:3px solid {style.Brand}\">{header}</td></tr>"
-            + $"<tr><td style=\"padding:32px;font-size:16px;line-height:1.5\">{bodyHtml}</td></tr>"
-            + "<tr><td style=\"padding:16px 32px;font-size:12px;color:#6b7280\">"
-            + $"<p>{name}</p>{footer}{preferences}</td></tr></table></td></tr></table></body></html>";
+            + "<td align=\"center\" style=\"padding:16px 8px\">"
+            + OutlookStart
+            + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" "
+            + "style=\"width:100%;max-width:600px;table-layout:fixed;"
+            + "word-break:break-word;background:#ffffff;border-radius:6px\">"
+            + $"<tr><td style=\"padding:20px;border-bottom:3px solid {style.Brand}\">{header}</td></tr>"
+            + $"<tr><td style=\"padding:20px;font-size:16px;line-height:1.5\">{bodyHtml}</td></tr>"
+            + "<tr><td style=\"padding:16px 20px;font-size:12px;color:#6b7280\">"
+            + $"<p>{name}</p>{footer}{preferences}</td></tr></table>{OutlookEnd}</td></tr></table></body></html>";
     }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);

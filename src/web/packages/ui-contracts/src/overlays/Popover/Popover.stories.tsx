@@ -44,3 +44,18 @@ export const PopoverLong: Story = {
     await waitFor(() => expect(panel.tabIndex).toBe(0));
   },
 };
+
+export const PopoverAtTheEdge: Story = {
+  ...PopoverOpen,
+  name: 'Popover at the edge',
+  render: () => (
+    <Stack direction="row" justify="end">
+      <Popover trigger="New message">
+        <Text>
+          Travel Helper (mcp-20ae924f52834a8fa35051c7be90d1f220ae924f52834a8fa350) can now use the
+          app as you. Was this not you? End the connection on your account page.
+        </Text>
+      </Popover>
+    </Stack>
+  ),
+};

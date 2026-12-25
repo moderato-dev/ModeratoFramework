@@ -57,8 +57,9 @@ internal sealed class FailedMails(
             .ConfigureAwait(false);
     }
 
-    private IQueryable<FailedMailRow> Visible() =>
-        tenant?.TenantId is { } current
-            ? db.FailedMails.Where(f => f.TenantId == current.Value)
-            : db.FailedMails;
+    private IQueryable<FailedMailRow> Visible()
+    {
+        var current = tenant?.TenantId?.Value;
+        return db.FailedMails.Where(f => f.TenantId == current);
+    }
 }

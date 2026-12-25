@@ -39,8 +39,9 @@ internal sealed class AuthorizationServerOptionsValidator(
         if (options.RememberTokenCheckFor is null)
         {
             failures.Add(
-                $"{Section}:{nameof(options.RememberTokenCheckFor)} is required: how long a token check may be "
-                + "remembered, so the longest time a blocked user goes on. 00:00:00 checks every call.");
+                $"{Section}:{nameof(options.RememberTokenCheckFor)} is required: how long the user and "
+                + "permissions of a token may be remembered, so the longest time a lost role goes on. 00:00:00 checks "
+                + "every call.");
         }
 
         if (options.RememberTokenCheckFor < TimeSpan.Zero)

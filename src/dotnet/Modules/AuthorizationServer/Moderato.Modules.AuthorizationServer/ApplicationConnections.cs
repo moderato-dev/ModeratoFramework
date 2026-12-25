@@ -41,7 +41,7 @@ internal sealed class ApplicationConnections(
                 described.IsVerified,
                 [.. scopes.Where(groups.Names.Contains)],
                 ConnectionTenants.Of(row),
-                row.CreationDate!.Value));
+                UtcOf(row.CreationDate!.Value)));
         }
 
         return [.. found.OrderByDescending(connection => connection.ConnectedAt)];
@@ -70,6 +70,9 @@ internal sealed class ApplicationConnections(
 
         return ended;
     }
+
+    // OpenIddict stores UTC, but the database gives it back without a kind: read as local time otherwise.
+    private static DateTimeOffset UtcOf(DateTime stored) => new(DateTime.SpecifyKind(stored, DateTimeKind.Utc));
 
     // Connections have the tenant on their authorization; those from before it was kept, and the consents that
     // only remember an answer, are none.

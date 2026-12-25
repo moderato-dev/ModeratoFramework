@@ -115,7 +115,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 
 ## Tokens
 - Reference tokens: the client gets a meaningless text; the content is in the database, encrypted. Each call looks it up and checks that the user is enabled and the tenant active.
-- `RememberTokenCheckFor` remembers an accepted check per instance. It is the longest time a blocked user, a lost role on the tenant or a revoked token goes on.
+- `RememberTokenCheckFor` remembers the user and permissions of an accepted token per instance. It is the longest time a lost role on the tenant goes on. An ended connection or a revoked token stops at the next call on every instance (one lookup by key per call); blocking a user ends the connections, so that too.
 - A blocked user: every call and refresh is refused, and the block ends all connections of the user, also after unblocking. An app with an own user store calls `IUserConnections.EndAllAsync(user, ct)` itself.
 - The principal has `sub` (app user id), `name`, the tenant claim, `client_id` and the permissions. Missing permission: 403.
 - One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. A call that names no tenant is in the token's, whatever resolvers the app chose. In an app with tenants, a user in no tenant cannot connect.
@@ -136,7 +136,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## Configure (`Moderato:AuthorizationServer`)
 |Setting|Default|Meaning|
 |-|-|-|
-|`RememberTokenCheckFor`|required|`00:00:00` = check every call|
+|`RememberTokenCheckFor`|required|`00:00:00` = ask user and roles at every call|
 |`MaximumLifetimes:AccessToken` · `:RefreshToken` · `:UnusedRefreshToken`|required|The app's maximum. `RefreshToken` counts from connecting: refreshing does not extend it. `UnusedRefreshToken` counts from the last refresh|
 |`PlatformMaximumLifetimes` · `TenantMaximumLifetimes:<tenant id>`|—|Can only shorten the level above. Read for every new token; a connection that is over a shorter maximum ends at its next refresh|
 |`McpClients:Policy` · `:VerifiedClients` · `:NamedClients` · `Consent:Memory`|required · empty · empty · required|See AI products and Consent; goes over the choice in code|
