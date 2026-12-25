@@ -5,7 +5,8 @@ public sealed record SessionRequest(
     string MerchantAccount,
     int AmountInCents,
     string Currency,
-    string? Description
+    string? Description,
+    Uri? ReturnUrl
 );
 
 public sealed record SessionResponse(string Id, Uri Url);

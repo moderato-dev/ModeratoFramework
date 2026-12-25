@@ -160,6 +160,8 @@ export interface BookingMessages {
   'orders.description': NoParameters;
   /** My orders */
   'orders.caption': NoParameters;
+  /** Performance */
+  'orders.column.performance': NoParameters;
   /** Order */
   'orders.column.order': NoParameters;
   /** Placed */

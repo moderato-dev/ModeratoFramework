@@ -1,3 +1,4 @@
+using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
 using Catalog.Domain.Shared.Halls;
@@ -26,6 +27,16 @@ public sealed class PerformanceRepository(
     {
         await dispatcher.DispatchAsync(performance.DequeueEvents(), outbox, cancellationToken);
         return await db.SaveAggregateAsync(performance, cancellationToken);
+    }
+
+    public Task<Result<ConcurrencyConflictError>> SaveScheduledAsync(
+        Performance performance,
+        Hall hall,
+        CancellationToken cancellationToken)
+    {
+        // The hall's version guards its schedule: of two overlapping performances saved at once, the second conflicts.
+        db.Entry(hall).Property(h => h.Version).CurrentValue = hall.Version + 1;
+        return SaveAsync(performance, cancellationToken);
     }
 
     public async Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(

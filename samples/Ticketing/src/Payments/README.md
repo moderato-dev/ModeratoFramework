@@ -45,7 +45,7 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 ## PSP (port `IPaymentProvider`, adapter `Payments.Infrastructure.FakePsp`)
 |Call|Idempotency key|
 |-|-|
-|`POST sessions` (merchant account = tenant)|payment ID|
+|`POST sessions` (merchant account = tenant, return URL = the order page)|payment ID|
 |`POST sessions/{id}/cancel` (409 = completed, 404 = nothing to cancel)|—|
 |`POST sessions/{id}/refunds`|`refund-<payment ID>`|
 
@@ -53,6 +53,7 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 |Setting|Where|
 |-|-|
 |`Moderato:Http:Clients:fake-psp:BaseAddress`|`appsettings.json` (placeholder, https), Development `http://localhost:5280/`|
+|`Payments:FakePsp:ReturnUrl`|the order page the PSP sends the buyer back to, with `{orderId}`; `appsettings.json` (placeholder), Development `https://localhost:7180/booking/orders/{orderId}`|
 |`Payments:FakePsp:WebhookSecret`|secret, shared with `tools/FakePsp`: generated in Development into the user secrets (`AddModeratoSharedSecret`); Key Vault elsewhere|
 
 ## Wire it into the host (src/Ticketing.Host)
@@ -63,5 +64,5 @@ Partition key: the order ID. No AsyncAPI document (no generator in the framework
 
 ## Tests
 - `src/Payments/Payments.Domain.Tests`: the aggregate.
-- `src/Payments/Payments.IntegrationTests`: subscribers, webhook, endpoints, audit; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
-- `tests/Ticketing.FlowTests`: the flows through all three modules.
+- `src/Payments/Payments.IntegrationTests`: the module without the app: subscribers, webhook, endpoints; the PSP is `FakePspServer` (an `HttpMessageHandler`), orders are scripted (`ScriptedPayableOrders`).
+- `tests/Ticketing.FlowTests`: the flows through all three modules, and the refund in the audit log.

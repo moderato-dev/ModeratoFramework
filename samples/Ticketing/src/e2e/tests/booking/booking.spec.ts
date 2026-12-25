@@ -15,10 +15,9 @@ import { SeatPickerPage } from './pages/SeatPickerPage.js';
 test.describe('Booking tickets', { tag: '@booking' }, () => {
   test('a buyer books a seat and pays', async ({ page }) => {
     const reservation = await bookAndGoToPsp(page, bob);
-    await payAtPsp(page);
+    await payAtPsp(page, reservation.orderUrl);
 
-    // Back to the order: the PSP's webhook turns it into a paid order.
-    await page.goto(reservation.orderUrl);
+    // The PSP's webhook turns it into a paid order.
     await expect(new OrderPage(page).status('Paid')).toBeVisible({ timeout: 30_000 });
 
     // The order is in "my orders" and the seat is sold.
@@ -30,9 +29,8 @@ test.describe('Booking tickets', { tag: '@booking' }, () => {
 
   test('a declined payment frees the seats', async ({ page }) => {
     const reservation = await bookAndGoToPsp(page, bob);
-    await declineAtPsp(page);
+    await declineAtPsp(page, reservation.orderUrl);
 
-    await page.goto(reservation.orderUrl);
     await expect(new OrderPage(page).status('Cancelled')).toBeVisible({ timeout: 30_000 });
 
     await page.goto(reservation.seatPickerUrl);

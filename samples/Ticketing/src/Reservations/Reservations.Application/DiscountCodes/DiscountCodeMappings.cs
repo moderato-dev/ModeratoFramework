@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
+using Moderato.Contracts;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Domain.DiscountCodes;
+using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.DiscountCodes;
 
@@ -19,6 +21,18 @@ public static class DiscountCodeMappings
             PerformanceId = d.PerformanceId,
             IsActive = d.IsActive,
         };
+
+    public static PagedResult<DiscountCodeListItem> WithTitles(
+        this PagedResult<DiscountCodeListItem> page,
+        IReadOnlyDictionary<PerformanceId, string> titles) =>
+        new([.. page.Items.Select(c => c.WithTitle(titles))], page.Page, page.PageSize, page.TotalItems);
+
+    private static DiscountCodeListItem WithTitle(
+        this DiscountCodeListItem code,
+        IReadOnlyDictionary<PerformanceId, string> titles) =>
+        code.PerformanceId is { } performanceId
+            ? code with { PerformanceTitle = titles.GetValueOrDefault(performanceId) }
+            : code;
 
     public static DiscountCodeResponse ToResponse(
         this DiscountCode code,

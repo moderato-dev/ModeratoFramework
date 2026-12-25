@@ -16,6 +16,7 @@
 - [ ] Frontend style: `pnpm format:check` and lint clean (`curly`, `max-lines` 150; no `eslint-disable` for either), `src/e2e` included; component blocks hooks · derived · handlers · return; comments only for a constraint, invariant or workaround; JSDoc only on package public API.
 - [ ] Repositories: no `IQueryable`, no lazy loading, queries in the database project.
 - [ ] Unique value: index in the migration and, by the same name, in the DbContext; the repository maps its violation to a domain error (`SaveErrors.OnUniqueIndex`), with a test of two creates at once.
+- [ ] Hard rule over several aggregates: the save raises the version of the aggregate that owns the rule (`dotnet-backend`, reliability, Concurrency), with a test of two saves at once.
 - [ ] Read stores: optional filters with `WhereIf` (MOD0404), stable order, the user's sort as an enum + `SortDirection` (`OrderBy(r => r.X, query.Direction)`), `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
 - [ ] Tenant, trace context, audit scope handled by infrastructure; a suppressed MOD0803 (`.Audited`) or MOD0804 (`.RequireIdempotencyKey`) has a true reason.

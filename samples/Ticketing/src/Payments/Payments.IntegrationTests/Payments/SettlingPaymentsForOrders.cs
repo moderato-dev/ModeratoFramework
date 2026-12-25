@@ -23,17 +23,13 @@ public sealed class SettlingPaymentsForOrders(
 
     private Task<DeliveryResult> ExpiredAsync(
         global::Payments.Domain.Payments.Payment payment,
-        Guid? messageId = null,
-        int deliveryCount = 1) =>
+        Guid? messageId = null) =>
         api.DeliverAsync(
-            OrderExpiredIntegrationEvent.MessageType,
             new OrderExpiredIntegrationEvent(
                 OrderOf(payment),
                 new PerformanceId(Guid.CreateVersion7()),
                 api.Time.GetUtcNow()),
-            payment.OrderId.ToString(),
-            messageId: messageId,
-            deliveryCount: deliveryCount);
+            messageId: messageId);
 
     private async Task<global::Payments.Domain.Payments.Payment> SucceededAsync()
     {
@@ -50,7 +46,7 @@ public sealed class SettlingPaymentsForOrders(
         var messageId = Guid.CreateVersion7();
 
         var first = await ExpiredAsync(payment, messageId);
-        var duplicate = await ExpiredAsync(payment, messageId, deliveryCount: 2);
+        var duplicate = await ExpiredAsync(payment, messageId);
 
         Assert.Equal((DeliveryStatus.Handled, DeliveryStatus.Duplicate), (first.Status, duplicate.Status));
         Assert.Equal(PaymentState.Cancelled, (await api.ReloadAsync(payment)).State);
@@ -76,7 +72,6 @@ public sealed class SettlingPaymentsForOrders(
         var payment = await api.CheckedOutAsync();
 
         var delivered = await api.DeliverAsync(
-            OrderCancelledIntegrationEvent.MessageType,
             new OrderCancelledIntegrationEvent(
                 OrderOf(payment),
                 new PerformanceId(Guid.CreateVersion7()),
@@ -84,8 +79,7 @@ public sealed class SettlingPaymentsForOrders(
                 null,
                 0,
                 "EUR",
-                api.Time.GetUtcNow()),
-            payment.OrderId.ToString());
+                api.Time.GetUtcNow()));
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
         Assert.Equal(PaymentState.Cancelled, (await api.ReloadAsync(payment)).State);
@@ -96,7 +90,7 @@ public sealed class SettlingPaymentsForOrders(
     {
         var payment = await SucceededAsync();
 
-        var delivered = await api.DeliverAsync(OrderCancelledIntegrationEvent.MessageType,
+        var delivered = await api.DeliverAsync(
             new OrderCancelledIntegrationEvent(
                 OrderOf(payment),
                 new PerformanceId(Guid.CreateVersion7()),
@@ -104,8 +98,7 @@ public sealed class SettlingPaymentsForOrders(
                 payment.Id.Value,
                 5000,
                 "EUR",
-                api.Time.GetUtcNow()),
-            payment.OrderId.ToString());
+                api.Time.GetUtcNow()));
         await api.RelayAsync(Cancellation);
 
         Assert.Equal(DeliveryStatus.Handled, delivered.Status);
@@ -128,14 +121,8 @@ public sealed class SettlingPaymentsForOrders(
             PaymentRejectionReason.OrderExpired,
             api.Time.GetUtcNow());
 
-        var first = await api.DeliverAsync(
-            OrderPaymentRejectedIntegrationEvent.MessageType,
-            rejected,
-            payment.OrderId.ToString());
-        var again = await api.DeliverAsync(
-            OrderPaymentRejectedIntegrationEvent.MessageType,
-            rejected,
-            payment.OrderId.ToString());
+        var first = await api.DeliverAsync(rejected);
+        var again = await api.DeliverAsync(rejected);
         var requests = (await PaymentsTables.ReadOutboxAsync(api.Database.ConnectionString, payment.OrderId.ToString()))
             .Count(row => row.Type == RefundRequestedIntegrationEvent.MessageType);
         await api.RelayAsync(Cancellation);

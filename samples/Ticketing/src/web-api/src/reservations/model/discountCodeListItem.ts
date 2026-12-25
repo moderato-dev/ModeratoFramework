@@ -28,6 +28,11 @@ export interface DiscountCodeListItem {
      * @nullable
      */
   performanceId?: string | null;
+  /**
+     * The performance's title now; `null` without a performance or when it no longer exists.
+     * @nullable
+     */
+  performanceTitle?: string | null;
   /** Whether it can still be applied. */
   isActive: boolean;
 }

@@ -78,6 +78,7 @@
   "orders.title": "Mijn bestellingen",
   "orders.description": "Je bestellingen en hun status.",
   "orders.caption": "Mijn bestellingen",
+  "orders.column.performance": "Voorstelling",
   "orders.column.order": "Bestelling",
   "orders.column.placed": "Geplaatst",
   "orders.column.tickets": "Tickets",

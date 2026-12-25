@@ -14,6 +14,10 @@ public static class FakePspServiceCollectionExtensions
                 $"{FakePspOptions.Section}:{nameof(FakePspOptions.WebhookSecret)} is required (at least 16 "
                 + "characters).")
             .Validate(
+                options => options.HasReturnUrl,
+                $"{FakePspOptions.Section}:{nameof(FakePspOptions.ReturnUrl)} is required: the order page of the app, "
+                + $"with {FakePspOptions.OrderIdPlaceholder}.")
+            .Validate(
                 options => options.SignatureTolerance > TimeSpan.Zero
                     && options.SignatureTolerance <= TimeSpan.FromHours(
                     1),

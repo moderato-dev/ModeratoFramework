@@ -57,12 +57,13 @@ public sealed class ChangeHallLayoutOverHttp(
         using var manager = api.Manager();
         var hallId = await manager.CreateHallAsync();
         await manager.ScheduleAsync(hallId, api.Time.GetUtcNow().AddDays(3));
+        var hall = await manager.GetHallAsync(hallId);
 
         using var response = await manager.SendAsync(
             HttpMethod.Put,
             $"/api/catalog/halls/{hallId}/layout",
             Bigger,
-            IfMatch(1));
+            IfMatch(hall.Version));
 
         var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "halls.has-future-performances");
         Assert.Equal(1, problem.GetParameter<int>("count"));

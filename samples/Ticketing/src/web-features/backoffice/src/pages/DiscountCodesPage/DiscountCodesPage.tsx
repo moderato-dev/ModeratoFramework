@@ -40,6 +40,11 @@ export function DiscountCodesPage() {
       cell: (c) => t('codes.percentage', { percentage: c.percentage }),
     },
     {
+      id: 'performance',
+      header: t('codes.column.performance'),
+      cell: (c) => (c.performanceId ? c.performanceTitle : t('codes.everyPerformance')),
+    },
+    {
       id: 'redemptions',
       header: t('codes.column.redemptions'),
       cell: (c) => t('codes.redemptions', { used: c.redemptions, max: c.maxRedemptions }),

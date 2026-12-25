@@ -1,9 +1,6 @@
-using Catalog.Application.Contracts.Performances;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
-using Moderato.Testing.Integration;
-using Reservations.Domain.Shared;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
@@ -63,35 +60,16 @@ public sealed class HoldingSeatsUntilTheHoldLapses(
     [Fact]
     public async Task Put_on_sale_delivered_twice_opens_the_seating_once()
     {
-        var performanceId = await api.DraftAsync();
-        using var programmer = api.Programmer();
-        using var onSale = await programmer.SendAsync(
-            HttpMethod.Post,
-            $"/api/catalog/performances/{performanceId}/put-on-sale");
-        var row = Assert.Single(
-            await ReservationsTables.ReadOutboxAsync(
-                api.Database.ConnectionString,
-                performanceId.ToString(),
-                schema: "catalog"),
-            message => message.Type == PerformancePutOnSaleIntegrationEvent.MessageType);
-        var envelope = new MessageEnvelope
-        {
-            MessageId = row.MessageId,
-            Type = row.Type,
-            Source = row.Source,
-            OccurredAt = row.OccurredAt,
-            Body = System.Text.Encoding.UTF8.GetBytes(row.Body),
-            Headers = row.HeaderValues.ToDictionary(),
-            PartitionKey = row.PartitionKey,
-        };
-        var pump = api.Factory.Services.GetRequiredService<IMessagePump>();
-        var subscription = $"{ReservationsNames.Module}.{PerformancePutOnSaleIntegrationEvent.MessageType}";
+        var onSale = api.PutOnSale();
+        var messageId = Guid.CreateVersion7();
 
-        var first = await pump.DeliverAsync(subscription, envelope, 1, Cancellation);
-        var second = await pump.DeliverAsync(subscription, envelope, 2, Cancellation);
+        var first = Assert.Single(
+            await api.Host.DeliverAsync(onSale, ReservationsApi.Acme, messageId, Cancellation));
+        var second = Assert.Single(
+            await api.Host.DeliverAsync(onSale, ReservationsApi.Acme, messageId, Cancellation));
 
         Assert.Equal((DeliveryStatus.Handled, DeliveryStatus.Duplicate), (first.Status, second.Status));
         using var customer = api.Customer();
-        Assert.Equal(8, (await customer.GetSeatMapAsync(performanceId)).Seats.Count);
+        Assert.Equal(8, (await customer.GetSeatMapAsync(new PerformanceId(onSale.PerformanceId.Value))).Seats.Count);
     }
 }
