@@ -151,6 +151,24 @@ public sealed class UsingRolesOnUnits(
     }
 
     [Fact]
+    public async Task The_access_of_an_admin_of_a_unit_counts_for_the_unit_of_the_address_only()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("address-admin", roles: "admin");
+        using var branchAdmin = await app.SignInAsync("address-branch-admin");
+        using var _ = await admin.AssignAsync(branchAdmin.Id, "unit-admin", RolesApp.Branch);
+        await app.SignInAgainAsync(branchAdmin);
+
+        var onTheBranch = await branchAdmin.UserAccessAtAsync(RolesApp.Branch);
+        var onTheDistrict = await branchAdmin.UserAccessAtAsync(RolesApp.Unit);
+        var ofTheTenant = await admin.UserAccessAtAsync(RolesApp.Unit);
+
+        Assert.True(onTheBranch.CanRead);
+        Assert.False(onTheDistrict.CanRead);
+        Assert.True(ofTheTenant.CanRead);
+    }
+
+    [Fact]
     public async Task A_role_for_the_tenant_level_only_does_not_show_the_members_of_a_unit()
     {
         await using var app = await StartAsync();

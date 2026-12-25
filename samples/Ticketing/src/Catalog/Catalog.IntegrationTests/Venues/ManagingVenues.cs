@@ -92,4 +92,20 @@ public sealed class ManagingVenues(
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+
+    [Fact]
+    public async Task The_access_of_a_venue_tells_who_manages_it()
+    {
+        using var manager = api.Manager();
+        var slug = NewSlug();
+        await OpenAsync(manager, slug);
+        using var reader = api.Reader();
+        var address = new Uri($"/v/{slug}{Route}/access", UriKind.Relative);
+
+        using var asManager = await manager.GetAsync(address, Cancellation);
+        using var asReader = await reader.GetAsync(address, Cancellation);
+
+        Assert.True((await asManager.ReadAsync<VenueAccessResponse>()).CanManage);
+        Assert.False((await asReader.ReadAsync<VenueAccessResponse>()).CanManage);
+    }
 }

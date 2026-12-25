@@ -1,11 +1,13 @@
 using Moderato.Modules.Identity.Contracts;
+using Moderato.Units;
 
 namespace Moderato.Modules.Identity.Application;
 
 // ADR-0061: a permission on users counts on the level of the role that gives it.
 internal sealed class UserReach(
     IAccessResolver access,
-    RoleCatalog catalog
+    RoleCatalog catalog,
+    IUnitContext unitContext
 )
 {
     // Null: every user of the tenant (or app); empty: nobody.
@@ -23,5 +25,17 @@ internal sealed class UserReach(
             .Concat(units.ThisLevelOnly)
             .Select(unit => unit.Value)
             .ToHashSet();
+    }
+
+    // For the screens: at the address of a unit, the permission must count for that unit; elsewhere, for any level.
+    public async Task<bool> HasAsync(string permission, CancellationToken cancellationToken)
+    {
+        var reach = await GetAsync(permission, cancellationToken);
+        if (reach is null)
+            return true;
+
+        return unitContext.Path is { } path
+            ? reach.Contains(path.Units[^1].Value.Value)
+            : reach.Count > 0;
     }
 }

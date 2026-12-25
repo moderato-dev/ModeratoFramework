@@ -7,7 +7,7 @@ export class UnitAdminPage {
   readonly venueOpen: Locator;
   readonly venueName: Locator;
   readonly venueSave: Locator;
-  readonly problem: Locator;
+  readonly empty: Locator;
   readonly admin: Locator;
 
   constructor(page: Page) {
@@ -18,6 +18,6 @@ export class UnitAdminPage {
     this.venueOpen = page.getByTestId('admin-venue-open');
     this.venueName = page.getByTestId('venue-name');
     this.venueSave = page.getByTestId('venue-save');
-    this.problem = page.getByTestId('problem');
+    this.empty = page.getByTestId('admin-empty');
   }
 }

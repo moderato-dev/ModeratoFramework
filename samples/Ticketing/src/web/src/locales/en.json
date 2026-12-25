@@ -1,6 +1,8 @@
 {
   "navigation": "Main",
   "@navigation": "Accessible name of the main navigation.",
+  "unit.venue": "Venue",
+  "@unit.venue": "What the header calls a venue.",
   "signOut": "Sign out",
   "appName": "Ticketing",
   "home.title": "Welcome to Ticketing",

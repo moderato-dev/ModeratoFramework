@@ -1,7 +1,8 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { appFetch } from '@moderato-dev/shell';
-import { PageHeader, Spinner, Text } from '@moderato-dev/ui-contracts/components';
+import { PageHeader, Spinner } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
+import { PickVenueList } from './PickVenueList.js';
 import { VenueForm, type CurrentVenue } from './VenueForm.js';
 
 // `GET /api/moderato/units/current`: the units of the address, highest first; a venue is the only (and lowest) level.
@@ -9,7 +10,7 @@ interface CurrentUnits {
   levels: readonly (CurrentVenue & { unitType: string })[];
 }
 
-/** The settings of the venue the address names. Outside a venue it says where to pick one. */
+/** The settings of the venue the address names. Outside a venue it lists the venues to open. */
 export function VenuePage() {
   const { t } = useTranslation('backoffice');
   const { data, isPending } = useQuery({
@@ -26,9 +27,7 @@ export function VenuePage() {
       ) : venue ? (
         <VenueForm key={venue.id} venue={venue} />
       ) : (
-        <Text tone="muted" testId="venue-none">
-          {t('venue.none')}
-        </Text>
+        <PickVenueList />
       )}
     </>
   );

@@ -1,5 +1,7 @@
 {
   "navigation": "Hoofdmenu",
+  "unit.venue": "Locatie",
+  "@unit.venue": "Hoe de koptekst een locatie noemt.",
   "signOut": "Afmelden",
   "appName": "Ticketing",
   "home.title": "Welkom bij Ticketing",

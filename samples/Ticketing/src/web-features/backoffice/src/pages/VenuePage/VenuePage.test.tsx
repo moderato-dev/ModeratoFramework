@@ -24,6 +24,9 @@ function hostWith(levels: unknown[]) {
         if (pathname === '/api/moderato/units/current') {
           return Response.json({ levels });
         }
+        if (pathname === '/api/moderato/units/options') {
+          return Response.json({ items: [venue], hasMore: false });
+        }
         if (request.method === 'PUT' && pathname === `/api/catalog/venues/${venue.id}`) {
           renamed.push(await request.json());
           return new Response(null, { status: 204 });
@@ -65,10 +68,14 @@ describe('The settings of a venue', () => {
     expect(renamed).toEqual([]);
   });
 
-  it('say where to pick a venue when the address names none', async () => {
+  it('list the venues to open when the address names none', async () => {
     const { host } = hostWith([]);
     await renderAt('/venue', host, ['catalog.venues.manage']);
 
     expect(await screen.findByTestId('venue-none')).toHaveTextContent('Open a venue first');
+    expect(await screen.findByTestId('venue-open-city-theatre')).toHaveAttribute(
+      'href',
+      '/v/city-theatre/venue',
+    );
   });
 });

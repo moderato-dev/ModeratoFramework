@@ -78,6 +78,7 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMc
     public void MapEndpoints(IEndpointRouteBuilder app) => app
         .Map<CreateVenueEndpoint>()
         .Map<RenameVenueEndpoint>()
+        .Map<GetVenueAccessEndpoint>()
         .Map<CreateHallEndpoint>()
         .Map<GetHallEndpoint>()
         .Map<ChangeHallLayoutEndpoint>()

@@ -7,12 +7,9 @@ const csrf = { 'X-CSRF': '1' };
 
 // What an organisation admin does in the admin area: give a user a role on one venue.
 async function giveRoleOnVenue(admin: Page, user: string, role: string, venueSlug: string) {
-  const venues = await admin.request.get(
-    `/api/moderato/units/options?unitType=venue&search=${venueSlug}`,
-    {
-      headers: csrf,
-    },
-  );
+  const venues = await admin.request.get(`/api/moderato/units/options?unitType=venue&search=City`, {
+    headers: csrf,
+  });
   const venueId = ((await venues.json()) as { items: { id: string; slug: string }[] }).items.find(
     (venue) => venue.slug === venueSlug,
   )?.id;
@@ -54,6 +51,7 @@ test.describe('The admin area of a venue', { tag: '@backoffice' }, () => {
     await person.page.goto('/v/city-theatre/admin');
     const own = new UnitAdminPage(person.page);
     await expect(own.users).toBeVisible();
+    await expect(own.roles).toBeVisible();
     await expect(own.venue).toBeVisible();
     await own.venueOpen.click();
     await expect(own.venueName).toHaveValue(/Theatre/);
@@ -66,7 +64,7 @@ test.describe('The admin area of a venue', { tag: '@backoffice' }, () => {
 
     await person.page.goto('/v/riverside-hall/admin');
     const other = new UnitAdminPage(person.page);
-    await expect(other.problem).toBeVisible();
+    await expect(other.empty).toBeVisible();
     await expect(other.admin).toBeHidden();
 
     await organisation.context.close();

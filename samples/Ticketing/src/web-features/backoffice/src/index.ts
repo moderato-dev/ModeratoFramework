@@ -1,4 +1,4 @@
-import { defineFeature, type AdminPart } from '@moderato-dev/shell';
+import { appFetch, defineFeature, type AdminPart } from '@moderato-dev/shell';
 import {
   discountCodesRoute,
   hallsRoute,
@@ -11,9 +11,12 @@ import {
 export { backofficeMessages } from './i18n.js';
 export { orderSettingsSection, platformOrderSettingsSection } from './settings/index.js';
 
+const isBehindVenue = () => /^\/v\/[^/]+/.test(globalThis.location.pathname);
+
 /**
  * For `adminArea([...])`: the settings of the venue (its name). Only behind a venue's address, for who manages that
- * venue: the permission counts for the unit of the address, and an organisation admin has it everywhere.
+ * venue. A venue admin has the right on their venue only, which their permissions do not tell: the server answers for
+ * the venue of the address (`GET /venues/access`).
  */
 export const venueAdminPart: AdminPart = {
   id: 'venue',
@@ -22,8 +25,10 @@ export const venueAdminPart: AdminPart = {
   namespace: 'backoffice',
   description: { label: 'Name of this venue.', labelKey: 'venue.description' },
   to: '/venue',
-  permission: (granted) =>
-    granted.has('catalog.venues.manage') && /^\/v\/[^/]+/.test(globalThis.location.pathname),
+  permission: (granted) => granted.has('catalog.venues.manage') && isBehindVenue(),
+  isAllowed: async () =>
+    isBehindVenue() &&
+    (await appFetch<{ canManage: boolean }>('/api/catalog/venues/access')).canManage,
 };
 
 export const backofficeFeature = defineFeature({

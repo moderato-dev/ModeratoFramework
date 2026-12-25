@@ -19,7 +19,7 @@ internal sealed class ReadUsers(
     public async Task<UserAccessResponse> GetAccessAsync(CancellationToken cancellationToken)
     {
         var units = await reach.GetAsync(IdentityPermissions.UsersRead, cancellationToken);
-        var canRead = units is null or { Count: > 0 };
+        var canRead = await reach.HasAsync(IdentityPermissions.UsersRead, cancellationToken);
         var roles = canRead ? await catalog.GetAllAsync(cancellationToken) : [];
         return new UserAccessResponse
         {
@@ -40,5 +40,5 @@ internal sealed class ReadUsers(
     }
 
     private async Task<bool> CanAsync(string permission, CancellationToken cancellationToken) =>
-        await reach.GetAsync(permission, cancellationToken) is null or { Count: > 0 };
+        await reach.HasAsync(permission, cancellationToken);
 }

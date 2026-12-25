@@ -139,6 +139,6 @@
   "venue.description": "Name of this venue.",
   "venue.name": "Name",
   "venue.nameRequired": "Enter a name.",
-  "venue.none": "Open a venue first: pick one in the header.",
+  "venue.none": "Open a venue first: pick one below.",
   "venue.saved": "Saved."
 }

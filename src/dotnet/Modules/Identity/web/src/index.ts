@@ -1,12 +1,23 @@
 import { defineFeature, type AdminPart } from '@moderato-dev/shell';
 import { accountPage } from './accountPage.js';
-import { getUserAccess } from './api/generated/identity/index.js';
+import { getUserAccess, listRoles } from './api/generated/identity/index.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
 import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
 
 export { accountPage } from './accountPage.js';
 export { identityMessages } from './i18n.js';
+
+// The roles list is refused without the right on the unit of the address, so asking it tells (not the permissions: an
+// admin of one unit has the right there only).
+const canReadRoles = async () => {
+  try {
+    await listRoles();
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** For `adminArea([...])`: the users of the tenant, or of the unit the admin is in. */
 export const usersAdminPart: AdminPart = {
@@ -30,6 +41,7 @@ export const rolesAdminPart: AdminPart = {
   description: { label: 'The roles of this app.', labelKey: 'roles.description' },
   to: '/roles',
   permission: rolesPermissions.read,
+  isAllowed: canReadRoles,
 };
 
 /** The users an administrator manages, those of the own tenant or, for an administrator of a unit, of that unit:
@@ -52,6 +64,7 @@ export const identityFeature = defineFeature({
       namespace: 'identity',
       to: '/roles',
       permission: rolesPermissions.read,
+      isAllowed: canReadRoles,
     },
   ],
 });
