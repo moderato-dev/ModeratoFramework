@@ -1,0 +1,6 @@
+.frame {
+  inline-size: 100%;
+  block-size: calc(var(--spacing) * 128);
+  border: calc(var(--spacing) / 4) solid var(--color-border);
+  border-radius: var(--radius-md);
+}

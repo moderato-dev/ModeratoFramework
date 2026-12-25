@@ -31,6 +31,7 @@ notifications.To(user.Id).Send(new TicketAssigned(ticket.Code, ticket.Id)).Queue
 |`NotificationText`|Translation key + parameters; translated per recipient|
 |`NotificationFrequency`|`Now`, `Daily`, `Weekly`, `Off`, `Schedule(hour, days)`|
 |`INotificationChannel`|The port a channel package implements (inbox, mail, push); gets a `NotificationDelivery`, already translated|
+|`IPushDeviceStore`, `PushDevice`|The devices of a user that allowed web push; the app's persistence implements it ([Notifications.Push](Moderato.Notifications.Push.md))|
 
 ## Rules
 - Only for users of the app: no user, no notification. Someone outside the app gets a mail through [Mail](Moderato.Mail.Abstractions.md).

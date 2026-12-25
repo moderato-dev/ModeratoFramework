@@ -2,5 +2,13 @@
   "identity.link-invalid": "This link is wrong, already used or expired. Ask a new mail.",
   "@identity.link-invalid": { "description": "InvalidLinkError: the token of a reset or confirmation link is not accepted." },
   "identity.email-not-changeable": "The email address of this account cannot be changed here.",
-  "@identity.email-not-changeable": { "description": "EmailNotChangeableError: not a local account with an own address." }
+  "@identity.email-not-changeable": { "description": "EmailNotChangeableError: not a local account with an own address." },
+  "mail.identity.reset-password.name": "Choose a new password",
+  "@mail.identity.reset-password.name": { "description": "Shown to admins who change the text of the mail." },
+  "mail.identity.reset-password.description": "Sent to an account that asks to choose a new password.",
+  "@mail.identity.reset-password.description": { "description": "Shown to admins who change the text of the mail." },
+  "mail.identity.confirm-new-email.name": "Confirm a new email address",
+  "@mail.identity.confirm-new-email.name": { "description": "Shown to admins who change the text of the mail." },
+  "mail.identity.confirm-new-email.description": "Sent to the new address when somebody changes the email address of the account.",
+  "@mail.identity.confirm-new-email.description": { "description": "Shown to admins who change the text of the mail." }
 }

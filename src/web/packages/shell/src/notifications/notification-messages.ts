@@ -12,6 +12,9 @@ export interface NotificationMessages {
   showArchive: string;
   showInbox: string;
   loadMore: string;
+  pushEnable: string;
+  pushOn: string;
+  pushDenied: string;
   /** The accessible name of the bell with the unread count. */
   bell: (count: number) => string;
 }
@@ -27,6 +30,9 @@ const keys = [
   'showArchive',
   'showInbox',
   'loadMore',
+  'pushEnable',
+  'pushOn',
+  'pushDenied',
 ] as const;
 
 export function notificationMessages(

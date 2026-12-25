@@ -1,4 +1,8 @@
 {
   "identity.link-invalid": "Ce lien est incorrect, déjà utilisé ou expiré. Demandez un nouveau mail.",
-  "identity.email-not-changeable": "L’adresse e-mail de ce compte ne peut pas être modifiée ici."
+  "identity.email-not-changeable": "L’adresse e-mail de ce compte ne peut pas être modifiée ici.",
+  "mail.identity.reset-password.name": "Choisir un nouveau mot de passe",
+  "mail.identity.reset-password.description": "Envoyé à un compte qui demande un nouveau mot de passe.",
+  "mail.identity.confirm-new-email.name": "Confirmer une nouvelle adresse e-mail",
+  "mail.identity.confirm-new-email.description": "Envoyé à la nouvelle adresse quand quelqu’un change l’adresse e-mail du compte."
 }

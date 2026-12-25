@@ -282,6 +282,7 @@ public sealed class WritingMarkdownMails
     private static ServiceProvider Provider(Action<IServiceCollection>? extra = null)
     {
         var services = new ServiceCollection();
+        services.AddLogging();
         services.AddModeratoMail(configure: o =>
         {
             o.AppName = "Test App";

@@ -5,7 +5,7 @@
 |-|-|
 |`@moderato-dev/ui-contracts`|Component props/events, layout primitives, messages; no styling. `/components`: what features render; `/vite`: `moderatoUi`, binds them|
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
-|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|Optional UI module: `Markdown`, `MarkdownEditor`, `Mermaid` ([ui-and-styling.md](ui-and-styling.md#ui-modules))|
+|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|Optional UI module: `Markdown`, `MarkdownEditor`, `Mermaid`, `TemplateField`, `HtmlPreview` ([ui-and-styling.md](ui-and-styling.md#ui-modules))|
 |`@moderato-dev/module-audit`|The audit log screen of the audit module ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/account`|The [sign-in pages](sign-in-pages.md): a second bundle at `/account`, without shell or features|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
