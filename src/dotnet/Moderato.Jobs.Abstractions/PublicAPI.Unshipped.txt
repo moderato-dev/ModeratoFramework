@@ -1,9 +1,50 @@
 #nullable enable
-const Moderato.Jobs.Abstractions.JobOptions.MaxDeduplicationKeyLength = 200 -> int
+Moderato.Jobs.Abstractions.DeadJobContent
+Moderato.Jobs.Abstractions.DeadJobContent.<Clone>$() -> Moderato.Jobs.Abstractions.DeadJobContent!
+Moderato.Jobs.Abstractions.DeadJobContent.Body.get -> string!
+Moderato.Jobs.Abstractions.DeadJobContent.Body.init -> void
+Moderato.Jobs.Abstractions.DeadJobContent.DeadJobContent(string! Id, string! Body) -> void
+Moderato.Jobs.Abstractions.DeadJobContent.Deconstruct(out string! Id, out string! Body) -> void
+Moderato.Jobs.Abstractions.DeadJobContent.Equals(Moderato.Jobs.Abstractions.DeadJobContent? other) -> bool
+Moderato.Jobs.Abstractions.DeadJobContent.Id.get -> string!
+Moderato.Jobs.Abstractions.DeadJobContent.Id.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry
+Moderato.Jobs.Abstractions.DeadJobEntry.<Clone>$() -> Moderato.Jobs.Abstractions.DeadJobEntry!
+Moderato.Jobs.Abstractions.DeadJobEntry.At.get -> System.DateTimeOffset
+Moderato.Jobs.Abstractions.DeadJobEntry.At.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.Attempts.get -> int
+Moderato.Jobs.Abstractions.DeadJobEntry.Attempts.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.DeadJobEntry(string! Id, string! Type, System.DateTimeOffset At, string! Error, int Attempts, string! Source, string? TenantId) -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.Deconstruct(out string! Id, out string! Type, out System.DateTimeOffset At, out string! Error, out int Attempts, out string! Source, out string? TenantId) -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.Equals(Moderato.Jobs.Abstractions.DeadJobEntry? other) -> bool
+Moderato.Jobs.Abstractions.DeadJobEntry.Error.get -> string!
+Moderato.Jobs.Abstractions.DeadJobEntry.Error.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.Id.get -> string!
+Moderato.Jobs.Abstractions.DeadJobEntry.Id.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.Source.get -> string!
+Moderato.Jobs.Abstractions.DeadJobEntry.Source.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.TenantId.get -> string?
+Moderato.Jobs.Abstractions.DeadJobEntry.TenantId.init -> void
+Moderato.Jobs.Abstractions.DeadJobEntry.Type.get -> string!
+Moderato.Jobs.Abstractions.DeadJobEntry.Type.init -> void
+Moderato.Jobs.Abstractions.IDeadJobs
+Moderato.Jobs.Abstractions.IDeadJobs.DiscardAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Jobs.Abstractions.IDeadJobs.GetContentAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Jobs.Abstractions.DeadJobContent?>!
+Moderato.Jobs.Abstractions.IDeadJobs.ListAsync(int take, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Jobs.Abstractions.DeadJobEntry!>!>!
+Moderato.Jobs.Abstractions.IDeadJobs.ReplayAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Jobs.Abstractions.IJob
+Moderato.Jobs.Abstractions.IJob.Accept<TSelf>(Moderato.Jobs.Abstractions.IJobTypeVisitor! visitor) -> void
+Moderato.Jobs.Abstractions.IJob.Name.get -> string!
+Moderato.Jobs.Abstractions.IJob<TArgs>
+Moderato.Jobs.Abstractions.IJob<TArgs>.ExecuteAsync(TArgs args, Moderato.Jobs.Abstractions.JobContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Jobs.Abstractions.JobOutcome>!
+Moderato.Jobs.Abstractions.IJobRegistry
+Moderato.Jobs.Abstractions.IJobRegistry.JobNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Jobs.Abstractions.IJobScheduler
 Moderato.Jobs.Abstractions.IJobScheduler.CancelAsync(string! jobId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Jobs.Abstractions.IJobScheduler.EnqueueAsync<TArgs>(TArgs args, Moderato.Jobs.Abstractions.JobOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 Moderato.Jobs.Abstractions.IJobScheduler.ScheduleAsync<TArgs>(TArgs args, System.DateTimeOffset runAt, Moderato.Jobs.Abstractions.JobOptions! options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
+Moderato.Jobs.Abstractions.IJobTypeVisitor
+Moderato.Jobs.Abstractions.IJobTypeVisitor.Visit<TJob, TArgs>() -> void
 Moderato.Jobs.Abstractions.JobContext
 Moderato.Jobs.Abstractions.JobContext.<Clone>$() -> Moderato.Jobs.Abstractions.JobContext!
 Moderato.Jobs.Abstractions.JobContext.Attempt.get -> int
@@ -23,6 +64,16 @@ Moderato.Jobs.Abstractions.JobOptions.DeduplicationKey.get -> string?
 Moderato.Jobs.Abstractions.JobOptions.DeduplicationKey.init -> void
 Moderato.Jobs.Abstractions.JobOptions.Equals(Moderato.Jobs.Abstractions.JobOptions? other) -> bool
 Moderato.Jobs.Abstractions.JobOptions.JobOptions() -> void
+Moderato.Jobs.Abstractions.JobOutcome
+Moderato.Jobs.Abstractions.JobOutcome.Equals(Moderato.Jobs.Abstractions.JobOutcome other) -> bool
+Moderato.Jobs.Abstractions.JobOutcome.Error.get -> Moderato.Results.DomainError?
+Moderato.Jobs.Abstractions.JobOutcome.JobOutcome() -> void
+Moderato.Jobs.Abstractions.JobOutcome.Kind.get -> Moderato.Jobs.Abstractions.JobOutcomeKind
+Moderato.Jobs.Abstractions.JobOutcomeKind
+Moderato.Jobs.Abstractions.JobOutcomeKind.None = 0 -> Moderato.Jobs.Abstractions.JobOutcomeKind
+Moderato.Jobs.Abstractions.JobOutcomeKind.Rejected = 3 -> Moderato.Jobs.Abstractions.JobOutcomeKind
+Moderato.Jobs.Abstractions.JobOutcomeKind.Retry = 2 -> Moderato.Jobs.Abstractions.JobOutcomeKind
+Moderato.Jobs.Abstractions.JobOutcomeKind.Succeeded = 1 -> Moderato.Jobs.Abstractions.JobOutcomeKind
 Moderato.Jobs.Abstractions.JobRetryPolicy
 Moderato.Jobs.Abstractions.JobRetryPolicy.<Clone>$() -> Moderato.Jobs.Abstractions.JobRetryPolicy!
 Moderato.Jobs.Abstractions.JobRetryPolicy.BackoffFactor.get -> double
@@ -47,23 +98,42 @@ Moderato.Jobs.Abstractions.JobSchedulerExtensions
 Moderato.Jobs.Abstractions.RecurringScope
 Moderato.Jobs.Abstractions.RecurringScope.Host = 0 -> Moderato.Jobs.Abstractions.RecurringScope
 Moderato.Jobs.Abstractions.RecurringScope.PerTenant = 1 -> Moderato.Jobs.Abstractions.RecurringScope
+const Moderato.Jobs.Abstractions.JobOptions.MaxDeduplicationKeyLength = 200 -> int
+override Moderato.Jobs.Abstractions.DeadJobContent.Equals(object? obj) -> bool
+override Moderato.Jobs.Abstractions.DeadJobContent.GetHashCode() -> int
+override Moderato.Jobs.Abstractions.DeadJobContent.ToString() -> string!
+override Moderato.Jobs.Abstractions.DeadJobEntry.Equals(object? obj) -> bool
+override Moderato.Jobs.Abstractions.DeadJobEntry.GetHashCode() -> int
+override Moderato.Jobs.Abstractions.DeadJobEntry.ToString() -> string!
 override Moderato.Jobs.Abstractions.JobContext.Equals(object? obj) -> bool
 override Moderato.Jobs.Abstractions.JobContext.GetHashCode() -> int
 override Moderato.Jobs.Abstractions.JobContext.ToString() -> string!
 override Moderato.Jobs.Abstractions.JobOptions.Equals(object? obj) -> bool
 override Moderato.Jobs.Abstractions.JobOptions.GetHashCode() -> int
 override Moderato.Jobs.Abstractions.JobOptions.ToString() -> string!
+override Moderato.Jobs.Abstractions.JobOutcome.GetHashCode() -> int
+override Moderato.Jobs.Abstractions.JobOutcome.ToString() -> string!
 override Moderato.Jobs.Abstractions.JobRetryPolicy.Equals(object? obj) -> bool
 override Moderato.Jobs.Abstractions.JobRetryPolicy.GetHashCode() -> int
 override Moderato.Jobs.Abstractions.JobRetryPolicy.ToString() -> string!
 override Moderato.Jobs.Abstractions.JobSchedule.GetHashCode() -> int
 override Moderato.Jobs.Abstractions.JobSchedule.ToString() -> string!
+static Moderato.Jobs.Abstractions.DeadJobContent.operator !=(Moderato.Jobs.Abstractions.DeadJobContent? left, Moderato.Jobs.Abstractions.DeadJobContent? right) -> bool
+static Moderato.Jobs.Abstractions.DeadJobContent.operator ==(Moderato.Jobs.Abstractions.DeadJobContent? left, Moderato.Jobs.Abstractions.DeadJobContent? right) -> bool
+static Moderato.Jobs.Abstractions.DeadJobEntry.operator !=(Moderato.Jobs.Abstractions.DeadJobEntry? left, Moderato.Jobs.Abstractions.DeadJobEntry? right) -> bool
+static Moderato.Jobs.Abstractions.DeadJobEntry.operator ==(Moderato.Jobs.Abstractions.DeadJobEntry? left, Moderato.Jobs.Abstractions.DeadJobEntry? right) -> bool
 static Moderato.Jobs.Abstractions.JobContext.operator !=(Moderato.Jobs.Abstractions.JobContext? left, Moderato.Jobs.Abstractions.JobContext? right) -> bool
 static Moderato.Jobs.Abstractions.JobContext.operator ==(Moderato.Jobs.Abstractions.JobContext? left, Moderato.Jobs.Abstractions.JobContext? right) -> bool
 static Moderato.Jobs.Abstractions.JobOptions.Deduplicate(string! key) -> Moderato.Jobs.Abstractions.JobOptions!
 static Moderato.Jobs.Abstractions.JobOptions.Default.get -> Moderato.Jobs.Abstractions.JobOptions!
 static Moderato.Jobs.Abstractions.JobOptions.operator !=(Moderato.Jobs.Abstractions.JobOptions? left, Moderato.Jobs.Abstractions.JobOptions? right) -> bool
 static Moderato.Jobs.Abstractions.JobOptions.operator ==(Moderato.Jobs.Abstractions.JobOptions? left, Moderato.Jobs.Abstractions.JobOptions? right) -> bool
+static Moderato.Jobs.Abstractions.JobOutcome.From<TError>(TError error) -> Moderato.Jobs.Abstractions.JobOutcome
+static Moderato.Jobs.Abstractions.JobOutcome.Reject<TError>(TError error) -> Moderato.Jobs.Abstractions.JobOutcome
+static Moderato.Jobs.Abstractions.JobOutcome.Retry<TError>(TError error) -> Moderato.Jobs.Abstractions.JobOutcome
+static Moderato.Jobs.Abstractions.JobOutcome.Succeeded.get -> Moderato.Jobs.Abstractions.JobOutcome
+static Moderato.Jobs.Abstractions.JobOutcome.operator !=(Moderato.Jobs.Abstractions.JobOutcome left, Moderato.Jobs.Abstractions.JobOutcome right) -> bool
+static Moderato.Jobs.Abstractions.JobOutcome.operator ==(Moderato.Jobs.Abstractions.JobOutcome left, Moderato.Jobs.Abstractions.JobOutcome right) -> bool
 static Moderato.Jobs.Abstractions.JobRetryPolicy.Default.get -> Moderato.Jobs.Abstractions.JobRetryPolicy!
 static Moderato.Jobs.Abstractions.JobRetryPolicy.None.get -> Moderato.Jobs.Abstractions.JobRetryPolicy!
 static Moderato.Jobs.Abstractions.JobRetryPolicy.operator !=(Moderato.Jobs.Abstractions.JobRetryPolicy? left, Moderato.Jobs.Abstractions.JobRetryPolicy? right) -> bool
@@ -74,32 +144,5 @@ static Moderato.Jobs.Abstractions.JobSchedule.operator !=(Moderato.Jobs.Abstract
 static Moderato.Jobs.Abstractions.JobSchedule.operator ==(Moderato.Jobs.Abstractions.JobSchedule left, Moderato.Jobs.Abstractions.JobSchedule right) -> bool
 static Moderato.Jobs.Abstractions.JobSchedulerExtensions.EnqueueAsync<TArgs>(this Moderato.Jobs.Abstractions.IJobScheduler! scheduler, TArgs args, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
 static Moderato.Jobs.Abstractions.JobSchedulerExtensions.ScheduleAsync<TArgs>(this Moderato.Jobs.Abstractions.IJobScheduler! scheduler, TArgs args, System.DateTimeOffset runAt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string!>!
-~override Moderato.Jobs.Abstractions.JobSchedule.Equals(object obj) -> bool
-Moderato.Jobs.Abstractions.IJob
-Moderato.Jobs.Abstractions.IJob.Accept<TSelf>(Moderato.Jobs.Abstractions.IJobTypeVisitor! visitor) -> void
-Moderato.Jobs.Abstractions.IJob.Name.get -> string!
-Moderato.Jobs.Abstractions.IJob<TArgs>
-Moderato.Jobs.Abstractions.IJob<TArgs>.ExecuteAsync(TArgs args, Moderato.Jobs.Abstractions.JobContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Jobs.Abstractions.JobOutcome>!
-Moderato.Jobs.Abstractions.IJobTypeVisitor
-Moderato.Jobs.Abstractions.IJobTypeVisitor.Visit<TJob, TArgs>() -> void
-Moderato.Jobs.Abstractions.JobOutcome
-Moderato.Jobs.Abstractions.JobOutcome.Error.get -> Moderato.Results.DomainError?
-Moderato.Jobs.Abstractions.JobOutcome.JobOutcome() -> void
-Moderato.Jobs.Abstractions.JobOutcome.Kind.get -> Moderato.Jobs.Abstractions.JobOutcomeKind
-Moderato.Jobs.Abstractions.JobOutcomeKind
-Moderato.Jobs.Abstractions.JobOutcomeKind.None = 0 -> Moderato.Jobs.Abstractions.JobOutcomeKind
-Moderato.Jobs.Abstractions.JobOutcomeKind.Rejected = 3 -> Moderato.Jobs.Abstractions.JobOutcomeKind
-Moderato.Jobs.Abstractions.JobOutcomeKind.Retry = 2 -> Moderato.Jobs.Abstractions.JobOutcomeKind
-Moderato.Jobs.Abstractions.JobOutcomeKind.Succeeded = 1 -> Moderato.Jobs.Abstractions.JobOutcomeKind
-override Moderato.Jobs.Abstractions.JobOutcome.ToString() -> string!
-static Moderato.Jobs.Abstractions.JobOutcome.From<TError>(TError error) -> Moderato.Jobs.Abstractions.JobOutcome
-static Moderato.Jobs.Abstractions.JobOutcome.Reject<TError>(TError error) -> Moderato.Jobs.Abstractions.JobOutcome
-static Moderato.Jobs.Abstractions.JobOutcome.Retry<TError>(TError error) -> Moderato.Jobs.Abstractions.JobOutcome
-static Moderato.Jobs.Abstractions.JobOutcome.Succeeded.get -> Moderato.Jobs.Abstractions.JobOutcome
-Moderato.Jobs.Abstractions.JobOutcome.Equals(Moderato.Jobs.Abstractions.JobOutcome other) -> bool
-override Moderato.Jobs.Abstractions.JobOutcome.GetHashCode() -> int
-static Moderato.Jobs.Abstractions.JobOutcome.operator !=(Moderato.Jobs.Abstractions.JobOutcome left, Moderato.Jobs.Abstractions.JobOutcome right) -> bool
-static Moderato.Jobs.Abstractions.JobOutcome.operator ==(Moderato.Jobs.Abstractions.JobOutcome left, Moderato.Jobs.Abstractions.JobOutcome right) -> bool
 ~override Moderato.Jobs.Abstractions.JobOutcome.Equals(object obj) -> bool
-Moderato.Jobs.Abstractions.IJobRegistry
-Moderato.Jobs.Abstractions.IJobRegistry.JobNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+~override Moderato.Jobs.Abstractions.JobSchedule.Equals(object obj) -> bool

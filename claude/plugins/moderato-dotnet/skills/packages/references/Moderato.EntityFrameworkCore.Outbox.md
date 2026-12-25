@@ -84,6 +84,8 @@ Index `IX_OutboxMessages_Pending` on (`OccurredAt`, `Sequence`) include (`RetryA
 - Order key is a HiLo sequence, not `IDENTITY`: SQL Server does not guarantee identity order inside one multi-row insert, so two events of one aggregate saved together could swap.
 - Inbox retention is the module's job (`DeleteInboxMessagesProcessedBeforeAsync`, e.g. older than 30 days); keep rows longer than a message can be redelivered (relay retries ≈ 2 h by default, dead-letter replays).
 
+`AddEntityFrameworkOutbox` also registers the module's `IDeadLetters` (non-keyed, one per module): list, content, replay and discard through the port; a replay is one conditional `UPDATE` (handled once). `At` is `OccurredAt` (the table has no time of death). The SQL below does the same by hand.
+
 ## Operate
 ```sql
 -- Dead letters of a module, then replay them (the relay picks them up at its next pass)

@@ -1,0 +1,366 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Moderato.Modules.Platform",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/moderato/platform/dead-letters": {
+      "query": {
+        "tags": ["Platform"],
+        "summary": "Lists the dead messages and jobs, never their content.",
+        "operationId": "SearchDeadLetters",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadLettersQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfDeadLetterListItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/platform/dead-letters/content": {
+      "query": {
+        "tags": ["Platform"],
+        "summary": "Shows the content of one dead letter. Needs its own permission; every view is audited.",
+        "operationId": "ViewDeadLetterContent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadLetterRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadLetterContentResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/platform/dead-letters/replay": {
+      "post": {
+        "tags": ["Platform"],
+        "summary": "Delivers a dead message or runs a dead job again, in its own tenant. Only in the app.",
+        "operationId": "ReplayDeadLetter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadLetterRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/platform/dead-letters/discard": {
+      "post": {
+        "tags": ["Platform"],
+        "summary": "Removes a dead message or job for good. Only in the app.",
+        "operationId": "DiscardDeadLetter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadLetterRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DeadLetterContentResponse": {
+        "required": ["kind", "id", "error", "body"],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Message or job.",
+            "$ref": "#/components/schemas/DeadLetterKind"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID."
+          },
+          "error": {
+            "type": "string",
+            "description": "The full error text."
+          },
+          "body": {
+            "type": "string",
+            "description": "The message or the job arguments, as JSON."
+          }
+        },
+        "description": "The content of a dead letter; needs its own permission, and the view is audited."
+      },
+      "DeadLetterKind": {
+        "enum": ["Message", "Job"],
+        "description": "What a dead letter is."
+      },
+      "DeadLetterListItem": {
+        "required": ["kind", "id", "type", "at", "error", "attempts", "source"],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Message or job.",
+            "$ref": "#/components/schemas/DeadLetterKind"
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID; opaque."
+          },
+          "type": {
+            "examples": ["payments.payment-succeeded.v1"],
+            "type": "string",
+            "description": "The message type or the job name."
+          },
+          "at": {
+            "type": "string",
+            "description": "When it died.",
+            "format": "date-time"
+          },
+          "error": {
+            "examples": ["Rejected"],
+            "type": "string",
+            "description": "Why it died, cut before any quoted or detailed part: an error text can repeat field values."
+          },
+          "attempts": {
+            "type": "integer",
+            "description": "The attempts made.",
+            "format": "int32"
+          },
+          "source": {
+            "examples": ["payments"],
+            "type": "string",
+            "description": "The module or service the message or job belongs to."
+          },
+          "tenantId": {
+            "type": ["null", "string"],
+            "description": "The tenant of the message; empty for host scope."
+          }
+        },
+        "description": "A dead letter in the list: never its content."
+      },
+      "DeadLetterRef": {
+        "required": ["kind", "id"],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Message or job.",
+            "$ref": "#/components/schemas/DeadLetterKind"
+          },
+          "id": {
+            "maxLength": 256,
+            "type": "string",
+            "description": "The ID from the list."
+          }
+        },
+        "description": "Points at one dead letter."
+      },
+      "DeadLettersQuery": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only messages or only jobs; empty: both.",
+                "$ref": "#/components/schemas/DeadLetterKind"
+              }
+            ]
+          },
+          "search": {
+            "examples": ["payments"],
+            "maxLength": 256,
+            "type": ["null", "string"],
+            "description": "Part of the type or the source."
+          },
+          "page": {
+            "examples": [1],
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [25],
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "format": "int32"
+          }
+        },
+        "description": "The body of `QUERY /api/moderato/platform/dead-letters`."
+      },
+      "PagedResultOfDeadLetterListItem": {
+        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [[]],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadLetterListItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [1],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [25],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [42],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [2],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": ["https://docs.example.com/errors/<code>"],
+            "type": ["null", "string"],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": ["Unprocessable Entity"],
+            "type": ["null", "string"],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [422],
+            "type": ["null", "integer"],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": ["At most 5 are allowed."],
+            "type": ["null", "string"],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": ["/api/<module>/<resource>"],
+            "type": ["null", "string"],
+            "description": "The request path."
+          },
+          "code": {
+            "examples": ["<area>.<kebab-code>"],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": ["<area>.<kebab-code>"],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "actual": 6,
+                "maximum": 5
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {},
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Platform"
+    }
+  ]
+}

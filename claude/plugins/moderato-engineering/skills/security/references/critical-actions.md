@@ -9,6 +9,7 @@ Ask for every use case that changes something. One yes is enough to propose it t
 |Can nobody undo it in the app?|Delete a tenant, erase a person's data|
 |Does it give access or rights?|Assign a role, invite an administrator, make a key|
 |Does it reach many people outside at once?|Mail to all customers, cancel a performance|
+|Does it run or destroy stored work of another tenant?|Replay or discard a dead letter (`Moderato.Modules.Platform`)|
 
 Not critical by itself: confirming or approving. That is a tool with a permission in a group of its own, `decide` (Studio's choice).
 

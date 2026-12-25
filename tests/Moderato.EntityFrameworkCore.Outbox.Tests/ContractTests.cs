@@ -19,6 +19,21 @@ public sealed class AnEntityFrameworkOutboxStore(
     }
 }
 
+/// <summary>The EF Core dead letters pass the dead letters contract on SQL Server.</summary>
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class AnEntityFrameworkDeadLettersPort(
+    OutboxDatabase database
+) : DeadLettersContract,
+    IClassFixture<OutboxDatabase>
+{
+    protected override async Task<IDeadLettersFixture> CreateFixtureAsync(FakeTimeProvider time)
+    {
+        await database.Database.ResetAsync(cancellationToken: TestContext.Current.CancellationToken);
+        return database.CreateOrdersStores(time);
+    }
+}
+
 /// <summary>The EF Core inbox store passes the inbox store contract on SQL Server.</summary>
 [Collection(SqlServerTests.Name)]
 [Trait("Category", "slow")]

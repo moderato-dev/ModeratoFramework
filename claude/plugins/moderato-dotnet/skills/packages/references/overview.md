@@ -102,6 +102,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Mail.Smtp` · `Moderato.Mail.AzureCommunication`|Mail providers, one chosen by the app: SMTP (MailKit, Mailpit in dev) · Azure Communication Services (managed identity) (ADR-0070)|
 |`Moderato.Mail.Messaging` · `Moderato.Modules.Mail` · `.Migrations`|Queues mail through a module's outbox, encrypted (Data Protection) · central mail module (ADR-0070): send job with retries, list of failed mails, schema `mail` · its migrations|
 |`Moderato.Modules.MailTemplates` · `.Migrations`|Optional: admins change the Markdown text of mails per language, platform and tenant, with versions, preview and test mail (ADR-0070) · its migrations|
+|`Moderato.Modules.Platform.Contracts` · `Moderato.Modules.Platform` · `.Migrations`|Platform module: wire types and permissions · dead letters of messages and jobs: list, content, replay, discard, host command `dead-letters` · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 |`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
@@ -137,6 +138,7 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/module-identity`|Screens of the identity module: the users an administrator manages, one page per user, and the roles with their permissions as a tree ([page](Moderato.Modules.Identity.md#screen))|
 |`@moderato-dev/module-authorization-server`|Applications, connections and personal keys for admins and on the account page, and which AI products may connect ([page](Moderato.Modules.AuthorizationServer.Screens.md))|
 |`@moderato-dev/module-mail-templates`|Screens for admins to change the texts of mails ([page](Moderato.Modules.MailTemplates.md#screens))|
+|`@moderato-dev/module-platform`|Screen of the platform module for the platform administrator: dead letters ([page](Moderato.Modules.Platform.md#screen))|
 |`@moderato-dev/module-tenants`|Screens of the tenant module for the platform administrator ([page](Moderato.Modules.Tenants.md#screens))|
 
 Reusable business modules: `Moderato.Modules.<Name>.*`. `IModule` lives in `Moderato.Modularity`.

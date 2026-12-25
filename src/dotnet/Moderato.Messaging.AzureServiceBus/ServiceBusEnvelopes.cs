@@ -11,6 +11,9 @@ internal static class ServiceBusEnvelopes
     public const string TimeProperty = "cloudEvents:time";
     public const string PartitionKeyProperty = "cloudEvents:partitionkey";
 
+    // Set by a dead-letter replay: the broker MessageId is new (duplicate detection), the envelope ID stays.
+    public const string OriginalIdProperty = "cloudEvents:originalid";
+
     // The SDK starts no activity of its own when the message already carries this property.
     public const string DiagnosticIdProperty = "Diagnostic-Id";
 
@@ -62,9 +65,10 @@ internal static class ServiceBusEnvelopes
     {
         envelope = null;
         var properties = message.ApplicationProperties;
-        if (!Guid.TryParse(message.MessageId, out var messageId))
+        var id = properties.GetValueOrDefault(OriginalIdProperty) as string ?? message.MessageId;
+        if (!Guid.TryParse(id, out var messageId))
         {
-            error = $"MessageId '{message.MessageId}' is not a GUID.";
+            error = $"MessageId '{id}' is not a GUID.";
             return false;
         }
 

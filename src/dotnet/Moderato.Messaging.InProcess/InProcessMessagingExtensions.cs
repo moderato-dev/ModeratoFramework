@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.InProcess;
 
@@ -33,6 +34,8 @@ public static class InProcessMessagingExtensions
             new InMemoryOutboxStore(
                 provider.GetService<TimeProvider>() ?? TimeProvider.System,
                 provider.GetService<IOutboxSignal>()));
+        builder.Services.AddSingleton<IDeadLetters>(
+            provider => (IDeadLetters)provider.GetRequiredKeyedService<IOutboxStore>(builder.Module));
         builder.Services.AddKeyedSingleton<IOutboxUnitOfWork>(builder.Module, (_, _) => new InMemoryOutboxUnitOfWork());
         builder.Services.AddKeyedSingleton<IInboxStore>(builder.Module, (_, _) => new InMemoryInboxStore());
         return builder;
