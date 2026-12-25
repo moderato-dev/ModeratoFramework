@@ -75,6 +75,9 @@ public sealed class AuditModule : IFrameworkModule, IModuleWithEndpoints
 
             m.UseEntityFrameworkOutbox<AuditDbContext>();
         });
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<AuditPeriods>();
+        services.AddHostedService(provider => provider.GetRequiredService<AuditPeriods>());
         services.AddSingleton(new AuditedModules(settings.Modules));
         services.AddPermissions(AuditRights.Permissions(settings.Modules));
         if (settings.HasPlatformSecurityEvents)

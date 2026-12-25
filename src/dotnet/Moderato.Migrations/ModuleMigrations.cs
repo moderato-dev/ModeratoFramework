@@ -20,6 +20,9 @@ public static partial class ModuleMigrations
     /// <summary>How long a run waits for another run of the same module before it fails.</summary>
     public static readonly TimeSpan LockTimeout = TimeSpan.FromMinutes(10);
 
+    // SqlClient's 30 seconds stop a migration that rebuilds a table of millions of rows.
+    private static readonly TimeSpan StatementTimeout = TimeSpan.FromHours(1);
+
     /// <summary>Applies the pending migrations of <paramref name="migrationsAssembly"/> to the module's schema. An
     /// optional migration, for columns only some apps need, is marked <c>[Tags("…")]</c> and runs only with that tag in
     /// <paramref name="tags"/>; without it, it stays pending and a later run with the tag still applies it.</summary>
@@ -58,6 +61,7 @@ public static partial class ModuleMigrations
             .ConfigureRunner(runner => runner
                 .AddSqlServer()
                 .WithGlobalConnectionString(connectionString)
+                .WithGlobalCommandTimeout(StatementTimeout)
                 .ScanIn(migrationsAssembly).For.Migrations())
             .Configure<TypeFilterOptions>(options =>
             {
