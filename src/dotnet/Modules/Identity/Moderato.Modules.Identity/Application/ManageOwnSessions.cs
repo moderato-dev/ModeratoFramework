@@ -15,7 +15,7 @@ internal sealed class ManageOwnSessions(
         Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var id) ? id : default;
 
     public Task<PagedResult<UserSessionItem>> ListAsync(PageRequest page, CancellationToken cancellationToken) =>
-        sessions.ListAsync(UserId, page, cancellationToken);
+        sessions.ListAsync(UserId, isOpen: null, page, cancellationToken);
 
     // One session, or null: all of them, also this one.
     public Task EndAsync(Guid? sessionId, CancellationToken cancellationToken) =>

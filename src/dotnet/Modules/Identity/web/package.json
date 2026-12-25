@@ -1,7 +1,7 @@
 {
   "name": "@moderato-dev/module-identity",
   "version": "0.0.0-dev",
-  "description": "Screens of the identity module: the users an administrator manages, with search, filters, block and unblock.",
+  "description": "Screens of the identity module: the users an administrator manages, and one page per user: profile, sign-in methods, roles, sessions, sign-in history.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,

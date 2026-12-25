@@ -79,6 +79,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         services.TryAddSingleton<IUserSessions, UserSessions>();
         services.AddSingleton<SignInHistoryCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<SignInHistoryCleanup>());
+        services.AddScoped<KnownRoles>();
         services.AddScoped<IUserStore, UserStore>();
         if (settings.HasUsersPerTenant)
             services.AddScoped<ITenantUsers, TenantUsers>();

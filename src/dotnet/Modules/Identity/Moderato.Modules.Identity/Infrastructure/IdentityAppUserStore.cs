@@ -9,10 +9,14 @@ namespace Moderato.Modules.Identity.Infrastructure;
 // On the DbContext, not UserManager: a user and its first login are one transaction, which UserManager has no call for.
 internal sealed class IdentityAppUserStore(
     IdentityModuleDbContext db,
+    TimeProvider time,
     IServiceProvider services
 ) : IAppUserStore
 {
     private const int MaxAttempts = 20;
+
+    // An own role source can be asked at every request; the time is no reason to write every time.
+    private static readonly TimeSpan SyncInterval = TimeSpan.FromMinutes(1);
 
     public bool HasUsersPerTenant => db is PerTenantIdentityModuleDbContext;
 
@@ -83,6 +87,15 @@ internal sealed class IdentityAppUserStore(
                 row.IsEmailFromProvider = true;
             }
         }, ct);
+    // Not a change of the user: no audit record, no new concurrency stamp.
+    public async ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        var due = now - SyncInterval;
+        await db.Users
+            .Where(row => row.Id == user.Value && (row.RolesSyncedAt == null || row.RolesSyncedAt <= due))
+            .ExecuteUpdateAsync(row => row.SetProperty(u => u.RolesSyncedAt, now), ct);
+    }
 
     public async ValueTask<bool> AddLoginAsync(AppUserId user, UserLoginInfo login, CancellationToken ct)
     {

@@ -12,11 +12,12 @@ internal sealed class ManageUserSessions(
 {
     public async Task<Result<PagedResult<UserSessionItem>, UserNotFoundError>> ListAsync(
         AppUserId userId,
+        bool? isOpen,
         PageRequest page,
         CancellationToken cancellationToken) =>
         await users.IsEnabledAsync(userId.Value, cancellationToken) is null
             ? new UserNotFoundError(userId.Value)
-            : await sessions.ListAsync(userId.Value, page, cancellationToken);
+            : await sessions.ListAsync(userId.Value, isOpen, page, cancellationToken);
 
     // One session, or null: all of them. One that has ended already is no error.
     public async Task<Result<UserNotFoundError>> EndAsync(

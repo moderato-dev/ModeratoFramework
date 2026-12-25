@@ -4,6 +4,14 @@ import {
   getOwnAccountQuery,
   getUserAccessQuery,
   listOwnSessionsQuery,
+  getUserPermissionsQuery,
+  getRoleQuery,
+  getUserQuery,
+  listAssignableUnitsQuery,
+  listPermissionsQuery,
+  listRolesQuery,
+  previewDefaultRoleQuery,
+  listUserSessionsQuery,
   searchUsersQuery,
   type UserSort,
 } from './api/generated/identity/index.js';
@@ -29,3 +37,34 @@ export const getOwnAccount = getOwnAccountQuery;
 
 /** The own sign-ins, the last one first. */
 export const listOwnSessions = () => listOwnSessionsQuery({ Page: 1, PageSize: 10 });
+
+export const getUser = getUserQuery;
+
+/** The roles of a user, and what they may do because of them. */
+export const getUserPermissions = getUserPermissionsQuery;
+
+/** The sign-ins of a user, newest first; `isOpen`: only where they are still signed in. */
+export const findUserSessions = (
+  userId: string,
+  { page, pageSize, isOpen }: Pick<ListQuery, 'page' | 'pageSize'> & { isOpen?: boolean },
+) =>
+  listUserSessionsQuery(userId, {
+    Page: page,
+    PageSize: pageSize,
+    ...(isOpen === undefined ? {} : { isOpen }),
+  });
+
+/** The units on which the signed-in user may give the role. */
+export const suggestUnits = (role: string, search: string) =>
+  listAssignableUnitsQuery(role, search ? { search } : {});
+
+/** The roles of the app: fixed ones, and the own roles when the app switched them on. */
+export const findRoles = listRolesQuery;
+
+export const getRole = getRoleQuery;
+
+/** Every permission of the app, and whether the signed-in user holds it. */
+export const findPermissions = listPermissionsQuery;
+
+/** How many existing users get a role when it becomes a default role. */
+export const previewDefault = previewDefaultRoleQuery;

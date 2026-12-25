@@ -6,17 +6,22 @@
  */
 import type {
   AssignRoleParams,
+  AssignableUnitsResponse,
   ChangeOwnPasswordRequest,
   CopyRoleRequest,
   DefaultRolePreviewResponse,
+  EditUserRequest,
   FileUploadResponse,
+  HeadListAssignableUnitsParams,
   HeadListOwnSessionsParams,
   HeadListUnitMembersParams,
   HeadListUserSessionsParams,
+  ListAssignableUnitsParams,
   ListOwnSessionsParams,
   ListUnitMembersParams,
   ListUserSessionsParams,
   MakeRoleDefaultRequest,
+  OneTimePasswordResponse,
   OwnAccountResponse,
   PagedResultOfUnitMemberItem,
   PagedResultOfUserListItem,
@@ -34,6 +39,8 @@ import type {
   SwitchUsersRequest,
   SwitchUsersResponse,
   UserAccessResponse,
+  UserPermissionsResponse,
+  UserResponse,
   UserRolesResponse,
   UsersQuery
 } from './model/index.js';
@@ -65,6 +72,456 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export const getSearchUsersUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users`
+}
+
+/**
+ * @summary Lists the users of the tenant, or of the units the caller manages.
+ */
+export const searchUsers = async (usersQuery: UsersQuery, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserListItem> => {
+
+  return apiFetch<PagedResultOfUserListItem>(getSearchUsersUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('QUERY', usersQuery, options?.headers)
+  }
+);}
+
+
+export const getGetUserAccessUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/access`
+}
+
+/**
+ * @summary What the caller may do with users, on any level.
+ */
+export const getUserAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserAccessResponse> => {
+
+  return apiFetch<UserAccessResponse>(getGetUserAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadUserAccessUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/access`
+}
+
+/**
+ * @summary What the caller may do with users, on any level.
+ */
+export const headUserAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserAccessResponse> => {
+
+  return apiFetch<UserAccessResponse>(getHeadUserAccessUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getGetUserUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}`
+}
+
+/**
+ * @summary Reads a user: the profile and the ways to sign in.
+ */
+export const getUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserResponse> => {
+
+  return apiFetch<UserResponse>(getGetUserUrl(userId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadUserUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}`
+}
+
+/**
+ * @summary Reads a user: the profile and the ways to sign in.
+ */
+export const headUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserResponse> => {
+
+  return apiFetch<UserResponse>(getHeadUserUrl(userId),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getEditUserUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}`
+}
+
+/**
+ * @summary Changes the profile of a local account.
+ */
+export const editUser = async (userId: string,
+    editUserRequest: EditUserRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEditUserUrl(userId),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', editUserRequest, options?.headers)
+  }
+);}
+
+
+export const getSetOneTimePasswordUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/one-time-password`
+}
+
+/**
+ * @summary Gives a local account a one-time password, shown once; every session of the user ends.
+ */
+export const setOneTimePassword = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<OneTimePasswordResponse> => {
+
+  return apiFetch<OneTimePasswordResponse>(getSetOneTimePasswordUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getGetUserPermissionsUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/permissions`
+}
+
+/**
+ * @summary Reads the roles and permissions of a user, where each comes from, and the roles to give.
+ */
+export const getUserPermissions = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserPermissionsResponse> => {
+
+  return apiFetch<UserPermissionsResponse>(getGetUserPermissionsUrl(userId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadUserPermissionsUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/permissions`
+}
+
+/**
+ * @summary Reads the roles and permissions of a user, where each comes from, and the roles to give.
+ */
+export const headUserPermissions = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserPermissionsResponse> => {
+
+  return apiFetch<UserPermissionsResponse>(getHeadUserPermissionsUrl(userId),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getGetUserRolesUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/roles`
+}
+
+/**
+ * @summary Reads the roles of a user, on every level.
+ */
+export const getUserRoles = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserRolesResponse> => {
+
+  return apiFetch<UserRolesResponse>(getGetUserRolesUrl(userId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadUserRolesUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/roles`
+}
+
+/**
+ * @summary Reads the roles of a user, on every level.
+ */
+export const headUserRoles = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserRolesResponse> => {
+
+  return apiFetch<UserRolesResponse>(getHeadUserRolesUrl(userId),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getDisableUsersUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/disable`
+}
+
+/**
+ * @summary Disables several users: no sign-in, and their sessions end; answers who was refused.
+ */
+export const disableUsers = async (switchUsersRequest: SwitchUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SwitchUsersResponse> => {
+
+  return apiFetch<SwitchUsersResponse>(getDisableUsersUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', switchUsersRequest, options?.headers)
+  }
+);}
+
+
+export const getEnableUsersUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/enable`
+}
+
+/**
+ * @summary Lets several disabled users in again; answers who was refused.
+ */
+export const enableUsers = async (switchUsersRequest: SwitchUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SwitchUsersResponse> => {
+
+  return apiFetch<SwitchUsersResponse>(getEnableUsersUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', switchUsersRequest, options?.headers)
+  }
+);}
+
+
+export const getDisableUserUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/disable`
+}
+
+/**
+ * @summary Disables a user: no sign-in, and every session and connected application ends.
+ */
+export const disableUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getDisableUserUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getEnableUserUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/enable`
+}
+
+/**
+ * @summary Lets a disabled user in again.
+ */
+export const enableUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEnableUserUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getListUserSessionsUrl = (userId: string,
+    params?: ListUserSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions?${stringifiedParams}` : `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
+}
+
+/**
+ * @summary Lists the sign-ins of a user, the last one first; isOpen=true: only where they are still signed in.
+ */
+export const listUserSessions = async (userId: string,
+    params?: ListUserSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
+
+  return apiFetch<PagedResultOfUserSessionItem>(getListUserSessionsUrl(userId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListUserSessionsUrl = (userId: string,
+    params?: HeadListUserSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions?${stringifiedParams}` : `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
+}
+
+/**
+ * @summary Lists the sign-ins of a user, the last one first; isOpen=true: only where they are still signed in.
+ */
+export const headListUserSessions = async (userId: string,
+    params?: HeadListUserSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
+
+  return apiFetch<PagedResultOfUserSessionItem>(getHeadListUserSessionsUrl(userId,params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getEndUserSessionsUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
+}
+
+/**
+ * @summary Signs a user out everywhere.
+ */
+export const endUserSessions = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEndUserSessionsUrl(userId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getEndUserSessionUrl = (userId: string,
+    sessionId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions/${encodeURIComponent(String(sessionId))}`
+}
+
+/**
+ * @summary Ends one session of a user.
+ */
+export const endUserSession = async (userId: string,
+    sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEndUserSessionUrl(userId,sessionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
 
 export const getListRolesUrl = () => {
 
@@ -407,52 +864,6 @@ export const makeRoleNotDefault = async (role: string, options?: Parameters<type
 );}
 
 
-export const getGetUserRolesUrl = (userId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/roles`
-}
-
-/**
- * @summary Reads the roles of a user, on every level.
- */
-export const getUserRoles = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserRolesResponse> => {
-
-  return apiFetch<UserRolesResponse>(getGetUserRolesUrl(userId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getHeadUserRolesUrl = (userId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/roles`
-}
-
-/**
- * @summary Reads the roles of a user, on every level.
- */
-export const headUserRoles = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<UserRolesResponse> => {
-
-  return apiFetch<UserRolesResponse>(getHeadUserRolesUrl(userId),
-  {
-    ...options,
-    method: 'HEAD'
-
-
-  }
-);}
-
-
 export const getAssignRoleUrl = (userId: string,
     role: string,
     params?: AssignRoleParams,) => {
@@ -521,273 +932,6 @@ export const removeRole = async (userId: string,
 );}
 
 
-export const getSearchUsersUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/users`
-}
-
-/**
- * @summary Lists the users of the tenant, or of the units the caller manages.
- */
-export const searchUsers = async (usersQuery: UsersQuery, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserListItem> => {
-
-  return apiFetch<PagedResultOfUserListItem>(getSearchUsersUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('QUERY', usersQuery, options?.headers)
-  }
-);}
-
-
-export const getGetUserAccessUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/users/access`
-}
-
-/**
- * @summary What the caller may do with users, on any level.
- */
-export const getUserAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserAccessResponse> => {
-
-  return apiFetch<UserAccessResponse>(getGetUserAccessUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getHeadUserAccessUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/users/access`
-}
-
-/**
- * @summary What the caller may do with users, on any level.
- */
-export const headUserAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserAccessResponse> => {
-
-  return apiFetch<UserAccessResponse>(getHeadUserAccessUrl(),
-  {
-    ...options,
-    method: 'HEAD'
-
-
-  }
-);}
-
-
-export const getDisableUsersUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/users/disable`
-}
-
-/**
- * @summary Disables several users: no sign-in, and their sessions end; answers who was refused.
- */
-export const disableUsers = async (switchUsersRequest: SwitchUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SwitchUsersResponse> => {
-
-  return apiFetch<SwitchUsersResponse>(getDisableUsersUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', switchUsersRequest, options?.headers)
-  }
-);}
-
-
-export const getEnableUsersUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/users/enable`
-}
-
-/**
- * @summary Lets several disabled users in again; answers who was refused.
- */
-export const enableUsers = async (switchUsersRequest: SwitchUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SwitchUsersResponse> => {
-
-  return apiFetch<SwitchUsersResponse>(getEnableUsersUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', switchUsersRequest, options?.headers)
-  }
-);}
-
-
-export const getDisableUserUrl = (userId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/disable`
-}
-
-/**
- * @summary Disables a user: no sign-in, and every session and connected application ends.
- */
-export const disableUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getDisableUserUrl(userId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-export const getEnableUserUrl = (userId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/enable`
-}
-
-/**
- * @summary Lets a disabled user in again.
- */
-export const enableUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getEnableUserUrl(userId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-export const getListUserSessionsUrl = (userId: string,
-    params?: ListUserSessionsParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions?${stringifiedParams}` : `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
-}
-
-/**
- * @summary Lists the sign-ins of a user, the last one first, and which sessions are open.
- */
-export const listUserSessions = async (userId: string,
-    params?: ListUserSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
-
-  return apiFetch<PagedResultOfUserSessionItem>(getListUserSessionsUrl(userId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getHeadListUserSessionsUrl = (userId: string,
-    params?: HeadListUserSessionsParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions?${stringifiedParams}` : `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
-}
-
-/**
- * @summary Lists the sign-ins of a user, the last one first, and which sessions are open.
- */
-export const headListUserSessions = async (userId: string,
-    params?: HeadListUserSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
-
-  return apiFetch<PagedResultOfUserSessionItem>(getHeadListUserSessionsUrl(userId,params),
-  {
-    ...options,
-    method: 'HEAD'
-
-
-  }
-);}
-
-
-export const getEndUserSessionsUrl = (userId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
-}
-
-/**
- * @summary Signs a user out everywhere.
- */
-export const endUserSessions = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getEndUserSessionsUrl(userId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
-export const getEndUserSessionUrl = (userId: string,
-    sessionId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions/${encodeURIComponent(String(sessionId))}`
-}
-
-/**
- * @summary Ends one session of a user.
- */
-export const endUserSession = async (userId: string,
-    sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getEndUserSessionUrl(userId,sessionId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
 export const getListUnitMembersUrl = (unitId: string,
     params?: ListUnitMembersParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -843,6 +987,70 @@ export const headListUnitMembers = async (unitId: string,
     params?: HeadListUnitMembersParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUnitMemberItem> => {
 
   return apiFetch<PagedResultOfUnitMemberItem>(getHeadListUnitMembersUrl(unitId,params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getListAssignableUnitsUrl = (role: string,
+    params?: ListAssignableUnitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units?${stringifiedParams}` : `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units`
+}
+
+/**
+ * @summary Lists the units on which the caller may give a role: the first 20 whose name matches.
+ */
+export const listAssignableUnits = async (role: string,
+    params?: ListAssignableUnitsParams, options?: Parameters<typeof apiFetch>[1]): Promise<AssignableUnitsResponse> => {
+
+  return apiFetch<AssignableUnitsResponse>(getListAssignableUnitsUrl(role,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListAssignableUnitsUrl = (role: string,
+    params?: HeadListAssignableUnitsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units?${stringifiedParams}` : `/api/moderato/identity/roles/${encodeURIComponent(String(role))}/units`
+}
+
+/**
+ * @summary Lists the units on which the caller may give a role: the first 20 whose name matches.
+ */
+export const headListAssignableUnits = async (role: string,
+    params?: HeadListAssignableUnitsParams, options?: Parameters<typeof apiFetch>[1]): Promise<AssignableUnitsResponse> => {
+
+  return apiFetch<AssignableUnitsResponse>(getHeadListAssignableUnitsUrl(role,params),
   {
     ...options,
     method: 'HEAD'

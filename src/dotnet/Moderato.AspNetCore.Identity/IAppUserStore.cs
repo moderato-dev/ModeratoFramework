@@ -49,6 +49,9 @@ public interface IAppUserStore
     /// <param name="ct">The cancellation token.</param>
     ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
         ValueTask.CompletedTask;
+    /// <summary>The role source has just given the app user's roles, changed or not: an administrator sees when that
+    /// last happened. A store that does not keep it does nothing.</summary>
+    ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct) => ValueTask.CompletedTask;
 
     /// <summary>Adds a login to an app user. A login (provider + key) belongs to one app user: the store keeps it
     /// unique.</summary>

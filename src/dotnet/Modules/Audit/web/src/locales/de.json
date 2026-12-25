@@ -120,6 +120,8 @@
   "audit.identity.own-session-ended": "Eigene Sitzung beendet",
   "audit.identity.own-avatar-changed": "Eigenen Avatar geändert",
   "audit.identity.own-avatar-removed": "Eigenen Avatar entfernt",
+  "audit.identity.user-edited": "Profil eines Benutzers geändert",
+  "audit.identity.one-time-password-set": "Einem Benutzer ein Einmalpasswort gegeben",
   "audit.tenants.created": "Mandant erstellt",
   "audit.tenants.renamed": "Mandant umbenannt",
   "audit.tenants.suspended": "Mandant gesperrt",

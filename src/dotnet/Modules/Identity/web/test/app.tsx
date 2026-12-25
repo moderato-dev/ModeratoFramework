@@ -21,6 +21,11 @@ export const fullAccess = {
   canRead: true,
   canDisable: true,
   canEnable: true,
+  canEdit: true,
+  canSetOneTimePassword: true,
+  canReadRoles: true,
+  canReadSessions: true,
+  canEndSessions: true,
   roles: [
     { role: 'admin', name: 'admin' },
     { role: 'teller', name: 'Teller' },

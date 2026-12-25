@@ -120,6 +120,8 @@
   "audit.identity.own-session-ended": "A terminé une session",
   "audit.identity.own-avatar-changed": "A modifié son avatar",
   "audit.identity.own-avatar-removed": "A supprimé son avatar",
+  "audit.identity.user-edited": "Profil d’un utilisateur modifié",
+  "audit.identity.one-time-password-set": "Mot de passe à usage unique donné à un utilisateur",
   "audit.tenants.created": "Locataire créé",
   "audit.tenants.renamed": "Locataire renommé",
   "audit.tenants.suspended": "Locataire suspendu",

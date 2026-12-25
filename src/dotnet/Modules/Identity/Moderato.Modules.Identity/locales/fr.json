@@ -39,5 +39,9 @@
   "identity.password-wrong": "Ce n’est pas votre mot de passe actuel.",
   "identity.password-locked-out": "Trop de mots de passe incorrects. Réessayez plus tard.",
   "identity.password-unchanged": "Choisissez un mot de passe différent de l’actuel.",
-  "identity.new-password-refused": "Choisissez un autre mot de passe. {reason}"
+  "identity.new-password-refused": "Choisissez un autre mot de passe. {reason}",
+  "identity.profile-read-only": "Le profil de cet utilisateur appartient au fournisseur d'identité. Modifiez-le là-bas.",
+  "identity.no-local-account": "Cet utilisateur se connecte avec un fournisseur d'identité et n'a pas de mot de passe ici.",
+  "identity.own-password": "Vous ne pouvez pas donner un mot de passe à usage unique à votre propre compte. Modifiez plutôt votre mot de passe.",
+  "identity.roles-external": "Les rôles viennent de l'extérieur de cette application, par exemple du fournisseur d'identité. Modifiez-les là-bas."
 }

@@ -120,6 +120,8 @@
   "audit.identity.own-session-ended": "Eigen sessie beëindigd",
   "audit.identity.own-avatar-changed": "Eigen avatar gewijzigd",
   "audit.identity.own-avatar-removed": "Eigen avatar verwijderd",
+  "audit.identity.user-edited": "Profiel van een gebruiker gewijzigd",
+  "audit.identity.one-time-password-set": "Gebruiker een eenmalig wachtwoord gegeven",
   "audit.tenants.created": "Tenant aangemaakt",
   "audit.tenants.renamed": "Tenant hernoemd",
   "audit.tenants.suspended": "Tenant geschorst",

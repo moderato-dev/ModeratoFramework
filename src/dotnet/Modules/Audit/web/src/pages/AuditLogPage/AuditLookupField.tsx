@@ -1,8 +1,8 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { useDebounced } from '@moderato-dev/shell';
 import { Combobox } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useDebounced } from '../../lib/useDebounced.js';
 import type { suggestUnits, suggestUsers } from '../../queries.js';
 
 interface AuditLookupFieldProps {

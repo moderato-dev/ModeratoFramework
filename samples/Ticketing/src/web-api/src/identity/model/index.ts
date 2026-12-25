@@ -5,8 +5,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './assignableRoleItem.js';
 export * from './assignRoleParams.js';
 export * from './defaultRolePreviewResponse.js';
+export * from './editUserRequest.js';
+export * from './givenRoleItem.js';
 export * from './headListUserSessionsParams.js';
 export * from './httpValidationProblemDetails.js';
 export * from './httpValidationProblemDetailsErrors.js';
@@ -14,10 +17,12 @@ export * from './httpValidationProblemDetailsParameters.js';
 export * from './lastSignIn.js';
 export * from './listUserSessionsParams.js';
 export * from './makeRoleDefaultRequest.js';
+export * from './oneTimePasswordResponse.js';
 export * from './pagedResultOfUserListItem.js';
 export * from './pagedResultOfUserSessionItem.js';
 export * from './permissionItem.js';
 export * from './permissionListResponse.js';
+export * from './permissionSourceItem.js';
 export * from './problemDetails.js';
 export * from './problemDetailsParameters.js';
 export * from './refusedUser.js';
@@ -30,6 +35,10 @@ export * from './switchUsersRequest.js';
 export * from './switchUsersResponse.js';
 export * from './userAccessResponse.js';
 export * from './userListItem.js';
+export * from './userLoginItem.js';
+export * from './userPermissionItem.js';
+export * from './userPermissionsResponse.js';
+export * from './userResponse.js';
 export * from './userRoleItem.js';
 export * from './userRolesResponse.js';
 export * from './userSessionItem.js';

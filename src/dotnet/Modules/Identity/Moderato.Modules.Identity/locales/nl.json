@@ -39,5 +39,9 @@
   "identity.password-wrong": "Dit is niet je huidige wachtwoord.",
   "identity.password-locked-out": "Te vaak een fout wachtwoord. Probeer het later opnieuw.",
   "identity.password-unchanged": "Kies een ander wachtwoord dan het huidige.",
-  "identity.new-password-refused": "Kies een ander wachtwoord. {reason}"
+  "identity.new-password-refused": "Kies een ander wachtwoord. {reason}",
+  "identity.profile-read-only": "Het profiel van deze gebruiker is van de identity provider. Wijzig het daar.",
+  "identity.no-local-account": "Deze gebruiker meldt zich aan met een identity provider en heeft hier geen wachtwoord.",
+  "identity.own-password": "Je kunt je eigen account geen eenmalig wachtwoord geven. Wijzig in plaats daarvan je wachtwoord.",
+  "identity.roles-external": "De rollen komen van buiten deze app, zoals de identity provider. Wijzig ze daar."
 }

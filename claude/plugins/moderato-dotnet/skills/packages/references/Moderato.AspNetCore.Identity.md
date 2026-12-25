@@ -42,7 +42,7 @@ Every sign-in scheme goes through the app users: an additional BFF sign-in schem
 
 Resolvers match only verified claims (ADR-0036): an e-mail only with `email_verified = true`, a student number only from the issuer that owns it. An unverified claim lets anyone who can set it at their identity provider take over that app user.
 
-Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's. `SetRolesAsync` replaces the roles only: a sign-in never undoes a change an admin makes at the same moment. The identity module stores them in ASP.NET Core Identity (ADR-0062); an own store: `UseAppUserStore<T>()`.
+Store (`IAppUserStore`): a login (provider + key) belongs to one app user, so the store keeps it unique (a unique index). `CreateAsync(user, login)` creates the app user with its first login in one step and returns `false` (nothing created) when the login is taken; the sign-in then re-reads the login, so concurrent first sign-ins end in one app user. `AddLoginAsync` returns `false` when the login is another app user's. `SetRolesAsync` replaces the roles only: a sign-in never undoes a change an admin makes at the same moment. `MarkRolesSyncedAsync` (optional): roles were just taken over from outside. The identity module stores them in ASP.NET Core Identity (ADR-0062); an own store: `UseAppUserStore<T>()`.
 
 Tenant: sign-in and role refresh run in a scope of their own, in the tenant the session names (the store sees the scope's `ITenantContext`); an unknown tenant is refused (see the table) before anything is created; without a tenant claim: the host scope.
 
@@ -53,7 +53,7 @@ Member of a tenant: the identity provider's tenant claim, or, when the ID token 
 ## Who manages users and roles (ADR-0062)
 |Mode|In code|What happens|
 |-|-|-|
-|The identity provider|`i.UseProviderManagedUsers(roleMap, claimType?, scheme?)`|Everyone the provider lets in gets a minimal stored app user (id, login, name) at the first sign-in; claims become static roles through `roleMap` at every sign-in; no management endpoints. A policy in `Schemes:<scheme>` or `UseSignInPolicy<T>` stays|
+|The identity provider|`i.UseProviderManagedUsers(roleMap, claimType?, scheme?)`|Everyone the provider lets in gets a minimal stored app user (id, login, name) at the first sign-in; claims become static roles through `roleMap` at every sign-in; no management endpoints, unless `ManageUsers()` of the [identity module](Moderato.Modules.Identity.md#manage-users-only): see and block, roles read-only. A policy in `Schemes:<scheme>` or `UseSignInPolicy<T>` stays|
 |The app|Default (`RoleSource:Kind = Database`)|Roles are kept in the store. Endpoints to manage them: `ManageRoles` of the [identity module](Moderato.Modules.Identity.md); screens: #442|
 
 ```csharp

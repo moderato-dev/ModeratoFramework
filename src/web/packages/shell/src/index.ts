@@ -126,4 +126,5 @@ export {
   type TelemetryEvent,
   type TelemetrySink,
 } from './telemetry.js';
+export { useDebounced } from './use-debounced.js';
 export { useSidePanel, type SidePanelState } from './use-side-panel.js';

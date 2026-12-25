@@ -121,6 +121,8 @@
   "audit.identity.own-session-ended": "Ended an own session",
   "audit.identity.own-avatar-changed": "Changed the own avatar",
   "audit.identity.own-avatar-removed": "Removed the own avatar",
+  "audit.identity.user-edited": "Changed the profile of a user",
+  "audit.identity.one-time-password-set": "Gave a user a one-time password",
   "audit.tenants.created": "Created a tenant",
   "audit.tenants.renamed": "Renamed a tenant",
   "audit.tenants.suspended": "Suspended the tenant",

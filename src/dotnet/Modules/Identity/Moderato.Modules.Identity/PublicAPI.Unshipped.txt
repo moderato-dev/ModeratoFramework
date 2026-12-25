@@ -38,3 +38,6 @@ const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.LoginProvide
 const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
 const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.Schema = "identity" -> string!
 static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageUsers() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.get -> System.DateTimeOffset?
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.set -> void

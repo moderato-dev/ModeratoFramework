@@ -232,6 +232,10 @@ export interface AuditMessages {
   'audit.identity.user-sessions-ended': NoParameters;
   /** Ended a session of a user */
   'audit.identity.user-session-ended': NoParameters;
+  /** Changed the profile of a user */
+  'audit.identity.user-edited': NoParameters;
+  /** Gave a user a one-time password */
+  'audit.identity.one-time-password-set': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
   /** Renamed a tenant */

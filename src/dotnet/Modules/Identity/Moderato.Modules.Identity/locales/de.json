@@ -39,5 +39,9 @@
   "identity.password-wrong": "Das ist nicht Ihr aktuelles Passwort.",
   "identity.password-locked-out": "Zu viele falsche Passwörter. Versuchen Sie es später erneut.",
   "identity.password-unchanged": "Wählen Sie ein anderes Passwort als das aktuelle.",
-  "identity.new-password-refused": "Wählen Sie ein anderes Passwort. {reason}"
+  "identity.new-password-refused": "Wählen Sie ein anderes Passwort. {reason}",
+  "identity.profile-read-only": "Das Profil dieses Benutzers gehört dem Identitätsanbieter. Ändern Sie es dort.",
+  "identity.no-local-account": "Dieser Benutzer meldet sich mit einem Identitätsanbieter an und hat hier kein Passwort.",
+  "identity.own-password": "Sie können Ihrem eigenen Konto kein Einmalpasswort geben. Ändern Sie stattdessen Ihr Passwort.",
+  "identity.roles-external": "Die Rollen kommen von außerhalb dieser App, zum Beispiel vom Identitätsanbieter. Ändern Sie sie dort."
 }
