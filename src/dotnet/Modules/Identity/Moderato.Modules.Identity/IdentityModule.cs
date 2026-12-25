@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
+using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
 using Moderato.EntityFrameworkCore.Auditing;
@@ -154,6 +156,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
+        // Outside a tenant: the accounts and roles that belong to none.
+        app = app.MapGroup("").AllowPlatformUser();
         if (app.ServiceProvider.GetService<AccountPage>() is { } page)
             MapAccountPage(app, page);
 

@@ -37,7 +37,16 @@ public static class AppRoles
                     AuditPermissions.SecurityRead,
                 ])
 #if (tenantDb)
-            .AddRole(Platform, RoleLevels.App, [.. TenantsPermissions.Platform])
+            // The users of the platform: the accounts of no organisation.
+            .AddRole(
+                Platform,
+                RoleLevels.App,
+                [
+                    .. TenantsPermissions.Platform,
+                    IdentityPermissions.UsersRead,
+                    IdentityPermissions.UsersDisable,
+                    IdentityPermissions.UsersEnable,
+                ])
 #endif
             .AddRole(Viewer, RoleLevels.Tenant);
     }

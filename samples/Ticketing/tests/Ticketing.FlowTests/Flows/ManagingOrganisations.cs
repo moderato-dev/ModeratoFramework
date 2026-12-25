@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts;
@@ -24,8 +25,16 @@ public sealed class ManagingOrganisations(
         var session = await api.SessionAsync(new FakeOidcUser("petra", "Petra"), "/bff/login");
 
         Assert.False(session!.Value.TryGetProperty("tenantId", out _));
+        string[] expected =
+        [
+            .. TenantsPermissions.Platform,
+            ReservationsPermissions.SettingsManagePlatform,
+            IdentityPermissions.UsersRead,
+            IdentityPermissions.UsersDisable,
+            IdentityPermissions.UsersEnable,
+        ];
         Assert.Equal(
-            TenantsPermissions.Platform.Append(ReservationsPermissions.SettingsManagePlatform).Order(),
+            expected.Order(),
             PermissionsOf(session.Value));
     }
 
