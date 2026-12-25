@@ -3,7 +3,7 @@ namespace Moderato.AspNetCore.Identity;
 /// <summary>The person in the app (ADR-0036): owns the roles and 0..n logins. Other modules key on <see cref="Id"/>,
 /// never on this record.</summary>
 /// <param name="Id">The app user id.</param>
-/// <param name="DisplayName">The name shown in the app; from the first sign-in.</param>
+/// <param name="DisplayName">The name shown in the app; the provider's, or the user's own.</param>
 public sealed record AppUser(AppUserId Id, string DisplayName)
 {
     /// <summary>A disabled app user cannot sign in. The identity module ends every session at once; with another store

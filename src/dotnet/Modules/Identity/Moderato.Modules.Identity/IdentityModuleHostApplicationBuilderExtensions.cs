@@ -8,6 +8,7 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
 using Moderato.Context;
 using Moderato.EntityFrameworkCore.Auditing;
+using Moderato.EntityFrameworkCore.Files;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
@@ -21,6 +22,8 @@ namespace Moderato.Modules.Identity;
 /// <summary>Adds the identity module to a host.</summary>
 public static class IdentityModuleHostApplicationBuilderExtensions
 {
+    private const string FilesModuleName = "files";
+
     /// <summary>Stores the app users of every sign-in scheme in ASP.NET Core Identity
     /// (<see cref="IdentityModuleUser"/>, schema <c>identity</c>): call it before <c>AddModeratoIdentity</c>, which
     /// then uses it as its app user store. The host also adds messaging (<c>AddModeratoMessaging</c>) for the app user
@@ -60,13 +63,13 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         if (settings.HasUsersPerTenant)
         {
             services.AddDbContext<IdentityModuleDbContext, PerTenantIdentityModuleDbContext>(database);
-            services.AddModuleMessaging<PerTenantIdentityModuleDbContext>(hasManagedRoles: settings.Roles is not null);
+            services.AddModuleMessaging<PerTenantIdentityModuleDbContext>(settings);
             identity.AddEntityFrameworkStores<PerTenantIdentityModuleDbContext>();
         }
         else
         {
             services.AddDbContext<IdentityModuleDbContext>(database);
-            services.AddModuleMessaging<IdentityModuleDbContext>(hasManagedRoles: settings.Roles is not null);
+            services.AddModuleMessaging<IdentityModuleDbContext>(settings);
             identity.AddEntityFrameworkStores<IdentityModuleDbContext>();
         }
 
@@ -81,8 +84,10 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             services.AddScoped<ITenantUsers, TenantUsers>();
         services.TryAddScoped<ISecurityEventRecorder, SecurityEventRecorder>();
         services.Configure<ModeratoLocalizationOptions>(
-            localization => localization.AddFrameworkResources(typeof(IdentityModuleBuilder).Assembly));
-        if (settings.Roles is not null)
+            localization => localization.AddFrameworkResources(
+                typeof(IdentityModuleBuilder).Assembly,
+                IdentityErrorMessages.GetParameters));
+        if (settings.HasModule)
         {
             services.AddSingleton(settings);
             builder.AddModule<IdentityModule>();
@@ -91,20 +96,30 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         return builder;
     }
 
-    private static void AddModuleMessaging<TDbContext>(this IServiceCollection services, bool hasManagedRoles)
+    private static void AddModuleMessaging<TDbContext>(this IServiceCollection services, IdentityModuleBuilder settings)
         where TDbContext : IdentityModuleDbContext
     {
-        services.AddMessaging(IdentityModuleTables.Schema, messaging => messaging
-            .Publishes<AppUserCreatedIntegrationEvent>()
-            .Publishes<LoginAddedIntegrationEvent>()
-            .Publishes<LoginRemovedIntegrationEvent>()
-            .Publishes<AppUserRolesChangedIntegrationEvent>()
-            .UseEntityFrameworkOutbox<TDbContext>()
-            .UseEntityFrameworkAuditing<TDbContext>(audit =>
+        services.AddMessaging(IdentityModuleTables.Schema, messaging =>
+        {
+            messaging
+                .Publishes<AppUserCreatedIntegrationEvent>()
+                .Publishes<LoginAddedIntegrationEvent>()
+                .Publishes<LoginRemovedIntegrationEvent>()
+                .Publishes<AppUserRolesChangedIntegrationEvent>()
+                .UseEntityFrameworkOutbox<TDbContext>()
+                .UseEntityFrameworkAuditing<TDbContext>(audit =>
+                {
+                    if (settings.HasModule)
+                        IdentityModule.Audit(audit);
+                });
+            if (settings.AccountPage?.Build().HasAvatars == true)
             {
-                if (hasManagedRoles)
-                    IdentityModule.Audit(audit);
-            }));
+                messaging.UseEntityFrameworkFiles<TDbContext>(files => files
+                    .StoredIn(FilesModuleName)
+                    .Upload(AccountPage.Avatar)
+                    .Owner<IdentityModuleUser>(AccountPage.UserEntityType, user => user.Id));
+            }
+        });
         services.ConfigureDbContext<TDbContext>(
             (provider, options) => options.AddInterceptors(new AppUserEventsInterceptor(provider)));
     }

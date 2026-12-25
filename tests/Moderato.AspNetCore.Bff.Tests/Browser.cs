@@ -81,6 +81,17 @@ internal sealed class Browser : IDisposable
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>An upload of the shell: the file as the body.</summary>
+    public async Task<HttpResponseMessage> PutContentAsync(string path, byte[] content)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri(path, UriKind.Relative))
+        {
+            Content = new ByteArrayContent(content)
+        };
+        request.Headers.Add("X-CSRF", "1");
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     /// <summary>What the sign-in page would show now.</summary>
     public async Task<JsonElement> SignInStateAsync(string query = "", string at = "")
     {

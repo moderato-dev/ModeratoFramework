@@ -1,4 +1,5 @@
 #nullable enable
+Moderato.AspNetCore.Identity.IAppUserStore.KeepProviderProfileAsync(Moderato.AspNetCore.Identity.AppUserId user, Moderato.AspNetCore.Identity.ProviderProfile! profile, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.AppUser
 Moderato.AspNetCore.Identity.AppUser.<Clone>$() -> Moderato.AspNetCore.Identity.AppUser!
 Moderato.AspNetCore.Identity.AppUser.AppUser(Moderato.AspNetCore.Identity.AppUserId Id, string! DisplayName) -> void

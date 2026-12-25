@@ -54,6 +54,7 @@ internal sealed class AppUserSignIn(
             return null;
         }
 
+        await store.KeepProviderProfileAsync(user.Id, ProviderProfile.Of(signIn), ct);
         if (isFirstAdmin)
         {
             await firstAdmin!.ClaimAsync(user.Id, ct);

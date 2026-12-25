@@ -38,6 +38,11 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
   </ItemGroup>
+  <!-- Avatars (AddAccountPage). -->
+  <ItemGroup>
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Files/Moderato.EntityFrameworkCore.Files.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Moderato.Modules.Identity.Tests" />
   </ItemGroup>

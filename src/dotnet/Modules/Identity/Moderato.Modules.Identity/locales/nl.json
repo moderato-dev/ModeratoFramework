@@ -29,5 +29,15 @@
   "identity.admin-email-invalid": "Vul een geldig e-mailadres in.",
   "identity.last-tenant-admin": "Dit is de laatste tenantbeheerder. Maak eerst iemand anders tenantbeheerder.",
   "identity.own-account": "Je kunt je eigen account niet blokkeren.",
-  "identity.user-on-other-units": "Deze gebruiker heeft ook een rol buiten de eenheden die je beheert. Vraag het aan een beheerder van de hele organisatie."
+  "identity.user-on-other-units": "Deze gebruiker heeft ook een rol buiten de eenheden die je beheert. Vraag het aan een beheerder van de hele organisatie.",
+  "identity.profile-name-invalid": "Vul een naam van maximaal 256 tekens in.",
+  "identity.profile-name-read-only": "Je naam komt van het account waarmee je inlogt. Wijzig hem daar.",
+  "identity.language-unknown": "De app heeft deze taal niet.",
+  "identity.time-zone-unknown": "Deze tijdzone bestaat niet.",
+  "identity.profile-field-invalid": "Vul dit veld in; maak het niet te lang.",
+  "identity.no-password": "Je logt hier zonder wachtwoord in.",
+  "identity.password-wrong": "Dit is niet je huidige wachtwoord.",
+  "identity.password-locked-out": "Te vaak een fout wachtwoord. Probeer het later opnieuw.",
+  "identity.password-unchanged": "Kies een ander wachtwoord dan het huidige.",
+  "identity.new-password-refused": "Kies een ander wachtwoord. {reason}"
 }

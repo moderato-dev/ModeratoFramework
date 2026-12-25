@@ -18,6 +18,10 @@ public sealed class IdentityModuleBuilder
 
     internal ManagedRolesBuilder? Roles { get; private set; }
 
+    internal AccountPageBuilder? AccountPage { get; private set; }
+
+    internal bool HasModule => Roles is not null || AccountPage is not null;
+
     internal TimeSpan SignInHistoryKeptFor { get; private set; } = TimeSpan.FromDays(90);
 
     /// <summary>Every tenant has its own app users: one person in two tenants is two users, each with an own profile
@@ -47,6 +51,17 @@ public sealed class IdentityModuleBuilder
     {
         Roles ??= new ManagedRolesBuilder();
         configure?.Invoke(Roles);
+        return this;
+    }
+
+    /// <summary>Users see and change their own account: profile, password, sign-in methods and sessions; endpoints under
+    /// <c>/api/moderato/identity/account</c>. What an identity provider sends (name, e-mail address) is read-only.
+    /// Also registers <c>IUserProfiles</c> for the other modules.</summary>
+    /// <param name="configure">The app's own profile fields and avatars.</param>
+    public IdentityModuleBuilder AddAccountPage(Action<AccountPageBuilder>? configure = null)
+    {
+        AccountPage ??= new AccountPageBuilder();
+        configure?.Invoke(AccountPage);
         return this;
     }
 

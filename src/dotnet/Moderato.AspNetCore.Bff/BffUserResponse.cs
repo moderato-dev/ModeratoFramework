@@ -25,6 +25,10 @@ public sealed record BffUserResponse(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsTenantMissing { get; init; }
 
+    /// <summary>The language the user chose in the own profile; left out: the browser's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Language { get; init; }
+
     /// <summary>How long ago the user signed in, in seconds: a locked screen opens for a later sign-in only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public long? SignedInSecondsAgo { get; init; }

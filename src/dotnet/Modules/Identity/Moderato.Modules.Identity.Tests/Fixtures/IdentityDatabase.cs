@@ -1,3 +1,4 @@
+using Moderato.Modules.Files.Migrations;
 using Moderato.Modules.Identity.Migrations;
 using Moderato.Modules.Tenants.Migrations;
 
@@ -17,6 +18,18 @@ public sealed class IdentityDatabase(
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         IdentityMigrations.MigrateUp(connectionString, hasUsersPerTenant: false);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class AccountDatabase(
+    TestSqlServer sqlServer
+) : DatabaseFixture(sqlServer)
+{
+    protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        IdentityMigrations.MigrateUp(connectionString, hasUsersPerTenant: false);
+        FilesMigrations.MigrateUp(connectionString);
         return Task.CompletedTask;
     }
 }

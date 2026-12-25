@@ -28,6 +28,14 @@ public class IdentityModuleUser : IdentityUser<Guid>, IOneTimePasswordAccount
     /// <summary>The name shown in the app.</summary>
     public string DisplayName { get; set; } = "";
 
+    /// <summary>The name comes from the identity provider and follows it at every sign-in: read-only in the
+    /// app.</summary>
+    public bool IsNameFromProvider { get; internal set; }
+
+    /// <summary>The e-mail address comes from the identity provider and follows it at every sign-in: read-only in the
+    /// app.</summary>
+    public bool IsEmailFromProvider { get; internal set; }
+
     /// <summary>A disabled user cannot sign in, and every session ends at once.</summary>
     public bool IsEnabled { get; set; } = true;
 

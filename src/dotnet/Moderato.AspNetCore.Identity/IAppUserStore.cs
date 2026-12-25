@@ -42,6 +42,14 @@ public interface IAppUserStore
     /// user. Unchanged roles change nothing.</summary>
     ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct);
 
+    /// <summary>Keeps what the identity provider said at this sign-in, before the session starts. A value that is
+    /// <see langword="null"/> changes nothing. Default: not kept.</summary>
+    /// <param name="user">The app user id.</param>
+    /// <param name="profile">The name and e-mail address.</param>
+    /// <param name="ct">The cancellation token.</param>
+    ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
+        ValueTask.CompletedTask;
+
     /// <summary>Adds a login to an app user. A login (provider + key) belongs to one app user: the store keeps it
     /// unique.</summary>
     /// <returns><see langword="false"/> when the login belongs to another app user; <see langword="true"/> when it is

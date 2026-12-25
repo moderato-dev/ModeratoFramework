@@ -29,5 +29,15 @@
   "identity.admin-email-invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
   "identity.last-tenant-admin": "Das ist der letzte Mandantenadministrator. Ernennen Sie zuerst einen anderen.",
   "identity.own-account": "Sie können Ihr eigenes Konto nicht sperren.",
-  "identity.user-on-other-units": "Dieser Benutzer hat auch eine Rolle außerhalb der Einheiten, die Sie verwalten. Fragen Sie einen Administrator der gesamten Organisation."
+  "identity.user-on-other-units": "Dieser Benutzer hat auch eine Rolle außerhalb der Einheiten, die Sie verwalten. Fragen Sie einen Administrator der gesamten Organisation.",
+  "identity.profile-name-invalid": "Geben Sie einen Namen mit höchstens 256 Zeichen ein.",
+  "identity.profile-name-read-only": "Ihr Name stammt aus dem Konto, mit dem Sie sich anmelden. Ändern Sie ihn dort.",
+  "identity.language-unknown": "Die App gibt es nicht in dieser Sprache.",
+  "identity.time-zone-unknown": "Diese Zeitzone gibt es nicht.",
+  "identity.profile-field-invalid": "Füllen Sie dieses Feld aus, aber nicht zu lang.",
+  "identity.no-password": "Sie melden sich hier ohne Passwort an.",
+  "identity.password-wrong": "Das ist nicht Ihr aktuelles Passwort.",
+  "identity.password-locked-out": "Zu viele falsche Passwörter. Versuchen Sie es später erneut.",
+  "identity.password-unchanged": "Wählen Sie ein anderes Passwort als das aktuelle.",
+  "identity.new-password-refused": "Wählen Sie ein anderes Passwort. {reason}"
 }

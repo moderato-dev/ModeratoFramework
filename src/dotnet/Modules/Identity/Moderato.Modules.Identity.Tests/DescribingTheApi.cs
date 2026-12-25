@@ -43,7 +43,7 @@ public sealed class DescribingTheApi
             + "@moderato-dev/module-identity run generate` and `pnpm format`.");
     }
 
-    // With own roles and units: every endpoint the module can have.
+    // With own roles, units and avatars: every endpoint the module can have.
     private static WebApplication Build()
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -75,6 +75,7 @@ public sealed class DescribingTheApi
         builder.AddIdentityModule(identity => identity
             .UseSqlServer("Server=none")
             .UseUsersPerTenant()
+            .AddAccountPage(account => account.AllowAvatars())
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
         builder.AddModeratoIdentity(
             identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));

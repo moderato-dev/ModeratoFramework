@@ -29,5 +29,15 @@
   "identity.admin-email-invalid": "Saisissez une adresse e-mail valide.",
   "identity.last-tenant-admin": "C'est le dernier administrateur du tenant. Nommez d'abord un autre administrateur.",
   "identity.own-account": "Vous ne pouvez pas bloquer votre propre compte.",
-  "identity.user-on-other-units": "Cet utilisateur a aussi un rôle en dehors des unités que vous gérez. Demandez à un administrateur de toute l'organisation."
+  "identity.user-on-other-units": "Cet utilisateur a aussi un rôle en dehors des unités que vous gérez. Demandez à un administrateur de toute l'organisation.",
+  "identity.profile-name-invalid": "Saisissez un nom de 256 caractères au maximum.",
+  "identity.profile-name-read-only": "Votre nom provient du compte avec lequel vous vous connectez. Modifiez-le là-bas.",
+  "identity.language-unknown": "L’application n’est pas disponible dans cette langue.",
+  "identity.time-zone-unknown": "Ce fuseau horaire n’existe pas.",
+  "identity.profile-field-invalid": "Remplissez ce champ, sans le rendre trop long.",
+  "identity.no-password": "Vous vous connectez ici sans mot de passe.",
+  "identity.password-wrong": "Ce n’est pas votre mot de passe actuel.",
+  "identity.password-locked-out": "Trop de mots de passe incorrects. Réessayez plus tard.",
+  "identity.password-unchanged": "Choisissez un mot de passe différent de l’actuel.",
+  "identity.new-password-refused": "Choisissez un autre mot de passe. {reason}"
 }
