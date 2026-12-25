@@ -20,11 +20,14 @@ internal sealed class ManageOwnAvatar(
         var pickedUp = await files.PickUpAsync(AccountPage.Avatar, fileId, owner, cancellationToken);
         if (pickedUp.IsFailure)
         {
+            // The analyzer takes the arms of the exhaustive union switch for always true.
+#pragma warning disable CA1508
             return pickedUp.Error switch
             {
                 FileErrors.Unknown e => (SetOwnAvatarError)e,
                 FileErrors.NotClean e => (SetOwnAvatarError)e,
             };
+#pragma warning restore CA1508
         }
 
         if (account.Profile.AvatarFileId is { } replaced && replaced != fileId)

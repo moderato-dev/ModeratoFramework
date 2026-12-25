@@ -126,6 +126,7 @@ public sealed class UsingRolesOnUnits(
         using var above = await app.SignInAsync("own-unit-above");
         using var nowhere = await app.SignInAsync("own-unit-nowhere", roles: "teller");
         using var a = await admin.AssignAsync(branchAdmin.Id, "unit-admin", RolesApp.Branch);
+        await app.SignInAgainAsync(branchAdmin);
         using var b = await admin.AssignAsync(here.Id, "guest", RolesApp.Branch);
         using var c = await admin.AssignAsync(both.Id, "guest", RolesApp.Branch);
         using var d = await admin.AssignAsync(both.Id, "guest", RolesApp.Unit);

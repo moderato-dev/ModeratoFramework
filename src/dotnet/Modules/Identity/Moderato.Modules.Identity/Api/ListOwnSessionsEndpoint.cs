@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Endpoints;
-using Moderato.AspNetCore.Identity;
-using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;

@@ -11,7 +11,6 @@ using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.AspNetCore.MultiTenancy;
-using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Files;
 using Moderato.Files.FileSystem;
 using Moderato.Jobs;

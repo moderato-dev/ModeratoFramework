@@ -54,7 +54,7 @@ public sealed class IdentityModuleBuilder
         return this;
     }
 
-    /// <summary>Users see and change their own account: profile, password, sign-in methods and sessions; endpoints under
+    /// <summary>Users see and change their own account: profile, password, avatar and sessions; endpoints under
     /// <c>/api/moderato/identity/account</c>. What an identity provider sends (name, e-mail address) is read-only.
     /// Also registers <c>IUserProfiles</c> for the other modules.</summary>
     /// <param name="configure">The app's own profile fields and avatars.</param>

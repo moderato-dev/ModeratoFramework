@@ -4,7 +4,6 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Identity.Tests;
-using Moderato.Modules.Identity.Contracts;
 
 namespace Moderato.Modules.Identity.Tests;
 

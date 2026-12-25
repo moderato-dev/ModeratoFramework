@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace Moderato.AspNetCore.Identity;
 
-/// <summary>What the identity provider said about the person at a sign-in: the app does not let them change it.</summary>
+/// <summary>What the identity provider said about the person at a sign-in: read-only in the app.</summary>
 /// <param name="Name">The name; <see langword="null"/>: the provider gave none.</param>
 /// <param name="Email">The e-mail address; <see langword="null"/>: the provider gave none.</param>
 /// <param name="IsEmailVerified">The provider confirmed the address.</param>

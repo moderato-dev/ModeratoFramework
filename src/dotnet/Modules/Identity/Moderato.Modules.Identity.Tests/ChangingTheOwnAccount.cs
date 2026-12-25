@@ -172,7 +172,9 @@ public sealed class ChangingTheOwnAccount(
         await using var app = await StartAsync();
         using var browser = await SignInAsync(app, "guess@contoso.test");
         for (var attempt = 0; attempt < 5; attempt++)
-            using (await ChangePasswordAsync(browser, "Not-the-password-9", OtherPassword)) { }
+            using (await ChangePasswordAsync(browser, "Not-the-password-9", OtherPassword))
+            {
+            }
 
         using var refused = await ChangePasswordAsync(browser, AccountApp.Password, OtherPassword);
 
