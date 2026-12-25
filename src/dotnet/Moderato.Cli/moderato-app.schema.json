@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:moderato:cli:moderato-app",
   "title": "moderato new",
-  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A property with x-unless applies unless that boolean is true, and is then required when it has no default. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
+  "description": "Answers for `moderato new <App>` (dnx Moderato.Cli new <App>): every parameter of a new Moderato app. Pass them as flags (--kebab-case of the property name) or as a file with --from <file.json>. x-ask says when a person or an AI asks for the value; without an answer the default applies. A property with x-unless applies unless that boolean is true, and is then required when it has no default; x-unless-reason says why. A choice left undecided keeps its placeholder in the CLAUDE.md choices table.",
   "type": "object",
   "additionalProperties": false,
   "required": ["name", "auth"],
@@ -120,10 +120,11 @@
     },
     "mcp": {
       "type": "boolean",
-      "description": "AI clients (Claude, Codex) may use the app over MCP, as a signed-in user with that user's consent: the endpoint /mcp with the tools of the modules, and the app's own authorization server, whose certificates Production needs. Off: no code for it (ADR-0063, ADR-0067). Needs userScope per-tenant with auth fake or oidc and the cookie BFF. Later: the Moderato.AspNetCore.Mcp page.",
+      "description": "AI clients (Claude, Codex) may use the app over MCP, as a signed-in user with that user's consent: the endpoint /mcp with the tools of the modules, and the app's own authorization server, whose certificates Production needs. Off: no code for it (ADR-0063, ADR-0067). Needs userScope per-tenant with auth fake or oidc and the cookie BFF. Not with singleTenant. Later, or for one organisation: by hand, see the page Moderato.AspNetCore.Mcp.AddByHand of the packages skill.",
       "default": false,
       "x-template-parameter": "mcp",
       "x-unless": "singleTenant",
+      "x-unless-reason": "not generated for one organisation (--single-tenant), whose app keeps no users yet. Leave it out and add it by hand: the page Moderato.AspNetCore.Mcp.AddByHand of the packages skill (moderato-dotnet plugin)",
       "x-ask": "When people want to use the app from an AI product; it opens a way into the app, so never guess it."
     },
     "languages": {

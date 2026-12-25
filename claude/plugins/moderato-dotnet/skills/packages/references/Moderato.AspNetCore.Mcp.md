@@ -59,7 +59,7 @@ app.MapModeratoMcp("/mcp/support", mcp => mcp
     .AddModule<BankingModule>("find_accounts", "open_account"));          // some tools or resources of another
 ```
 - The name comes from the method: `FindAccounts` → `find_accounts`. Say in the description what the user gets and the rules the AI must know; name a parameter so it needs no description.
-- New app: `moderato-app --mcp`. A tool for a use case: [new-feature](../../new-feature/SKILL.md).
+- New app: `moderato-app --mcp`. An app without it, or for one organisation: [add it by hand](Moderato.AspNetCore.Mcp.AddByHand.md). A tool for a use case: [new-feature](../../new-feature/SKILL.md).
 
 ## Address
 |You want|Map|Tenant|

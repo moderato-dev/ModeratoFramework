@@ -85,9 +85,9 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 - Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`).
 
 ## Permission groups
-- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group; the user decides ([Consent](#consent)).
+- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group the app has now, also one added after it registered; the user decides ([Consent](#consent)).
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
-- A group taken from an application stops at its next token. A new one needs a new connection.
+- A group taken from an application or from the app stops at the next token. A new one needs a new connection.
 - One permission in a group = access to one use case or tool. A permission no module declares: the host does not start. The effect (`Reads`, `Changes`, `Destroys`) is optional: AI clients show it with each tool ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md#annotations)).
 - Own code that reads the user's rights past the principal (an own `IUnitAccess`) also asks `Principal.IsWithinPermissionLimit(permission)`.
 

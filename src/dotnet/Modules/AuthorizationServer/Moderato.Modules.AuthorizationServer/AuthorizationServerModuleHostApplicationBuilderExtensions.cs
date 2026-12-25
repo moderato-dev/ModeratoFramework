@@ -158,6 +158,8 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         });
         // RequireResourceOfThisApp checks them: the app's address is known per request only.
         server.DisableResourceValidation().IgnoreResourcePermissions();
+        // RequireAllowedGroups checks them: a client that registered itself has no stored groups.
+        server.IgnoreScopePermissions();
 
         var host = server.UseAspNetCore();
         if (environment.IsDevelopment())
@@ -177,6 +179,10 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
             handler => handler.UseSingletonHandler<RequireResourceOfThisApp>().SetOrder(LastCheck));
         server.AddEventHandler<OpenIddictServerEvents.ValidateTokenRequestContext>(
             handler => handler.UseSingletonHandler<RequireResourceOfThisApp>().SetOrder(LastCheck));
+        server.AddEventHandler<OpenIddictServerEvents.ValidateAuthorizationRequestContext>(
+            handler => handler.UseScopedHandler<RequireAllowedGroups>().SetOrder(LastCheck));
+        server.AddEventHandler<OpenIddictServerEvents.ValidateTokenRequestContext>(
+            handler => handler.UseScopedHandler<RequireAllowedGroups>().SetOrder(LastCheck));
         server.AddEventHandler<OpenIddictServerEvents.HandleAuthorizationRequestContext>(
             handler => handler.UseScopedHandler<ConnectSignedInUser>());
         server.AddEventHandler<OpenIddictServerEvents.ApplyAuthorizationResponseContext>(
