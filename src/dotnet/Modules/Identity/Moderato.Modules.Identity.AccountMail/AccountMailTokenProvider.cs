@@ -6,7 +6,7 @@ using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.AccountMail;
 
-/// <summary>The lifetime of the links in the mails of this package.</summary>
+// The lifetime of the links in the mails of this package.
 internal sealed class AccountMailTokenOptions : DataProtectionTokenProviderOptions
 {
     public AccountMailTokenOptions()
