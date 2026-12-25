@@ -7,7 +7,8 @@ using Moderato.Results;
 namespace Catalog.Application.Performances;
 
 public sealed class CatalogPerformances(
-    IPerformanceRepository performances
+    IPerformanceRepository performances,
+    IPerformanceReadStore readStore
 ) : ICatalogPerformances
 {
     public async Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(
@@ -19,4 +20,9 @@ public sealed class CatalogPerformances(
 
         return performance.ToPriceList();
     }
+
+    public Task<IReadOnlyDictionary<PerformanceId, string>> GetTitlesAsync(
+        IReadOnlyCollection<PerformanceId> performanceIds,
+        CancellationToken cancellationToken) =>
+        readStore.GetTitlesAsync(performanceIds, cancellationToken);
 }

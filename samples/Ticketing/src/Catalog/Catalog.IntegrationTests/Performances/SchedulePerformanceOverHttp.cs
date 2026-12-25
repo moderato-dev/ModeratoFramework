@@ -81,6 +81,28 @@ public sealed class SchedulePerformanceOverHttp(
     }
 
     [Fact]
+    public async Task Of_two_overlapping_performances_scheduled_at_once_the_hall_gets_only_the_first()
+    {
+        using var manager = api.Manager();
+        var hallId = await manager.CreateHallAsync();
+        api.ConcurrentWrites.BeforeSchedulingIn(hallId);
+
+        using var second = await manager.PostWithKeyAsync(Route, new SchedulePerformanceRequest
+        {
+            HallId = hallId,
+            Title = "Swan Lake",
+            StartsAt = NextWeek,
+            EndsAt = NextWeek.AddHours(2),
+        });
+
+        await second.AssertProblemAsync(HttpStatusCode.Conflict, "concurrency.conflict");
+        using var found = await manager.QueryAsync(Route, new FindPerformancesQuery { HallId = hallId });
+        Assert.Equal(
+            "Scheduled meanwhile",
+            Assert.Single((await found.ReadAsync<PagedResult<PerformanceListItem>>()).Items).Title);
+    }
+
+    [Fact]
     public async Task The_same_schedule_sent_twice_with_one_idempotency_key_schedules_one_performance()
     {
         using var manager = api.Manager();

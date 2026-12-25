@@ -1,6 +1,4 @@
 using System.Net;
-using Catalog.Application.Contracts.Halls;
-using Catalog.Application.Contracts.Performances;
 using Microsoft.AspNetCore.Http;
 using Moderato.Testing.Integration;
 using Reservations.Application.Contracts.DiscountCodes;
@@ -8,8 +6,6 @@ using Reservations.Application.Contracts.Orders;
 using Reservations.Application.Contracts.Seatings;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
-using CatalogPerformanceId = Catalog.Domain.Shared.Performances.PerformanceId;
-using CatalogTicketType = Catalog.Domain.Shared.Performances.TicketType;
 
 namespace Reservations.IntegrationTests.Fixtures;
 
@@ -35,87 +31,6 @@ public static class ReservationsCalls
         await response.Content.ReadFromJsonAsync<T>(
             ReservationsJson.Options,
             Cancellation) ?? throw new InvalidOperationException("Empty body.");
-
-    public static async Task<PerformanceId> OnSaleAsync(
-        this ReservationsApi api,
-        int seats = 8,
-        TimeSpan? startsIn = null,
-        string tenant = ReservationsApi.Acme)
-    {
-        using var programmer = api.Programmer(tenant);
-        var performanceId = await programmer.ReadyToSellAsync(
-            api.Time.GetUtcNow() + (startsIn ?? TimeSpan.FromDays(7)),
-            seats);
-        using var onSale = await programmer.SendAsync(
-            HttpMethod.Post,
-            $"/api/catalog/performances/{performanceId}/put-on-sale");
-        await onSale.AssertStatusAsync(HttpStatusCode.NoContent);
-        await api.RelayAsync(Cancellation);
-        return new PerformanceId(performanceId.Value);
-    }
-
-    public static async Task<PerformanceId> DraftAsync(this ReservationsApi api, string tenant = ReservationsApi.Acme)
-    {
-        using var programmer = api.Programmer(tenant);
-        return new PerformanceId(
-            (await programmer.ReadyToSellAsync(api.Time.GetUtcNow() + TimeSpan.FromDays(7), 8)).Value);
-    }
-
-    private static async Task<CatalogPerformanceId> ReadyToSellAsync(
-        this HttpClient programmer,
-        DateTimeOffset startsAt,
-        int seats)
-    {
-        using var hall = await programmer.PostWithKeyAsync("/api/catalog/halls", new CreateHallRequest
-        {
-            Name = $"Hall {Guid.NewGuid():N}",
-            Zones = [
-                new() {
-                    Name = "Stalls",
-                    Rows = [new() { Label = "S", Seats = [.. Enumerable.Range(1, seats).Select(seat => $"S{seat}")] }]
-                }
-            ],
-        });
-        await hall.AssertStatusAsync(HttpStatusCode.Created);
-        var hallId = (await hall.ReadAsync<CreateHallResponse>()).HallId;
-        using var scheduled = await programmer.PostWithKeyAsync("/api/catalog/"
-            + "performances", new SchedulePerformanceRequest
-        {
-            HallId = hallId,
-            Title = "Swan Lake",
-            StartsAt = startsAt,
-            EndsAt = startsAt.AddHours(2),
-        });
-        await scheduled.AssertStatusAsync(HttpStatusCode.Created);
-        var performanceId = (await scheduled.ReadAsync<SchedulePerformanceResponse>()).PerformanceId;
-        using var draft = await programmer.SendAsync(HttpMethod.Get, $"/api/catalog/performances/{performanceId}");
-        var version = (await draft.ReadAsync<PerformanceResponse>()).Version;
-        using var priced = await programmer.SendAsync(HttpMethod.Put, $"/api/catalog/performances/{performanceId}/"
-            + "price-list", new SetPriceListRequest
-        {
-            Prices =
-            [
-                new() { Zone = "Stalls", TicketType = CatalogTicketType.Adult, PriceInCents = 2500 },
-                new() { Zone = "Stalls", TicketType = CatalogTicketType.Child, PriceInCents = 1200 },
-                new() { Zone = "Stalls", TicketType = CatalogTicketType.Senior, PriceInCents = 1800 },
-                new() { Zone = "Stalls", TicketType = CatalogTicketType.Student, PriceInCents = 1500 },
-            ],
-        }, request => request.WithIfMatch(new System.Net.Http.Headers.EntityTagHeaderValue($"\"{version}\"")));
-        await priced.AssertStatusAsync(HttpStatusCode.OK);
-        return performanceId;
-    }
-
-    public static async Task CancelPerformanceAsync(
-        this ReservationsApi api,
-        PerformanceId performanceId,
-        string tenant = ReservationsApi.Acme)
-    {
-        using var programmer = api.Programmer(tenant);
-        using var response = await programmer.SendAsync(
-            HttpMethod.Post,
-            $"/api/catalog/performances/{performanceId}/cancel");
-        await response.AssertStatusAsync(HttpStatusCode.NoContent);
-    }
 
     public static PlaceOrderRequest Seats(PerformanceId performanceId, params string[] seats) => new()
     {

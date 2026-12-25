@@ -4,6 +4,7 @@ using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Shared.Orders;
 using Reservations.Domain.Shared.Seatings;
 using Reservations.IntegrationTests.Fixtures;
+using CatalogState = Catalog.Domain.Shared.Performances.PerformanceState;
 
 namespace Reservations.IntegrationTests.Orders;
 
@@ -113,7 +114,7 @@ public sealed class PlaceOrderOverHttp(
     {
         var performanceId = await api.OnSaleAsync(seats: 10);
         var cancelled = await api.OnSaleAsync();
-        await api.CancelPerformanceAsync(cancelled);
+        api.Catalog.Change(new(cancelled.Value), CatalogState.Cancelled); // its message has not arrived yet
         using var customer = api.Customer();
         customer.DefaultRequestHeaders.AcceptLanguage.ParseAdd("nl");
 
@@ -164,7 +165,7 @@ public sealed class PlaceOrderOverHttp(
     [Fact]
     public async Task A_draft_or_another_tenants_performance_cannot_be_held()
     {
-        var draft = await api.DraftAsync();
+        var draft = api.Draft();
         var globexShow = await api.OnSaleAsync(tenant: ReservationsApi.Globex);
         using var customer = api.Customer();
 

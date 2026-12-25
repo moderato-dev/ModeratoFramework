@@ -18,4 +18,12 @@ public interface ICatalogPerformances
     Task<Result<PerformancePriceList, PerformanceErrors.NotFound>> GetPriceListAsync(
         PerformanceId performanceId,
         CancellationToken cancellationToken);
+
+    /// <summary>The current titles of performances, for a list in another module.</summary>
+    /// <param name="performanceIds">The performances.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>A title per performance that exists.</returns>
+    Task<IReadOnlyDictionary<PerformanceId, string>> GetTitlesAsync(
+        IReadOnlyCollection<PerformanceId> performanceIds,
+        CancellationToken cancellationToken);
 }

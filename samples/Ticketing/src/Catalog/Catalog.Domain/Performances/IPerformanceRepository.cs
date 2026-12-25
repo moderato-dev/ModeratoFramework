@@ -1,3 +1,4 @@
+using Catalog.Domain.Halls;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
 using Moderato.Results;
@@ -8,6 +9,11 @@ public interface IPerformanceRepository
 {
     Task<Performance?> GetAsync(PerformanceId performanceId, CancellationToken cancellationToken);
     Task<Result<ConcurrencyConflictError>> SaveAsync(Performance performance, CancellationToken cancellationToken);
+
+    Task<Result<ConcurrencyConflictError>> SaveScheduledAsync(
+        Performance performance,
+        Hall hall,
+        CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(
         HallId hallId,

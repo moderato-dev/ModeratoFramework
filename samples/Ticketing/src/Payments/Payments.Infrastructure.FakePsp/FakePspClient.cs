@@ -30,7 +30,8 @@ public sealed class FakePspClient(
                 tenant.RequiredTenantId.ToString(),
                 payment.AmountInCents,
                 payment.Currency,
-                $"Order {payment.OrderId}"), options: Json),
+                $"Order {payment.OrderId}",
+                options.Value.ReturnUrlOf(payment.OrderId)), options: Json),
         };
         request.WithIdempotencyKey(payment.Id.ToString());
         using var response = await http.SendAsync(request, cancellationToken);

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { fakeHost, renderAt } from '../../../test/app.js';
+import { fakeHost, performanceId, renderAt } from '../../../test/app.js';
 
 async function typeDate(testId: string, digits: string) {
   const [first] = within(screen.getByTestId(testId)).getAllByRole('spinbutton');
@@ -23,6 +23,8 @@ describe('Discount codes', () => {
     const { host } = await renderAt('/backoffice/discount-codes');
     expect(await screen.findByRole('rowheader', { name: 'WELCOME10' })).toBeInTheDocument();
     expect(screen.getByRole('gridcell', { name: '3 / 100' })).toBeInTheDocument();
+    expect(screen.getByRole('gridcell', { name: 'Every performance' })).toBeInTheDocument();
+    expect(screen.getByRole('gridcell', { name: 'Spring Gala' })).toBeInTheDocument();
     await userEvent.click(screen.getByTestId('deactivate-WELCOME10'));
     await waitFor(() => {
       expect(
@@ -73,6 +75,32 @@ describe('Discount codes', () => {
       );
     });
     expect(host.calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it.each([
+    ['one performance', performanceId],
+    ['every performance', null],
+  ])('creates a code for %s', async (_, chosen) => {
+    const { host } = await renderAt('/backoffice/discount-codes');
+    if (chosen !== null) {
+      const performance = await screen.findByTestId('code-performance');
+      await waitFor(() => {
+        expect(performance).toHaveTextContent('Spring Gala, ');
+      });
+      await userEvent.selectOptions(performance, chosen);
+    }
+
+    await fillCode('01202027', '01202027');
+
+    await waitFor(() => {
+      expect(
+        host.calls.find((c) => c.method === 'POST' && c.path === '/api/reservations/discount-codes')
+          ?.body,
+      ).toMatchObject({ performanceId: chosen });
+    });
+    expect(
+      host.calls.find((c) => c.method === 'QUERY' && c.path === '/api/catalog/performances')?.body,
+    ).toMatchObject({ state: 'OnSale' });
   });
 
   it('accepts a code that is valid for one day', async () => {

@@ -104,7 +104,7 @@ Switch the `moderato` source in `nuget.config` to your feed before the first com
 |`features-backoffice`|`/backoffice/halls`, `/performances`, `/performances/:id` (price list, put on sale, cancel), `/discount-codes`, `/payments` (refund)|`catalog.halls.manage`, `catalog.performances.manage`, `reservations.discounts.manage`, `payments.read` / `payments.refund`|
 
 Demo: start the stack above, `pnpm build`, open https://localhost:7180 and pick `bob`, `carol` (buyers, `globex-live`) or `alice`
-(back office, `acme-events`). After paying at FakePsp go back to *My orders* (FakePsp has no return URL).
+(back office, `acme-events`). After paying at FakePsp you are back at your order.
 
 ### End-to-end tests (Playwright, `src/e2e`)
 ```bash

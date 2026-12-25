@@ -1,9 +1,11 @@
-using Moderato.Settings.Abstractions;
 using System.Linq.Expressions;
+using Moderato.Contracts;
+using Moderato.Settings.Abstractions;
 using Reservations.Application.Contracts.DiscountCodes;
 using Reservations.Application.Contracts.Orders;
 using Reservations.Domain.Orders;
 using Reservations.Domain.Shared.Orders;
+using Reservations.Domain.Shared.Seatings;
 
 namespace Reservations.Application.Orders;
 
@@ -28,6 +30,15 @@ public static class OrderMappings
             PaidAt = o.PaidAt,
             TotalInCents = o.TotalInCents,
         };
+
+    public static PagedResult<OrderListItem> WithTitles(
+        this PagedResult<OrderListItem> page,
+        IReadOnlyDictionary<PerformanceId, string> titles) =>
+        new(
+            [.. page.Items.Select(o => o with { PerformanceTitle = titles.GetValueOrDefault(o.PerformanceId) })],
+            page.Page,
+            page.PageSize,
+            page.TotalItems);
 
     public static OrderSettingsResponse ToResponse(this SettingState<int> maxSeatsPerOrder) => new()
     {

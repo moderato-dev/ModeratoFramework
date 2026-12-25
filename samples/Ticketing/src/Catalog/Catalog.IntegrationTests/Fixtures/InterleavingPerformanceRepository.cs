@@ -1,3 +1,6 @@
+using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Performances;
+using Catalog.Domain.Halls;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Performances;
@@ -29,6 +32,18 @@ public sealed class InterleavingPerformanceRepository(
         return await inner.SaveAsync(performance, cancellationToken);
     }
 
+    public async Task<Result<ConcurrencyConflictError>> SaveScheduledAsync(
+        Performance performance,
+        Hall hall,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(performance);
+        ArgumentNullException.ThrowIfNull(hall);
+        if (writes.TakeSchedulingIn(hall.Id))
+            await ScheduleAtTheSameTimeAsync(performance, cancellationToken);
+        return await inner.SaveScheduledAsync(performance, hall, cancellationToken);
+    }
+
     public Task<IReadOnlyList<ScheduledSlot>> GetHallScheduleAsync(
         HallId hallId,
         PerformanceTimes times,
@@ -43,6 +58,23 @@ public sealed class InterleavingPerformanceRepository(
         int maximum,
         CancellationToken cancellationToken) =>
         inner.ListEndedOnSaleAsync(now, maximum, cancellationToken);
+
+    private async Task ScheduleAtTheSameTimeAsync(Performance performance, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(
+            tenant.TenantId ?? throw new InvalidOperationException("No tenant."));
+        var scheduled = await scope.ServiceProvider.GetRequiredService<SchedulePerformanceHandler>().HandleAsync(
+            new SchedulePerformanceRequest
+            {
+                HallId = performance.HallId,
+                Title = "Scheduled meanwhile",
+                StartsAt = performance.Times.Start,
+                EndsAt = performance.Times.End,
+            },
+            cancellationToken);
+        Assert.True(scheduled.IsSuccess, scheduled.ToString());
+    }
 
     private async Task SaveConcurrentChangeAsync(PerformanceId performanceId, CancellationToken cancellationToken)
     {

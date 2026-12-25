@@ -8,7 +8,8 @@ public sealed class CheckoutSession(
     string merchantAccount,
     int amountInCents,
     string currency,
-    string description
+    string description,
+    Uri? returnUrl
 )
 {
     public string Id { get; } = id;
@@ -22,6 +23,9 @@ public sealed class CheckoutSession(
     public string Currency { get; } = currency;
 
     public string Description { get; } = description;
+
+    public Uri? ReturnUrl { get; } = returnUrl;
+
     public string Status { get; set; } = "open";
 
     public string? RefundId { get; set; }

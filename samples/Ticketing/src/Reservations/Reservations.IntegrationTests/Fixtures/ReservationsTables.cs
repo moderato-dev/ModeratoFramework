@@ -27,24 +27,14 @@ public static class ReservationsTables
 {
     public static async Task<IReadOnlyList<OutboxRow>> ReadOutboxAsync(
         string connectionString,
-        string? partitionKey = null,
-        string schema = "reservations")
+        string? partitionKey = null)
     {
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = connection.CreateCommand();
-        if (schema == "catalog")
-        {
-            command.CommandText = "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM "
-                + "catalog.OutboxMessages " +
-                "WHERE @partitionKey IS NULL OR PartitionKey = @partitionKey ORDER BY Sequence";
-        }
-        else
-        {
-            command.CommandText = "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM "
-                + "reservations.OutboxMessages " +
-                "WHERE @partitionKey IS NULL OR PartitionKey = @partitionKey ORDER BY Sequence";
-        }
+        command.CommandText =
+            "SELECT MessageId, Type, Source, OccurredAt, Body, Headers, PartitionKey FROM reservations.OutboxMessages "
+            + "WHERE @partitionKey IS NULL OR PartitionKey = @partitionKey ORDER BY Sequence";
         command.Parameters.AddWithValue("@partitionKey", (object?)partitionKey ?? DBNull.Value);
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         var rows = new List<OutboxRow>();

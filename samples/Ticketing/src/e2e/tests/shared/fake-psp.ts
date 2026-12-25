@@ -4,24 +4,19 @@ export class FakePspPage {
   readonly pay: Locator;
   readonly decline: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
     this.pay = page.getByTestId('psp-pay');
     this.decline = page.getByTestId('psp-decline');
   }
-
-  status(status: string): Locator {
-    return this.page.getByTestId(`psp-status-${status}`);
-  }
 }
 
-export async function payAtPsp(page: Page): Promise<void> {
-  const psp = new FakePspPage(page);
-  await psp.pay.click();
-  await psp.status('paid').waitFor();
+// The provider sends the buyer back to the order.
+export async function payAtPsp(page: Page, orderUrl: string): Promise<void> {
+  await new FakePspPage(page).pay.click();
+  await page.waitForURL(orderUrl);
 }
 
-export async function declineAtPsp(page: Page): Promise<void> {
-  const psp = new FakePspPage(page);
-  await psp.decline.click();
-  await psp.status('declined').waitFor();
+export async function declineAtPsp(page: Page, orderUrl: string): Promise<void> {
+  await new FakePspPage(page).decline.click();
+  await page.waitForURL(orderUrl);
 }

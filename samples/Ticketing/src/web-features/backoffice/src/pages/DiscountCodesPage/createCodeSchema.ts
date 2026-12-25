@@ -20,6 +20,7 @@ export const createCodeSchema = (t: Translation<'backoffice'>['t']) => {
       percentage: z
         .number(percentage)
         .check(z.int(percentage), z.minimum(1, percentage), z.maximum(percentageMax, percentage)),
+      performanceId: z.nullable(z.string()),
       validFrom: date,
       validUntil: date,
       maxRedemptions: z
