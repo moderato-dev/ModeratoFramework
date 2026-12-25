@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.AspNetCore.Units;
 using Moderato.Authorization;
 using OpenIddict.Abstractions;
 using OpenIddict.Validation.AspNetCore;
@@ -128,6 +129,8 @@ internal sealed class AccessTokenHandler(
         };
         if (tenant is not null)
             claims.Add(new Claim(users.TenantClaimType, tenant));
+        if (key.UnitIds is { Length: > 0 } units)
+            Context.Features.Set(new CredentialUnitsFeature(units));
         var accepted = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
         accepted.SetScopes(key.GroupNames.Where(limit.Groups.Contains));
         if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)

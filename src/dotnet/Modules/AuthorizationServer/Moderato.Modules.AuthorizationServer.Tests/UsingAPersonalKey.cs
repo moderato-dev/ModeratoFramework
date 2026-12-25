@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.Client;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Mcp;
 using Moderato.Modularity;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,10 @@ using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing.Abstractions;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Units.Primitives;
+using Moderato.AspNetCore.Units;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
 
@@ -386,6 +391,55 @@ public sealed class UsingAPersonalKey(
                 (SecurityEventKeys.KeyRevoked, user.ToString(), created.Key.ClientId),
             ],
             _events.Recorded.Select(e => (e.Key, e.AccountUserId, e.Parameters!["application"].Value)));
+    }
+
+    private static readonly UnitId Core = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000001"));
+    private static readonly UnitId Labs = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000002"));
+
+    [Fact]
+    public async Task A_key_limited_to_units_tells_the_request_which_units_it_may_work_in()
+    {
+        await using var app = await StartAsync(
+            map: routes => routes.MapGet(
+                "/api/units",
+                (HttpContext context) => context.Features.Get<CredentialUnitsFeature>()?.Units.Count ?? 0)
+                .RequireAccessToken());
+        var (user, keys) = await UserAsync(app, "una");
+        var limited = await keys.CreateAsync(user, "test", NewKey(app) with { Units = [Core, Labs, Core] }, Cancel);
+        var open = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
+
+        using var two = await CallAsync(app, limited.Secret, "/api/units");
+        using var none = await CallAsync(app, open.Secret, "/api/units");
+
+        Assert.Equal(("2", "0"), (await two.Content.ReadAsStringAsync(Cancel), await none.Content.ReadAsStringAsync(Cancel)));
+        Assert.Equal([Core, Labs], limited.Key.Units);
+    }
+
+    [Fact]
+    public async Task A_duplicate_and_the_admin_filter_keep_the_units()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "ugo");
+        var one = await keys.CreateAsync(user, "test", NewKey(app) with { Name = "one", Units = [Core] }, Cancel);
+        await keys.CreateAsync(user, "test", NewKey(app) with { Name = "two", Units = [Labs] }, Cancel);
+        await keys.CreateAsync(user, "test", NewKey(app) with { Name = "three" }, Cancel);
+
+        var copy = await keys.DuplicateAsync(user, one.Key.Id, one.Key.ExpiresAt, Cancel);
+
+        Assert.Equal([Core], copy!.Key.Units);
+        Assert.Equal(
+            ["one", "one"],
+            await NamesAsync(keys, PersonalKeyScope.Platform, new PersonalKeyFilter { User = user, Unit = Core }));
+    }
+
+    [Fact]
+    public async Task A_key_cannot_be_limited_to_the_default_unit_id()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "uli");
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => keys.CreateAsync(user, "test", NewKey(app) with { Units = [default] }, Cancel));
     }
 
     private static async Task<string[]> NamesAsync(

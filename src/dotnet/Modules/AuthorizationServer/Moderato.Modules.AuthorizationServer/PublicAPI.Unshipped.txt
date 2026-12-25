@@ -468,3 +468,9 @@ Moderato.Modules.AuthorizationServer.ConnectionSettings.ConnectionSettings() -> 
 Moderato.Modules.AuthorizationServer.ConnectionSettings.IsEndedByPasswordChange.get -> bool
 Moderato.Modules.AuthorizationServer.ConnectionSettings.IsEndedByPasswordChange.set -> void
 const Moderato.Modules.AuthorizationServer.ConnectionSettings.Section = "Moderato:AuthorizationServer:Connections" -> string!
+Moderato.Modules.AuthorizationServer.NewPersonalKey.Units.get -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Primitives.UnitId>!
+Moderato.Modules.AuthorizationServer.NewPersonalKey.Units.init -> void
+Moderato.Modules.AuthorizationServer.PersonalKeyFilter.Unit.get -> Moderato.Units.Primitives.UnitId?
+Moderato.Modules.AuthorizationServer.PersonalKeyFilter.Unit.init -> void
+Moderato.Modules.AuthorizationServer.PersonalKeyInfo.Units.get -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Primitives.UnitId>!
+Moderato.Modules.AuthorizationServer.PersonalKeyInfo.Units.init -> void

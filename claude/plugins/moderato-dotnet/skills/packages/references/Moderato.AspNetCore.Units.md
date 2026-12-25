@@ -41,6 +41,7 @@ builder.AddModeratoUnits(units => units
 Breadcrumb endpoints (`MapModeratoUnitBreadcrumb`, by `UseModerato()`): `GET /api/moderato/units/current` and `/options?unitType=&search=`, at most 20 units, archived ones left out.
 
 By hand: `UseModeratoUnitAddress()` after the tenant address, `UseModeratoUnitResolution()` after the tenant resolution and before `UseAuthorization()`.
+A credential limited to units (a personal key) is an authentication handler that sets `CredentialUnitsFeature` on the request: the request must name one of those units or one below it, else 403 `units.credential-not-allowed` (also when it names none). Without the feature nothing is limited.
 
 ## Rules
 - [Create, rename, archive; the unit in the path](../../dotnet-backend/references/units-lifecycle.md) · [Units](../../dotnet-backend/references/units.md)
