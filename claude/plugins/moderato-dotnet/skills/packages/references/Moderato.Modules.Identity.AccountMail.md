@@ -28,5 +28,5 @@ Opt-in package of the identity module (ID-D10, ADR-0070): forgot password and em
 - A successful reset records `audit.security.password-changed`.
 - Provider accounts (`IsEmailFromProvider`), disabled users and accounts without a password never get these mails.
 - The mail is queued in the module's outbox and saved with the user (`UpdateAsync`): encrypted, sent by the mail job.
-- Texts: `ResetPasswordMail`, `ConfirmNewEmailMail` (en, nl, fr, de); an app rewrites them with the mail module's editor.
+- Texts: `ResetPasswordMail`, `ConfirmNewEmailMail` (en, nl, fr, de); admins rewrite them with [Moderato.Modules.MailTemplates](Moderato.Modules.MailTemplates.md).
 - Not yet: the pages of the shell (reset, confirm, change address) are #167 (sign-in and account pages).

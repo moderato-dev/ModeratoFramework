@@ -27,6 +27,7 @@ adminArea([
 |Part|From|Screen|
 |-|-|-|
 |Users, Roles|`usersAdminPart`, `rolesAdminPart` (identity)|`/users`, `/roles`|
+|Mail texts|`mailTemplatesAdminPart` (mail templates)|`/mail-templates`|
 |Settings|own part, `to: '/settings'`|The settings place; the section of the organisation is `organisationSettingsSection` (tenants)|
 |Applications|`applicationsAdminPart` ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.Screens.md))|`/applications`|
 |Settings of a unit|the app: a screen of its own unit type (name, archive), as a part|-|

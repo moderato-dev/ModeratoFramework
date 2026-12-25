@@ -1,21 +1,21 @@
 # Moderato.Modules.MailTemplates.Migrations
 
-Status: skeleton, not implemented yet.
-
-<One line: what it does.>
+The migrations of the [mail template module](Moderato.Modules.MailTemplates.md), for the app's Migrator: schema `mailTemplates`, the versions of the texts and the module's outbox, history `mailTemplates.VersionInfo`.
 
 ## Install
-1. `<PackageReference Include="Moderato.Modules.MailTemplates.Migrations" />` (or via `Moderato.Layer.<Layer>`)
-2. <registration, e.g. `services.AddX()`>
+1. `<PackageReference Include="Moderato.Modules.MailTemplates.Migrations" />` in `<App>.Migrator` (never in the host).
+2. `.AddMailTemplates()` in the Migrator's `DatabaseMigrations.Configure`.
 
 ## Use
 ```csharp
-// minimal example; Banking code: a region + `<!-- snippet: name -->` (docs/MAINTAINING.md, Snippets)
+// <App>.Migrator/DatabaseMigrations.cs
+migrator.AddReferencedModules().AddMailTemplates();   // ConnectionStrings:MailTemplates, else Default
 ```
-
-## Configure
-|Setting|Default|Meaning|
-|-|-|-|
+|Type|Meaning|
+|-|-|
+|`migrator.AddMailTemplates(connectionStringName = "MailTemplates")`|The migrations as a step of `ModeratoMigrator` ([Moderato.Migrations](Moderato.Migrations.md))|
+|`MailTemplatesMigrations.MigrateUp(connectionString)` · `Schema`|Applies the pending migrations (tests) · `mailTemplates`|
+|`CreateMailTemplates`|Version 1; public only because FluentMigrator finds exported migrations|
 
 ## Rules
-- [<reference>](../../<skill>/references/<file>.md)
+- A changed layout ships as a new migration in this package.

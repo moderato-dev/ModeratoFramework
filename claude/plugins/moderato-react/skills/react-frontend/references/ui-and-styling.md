@@ -27,7 +27,7 @@ moderatoUi({
 Optional: an app without one installs and loads nothing of it.
 |UI module|Components|For|
 |-|-|-|
-|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|`Markdown`, `MarkdownEditor`, `Mermaid`|Text that a user or an AI wrote; safe by default, so never sanitise it yourself or render it as HTML; to write one: `MarkdownEditor` (Markdown stays the value, no library types)|
+|`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|`Markdown`, `MarkdownEditor`, `Mermaid`, `TemplateField`, `HtmlPreview`|Text that a user or an AI wrote; safe by default, so never sanitise it yourself or render it as HTML; to write one: `MarkdownEditor` (Markdown stays the value, no library types); a text with fields of the app (`{{ order.number }}`): `TemplateField`, because `MarkdownEditor` rewrites them|
 
 - Feature: the contract package in `peerDependencies`, `import { Markdown } from '@moderato-dev/ui-markdown-contracts/components'`; the implementation in `devDependencies` and in `combine` of its `vitest.config.ts`.
 - App: both packages in `dependencies`; the implementation in `combine` of `vite.config.ts`; `import '@moderato-dev/ui-markdown/styles.css'` in `main.tsx`, below that of `ui-tailwind`.
