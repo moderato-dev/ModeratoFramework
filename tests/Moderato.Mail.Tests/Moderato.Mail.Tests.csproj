@@ -3,8 +3,11 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Tests only: the host, configuration and DI implementations. The package itself stays host-neutral. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.Mail/Moderato.Mail.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

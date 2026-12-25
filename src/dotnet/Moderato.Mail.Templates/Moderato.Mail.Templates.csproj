@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>For the host: writes mails from Markdown with sandboxed Fluid placeholders inside a code-owned master layout, with ready building blocks (AddModeratoMailTemplates; ADR-0070).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Fluid.Core" />
+    <PackageReference Include="Markdig" />
+    <ProjectReference Include="../Moderato.Mail/Moderato.Mail.csproj" />
+    <InternalsVisibleTo Include="Moderato.Mail.Templates.Tests" />
+  </ItemGroup>
+</Project>

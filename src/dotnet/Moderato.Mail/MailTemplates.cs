@@ -6,13 +6,18 @@ namespace Moderato.Mail;
 /// <summary>The mail types of the app by name; filled by <c>services.AddMailTemplate&lt;T&gt;()</c>.</summary>
 public sealed class MailTemplates
 {
-    private readonly Dictionary<string, (Type Type, TimeSpan? Latest)> _byName;
+    private readonly Dictionary<string, MailTemplateRegistration> _byName;
 
     internal MailTemplates(IEnumerable<MailTemplateRegistration> registrations) =>
-        _byName = registrations.ToDictionary(r => r.Name, r => (r.Type, r.LatestSendTime), StringComparer.Ordinal);
+        _byName = registrations.ToDictionary(r => r.Name, StringComparer.Ordinal);
 
     /// <summary>The names of the registered mail types.</summary>
     public IReadOnlyCollection<string> Names => _byName.Keys;
+
+    // The registered mail types, for the templates package and editors.
+    internal IReadOnlyCollection<MailTemplateRegistration> Registrations => _byName.Values;
+
+    internal MailTemplateRegistration? Find(string name) => _byName.GetValueOrDefault(name);
 
     internal IMailTemplate Read(QueuedMail mail)
     {
@@ -24,4 +29,11 @@ public sealed class MailTemplates
     }
 }
 
-internal sealed record MailTemplateRegistration(string Name, Type Type, TimeSpan? LatestSendTime);
+internal sealed record MailTemplateRegistration(
+    string Name,
+    Type Type,
+    TimeSpan? LatestSendTime,
+    MailKind Kind = MailKind.Transactional,
+    bool IsRequired = false,
+    string Description = ""
+);

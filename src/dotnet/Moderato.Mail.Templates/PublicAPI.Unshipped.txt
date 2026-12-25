@@ -1,0 +1,71 @@
+#nullable enable
+Moderato.Mail.Templates.IMailLayout
+Moderato.Mail.Templates.IMailLayout.Html(string! bodyHtml, Moderato.Mail.Abstractions.MailContext! context, Moderato.Mail.Templates.MailStyle! style) -> string!
+Moderato.Mail.Templates.IMailLayout.Text(string! bodyText, Moderato.Mail.Abstractions.MailContext! context) -> string!
+Moderato.Mail.Templates.MailLayoutOptions
+Moderato.Mail.Templates.MailLayoutOptions.BackgroundColor.get -> string!
+Moderato.Mail.Templates.MailLayoutOptions.BackgroundColor.set -> void
+Moderato.Mail.Templates.MailLayoutOptions.BoxColor.get -> string!
+Moderato.Mail.Templates.MailLayoutOptions.BoxColor.set -> void
+Moderato.Mail.Templates.MailLayoutOptions.BrandColor.get -> string!
+Moderato.Mail.Templates.MailLayoutOptions.BrandColor.set -> void
+Moderato.Mail.Templates.MailLayoutOptions.FooterText.get -> string!
+Moderato.Mail.Templates.MailLayoutOptions.FooterText.set -> void
+Moderato.Mail.Templates.MailLayoutOptions.MailLayoutOptions() -> void
+Moderato.Mail.Templates.MailLayoutOptions.TextColor.get -> string!
+Moderato.Mail.Templates.MailLayoutOptions.TextColor.set -> void
+Moderato.Mail.Templates.MailModelField
+Moderato.Mail.Templates.MailModelField.<Clone>$() -> Moderato.Mail.Templates.MailModelField!
+Moderato.Mail.Templates.MailModelField.Deconstruct(out string! Name, out string! Type) -> void
+Moderato.Mail.Templates.MailModelField.Equals(Moderato.Mail.Templates.MailModelField? other) -> bool
+Moderato.Mail.Templates.MailModelField.MailModelField(string! Name, string! Type) -> void
+Moderato.Mail.Templates.MailModelField.Name.get -> string!
+Moderato.Mail.Templates.MailModelField.Name.init -> void
+Moderato.Mail.Templates.MailModelField.Type.get -> string!
+Moderato.Mail.Templates.MailModelField.Type.init -> void
+Moderato.Mail.Templates.MailStyle
+Moderato.Mail.Templates.MailStyle.<Clone>$() -> Moderato.Mail.Templates.MailStyle!
+Moderato.Mail.Templates.MailStyle.Background.get -> string!
+Moderato.Mail.Templates.MailStyle.Background.init -> void
+Moderato.Mail.Templates.MailStyle.Box.get -> string!
+Moderato.Mail.Templates.MailStyle.Box.init -> void
+Moderato.Mail.Templates.MailStyle.Brand.get -> string!
+Moderato.Mail.Templates.MailStyle.Brand.init -> void
+Moderato.Mail.Templates.MailStyle.Deconstruct(out string! Brand, out string! Text, out string! Background, out string! Box) -> void
+Moderato.Mail.Templates.MailStyle.Equals(Moderato.Mail.Templates.MailStyle? other) -> bool
+Moderato.Mail.Templates.MailStyle.MailStyle(string! Brand, string! Text, string! Background, string! Box) -> void
+Moderato.Mail.Templates.MailStyle.Text.get -> string!
+Moderato.Mail.Templates.MailStyle.Text.init -> void
+Moderato.Mail.Templates.MailTemplateCatalog
+Moderato.Mail.Templates.MailTemplateCatalog.All() -> System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailTemplateInfo!>!
+Moderato.Mail.Templates.MailTemplateInfo
+Moderato.Mail.Templates.MailTemplateInfo.<Clone>$() -> Moderato.Mail.Templates.MailTemplateInfo!
+Moderato.Mail.Templates.MailTemplateInfo.Deconstruct(out string! Name, out string! Description, out Moderato.Mail.Abstractions.MailKind Kind, out System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailModelField!>! Fields) -> void
+Moderato.Mail.Templates.MailTemplateInfo.Description.get -> string!
+Moderato.Mail.Templates.MailTemplateInfo.Description.init -> void
+Moderato.Mail.Templates.MailTemplateInfo.Equals(Moderato.Mail.Templates.MailTemplateInfo? other) -> bool
+Moderato.Mail.Templates.MailTemplateInfo.Fields.get -> System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailModelField!>!
+Moderato.Mail.Templates.MailTemplateInfo.Fields.init -> void
+Moderato.Mail.Templates.MailTemplateInfo.Kind.get -> Moderato.Mail.Abstractions.MailKind
+Moderato.Mail.Templates.MailTemplateInfo.Kind.init -> void
+Moderato.Mail.Templates.MailTemplateInfo.MailTemplateInfo(string! Name, string! Description, Moderato.Mail.Abstractions.MailKind Kind, System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailModelField!>! Fields) -> void
+Moderato.Mail.Templates.MailTemplateInfo.Name.get -> string!
+Moderato.Mail.Templates.MailTemplateInfo.Name.init -> void
+Moderato.Mail.Templates.MailTemplatesServiceCollectionExtensions
+override Moderato.Mail.Templates.MailModelField.Equals(object? obj) -> bool
+override Moderato.Mail.Templates.MailModelField.GetHashCode() -> int
+override Moderato.Mail.Templates.MailModelField.ToString() -> string!
+override Moderato.Mail.Templates.MailStyle.Equals(object? obj) -> bool
+override Moderato.Mail.Templates.MailStyle.GetHashCode() -> int
+override Moderato.Mail.Templates.MailStyle.ToString() -> string!
+override Moderato.Mail.Templates.MailTemplateInfo.Equals(object? obj) -> bool
+override Moderato.Mail.Templates.MailTemplateInfo.GetHashCode() -> int
+override Moderato.Mail.Templates.MailTemplateInfo.ToString() -> string!
+static Moderato.Mail.Templates.MailModelField.operator !=(Moderato.Mail.Templates.MailModelField? left, Moderato.Mail.Templates.MailModelField? right) -> bool
+static Moderato.Mail.Templates.MailModelField.operator ==(Moderato.Mail.Templates.MailModelField? left, Moderato.Mail.Templates.MailModelField? right) -> bool
+static Moderato.Mail.Templates.MailStyle.operator !=(Moderato.Mail.Templates.MailStyle? left, Moderato.Mail.Templates.MailStyle? right) -> bool
+static Moderato.Mail.Templates.MailStyle.operator ==(Moderato.Mail.Templates.MailStyle? left, Moderato.Mail.Templates.MailStyle? right) -> bool
+static Moderato.Mail.Templates.MailTemplateCatalog.ContextVariables.get -> System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailModelField!>!
+static Moderato.Mail.Templates.MailTemplateInfo.operator !=(Moderato.Mail.Templates.MailTemplateInfo? left, Moderato.Mail.Templates.MailTemplateInfo? right) -> bool
+static Moderato.Mail.Templates.MailTemplateInfo.operator ==(Moderato.Mail.Templates.MailTemplateInfo? left, Moderato.Mail.Templates.MailTemplateInfo? right) -> bool
+static Moderato.Mail.Templates.MailTemplatesServiceCollectionExtensions.AddModeratoMailTemplates(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Moderato.Mail.Templates.MailLayoutOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

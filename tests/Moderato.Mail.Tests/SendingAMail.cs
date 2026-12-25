@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
 
@@ -209,6 +210,24 @@ public sealed class SendingAMail
         Assert.Contains("AppName", result.FailureMessage, StringComparison.Ordinal);
         Assert.Contains("AppUrl", result.FailureMessage, StringComparison.Ordinal);
         Assert.Contains("System", result.FailureMessage, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("UnsubscribeScope", "Everything")]
+    [InlineData("MaxMailsPerMinute", "ten")]
+    [InlineData("MaxAttempts", "5x")]
+    [InlineData("FailedRetention", "a month")]
+    [InlineData("Protection:IsSendingToEveryone", "yes")]
+    public void An_unreadable_setting_stops_the_start(string key, string value)
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { [$"Moderato:Mail:{key}"] = value })
+            .Build();
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => MailOptionsBinding.Bind(configuration.GetSection(MailOptions.SectionName), new MailOptions()));
+
+        Assert.Contains($"Moderato:Mail:{key} is '{value}'", error.Message, StringComparison.Ordinal);
     }
 
     private static QueuedMail Queued(Welcome model) => new(

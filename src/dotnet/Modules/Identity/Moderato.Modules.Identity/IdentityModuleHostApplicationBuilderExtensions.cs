@@ -113,6 +113,9 @@ public static class IdentityModuleHostApplicationBuilderExtensions
                     if (settings.HasModule)
                         IdentityModule.Audit(audit);
                 });
+            foreach (var feature in settings.Features)
+                feature.UseMessaging(messaging);
+
             if (settings.AccountPage?.Build().HasAvatars == true)
             {
                 messaging.UseEntityFrameworkFiles<TDbContext>(files => files

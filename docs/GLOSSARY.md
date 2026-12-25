@@ -60,6 +60,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Critical action (only in the app)|A use case only a person does, in the app itself; an AI client gets a link; the app decides which|-|ADR-0067 (`[OnlyInApp]`, `AppLinks`)|
 |Personal key|A secret of one user for a program: bearer token with fixed groups (read, propose), expiry and tenants; hashed, shown once, revocable|API key (personal access token)|ADR-0066 (`IPersonalKeys`)|
 |Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`, `IApplicationConnections`)|
+|New connection notice|The message to the user when an application gets access; the host chooses whether there is one|-|ADR-0066 (`NewConnectionNotice`)|
 |Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
 |Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|
@@ -123,6 +124,11 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Notification inbox|A user's in-app list of notifications (unread, read, archived); not the message inbox above|-|Moderato.Notifications.Inbox|
 |Mail type|One mail in code: a record with its data, name, description and text; queued with `mail.To(..).UseTemplate(..).Queue()`|-|ADR-0070|
 |Sender profile|Who a mail is from: the system, a named profile (own From and Reply-To) or on behalf of a user (the user only as Reply-To)|`MailAddress` (From, ReplyTo)|ADR-0070|
+|Mail catcher|A server that catches every mail for a developer to read and delivers none (Mailpit); its provider sets `IsDevCatcher`|-|ADR-0070|
+|Recipient protection|Acceptance: listed addresses and domains get the mail, all others go to one test mailbox with the original recipient in the subject (`Moderato:Mail:Protection`)|-|ADR-0070|
+|Mail building block|A ready piece of mail Markdown, also for admins: `::: button`, `::: box`, `::: details`; colours from the master layout|-|ADR-0070|
+|Mail model contract|The fields a mail type's model offers plus the context variables every mail has; editors use it (`MailTemplateCatalog`)|-|ADR-0070|
+|One-click unsubscribe|`List-Unsubscribe` with a POST address (RFC 8058) on optional notification mails; works without page or sign-in|-|ADR-0070|
 |Failed mail|A mail that failed after all attempts: kept encrypted, listed for admins by type, time and error, never content|Dead letter|ADR-0070|
 |Notification type|One notification in code: a record with its data, key, channels, actions and translatable text; queued with `notifications.To(..).Send(..).Queue()`|-|ADR-0071|
 |Summary mail|One mail that bundles the unread notifications of a user on a schedule (daily, weekly or own days)|Digest|ADR-0071|

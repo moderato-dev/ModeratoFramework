@@ -17,13 +17,25 @@ internal static class MailOptionsBinding
         options.AccountPath = section["AccountPath"] ?? options.AccountPath;
         options.NotificationPreferencesPath =
             section["NotificationPreferencesPath"] ?? options.NotificationPreferencesPath;
-        options.MaxMailsPerMinute = Int(section["MaxMailsPerMinute"], options.MaxMailsPerMinute);
-        options.MaxAttempts = Int(section["MaxAttempts"], options.MaxAttempts);
-        if (TimeSpan.TryParse(section["FailedRetention"], CultureInfo.InvariantCulture, out var retention))
-            options.FailedRetention = retention;
-
+        options.UnsubscribePath = section["UnsubscribePath"] ?? options.UnsubscribePath;
+        options.UnsubscribeScope =
+            ReadEnum<MailUnsubscribeScope>(section, "UnsubscribeScope") ?? options.UnsubscribeScope;
+        options.MaxMailsPerMinute = Read<int>(section, "MaxMailsPerMinute") ?? options.MaxMailsPerMinute;
+        options.MaxAttempts = Read<int>(section, "MaxAttempts") ?? options.MaxAttempts;
+        options.FailedRetention = Read<TimeSpan>(section, "FailedRetention") ?? options.FailedRetention;
         if (Profile(section.GetSection("System")) is { } system)
             options.System = system;
+
+        var protection = section.GetSection("Protection");
+        options.Protection.TestMailbox = protection["TestMailbox"] ?? options.Protection.TestMailbox;
+        options.Protection.IsSendingToEveryone =
+            Read<bool>(protection, "IsSendingToEveryone") ?? options.Protection.IsSendingToEveryone;
+
+        foreach (var address in Values(protection.GetSection("AllowedAddresses")))
+            options.Protection.AllowedAddresses.Add(address);
+
+        foreach (var domain in Values(protection.GetSection("AllowedDomains")))
+            options.Protection.AllowedDomains.Add(domain);
 
         foreach (var named in section.GetSection("Profiles").GetChildren())
         {
@@ -32,8 +44,31 @@ internal static class MailOptionsBinding
         }
     }
 
-    private static int Int(string? value, int fallback) =>
-        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : fallback;
+    private static IEnumerable<string> Values(IConfigurationSection section) =>
+        section.GetChildren().Select(c => c.Value).OfType<string>();
+
+    private static T? Read<T>(IConfigurationSection section, string key)
+        where T : struct, IParsable<T>
+    {
+        if (section[key] is not { Length: > 0 } text)
+            return null;
+
+        return T.TryParse(text, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new InvalidOperationException($"{section.Path}:{key} is '{text}'; use a valid {typeof(T).Name}.");
+    }
+
+    private static TEnum? ReadEnum<TEnum>(IConfigurationSection section, string key)
+        where TEnum : struct, Enum
+    {
+        if (section[key] is not { Length: > 0 } text)
+            return null;
+
+        return Enum.TryParse<TEnum>(text, ignoreCase: true, out var value) && Enum.IsDefined(value)
+            ? value
+            : throw new InvalidOperationException(
+                $"{section.Path}:{key} is '{text}'; use {string.Join(" or ", Enum.GetNames<TEnum>())}.");
+    }
 
     private static SenderProfile? Profile(IConfigurationSection section) =>
         section["Address"] is { Length: > 0 } address

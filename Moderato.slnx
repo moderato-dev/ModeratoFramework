@@ -89,6 +89,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Mail/Moderato.AspNetCore.Mail.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Notifications/Moderato.AspNetCore.Notifications.csproj" />
@@ -109,7 +110,10 @@
     <Project Path="src/dotnet/Moderato.Hosting/Moderato.Hosting.csproj" />
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
+    <Project Path="src/dotnet/Moderato.Mail.AzureCommunication/Moderato.Mail.AzureCommunication.csproj" />
     <Project Path="src/dotnet/Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
+    <Project Path="src/dotnet/Moderato.Mail.Smtp/Moderato.Mail.Smtp.csproj" />
+    <Project Path="src/dotnet/Moderato.Mail.Templates/Moderato.Mail.Templates.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.Notifications.Messaging/Moderato.Notifications.Messaging.csproj" />
@@ -122,6 +126,7 @@
     <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Idempotency.Tests/Moderato.AspNetCore.Idempotency.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Identity.Tests/Moderato.AspNetCore.Identity.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Mail.Tests/Moderato.AspNetCore.Mail.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Mcp.Tests/Moderato.AspNetCore.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Notifications.Tests/Moderato.AspNetCore.Notifications.Tests.csproj" />
@@ -143,7 +148,10 @@
     <Project Path="tests/Moderato.Hosting.Tests/Moderato.Hosting.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Hangfire.Tests/Moderato.Jobs.Hangfire.Tests.csproj" />
+    <Project Path="tests/Moderato.Mail.AzureCommunication.Tests/Moderato.Mail.AzureCommunication.Tests.csproj" />
     <Project Path="tests/Moderato.Mail.Messaging.Tests/Moderato.Mail.Messaging.Tests.csproj" />
+    <Project Path="tests/Moderato.Mail.Smtp.Tests/Moderato.Mail.Smtp.Tests.csproj" />
+    <Project Path="tests/Moderato.Mail.Templates.Tests/Moderato.Mail.Templates.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
     <Project Path="tests/Moderato.Migrations.Tests/Moderato.Migrations.Tests.csproj" />
     <Project Path="tests/Moderato.Notifications.Messaging.Tests/Moderato.Notifications.Messaging.Tests.csproj" />
@@ -164,6 +172,8 @@
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Tests/Moderato.Modules.Files.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files/Moderato.Modules.Files.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.AccountMail.Tests/Moderato.Modules.Identity.AccountMail.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.AccountMail/Moderato.Modules.Identity.AccountMail.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts.Tests/Moderato.Modules.Identity.Contracts.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />

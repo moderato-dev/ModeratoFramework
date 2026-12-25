@@ -1,0 +1,18 @@
+#nullable enable
+const Moderato.Mail.Smtp.SmtpOptions.SectionName = "Moderato:Mail:Smtp" -> string!
+Moderato.Mail.Smtp.SmtpMailServiceCollectionExtensions
+Moderato.Mail.Smtp.SmtpOptions
+Moderato.Mail.Smtp.SmtpOptions.Host.get -> string!
+Moderato.Mail.Smtp.SmtpOptions.Host.set -> void
+Moderato.Mail.Smtp.SmtpOptions.IsDevCatcher.get -> bool
+Moderato.Mail.Smtp.SmtpOptions.IsDevCatcher.set -> void
+Moderato.Mail.Smtp.SmtpOptions.Password.get -> string?
+Moderato.Mail.Smtp.SmtpOptions.Password.set -> void
+Moderato.Mail.Smtp.SmtpOptions.Port.get -> int
+Moderato.Mail.Smtp.SmtpOptions.Port.set -> void
+Moderato.Mail.Smtp.SmtpOptions.Security.get -> MailKit.Security.SecureSocketOptions
+Moderato.Mail.Smtp.SmtpOptions.Security.set -> void
+Moderato.Mail.Smtp.SmtpOptions.SmtpOptions() -> void
+Moderato.Mail.Smtp.SmtpOptions.UserName.get -> string?
+Moderato.Mail.Smtp.SmtpOptions.UserName.set -> void
+static Moderato.Mail.Smtp.SmtpMailServiceCollectionExtensions.AddModeratoMailSmtp(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration, System.Action<Moderato.Mail.Smtp.SmtpOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
