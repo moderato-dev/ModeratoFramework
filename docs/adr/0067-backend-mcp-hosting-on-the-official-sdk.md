@@ -2,7 +2,7 @@
 
 Accepted · backend · 2026-12-23
 
-Amendment 2026-12-25: a critical action has no tool, a link into the app instead (#259); a call is audited before it runs (#308)
+Amendment 2026-12-25: a critical action has no tool, a link into the app instead (#259); a call is audited before it runs (#308); the tool list is a committed contract (#309)
 
 ## Context
 - AI products (Claude Code, claude.ai, Codex) use an app through MCP, over the internet (#305).
@@ -18,6 +18,7 @@ Amendment 2026-12-25: a critical action has no tool, a link into the app instead
 - Every call is audited in the module of the tool, before the use case runs; no audit, no call. What the client says about itself (the AI model) is recorded, never trusted.
 - A critical action stays in the app: the use case is marked `[OnlyInApp]`, has no tool and takes no access token. The client app decides which. A tool may answer with a link to the page. Stronger sign-in for an AI: later (#424).
 - An error is text, not structured content: clients check structured content against the output schema of the tool.
+- The tool list of an endpoint (names, parameters, descriptions) is committed and compared by a test: a rename breaks what users approved. The app sets how many tools and characters an AI may have to read; no default.
 - Modules register their tools explicitly. The client app chooses the address (under the tenant, an own host, or one for the whole app) and how tools are grouped into endpoints (#306); no default.
 
 |Use|Later (#311, #312)|Do not use|

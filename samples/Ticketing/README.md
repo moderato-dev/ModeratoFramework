@@ -48,6 +48,8 @@ The cookie BFF: `builder.AddModeratoBff()` in `Program.cs`; bearer tokens only (
   after a restart (`ICurrentUser.UserId`, the customer of an order). The app manages the roles (`ManageRoles`, `/api/moderato/identity`): who signs in first is `viewer`,
   the address named at the creation of a tenant is its `admin`. No screens yet (#99, #442). Reservations cancels the unpaid orders of a user without any role left.
 - Organisations (`Moderato.Modules.Tenants`): in the database; `seed` creates the two of the demo and the platform administrator (`petra`). Screens: `@moderato-dev/module-tenants`.
+- AI clients: `claude mcp add --transport http ticketing https://localhost:7180/mcp`; the user signs in and gives consent. Tools: `PerformanceTools`
+  (Catalog, read only). The app is its own authorization server; outside Development and Testing it needs certificates (`UseKeyVaultCertificates`).
 - Locally: the fake OpenID Connect provider (`tools/FakeOidc`, ADR-0036; no Keycloak): the real code flow + PKCE, no passwords,
   a button per persona of `personas.json` (`{ id, name, tenant, tenantId, email }`; `id` → `sub`, `tenantId` → `tenant_id`).
 

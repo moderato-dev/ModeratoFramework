@@ -62,6 +62,9 @@ internal sealed class AppSchema
 
         problems.AddRange(UserScopeProblems(answers));
 
+        if (IsTrue(answers["mcp"]) && !IsTrue(answers["singleTenant"]) && !HasAppUsers(answers))
+            problems.Add("mcp: needs the app's own users: --user-scope per-tenant with --auth fake or oidc");
+
         problems.AddRange(Properties
             .Where(p => !p.AppliesTo(answers) && answers[p.Name] is { } value && !JsonNode.DeepEquals(value, p.Default))
             .Select(p => $"{p.Name}: leave it out, {p.Unless} is true"));
@@ -75,6 +78,13 @@ internal sealed class AppSchema
 
         return problems;
     }
+
+    private static bool IsTrue(JsonNode? answer) =>
+        answer is JsonValue value && value.TryGetValue<bool>(out var isTrue) && isTrue;
+
+    private static bool HasAppUsers(JsonObject answers) =>
+        (string?)answers["userScope"] == "per-tenant" && (string?)answers["auth"] is ("fake" or "oidc")
+        && (string?)answers["apiAuth"] != "bearer";
 
     private static IEnumerable<string> UserScopeProblems(JsonObject answers)
     {

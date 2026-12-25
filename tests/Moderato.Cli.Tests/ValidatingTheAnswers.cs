@@ -62,6 +62,27 @@ public sealed class ValidatingTheAnswers
     }
 
     [Theory]
+    [InlineData("fake")]
+    [InlineData("oidc")]
+    public void AI_clients_use_an_app_that_keeps_its_users(string auth) =>
+        Assert.Empty(
+            Validate($$"""{ "name": "Ticketing", "auth": "{{auth}}", "userScope": "per-tenant", "mcp": true }"""));
+
+    [Theory]
+    [InlineData("""{ "name": "Ticketing", "auth": "fake", "mcp": true }""")]
+    [InlineData("""{ "name": "Ticketing", "auth": "local", "mcp": true }""")]
+    public void AI_clients_need_the_users_of_the_app(string answers) =>
+        Assert.Equal(
+            ["mcp: needs the app's own users: --user-scope per-tenant with --auth fake or oidc"],
+            Validate(answers));
+
+    [Fact]
+    public void A_single_tenant_app_has_no_choice_for_AI_clients_yet() =>
+        Assert.Equal(
+            ["mcp: leave it out, singleTenant is true"],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true, "mcp": true }"""));
+
+    [Theory]
     [InlineData("Contoso")]
     [InlineData("contoso,")]
     [InlineData("1contoso")]

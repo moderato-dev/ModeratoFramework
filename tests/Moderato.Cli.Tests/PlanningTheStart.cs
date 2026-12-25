@@ -67,6 +67,18 @@ public sealed class PlanningTheStart
     }
 
     [Fact]
+    public void AI_clients_are_an_option_of_the_template_that_is_left_out_unless_chosen()
+    {
+        const string app = """{ "name": "Ticketing", "auth": "fake", "userScope": "per-tenant" }""";
+
+        Assert.DoesNotContain("--mcp", Plan(app)[1], StringComparison.Ordinal);
+        Assert.Contains(
+            "--mcp",
+            Plan(app.Replace(" }", ", \"mcp\": true }", StringComparison.Ordinal))[1],
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_tenants_become_the_tenants_option_of_the_template()
     {
         var plan = Plan("""{ "name": "Ticketing", "auth": "fake", "tenants": "contoso,fabrikam" }""");

@@ -16,10 +16,10 @@ public sealed class AskingForMissingValues
     public void Only_the_missing_asked_values_are_prompted_in_schema_order()
     {
         // Given: name and worker. Asked: description, jobs, messaging, hosting, auth, apiAuth, singleTenant,
-        // tenants, tenantResolvers, tenantCatalog, userScope, languages, timeZone, tickets, ticketKey, modules.
+        // tenants, tenantResolvers, tenantCatalog, userScope, mcp, languages, timeZone, tickets, ticketKey, modules.
         var (answers, shown) = Ask(
             """{ "name": "Ticketing", "worker": true }""",
-            "Help desk.\nhangfire\n\ncontainer-apps\nfake\n\n\n\npath\ndatabase\nper-tenant\n\n\n\n");
+            "Help desk.\nhangfire\n\ncontainer-apps\nfake\n\n\n\npath\ndatabase\nper-tenant\ny\n\n\n\n");
 
         Assert.DoesNotContain(
             "name",
@@ -29,6 +29,7 @@ public sealed class AskingForMissingValues
         Assert.Equal("fake", (string?)answers["auth"]);
         Assert.Equal("path", (string?)answers["tenantResolvers"]);
         Assert.Equal(("database", "per-tenant"), ((string?)answers["tenantCatalog"], (string?)answers["userScope"]));
+        Assert.True((bool)answers["mcp"]!);
         Assert.True((bool)answers["worker"]!);
         Assert.Equal(("hangfire", "inprocess"), ((string?)answers["jobs"], (string?)answers["messaging"]));
         Assert.Equal("", (string?)answers["localFeed"]);

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Modularity;
 using static Moderato.AspNetCore.Mcp.Tests.UsingToolsWithPermissions;
 
 namespace Moderato.AspNetCore.Mcp.Tests;
@@ -77,4 +79,22 @@ public sealed class ChoosingTheEndpoints
 
     private static async Task<string> FindAccountsAsync(McpClient client) =>
         TextOf(await client.CallToolAsync("find_accounts", cancellationToken: Cancel));
+
+    [Fact]
+    public async Task An_app_without_tools_starts_with_an_endpoint_for_every_module()
+    {
+        await using var app = await TestApp.StartAsync(
+            app => app.MapModeratoMcp("/mcp", mcp => mcp.AddModules()),
+            builder => builder.Services.AddSingleton<IModuleRegistry>(new NoModules()));
+
+        await using var client = await app.ConnectAsync();
+
+        Assert.Null(client.ServerCapabilities.Tools);
+        Assert.Empty(McpCatalog.ToolsOf(app.Services, "/mcp"));
+    }
+
+    private sealed class NoModules : IModuleRegistry
+    {
+        public IReadOnlyList<IModule> Modules => [];
+    }
 }

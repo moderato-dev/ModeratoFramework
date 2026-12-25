@@ -51,6 +51,7 @@ internal sealed class InterleavingAccountRepository(
 protected override void ConfigureHost(ModuleHostBuilder builder) => builder
     .WithTenants(Acme, Globex)
     .WithCultures("en", "nl")
+    .WithMcp() // the tools on /mcp, as the host maps them; only in an app with MCP
     .WithSetting(
         ConfigurationPath.Combine(
             ModeratoHttpClientOptions.SectionName,

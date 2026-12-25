@@ -7,11 +7,14 @@ public static class HostSettings
 {
     public const string ConnectionStringsSection = "ConnectionStrings";
     public const string AuditConnectionStringName = "Audit";
+    public const string AuthorizationServerConnectionStringName = "AuthorizationServer";
     public const string IdentityConnectionStringName = "Identity";
     public const string SettingsConnectionStringName = "Settings";
     public const string JobsConnectionStringName = "Jobs";
     public const string TenantsConnectionStringName = "Tenants";
     public const string DefaultConnectionStringName = "Default";
+
+    public const string McpEndpoint = "/mcp";
 
     public static readonly string FakePspWebhookSecretKey = ConfigurationPath.Combine(
         FakePspOptions.Section,

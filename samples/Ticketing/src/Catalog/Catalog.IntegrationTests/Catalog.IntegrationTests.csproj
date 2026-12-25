@@ -21,6 +21,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Moderato.Layer.Testing" />
+    <PackageReference Include="Moderato.Testing.Integration.Mcp" />
     <ProjectReference Include="../../Ticketing.Host/Ticketing.Host.csproj" />
     <!-- The fixture migrates each test database with the Migrator's own code. -->
     <ProjectReference Include="../../Ticketing.Migrator/Ticketing.Migrator.csproj" />

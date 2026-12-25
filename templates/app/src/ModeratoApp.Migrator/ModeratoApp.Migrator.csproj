@@ -16,6 +16,9 @@
     <!--#if (authLocal || appUsers) -->
     <PackageReference Include="Moderato.Modules.Identity.Migrations" />
     <!--#endif -->
+    <!--#if (aiClients) -->
+    <PackageReference Include="Moderato.Modules.AuthorizationServer.Migrations" />
+    <!--#endif -->
     <!--#if (tenantDb) -->
     <PackageReference Include="Moderato.Modules.Tenants.Migrations" />
     <!--#endif -->

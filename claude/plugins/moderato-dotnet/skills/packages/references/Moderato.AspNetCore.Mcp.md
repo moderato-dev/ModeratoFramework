@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Mcp
 
-Status: endpoints, tools and resources with a permission, answers and errors, paging, annotations, progress, links into the app, audit and metrics per call. Not yet: contract tests (#309), template option (#310).
+Status: endpoints, tools and resources with a permission, answers and errors, paging, annotations, progress, links into the app, audit and metrics per call. Not yet: prompts, questions to the user (#311).
 
 Lets AI clients (Claude, Codex) use the app over MCP, on the official C# SDK (ADR-0067): Streamable HTTP, no sessions. Opt-in (ADR-0063). Clients connect through [Moderato.Modules.AuthorizationServer](Moderato.Modules.AuthorizationServer.md).
 
@@ -9,32 +9,57 @@ Lets AI clients (Claude, Codex) use the app over MCP, on the official C# SDK (AD
 2. Host: `builder.AddModeratoMcp();` and, after `app.UseModerato()`, one `MapModeratoMcp` per endpoint.
 
 ## Use
+A tool is a thin adapter to one use case, with the attributes of the SDK, in the Api project next to the endpoints:
+<!-- snippet: account-tools -->
 ```csharp
-// using Moderato.AspNetCore.Mcp;   also for WithArgument and ToResource below
-// Module: a tool is a thin adapter to one use case; attributes of the SDK
+// Banking.Api/Accounts/AccountTools.cs — A tool is a thin adapter to one use case, the one its endpoint calls too: no rule of its own.
 [McpServerToolType]
 public sealed class AccountTools(
-    FindAccountsHandler findAccounts
+    CustomerAccountsHandler customerAccounts,
+    OpenAccountHandler openAccount
 )
 {
-    [McpServerTool, Description("Finds accounts by name or number.")]
+    [McpServerTool]
+    [Description("Lists the accounts of one customer, oldest first.")]
     [Authorize(Policy = BankingPermissions.AccountsRead)]
-    public Task<PagedResult<AccountItem>> FindAccounts(FindAccountsQuery query, CancellationToken cancellationToken) =>
-        findAccounts.HandleAsync(query, cancellationToken);
-}
+    public Task<Result<PagedResult<AccountListItem>, CustomerErrors.NotFound>> FindAccounts(
+        CustomerId customerId,
+        CustomerAccountsQuery query,
+        CancellationToken cancellationToken) =>
+        customerAccounts.HandleAsync(customerId, query, cancellationToken);
 
-public sealed class BankingModule : IModule, IModuleWithMcp
-{
-    public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<AccountTools>().AddResources<AccountDocuments>();
+    [McpServerTool]
+    [Description("Opens an account for a customer. A customer has a maximum number of open accounts.")]
+    [Authorize(Policy = BankingPermissions.AccountsOpen)]
+    public Task<Result<OpenAccountResponse, OpenAccountError>> OpenAccount(
+        CustomerId customerId,
+        OpenAccountRequest request,
+        CancellationToken cancellationToken) =>
+        openAccount.HandleAsync(customerId, request, cancellationToken)
+            .WithArgument(error => error is AccountErrors.InvalidName ? "request.name" : null);
 }
-
-// Host: what is where; nothing is on an endpoint until it says so
-app.UseModerato();
-app.MapModeratoMcp("/mcp", mcp => mcp.AddModules());                      // everything of every module
+```
+The module names its tools (`IModuleWithMcp`):
+<!-- snippet: module-tools -->
+```csharp
+// Banking.Module/BankingModule.cs
+public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<AccountTools>();
+```
+The host chooses what is where; nothing is on an endpoint until it says so:
+<!-- snippet: host-mcp -->
+```csharp
+// Banking.Host/Program.cs — AI clients (Claude, Codex) call the tools of the modules as a user of the app; no line, no way in (ADR-0063).
+builder.AddModeratoMcp();
+// …
+app.MapModeratoMcp(HostSettings.McpEndpoint, mcp => mcp.AddModules());   // after app.UseModerato()
+```
+```csharp
 app.MapModeratoMcp("/mcp/support", mcp => mcp
     .AddModule<SupportModule>()                                           // one module
-    .AddModule<BankingModule>("find_accounts", "get_account"));           // some tools or resources of another
+    .AddModule<BankingModule>("find_accounts", "open_account"));          // some tools or resources of another
 ```
+- The name comes from the method: `FindAccounts` → `find_accounts`. Say in the description what the user gets and the rules the AI must know; name a parameter so it needs no description.
+- New app: `moderato-app --mcp`. A tool for a use case: [new-feature](../../new-feature/SKILL.md).
 
 ## Address
 |You want|Map|Tenant|
@@ -52,14 +77,6 @@ No default: the app chooses the address and the tools. With a host of its own `/
 - `[AllowAnonymous]` on a tool: everyone who may use the endpoint, thus still a token.
 
 ## Answers
-```csharp
-[McpServerTool, Description("Opens an account for a customer.")]
-[Authorize(Policy = BankingPermissions.AccountsOpen)]
-public Task<Result<AccountOpened, OpenAccountError>> OpenAccount(CustomerId customerId, OpenAccountRequest request,
-    CancellationToken cancellationToken) =>
-    openAccount.HandleAsync(customerId, request, cancellationToken)
-        .WithArgument(error => error switch { AccountErrors.InvalidName => "request.name", _ => null });
-```
 |The tool returns|The client gets|
 |-|-|
 |A value, or a `Result` with one|The value as text and as structured content; its type is the output schema|
@@ -69,7 +86,7 @@ public Task<Result<AccountOpened, OpenAccountError>> OpenAccount(CustomerId cust
 |`string`, or content of the SDK|As is, no schema|
 
 - `rule`: the translated error; `solution`: what to do, by error kind (`locales/*.json`, reworded in the app's overlay). `code` and `parameters`: as in [Problem Details](Moderato.AspNetCore.ProblemDetails.md).
-- `field`: `WithArgument` names it, only where an error is about one argument. Without it return the result of the use case as it is.
+- `field`: `WithArgument` (as `ToResource`: `using Moderato.AspNetCore.Mcp;`) names it, only where an error is about one argument. Without it return the result of the use case as it is.
 - Arguments are checked before the tool runs, all at once: unknown, missing, wrong type, invalid value object, data annotations (also the maximum page size).
 - A list is a `PagedResult<T>` with a `PageRequest` parameter; another list type, or a page without that parameter, stops the start. A short fixed list: wrap it in a record. Never cut an answer without saying so.
 - JSON as the app's API (`ConfigureHttpJsonOptions`), typed IDs as their value.
@@ -110,38 +127,23 @@ public Task<string> Statement(AccountId accountId, CancellationToken cancellatio
 - Progress: a parameter `IProgress<ProgressNotificationValue>`; it reaches clients that ask for it, during the call.
 
 ## Audit, metrics and traces
-Every call to a tool is recorded in the audit of the module of that tool, before the use case runs: a call that cannot be recorded does not happen.
-|Key|When|
-|-|-|
-|`audit.mcp.tool-called` `{tool}`|The caller may use the tool; also when the use case then fails|
-|`audit.mcp.tool-refused` `{tool}`|No permission|
-
-- User, application (client ID), channel `mcp`, tenant, unit and trace are on the record, as on every other. Category `custom`: read with the module's right for changes.
-- From a call to what it changed: the `parentScopeId` of the call is the `scopeId` of the changes, or their `parentScopeId` when the handler begins a scope. The `scopeId` of the call is only its own. All share the `traceId`.
-- AI model: extension `aiModel`, when the client names it in the `_meta` of the call (key `gen_ai.request.model`, or `mcp.AiModelMetaKey`). There is no standard for it, and which products send it is not verified. A claim of the client: never give rights on it.
-- A module with tools and without audit: the host does not start, until it chooses `builder.AddModeratoMcp(mcp => mcp.WithoutAudit("support"))`.
-- Reads of a resource are not recorded: offer sensitive data as a tool.
-
-|Meter `Moderato.Mcp`|What|
-|-|-|
-|`moderato.mcp.tool.calls` · `.errors`|Calls · those that did not succeed|
-|`moderato.mcp.tool.duration` · `.answer_size`|Seconds · bytes the AI has to read|
-
-- Tags: `mcp.tool`, `mcp.application`, `mcp.outcome` (`done`, `failed`, `refused`, `error`, `cancelled`). No user or tenant. With `McpClientPolicy.All` every unknown client is an application of its own.
-- One trace per call: request → the SDK's span → use case. A client that names a trace of its own is linked, and the use case stays in the trace of the request.
-- [Moderato.ServiceDefaults](Moderato.ServiceDefaults.md) collects both; names in `McpTelemetry`.
+Every call is recorded in the audit of the tool's module before the use case runs, counted and timed: [Moderato.AspNetCore.Mcp.Calls.md](Moderato.AspNetCore.Mcp.Calls.md). A module with tools and without audit stops the start, until the host chooses `WithoutAudit("support")`.
 
 ## Behaviour
 |Case|Result|
 |-|-|
 |Channel in the audit and `ICurrentOrigin`|`mcp`|
 |Tool without `[Authorize]` or `[AllowAnonymous]` · permission no module declares|The host does not start|
-|Two tools with one name on one endpoint · unknown name in `AddModule<T>("…")` · module not installed · endpoint without tools|The host does not start|
+|Two tools with one name on one endpoint · unknown name in `AddModule<T>("…")` · module not installed · endpoint that names no module|The host does not start|
+|`AddModules()` while no module has tools yet|The host starts, with a warning|
 |`WithTools<T>()` on the SDK's builder|The host does not start: name the tool in a module|
 |Tool class|One instance per call, services from the request|
 |OpenAPI document|MCP endpoints are not in it|
 
 `AddModeratoMcp()` returns the SDK's `IMcpServerBuilder`, for its own options and filters. Not used: sessions, subscriptions, sampling, roots, MCP logging (ADR-0067).
+
+## Tests
+[Moderato.Testing.Integration.Mcp](Moderato.Testing.Integration.Mcp.md): MCP client in memory, the committed list of tools, its budget. Convention test: `ToolsAreThinAdapters()`.
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · ADR-0067 · ADR-0066 · ADR-0063
