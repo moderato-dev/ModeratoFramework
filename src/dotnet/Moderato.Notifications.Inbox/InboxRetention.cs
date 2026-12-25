@@ -4,7 +4,7 @@ namespace Moderato.Notifications.Inbox;
 
 /// <summary>Deletes items older than the retention. The app runs it from a job, for example daily.</summary>
 public sealed class InboxRetention(
-    IInboxStore store,
+    INotificationInboxStore store,
     IOptions<InboxOptions> options
 )
 {

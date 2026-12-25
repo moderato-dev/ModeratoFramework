@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
 import { deviceId } from './device.js';
 import { defaultInboxPath, inboxApi } from './inbox-api.js';
 
@@ -13,6 +13,7 @@ export function useInboxState(path = defaultInboxPath) {
   return useQuery({
     queryKey: ['moderato', 'inbox', path, 'state'],
     queryFn: api.state,
+    throwOnError: false,
     refetchInterval: (query) =>
       (query.state.data?.pollIntervalSeconds ?? firstIntervalSeconds) * 1000,
   });
@@ -22,13 +23,24 @@ export function useInboxState(path = defaultInboxPath) {
 export function useInbox(isArchived: boolean, path = defaultInboxPath) {
   const api = useMemo(() => inboxApi(path), [path]);
   const queryClient = useQueryClient();
-  const [take, setTake] = useState(pageSize);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['moderato', 'inbox', path] });
-  const list = useQuery({
-    queryKey: ['moderato', 'inbox', path, 'list', isArchived, take],
-    queryFn: () => api.list(isArchived, take),
-    refetchInterval: false,
+  const list = useInfiniteQuery({
+    queryKey: ['moderato', 'inbox', path, 'list', isArchived],
+    queryFn: ({ pageParam }) => api.list(isArchived, pageParam, pageSize),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) =>
+      last.hasMore ? pages.reduce((count, page) => count + page.items.length, 0) : undefined,
+    throwOnError: false,
   });
+  // The popover keeps the list mounted: when the polled count changes, ask for the list again.
+  const unread = useInboxState(path).data?.unreadCount;
+  const seen = useRef(unread);
+  useEffect(() => {
+    if (seen.current !== unread) {
+      seen.current = unread;
+      void queryClient.invalidateQueries({ queryKey: ['moderato', 'inbox', path, 'list'] });
+    }
+  }, [unread, path, queryClient]);
   const markRead = useMutation({
     mutationFn: (id: string) => api.markRead(id, deviceId()),
     onSuccess: refresh,
@@ -40,11 +52,13 @@ export function useInbox(isArchived: boolean, path = defaultInboxPath) {
   const archive = useMutation({ mutationFn: api.archive, onSuccess: refresh });
   return {
     list,
+    items: list.data?.pages.flatMap((page) => page.items),
+    hasMore: list.hasNextPage,
     markRead,
     markAllRead,
     archive,
     showMore: () => {
-      setTake((current) => current + pageSize);
+      void list.fetchNextPage();
     },
   };
 }

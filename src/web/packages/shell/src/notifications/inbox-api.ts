@@ -36,8 +36,8 @@ const post = (url: string, device?: string) =>
 
 export const inboxApi = (path: string) => ({
   state: () => appFetch<InboxState>(`${path}/state`),
-  list: (isArchived: boolean, take: number) =>
-    appFetch<InboxPage>(`${path}?archived=${isArchived}&take=${take}`),
+  list: (isArchived: boolean, skip: number, take: number) =>
+    appFetch<InboxPage>(`${path}?archived=${isArchived}&skip=${skip}&take=${take}`),
   markRead: (id: string, device: string) => post(`${path}/${id}/read`, device),
   markAllRead: (device: string) =>
     appFetch<number>(`${path}/read-all`, {

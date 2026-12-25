@@ -20,12 +20,12 @@ internal sealed class InboxApp : IAsyncDisposable
     {
         _app = app;
         Client = app.GetTestClient();
-        Store = app.Services.GetRequiredService<InMemoryInboxStore>();
+        Store = app.Services.GetRequiredService<InMemoryNotificationInboxStore>();
     }
 
     public HttpClient Client { get; }
 
-    public InMemoryInboxStore Store { get; }
+    public InMemoryNotificationInboxStore Store { get; }
 
     public static async Task<InboxApp> StartAsync()
     {
@@ -34,8 +34,8 @@ internal sealed class InboxApp : IAsyncDisposable
         builder.Services.AddAuthorization();
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddHttpContextAccessor();
-        builder.Services.AddSingleton<InMemoryInboxStore>();
-        builder.Services.AddSingleton<IInboxStore>(p => p.GetRequiredService<InMemoryInboxStore>());
+        builder.Services.AddSingleton<InMemoryNotificationInboxStore>();
+        builder.Services.AddSingleton<INotificationInboxStore>(p => p.GetRequiredService<InMemoryNotificationInboxStore>());
         builder.Services.AddScoped<ITenantContext, HeaderTenant>();
         builder.Services.AddModeratoNotificationInbox(o =>
         {

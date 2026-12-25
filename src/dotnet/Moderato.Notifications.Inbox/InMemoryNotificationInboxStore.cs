@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 namespace Moderato.Notifications.Inbox;
 
 /// <summary>Keeps the inbox in memory: for development and tests. It loses everything at a restart.</summary>
-public sealed class InMemoryInboxStore : IInboxStore
+public sealed class InMemoryNotificationInboxStore : INotificationInboxStore
 {
     private readonly ConcurrentDictionary<Guid, InboxItem> _items = new();
 

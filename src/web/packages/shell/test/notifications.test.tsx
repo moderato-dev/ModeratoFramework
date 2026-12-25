@@ -11,11 +11,14 @@ interface Item {
   readOnDevice: string | null;
 }
 
-function setup({ failList = false, pollIntervalSeconds = 60 } = {}) {
+function setup({ failList = false, failState = false, pollIntervalSeconds = 60, extra = 0 } = {}) {
   const items: Item[] = [
     { id: 'a', isRead: false, isArchived: false, readOnDevice: null },
     { id: 'b', isRead: false, isArchived: false, readOnDevice: null },
   ];
+  for (let n = 0; n < extra; n++) {
+    items.push({ id: `x${n}`, isRead: true, isArchived: false, readOnDevice: null });
+  }
   const calls: { method: string; path: string; body: string }[] = [];
   const toResponse = (item: Item) => ({
     id: item.id,
@@ -36,6 +39,9 @@ function setup({ failList = false, pollIntervalSeconds = 60 } = {}) {
     calls.push({ method: request.method, path: url.pathname, body });
     const path = url.pathname.replace('/api/notifications', '');
     if (request.method === 'GET' && path === '/state') {
+      if (failState) {
+        return Response.json({ title: 'x' }, { status: 500 });
+      }
       return Response.json({
         unreadCount: items.filter((i) => !i.isRead && !i.isArchived).length,
         pollIntervalSeconds,
@@ -46,9 +52,12 @@ function setup({ failList = false, pollIntervalSeconds = 60 } = {}) {
         return Response.json({ title: 'x' }, { status: 500 });
       }
       const archived = url.searchParams.get('archived') === 'true';
+      const skip = Number(url.searchParams.get('skip') ?? 0);
+      const take = Number(url.searchParams.get('take') ?? 20);
+      const all = items.filter((i) => i.isArchived === archived);
       return Response.json({
-        items: items.filter((i) => i.isArchived === archived).map(toResponse),
-        hasMore: false,
+        items: all.slice(skip, skip + take).map(toResponse),
+        hasMore: skip + take < all.length,
       });
     }
     if (path === '/read-all') {
@@ -144,11 +153,34 @@ describe('The notification bell', () => {
       },
       { timeout: 4000 },
     );
+    expect(await screen.findByTestId('inbox-item-c')).toBeTruthy();
+  });
+
+  it('loads the next page with skip when more is asked for', async () => {
+    const { calls } = setup({ extra: 25 });
+    expect(await screen.findByTestId('inbox-item-a')).toBeTruthy();
+    expect(screen.queryByTestId('inbox-item-x19')).toBeNull();
+
+    await userEvent.click(await screen.findByTestId('inbox-more'));
+
+    expect(await screen.findByTestId('inbox-item-x24')).toBeTruthy();
+    expect(screen.getByTestId('inbox-item-a')).toBeTruthy();
+    expect(calls.some((c) => c.method === 'GET' && c.path === '/api/notifications')).toBe(true);
+    expect(screen.queryByTestId('inbox-more')).toBeNull();
+  });
+
+  it('keeps the bell and the list when the state cannot be loaded', async () => {
+    setup({ failState: true });
+
+    expect(await screen.findByTestId('inbox-item-a')).toBeTruthy();
+    expect(screen.queryByTestId('problem')).toBeNull();
   });
 
   it('shows the problem when the list cannot be loaded', async () => {
     setup({ failList: true });
 
     expect(await screen.findByTestId('problem')).toBeTruthy();
+    expect(screen.getByTestId('notification-unread-count')).toBeTruthy();
+    expect(screen.getByTestId('inbox-toggle-archive')).toBeTruthy();
   });
 });

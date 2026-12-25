@@ -1,25 +1,25 @@
 #nullable enable
-Moderato.Notifications.Inbox.IInboxStore
-Moderato.Notifications.Inbox.IInboxStore.AddAsync(Moderato.Notifications.Inbox.InboxItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Moderato.Notifications.Inbox.IInboxStore.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.DateTimeOffset at, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Notifications.Inbox.IInboxStore.DeleteCreatedBeforeAsync(System.DateTimeOffset cutoff, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
-Moderato.Notifications.Inbox.IInboxStore.IsHandledAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Notifications.Inbox.IInboxStore.ListAsync(Moderato.Notifications.Inbox.InboxQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
-Moderato.Notifications.Inbox.IInboxStore.MarkAllReadAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
-Moderato.Notifications.Inbox.IInboxStore.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Notifications.Inbox.IInboxStore.UnreadCountAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
-Moderato.Notifications.Inbox.InMemoryInboxStore
-Moderato.Notifications.Inbox.InMemoryInboxStore.AddAsync(Moderato.Notifications.Inbox.InboxItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-Moderato.Notifications.Inbox.InMemoryInboxStore.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.DateTimeOffset at, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Notifications.Inbox.InMemoryInboxStore.DeleteCreatedBeforeAsync(System.DateTimeOffset cutoff, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
-Moderato.Notifications.Inbox.InMemoryInboxStore.InMemoryInboxStore() -> void
-Moderato.Notifications.Inbox.InMemoryInboxStore.IsHandledAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Notifications.Inbox.InMemoryInboxStore.ListAsync(Moderato.Notifications.Inbox.InboxQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
-Moderato.Notifications.Inbox.InMemoryInboxStore.MarkAllReadAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
-Moderato.Notifications.Inbox.InMemoryInboxStore.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Notifications.Inbox.InMemoryInboxStore.UnreadCountAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.INotificationInboxStore
+Moderato.Notifications.Inbox.INotificationInboxStore.AddAsync(Moderato.Notifications.Inbox.InboxItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Inbox.INotificationInboxStore.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.DateTimeOffset at, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.INotificationInboxStore.DeleteCreatedBeforeAsync(System.DateTimeOffset cutoff, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.INotificationInboxStore.IsHandledAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.INotificationInboxStore.ListAsync(Moderato.Notifications.Inbox.InboxQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
+Moderato.Notifications.Inbox.INotificationInboxStore.MarkAllReadAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.INotificationInboxStore.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.INotificationInboxStore.UnreadCountAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.AddAsync(Moderato.Notifications.Inbox.InboxItem! item, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.DateTimeOffset at, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.DeleteCreatedBeforeAsync(System.DateTimeOffset cutoff, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.InMemoryNotificationInboxStore() -> void
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.IsHandledAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.ListAsync(Moderato.Notifications.Inbox.InboxQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.MarkAllReadAsync(string! userId, System.Guid? tenantId, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, Moderato.Notifications.Inbox.InboxRead! read, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.Inbox.InMemoryNotificationInboxStore.UnreadCountAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Moderato.Notifications.Inbox.InboxChannel
-Moderato.Notifications.Inbox.InboxChannel.InboxChannel(Moderato.Notifications.Inbox.IInboxStore! store) -> void
+Moderato.Notifications.Inbox.InboxChannel.InboxChannel(Moderato.Notifications.Inbox.INotificationInboxStore! store) -> void
 Moderato.Notifications.Inbox.InboxChannel.Key.get -> string!
 Moderato.Notifications.Inbox.InboxChannel.NameKey.get -> string!
 Moderato.Notifications.Inbox.InboxChannel.SendAsync(Moderato.Notifications.Abstractions.NotificationDelivery! delivery, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
@@ -100,12 +100,12 @@ Moderato.Notifications.Inbox.InboxRead.Device.init -> void
 Moderato.Notifications.Inbox.InboxRead.Equals(Moderato.Notifications.Inbox.InboxRead? other) -> bool
 Moderato.Notifications.Inbox.InboxRead.InboxRead(System.DateTimeOffset At, string! Device) -> void
 Moderato.Notifications.Inbox.InboxRetention
-Moderato.Notifications.Inbox.InboxRetention.InboxRetention(Moderato.Notifications.Inbox.IInboxStore! store, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Inbox.InboxOptions!>! options) -> void
+Moderato.Notifications.Inbox.InboxRetention.InboxRetention(Moderato.Notifications.Inbox.INotificationInboxStore! store, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Inbox.InboxOptions!>! options) -> void
 Moderato.Notifications.Inbox.InboxRetention.RunAsync(System.DateTimeOffset now, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Moderato.Notifications.Inbox.InboxService
 Moderato.Notifications.Inbox.InboxService.ArchiveAsync(string! userId, System.Guid? tenantId, System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Notifications.Inbox.InboxService.GetStateAsync(string! userId, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxState!>!
-Moderato.Notifications.Inbox.InboxService.InboxService(Moderato.Notifications.Inbox.IInboxStore! store, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Inbox.InboxOptions!>! options, System.TimeProvider! time) -> void
+Moderato.Notifications.Inbox.InboxService.InboxService(Moderato.Notifications.Inbox.INotificationInboxStore! store, Microsoft.Extensions.Options.IOptions<Moderato.Notifications.Inbox.InboxOptions!>! options, System.TimeProvider! time) -> void
 Moderato.Notifications.Inbox.InboxService.ListAsync(string! userId, System.Guid? tenantId, bool isArchived, int skip, int take, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Notifications.Inbox.InboxPage!>!
 Moderato.Notifications.Inbox.InboxService.MarkAllReadAsync(string! userId, System.Guid? tenantId, string! device, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Moderato.Notifications.Inbox.InboxService.MarkReadAsync(string! userId, System.Guid? tenantId, System.Guid id, string! device, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!

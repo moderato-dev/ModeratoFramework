@@ -1,7 +1,7 @@
 namespace Moderato.Notifications.Inbox;
 
 internal sealed class InboxReadState(
-    IInboxStore store
+    INotificationInboxStore store
 ) : INotificationReadState
 {
     public Task<bool> IsReadAsync(Guid notificationId, CancellationToken cancellationToken) =>

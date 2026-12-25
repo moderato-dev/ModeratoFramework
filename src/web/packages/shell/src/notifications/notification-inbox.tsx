@@ -11,7 +11,7 @@ export function NotificationInbox({ path = defaultInboxPath }: { path?: string }
   const { notifications } = useShell().messages;
   const [isArchived, setIsArchived] = useState(false);
   const inbox = useInbox(isArchived, path);
-  const { data } = inbox.list;
+  const { items } = inbox;
   const failure =
     inbox.list.error ?? inbox.markRead.error ?? inbox.markAllRead.error ?? inbox.archive.error;
   return (
@@ -42,13 +42,13 @@ export function NotificationInbox({ path = defaultInboxPath }: { path?: string }
       </Stack>
       {failure ? <ProblemAlert error={failure} /> : null}
       {inbox.list.isPending ? <Spinner label={notifications.title} /> : null}
-      {data?.items.length === 0 ? (
+      {items?.length === 0 ? (
         <EmptyState
           testId="inbox-empty"
           title={isArchived ? notifications.emptyArchive : notifications.empty}
         />
       ) : null}
-      {data?.items.map((item) => (
+      {items?.map((item) => (
         <InboxEntry
           key={item.id}
           item={item}
@@ -60,7 +60,7 @@ export function NotificationInbox({ path = defaultInboxPath }: { path?: string }
           }}
         />
       ))}
-      {data?.hasMore ? (
+      {inbox.hasMore ? (
         <Button size="sm" variant="ghost" testId="inbox-more" onPress={inbox.showMore}>
           {notifications.loadMore}
         </Button>

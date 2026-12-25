@@ -4,7 +4,7 @@ namespace Moderato.Notifications.Inbox;
 
 /// <summary>What a user does with the inbox: look, read, archive. Reads keep when and on which device.</summary>
 public sealed class InboxService(
-    IInboxStore store,
+    INotificationInboxStore store,
     IOptions<InboxOptions> options,
     TimeProvider time
 )

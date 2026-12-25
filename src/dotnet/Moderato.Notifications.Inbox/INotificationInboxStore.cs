@@ -1,7 +1,7 @@
 namespace Moderato.Notifications.Inbox;
 
 /// <summary>Stores the inbox. Every read and change is scoped to one user and one tenant.</summary>
-public interface IInboxStore
+public interface INotificationInboxStore
 {
     /// <summary>Adds an item; an item with the same ID is ignored, so a retried send adds nothing twice.</summary>
     /// <param name="item">The item.</param>

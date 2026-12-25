@@ -5,7 +5,7 @@ The app inbox as a notification channel (ADR-0071): stores what is sent, read st
 ## Install
 1. `<PackageReference Include="Moderato.Notifications.Inbox" />`
 2. `services.AddModeratoNotificationInbox(o => { o.PollInterval = …; o.Retention = …; })`: both are required, no default (the app does not start without them).
-3. Register an `IInboxStore` (the app's persistence; `InMemoryInboxStore` for development and tests).
+3. Register an `INotificationInboxStore` (the app's persistence; `InMemoryNotificationInboxStore` for development and tests).
 4. A job runs `InboxRetention.RunAsync(now)`, for example daily.
 
 ## Use
@@ -13,7 +13,7 @@ The app inbox as a notification channel (ADR-0071): stores what is sent, read st
 |-|-|
 |`InboxChannel`|Channel `inbox`: stores a delivery; the same ID twice adds once (retried send)|
 |`InboxService`|What a user does: `GetStateAsync` (unread count + poll interval), `ListAsync` (inbox or archive, newest first), `MarkReadAsync`, `MarkAllReadAsync`, `ArchiveAsync`. Everything is per user and per tenant (`null` without tenants)|
-|`IInboxStore`|The port: the first read keeps its time and device; an item of someone else or another tenant is "not found"|
+|`INotificationInboxStore`|The port: the first read keeps its time and device; an item of someone else or another tenant is "not found"|
 |`InboxRetention`|Deletes items older than `Retention`, read or not|
 |`INotificationReadState`|Registered by the package: the digest runner skips items read or archived here|
 

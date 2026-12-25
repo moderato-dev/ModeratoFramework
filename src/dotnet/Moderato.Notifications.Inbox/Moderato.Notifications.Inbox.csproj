@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>For the Module project: what the package does.</Description>
+    <Description>In-app notification inbox: per-user and per-tenant list, unread count, read and archive state across devices, retention, and the HTTP service behind the shell bell.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Moderato.Notifications/Moderato.Notifications.csproj" />

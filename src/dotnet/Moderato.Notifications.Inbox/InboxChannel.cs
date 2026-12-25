@@ -4,7 +4,7 @@ namespace Moderato.Notifications.Inbox;
 
 /// <summary>The inbox as a notification channel.</summary>
 public sealed class InboxChannel(
-    IInboxStore store
+    INotificationInboxStore store
 ) : INotificationChannel
 {
     /// <inheritdoc />
