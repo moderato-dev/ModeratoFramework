@@ -3,17 +3,14 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-/// <summary>The personal keys of users: a secret sent as <c>Authorization: Bearer</c> to the token endpoints and MCP, as
-/// one user, with the picked permission groups (the app allows some with <c>AllowPersonalKeys</c>), never more than the
-/// user may do. A blocked user, revoked or expired key, suspended tenant: 401. Audit: user and
+/// <summary>The personal keys of users: a secret sent as <c>Authorization: Bearer</c> to the token endpoints and MCP,
+/// as one user, with the picked permission groups (the app allows some with <c>AllowPersonalKeys</c>), never more
+/// than the user may do. A blocked user, revoked or expired key, suspended tenant: 401. Audit: user and
 /// <see cref="PersonalKeyInfo.ClientId"/>; creating and revoking are security events.</summary>
 public interface IPersonalKeys
 {
-    /// <summary>Makes a key. The secret is only in the answer: the app keeps its hash.</summary>
-    /// <param name="user">The owner.</param>
-    /// <param name="scheme">The session's sign-in scheme (<c>BffDefaults.SignInSchemeClaimType</c>): the roles come from it.</param>
-    /// <param name="key">What the key is for.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <summary>Makes a key; <paramref name="scheme"/> (<c>BffDefaults.SignInSchemeClaimType</c>) gives the
+    /// roles. The secret is only in the answer: the app keeps its hash.</summary>
     /// <exception cref="ArgumentException">The name, expiry, permission groups or tenants are not allowed.</exception>
     Task<CreatedPersonalKey> CreateAsync(AppUserId user, string scheme, NewPersonalKey key, CancellationToken ct);
 
