@@ -23,6 +23,7 @@ Minimal API glue for modules: one class per endpoint (`IEndpoint`), endpoints pe
 |`ModuleEndpointMetadata`|`ModuleName` on every endpoint of a module|
 |`OpenedByBrowserMetadata`|A `GET` the browser opens itself (link, image), which cannot send `X-CSRF`: `.WithMetadata(OpenedByBrowserMetadata.Instance)`. File downloads carry it; add it to an own export, never to a `GET` that changes something|
 |`ModuleRoutes`|`DefaultPrefix(module)` (`/api/<kebab>`, `ModuleName.ToKebabCase`; an `IFrameworkModule` `/api/moderato/<kebab>`), `ConfigurationKey(name)` (`Moderato:Modules:<name>:RoutePrefix`), `Prefix(module, configuration)`; `ApiPrefix`, `FrameworkPrefix`|
+|`EditableItemsMetadata`|Marker: the list's items are edited one by one; OpenAPI extension `x-moderato-editable-items` (`ProducesEditableItems()` in ETags)|
 |`IRequestHeaderMetadata` · `IResponseHeaderMetadata` · `ResponseHeaderMetadata`|Headers an endpoint reads or answers with; packages attach them (ETags, Idempotency), the OpenAPI document reads them. Response statuses: empty = 2xx and 304|
 |`EndpointCatalog.Describe(IServiceProvider)`|`IReadOnlyList<EndpointInfo>`: `Name`, `HttpMethod`, `Route`, `ResponseType`, `IsList`, `Module`|
 

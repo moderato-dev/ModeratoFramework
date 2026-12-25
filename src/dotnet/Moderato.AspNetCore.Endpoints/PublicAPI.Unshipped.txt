@@ -107,3 +107,6 @@ Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensio
 Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata
 static Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions.AcceptAccessToken<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata.Instance.get -> Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata!
+Moderato.AspNetCore.Endpoints.EditableItemsMetadata
+const Moderato.AspNetCore.Endpoints.EditableItemsMetadata.ExtensionName = "x-moderato-editable-items" -> string!
+static Moderato.AspNetCore.Endpoints.EditableItemsMetadata.Instance.get -> Moderato.AspNetCore.Endpoints.EditableItemsMetadata!

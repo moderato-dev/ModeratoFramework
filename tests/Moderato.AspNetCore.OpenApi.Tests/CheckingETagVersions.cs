@@ -44,6 +44,9 @@ public sealed class CheckingETagVersions : IAsyncLifetime
         _app.MapPost(
             "/refunds",
             Results<Ok<Account>, Created<Customer>> () => TypedResults.Ok(new Account("a", 1))).ProducesETag();
+        _app.MapGet("/lines", () => TypedResults.Ok(new[] { new Account("a", 1) })).ProducesEditableItems();
+        _app.MapGet("/pages", () => TypedResults.Ok(new Page([new Customer("a")]))).ProducesEditableItems();
+        _app.MapGet("/plain-lines", () => TypedResults.Ok(new[] { new Customer("a") }));
         _app.MapGet("/branches/{branchId:long}", (long branchId) => TypedResults.Ok(new Customer("Main")));
         await _app.StartAsync(TestContext.Current.CancellationToken);
         _responses = OpenApiDocuments.ETagResponses(await _app.DocumentAsync());
@@ -77,6 +80,22 @@ public sealed class CheckingETagVersions : IAsyncLifetime
         Assert.DoesNotContain(
             _responses,
             response => response.Operation.Contains("branches", StringComparison.Ordinal));
+
+    [Fact]
+    public void An_editable_list_is_judged_on_its_items() =>
+        Assert.Contains(new OpenApiETagResponse("GET /lines 200 items", HasVersion: true), _responses);
+
+    [Fact]
+    public void The_items_of_a_paged_result_are_judged_too() =>
+        Assert.Contains(new OpenApiETagResponse("GET /pages 200 items", HasVersion: false), _responses);
+
+    [Fact]
+    public void A_list_that_does_not_declare_editable_items_is_not_listed() =>
+        Assert.DoesNotContain(
+            _responses,
+            response => response.Operation.Contains("plain-lines", StringComparison.Ordinal));
+
+    private sealed record Page(Customer[] Items);
 
     private sealed record Account(string Name, int Version);
 
