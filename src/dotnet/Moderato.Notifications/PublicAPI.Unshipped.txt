@@ -54,7 +54,7 @@ Moderato.Notifications.NotificationDigest.TenantId.init -> void
 Moderato.Notifications.NotificationDigest.UserId.get -> string!
 Moderato.Notifications.NotificationDigest.UserId.init -> void
 Moderato.Notifications.NotificationDigestRunner
-Moderato.Notifications.NotificationDigestRunner.NotificationDigestRunner(Moderato.Notifications.INotificationDigestStore! store, Moderato.Notifications.INotificationDigestSender! sender, Moderato.Notifications.INotificationUsers! users, Microsoft.Extensions.Logging.ILogger<Moderato.Notifications.NotificationDigestRunner!>! logger) -> void
+Moderato.Notifications.NotificationDigestRunner.NotificationDigestRunner(Moderato.Notifications.INotificationDigestStore! store, Moderato.Notifications.INotificationDigestSender! sender, Moderato.Notifications.INotificationUsers! users, Microsoft.Extensions.Logging.ILogger<Moderato.Notifications.NotificationDigestRunner!>! logger, System.Collections.Generic.IEnumerable<Moderato.Notifications.INotificationReadState!>? readStates = null) -> void
 Moderato.Notifications.NotificationDigestRunner.RunAsync(System.DateTimeOffset now, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Moderato.Notifications.NotificationDispatcher
 Moderato.Notifications.NotificationDispatcher.DispatchAsync(Moderato.Notifications.Abstractions.QueuedNotification! notification, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
@@ -192,3 +192,5 @@ static Moderato.Notifications.NotificationTypePolicy.operator !=(Moderato.Notifi
 static Moderato.Notifications.NotificationTypePolicy.operator ==(Moderato.Notifications.NotificationTypePolicy? left, Moderato.Notifications.NotificationTypePolicy? right) -> bool
 static Moderato.Notifications.NotificationUser.operator !=(Moderato.Notifications.NotificationUser? left, Moderato.Notifications.NotificationUser? right) -> bool
 static Moderato.Notifications.NotificationUser.operator ==(Moderato.Notifications.NotificationUser? left, Moderato.Notifications.NotificationUser? right) -> bool
+Moderato.Notifications.INotificationReadState
+Moderato.Notifications.INotificationReadState.IsReadAsync(System.Guid notificationId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!

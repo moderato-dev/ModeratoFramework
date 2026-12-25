@@ -8,7 +8,8 @@ public sealed partial class NotificationDigestRunner(
     INotificationDigestStore store,
     INotificationDigestSender sender,
     INotificationUsers users,
-    ILogger<NotificationDigestRunner> logger
+    ILogger<NotificationDigestRunner> logger,
+    IEnumerable<INotificationReadState>? readStates = null
 )
 {
     /// <summary>Whether a summary on this schedule is due at <paramref name="now"/>, within the last hour.</summary>
@@ -45,7 +46,7 @@ public sealed partial class NotificationDigestRunner(
 
             var unread = new List<NotificationDelivery>();
             foreach (var item in due)
-                if (!await store.IsReadAsync(item.Delivery.Id, cancellationToken))
+                if (!await IsReadAsync(item.Delivery.Id, cancellationToken))
                     unread.Add(item.Delivery);
 
             if (unread.Count > 0)
@@ -73,6 +74,18 @@ public sealed partial class NotificationDigestRunner(
         }
 
         return sentCount;
+    }
+
+    private async Task<bool> IsReadAsync(Guid id, CancellationToken cancellationToken)
+    {
+        if (await store.IsReadAsync(id, cancellationToken))
+            return true;
+
+        foreach (var state in readStates ?? [])
+            if (await state.IsReadAsync(id, cancellationToken))
+                return true;
+
+        return false;
     }
 
     [LoggerMessage(1, LogLevel.Error, "Summary mail for user {UserId} failed; its items stay for the next run")]

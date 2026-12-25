@@ -1,6 +1,10 @@
 import { retryWait } from '@moderato-dev/i18n';
 import type { DeepPartial } from '@moderato-dev/ui-contracts';
 import { shellLocales, type ShellKey } from './locales/index.js';
+import {
+  notificationMessages,
+  type NotificationMessages,
+} from './notifications/notification-messages.js';
 
 /** Texts the shell renders itself: its i18n namespace `shell` (en, nl), else English; `messages.shell` overrides one. */
 export interface ShellMessages {
@@ -59,6 +63,8 @@ export interface ShellMessages {
     removeSecret: string;
     keepSecret: string;
   };
+  /** The bell and the inbox of the notifications (`NotificationBell`). */
+  notifications: NotificationMessages;
   /** The breadcrumb of the units (`UnitBreadcrumb`). */
   units: { tenant: string; archived: string };
   /** The new version banner (ADR-0046). */
@@ -131,6 +137,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
       'removeSecret',
       'keepSecret',
     ]),
+    notifications: notificationMessages(text),
     units: group('units', ['tenant', 'archived']),
     newVersion: group('newVersion', ['title', 'body', 'missingPage', 'refresh']),
     outOfDate: group('outOfDate', ['title', 'body']),
@@ -159,6 +166,7 @@ export const mergeShellMessages = (
   noTenant: { ...base.noTenant, ...overrides?.noTenant },
   admin: { ...base.admin, ...overrides?.admin },
   settings: { ...base.settings, ...overrides?.settings },
+  notifications: { ...base.notifications, ...overrides?.notifications },
   units: { ...base.units, ...overrides?.units },
   newVersion: { ...base.newVersion, ...overrides?.newVersion },
   outOfDate: { ...base.outOfDate, ...overrides?.outOfDate },

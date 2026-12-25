@@ -151,6 +151,28 @@ public sealed class SummaryMailsAndLinks
     }
 
     [Fact]
+    public async Task A_summary_skips_what_another_place_such_as_the_inbox_reports_as_read()
+    {
+        var (h, sender, _) = await Waiting(2);
+        var readInInbox = (await h.Digests.PendingAsync(CancellationToken.None))[0].Delivery.Id;
+        var runner = new NotificationDigestRunner(
+            h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance,
+            [new ReadElsewhere(readInInbox)]);
+
+        await runner.RunAsync(Harness.Now, CancellationToken.None);
+
+        Assert.Single(sender.Sent.Single().Groups.Single());
+    }
+
+    private sealed class ReadElsewhere(
+        Guid id
+    ) : INotificationReadState
+    {
+        public Task<bool> IsReadAsync(Guid notificationId, CancellationToken cancellationToken) =>
+            Task.FromResult(notificationId == id);
+    }
+
+    [Fact]
     public async Task A_failing_summary_does_not_stop_the_others_and_its_items_stay() =>
         await FailingSummaryLeavesTheOthers(timeOut: false);
 
