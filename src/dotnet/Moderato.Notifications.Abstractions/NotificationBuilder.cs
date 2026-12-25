@@ -37,7 +37,7 @@ public interface INotifications
     NotificationBuilder To(string userId);
 }
 
-/// <summary>Stages a <see cref="QueuedNotification"/>; implemented by the messaging adapter.</summary>
+/// <summary>Stages a <see cref="QueuedNotification"/>; implemented by <c>Moderato.Notifications.Messaging</c>.</summary>
 public interface INotificationStager
 {
     /// <summary>Stages the notification in the caller's unit of work.</summary>

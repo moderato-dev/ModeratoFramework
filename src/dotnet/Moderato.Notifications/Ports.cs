@@ -76,17 +76,21 @@ public interface INotificationPreferenceStore
 {
     /// <summary>Reads the choice of a user for a type.</summary>
     /// <param name="userId">The user.</param>
+    /// <param name="tenantId">The tenant: choices are per open tenant.</param>
     /// <param name="typeKey">The key of the type.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
     /// <returns>The choice, or <see langword="null"/> when none.</returns>
-    Task<NotificationPreference?> GetAsync(string userId, string typeKey, CancellationToken cancellationToken);
+    Task<NotificationPreference?> GetAsync(
+        string userId, Guid? tenantId, string typeKey, CancellationToken cancellationToken);
 
     /// <summary>Saves a choice.</summary>
     /// <param name="userId">The user.</param>
+    /// <param name="tenantId">The tenant.</param>
     /// <param name="preference">The choice.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
     /// <returns>A task.</returns>
-    Task SaveAsync(string userId, NotificationPreference preference, CancellationToken cancellationToken);
+    Task SaveAsync(
+        string userId, Guid? tenantId, NotificationPreference preference, CancellationToken cancellationToken);
 }
 
 /// <summary>A notification that waits for a summary mail.</summary>
@@ -131,7 +135,7 @@ public interface INotificationDigestSender
     Task SendAsync(NotificationDigest digest, CancellationToken cancellationToken);
 }
 
-/// <summary>One summary mail: the unread notifications of one user, grouped by type.</summary>
+/// <summary>One summary mail: the unread notifications of one user in one tenant, grouped by type.</summary>
 /// <param name="UserId">The recipient.</param>
 /// <param name="Language">The language.</param>
 /// <param name="Groups">Per type, the notifications.</param>
@@ -139,4 +143,8 @@ public sealed record NotificationDigest(
     string UserId,
     string Language,
     IReadOnlyList<IGrouping<string, NotificationDelivery>> Groups
-);
+)
+{
+    /// <summary>The tenant of the notifications: a summary never mixes tenants.</summary>
+    public Guid? TenantId { get; init; }
+}

@@ -107,6 +107,7 @@
     <Project Path="src/dotnet/Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications.Messaging/Moderato.Notifications.Messaging.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <Project Path="src/dotnet/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
@@ -139,6 +140,7 @@
     <Project Path="tests/Moderato.Mail.Messaging.Tests/Moderato.Mail.Messaging.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
     <Project Path="tests/Moderato.Migrations.Tests/Moderato.Migrations.Tests.csproj" />
+    <Project Path="tests/Moderato.Notifications.Messaging.Tests/Moderato.Notifications.Messaging.Tests.csproj" />
     <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.AzureKeyVault.Tests/Moderato.Settings.AzureKeyVault.Tests.csproj" />
   </Folder>

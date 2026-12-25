@@ -84,17 +84,26 @@ internal sealed class FakePolicy : INotificationPolicy
 
 internal sealed class FakePreferences : INotificationPreferenceStore
 {
-    public Dictionary<(string User, string Type), NotificationPreference> Saved { get; } = [];
+    public Dictionary<(string User, Guid? Tenant, string Type), NotificationPreference> Saved { get; } = [];
 
     public void Choose(string typeKey, NotificationFrequency? frequency, params (string Channel, bool On)[] channels) =>
-        Saved[("u1", typeKey)] = new(typeKey, channels.ToDictionary(c => c.Channel, c => c.On), frequency);
+        ChooseIn(null, typeKey, frequency, channels);
 
-    public Task<NotificationPreference?> GetAsync(string userId, string typeKey, CancellationToken cancellationToken) =>
-        Task.FromResult(Saved.GetValueOrDefault((userId, typeKey)));
+    public void ChooseIn(
+        Guid? tenantId,
+        string typeKey,
+        NotificationFrequency? frequency,
+        params (string Channel, bool On)[] channels) =>
+        Saved[("u1", tenantId, typeKey)] = new(typeKey, channels.ToDictionary(c => c.Channel, c => c.On), frequency);
 
-    public Task SaveAsync(string userId, NotificationPreference preference, CancellationToken cancellationToken)
+    public Task<NotificationPreference?> GetAsync(
+        string userId, Guid? tenantId, string typeKey, CancellationToken cancellationToken) =>
+        Task.FromResult(Saved.GetValueOrDefault((userId, tenantId, typeKey)));
+
+    public Task SaveAsync(
+        string userId, Guid? tenantId, NotificationPreference preference, CancellationToken cancellationToken)
     {
-        Saved[(userId, preference.TypeKey)] = preference;
+        Saved[(userId, tenantId, preference.TypeKey)] = preference;
         return Task.CompletedTask;
     }
 }
@@ -160,8 +169,13 @@ internal sealed class RecordingDigestSender : INotificationDigestSender
 {
     public List<NotificationDigest> Sent { get; } = [];
 
+    public string? FailFor { get; set; }
+
     public Task SendAsync(NotificationDigest digest, CancellationToken cancellationToken)
     {
+        if (digest.UserId == FailFor)
+            throw new InvalidOperationException("mail server down");
+
         Sent.Add(digest);
         return Task.CompletedTask;
     }
@@ -220,11 +234,11 @@ internal sealed class Harness
 
     public NotificationLinks Links { get; }
 
-    public static QueuedNotification Queued<T>(T model, string user = "u1")
+    public static QueuedNotification Queued<T>(T model, string user = "u1", Guid? tenantId = null)
         where T : class, INotificationType<T>
     {
         var stager = new RecordingStager();
-        new NotificationBuilder(stager, new FixedTime(Now), null, user).Send(model).Queue();
+        new NotificationBuilder(stager, new FixedTime(Now), tenantId, user).Send(model).Queue();
         return stager.Staged.Single();
     }
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications;
@@ -22,6 +23,7 @@ public static class NotificationServiceCollectionExtensions
             options.Configure(configure);
 
         services.TryAddSingleton(provider => new NotificationTypes(provider.GetServices<NotificationTypeDefinition>()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, NotificationTypesCheck>());
         services.TryAddSingleton<INotificationPolicy, NoNotificationLimits>();
         services.TryAddSingleton<INotificationTranslator, KeyNotificationTranslator>();
         services.TryAddScoped<NotificationRouter>();
@@ -60,4 +62,18 @@ internal sealed class KeyNotificationTranslator : INotificationTranslator
 
     private static string Pairs(NotificationText text) =>
         string.Join(", ", text.Parameters.Select(p => $"{p.Key}={p.Value}"));
+}
+
+// Builds NotificationTypes at start, so a wrong or duplicate type fails the host and not the first dispatch.
+internal sealed class NotificationTypesCheck(
+    IServiceProvider services
+) : IHostedService
+{
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        _ = services.GetRequiredService<NotificationTypes>();
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications.Tests;
@@ -23,7 +24,8 @@ public sealed class SummaryMailsAndLinks
             h.Digests.Read.Add(ids[0]);
 
         var sender = new RecordingDigestSender();
-        return (h, sender, new NotificationDigestRunner(h.Digests, sender, h.Users));
+        return (h, sender, new NotificationDigestRunner(
+            h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance));
     }
 
     [Fact]
@@ -100,8 +102,8 @@ public sealed class SummaryMailsAndLinks
 
         Assert.True(await h.Links.UnsubscribeAsync(token, CancellationToken.None));
 
-        Assert.Equal(NotificationFrequency.Off, h.Preferences.Saved[("u1", "tickets.assigned")].MailFrequency);
-        Assert.False(h.Preferences.Saved.ContainsKey(("u1", "identity.password-changed")));
+        Assert.Equal(NotificationFrequency.Off, h.Preferences.Saved[("u1", null, "tickets.assigned")].MailFrequency);
+        Assert.False(h.Preferences.Saved.ContainsKey(("u1", null, "identity.password-changed")));
     }
 
     [Fact]
@@ -125,5 +127,75 @@ public sealed class SummaryMailsAndLinks
 
         Assert.Equal(new NotificationActionClaim("u1", id, "tickets.assigned", "read"), h.Links.ReadAction(token));
         Assert.Null(h.Links.ReadAction("action~broken"));
+    }
+
+    [Fact]
+    public async Task A_user_in_two_tenants_gets_one_summary_per_tenant_and_never_a_mixed_one()
+    {
+        var h = new Harness();
+        var (a, b) = (Guid.NewGuid(), Guid.NewGuid());
+        foreach (var tenant in new[] { a, b })
+        {
+            h.Preferences.ChooseIn(tenant, "tickets.assigned", NotificationFrequency.Daily);
+            await h.Dispatcher.DispatchAsync(
+                Harness.Queued(new TicketAssigned("T", "7"), tenantId: tenant), CancellationToken.None);
+        }
+
+        var sender = new RecordingDigestSender();
+        var runner = new NotificationDigestRunner(
+            h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance);
+        await runner.RunAsync(Harness.Now, CancellationToken.None);
+
+        Assert.Equal([a, b], sender.Sent.Select(d => d.TenantId).Order());
+        Assert.All(sender.Sent, d => Assert.Single(d.Groups.Single()));
+    }
+
+    [Fact]
+    public async Task A_failing_summary_does_not_stop_the_others_and_its_items_stay()
+    {
+        var h = new Harness();
+        h.Users.Known["u2"] = new("nl", "Europe/Brussels");
+        foreach (var user in new[] { "u1", "u2" })
+        {
+            h.Preferences.Saved[(user, null, "tickets.assigned")] = new(
+                "tickets.assigned", new Dictionary<string, bool>(), NotificationFrequency.Daily);
+            var queued = Harness.Queued(new TicketAssigned("T", "7"), user);
+            await h.Dispatcher.DispatchAsync(queued, CancellationToken.None);
+        }
+
+        var sender = new RecordingDigestSender { FailFor = "u1" };
+        var runner = new NotificationDigestRunner(
+            h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance);
+        var count = await runner.RunAsync(Harness.Now, CancellationToken.None);
+
+        Assert.Equal(1, count);
+        Assert.Equal("u2", Assert.Single(sender.Sent).UserId);
+        Assert.Equal("u1", Assert.Single(h.Digests.Items).Delivery.UserId);
+    }
+
+    [Fact]
+    public async Task One_click_unsubscribe_works_for_a_user_id_with_a_pipe_and_for_the_tenant_of_the_mail()
+    {
+        var h = new Harness();
+        var tenant = Guid.NewGuid();
+        var token = await h.Links.UnsubscribeTokenAsync(
+            "tickets.assigned", "auth0|123", tenant, CancellationToken.None);
+
+        Assert.True(await h.Links.UnsubscribeAsync(token!, CancellationToken.None));
+
+        var saved = Assert.Single(h.Preferences.Saved);
+        Assert.Equal(("u1", tenant, "tickets.assigned"), saved.Key with { User = "u1" });
+        Assert.Equal(NotificationFrequency.Off, saved.Value.MailFrequency);
+    }
+
+    [Fact]
+    public void A_direct_action_link_reads_back_for_a_user_id_with_a_pipe()
+    {
+        var h = new Harness();
+        var id = Guid.NewGuid();
+
+        var token = h.Links.ActionToken(new("auth0|123", id, "tickets.assigned", "read"))!;
+
+        Assert.Equal(new("auth0|123", id, "tickets.assigned", "read"), h.Links.ReadAction(token));
     }
 }

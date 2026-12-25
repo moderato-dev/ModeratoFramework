@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications.Tests;
@@ -57,5 +59,34 @@ public sealed class NotificationTypesInCode
         var queued = stager.Staged.Single();
         Assert.Equal(new NotificationEntityLink("project", "9"), queued.About);
         Assert.Equal("fr", queued.Language);
+    }
+
+    [Fact]
+    public async Task A_wrong_type_fails_when_the_host_starts_and_not_at_the_first_dispatch()
+    {
+        var services = new ServiceCollection();
+        services.AddModeratoNotifications();
+        services.AddNotificationType<BadKey>();
+        await using var provider = services.BuildServiceProvider();
+
+        var start = provider.GetServices<IHostedService>().Select(s => s.StartAsync(CancellationToken.None));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => Task.WhenAll(start));
+        Assert.Contains("must be <module>.<kebab-name>", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_type_registered_twice_fails_when_the_host_starts()
+    {
+        var services = new ServiceCollection();
+        services.AddModeratoNotifications();
+        services.AddNotificationType<PasswordChanged>();
+        services.AddNotificationType<PasswordChanged>();
+        await using var provider = services.BuildServiceProvider();
+
+        var start = provider.GetServices<IHostedService>().Select(s => s.StartAsync(CancellationToken.None));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => Task.WhenAll(start));
+        Assert.Contains("registered twice", error.Message, StringComparison.Ordinal);
     }
 }

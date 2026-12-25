@@ -4,16 +4,16 @@ Sending notifications (ADR-0071): the registry of types, the route per user, dis
 
 ## Install
 1. `<PackageReference Include="Moderato.Notifications" />`
-2. `services.AddModeratoNotifications()` and `services.AddNotificationType<T>()` per type (a wrong declaration fails at start).
+2. `services.AddModeratoNotifications()` and `services.AddNotificationType<T>()` per type (a wrong declaration fails at start, checked by a hosted service).
 3. The app adds: `INotificationChannel`s, `INotificationUsers`, `INotificationPreferenceStore`, `INotificationTranslator`, and for summaries `INotificationDigestStore` + `INotificationDigestSender`; for links `INotificationLinkSigner`.
 
 ## Use
 |Type|What|
 |-|-|
-|`NotificationRouter`|Route = channels on + mail frequency: type default < tenant/app `INotificationPolicy` < user choice. Required = always the defaults, mail at once. Not possible (`DisabledChannels`) = never|
+|`NotificationRouter`|Route = channels on + mail frequency: type default < tenant/app `INotificationPolicy` < user choice. Required = always the defaults (else the type's, else any allowed channel; none left = refused), mail at once. Not possible (`DisabledChannels`) = never|
 |`NotificationDispatcher`|Queued notification to the channels of the route; translated per recipient; a summary choice holds the mail in the digest store|
-|`NotificationDigestRunner`|`RunAsync(now)` every hour: sends one summary per user that is due; skips read items|
-|`NotificationLinks`|`UnsubscribeTokenAsync` (none for a required type), `UnsubscribeAsync` (one-click POST, no page, no sign-in), `ActionToken` (only for `CanRunDirectly` actions), `ReadAction`|
+|`NotificationDigestRunner`|`RunAsync(now)` every hour: sends one summary per tenant and user that is due; skips read items; a failing send is logged and retried next run|
+|`NotificationLinks`|`UnsubscribeTokenAsync` (none for a required type), `UnsubscribeAsync` (one-click POST, no page, no sign-in; the token holds the tenant, `INotificationPreferenceStore` is per tenant), `ActionToken` (only for `CanRunDirectly` actions), `ReadAction`|
 
 ## Configure
 |Setting|Default|Meaning|

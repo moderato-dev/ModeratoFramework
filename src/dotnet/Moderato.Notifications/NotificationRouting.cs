@@ -28,9 +28,17 @@ public sealed class NotificationRouter(
         var defaults = (limits.DefaultChannels ?? type.DefaultChannels).Where(allowed.Contains).ToList();
         var defaultMail = limits.DefaultMailFrequency ?? type.DefaultMailFrequency;
         if (required)
-            return new(defaults, NotificationFrequency.Now);
+        {
+            // A required notice always arrives: the own defaults, then the type's, then any channel that is allowed.
+            var typeDefaults = type.DefaultChannels.Where(allowed.Contains).ToList();
+            var channelsOfRequired = defaults.Count > 0 ? defaults : typeDefaults.Count > 0 ? typeDefaults : allowed;
+            return channelsOfRequired.Count > 0
+                ? new(channelsOfRequired, NotificationFrequency.Now)
+                : throw new InvalidOperationException(
+                    $"Required notification type '{type.Key}' has no channel left: the policy disables them all.");
+        }
 
-        var choice = await preferences.GetAsync(userId, type.Key, cancellationToken);
+        var choice = await preferences.GetAsync(userId, tenantId, type.Key, cancellationToken);
         var mayChoose = limits.CanUserChoose ?? type.MailChoices.Count > 1;
         var picked = choice?.MailFrequency;
         var pickable = picked is not null && type.MailChoices.Contains(picked);

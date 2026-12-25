@@ -1,12 +1,14 @@
+using Microsoft.Extensions.Logging;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications;
 
 /// <summary>Sends the summary mails that are due: unread notifications of one user, grouped by type.</summary>
-public sealed class NotificationDigestRunner(
+public sealed partial class NotificationDigestRunner(
     INotificationDigestStore store,
     INotificationDigestSender sender,
-    INotificationUsers users
+    INotificationUsers users,
+    ILogger<NotificationDigestRunner> logger
 )
 {
     /// <summary>Whether a summary on this schedule is due at <paramref name="now"/>, within the last hour.</summary>
@@ -22,7 +24,8 @@ public sealed class NotificationDigestRunner(
         return frequency.IsSummary && local.Hour == frequency.Hour && frequency.Days.Contains(local.DayOfWeek);
     }
 
-    /// <summary>Sends every summary that is due; run it every hour.</summary>
+    /// <summary>Sends every summary that is due; run it every hour. A summary is per tenant and user; one that fails
+    /// is logged and its items stay for the next run.</summary>
     /// <param name="now">The time.</param>
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <returns>The number of summary mails sent.</returns>
@@ -30,9 +33,9 @@ public sealed class NotificationDigestRunner(
     {
         var sentCount = 0;
         var waiting = await store.PendingAsync(cancellationToken);
-        foreach (var perUser in waiting.GroupBy(i => i.Delivery.UserId))
+        foreach (var perUser in waiting.GroupBy(i => (i.Delivery.TenantId, i.Delivery.UserId)))
         {
-            var user = await users.FindAsync(perUser.Key, cancellationToken);
+            var user = await users.FindAsync(perUser.Key.UserId, cancellationToken);
             if (user is null || !TimeZoneInfo.TryFindSystemTimeZoneById(user.TimeZone, out var zone))
                 continue;
 
@@ -48,7 +51,21 @@ public sealed class NotificationDigestRunner(
             if (unread.Count > 0)
             {
                 var groups = unread.GroupBy(d => d.TypeKey).ToList();
-                await sender.SendAsync(new NotificationDigest(perUser.Key, user.Language, groups), cancellationToken);
+                try
+                {
+                    await sender.SendAsync(
+                        new NotificationDigest(perUser.Key.UserId, user.Language, groups)
+                        {
+                            TenantId = perUser.Key.TenantId,
+                        },
+                        cancellationToken);
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    LogDigestFailed(exception, perUser.Key.UserId);
+                    continue;
+                }
+
                 sentCount++;
             }
 
@@ -57,4 +74,7 @@ public sealed class NotificationDigestRunner(
 
         return sentCount;
     }
+
+    [LoggerMessage(1, LogLevel.Error, "Summary mail for user {UserId} failed; its items stay for the next run")]
+    private partial void LogDigestFailed(Exception exception, string userId);
 }

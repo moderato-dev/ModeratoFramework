@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Moderato.Notifications.Abstractions;
 
@@ -57,7 +58,8 @@ public sealed class NotificationLinks(
     /// <summary>The unsubscribe token of a mail (POSTed without page or sign-in); null for a required type.</summary>
     /// <param name="typeKey">The type of the mail.</param>
     /// <param name="userId">The recipient.</param>
-    /// <param name="tenantId">The tenant, to read the policy.</param>
+    /// <param name="tenantId">The tenant: read for the policy and kept in the token, so the click switches off the
+    /// choice of that tenant.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
     public async Task<string?> UnsubscribeTokenAsync(
         string typeKey, string userId, Guid? tenantId, CancellationToken cancellationToken)
@@ -66,7 +68,7 @@ public sealed class NotificationLinks(
         var limits = await policy.GetAsync(typeKey, tenantId, cancellationToken);
         return limits.IsRequired ?? type.IsRequired
             ? null
-            : signer.Sign(UnsubscribePurpose, $"{userId}|{typeKey}", TimeSpan.FromDays(3650));
+            : signer.Sign(UnsubscribePurpose, Pack(userId, tenantId?.ToString(), typeKey), TimeSpan.FromDays(3650));
     }
 
     /// <summary>Handles the one-click POST: switches off what the type says (this type or all optional).</summary>
@@ -76,18 +78,22 @@ public sealed class NotificationLinks(
     public async Task<bool> UnsubscribeAsync(string token, CancellationToken cancellationToken)
     {
         var payload = signer.Verify(UnsubscribePurpose, token);
-        var parts = payload?.Split('|');
-        if (parts is not [var userId, var typeKey] || types.Find(typeKey) is not { } type)
+        if (Unpack(payload) is not [string userId, var tenant, string typeKey]
+            || types.Find(typeKey) is not { } type
+            || !TryTenant(tenant, out var tenantId))
+        {
             return false;
+        }
 
         var targets = type.Unsubscribe == NotificationUnsubscribeScope.ThisType
             ? [type]
             : types.All.Where(t => !t.IsRequired && t.Channels.Contains(NotificationChannels.Mail)).ToList();
         foreach (var target in targets)
         {
-            var current = await preferences.GetAsync(userId, target.Key, cancellationToken);
+            var current = await preferences.GetAsync(userId, tenantId, target.Key, cancellationToken);
             await preferences.SaveAsync(
                 userId,
+                tenantId,
                 new NotificationPreference(
                     target.Key, current?.Channels ?? new Dictionary<string, bool>(), NotificationFrequency.Off),
                 cancellationToken);
@@ -106,7 +112,7 @@ public sealed class NotificationLinks(
         return action is { CanRunDirectly: true }
             ? signer.Sign(
                 ActionPurpose,
-                $"{claim.UserId}|{claim.NotificationId}|{claim.TypeKey}|{claim.ActionKey}",
+                Pack(claim.UserId, claim.NotificationId.ToString(), claim.TypeKey, claim.ActionKey),
                 options.Value.DirectActionLifetime)
             : null;
     }
@@ -116,10 +122,37 @@ public sealed class NotificationLinks(
     /// <returns>The claim, or <see langword="null"/> when wrong or expired.</returns>
     public NotificationActionClaim? ReadAction(string token)
     {
-        var parts = signer.Verify(ActionPurpose, token)?.Split('|');
-        return parts is [var user, var id, var type, var action] && Guid.TryParse(id, out var notificationId)
+        var parts = Unpack(signer.Verify(ActionPurpose, token));
+        return parts is [string user, string id, string type, string action]
+            && Guid.TryParse(id, out var notificationId)
             ? new NotificationActionClaim(user, notificationId, type, action)
             : null;
+    }
+
+    // JSON array: a user ID is a free string and may hold any separator.
+    private static string Pack(params string?[] parts) => JsonSerializer.Serialize(parts);
+
+    private static string?[]? Unpack(string? payload)
+    {
+        try
+        {
+            return payload is null ? null : JsonSerializer.Deserialize<string?[]>(payload);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static bool TryTenant(string? text, out Guid? tenantId)
+    {
+        tenantId = null;
+        if (text is null)
+            return true;
+
+        var valid = Guid.TryParse(text, out var parsed);
+        tenantId = valid ? parsed : null;
+        return valid;
     }
 
     private NotificationTypeDefinition Find(string key) =>

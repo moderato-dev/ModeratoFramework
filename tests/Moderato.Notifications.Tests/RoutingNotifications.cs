@@ -99,4 +99,58 @@ public sealed class RoutingNotifications
 
         Assert.Equal(NotificationFrequency.Now, (await Route(h)).MailFrequency);
     }
+
+    [Fact]
+    public async Task A_required_notice_still_arrives_when_the_policy_has_no_default_channels()
+    {
+        var h = new Harness();
+        h.Policy.Policy = new() { DefaultChannels = [] };
+
+        var type = h.Type("identity.password-changed");
+        var route = await h.Router.ResolveAsync(type, "u1", null, CancellationToken.None);
+
+        Assert.NotEmpty(route.Channels);
+    }
+
+    [Fact]
+    public async Task A_required_notice_falls_back_to_a_channel_that_is_allowed()
+    {
+        var h = new Harness();
+        h.Policy.Policy = new() { DisabledChannels = new HashSet<string> { NotificationChannels.Inbox } };
+
+        var type = h.Type("identity.password-changed");
+        var route = await h.Router.ResolveAsync(type, "u1", null, CancellationToken.None);
+
+        Assert.Equal([NotificationChannels.Mail], route.Channels);
+    }
+
+    [Fact]
+    public async Task A_required_notice_with_every_channel_disabled_is_refused_and_not_dropped_silently()
+    {
+        var h = new Harness();
+        h.Policy.Policy = new()
+        {
+            DisabledChannels = new HashSet<string> { NotificationChannels.Inbox, NotificationChannels.Mail },
+        };
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            h.Router.ResolveAsync(h.Type("identity.password-changed"), "u1", null, CancellationToken.None));
+
+        Assert.Contains("no channel left", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_choice_of_a_user_is_read_for_the_open_tenant_only()
+    {
+        var h = new Harness();
+        var tenant = Guid.NewGuid();
+        h.Preferences.ChooseIn(tenant, "tickets.assigned", NotificationFrequency.Off);
+
+        var type = h.Type("tickets.assigned");
+        var other = await h.Router.ResolveAsync(type, "u1", Guid.NewGuid(), CancellationToken.None);
+        var mine = await h.Router.ResolveAsync(type, "u1", tenant, CancellationToken.None);
+
+        Assert.Contains(NotificationChannels.Mail, other.Channels);
+        Assert.DoesNotContain(NotificationChannels.Mail, mine.Channels);
+    }
 }
