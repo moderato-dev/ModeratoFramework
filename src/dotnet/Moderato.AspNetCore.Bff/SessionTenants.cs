@@ -16,6 +16,9 @@ internal static class SessionTenants
     private const string InvalidTenant = "invalid";
     private const string RequestItem = "Moderato.Bff.RequestTenant";
 
+    // In the ticket: the provider named the tenants of this user, at the sign-in or at a later check.
+    private const string NamedByProviderItem = ".moderato.bff.tenants-named";
+
     public static bool IsMultiTenant(HttpContext context) =>
         context.RequestServices.GetService<TenantLinks>() is not null;
 
@@ -80,14 +83,36 @@ internal static class SessionTenants
         && context.RequestServices.GetService<ITenantMembership>() is { } membership
         && await membership.IsMemberAsync(idToken, scheme, id, context.RequestAborted);
 
-    // A provider that names tenants decides at every check, as at the sign-in.
-    public static bool IsStillIn(HttpContext context, ClaimsPrincipal session, ClaimsPrincipal signIn, BffOptions bff)
+    // The tenants in the ID token. The session remembers that there were any.
+    public static IReadOnlyList<string> NamedByProvider(
+        ClaimsPrincipal idToken,
+        AuthenticationProperties properties,
+        BffOptions bff)
     {
-        var named = signIn.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
-        return !IsMultiTenant(context)
-            || named.Count == 0
-            || TenantOf(context, session) is not { } tenant
-            || TryChoose(named, tenant, out _);
+        var named = idToken.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
+        if (named.Count > 0)
+            properties.Items[NamedByProviderItem] = "1";
+        return named;
+    }
+
+    // A provider that names tenants decides at every check, as at the sign-in. One that named them and now names none
+    // took the user out of the last one: only the app itself can still know the user as a member.
+    public static async ValueTask<bool> IsStillInAsync(
+        HttpContext context,
+        ClaimsPrincipal session,
+        ClaimsPrincipal signIn,
+        AuthenticationProperties properties,
+        BffOptions bff)
+    {
+        if (!IsMultiTenant(context) || TenantOf(context, session) is not { } tenant)
+            return true;
+
+        var named = NamedByProvider(signIn, properties, bff);
+        if (named.Count > 0)
+            return TryChoose(named, tenant, out _);
+
+        return !properties.Items.ContainsKey(NamedByProviderItem)
+            || await IsMemberAsync(context, signIn, BffDefaults.OpenIdConnectScheme, tenant);
     }
 
     // To where a sign-in goes back: in an app with the tenant in the path, the same page of that tenant.

@@ -302,7 +302,7 @@ public static class BffHostApplicationBuilderExtensions
 
         if (result.SignIn is { } signIn)
         {
-            if (!SessionTenants.IsStillIn(context.HttpContext, session, signIn, bff))
+            if (!await SessionTenants.IsStillInAsync(context.HttpContext, session, signIn, context.Properties, bff))
                 return false;
 
             context.HttpContext.Features.Set(new RecheckedSignIn(signIn));
@@ -344,7 +344,7 @@ public static class BffHostApplicationBuilderExtensions
 
         oidc.Events.OnTokenValidated = async context =>
         {
-            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
+            var idTokenTenants = SessionTenants.NamedByProvider(context.Principal!, context.Properties!, bff);
             var requested = SessionTenants.RequestedIn(context.Properties);
             if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant)
                 && idTokenTenants.Count == 0   // a provider that names tenants decides alone

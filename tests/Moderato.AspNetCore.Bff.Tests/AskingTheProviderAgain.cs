@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Caching.Distributed;
@@ -5,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 
@@ -75,6 +77,43 @@ public sealed class AskingTheProviderAgain
         app.Time.Advance(Interval);
 
         Assert.Null(await browser.PermissionsAsync());
+    }
+
+    [Theory]
+    [InlineData(null, false)]    // the app knows no members itself
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task Taken_out_of_the_only_tenant_the_session_goes_on_only_for_a_member_the_app_knows(
+        bool? isMember,
+        bool isOpen)
+    {
+        await using var app = await BffApp.StartAsync(arrange: builder =>
+        {
+            if (isMember is { } answer)
+                builder.Services.AddSingleton<ITenantMembership>(new Membership(answer));
+        });
+        using var browser = await app.SignedInBrowserAsync(Jan);
+        app.IdentityProvider.ChangeUser(Jan with { TenantId = null });
+
+        app.Time.Advance(Interval);
+
+        Assert.Equal(isOpen, await browser.PermissionsAsync() is not null);
+    }
+
+    [Fact]
+    public async Task A_provider_that_never_named_a_tenant_does_not_end_the_session()
+    {
+        var membership = new Membership(true);
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddSingleton<ITenantMembership>(membership));
+        using var browser = app.CreateBrowser();
+        using var callback = await app.SignInAsync(browser, Jan with { TenantId = null }, tenant: TestTenants.Acme);
+        membership.IsMember = false;
+
+        app.Time.Advance(Interval);
+
+        Assert.NotNull(await browser.PermissionsAsync());
+        Assert.Equal("refresh_token", app.IdentityProvider.LastTokenRequest["grant_type"]);
     }
 
     [Theory]
@@ -247,6 +286,19 @@ public sealed class AskingTheProviderAgain
     {
         builder.Services.AddKeyedSingleton(BffDefaults.SessionStoreKey, store);
         Through(builder, provider);
+    }
+
+    private sealed class Membership(
+        bool isMember
+    ) : ITenantMembership
+    {
+        public bool IsMember { get; set; } = isMember;
+
+        public ValueTask<bool> IsMemberAsync(
+            ClaimsPrincipal signIn,
+            string scheme,
+            TenantId tenant,
+            CancellationToken ct) => ValueTask.FromResult(IsMember);
     }
 
     private sealed class LongerTimesOfAcme : ISettingValueSource
