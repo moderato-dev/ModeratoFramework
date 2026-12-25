@@ -48,6 +48,7 @@ public sealed class MailTemplatesModule : IFrameworkModule, IModuleWithEndpoints
         services.AddMailTemplate<TestMail>();
         services.AddDbContext<MailTemplatesDbContext>(settings.Database!);
         services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(settings.BuildChoices());
         services.AddSingleton<EditableMails>();
         services.AddHostedService<EditableMailsCheck>();
         services.AddScoped<IMailTextStore, MailTextStore>();

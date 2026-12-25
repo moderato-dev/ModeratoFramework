@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Modules.MailTemplates.Domain;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 

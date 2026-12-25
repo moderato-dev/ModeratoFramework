@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json.Nodes;
+using Moderato.Modules.MailTemplates.Domain;
 using Moderato.Modules.MailTemplates.Tests.Fixtures;
 using Moderato.Testing.Integration;
 

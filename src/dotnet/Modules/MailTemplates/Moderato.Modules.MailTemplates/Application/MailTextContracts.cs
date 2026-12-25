@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using Moderato.Modules.MailTemplates.Domain;
 
-namespace Moderato.Modules.MailTemplates.Api;
+namespace Moderato.Modules.MailTemplates.Application;
 
 // Where the text in use comes from.
 [JsonConverter(typeof(JsonStringEnumConverter<MailTextOrigin>))]

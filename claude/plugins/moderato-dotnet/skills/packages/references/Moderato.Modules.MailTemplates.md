@@ -19,7 +19,7 @@ builder.AddMailTemplatesModule(texts => texts
 ```
 |API|Meaning|
 |-|-|
-|`EditableBy<T>(editors)`|Who changes this mail: `None`, `PlatformAdmin`, `TenantAdmin`, `PlatformAndTenantAdmin`|
+|`EditableBy<T>(editors)`|Who changes this mail (`MailTextEditors`, namespace `Moderato.Modules.MailTemplates.Domain`): `None`, `PlatformAdmin`, `TenantAdmin`, `PlatformAndTenantAdmin`|
 |`OthersEditableBy(editors)`|The same for every other mail. The app does not start while a Markdown mail has no choice: there is no default|
 |`UseLanguages(codes)`|The languages an admin can write|
 |`MailTemplatesPermissions`|`mail-templates.texts.manage-tenant` (own organisation) · `mail-templates.texts.manage-platform` (every organisation; platform users only)|

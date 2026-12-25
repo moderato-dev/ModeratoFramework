@@ -2,23 +2,30 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moderato.Mail.Abstractions;
 using Moderato.Mail.Templates;
-using Moderato.Modules.MailTemplates.Infrastructure;
+using Moderato.Modules.MailTemplates.Domain;
 
 namespace Moderato.Modules.MailTemplates.Application;
+
+// What the host chose with AddMailTemplatesModule(...).
+internal sealed record EditableMailChoices(
+    IReadOnlyList<string> Languages,
+    IReadOnlyDictionary<string, MailTextEditors> Editors,
+    MailTextEditors? OtherEditors
+);
 
 // The Markdown mails of the app and who may change each.
 internal sealed class EditableMails(
     MailTemplateCatalog catalog,
-    MailTemplatesModuleBuilder settings
+    EditableMailChoices choices
 )
 {
     private readonly Lazy<IReadOnlyDictionary<string, MailTemplateInfo>> _mails = new(
         () => catalog.All().Where(mail => mail.IsMarkdown).ToDictionary(mail => mail.Name, StringComparer.Ordinal));
 
-    public IReadOnlyList<string> Languages => settings.Languages;
+    public IReadOnlyList<string> Languages => choices.Languages;
 
     public MailTextEditors? EditorsOf(string mailType) =>
-        settings.Editors.TryGetValue(mailType, out var editors) ? editors : settings.OtherEditors;
+        choices.Editors.TryGetValue(mailType, out var editors) ? editors : choices.OtherEditors;
 
     public bool IsEditableBy(string mailType, MailTextEditors editor) =>
         EditorsOf(mailType) is { } editors && editors.HasFlag(editor);
@@ -36,7 +43,7 @@ internal sealed class EditableMails(
 
     public void Check(MailTextEditing editing, bool hasTenants)
     {
-        if (settings.Editors.Keys.FirstOrDefault(name => !_mails.Value.ContainsKey(name)) is { } unknown)
+        if (choices.Editors.Keys.FirstOrDefault(name => !_mails.Value.ContainsKey(name)) is { } unknown)
         {
             throw new InvalidOperationException(
                 $"Mail type '{unknown}' has no text to change: register it with services.AddMailTemplate<T>() and "

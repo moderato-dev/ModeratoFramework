@@ -4,7 +4,6 @@ using Microsoft.Extensions.Localization;
 using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
 using Moderato.Mail.Templates;
-using Moderato.Modules.MailTemplates.Api;
 using Moderato.Results;
 
 namespace Moderato.Modules.MailTemplates.Application;
@@ -18,7 +17,7 @@ internal sealed class ReadMailTexts(
     IServiceProvider services
 )
 {
-    private readonly IStringLocalizer _texts = localizers.Create(typeof(MailTemplatesModule));
+    private readonly IStringLocalizer _texts = localizers.Create(typeof(ReadMailTexts));
 
     public async Task<MailTextListResponse> ListAsync(MailTextScope scope, CancellationToken ct)
     {

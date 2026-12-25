@@ -1,4 +1,4 @@
-namespace Moderato.Modules.MailTemplates;
+namespace Moderato.Modules.MailTemplates.Domain;
 
 /// <summary>Who may change the text of a mail; the app chooses per mail type. The text of a tenant wins over that of
 /// the platform, which wins over the original.</summary>

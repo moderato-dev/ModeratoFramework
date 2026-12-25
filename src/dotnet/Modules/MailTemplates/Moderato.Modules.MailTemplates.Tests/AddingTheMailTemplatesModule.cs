@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Hosting;
 using Moderato.Migrations;
 using Moderato.Modularity;
+using Moderato.Modules.MailTemplates.Domain;
 using Moderato.Modules.MailTemplates.Infrastructure;
 using Moderato.Modules.MailTemplates.Tests.Fixtures;
 
