@@ -15,6 +15,7 @@ fi
 
 command -v mailpit >/dev/null || { echo "start-mailpit: mailpit is not in this image; use docker compose up -d mailpit." >&2; exit 1; }
 if ! running; then
+  mkdir -p "$HOME/.moderato"
   nohup mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025 >"$HOME/.moderato/mailpit.log" 2>&1 &
   for _ in $(seq 1 40); do
     curl -fs http://127.0.0.1:8025/livez >/dev/null 2>&1 && break
