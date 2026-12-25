@@ -49,6 +49,7 @@ Moderato.Context.WorkOrigin.UnitId.init -> void
 Moderato.Context.WorkOrigin.WorkOrigin() -> void
 const Moderato.Context.ContextHeaders.AuditScopeCategory = "audit-scope-category" -> string!
 const Moderato.Context.ContextHeaders.AuditScopeExtensions = "audit-scope-extensions" -> string!
+const Moderato.Context.ContextHeaders.AuditScopeParameters = "audit-scope-parameters" -> string!
 const Moderato.Context.ContextHeaders.AuditScopeId = "audit-scope-id" -> string!
 const Moderato.Context.ContextHeaders.AuditScopeKey = "audit-scope-key" -> string!
 const Moderato.Context.ContextHeaders.Culture = "culture" -> string!

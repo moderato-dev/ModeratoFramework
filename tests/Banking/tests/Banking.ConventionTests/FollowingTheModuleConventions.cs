@@ -64,16 +64,26 @@ public sealed class FollowingTheModuleConventions
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
         Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
         {
-            ["en"] = KeysOf("en"),
-            ["nl"] = KeysOf("nl"),
+            ["en"] = TextsOf("en").Keys,
+            ["nl"] = TextsOf("nl").Keys,
         });
 
-    // <snippet-hide> KeysOf(locale): the keys of locales/<locale>.json
-    private static IEnumerable<string> KeysOf(string locale)
+    // <snippet-hide> AuditKeysAreTranslated the same way; TextsOf(locale): the texts by key of locales/<locale>.json
+    [Fact]
+    public void Every_audit_key_has_a_text_with_only_values_it_carries() =>
+        Banking.AuditKeysAreTranslated(new Dictionary<string, Dictionary<string, string>>
+        {
+            ["en"] = TextsOf("en"),
+            ["nl"] = TextsOf("nl"),
+        });
+
+    private static Dictionary<string, string> TextsOf(string locale)
     {
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "locales", $"{locale}.json"));
         using var document = JsonDocument.Parse(stream);
-        return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
+        return document.RootElement.EnumerateObject()
+            .Where(property => property.Value.ValueKind == JsonValueKind.String)
+            .ToDictionary(property => property.Name, property => property.Value.GetString()!);
     }
     // </snippet-hide>
 }

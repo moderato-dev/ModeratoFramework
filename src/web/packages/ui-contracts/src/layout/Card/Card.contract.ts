@@ -6,6 +6,7 @@ import type { BaseProps } from '../../base.js';
  * @keyboard None of its own; the content is in the tab order.
  * @a11y With a `title` a named region with a heading; without one a plain block.
  * @behaviour The card itself cannot be clicked: put a `Link` or `Button` in it.
+ * @behaviour A long word in the title wraps.
  */
 export interface CardProps extends BaseProps {
   /** Heading of the card. */

@@ -58,7 +58,12 @@ public sealed class FollowingThePaymentsConventions
 
     [Fact]
     public void Every_domain_error_is_translated_in_every_app_language() =>
-        Conventions.DomainErrorsAreTranslated(AppLanguages().ToDictionary(language => language, KeysOf));
+        Conventions.DomainErrorsAreTranslated(
+            AppLanguages().ToDictionary(language => language, language => TextsOf(language).Keys));
+
+    [Fact]
+    public void Every_audit_key_has_a_text_with_only_values_it_carries() =>
+        Conventions.AuditKeysAreTranslated(AppLanguages().ToDictionary(language => language, TextsOf));
 
     private static IEnumerable<string> AppLanguages()
     {
@@ -71,7 +76,7 @@ public sealed class FollowingThePaymentsConventions
         ];
     }
 
-    private static IEnumerable<string> KeysOf(string locale)
+    private static Dictionary<string, string> TextsOf(string locale)
     {
         // The test project copies every module's locales/*.json (see its csproj):
         // locales/<Module>/<project>/locales/<locale>.json.
@@ -84,6 +89,8 @@ public sealed class FollowingThePaymentsConventions
             $"{locale}.json");
         using var stream = File.OpenRead(path);
         using var document = JsonDocument.Parse(stream);
-        return [.. document.RootElement.EnumerateObject().Select(property => property.Name)];
+        return document.RootElement.EnumerateObject()
+            .Where(property => property.Value.ValueKind == JsonValueKind.String)
+            .ToDictionary(property => property.Name, property => property.Value.GetString()!);
     }
 }

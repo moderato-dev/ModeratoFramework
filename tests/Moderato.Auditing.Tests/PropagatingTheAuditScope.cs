@@ -87,7 +87,23 @@ public sealed class PropagatingTheAuditScope : IDisposable
     }
 
     [Fact]
-    public void Refuses_unreadable_extensions()
+    public void Restores_the_parameters_of_the_captured_scope()
+    {
+        var parameters = new Dictionary<string, AuditValue> { ["reason"] = "Zaal te klein (café)", ["seats"] = 2 };
+        IReadOnlyDictionary<string, string> headers;
+        using (_provider.GetRequiredService<IAuditScopeFactory>().Begin("audit.payments.refund-requested", parameters))
+            headers = Capture();
+
+        using var scope = _provider.CreateScope();
+        using var restored = Restore(scope, new(headers));
+
+        Assert.Equal(parameters, Context.Current!.Parameters);
+    }
+
+    [Theory]
+    [InlineData(ContextHeaders.AuditScopeParameters)]
+    [InlineData(ContextHeaders.AuditScopeExtensions)]
+    public void Refuses_unreadable_values(string header)
     {
         using var scope = _provider.CreateScope();
 
@@ -97,7 +113,7 @@ public sealed class PropagatingTheAuditScope : IDisposable
             {
                 [ContextHeaders.AuditScopeId] = ScopeId,
                 [ContextHeaders.AuditScopeKey] = "audit.accounts.opened",
-                [ContextHeaders.AuditScopeExtensions] = "{",
+                [header] = "{",
             }));
     }
 

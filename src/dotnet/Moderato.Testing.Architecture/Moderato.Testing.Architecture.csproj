@@ -7,5 +7,8 @@
     <ProjectReference Include="../Moderato.Contracts/Moderato.Contracts.csproj" />
     <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../Moderato.Jobs/Moderato.Jobs.csproj" />
+    <!-- The runtime's ICU parser, linked: a text is read here as the app reads it. -->
+    <Compile Include="../Moderato.Localization/MessageFormat/IcuMessage.cs" Link="MessageFormat/IcuMessage.cs" />
+    <Compile Include="../Moderato.Localization/MessageFormat/IcuParser.cs" Link="MessageFormat/IcuParser.cs" />
   </ItemGroup>
 </Project>

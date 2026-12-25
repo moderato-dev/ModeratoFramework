@@ -92,6 +92,9 @@
 .description-list__term {
   @apply font-medium text-text-muted;
 }
+.description-list__value {
+  @apply min-w-0 wrap-anywhere;
+}
 
 .tree {
   @apply overflow-auto text-sm outline-none;

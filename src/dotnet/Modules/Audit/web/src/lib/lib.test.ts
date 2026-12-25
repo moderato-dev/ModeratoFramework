@@ -68,6 +68,35 @@ describe('The texts of the events of the framework', () => {
     expect(keys).toContain('audit.identity.role-assigned');
     expect(keys.filter((key) => !(key in own))).toEqual([]);
   });
+
+  it.each(languages)('have words for every reason a sign-in fails (%s)', (language) => {
+    const own = textsOf('Modules/Audit/web/src', language);
+    const source = readFileSync(join(dotnet, 'Moderato.AspNetCore.Bff/LocalSignIn.cs'), 'utf8');
+    // Every lower-case literal in the class that checks the password is a reason.
+    const checker = /class LocalSignIn<TUser>.*?^}/ms.exec(source)?.[0] ?? '';
+    const local = [...checker.matchAll(/"([a-z][a-z-]+)"/g)].map(([, reason]) => reason ?? '');
+    const others = [
+      'disabled',
+      'other-tenant',
+      'refused',
+      'tenant-suspended',
+      'unknown',
+      'unknown-tenant',
+    ];
+    expect(local.toSorted()).toEqual([
+      'empty',
+      'locked-out',
+      'not-allowed',
+      'two-factor-unsupported',
+      'unknown-user',
+      'wrong-password',
+    ]);
+    expect(
+      [...local, ...others].filter(
+        (reason) => !own[`audit.security.sign-in-failed.reason.${reason}`],
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe('The texts of the audit keys of the app', () => {

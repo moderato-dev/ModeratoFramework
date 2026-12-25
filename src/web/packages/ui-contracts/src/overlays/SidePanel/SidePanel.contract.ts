@@ -7,6 +7,7 @@ import type { BaseProps } from '../../base.js';
  * @a11y Named by `title`. Not modal: a `region`; a new title is announced. Modal: a `dialog`, `main` cannot be reached.
  * @behaviour Not modal: `main` and the panel are side by side and both stay usable; on a narrow screen the panel comes below.
  * @behaviour Modal: `main` is dimmed and a click outside the panel closes it.
+ * @behaviour A long word in the title wraps.
  * @behaviour Controlled: Escape, the close button and a click outside only call `onOpenChange(false)`.
  * @behaviour The focus goes into the panel when the user opens it and returns on closing to where it was, or to the record chosen last. A not modal panel that is open from the start (a deep link) leaves the focus alone.
  */

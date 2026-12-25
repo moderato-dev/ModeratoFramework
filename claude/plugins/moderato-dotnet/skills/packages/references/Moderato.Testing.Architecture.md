@@ -52,11 +52,11 @@ public sealed class FollowingTheModuleConventions
     public void Every_domain_error_is_translated_in_English_and_Dutch() =>
         Banking.DomainErrorsAreTranslated(new Dictionary<string, IEnumerable<string>>
         {
-            ["en"] = KeysOf("en"),
-            ["nl"] = KeysOf("nl"),
+            ["en"] = TextsOf("en").Keys,
+            ["nl"] = TextsOf("nl").Keys,
         });
 
-    // … KeysOf(locale): the keys of locales/<locale>.json
+    // … AuditKeysAreTranslated the same way; TextsOf(locale): the texts by key of locales/<locale>.json
 }
 ```
 
@@ -88,6 +88,7 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
 |Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
 |Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
+|Every audit key (`audit.<area>.<action>`) has a text in every locale, and the action carries the values the text uses|`AuditKeysAreTranslated(textsByLocale)`|All configured assemblies + the texts by key per locale. A value counts as carried when the class that uses the key names it (`["reason"] = …`, lambdas included); `<key>.short` is checked too|
 |Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|Aggregate types that are configured (waits for `Moderato.Auditing`)|
 |Every message handler is registered|`MessagingConventions.EveryHandlerIsRegistered(registry, assemblies)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`)|
 |Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
@@ -140,6 +141,7 @@ public sealed class FollowingTheApiConventions(
 
 ## Limits
 - References: direct assembly references only. `ModuleLayersPointInwards` does not see a constant of another layer (the compiler copies its value). Booleans: locals are not reflected; source-generator output (`[GeneratedCode]` and `file`-local types, e.g. OpenAPI XML comments, `[GeneratedRegex]`) is skipped.
+- `AuditKeysAreTranslated` does not see that a value is only sometimes there: add the `.short` text yourself. Two keys in one class share their values.
 - An error's code is read by building the error once with default arguments. A list endpoint is one declared `IsList` or one whose body is a bare collection (array, `IEnumerable`).
 
 ## Rules

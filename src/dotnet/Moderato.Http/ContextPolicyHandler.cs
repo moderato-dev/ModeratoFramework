@@ -14,7 +14,7 @@ internal sealed class ContextPolicyHandler(
         ContextHeaders.UserId, ContextHeaders.SystemActor, ContextHeaders.TriggeredByUserId, ContextHeaders.TenantId,
         ContextHeaders.UnitId,
         ContextHeaders.AuditScopeId, ContextHeaders.AuditScopeKey,
-        ContextHeaders.AuditScopeCategory, ContextHeaders.AuditScopeExtensions,
+        ContextHeaders.AuditScopeCategory, ContextHeaders.AuditScopeParameters, ContextHeaders.AuditScopeExtensions,
         ContextHeaders.OriginApplication, ContextHeaders.OriginChannel,
         ContextHeaders.OriginSessionId, ContextHeaders.OriginUnitId, ContextHeaders.OriginActingForUserId,
         ContextHeaders.Culture, ContextHeaders.UICulture, "baggage",

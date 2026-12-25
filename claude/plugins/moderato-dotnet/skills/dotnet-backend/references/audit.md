@@ -10,8 +10,8 @@
    Child rows (`OwnsMany`) are in the record of their aggregate: "order 12 changed", scope `audit.orders.quantity-changed`, with
    `{ "field": "lines.quantity", "oldValue": 1, "newValue": 2, "row": { "id": "3", "action": "changed" } }` (values shortened). Never register a child row as an entity.
 3. Scope ID, parent ID, OTel trace ID.
-4. Sync calls inherit as child scope; events and jobs carry the scope ID.
-5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`); the [screen](../../packages/references/Moderato.Modules.Audit.md#screen) also reads `audit.entity.<type>` and `audit.field.<type>.<field>`.
+4. Sync calls inherit as child scope; events and jobs carry the scope ID, key and parameters: what follows reads as the same sentence.
+5. Stored as keys + typed parameters (field names too); translated on read. Every key has a translation (`audit.<area>.<action>`) that uses only values the action carries; a value that can be absent: also a text `<key>.short` without it (convention test `AuditKeysAreTranslated`); the [screen](../../packages/references/Moderato.Modules.Audit.md#screen) also reads `audit.entity.<type>` and `audit.field.<type>.<field>`.
 6. Level per module/entity (`AddAuditPolicy(module, level, audit => audit.Entity("customer", AuditLevel.Full, c => c.ExcludeValue("name")))`) and per field; child rows follow their aggregate: `ExcludeValue("lines.price")`, `Ignore("lines")` (all of them; do so for collections of many rows).
 7. Where it came from is filled in for you, over HTTP and in the messages and jobs after it: `application` (the app or a client ID), `channel` (`web`, `api`, `mobile`, `mcp`), unit, acting-for user (AI, impersonation), session. No IP or device: the session has them.
    Who did it: a user (`userId`), or a system actor (`systemActor`: `system:job:…`, `system:handler:…`, `integration:github`) with the user who started it (`triggeredByUserId`). `CreatedBy`/`ChangedBy` hold the user or the system actor; data a migration inserts: `system:migrator`.

@@ -1,8 +1,8 @@
 {
-  "audit.security.signed-in": "Aangemeld ({scheme})",
-  "audit.security.signed-out": "Afgemeld ({scheme})",
-  "audit.security.signed-out-everywhere": "Overal afgemeld ({scheme})",
-  "audit.security.sign-in-failed": "Aanmelden mislukt ({scheme}): {reason}",
+  "audit.security.signed-in": "Aangemeld",
+  "audit.security.signed-out": "Afgemeld",
+  "audit.security.signed-out-everywhere": "Overal afgemeld",
+  "audit.security.sign-in-failed": "Aanmelden mislukt: {reason}",
   "audit.security.roles-changed": "Rollen gewijzigd; toegevoegd: {added}; verwijderd: {removed}",
   "audit.security.key-created": "Sleutel aangemaakt",
   "audit.security.key-revoked": "Sleutel ingetrokken",

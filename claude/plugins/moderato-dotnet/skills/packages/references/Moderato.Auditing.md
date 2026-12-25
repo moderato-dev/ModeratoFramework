@@ -48,8 +48,8 @@ Used by `Moderato.EntityFrameworkCore.Auditing` and `Moderato.AspNetCore.Auditin
 |Awaited calls, tasks started inside|See the scope; flows started before it do not|
 |`TraceId`|`Activity.Current` trace ID at begin, `null` outside a trace|
 |`Extend(name, value)`|On records saved from then on, not on earlier ones; the last value wins; inherited by scopes begun after it|
-|Captured|`audit-scope-id`, `audit-scope-key`, `audit-scope-category` and `audit-scope-extensions` of the current scope; nothing outside a scope|
-|Restored|New child scope: same key, category and extensions, `ParentId` = captured ID, no parameters; ends on dispose|
+|Captured|`audit-scope-id`, `audit-scope-key`, `audit-scope-category`, `audit-scope-parameters` and `audit-scope-extensions` of the current scope; nothing outside a scope|
+|Restored|New child scope: same key, parameters, category and extensions, `ParentId` = captured ID; ends on dispose|
 |Invalid ID or extensions, or ID without a valid key|`FormatException` on restore|
 |Module without policy · entity without config · field without config|`Basic` · module level · `Recorded`|
 |Module, entity or field configured twice|`InvalidOperationException` · `ArgumentException` · `ArgumentException`|

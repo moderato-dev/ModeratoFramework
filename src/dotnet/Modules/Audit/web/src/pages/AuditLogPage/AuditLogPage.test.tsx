@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import type { AuditRecordItem } from '../../api/generated/audit/index.js';
 import { mailed, northShop, placed, renderAt, unknownScope } from '../../../test/app.js';
 
 describe('The audit log', () => {
@@ -14,18 +15,60 @@ describe('The audit log', () => {
     expect(table).toHaveTextContent('Order 12');
     expect(table).toHaveTextContent('Jos Peeters');
     expect(table).toHaveTextContent('System: job mails.send');
-    expect(table).toHaveTextContent('Signed in (Entra)');
+    expect(table).toHaveTextContent('Signed in');
     expect(table).toHaveTextContent('System');
     expect(screen.getByTestId('audit-count')).toHaveTextContent('3 events');
   });
 
-  it('shows the key of an action the app did not translate', async () => {
-    render((await renderAt('/audit')).element);
+  it.each([
+    ['has no text', mailed, 'Action without a description'],
+    [
+      'lacks a value its text needs',
+      { ...placed, scopeKey: 'audit.orders.refunded', scopeParameters: {} },
+      'Refunded an order',
+    ],
+    [
+      'has a value that is a code',
+      {
+        ...placed,
+        scopeKey: 'audit.security.sign-in-failed',
+        scopeParameters: { reason: { kind: 'text', value: 'tenant-suspended' } },
+      },
+      'Sign-in failed: the tenant is suspended',
+    ],
+    [
+      'has a free text that is a code of another action',
+      {
+        ...placed,
+        scopeKey: 'audit.orders.refunded',
+        scopeParameters: { reason: { kind: 'text', value: 'refused' } },
+      },
+      'Refunded an order: refused',
+    ],
+    [
+      'has an empty value',
+      {
+        ...placed,
+        scopeKey: 'audit.security.roles-changed',
+        scopeParameters: {
+          added: { kind: 'text', value: '' },
+          removed: { kind: 'text', value: 'admin' },
+        },
+      },
+      'Roles changed; added: none; removed: admin',
+    ],
+  ] satisfies [string, AuditRecordItem, string][])(
+    'shows a sentence, never a code, for an action that %s',
+    async (_, record, sentence) => {
+      render((await renderAt('/audit', { records: [record] })).element);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('audit-records')).toHaveTextContent('audit.mails.sent');
-    });
-  });
+      const table = await screen.findByTestId('audit-records');
+      await waitFor(() => {
+        expect(table).toHaveTextContent(sentence);
+      });
+      expect(table).not.toHaveTextContent('audit.');
+    },
+  );
 
   it('sends the filters of the address to the API and drops what is no filter', async () => {
     const { element, searches } = await renderAt(
@@ -148,7 +191,7 @@ describe('One action of the audit log', () => {
     const [first, second] = within(tree).getAllByRole('row');
     expect(first).toHaveAttribute('aria-level', '1');
     expect(second).toHaveAttribute('aria-level', '2');
-    expect(second).toHaveTextContent('audit.mails.sent');
+    expect(second).toHaveTextContent('Action without a description');
     await userEvent.click(second as HTMLElement);
 
     await waitFor(() => {
