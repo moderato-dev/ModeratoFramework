@@ -14,7 +14,7 @@ Accepted · security · 2026-12-23
 
 **Tokens**
 - Access tokens are reference tokens: the client gets a meaningless string, the content stays in the app's database. Every call looks it up.
-- The host sets how many seconds a lookup may be remembered; 0 = look up on every call. Required, no default. This is the longest time a blocked user or revoked client can go on.
+- The host sets how many seconds a lookup may be remembered; 0 = look up on every call. Required, no default. This is the longest time a lost role can go on. Whether the connection still lives is looked up at every call, so an ended connection or a blocked user stops at once, on every instance (#261).
 - Blocking a user or revoking a client also ends its refresh tokens.
 - One connection = one user in one tenant, picked while connecting; the token carries the tenant id. A second tenant is a second connection. More tenants per connection is added when a client app needs it.
 - Lifetimes are chosen per app, no default (#257). The maximum is a layered setting (ADR-0058): app → platform → tenant, each level only shorter.

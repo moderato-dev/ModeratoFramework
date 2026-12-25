@@ -4,8 +4,9 @@ namespace Moderato.Modules.AuthorizationServer;
 /// The maximum lifetimes are read again for every token, so a change counts from the next one.</summary>
 public sealed class AuthorizationServerOptions
 {
-    /// <summary>How long a token check may be remembered; zero: every call is checked. Required, no default: it is the
-    /// longest time a blocked user or a revoked token goes on.</summary>
+    /// <summary>How long the user and permissions of a token may be remembered; zero: every call checks them. Required,
+    /// no default: it is the longest time a lost role goes on. An ended connection or a revoked token stops at the next
+    /// call, whatever this is.</summary>
     public TimeSpan? RememberTokenCheckFor { get; set; }
 
     /// <summary>The app's maximum lifetimes. All are required, no default.</summary>

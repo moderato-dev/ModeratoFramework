@@ -15,7 +15,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-// OpenIddict checks the token; this handler checks its user and remembers the answer as long as the host allows. It
+// OpenIddict checks the token; this handler checks its user and remembers that as long as the host allows. It
 // also serves the protected resource metadata (RFC 9728) and client registration (RFC 7591), which OpenIddict does not.
 [SuppressMessage("Performance", "CA1812", Justification = "Created by the authentication system.")]
 internal sealed class AccessTokenHandler(
@@ -27,6 +27,7 @@ internal sealed class AccessTokenHandler(
     PermissionGroups groups,
     IOptions<PermissionOptions> permissions,
     RememberedTokenChecks remembered,
+    LiveConnections connections,
     ClientRegistrationEndpoint registration,
     TimeProvider time
 ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder),
@@ -67,7 +68,12 @@ internal sealed class AccessTokenHandler(
             return await AuthenticateKeyAsync(key.Id, key.Hash);
 
         if (remembered.Find(token, issuer) is { } known)
-            return Success(known);
+        {
+            // Asked at every call, whatever is remembered: another instance may have ended the connection.
+            return await connections.IsLiveAsync(known.TokenId, Context.RequestAborted)
+                ? Success(known.Principal)
+                : AuthenticateResult.Fail("The access token is not valid.");
+        }
 
         var checkedAt = time.GetUtcNow();
         var result = await Context.AuthenticateAsync(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
@@ -78,7 +84,17 @@ internal sealed class AccessTokenHandler(
             return AuthenticateResult.Fail("The user of the access token can no longer use the app.");
 
         var principal = PrincipalOf(accepted, user.Permissions);
-        remembered.Add(token, issuer, principal, checkedAt, accepted.GetExpirationDate() ?? checkedAt);
+        if (Guid.TryParse(accepted.GetTokenId(), out var tokenId))
+        {
+            remembered.Add(
+                token,
+                issuer,
+                principal,
+                tokenId,
+                checkedAt,
+                accepted.GetExpirationDate() ?? checkedAt);
+        }
+
         return Success(principal);
     }
 

@@ -26,9 +26,16 @@
 }
 
 .popover {
-  @apply m-0 max-w-sm rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
+  @apply m-0 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
   position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block;
+  /* The width is that of the content, so near an edge it flips instead of becoming a narrow column. */
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline,
+    block-end span-all,
+    block-start span-all;
+  overflow-wrap: anywhere;
 }
 
 .menu-popover {

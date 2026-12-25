@@ -10,6 +10,13 @@ import { Popover } from '@moderato-dev/ui-contracts/components';
 <Popover trigger="What is an IBAN?">
   <Text>The international number of a bank account.</Text>
 </Popover>
+
+<Popover trigger="New message">
+  <Text>
+    Travel Helper (mcp-20ae924f52834a8fa35051c7be90d1f220ae924f52834a8fa350) can now use the
+    app as you. Was this not you? End the connection on your account page.
+  </Text>
+</Popover>
 ```
 
 ## Behaviour
