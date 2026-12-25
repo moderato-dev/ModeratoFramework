@@ -269,7 +269,7 @@ internal sealed class RolesApp(
         ];
 
         public Task<HttpResponseMessage> TryFindUsersAsync() =>
-            browser.SendJsonAsync(new HttpMethod("QUERY"), Users, new { });
+            Browser.SendJsonAsync(new HttpMethod("QUERY"), Users, new { });
 
         public Task<UserAccessResponse> UserAccessAsync() =>
             ReadAsync<UserAccessResponse>(HttpMethod.Get, $"{Users}/access");
