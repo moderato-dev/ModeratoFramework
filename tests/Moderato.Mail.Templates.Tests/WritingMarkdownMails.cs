@@ -41,6 +41,20 @@ public sealed class WritingMarkdownMails
         Assert.Contains("**bold** [click](https://evil.test)", mail.Text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("{{ list }}")]
+    [InlineData("{{ v | escape }}")]
+    [InlineData("{{ v | escape_once }}")]
+    [InlineData("{{ v | raw }}")]
+    public async Task Lists_and_the_escape_filters_are_escaped_as_they_are_written_out(string placeholder)
+    {
+        var mail = await RenderAsync(new Evil(placeholder));
+
+        Assert.DoesNotContain("<a ", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"https://evil.test", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("[x](https://evil.test)", mail.Text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Html_the_author_writes_in_the_markdown_is_not_passed_on()
     {
@@ -227,6 +241,7 @@ public sealed class WritingMarkdownMails
         });
         services.AddMailTemplate<Welcome>();
         services.AddMailTemplate<Raw>();
+        services.AddMailTemplate<Evil>();
         services.AddMailTemplate<Digest>();
         services.AddMailTemplate<CodeMail>();
         services.AddMailTemplate<Typed>();
@@ -275,6 +290,20 @@ public sealed class WritingMarkdownMails
         MarkdownMailText IMarkdownMail.Text(string language) => new("Raw", Body);
 
         static string IMailTemplate<Raw>.Name => "app.raw";
+    }
+
+    private sealed record Evil(
+        string Body,
+        string V = "[x](https://evil.test)",
+        string[]? List = null) : IMailTemplate<Evil>, IMarkdownMail
+    {
+        public string[] List { get; init; } = List ?? ["[x](https://evil.test)"];
+
+        public static string Description => "Test.";
+
+        MarkdownMailText IMarkdownMail.Text(string language) => new("Evil", Body);
+
+        static string IMailTemplate<Evil>.Name => "app.evil";
     }
 
     private sealed record Digest : IMailTemplate<Digest>, IMarkdownMail

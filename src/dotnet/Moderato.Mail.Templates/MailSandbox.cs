@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Encodings.Web;
 using Fluid;
+using Fluid.Values;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Mail.Templates;
@@ -74,6 +75,16 @@ internal sealed class MailSandbox
         var options = new TemplateOptions { MemberAccessStrategy = new DefaultMemberAccessStrategy() };
         options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
         options.FileProvider = null;
+
+        // raw, escape and escape_once mark a value as already safe: it would skip the encoder (ML-23).
+        foreach (var name in new[] { "raw", "escape", "escape_once" })
+            options.Filters.AddFilter(name, static (input, _, _) => new StringValue(input.ToStringValue()));
+
+        // A list writes each item through the encoder.
+        options.ValueConverters.Add(static value =>
+            value is not string && value is IEnumerable<string> items
+                ? new EncodedArrayValue(items.Select(static i => new StringValue(i)).ToArray())
+                : null);
         return options;
     }
 
@@ -150,5 +161,44 @@ internal sealed class MarkdownEncoder : TextEncoder
         buffer[1] = (char)unicodeScalar;
         numberOfCharactersWritten = 2;
         return true;
+    }
+}
+
+// A list written out as {{ list }} puts each item through the encoder (ML-23); everything else is the ArrayValue.
+internal sealed class EncodedArrayValue(
+    FluidValue[] items
+) : FluidValue
+{
+    private readonly ArrayValue _inner = new(items);
+    private readonly FluidValue[] _items = items;
+
+    public override FluidValues Type => _inner.Type;
+
+    public override bool Equals(FluidValue other) => _inner.Equals(other);
+
+    public override bool ToBooleanValue() => _inner.ToBooleanValue();
+
+    public override decimal ToNumberValue() => _inner.ToNumberValue();
+
+    public override object ToObjectValue() => _inner.ToObjectValue();
+
+    public override string ToStringValue() => _inner.ToStringValue();
+
+    public override ValueTask<FluidValue> GetValueAsync(string name, TemplateContext context) =>
+        _inner.GetValueAsync(name, context);
+
+    public override ValueTask<FluidValue> GetIndexAsync(FluidValue index, TemplateContext context) =>
+        _inner.GetIndexAsync(index, context);
+
+    public override bool Equals(object? obj) => _inner.Equals(obj);
+
+    public override int GetHashCode() => _inner.GetHashCode();
+
+    public override IEnumerable<FluidValue> Enumerate(TemplateContext context) => _inner.Enumerate(context);
+
+    public override async ValueTask WriteToAsync(TextWriter writer, TextEncoder encoder, CultureInfo cultureInfo)
+    {
+        foreach (var item in _items)
+            await writer.WriteAsync(encoder.Encode(item.ToStringValue())).ConfigureAwait(false);
     }
 }
