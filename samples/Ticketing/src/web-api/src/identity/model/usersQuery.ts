@@ -4,9 +4,12 @@
  * Ticketing.Host | identity
  * OpenAPI spec version: 1.0.0
  */
+import type { LastSignIn } from './lastSignIn.js';
+import type { SortDirection } from './sortDirection.js';
+import type { UserSort } from './userSort.js';
 
 /**
- * The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name.
+ * The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there.
  */
 export interface UsersQuery {
   /**
@@ -20,6 +23,17 @@ export interface UsersQuery {
      * @nullable
      */
   isEnabled?: boolean | null;
+  /**
+     * Only users with this role (its key), on any level the caller sees.
+     * @maxLength 256
+     * @nullable
+     */
+  role?: string | null;
+  lastSignIn?: null | LastSignIn;
+  /** The column to sort on. */
+  sort?: UserSort;
+  /** The order of that column. */
+  direction?: SortDirection;
   /**
      * The 1-based page number.
      * @minimum 1

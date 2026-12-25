@@ -13,6 +13,9 @@ import type {
   RemoveRoleParams,
   RoleListResponse,
   RoleResponse,
+  SwitchUsersRequest,
+  SwitchUsersResponse,
+  UserAccessResponse,
   UserRolesResponse,
   UsersQuery
 } from './model/index.js';
@@ -443,7 +446,7 @@ export const getSearchUsersUrl = () => {
 }
 
 /**
- * @summary Lists the users of the tenant.
+ * @summary Lists the users of the tenant, or of the units the caller manages.
  */
 export const searchUsers = async (usersQuery: UsersQuery, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserListItem> => {
 
@@ -451,6 +454,94 @@ export const searchUsers = async (usersQuery: UsersQuery, options?: Parameters<t
   {
     ...options,
     ...jsonRequestOptions('QUERY', usersQuery, options?.headers)
+  }
+);}
+
+
+export const getGetUserAccessUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/access`
+}
+
+/**
+ * @summary What the caller may do with users, on any level.
+ */
+export const getUserAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserAccessResponse> => {
+
+  return apiFetch<UserAccessResponse>(getGetUserAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadUserAccessUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/access`
+}
+
+/**
+ * @summary What the caller may do with users, on any level.
+ */
+export const headUserAccess = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserAccessResponse> => {
+
+  return apiFetch<UserAccessResponse>(getHeadUserAccessUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getDisableUsersUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/disable`
+}
+
+/**
+ * @summary Disables several users: no sign-in, and their sessions end; answers who was refused.
+ */
+export const disableUsers = async (switchUsersRequest: SwitchUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SwitchUsersResponse> => {
+
+  return apiFetch<SwitchUsersResponse>(getDisableUsersUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', switchUsersRequest, options?.headers)
+  }
+);}
+
+
+export const getEnableUsersUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/users/enable`
+}
+
+/**
+ * @summary Lets several disabled users in again; answers who was refused.
+ */
+export const enableUsers = async (switchUsersRequest: SwitchUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SwitchUsersResponse> => {
+
+  return apiFetch<SwitchUsersResponse>(getEnableUsersUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', switchUsersRequest, options?.headers)
   }
 );}
 

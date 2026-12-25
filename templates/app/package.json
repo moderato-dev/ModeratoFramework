@@ -48,6 +48,9 @@
 //#if (bff)
       "@moderato-dev/module-audit": "file:LOCAL_JS_PATH/moderato-dev-module-audit-MODERATO_VERSION.tgz",
 //#endif
+//#if (appUsers)
+      "@moderato-dev/module-identity": "file:LOCAL_JS_PATH/moderato-dev-module-identity-MODERATO_VERSION.tgz",
+//#endif
 //#if (tenantDb && bff)
       "@moderato-dev/module-tenants": "file:LOCAL_JS_PATH/moderato-dev-module-tenants-MODERATO_VERSION.tgz",
 //#endif

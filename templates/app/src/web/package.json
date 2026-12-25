@@ -24,6 +24,9 @@
 //#if (bff)
     "@moderato-dev/module-audit": "MODERATO_VERSION",
 //#endif
+//#if (appUsers)
+    "@moderato-dev/module-identity": "MODERATO_VERSION",
+//#endif
 //#if (tenantDb && bff)
     "@moderato-dev/module-tenants": "MODERATO_VERSION",
 //#endif

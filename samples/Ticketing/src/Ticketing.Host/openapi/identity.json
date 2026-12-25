@@ -750,7 +750,7 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the users of the tenant.",
+        "summary": "Lists the users of the tenant, or of the units the caller manages.",
         "operationId": "SearchUsers",
         "requestBody": {
           "content": {
@@ -769,6 +769,138 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedResultOfUserListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/access": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the caller may do with users, on any level.",
+        "operationId": "GetUserAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the caller may do with users, on any level.",
+        "operationId": "HeadUserAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Disables several users: no sign-in, and their sessions end; answers who was refused.",
+        "operationId": "DisableUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lets several disabled users in again; answers who was refused.",
+        "operationId": "EnableUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -899,6 +1031,119 @@
           }
         },
         "description": "What making a role default would do."
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The value is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "errors": {
+            "examples": [
+              {
+                "Name": [
+                  "The value is not valid."
+                ]
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The validation errors by field."
+          },
+          "code": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "reason": "invalid"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "LastSignIn": {
+        "enum": [
+          "In7Days",
+          "In30Days",
+          "NotIn90Days",
+          "Never",
+          null
+        ]
       },
       "MakeRoleDefaultRequest": {
         "required": [
@@ -1100,6 +1345,39 @@
           }
         }
       },
+      "RefusedUser": {
+        "required": [
+          "appUserId",
+          "code",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "appUserId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The app user ID.",
+            "format": "uuid"
+          },
+          "code": {
+            "examples": [
+              "identity.last-tenant-admin"
+            ],
+            "type": "string",
+            "description": "The error code."
+          },
+          "detail": {
+            "examples": [
+              "This is the last tenant admin. Make somebody else tenant admin first."
+            ],
+            "type": "string",
+            "description": "Why, in the language of the caller."
+          }
+        },
+        "description": "A user that stays as it was."
+      },
       "RoleListResponse": {
         "required": [
           "hasOwnRoles",
@@ -1123,6 +1401,30 @@
           }
         },
         "description": "The roles of the tenant, or of the platform."
+      },
+      "RoleOption": {
+        "required": [
+          "role",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name."
+          }
+        },
+        "description": "A role to choose."
       },
       "RoleResponse": {
         "required": [
@@ -1237,6 +1539,93 @@
         },
         "description": "A role."
       },
+      "SortDirection": {
+        "enum": [
+          "Ascending",
+          "Descending"
+        ],
+        "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
+      },
+      "SwitchUsersRequest": {
+        "required": [
+          "appUserIds"
+        ],
+        "type": "object",
+        "properties": {
+          "appUserIds": {
+            "examples": [
+              [
+                "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+              ]
+            ],
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The app user IDs; at most one full page of a list."
+          }
+        },
+        "description": "Disables or enables several users."
+      },
+      "SwitchUsersResponse": {
+        "required": [
+          "refused"
+        ],
+        "type": "object",
+        "properties": {
+          "refused": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefusedUser"
+            },
+            "description": "The users that stay as they were; empty: all of them changed."
+          }
+        },
+        "description": "What happened: every user that is not refused is now disabled, or enabled."
+      },
+      "UserAccessResponse": {
+        "required": [
+          "canRead",
+          "canDisable",
+          "canEnable",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "canRead": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may see users, of the tenant or of a unit."
+          },
+          "canDisable": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may disable users."
+          },
+          "canEnable": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may let disabled users in again."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleOption"
+            },
+            "description": "The roles to filter on: for a caller with units only, the ones a unit can have."
+          }
+        },
+        "description": "What the caller may do with users, on any level: for the navigation, the buttons and the filters."
+      },
       "UserListItem": {
         "required": [
           "appUserId",
@@ -1266,6 +1655,17 @@
             ],
             "type": "boolean",
             "description": "Whether the user can sign in."
+          },
+          "lastSignInAt": {
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last sign-in; empty: never.",
+            "format": "date-time"
           }
         },
         "description": "A user in a list."
@@ -1321,6 +1721,13 @@
         },
         "description": "The roles given to a user."
       },
+      "UserSort": {
+        "enum": [
+          "Name",
+          "LastSignIn"
+        ],
+        "description": "The columns the users can be sorted on; the first is the default."
+      },
       "UsersQuery": {
         "type": "object",
         "properties": {
@@ -1345,6 +1752,45 @@
             ],
             "description": "Only users who can sign in, or only disabled ones; empty: both."
           },
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only users with this role (its key), on any level the caller sees."
+          },
+          "lastSignIn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only users who last signed in then; empty: all.",
+                "examples": [
+                  "NotIn90Days"
+                ],
+                "$ref": "#/components/schemas/LastSignIn"
+              }
+            ]
+          },
+          "sort": {
+            "description": "The column to sort on.",
+            "examples": [
+              "LastSignIn"
+            ],
+            "$ref": "#/components/schemas/UserSort"
+          },
+          "direction": {
+            "description": "The order of that column.",
+            "examples": [
+              "Descending"
+            ],
+            "$ref": "#/components/schemas/SortDirection"
+          },
           "page": {
             "examples": [
               1
@@ -1366,7 +1812,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name."
+        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there."
       }
     }
   },

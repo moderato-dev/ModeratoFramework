@@ -1404,7 +1404,7 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the users of the tenant.",
+        "summary": "Lists the users of the tenant, or of the units the caller manages.",
         "operationId": "SearchUsers",
         "requestBody": {
           "content": {
@@ -1423,6 +1423,138 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/IdentityPagedResultOfUserListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/access": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the caller may do with users, on any level.",
+        "operationId": "GetUserAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityUserAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the caller may do with users, on any level.",
+        "operationId": "HeadUserAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityUserAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Disables several users: no sign-in, and their sessions end; answers who was refused.",
+        "operationId": "DisableUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentitySwitchUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySwitchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lets several disabled users in again; answers who was refused.",
+        "operationId": "EnableUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentitySwitchUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySwitchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -6114,6 +6246,15 @@
         },
         "description": "What making a role default would do."
       },
+      "IdentityLastSignIn": {
+        "enum": [
+          "In7Days",
+          "In30Days",
+          "NotIn90Days",
+          "Never",
+          null
+        ]
+      },
       "IdentityMakeRoleDefaultRequest": {
         "required": [
           "confirmedUsers"
@@ -6226,6 +6367,39 @@
         },
         "description": "The permissions a role can have."
       },
+      "IdentityRefusedUser": {
+        "required": [
+          "appUserId",
+          "code",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "appUserId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The app user ID.",
+            "format": "uuid"
+          },
+          "code": {
+            "examples": [
+              "identity.last-tenant-admin"
+            ],
+            "type": "string",
+            "description": "The error code."
+          },
+          "detail": {
+            "examples": [
+              "This is the last tenant admin. Make somebody else tenant admin first."
+            ],
+            "type": "string",
+            "description": "Why, in the language of the caller."
+          }
+        },
+        "description": "A user that stays as it was."
+      },
       "IdentityRoleListResponse": {
         "required": [
           "hasOwnRoles",
@@ -6249,6 +6423,30 @@
           }
         },
         "description": "The roles of the tenant, or of the platform."
+      },
+      "IdentityRoleOption": {
+        "required": [
+          "role",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name."
+          }
+        },
+        "description": "A role to choose."
       },
       "IdentityRoleResponse": {
         "required": [
@@ -6363,6 +6561,86 @@
         },
         "description": "A role."
       },
+      "IdentitySwitchUsersRequest": {
+        "required": [
+          "appUserIds"
+        ],
+        "type": "object",
+        "properties": {
+          "appUserIds": {
+            "examples": [
+              [
+                "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+              ]
+            ],
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The app user IDs; at most one full page of a list."
+          }
+        },
+        "description": "Disables or enables several users."
+      },
+      "IdentitySwitchUsersResponse": {
+        "required": [
+          "refused"
+        ],
+        "type": "object",
+        "properties": {
+          "refused": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityRefusedUser"
+            },
+            "description": "The users that stay as they were; empty: all of them changed."
+          }
+        },
+        "description": "What happened: every user that is not refused is now disabled, or enabled."
+      },
+      "IdentityUserAccessResponse": {
+        "required": [
+          "canRead",
+          "canDisable",
+          "canEnable",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "canRead": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may see users, of the tenant or of a unit."
+          },
+          "canDisable": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may disable users."
+          },
+          "canEnable": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may let disabled users in again."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityRoleOption"
+            },
+            "description": "The roles to filter on: for a caller with units only, the ones a unit can have."
+          }
+        },
+        "description": "What the caller may do with users, on any level: for the navigation, the buttons and the filters."
+      },
       "IdentityUserListItem": {
         "required": [
           "appUserId",
@@ -6392,6 +6670,17 @@
             ],
             "type": "boolean",
             "description": "Whether the user can sign in."
+          },
+          "lastSignInAt": {
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last sign-in; empty: never.",
+            "format": "date-time"
           }
         },
         "description": "A user in a list."
@@ -6447,6 +6736,13 @@
         },
         "description": "The roles given to a user."
       },
+      "IdentityUserSort": {
+        "enum": [
+          "Name",
+          "LastSignIn"
+        ],
+        "description": "The columns the users can be sorted on; the first is the default."
+      },
       "IdentityUsersQuery": {
         "type": "object",
         "properties": {
@@ -6471,6 +6767,45 @@
             ],
             "description": "Only users who can sign in, or only disabled ones; empty: both."
           },
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only users with this role (its key), on any level the caller sees."
+          },
+          "lastSignIn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only users who last signed in then; empty: all.",
+                "examples": [
+                  "NotIn90Days"
+                ],
+                "$ref": "#/components/schemas/IdentityLastSignIn"
+              }
+            ]
+          },
+          "sort": {
+            "description": "The column to sort on.",
+            "examples": [
+              "LastSignIn"
+            ],
+            "$ref": "#/components/schemas/IdentityUserSort"
+          },
+          "direction": {
+            "description": "The order of that column.",
+            "examples": [
+              "Descending"
+            ],
+            "$ref": "#/components/schemas/SortDirection"
+          },
           "page": {
             "examples": [
               1
@@ -6492,7 +6827,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name."
+        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there."
       },
       "PaymentsFindPaymentsQuery": {
         "type": "object",

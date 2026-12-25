@@ -11,6 +11,7 @@ overrides:
   '@moderato-dev/generators': file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz
   '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
   '@moderato-dev/module-audit': file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz
+  '@moderato-dev/module-identity': file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz
   '@moderato-dev/module-tenants': file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz
   '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
   '@moderato-dev/size-budget': file:../../.npm-local/moderato-dev-size-budget-0.0.0-dev.tgz
@@ -78,6 +79,9 @@ importers:
       '@moderato-dev/module-audit':
         specifier: file:../../../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)
+      '@moderato-dev/module-identity':
+        specifier: file:../../../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)
       '@moderato-dev/module-tenants':
         specifier: file:../../../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)
@@ -978,7 +982,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@moderato-dev/account@file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-3vtwkyR2gr75Nn4c5IsVkA+CAg5rGibKiGTwB47EXf61NJnFr8K6fEBCK0Jyitf4TSvYSrXTsov291lF7MnNkw==, tarball: file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-H5tYj70/11m9w4ZA6QynUMosZ/hoIamLOOeecP3xm2BOCHcWBrEoAhrgcEZbVyVlqmfwYuUEopinsaa8fgHsKg==, tarball: file:../../.npm-local/moderato-dev-account-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
@@ -1028,7 +1032,20 @@ packages:
         optional: true
 
   '@moderato-dev/module-audit@file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-ErpjETOVPE6BOmjtzYrPMZReL/Bb2wXJXnI7hd1wCtGCL4qTwHLNZnWM4dvF7wa5nrbqBRNe1yPIgUyFoEk0mQ==, tarball: file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-WAvzw0XHNbDa87feafehfvtiA2LNbXIxqUJyroPlY5Zo6yZTBWllFhjVyFtUov3R0E/+NN7JawGmLGpieLMDPA==, tarball: file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz}
+    version: 0.0.0-dev
+    peerDependencies:
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@tanstack/react-query': ^5.108.0
+      '@tanstack/react-router': ^1.171.0
+      react: ^19.0.0
+      zod: ^4.6.0
+
+  '@moderato-dev/module-identity@file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-t9p1nwgAWVd0qzx8R1maq/BE83RmVSct1s8Z73iGKCPQY+fOVDUvj3n4Ge29zYtKhFHe9kwCvl1gPh4FfeB48g==, tarball: file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -1041,7 +1058,7 @@ packages:
       zod: ^4.6.0
 
   '@moderato-dev/module-tenants@file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-kyzKpeB7Rd8Uqt0oVP9vHID+B/O/cA3pqBGHTtGpD4sygDldI/kfJVeUZOCt0tmQTynG7q6JNySGomW7Erw4Xw==, tarball: file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-batClfgxom9h5bScL9YV/FXp8QO19kR52uLiUl8CJ1prMzy20bSKOs6q4z1oIC6noNQU2OL6TA6ZlxlJ3osPnQ==, tarball: file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -1054,7 +1071,7 @@ packages:
       zod: ^4.6.0
 
   '@moderato-dev/shell@file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-hzNb7GuMcmJ/WPgcO/xcJKi+9M/hextW8chytuadXgArs54Op/0tsQq0TvIZOBRKPHU9wKHVeB9ez/SoujbsZg==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-jz6Bgk16DhVm7fe7PyR/EKEkRyLdBxPNzZyKcAyZTny5Ea+h1VdTHeogVJBBcQ2ZipMSXZW6XjBBSLt0wCjp6w==, tarball: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
@@ -1079,7 +1096,7 @@ packages:
     version: 0.0.0-dev
 
   '@moderato-dev/ui-contracts@file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-avbgxomPjx4fYajS7CzEdY8u9kkVaw9Q7AlCqe/DmaP+M2zOrAFtjO5w2EyqYDLdsvoiqkOJhUGG4RQforZ/eg==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-c8sxLQ4ruH2E7YnEqCYvg4WPr3bjZDEryLwxsPMD+s7BRz42ZapBvkMP7aff40nl4kwrYGONGduFVwJiSIeHrg==, tarball: file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       react: ^19.0.0
@@ -1092,7 +1109,7 @@ packages:
         optional: true
 
   '@moderato-dev/ui-tailwind@file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz':
-    resolution: {integrity: sha512-fPScT/nuzb57dV3a2pnDD/dM292JnCQcabmHb6QIcet5RQ1/V9/Ch+NxBUZIzewUkS8MBpj1qvBi37vOoWlmkQ==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
+    resolution: {integrity: sha512-0Nd+l0OKUloMN3uafCoIdA2UONeFQbDe7gUTFFIg9p0R2O2P+A0dSetqlTqzGJrdeRcSwnzz7BNn7useuZTkYw==, tarball: file:../../.npm-local/moderato-dev-ui-tailwind-0.0.0-dev.tgz}
     version: 0.0.0-dev
     peerDependencies:
       '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
@@ -4019,6 +4036,17 @@ snapshots:
       - typescript
 
   '@moderato-dev/module-audit@file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)':
+    dependencies:
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(42ksj67dcr3uabojvwmtamyasy)
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      zod: 4.6.7
+
+  '@moderato-dev/module-identity@file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)':
     dependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)
       '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
