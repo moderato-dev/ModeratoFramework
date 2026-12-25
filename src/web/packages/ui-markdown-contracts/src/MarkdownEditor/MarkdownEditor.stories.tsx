@@ -9,11 +9,20 @@ type Story = StoryObj<typeof meta>;
 
 const isReady: NonNullable<Story['play']> = async ({ canvasElement }) => {
   await expect(
-    await within(canvasElement).findByRole('textbox', { name: /Refund rules/ }, { timeout: 10_000 }),
+    await within(canvasElement).findByRole(
+      'textbox',
+      { name: /Refund rules/ },
+      { timeout: 10_000 },
+    ),
   ).toBeVisible();
 };
 
-function Editor(props: { initial: string; error?: string; isReadOnly?: boolean; placeholder?: string }) {
+function Editor(props: {
+  initial: string;
+  error?: string;
+  isReadOnly?: boolean;
+  placeholder?: string;
+}) {
   const [value, setValue] = useState(props.initial);
   return (
     <MarkdownEditor
