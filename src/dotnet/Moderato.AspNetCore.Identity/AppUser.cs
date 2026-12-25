@@ -6,7 +6,8 @@ namespace Moderato.AspNetCore.Identity;
 /// <param name="DisplayName">The name shown in the app; from the first sign-in.</param>
 public sealed record AppUser(AppUserId Id, string DisplayName)
 {
-    /// <summary>A disabled app user cannot sign in, and loses the session at the next role refresh.</summary>
+    /// <summary>A disabled app user cannot sign in. The identity module ends every session at once; with another store
+    /// the session ends at the next role refresh.</summary>
     public bool IsEnabled { get; init; } = true;
 
     /// <summary>

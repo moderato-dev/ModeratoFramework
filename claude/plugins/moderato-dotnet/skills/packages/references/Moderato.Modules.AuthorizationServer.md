@@ -115,7 +115,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## Tokens
 - Reference tokens: the client gets a meaningless text; the content is in the database, encrypted. Each call looks it up and checks that the user is enabled and the tenant active.
 - `RememberTokenCheckFor` remembers an accepted check per instance. It is the longest time a blocked user, a lost role on the tenant or a revoked token goes on.
-- A blocked user: every call and refresh is refused, and the first one ends all connections of the user. When the app blocks a user, call `IUserConnections.EndAllAsync(user, ct)`: then an old connection also stays closed when nobody used it before the user is unblocked.
+- A blocked user: every call and refresh is refused, and the block ends all connections of the user, also after unblocking. An app with an own user store calls `IUserConnections.EndAllAsync(user, ct)` itself.
 - The principal has `sub` (app user id), `name`, the tenant claim, `client_id` and the permissions. Missing permission: 403.
 - One connection = one tenant, that of the session. Another tenant answers 404 `tenancy.tenant-unknown`, as for any user who is no member. A call that names no tenant is in the token's, whatever resolvers the app chose. In an app with tenants, a user in no tenant cannot connect.
 - A client may name a `resource` (RFC 8707) of this app only, e.g. `https://app.example.com/mcp`.

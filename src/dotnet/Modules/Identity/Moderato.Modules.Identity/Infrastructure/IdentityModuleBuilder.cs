@@ -18,6 +18,8 @@ public sealed class IdentityModuleBuilder
 
     internal ManagedRolesBuilder? Roles { get; private set; }
 
+    internal TimeSpan SignInHistoryKeptFor { get; private set; } = TimeSpan.FromDays(90);
+
     /// <summary>Every tenant has its own app users: one person in two tenants is two users, each with an own profile
     /// and roles; user names and logins are unique within a tenant (ADR-0062). A sign-in without a tenant is a user of
     /// the platform. An app with tenants must choose; one without tenants has nothing to choose.</summary>
@@ -25,6 +27,16 @@ public sealed class IdentityModuleBuilder
     public IdentityModuleBuilder UseUsersPerTenant()
     {
         HasUsersPerTenant = true;
+        return this;
+    }
+
+    /// <summary>How long the sign-in history keeps the device and IP address of a sign-in. Default 90 days, as long as
+    /// a session can last. The audit log keeps the sign-in itself, without them.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="time"/> is not positive.</exception>
+    public IdentityModuleBuilder KeepSignInHistoryFor(TimeSpan time)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(time, TimeSpan.Zero);
+        SignInHistoryKeptFor = time;
         return this;
     }
 

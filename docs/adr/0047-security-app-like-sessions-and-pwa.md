@@ -4,6 +4,13 @@ Accepted · security · 2026-12-17
 
 Owner decision 2026-12-17 (#50, factory phase); covers #35 and the logout part of #37. Amends ADR-0026 (session lifetimes, tokens, server-side store) and ADR-0036 (claim roles refresh).
 
+Amendment (#235, owner decision 2026-12-24), replaces the shell's idle sign-out and, for app users, the revocation markers:
+- The identity module keeps a row per session (`identity.UserSessions`), asked at every request. It holds the stamp the user had at the sign-in; a block, another password or other roles give the user a new stamp in the same transaction, so every session has ended when the change is saved. No list to update, no marker that can be lost.
+- A change of a role itself ends no session: one edit would sign a whole organisation out. The role refresh applies it.
+- Session times and lock time are layered settings (`Moderato:Bff:Session`); a tenant can only shorten the session times.
+- **Screen lock** instead of idle sign-out: background sync goes on, unsaved work stays. Only a sign-in later than the lock opens it, with every way the app has; a separate PIN would be a second password to manage. The lock is the browser's: it hides an unattended screen, it is no protection against someone with developer tools.
+- History: IP address and device 90 days, the app's choice; the audit log keeps the sign-in without them.
+
 ## Context
 - Users expect an installed web app to behave like a native one: no sign-in every morning, yet a stolen laptop or a fired employee must lose access.
 - ADR-0026 keeps the session in the cookie (30 min idle, 8 h absolute, browser-session cookie) with no refresh token; the shell also signs out after 30 min idle. Nothing can end a session early, and IdP roles refresh only at the next sign-in (ADR-0036).
@@ -45,7 +52,6 @@ Owner decision 2026-12-17 (#50, factory phase); covers #35 and the logout part o
 - ADR-0026's "no access or refresh token" and ADR-0036's "claim roles refresh at the next sign-in only" no longer hold for OIDC sessions.
 
 ## Follow-ups
-- `feat(bff): list and end own sessions per device` (needs a session table).
 - `feat(bff): Entra ID authentication context (claims challenge) for step-up` (Entra uses `claims`, not `acr_values`).
 - `feat(shell): keep unsaved form input across a same-window re-login` (iOS standalone PWA).
 - `feat(templates): push notifications and background sync for the PWA` (not decided; only when an app needs it).

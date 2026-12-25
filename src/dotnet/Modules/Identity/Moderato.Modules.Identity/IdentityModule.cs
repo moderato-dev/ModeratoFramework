@@ -69,6 +69,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 
         services.AddScoped<RoleCatalog>();
         services.AddScoped<ManageUsers>();
+        services.AddScoped<IUserSessionReadStore, UserSessionReadStore>();
+        services.AddScoped<ManageUserSessions>();
         services.AddScoped<ReadRoles>();
         services.AddScoped<ChangeOwnRole>();
         services.AddScoped<SwitchRole>();
@@ -85,6 +87,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
                 .Ignore("normalizedUserName")
                 .Ignore("normalizedEmail")
                 .Ignore("securityStamp")
+                .Ignore("sessionStamp")
                 .Ignore("concurrencyStamp")
                 .Ignore("accessFailedCount"))
             .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
@@ -108,7 +111,10 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Map<RemoveRoleEndpoint>()
             .Map<SearchUsersEndpoint>()
             .Map<DisableUserEndpoint>()
-            .Map<EnableUserEndpoint>();
+            .Map<EnableUserEndpoint>()
+            .Map<ListUserSessionsEndpoint>()
+            .Map<EndUserSessionsEndpoint>()
+            .Map<EndUserSessionEndpoint>();
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IUnitTree)))
             app.Map<ListUnitMembersEndpoint>();
 

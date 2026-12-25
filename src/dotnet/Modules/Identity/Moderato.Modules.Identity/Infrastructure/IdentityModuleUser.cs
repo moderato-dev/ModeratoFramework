@@ -28,7 +28,7 @@ public class IdentityModuleUser : IdentityUser<Guid>, IOneTimePasswordAccount
     /// <summary>The name shown in the app.</summary>
     public string DisplayName { get; set; } = "";
 
-    /// <summary>A disabled user cannot sign in, and loses the session at the next role refresh.</summary>
+    /// <summary>A disabled user cannot sign in, and every session ends at once.</summary>
     public bool IsEnabled { get; set; } = true;
 
     /// <summary>The password is a one-time password: the sign-in asks for an own one before there is a session. Set it

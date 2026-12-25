@@ -24,7 +24,7 @@ public sealed class ServingTheFrontend : IDisposable
     {
         Directory.CreateDirectory(Path.Combine(_folder, "assets"));
         File.WriteAllText(Path.Combine(_folder, "index.html"), Index);
-        File.WriteAllText(Path.Combine(_folder, "config.json"), """{ "apiBaseUrl": "/", "idleTimeoutMinutes": 15 }""");
+        File.WriteAllText(Path.Combine(_folder, "config.json"), """{ "apiBaseUrl": "/", "supportPhone": "112" }""");
     }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
@@ -63,7 +63,7 @@ public sealed class ServingTheFrontend : IDisposable
 
         var config = await ConfigOf(app);
 
-        Assert.Equal(15, config["idleTimeoutMinutes"]!.GetValue<int>());
+        Assert.Equal("112", config["supportPhone"]!.GetValue<string>());
         Assert.Equal("""{"name":"Testing"}""", config["environment"]!.ToJsonString());
     }
 

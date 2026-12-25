@@ -24,4 +24,13 @@ public sealed record BffUserResponse(
     /// who belongs to no tenant yet. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool IsTenantMissing { get; init; }
+
+    /// <summary>How long ago the user signed in, in seconds: a locked screen opens for a later sign-in only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? SignedInSecondsAgo { get; init; }
+
+    /// <summary>Seconds without a key, click or touch before the screen locks
+    /// (<see cref="BffSessionSettings.LockAfter"/>); left out when it never does.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? LockAfterSeconds { get; init; }
 }

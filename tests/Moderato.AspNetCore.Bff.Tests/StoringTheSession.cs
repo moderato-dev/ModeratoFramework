@@ -139,7 +139,7 @@ public sealed class StoringTheSession
     {
         var time = new FakeTimeProvider();
         var sessions = new FakeTimeCache(time);
-        var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new BffOptions(), time);
+        var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new DefaultSettings(), time);
         var ticket = new AuthenticationTicket(
             new ClaimsPrincipal(new ClaimsIdentity("test")),
             new AuthenticationProperties(),
@@ -183,7 +183,7 @@ public sealed class StoringTheSession
     {
         var time = new FakeTimeProvider();
         var sessions = new FakeTimeCache(time);
-        var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new BffOptions(), time);
+        var store = new BffTicketStore(sessions, new EphemeralDataProtectionProvider(), new DefaultSettings(), time);
         var ticket = new AuthenticationTicket(
             new ClaimsPrincipal(new ClaimsIdentity("test")),
             new AuthenticationProperties(),
@@ -201,4 +201,13 @@ public sealed class StoringTheSession
     }
 
     private static bool IsSession(string key) => key.StartsWith("bff:s:", StringComparison.Ordinal);
+
+    private sealed class DefaultSettings : Microsoft.Extensions.Options.IOptionsMonitor<BffSessionSettings>
+    {
+        public BffSessionSettings CurrentValue { get; } = new();
+
+        public BffSessionSettings Get(string? name) => CurrentValue;
+
+        public IDisposable? OnChange(Action<BffSessionSettings, string?> listener) => null;
+    }
 }

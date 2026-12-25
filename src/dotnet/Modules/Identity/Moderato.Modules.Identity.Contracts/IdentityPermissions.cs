@@ -39,11 +39,17 @@ public static class IdentityPermissions
     /// <summary>Read the users of the tenant.</summary>
     public const string UsersRead = "identity.users.read";
 
-    /// <summary>Disable a user: no sign-in, and the session ends.</summary>
+    /// <summary>Disable a user: no sign-in, and every session ends.</summary>
     public const string UsersDisable = "identity.users.disable";
 
     /// <summary>Let a disabled user in again.</summary>
     public const string UsersEnable = "identity.users.enable";
+
+    /// <summary>Read where and when a user signed in, with device and IP address.</summary>
+    public const string SessionsRead = "identity.sessions.read";
+
+    /// <summary>End the sessions of a user.</summary>
+    public const string SessionsEnd = "identity.sessions.end";
 
     /// <summary>Every permission of the module.</summary>
     public static IReadOnlyList<string> All { get; } =
@@ -62,5 +68,7 @@ public static class IdentityPermissions
         UsersRead,
         UsersDisable,
         UsersEnable,
+        SessionsRead,
+        SessionsEnd,
     ];
 }

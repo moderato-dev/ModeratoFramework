@@ -160,7 +160,7 @@ public sealed class OpeningTwoTenants
     [Fact]
     public async Task A_slow_response_does_not_bring_back_the_old_key()
     {
-        await using var app = await StartAsync(bff => bff.IdleTimeout = TimeSpan.FromDays(1));
+        await using var app = await StartAsync(session: session => session.IdleTimeout = TimeSpan.FromDays(1));
         using var browser = app.CreateBrowser();
         using var first = await app.SignInAsync(browser, EvaAtAcme, tenant: TestTenants.Acme);
         app.Time.Advance(TimeSpan.FromHours(13));   // past half the idle timeout: the next response renews the cookie
@@ -219,9 +219,9 @@ public sealed class OpeningTwoTenants
     }
 
     private static Task<BffApp> StartAsync(
-        Action<BffOptions>? configure = null,
+        Action<BffSessionSettings>? session = null,
         RecordedSecurityEvents? events = null) => BffApp.StartAsync(
-        configure: configure,
+        session: session,
         arrange: builder =>
         {
             AddInitech(builder);

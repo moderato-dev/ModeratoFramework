@@ -53,3 +53,4 @@ const Moderato.Auditing.Abstractions.SecurityEventKeys.SignedOut = "audit.securi
 const Moderato.Auditing.Abstractions.SecurityEventKeys.SignedOutEverywhere = "audit.security.signed-out-everywhere" -> string!
 const Moderato.Auditing.Abstractions.SecurityEventKeys.TenantResumed = "audit.security.tenant-resumed" -> string!
 const Moderato.Auditing.Abstractions.SecurityEventKeys.PasswordChanged = "audit.security.password-changed" -> string!
+const Moderato.Auditing.Abstractions.SecurityEventKeys.SessionsEnded = "audit.security.sessions-ended" -> string!

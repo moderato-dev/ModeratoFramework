@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -28,12 +29,15 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
 
     public DbSet<Role> ManagedRoles => Set<Role>();
 
+    public DbSet<UserSessionRow> UserSessions => Set<UserSessionRow>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var joining = Joining();
         if (joining.Count > 0)
             AddDefaultRoles(joining, [.. DefaultRoles()]);
 
+        EndSessionsOfChangedUsers();
         BeforeSave();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
@@ -46,6 +50,7 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
         if (joining.Count > 0)
             AddDefaultRoles(joining, await DefaultRoles().ToListAsync(cancellationToken));
 
+        EndSessionsOfChangedUsers();
         BeforeSave();
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
@@ -72,6 +77,7 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             user.Property(u => u.SecurityStamp).HasColumnType(Unbounded);
             user.Property(u => u.ConcurrencyStamp).HasColumnType(Unbounded);
             user.Property(u => u.PhoneNumber).HasColumnType(Unbounded);
+            user.Property<Guid>(IdentityModuleTables.SessionStampColumn);
         });
         builder.Entity<IdentityUserClaim<Guid>>(claim =>
         {
@@ -106,6 +112,19 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
                 .UseCollation(IdentityModuleTables.KeyCollation);
             role.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(r => r.UserId);
         });
+        builder.Entity<UserSessionRow>(session =>
+        {
+            session.ToTable(IdentityModuleTables.UserSessionsTableName);
+            session.Property(s => s.Id).ValueGeneratedNever();
+            session.Property(s => s.SessionId).HasMaxLength(64).UseCollation(IdentityModuleTables.KeyCollation);
+            session.Property(s => s.Scheme).HasMaxLength(IdentityModuleTables.LoginProviderMaxLength);
+            session.Property(s => s.UserAgent).HasMaxLength(512);
+            session.Property(s => s.IpAddress).HasMaxLength(64);
+            session.HasIndex(s => s.SessionId).IsUnique();
+            session.HasIndex(s => new { s.UserId, s.SignedInAt });
+            session.HasIndex(s => s.SignedInAt);
+            session.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(s => s.UserId);
+        });
         builder.Entity<Role>(role =>
         {
             role.ToTable(IdentityModuleTables.ManagedRolesTableName);
@@ -119,6 +138,31 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             role.HasVersion();
             role.HasAuditColumns();
         });
+    }
+
+    // Here: a change with UserManager counts too (another password = another security stamp). A change of a role itself
+    // (deleted, default for everyone) ends nothing: the permissions follow at the next role refresh.
+    private void EndSessionsOfChangedUsers()
+    {
+        var entries = ChangeTracker.Entries().ToList();
+        var isRoleItself = entries.Exists(entry => entry is { Entity: Role, State: not EntityState.Unchanged });
+        var withOtherRoles = entries
+            .Where(entry => entry.State is EntityState.Added or EntityState.Deleted)
+            .Select(entry => entry.Entity switch
+            {
+                AppUserRoleRow role when !isRoleItself => role.UserId,
+                IdentityUserClaim<Guid> { ClaimType: ClaimTypes.Role } claim => claim.UserId,
+                _ => (Guid?)null,
+            })
+            .ToHashSet();
+        foreach (var user in ChangeTracker.Entries<IdentityModuleUser>().Where(
+            user => user.State is EntityState.Modified or EntityState.Unchanged))
+        {
+            var isBlocked = user.Property(u => u.IsEnabled) is { OriginalValue: true, CurrentValue: false };
+            var stamp = user.Property(u => u.SecurityStamp);
+            if (isBlocked || stamp.OriginalValue != stamp.CurrentValue || withOtherRoles.Contains(user.Entity.Id))
+                user.Property<Guid>(IdentityModuleTables.SessionStampColumn).CurrentValue = Guid.NewGuid();
+        }
     }
 
     // Here, not in the app user store: a user made with UserManager gets the default roles too.

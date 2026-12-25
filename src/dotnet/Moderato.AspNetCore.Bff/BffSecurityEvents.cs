@@ -92,6 +92,20 @@ internal static class BffSecurityEvents
             Channel = WorkChannels.Web,
         });
 
+    public static Task SessionsEndedAsync(HttpContext context, int count)
+    {
+        var userId = context.User.FindFirst(BffClaims.Subject)?.Value;
+        return RecordAsync(context, new SecurityEvent(SecurityEventKeys.SessionsEnded)
+        {
+            AccountUserId = userId,
+            UserId = userId,
+            TenantId = SessionTenants.TenantOf(context, context.User)?.Value,
+            SessionId = KeptSessions.SessionIdOf(context.User),
+            Channel = WorkChannels.Web,
+            Parameters = new Dictionary<string, AuditValue> { ["count"] = count },
+        });
+    }
+
     private static Task RecordAsync(HttpContext context, SecurityEvent securityEvent) =>
         context.RequestServices.GetService<ISecurityEventRecorder>() is { } recorder
             ? recorder.RecordAsync(securityEvent, context.RequestAborted)

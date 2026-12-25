@@ -74,7 +74,7 @@ One role source per app; never two together.
 
 `GetRolesAsync(user, scheme, signIn, ct)`: `scheme` is set by the framework (never an identity provider claim); `signIn` is the scheme's principal at sign-in, `null` at a refresh.
 
-Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min, re-issues the cookie each check) or `EveryRequest` (re-issues the cookie only when the claims changed). A changed role reaches the session then; a deleted or disabled app user loses the session.
+Refresh through `CookieAuthenticationEvents.OnValidatePrincipal`: `Interval` (default, every `RoleRefreshInterval` = 15 min, re-issues the cookie each check) or `EveryRequest` (re-issues the cookie only when the claims changed). A changed role reaches the session then; a deleted or disabled app user loses the session. With the identity module a block, or other roles for the user, ends every session at once; `IUserAccessEnder`: called on a block, for what lets a user in besides a session.
 
 Static roles: `AddRole(role, permissions)`, or `AddRole(role, RoleLevels.Tenant | RoleLevels.Unit, permissions)` in an app that manages its roles; all of them: `IStaticRoles`. `IRolePermissions.GetAsync(roles)` = the permissions over all role providers; a provider that answers `true` to `IsRoleDisabledAsync` switches the role off for all. A caller without a session: `IAppUserPermissions.GetAsync(user, scheme)` asks the role source again.
 

@@ -37,6 +37,15 @@ internal interface IUserStore
     Task<Result<SaveUserError>> SetEnabledAsync(Guid userId, bool isEnabled, CancellationToken cancellationToken);
 }
 
+internal interface IUserSessionReadStore
+{
+    // Open and ended ones, the last sign-in first.
+    Task<PagedResult<UserSessionItem>> ListAsync(Guid userId, PageRequest page, CancellationToken cancellationToken);
+
+    // Null: every session of the user.
+    Task EndAsync(Guid userId, Guid? sessionId, CancellationToken cancellationToken);
+}
+
 internal interface INamedAdminStore
 {
     // Null: nobody is named, or the tenant has an admin already.

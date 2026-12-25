@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Modules.Identity.Application;
@@ -12,7 +13,8 @@ namespace Moderato.Modules.Identity.Infrastructure;
     "CA1812",
     Justification = "Created by dependency injection.")]
 internal sealed class UserStore(
-    IdentityModuleDbContext db
+    IdentityModuleDbContext db,
+    IServiceProvider services
 ) : IUserStore
 {
     public Task<PagedResult<UserListItem>> SearchAsync(UsersQuery query, CancellationToken cancellationToken) =>
@@ -49,7 +51,6 @@ internal sealed class UserStore(
         try
         {
             await db.SaveChangesAsync(cancellationToken);
-            return new Success();
         }
         catch (LastTenantAdminException)
         {
@@ -61,5 +62,10 @@ internal sealed class UserStore(
             db.ChangeTracker.Clear();
             return (SaveUserError)new ConcurrencyConflictError();
         }
+
+        if (!isEnabled)
+            await services.EndAccessAsync(AppUserId.From(userId), cancellationToken);
+
+        return new Success();
     }
 }

@@ -118,4 +118,23 @@ public sealed class EndingAConnection(
         Assert.Equal(HttpStatusCode.BadRequest, refresh.StatusCode);
         Assert.Equal(HttpStatusCode.OK, await app.StatusOfCallAsync(bob));
     }
+
+    [Fact]
+    public async Task Blocking_a_user_ends_the_connections_for_good()
+    {
+        var app = fixture.App;
+        var tokens = await app.ConnectAsync("gil");
+        var id = AppUserId.Parse((await app.WhoAmIAsync(tokens)).UserId!, null);
+
+        // As the identity module does when a user is blocked; this user is not, as after unblocking.
+        await using (var scope = app.App.Services.CreateAsyncScope())
+        {
+            foreach (var access in scope.ServiceProvider.GetServices<IUserAccessEnder>())
+                await access.EndAsync(id, TestContext.Current.CancellationToken);
+        }
+
+        using var refresh = await app.RefreshAsync(tokens);
+        Assert.Equal(HttpStatusCode.Unauthorized, await app.StatusOfCallAsync(tokens));
+        Assert.Equal(Errors.InvalidGrant, await ConnectApp.ErrorInAsync(refresh));
+    }
 }

@@ -13,8 +13,7 @@ public sealed class ValidatingTheOptions
     [InlineData("Moderato:Bff:Authority", "", "Authority")]
     [InlineData("Moderato:Bff:Authority", "http://idp.example/realms/app", "Authority")]
     [InlineData("Moderato:Bff:ClientId", "", "ClientId")]
-    [InlineData("Moderato:Bff:IdleTimeout", "00:00:00", "IdleTimeout")]
-    [InlineData("Moderato:Bff:AbsoluteLifetime", "00:10:00", "AbsoluteLifetime")]
+    [InlineData("Moderato:Bff:Session:LockAfter", "00:00:10", "LockAfter")]
     [InlineData("Moderato:Bff:CookieName", "bff", "CookieName")]
     [InlineData("Moderato:Bff:LocalSignInRateLimit:UserNamePermitLimit", "0", "UserNamePermitLimit")]
     [InlineData("Moderato:Bff:LocalSignInRateLimit:UserNameWindow", "00:00:00", "UserNameWindow")]
@@ -26,6 +25,18 @@ public sealed class ValidatingTheOptions
             () => BffApp.StartAsync(new Dictionary<string, string?> { [key] = value }));
 
         Assert.Contains(named, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("IdleTimeout", "00:00:00")]
+    [InlineData("AbsoluteLifetime", "00:00:10")]
+    public async Task The_host_does_not_start_with_a_session_time_below_a_minute(string setting, string value)
+    {
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => BffApp.StartAsync(
+                new Dictionary<string, string?> { [$"{BffSessionSettings.Section}:{setting}"] = value }));
+
+        Assert.Contains(setting, exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

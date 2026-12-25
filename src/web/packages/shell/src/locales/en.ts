@@ -36,6 +36,10 @@ export const en = {
   'sessionExpired.body':
     'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
   'sessionExpired.signIn': 'Sign in',
+  'screenLock.title': 'The screen is locked',
+  'screenLock.body': 'Sign in to continue. Your page is still open, with your unsaved work.',
+  'screenLock.signIn': 'Sign in',
+  'screenLock.signOut': 'Sign out',
   'noTenant.title': 'You do not belong to an organisation yet',
   'noTenant.body':
     'Ask the administrator of your organisation to add you, or open the address of your organisation.',

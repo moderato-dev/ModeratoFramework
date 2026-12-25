@@ -28,8 +28,11 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |User scope|Whose users the tenants see, the app's choice in code: users per tenant (`UseUsersPerTenant()`: one person in two tenants = two app users) or, later, one user across tenants|-|ADR-0062, `Moderato.Modules.Identity`|
 |Platform user|An app user in no tenant: the sign-in named none; with an app-wide role a platform admin (`tenants.read`: tenant list, chooser, switcher), without one the no-tenant page|-|ADR-0062|
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
-|Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
+|Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session (with the identity module at once)|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
+|User session|One sign-in of an app user and its state: open or ended, device, IP address; the rows together are the sign-in history|-|ADR-0047 (`IUserSessions`, `identity.UserSessions`)|
+|Session stamp|A value of the user that every session copies; a new one ends them all|As Identity's security stamp|ADR-0047|
+|Screen lock|Covers the page after a time without activity; the session stays, signing in opens it|-|ADR-0047 (`Moderato:Bff:Session:LockAfter`)|
 |Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused|-|ADR-0069 (`@moderato-dev/account`)|
 |Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|

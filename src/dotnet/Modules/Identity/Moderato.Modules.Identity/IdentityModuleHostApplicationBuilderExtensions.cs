@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.Auditing.Abstractions;
 using Moderato.Context;
@@ -41,7 +42,11 @@ public static class IdentityModuleHostApplicationBuilderExtensions
 
         var services = builder.Services;
         services.AddOptions<IdentityModuleOptions>()
-            .Configure(options => options.HasUsersPerTenant = settings.HasUsersPerTenant)
+            .Configure(options =>
+            {
+                options.HasUsersPerTenant = settings.HasUsersPerTenant;
+                options.SignInHistoryKeptFor = settings.SignInHistoryKeptFor;
+            })
             .ValidateOnStart();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<IdentityModuleOptions>, IdentityModuleOptionsValidator>());
@@ -66,6 +71,10 @@ public static class IdentityModuleHostApplicationBuilderExtensions
 
         services.TryAddScoped<IAppUserStore, IdentityAppUserStore>();
         services.TryAddScoped<IUserNames, UserNames>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IUserSessions, UserSessions>();
+        services.AddSingleton<SignInHistoryCleanup>();
+        services.AddHostedService(provider => provider.GetRequiredService<SignInHistoryCleanup>());
         services.AddScoped<IUserStore, UserStore>();
         if (settings.HasUsersPerTenant)
             services.AddScoped<ITenantUsers, TenantUsers>();

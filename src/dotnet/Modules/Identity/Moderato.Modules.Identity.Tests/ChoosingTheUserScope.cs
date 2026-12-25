@@ -70,7 +70,8 @@ public sealed class ChoosingTheUserScope
         await using var app = Build(isMultiTenant: true, identity => identity.UseUsersPerTenant());
         var model = Model(app);
 
-        Assert.Equal(["AppUserRoles", "AspNetUserLogins", "AspNetUsers", "NamedTenantAdmins", "Roles"],
+        Assert.Equal(
+            ["AppUserRoles", "AspNetUserLogins", "AspNetUsers", "NamedTenantAdmins", "Roles", "UserSessions"],
             model.GetEntityTypes().Where(entity => entity.FindProperty("TenantId") is not null)
                 .Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
         Assert.Equal(
