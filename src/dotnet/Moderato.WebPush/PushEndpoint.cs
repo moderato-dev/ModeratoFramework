@@ -3,8 +3,8 @@ using System.Net.Sockets;
 
 namespace Moderato.WebPush;
 
-/// <summary>The address of a push service comes from the browser, so it is not trusted: only https on port 443,
-/// never an internal address.</summary>
+// The address of a push service comes from the browser, so it is not trusted: only https on port 443,
+// never an internal address.
 internal static class PushEndpoint
 {
     public static Uri Parse(string endpoint)
@@ -54,7 +54,7 @@ internal static class PushEndpoint
             || address.IsIPv6UniqueLocal || address.IsIPv6Teredo);
     }
 
-    /// <summary>Connects only to public addresses, also after the name is resolved (a name can point inward).</summary>
+    // Connects only to public addresses, also after the name is resolved (a name can point inward).
     public static async ValueTask<Stream> ConnectPublicAsync(
         SocketsHttpConnectionContext context,
         CancellationToken cancellationToken)

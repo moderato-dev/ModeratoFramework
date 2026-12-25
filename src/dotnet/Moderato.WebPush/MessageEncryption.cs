@@ -3,14 +3,14 @@ using System.Text;
 
 namespace Moderato.WebPush;
 
-/// <summary>Encrypts a push message for a browser: RFC 8291 on the aes128gcm coding of RFC 8188, one record.</summary>
+// Encrypts a push message for a browser: RFC 8291 on the aes128gcm coding of RFC 8188, one record.
 internal static class MessageEncryption
 {
     private const int RecordSize = 4096;
     private const int HeaderSize = 16 + 4 + 1 + 65;
     private const int TagSize = 16;
 
-    /// <summary>The longest message: the push service takes bodies of 4096 bytes.</summary>
+    // The longest message: the push service takes bodies of 4096 bytes.
     public const int MaxPayloadBytes = RecordSize - HeaderSize - 1 - TagSize;
 
     public static byte[] Encrypt(byte[] payload, WebPushSubscription subscription)

@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Moderato.WebPush;
 
-/// <summary>Makes the <c>Authorization</c> header of VAPID (RFC 8292): a JWT with ES256.</summary>
+// Makes the <c>Authorization</c> header of VAPID (RFC 8292): a JWT with ES256.
 internal sealed class VapidSigner(
     VapidKeys keys,
     string subject,

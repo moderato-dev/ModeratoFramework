@@ -30,13 +30,8 @@ public sealed class WebPushClient
         _signer = new VapidSigner(keys, subject, _time);
     }
 
-    /// <summary>Sends one message.</summary>
-    /// <param name="subscription">The subscription of the browser.</param>
-    /// <param name="payload">The message, at most 3993 bytes; the service worker reads it.</param>
-    /// <param name="options">Delivery settings.</param>
-    /// <param name="cancellationToken">Cancels the send.</param>
-    /// <returns>What the push service answered; a gone subscription is its own outcome.</returns>
-    /// <exception cref="ArgumentException">The address is not a public https address, or a key is wrong.</exception>
+    /// <summary>Sends one message of at most 3993 bytes.</summary>
+    /// <returns>The answer; a gone subscription is its own outcome.</returns>
     public async Task<WebPushResult> SendAsync(
         WebPushSubscription subscription,
         byte[] payload,
@@ -80,12 +75,8 @@ public sealed class WebPushClient
         return new WebPushResult(WebPushOutcome.Failed, status, retry);
     }
 
-    /// <summary>Sends a text as UTF-8.</summary>
-    /// <param name="subscription">The subscription of the browser.</param>
-    /// <param name="message">The text, at most 3993 bytes as UTF-8.</param>
-    /// <param name="options">Delivery settings.</param>
-    /// <param name="cancellationToken">Cancels the send.</param>
-    /// <returns>What the push service answered.</returns>
+    /// <summary>Sends a text as UTF-8, at most 3993 bytes.</summary>
+    /// <returns>The answer.</returns>
     public Task<WebPushResult> SendTextAsync(
         WebPushSubscription subscription,
         string message,

@@ -1,6 +1,6 @@
 namespace Moderato.WebPush;
 
-/// <summary>Base64url without padding, the form every web push standard uses.</summary>
+// Base64url without padding, the form every web push standard uses.
 internal static class Base64Url
 {
     public static string Encode(ReadOnlySpan<byte> bytes) => System.Buffers.Text.Base64Url.EncodeToString(bytes);
