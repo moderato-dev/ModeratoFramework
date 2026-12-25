@@ -1,3 +1,7 @@
+const msPerSecond = 1000;
+const secondsPerMinute = 60;
+const maxSecondsShown = 90;
+
 /** The texts for a call over a rate limit (429), for the shell and the sign-in pages (ADR-0069: those have no shell). */
 export const tooManyRequestsTexts = {
   en: {
@@ -27,14 +31,14 @@ export function retryAfterSeconds(response: Response | undefined): number | unde
 
   const seconds = /^\d+$/.test(header)
     ? Number(header)
-    : Math.ceil((Date.parse(header) - Date.now()) / 1000);
+    : Math.ceil((Date.parse(header) - Date.now()) / msPerSecond);
   return Number.isNaN(seconds) ? undefined : Math.max(1, seconds);
 }
 
 /** Minutes when seconds are hard to picture; at least 2, so no language needs a singular. */
 export const retryWait = (seconds: number): RetryWait =>
-  seconds > 90
-    ? { unit: 'minutes', count: Math.ceil(seconds / 60) }
+  seconds > maxSecondsShown
+    ? { unit: 'minutes', count: Math.ceil(seconds / secondsPerMinute) }
     : { unit: 'seconds', count: Math.max(2, seconds) };
 
 /** "Too many requests. Wait 42 seconds and try again." in the language, else in English. */

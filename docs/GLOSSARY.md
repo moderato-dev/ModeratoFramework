@@ -95,6 +95,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
 |Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
 |Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|
+|Audit period|One month (UTC) of audit records, a partition of the audit table; a search on a time range reads only its periods|Table partition|ADR-0004, #318|
 |Security event|Something that happened to an account or its access: sign-in, roles, keys, consent, tenant suspended; an audit record of the identity module (`ISecurityEventRecorder`)|-|ADR-0004, #315|
 |Audit extensions|App-specific data on an audit record (`IAuditScope.Extend("aiModel", …)`), where the framework has no field|-|ADR-0004, #314|
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|

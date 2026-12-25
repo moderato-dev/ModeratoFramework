@@ -4,6 +4,12 @@ import { Button } from '../../actions/Button/Button.js';
 import actionStyles from '../../actions/actions.module.css';
 import styles from '../navigation.module.css';
 
+const pageSizeSmall = 10;
+const pageSizeMedium = 25;
+const pageSizeLarge = 50;
+const pageSizeLargest = 100;
+const defaultPageSizes = [pageSizeSmall, pageSizeMedium, pageSizeLarge, pageSizeLargest];
+
 const pageButtonClass = [
   actionStyles.button,
   actionStyles['button--ghost'],
@@ -29,7 +35,7 @@ export function Pagination({
   totalPages,
   onPageChange,
   onPageSizeChange,
-  pageSizeOptions = [10, 25, 50, 100],
+  pageSizeOptions = defaultPageSizes,
   testId,
 }: PaginationProps) {
   const { messages } = useUiEnvironment();

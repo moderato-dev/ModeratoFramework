@@ -28,5 +28,12 @@ import { Markdown } from '@moderato-dev/ui-markdown-contracts/components';
 |Name|Type|Default|What|
 |-|-|-|-|
 |`text` (required)|`string`||The Markdown source.|
-|`topHeadingLevel`|`1 \| 2 \| 3 \| 4 \| 5 \| 6`|`2`|Heading level of `#` in the text; `##` is one lower, down to level 6.|
+|`topHeadingLevel`|`MarkdownHeadingLevel`|`2`|Heading level of `#` in the text; `##` is one lower, down to level 6.|
 |`testId`|`string`||Forwarded to `data-testid` for Playwright (`getByTestId`).|
+
+## Types
+
+```ts
+/** Heading level of Markdown text. */
+export type MarkdownHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+```

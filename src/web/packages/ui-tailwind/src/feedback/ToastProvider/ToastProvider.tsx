@@ -2,6 +2,8 @@ import { ToastContext, type ToastApi, type ToastOptions } from '@moderato-dev/ui
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { UNSTABLE_ToastQueue as ToastQueue } from 'react-aria-components';
 
+const minToastMs = 5000;
+
 // Loaded right after the first render: it is too large for the first load. The queue keeps a toast that comes earlier.
 const Toasts = lazy(async () => ({ default: (await import('./Toasts.js')).Toasts }));
 
@@ -14,7 +16,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     () => ({
       show: (toast) => {
         const timeout = toast.timeout ?? defaultTimeout;
-        return queue.add(toast, timeout > 0 ? { timeout: Math.max(timeout, 5000) } : {});
+        return queue.add(toast, timeout > 0 ? { timeout: Math.max(timeout, minToastMs) } : {});
       },
       dismiss: (id) => {
         queue.close(id);

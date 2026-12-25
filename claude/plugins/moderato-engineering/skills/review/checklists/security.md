@@ -10,6 +10,7 @@
 - [ ] Input validated at the edge; no raw input in errors.
 - [ ] Unexpected errors: generic 500 + `traceId`.
 - [ ] Message-template logging; no personal data, tokens or secrets in logs, events, outbox, audit values.
+- [ ] Audit records are only added: no `UPDATE`/`DELETE` on `audit.AuditRecords`; the deployed host has data rights only, never `db_owner` (ADR-0004).
 - [ ] No secrets in code/config files, also no development ones; a shared one uses `AddModeratoSharedSecret`; no new `.gitleaksignore` entry.
 - [ ] Files (`files.md`): one `FileUpload` per action with the narrowest types and size; `MapFileUpload` has a permission; the download endpoint checks the resource on every click, then `IFiles.DownloadAsync`; no storage link or `IFileStorage` in a handler; `OpenedByBrowserMetadata` only on a `GET` that changes nothing; a real scanner in production (`UseNoScanner()` only with a reason), an alert on `moderato.files.infected` and `.scan_failed`.
 - [ ] Local accounts: the password pepper comes from the secret store, per environment, with a backup outside the database; no own hashing of passwords.

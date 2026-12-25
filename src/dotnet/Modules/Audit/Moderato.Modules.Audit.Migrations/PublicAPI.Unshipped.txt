@@ -27,3 +27,7 @@ Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor
 Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.AddAuditRecordSystemActor() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Down() -> void
 override Moderato.Modules.Audit.Migrations.AddAuditRecordSystemActor.Up() -> void
+Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth
+Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth.SplitAuditRecordsByMonth() -> void
+override Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth.Down() -> void
+override Moderato.Modules.Audit.Migrations.SplitAuditRecordsByMonth.Up() -> void

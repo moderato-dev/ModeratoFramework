@@ -1,5 +1,8 @@
 import { ApiProblem } from '@moderato-dev/api';
 
+const msPerSecond = 1000;
+const httpUnauthorized = 401;
+
 /**
  * The body of `GET /bff/user`; 401 without a session. No tokens in JavaScript: the BFF holds them. Log out with a
  * full-page navigation to `logoutUrl` (it carries the session id) with `returnUrl` appended.
@@ -94,7 +97,7 @@ function toUser(body: unknown): User {
     logoutUrl: b.logoutUrl,
     ...(b.isTenantMissing === true ? { isTenantMissing: true } : {}),
     ...(typeof b.signedInSecondsAgo === 'number'
-      ? { signedInAt: Date.now() - b.signedInSecondsAgo * 1000 }
+      ? { signedInAt: Date.now() - b.signedInSecondsAgo * msPerSecond }
       : {}),
     ...(typeof b.lockAfterSeconds === 'number' ? { lockAfterSeconds: b.lockAfterSeconds } : {}),
     ...(typeof b.language === 'string' && b.language ? { language: b.language } : {}),
@@ -123,7 +126,7 @@ export function createBffAuth({
         cache: 'no-store',
         ...(signal ? { signal } : {}),
       });
-      if (response.status === 401) {
+      if (response.status === httpUnauthorized) {
         return null;
       }
       if (!response.ok) {

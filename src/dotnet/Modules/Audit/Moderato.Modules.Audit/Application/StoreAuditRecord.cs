@@ -36,7 +36,7 @@ internal sealed class StoreAuditRecord(
             return MessageOutcome.Reject(new AuditRecordErrors.Unreadable(problem));
         }
 
-        if (!await records.ContainsAsync(integrationEvent.RecordId, cancellationToken).ConfigureAwait(false))
+        if (!await records.ContainsAsync(integrationEvent, cancellationToken).ConfigureAwait(false))
             await records.AddAsync(integrationEvent, cancellationToken).ConfigureAwait(false);
 
         return MessageOutcome.Handled;
