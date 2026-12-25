@@ -48,3 +48,20 @@ Moderato.Contracts.StringLengths
 Moderato.Contracts.SortDirection
 Moderato.Contracts.SortDirection.Ascending = 0 -> Moderato.Contracts.SortDirection
 Moderato.Contracts.SortDirection.Descending = 1 -> Moderato.Contracts.SortDirection
+Moderato.Contracts.SettingSource
+Moderato.Contracts.SettingSource.App = 0 -> Moderato.Contracts.SettingSource
+Moderato.Contracts.SettingSource.Platform = 1 -> Moderato.Contracts.SettingSource
+Moderato.Contracts.SettingSource.Tenant = 2 -> Moderato.Contracts.SettingSource
+Moderato.Contracts.SettingOrigin
+Moderato.Contracts.SettingOrigin.<Clone>$() -> Moderato.Contracts.SettingOrigin!
+Moderato.Contracts.SettingOrigin.Equals(Moderato.Contracts.SettingOrigin? other) -> bool
+Moderato.Contracts.SettingOrigin.LockedBy.get -> Moderato.Contracts.SettingSource?
+Moderato.Contracts.SettingOrigin.LockedBy.init -> void
+Moderato.Contracts.SettingOrigin.SetIn.get -> Moderato.Contracts.SettingSource
+Moderato.Contracts.SettingOrigin.SetIn.init -> void
+Moderato.Contracts.SettingOrigin.SettingOrigin() -> void
+override Moderato.Contracts.SettingOrigin.Equals(object? obj) -> bool
+override Moderato.Contracts.SettingOrigin.GetHashCode() -> int
+override Moderato.Contracts.SettingOrigin.ToString() -> string!
+static Moderato.Contracts.SettingOrigin.operator !=(Moderato.Contracts.SettingOrigin? left, Moderato.Contracts.SettingOrigin? right) -> bool
+static Moderato.Contracts.SettingOrigin.operator ==(Moderato.Contracts.SettingOrigin? left, Moderato.Contracts.SettingOrigin? right) -> bool

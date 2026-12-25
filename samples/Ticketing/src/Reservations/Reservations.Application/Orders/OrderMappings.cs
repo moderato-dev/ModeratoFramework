@@ -33,8 +33,18 @@ public static class OrderMappings
     {
         MaxSeatsPerOrder = maxSeatsPerOrder.Value,
         HighestMaxSeatsPerOrder = (int?)maxSeatsPerOrder.Limit?.Maximum ?? OrderSettings.HighestMaxSeatsPerOrder,
-        IsOwnValue = maxSeatsPerOrder.SetIn == SettingLayer.Tenant,
-        IsLockedByPlatform = maxSeatsPerOrder.LockedBy == SettingLayer.Platform,
+        MaxSeatsPerOrderOrigin = maxSeatsPerOrder.ToOrigin(),
+    };
+
+    public static PlatformOrderSettingsResponse ToPlatformResponse(this SettingState<int> maxSeatsPerOrder) => new()
+    {
+        MaxSeatsPerOrder = maxSeatsPerOrder.Value,
+        MaxSeatsPerOrderOrigin = maxSeatsPerOrder.ToOrigin(),
+        HighestMaxSeatsPerOrder =
+            maxSeatsPerOrder.Limit?.Maximum is int highest && highest < OrderSettings.HighestMaxSeatsPerOrder
+                ? highest
+                : null,
+        IsLocked = maxSeatsPerOrder.LockedBy == SettingLayer.Platform,
     };
 
     private static SettingCorrection ToSettingCorrection(this OrderSettingsCorrection correction) => correction switch

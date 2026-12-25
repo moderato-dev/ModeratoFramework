@@ -62,12 +62,8 @@ export {
 export { createSessionWatch, type SessionWatch, type SessionWatchOptions } from './session.js';
 export { sessionChannelName, type SessionChannel, type SessionMessage } from './session-channel.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
-export {
-  defaultShellMessages,
-  describeError,
-  type FormatMessageKey,
-  type ShellMessages,
-} from './messages.js';
+export { describeError, type FormatMessageKey } from './describe-error.js';
+export { defaultShellMessages, type ShellMessages } from './messages.js';
 export {
   createAppRouter,
   defineFeature,
@@ -79,8 +75,23 @@ export {
   type Feature,
   type LayoutComponent,
   type NavigationItem,
+  type RequiredPermission,
   type ShellRouterContext,
 } from './routing.js';
+export {
+  platformSettings,
+  tenantSettings,
+  type SettingsSection,
+} from './settings/settings-features.js';
+export {
+  SecretSettingField,
+  type SecretSettingFieldProps,
+} from './settings/secret-setting-field.js';
+export {
+  useSettingChoice,
+  useSettingField,
+  type SettingOrigin,
+} from './settings/use-setting-field.js';
 export {
   listDefaults,
   listSearch,

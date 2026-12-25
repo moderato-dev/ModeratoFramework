@@ -876,6 +876,44 @@
       }
     },
     "/api/banking/settings/account-limits": {
+      "get": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads the account limits that apply to this tenant.",
+        "operationId": "GetAccountLimits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLimitsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Banking"
+        ],
+        "summary": "Reads the account limits that apply to this tenant.",
+        "operationId": "HeadAccountLimits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLimitsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "Banking"
@@ -1908,6 +1946,37 @@
   },
   "components": {
     "schemas": {
+      "AccountLimitsResponse": {
+        "required": [
+          "maxAccountsPerCustomer",
+          "maxAccountsPerCustomerOrigin",
+          "highestMaxAccountsPerCustomer"
+        ],
+        "type": "object",
+        "properties": {
+          "maxAccountsPerCustomer": {
+            "examples": [
+              5
+            ],
+            "type": "integer",
+            "description": "The most open accounts of one customer.",
+            "format": "int32"
+          },
+          "maxAccountsPerCustomerOrigin": {
+            "description": "Who set the maximum, and who locked it.",
+            "$ref": "#/components/schemas/SettingOrigin"
+          },
+          "highestMaxAccountsPerCustomer": {
+            "examples": [
+              100
+            ],
+            "type": "integer",
+            "description": "The highest maximum this tenant may set.",
+            "format": "int32"
+          }
+        },
+        "description": "The account limits that apply to this tenant now."
+      },
       "AccountListItem": {
         "required": [
           "accountId",
@@ -2753,6 +2822,42 @@
           }
         },
         "description": "The bank's own key for the sanctions screening. No response ever returns it."
+      },
+      "SettingOrigin": {
+        "required": [
+          "setIn",
+          "lockedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "setIn": {
+            "description": "Who set the value in use.",
+            "examples": [
+              "Platform"
+            ],
+            "$ref": "#/components/schemas/SettingSource"
+          },
+          "lockedBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Who locked the setting, so this admin cannot change it; none: they can.",
+                "$ref": "#/components/schemas/SettingSource"
+              }
+            ]
+          }
+        },
+        "description": "Why a setting has its value: who set it, and who locked it."
+      },
+      "SettingSource": {
+        "enum": [
+          "App",
+          "Platform",
+          "Tenant"
+        ],
+        "description": "Who set a setting, as an admin screen tells it."
       },
       "SortDirection": {
         "enum": [

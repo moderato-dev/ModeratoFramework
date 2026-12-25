@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.Contracts;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Results;
@@ -298,6 +299,20 @@ public sealed class LimitingSettings : IDisposable
     }
 
     [Fact]
+    public void The_api_tells_who_set_a_value_and_only_to_whom_it_is_locked_by_whom()
+    {
+        Assert.Equal(Origin(SettingSource.App), Inspect(Acme).ToOrigin());
+
+        StoreTenant(Seats, "4");
+        Assert.Equal(Origin(SettingSource.Tenant), Inspect(Acme).ToOrigin());
+
+        _stored.Store(SettingLayer.Platform, "", Seats, "5");
+        _stored.Limit(SettingLayer.Platform, "", Seats, limit: null, isLocked: true);
+        Assert.Equal(Origin(SettingSource.Platform, SettingSource.Platform), Inspect(Acme).ToOrigin());
+        Assert.Equal(Origin(SettingSource.Platform), Inspect().ToOrigin());
+    }
+
+    [Fact]
     public void A_screen_sees_that_a_value_comes_from_configuration()
     {
         using var services = Services(new() { [Seats] = "12" });
@@ -305,7 +320,11 @@ public sealed class LimitingSettings : IDisposable
         var state = Inspect(services: services);
 
         Assert.Equal((12, SettingLayer.Configuration), (state.Value, state.SetIn));
+        Assert.Equal(Origin(SettingSource.App), state.ToOrigin());
     }
+
+    private static SettingOrigin Origin(SettingSource setIn, SettingSource? lockedBy = null) =>
+        new() { SetIn = setIn, LockedBy = lockedBy };
 
     private void StoreTenant(string key, string json) => _stored.Store(SettingLayer.Tenant, Acme.ToString(), key, json);
 

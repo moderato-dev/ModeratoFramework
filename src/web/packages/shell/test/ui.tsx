@@ -7,7 +7,10 @@ import type {
   ErrorSummaryProps,
   FileFieldProps,
   FormProps,
+  PageHeaderProps,
+  SectionLayoutProps,
   SelectProps,
+  StackProps,
   TextFieldProps,
   TextProps,
 } from '@moderato-dev/ui-contracts';
@@ -109,6 +112,42 @@ export const EmptyState = ({ title, action, testId }: EmptyStateProps) => (
 
 export const Text = ({ children, testId }: TextProps) => <p data-testid={testId}>{children}</p>;
 
+export const Stack = ({ children }: StackProps) => <div>{children}</div>;
+
+export const PageHeader = ({ title }: PageHeaderProps) => <h1>{title}</h1>;
+
+export const Spinner = () => <p data-testid="loading" />;
+
+export const SectionLayout = ({
+  label,
+  items,
+  currentId,
+  listTo,
+  children,
+  testId,
+}: SectionLayoutProps) => (
+  <div>
+    <nav aria-label={label}>
+      {items.map((item) => (
+        <a
+          key={item.id}
+          href={item.to}
+          data-testid={`${testId}-${item.id}`}
+          aria-current={item.id === currentId ? 'page' : undefined}
+        >
+          {item.label} {item.description}
+        </a>
+      ))}
+    </nav>
+    {currentId === undefined ? null : (
+      <a href={listTo} data-testid={`${testId}-back`}>
+        {label}
+      </a>
+    )}
+    {children}
+  </div>
+);
+
 export const ToastProvider = ({ children }: { children: ReactNode }) => children;
 
 export const Select = ({ name, label, options, value, onChange, testId }: SelectProps) => (
@@ -165,12 +204,22 @@ export const TextField = ({
   onBlur,
   error,
   isRequired,
+  isReadOnly,
+  description,
+  type,
+  autoComplete,
   maxLength,
+  testId,
 }: TextFieldProps) => (
   <div>
     <label htmlFor={name}>{label}</label>
     <input
       id={name}
+      type={type}
+      autoComplete={autoComplete}
+      readOnly={isReadOnly}
+      aria-describedby={description ? `${name}-description` : undefined}
+      data-testid={testId}
       value={value}
       required={isRequired}
       maxLength={maxLength}
@@ -180,6 +229,7 @@ export const TextField = ({
       }}
       onBlur={onBlur}
     />
+    {description ? <p id={`${name}-description`}>{description}</p> : null}
     {error ? <p>{error}</p> : null}
   </div>
 );

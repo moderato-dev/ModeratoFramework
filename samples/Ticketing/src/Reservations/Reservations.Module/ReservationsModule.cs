@@ -73,6 +73,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddScoped<RequestCheckoutHandler>();
         services.AddScoped<CancelOrderHandler>();
         services.AddScoped<GetOrderSettingsHandler>();
+        services.AddScoped<GetPlatformOrderSettingsHandler>();
         services.AddScoped<ChangeOrderSettingsHandler>();
         services.AddScoped<ChangePlatformOrderSettingsHandler>();
         services.AddScoped<CountTenantsToCorrectHandler>();
@@ -138,6 +139,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         .Map<CancelOrderEndpoint>()
         .Map<FindOrdersEndpoint>()
         .Map<GetOrderSettingsEndpoint>()
+        .Map<GetPlatformOrderSettingsEndpoint>()
         .Map<ChangeOrderSettingsEndpoint>()
         .Map<ChangePlatformOrderSettingsEndpoint>()
         .Map<CountTenantsToCorrectEndpoint>()

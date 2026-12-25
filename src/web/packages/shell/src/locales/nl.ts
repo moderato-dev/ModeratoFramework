@@ -47,6 +47,22 @@ export const nl: Record<ShellKey, string> = {
   'noTenant.body':
     'Vraag de beheerder van je organisatie om je toe te voegen, of open het adres van je organisatie.',
   'noTenant.signOut': 'Afmelden',
+  'settings.title': 'Instellingen',
+  'settings.platformTitle': 'Platforminstellingen',
+  'settings.choose': 'Kies een onderdeel om de instellingen te zien.',
+  'settings.setInApp': 'Standaard van de app.',
+  'settings.setInPlatform': 'Ingesteld door het platform.',
+  'settings.setInTenant': 'Ingesteld door je organisatie.',
+  'settings.lockedByPlatform':
+    'Het platform heeft deze instelling vergrendeld: ze is voor elke organisatie gelijk.',
+  'settings.lockedByTenant':
+    'Je organisatie heeft deze instelling vergrendeld: ze is voor iedereen gelijk.',
+  'settings.secretSet':
+    'Er is een waarde ingesteld; ze wordt nooit getoond. Typ een nieuwe om ze te vervangen.',
+  'settings.secretNotSet': 'Nog niet ingesteld.',
+  'settings.secretRemoved': 'De waarde wordt verwijderd als je opslaat.',
+  'settings.removeSecret': 'Waarde verwijderen',
+  'settings.keepSecret': 'Waarde behouden',
   'units.tenant': 'Organisatie',
   'units.archived': 'Gearchiveerd',
   'newVersion.title': 'Er is een nieuwe versie beschikbaar',

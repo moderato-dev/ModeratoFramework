@@ -178,3 +178,66 @@
   @apply px-1;
   content: '/';
 }
+
+/* `container-type` needs a width of its own: the wrapper has it, the columns ask it. */
+.section-layout {
+  container-type: inline-size;
+}
+.section-layout__columns {
+  @apply flex flex-col;
+}
+.section-layout__section {
+  @apply hidden min-w-0 flex-col gap-4;
+}
+.section-layout__columns--open .section-layout__list {
+  @apply hidden;
+}
+.section-layout__columns--open .section-layout__section {
+  @apply flex;
+}
+.section-layout__item {
+  @apply flex flex-col rounded-md px-3 py-2 wrap-anywhere;
+}
+.section-layout__item:hover {
+  @apply bg-surface-muted;
+}
+.section-layout__item[aria-current] {
+  @apply bg-primary-subtle;
+}
+.section-layout__name {
+  @apply font-medium;
+}
+.section-layout__description {
+  @apply text-sm text-text-muted;
+}
+.section-layout__item[aria-current] .section-layout__description {
+  @apply text-text;
+}
+.section-layout__back {
+  @apply self-start py-1 font-medium text-primary;
+}
+.section-layout__back::before {
+  content: '‹ ' / '';
+}
+@container (width >= theme(--breakpoint-sm)) {
+  .section-layout__columns {
+    @apply flex-row items-start gap-6;
+  }
+  .section-layout__columns .section-layout__list {
+    @apply block w-md shrink-0;
+  }
+  .section-layout__columns .section-layout__section {
+    @apply flex grow;
+  }
+  .section-layout__section .section-layout__back {
+    @apply hidden;
+  }
+}
+
+@media (forced-colors: active) {
+  .section-layout__item[aria-current] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

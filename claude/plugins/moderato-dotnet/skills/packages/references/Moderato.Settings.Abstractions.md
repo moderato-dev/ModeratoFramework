@@ -41,6 +41,7 @@ public sealed class ChangeAccountLimitsHandler(
 |`SettingChanges<T>`: `All` · `Limits`|The collected `SettingChange`s · `SettingLimitChange`s|
 |`SettingLimit`: `Range` · `AtLeast` · `AtMost` · `OneOf`|A limit, in the type of the property|
 |`ISettingInspector.Inspect((T s) => s.X)`|`SettingState<TValue>` for a screen: `Value`, `SetIn`, `LockedBy`, `IsLocked`, `Limit`|
+|`SettingState<T>.ToOrigin()`|`SettingOrigin` for the response: who set the value, who locked it|
 |`SetSecret(s => s.X, value)`|Sets or replaces a secret setting; the value goes to the secret store. `Set` refuses a secret|
 |`SecretReference`|Type of a secret setting (nullable): name and version, never the value|
 |`ISecretReader.ReadAsync(reference, cancellationToken)`|The value, from the store or the configuration; singleton. `InvalidOperationException` when it is gone|

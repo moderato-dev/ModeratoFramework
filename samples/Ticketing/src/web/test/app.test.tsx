@@ -116,6 +116,23 @@ describe('A user without a tenant', () => {
   });
 });
 
+describe('The settings', () => {
+  it('has a place for the platform and one for the organisation, each for its own admin', async () => {
+    const petra: BffUserResponse = {
+      sub: 'p',
+      name: 'Petra',
+      permissions: ['reservations.settings.manage-platform'],
+      logoutUrl: '/bff/logout?sid=p',
+    };
+    server.use(http.get('*/bff/user', () => HttpResponse.json(petra)));
+    await renderApp('/platform-settings', 'nl');
+
+    expect(await screen.findByTestId('settings-orders')).toHaveTextContent('Bestellingen');
+    expect(screen.getByTestId('nav-platform-settings')).toHaveTextContent('Platforminstellingen');
+    expect(screen.queryByTestId('nav-settings')).not.toBeInTheDocument();
+  });
+});
+
 describe('The audit log', () => {
   it('tells what happened with the texts of the modules', async () => {
     const placed = {

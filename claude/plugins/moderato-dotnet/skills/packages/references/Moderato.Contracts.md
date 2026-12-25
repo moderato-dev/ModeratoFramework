@@ -1,6 +1,6 @@
 # Moderato.Contracts
 
-Paging and sorting contracts for list endpoints, shared string lengths and the integration-event marker. BCL only.
+Paging and sorting contracts for list endpoints, the origin of a setting, shared string lengths and the integration-event marker. BCL only.
 
 ## Install
 1. `<PackageReference Include="Moderato.Contracts" />` (or via `Moderato.Layer.Contracts`, `Moderato.Layer.Domain.Shared`)
@@ -32,6 +32,8 @@ public sealed record AccountOpenedIntegrationEvent(Guid AccountId) : IIntegratio
 |`PageRequest.MaxPageSize`|100|Constant (also `DefaultPage`, `DefaultPageSize`)|
 |`SortDirection`|`Ascending`|`Ascending`, `Descending` (strings on the wire); beside the list's own enum of sort columns ([api](../../dotnet-backend/references/api.md))|
 |`StringLengths`|`Code` 64 · `Name` 128 · `Email` 256 · `Description` 2000 · `Url` 2048 · `Default` 256|Max lengths of text; `Default` = every unconfigured `string` column ([data access](../../dotnet-backend/references/data-access.md))|
+
+`SettingOrigin` (`SetIn`, `LockedBy`: `SettingSource` = `App`, `Platform`, `Tenant`): why a setting has its value, in the response of a settings screen; from `SettingState.ToOrigin()` ([Moderato.Settings.Abstractions](Moderato.Settings.Abstractions.md)).
 
 ## Rules
 - Text lengths come from `StringLengths`; a module constant (`<Entity>Constants`) only where a length differs.

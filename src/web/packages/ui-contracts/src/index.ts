@@ -34,6 +34,7 @@ export * from './layout/EmptyState/EmptyState.contract.js';
 export * from './layout/Grid/Grid.contract.js';
 export * from './layout/Heading/Heading.contract.js';
 export * from './layout/PageHeader/PageHeader.contract.js';
+export * from './layout/SectionLayout/SectionLayout.contract.js';
 export * from './layout/Stack/Stack.contract.js';
 export * from './layout/Text/Text.contract.js';
 export * from './navigation/Breadcrumb/Breadcrumb.contract.js';

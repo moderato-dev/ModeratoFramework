@@ -2666,6 +2666,67 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "events": [],
     "types": []
   },
+  "SectionLayout": {
+    "text": "A list of sections with the open one beside it, each section a page with its own address: settings. Parts of one page: `Tabs`; details of a record: `SidePanel`.",
+    "keyboard": [
+      "Tab goes through the links of the list, then the open section; Enter opens a section."
+    ],
+    "a11y": [
+      "The list is a navigation named by `label`; the open section has `aria-current=\"page\"`."
+    ],
+    "behaviour": [
+      "On a narrow screen: the list alone, or the open section alone with a link back to the list.",
+      "Follows its own width, not that of the window."
+    ],
+    "props": [
+      {
+        "name": "label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Name of the list; also the text of the link back.",
+        "defaultValue": ""
+      },
+      {
+        "name": "items",
+        "isRequired": true,
+        "type": "readonly SectionItem[]",
+        "text": "The sections, in the order they are shown.",
+        "defaultValue": ""
+      },
+      {
+        "name": "currentId",
+        "isRequired": false,
+        "type": "string | undefined",
+        "text": "`id` of the open section; none: only the list is open.",
+        "defaultValue": ""
+      },
+      {
+        "name": "listTo",
+        "isRequired": true,
+        "type": "string",
+        "text": "App path of the list alone, for the way back on a narrow screen.",
+        "defaultValue": ""
+      },
+      {
+        "name": "children",
+        "isRequired": true,
+        "type": "ReactNode",
+        "text": "Content of the open section; without one, a hint beside the list that a narrow screen does not show.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [],
+    "types": [
+      "/** One section in the list. */\nexport interface SectionItem {\n  /** Unique in the list; ends the test id of its link (`<testId>-<id>`). */\n  id: string;\n  /** Name of the section. */\n  label: string;\n  /** One line below the name: what the user finds there. */\n  description?: string;\n  /** App path of the section. */\n  to: string;\n}"
+    ]
+  },
   "Table": {
     "text": "Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.",
     "keyboard": [

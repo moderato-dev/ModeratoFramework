@@ -74,6 +74,12 @@ Accepted · backend · 2026-12-23
 - A secret in the configuration is a starting default like any other; the options then refer to its configuration key.
 - The database adapter also refuses a key ring in a database and a leftover unprotected key.
 
+**Settled in #365**
+- Two places in the shell with one layout: `/settings` (tenant) and `/platform-settings`. An app without tenants uses only the second.
+- Sections are built by hand in the module and listed in code by the app, like its navigation: no slots, no generated form.
+- The API gives each setting its origin: app, platform or tenant, and who locked it. Code and configuration are one source for an admin.
+- A section needs one permission, that of its endpoints. Without it the section is not listed and a direct link is refused.
+
 **Editions: modelled only, built later (#366, #367)**
 - Feature kinds: toggle, value/limit, quota (limit + usage counter + period), metered (pay as you go, fed by a usage meter).
 - Edition = a bundle of feature values; it feeds the plan layer. Subscription = edition + add-ons + overrides for one tenant.
@@ -97,4 +103,4 @@ Accepted · backend · 2026-12-23
 - #363 builds the core, #364 the secret store, #365 the screens.
 - All values are in memory on every instance: fine for settings, not a store for data that grows with use.
 - An admin screen that tightens bounds needs a count of affected tenants before saving.
-- A higher number of layers makes "why this value" harder to see: the UI shows the origin layer of each value (#365).
+- A higher number of layers makes "why this value" harder to see: the screen shows the origin of each value (#365).

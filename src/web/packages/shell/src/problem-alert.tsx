@@ -2,7 +2,7 @@ import { isApiProblem } from '@moderato-dev/api';
 import { useMessageKeyFormatter } from '@moderato-dev/i18n';
 import { Alert, Button, Text } from '@moderato-dev/ui-contracts/components';
 import { useShell } from './context.js';
-import { describeError } from './messages.js';
+import { describeError } from './describe-error.js';
 
 /** An error's text with the backend's trace id and, when it can help, a retry. */
 export function ProblemAlert({

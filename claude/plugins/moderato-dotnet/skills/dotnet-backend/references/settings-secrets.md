@@ -50,8 +50,8 @@ public sealed class SetSanctionsApiKeyHandler(
 ```
 <!-- /snippet -->
 - Remove: `change.Reset(s => s.ApiKey)`; the tenant then follows the platform's secret again.
-- Write-only: a response says whether it is set (`HasApiKey = settings.Value.ApiKey is not null`), never the value or a masked part of it.
-- A form with more fields: an empty secret field means "unchanged"; removing is its own action.
+- Write-only: a response says whether it is set (`IsApiKeySet = settings.Value.ApiKey is not null`), never the value or a masked part of it.
+- Form field: `SecretSettingField` ([settings-screens.md](../../../../moderato-react/skills/react-frontend/references/settings-screens.md)): empty means "unchanged", removing is its own action.
 - The audit record shows who changed it and when, with references instead of values.
 
 ## Read

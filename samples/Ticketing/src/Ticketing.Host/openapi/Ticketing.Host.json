@@ -4030,6 +4030,44 @@
       }
     },
     "/api/reservations/platform/settings/orders": {
+      "get": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the default order settings of every tenant, and what a tenant may set.",
+        "operationId": "GetPlatformOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationsPlatformOrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Reservations"
+        ],
+        "summary": "Reads the default order settings of every tenant, and what a tenant may set.",
+        "operationId": "HeadPlatformOrderSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservationsPlatformOrderSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "Reservations"
@@ -8521,8 +8559,7 @@
         "required": [
           "maxSeatsPerOrder",
           "highestMaxSeatsPerOrder",
-          "isOwnValue",
-          "isLockedByPlatform"
+          "maxSeatsPerOrderOrigin"
         ],
         "type": "object",
         "properties": {
@@ -8542,19 +8579,9 @@
             "description": "The highest value this tenant may set.",
             "format": "int32"
           },
-          "isOwnValue": {
-            "examples": [
-              true
-            ],
-            "type": "boolean",
-            "description": "Whether the tenant set the value itself; otherwise it follows the platform or the app."
-          },
-          "isLockedByPlatform": {
-            "examples": [
-              false
-            ],
-            "type": "boolean",
-            "description": "Whether the platform locked the setting: show it read-only."
+          "maxSeatsPerOrderOrigin": {
+            "description": "Who set the maximum, and who locked it.",
+            "$ref": "#/components/schemas/SettingOrigin"
           }
         },
         "description": "The order settings that apply to this tenant now."
@@ -8740,6 +8767,48 @@
           }
         },
         "description": "The new order."
+      },
+      "ReservationsPlatformOrderSettingsResponse": {
+        "required": [
+          "maxSeatsPerOrder",
+          "maxSeatsPerOrderOrigin",
+          "highestMaxSeatsPerOrder",
+          "isLocked"
+        ],
+        "type": "object",
+        "properties": {
+          "maxSeatsPerOrder": {
+            "examples": [
+              8
+            ],
+            "type": "integer",
+            "description": "The most seats one order can hold, for a tenant without an own value.",
+            "format": "int32"
+          },
+          "maxSeatsPerOrderOrigin": {
+            "description": "Who set that default.",
+            "$ref": "#/components/schemas/SettingOrigin"
+          },
+          "highestMaxSeatsPerOrder": {
+            "examples": [
+              10
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The most a tenant may set; none: no limit of the platform.",
+            "format": "int32"
+          },
+          "isLocked": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether every tenant follows the platform and cannot change the setting."
+          }
+        },
+        "description": "The order settings of the platform: the default of every tenant, and what a tenant may set."
       },
       "ReservationsPriceLevel": {
         "enum": [
@@ -9006,6 +9075,42 @@
           "Student"
         ],
         "description": "The kind of ticket on an order line: the same names as Catalog's price list (Adult, Child, Senior, Student)."
+      },
+      "SettingOrigin": {
+        "required": [
+          "setIn",
+          "lockedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "setIn": {
+            "description": "Who set the value in use.",
+            "examples": [
+              "Platform"
+            ],
+            "$ref": "#/components/schemas/SettingSource"
+          },
+          "lockedBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Who locked the setting, so this admin cannot change it; none: they can.",
+                "$ref": "#/components/schemas/SettingSource"
+              }
+            ]
+          }
+        },
+        "description": "Why a setting has its value: who set it, and who locked it."
+      },
+      "SettingSource": {
+        "enum": [
+          "App",
+          "Platform",
+          "Tenant"
+        ],
+        "description": "Who set a setting, as an admin screen tells it."
       },
       "SortDirection": {
         "enum": [

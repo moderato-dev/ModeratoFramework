@@ -13,5 +13,7 @@
   "nav./backoffice/performances": "Manage performances",
   "nav./backoffice/discount-codes": "Discount codes",
   "nav./backoffice/payments": "Payments",
-  "nav./audit": "Audit log"
+  "nav./audit": "Audit log",
+  "nav./settings": "Settings",
+  "nav./platform-settings": "Platform settings"
 }
