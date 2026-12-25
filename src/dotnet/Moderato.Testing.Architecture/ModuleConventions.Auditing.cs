@@ -11,9 +11,8 @@ public sealed partial class ModuleConventions
     // The text the audit log shows when a value of the main one is absent.
     private const string ShortSuffix = ".short";
 
-    /// <summary>Rule: every audit key the module records (<c>audit.&lt;area&gt;.&lt;action&gt;</c>) has a text in every
-    /// locale, and each value that text or its <c>.short</c> variant uses is named in the class that records it. Fails
-    /// when no locale is given.</summary>
+    /// <summary>Rule: every audit key the module records has a text in every locale (at least one), and the class that
+    /// records it names each value that text or its <c>.short</c> variant uses.</summary>
     /// <typeparam name="TTexts">The texts by key.</typeparam>
     /// <param name="textsByLocale">The texts by key of each locale file, by locale (<c>en</c>, <c>nl</c>).</param>
     /// <returns>This object, to chain.</returns>
