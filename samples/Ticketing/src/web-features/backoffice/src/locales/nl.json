@@ -133,5 +133,11 @@
   "settings.orders.toCorrect": "{count, plural, one {# organisatie laat} other {# organisaties laten}} meer dan {max} plaatsen in één bestelling toe.",
   "settings.orders.correctNearest": "Verlagen naar {max}",
   "settings.orders.correctReset": "Standaard gebruiken",
-  "form.tooLong": "Gebruik maximaal {max} tekens."
+  "form.tooLong": "Gebruik maximaal {max} tekens.",
+  "venue.title": "Locatie",
+  "venue.description": "Naam van deze locatie.",
+  "venue.name": "Naam",
+  "venue.nameRequired": "Vul een naam in.",
+  "venue.none": "Open eerst een locatie: kies er een in de koptekst.",
+  "venue.saved": "Opgeslagen."
 }

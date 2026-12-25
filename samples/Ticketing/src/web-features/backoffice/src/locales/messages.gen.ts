@@ -272,6 +272,18 @@ export interface BackofficeMessages {
   'settings.orders.correctReset': NoParameters;
   /** Use at most {max} characters. */
   'form.tooLong': { max: string | number | boolean | null };
+  /** Venue */
+  'venue.title': NoParameters;
+  /** Name of this venue. */
+  'venue.description': NoParameters;
+  /** Name */
+  'venue.name': NoParameters;
+  /** Enter a name. */
+  'venue.nameRequired': NoParameters;
+  /** Open a venue first: pick one in the header. */
+  'venue.none': NoParameters;
+  /** Saved. */
+  'venue.saved': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

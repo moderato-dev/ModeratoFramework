@@ -91,6 +91,7 @@ public sealed class ListHallsOverHttp(
         await using var failing = await ModuleHostBuilder.For<CatalogModule>()
             .WithConnectionString(CatalogNames.ConnectionStringName, api.Database.ConnectionString)
             .WithTenants(CatalogApi.Acme)
+            .ConfigureServices(CatalogApi.AddUnitResolution)
             .ReplaceService<IHallReadStore>(new FailingHallReadStore())
             .StartAsync(TestContext.Current.CancellationToken);
         using var reader = failing.CreateClientAs(

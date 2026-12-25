@@ -8,6 +8,8 @@
 export * from './changeHallLayoutRequest.js';
 export * from './createHallRequest.js';
 export * from './createHallResponse.js';
+export * from './createVenueRequest.js';
+export * from './createVenueResponse.js';
 export * from './findPerformancesQuery.js';
 export * from './hallListItem.js';
 export * from './hallResponse.js';
@@ -25,6 +27,7 @@ export * from './performanceResponse.js';
 export * from './performanceState.js';
 export * from './problemDetails.js';
 export * from './problemDetailsParameters.js';
+export * from './renameVenueRequest.js';
 export * from './rowLayout.js';
 export * from './schedulePerformanceRequest.js';
 export * from './schedulePerformanceResponse.js';

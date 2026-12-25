@@ -1,8 +1,10 @@
 using Catalog.Application.Contracts;
+using Catalog.Application.Contracts.Venues;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Mcp;
+using Moderato.AspNetCore.Units;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
@@ -21,6 +23,10 @@ builder.AddModeratoRateLimits(limits => limits.CountPerServer());
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
 builder.AddModeratoBff();
+// A venue is the one unit type: /v/city-theatre/...; the breadcrumb lists the venues a user may read.
+builder.AddModeratoUnits(units => units
+    .UsePath<Venue>("/v/{venue}")
+    .ListWith<Venue>(CatalogPermissions.Read));
 builder.AddTenantsModule(tenants => tenants
     .UseSqlServerConnectionString(
         HostSettings.TenantsConnectionStringName,

@@ -18,6 +18,7 @@ public static class AppRoles
     public const string Admin = "admin";
     public const string Platform = "platform";
     public const string Viewer = "viewer";
+    public const string VenueAdmin = "venue-admin";
 
     private static readonly string[] AuditedModules =
         [CatalogNames.Module, ReservationsNames.Module, PaymentsNames.Module];
@@ -45,6 +46,17 @@ public static class AppRoles
                     $"{SettingsModule.ModuleName}.audit.read-changes",
                     AuditPermissions.SecurityRead,
                 ])
+            // Given on one venue (and nowhere else): its members, roles and settings.
+            .AddRole(
+                VenueAdmin,
+                RoleLevels.Unit,
+                CatalogPermissions.Read,
+                CatalogPermissions.VenuesManage,
+                IdentityPermissions.UsersRead,
+                IdentityPermissions.RolesRead,
+                IdentityPermissions.RoleAssignmentsRead,
+                IdentityPermissions.RoleAssignmentsAssign,
+                IdentityPermissions.RoleAssignmentsRemove)
             .AddRole(Viewer, RoleLevels.Tenant, CatalogPermissions.Read, ReservationsPermissions.OrdersPlace)
             .AddRole(
                 Platform,

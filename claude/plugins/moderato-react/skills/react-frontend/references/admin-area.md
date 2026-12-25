@@ -16,6 +16,7 @@ adminArea([
   usersAdminPart,   // @moderato-dev/module-identity: /users
   rolesAdminPart,   // /roles
   applicationsAdminPart,   // @moderato-dev/module-authorization-server: /applications
+  venueAdminPart,   // the app's own: the settings of the unit (Ticketing: the venue)
   {
     id: 'settings', label: 'Settings', labelKey: 'admin.settings.title', namespace: 'app',
     description: { label: 'Name and contact of the organisation.', labelKey: 'admin.settings.description' },
@@ -28,7 +29,7 @@ adminArea([
 |Users, Roles|`usersAdminPart`, `rolesAdminPart` (identity)|`/users`, `/roles`|
 |Settings|own part, `to: '/settings'`|The settings place; the section of the organisation is `organisationSettingsSection` (tenants)|
 |Applications|`applicationsAdminPart` ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.Screens.md))|`/applications`|
-|Settings of a unit|the app: a screen of its own unit type (name, archive), as a part|-|
+|Settings of a unit|the app: a screen of its own unit type (name, archive), as a part: `venueAdminPart` of `samples/Ticketing` (`/venue`, the name of the venue; permission only behind a venue's address)|-|
 
 - `isAllowed` (async): for a right the admin has on one unit only, which their permissions do not tell. `usersAdminPart` asks the server (`GET /users/access`); the roles and settings parts follow their permission. The server filters every list by the units the admin may see (ADR-0061).
 - `permission` = the permission of the screen itself. A part the admin may not open is not listed; a direct link is refused by the screen, as always.

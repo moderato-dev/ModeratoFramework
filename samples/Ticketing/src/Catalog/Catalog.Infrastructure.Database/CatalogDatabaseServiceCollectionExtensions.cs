@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.MultiTenancy;
+using Moderato.EntityFrameworkCore.Units;
 
 namespace Catalog.Infrastructure.Database;
 
@@ -27,7 +28,8 @@ public static class CatalogDatabaseServiceCollectionExtensions
                 ?? throw new InvalidOperationException(
                     $"Connection string '{CatalogNames.ConnectionStringName}' (or "
                     + $"'{CatalogNames.DefaultConnectionStringName}') is missing."))
-            .UseTenantIsolation());
+            .UseTenantIsolation().UseUnitIsolation());
+        services.AddUnitTree<CatalogDbContext>(units => units.ReserveOldSlugs());
         services.AddEntityFrameworkIdempotency<CatalogDbContext>(CatalogNames.Module);
         services.AddScoped<IHallRepository, HallRepository>();
         services.AddScoped<IPerformanceRepository, PerformanceRepository>();

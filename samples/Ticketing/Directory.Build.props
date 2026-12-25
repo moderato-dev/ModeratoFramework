@@ -14,6 +14,8 @@
   <PropertyGroup>
     <!-- Multi-tenant app (ADR-0042): Moderato.Sdk adds the multitenancy package next to each Moderato.Layer.* package. -->
     <ModeratoMultiTenancy>true</ModeratoMultiTenancy>
+    <!-- Units (ADR-0065): the venue is the one unit type (Catalog); the other modules' rows are shared across venues. -->
+    <ModeratoUnits>true</ModeratoUnits>
     <!-- Project-specific settings only. Everything else comes from Moderato.Sdk. -->
     <!-- The app's languages live in languages.json (ADR-0009): its base language is the one the locale files are checked against. -->
     <ModeratoBaseLanguage>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)languages.json')), '"base"\s*:\s*"([^"]+)"').Groups[1].Value)</ModeratoBaseLanguage>

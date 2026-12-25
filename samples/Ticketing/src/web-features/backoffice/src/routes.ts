@@ -37,6 +37,12 @@ export const performanceRoute = createRoute({
   ),
 });
 
+export const venueRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'venue',
+  component: lazyPage(() => import('./pages/VenuePage/VenuePage.js'), 'VenuePage'),
+});
+
 export const discountCodesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'backoffice/discount-codes',

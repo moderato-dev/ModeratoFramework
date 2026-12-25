@@ -13,6 +13,12 @@ public static class CatalogPermissions
     /// <summary>Schedule performances, set their prices, change, put on sale and cancel them.</summary>
     public const string PerformancesManage = "catalog.performances.manage";
 
+    /// <summary>Open venues (on the organisation).</summary>
+    public const string VenuesCreate = "catalog.venues.create";
+
+    /// <summary>Change the name and the slug of a venue (on the venue).</summary>
+    public const string VenuesManage = "catalog.venues.manage";
+
     /// <summary>Read halls and performances.</summary>
     public const string Read = "catalog.read";
 
@@ -21,6 +27,8 @@ public static class CatalogPermissions
         [
             HallsManage,
             PerformancesManage,
+            VenuesCreate,
+            VenuesManage,
             Read
         ];
 }

@@ -6,6 +6,7 @@ using Moderato.EntityFrameworkCore.Idempotency;
 using Moderato.EntityFrameworkCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.EntityFrameworkCore.StronglyTypedValues;
+using Moderato.EntityFrameworkCore.Units;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.StronglyTypedValues;
 using Payments.Domain.Payments;
@@ -39,6 +40,7 @@ public sealed class PaymentsDbContext(
         modelBuilder.Entity<Payment>(payment =>
         {
             payment.ToTable("Payments");
+            payment.IsSharedAcrossUnits();
             payment.Property(p => p.CustomerId).HasMaxLength(PaymentConstants.CustomerIdMaxLength);
             payment.Property(p => p.Currency).HasMaxLength(PaymentConstants.CurrencyLength).IsUnicode(false);
             payment.Property(p => p.State).HasConversion<string>().HasMaxLength(StringLengths.Code).IsUnicode(false);

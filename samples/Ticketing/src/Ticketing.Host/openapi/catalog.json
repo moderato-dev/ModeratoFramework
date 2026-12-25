@@ -5,6 +5,187 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/catalog/venues": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Opens a venue.",
+        "operationId": "CreateVenue",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVenueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateVenueResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying: the first request with this Idempotency-Key is still running.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/venues/{venueId}": {
+      "put": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Changes the name and the slug of a venue.",
+        "operationId": "RenameVenue",
+        "parameters": [
+          {
+            "name": "venueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameVenueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/catalog/halls": {
       "post": {
         "tags": [
@@ -1149,6 +1330,48 @@
         },
         "description": "The created hall."
       },
+      "CreateVenueRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "city-theatre"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs; unique in the organisation."
+          },
+          "name": {
+            "examples": [
+              "City Theatre"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The name people read."
+          }
+        },
+        "description": "Opens a venue."
+      },
+      "CreateVenueResponse": {
+        "required": [
+          "venueId"
+        ],
+        "type": "object",
+        "properties": {
+          "venueId": {
+            "examples": [
+              "0193c000-0000-7000-8000-000000000001"
+            ],
+            "type": "string",
+            "description": "Its ID: links and references store this, never the slug.",
+            "format": "uuid"
+          }
+        },
+        "description": "The new venue."
+      },
       "FindPerformancesQuery": {
         "type": "object",
         "properties": {
@@ -1860,6 +2083,31 @@
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
+      },
+      "RenameVenueRequest": {
+        "required": [
+          "slug",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "examples": [
+              "city-theatre"
+            ],
+            "type": "string",
+            "description": "The readable name in URLs; the old one keeps redirecting."
+          },
+          "name": {
+            "examples": [
+              "City Theatre"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The name people read."
+          }
+        },
+        "description": "Changes the name and the slug of a venue."
       },
       "RowLayout": {
         "required": [

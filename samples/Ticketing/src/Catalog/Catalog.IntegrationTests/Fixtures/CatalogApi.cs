@@ -1,11 +1,13 @@
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Performances;
+using Catalog.Application.Contracts.Venues;
 using Catalog.Database.Migrations;
 using Catalog.Domain.Performances;
 using Catalog.Domain.Shared;
 using Catalog.Infrastructure.Database.Performances;
 using Catalog.Module;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Units;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
 using Moderato.MultiTenancy;
@@ -34,6 +36,12 @@ public sealed class CatalogApi(
         return scope;
     }
 
+    // As the host: a module host without it cannot build the DbContext.
+    public static void AddUnitResolution(IServiceCollection services) =>
+        services.AddModeratoUnitResolution(units => units
+            .UsePath<Venue>("/v/{venue}")
+            .ListWith<Venue>(CatalogPermissions.Read));
+
     protected override Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
         CatalogMigrations.MigrateUp(connectionString);
@@ -46,6 +54,7 @@ public sealed class CatalogApi(
         .WithMcp()
         .ConfigureServices(services =>
         {
+            AddUnitResolution(services);
             services.AddSingleton<CatalogEventsProbe>();
             services.AddMessaging(ProbeModule, messaging => messaging
                 .On<PerformancePutOnSaleIntegrationEvent>().HandleWith<CatalogEventsProbeHandler>()
