@@ -164,18 +164,42 @@ public sealed class SigningInWithLocalAccounts
                 StringComparison.Ordinal));
     }
 
-    [Fact]
-    public async Task An_unknown_user_still_goes_through_the_password_hasher_so_timing_does_not_reveal_accounts()
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("wrong password")]
+    [InlineData("locks now")]
+    [InlineData("locked")]
+    [InlineData("without password")]
+    [InlineData("not allowed")]
+    public async Task Every_refusal_hashes_the_password_once_so_timing_does_not_reveal_accounts(string account)
     {
         var hasher = new CountingPasswordHasher();
-        await using var app = await StartAsync(
-            builder => builder.Services.AddSingleton<IPasswordHasher<TestAccount>>(hasher));
+        await using var app = await StartAsync(builder =>
+        {
+            builder.Services.AddSingleton<IPasswordHasher<TestAccount>>(hasher);
+            builder.Services.AddSingleton<IUserConfirmation<TestAccount>, NobodyIsConfirmed>();
+            builder.Services.Configure<IdentityOptions>(
+                options => options.SignIn.RequireConfirmedAccount = account == "not allowed");
+        });
+        var users = app.Services.GetRequiredService<UserManager<TestAccount>>();
+        var alice = (await users.FindByNameAsync(UserName))!;
+        if (account == "locks now")
+            alice.AccessFailedCount = users.Options.Lockout.MaxFailedAccessAttempts - 1;
+
+        if (account == "locked")
+            await users.SetLockoutEndDateAsync(alice, DateTimeOffset.MaxValue);
+
+        if (account == "without password")
+            await users.RemovePasswordAsync(alice);
+
         using var browser = app.CreateBrowser();
         var before = hasher.Verifications;
 
-        using var signIn = await SignInAsync(browser, "nobody@contoso.test", Password);
+        using var signIn = await SignInAsync(browser, account == "unknown" ? Stranger : UserName, WrongPassword);
 
+        await AssertRefusedAsync(browser, signIn);
         Assert.Equal(before + 1, hasher.Verifications);
+        Assert.Equal(account is "locks now" or "locked", await users.IsLockedOutAsync(alice));
     }
 
     [Fact]
@@ -482,6 +506,12 @@ public sealed class SigningInWithLocalAccounts
             });
             next(app);
         };
+    }
+
+    private sealed class NobodyIsConfirmed : IUserConfirmation<TestAccount>
+    {
+        public Task<bool> IsConfirmedAsync(UserManager<TestAccount> manager, TestAccount user) =>
+            Task.FromResult(false);
     }
 
     private sealed class CountingPasswordHasher : IPasswordHasher<TestAccount>

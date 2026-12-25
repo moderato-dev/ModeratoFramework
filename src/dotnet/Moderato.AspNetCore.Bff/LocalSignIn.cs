@@ -63,18 +63,16 @@ internal sealed class LocalSignIn<TUser>(
 
         if (await signIn.UserManager.FindByNameAsync(userName) is not { } user)
         {
-            // Hash anyway: an unknown user must cost the same time as a wrong password (no account enumeration by
-            // timing).
-            var hasher = signIn.UserManager.PasswordHasher;
-            var stranger = (TUser)RuntimeHelpers.GetUninitializedObject(typeof(TUser));
-            _ = hasher.VerifyHashedPassword(
-                stranger,
-                _unknownUserHash ??= hasher.HashPassword(stranger, Guid.NewGuid().ToString("N")),
-                password);
+            HashAnyway(password);
             return new LocalSignInOutcome(null, "unknown-user");
         }
 
+        // Before the check: the attempt that locks the account is hashed by Identity itself.
+        var isHashed = !await IsLockedOutAsync(user) && await signIn.UserManager.HasPasswordAsync(user);
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (!isHashed || result.IsNotAllowed)
+            HashAnyway(password);
+
         if (!result.Succeeded)
             return await RefusedAsync(
                 user,
@@ -118,6 +116,21 @@ internal sealed class LocalSignIn<TUser>(
         return new PasswordChange(
             [.. result.Errors.Select(error => new PasswordRefusal(error.Code, error.Description))],
             null);
+    }
+
+    private async Task<bool> IsLockedOutAsync(TUser user) =>
+        signIn.UserManager.SupportsUserLockout && await signIn.UserManager.IsLockedOutAsync(user);
+
+    // A refusal without a password check must cost the same time as a wrong password (no account enumeration by
+    // timing).
+    private void HashAnyway(string password)
+    {
+        var hasher = signIn.UserManager.PasswordHasher;
+        var stranger = (TUser)RuntimeHelpers.GetUninitializedObject(typeof(TUser));
+        _ = hasher.VerifyHashedPassword(
+            stranger,
+            _unknownUserHash ??= hasher.HashPassword(stranger, Guid.NewGuid().ToString("N")),
+            password);
     }
 
     private async Task<LocalAccount> AccountAsync(TUser user)
