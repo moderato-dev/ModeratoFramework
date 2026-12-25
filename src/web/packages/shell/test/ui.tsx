@@ -1,21 +1,22 @@
-import type {
-  AlertProps,
-  BreadcrumbProps,
-  ButtonProps,
-  CardProps,
-  DialogProps,
-  EmptyStateProps,
-  ErrorSummaryProps,
-  FileFieldProps,
-  FormProps,
-  GridProps,
-  LinkProps,
-  PageHeaderProps,
-  SectionLayoutProps,
-  SelectProps,
-  StackProps,
-  TextFieldProps,
-  TextProps,
+import {
+  useUiEnvironment,
+  type AlertProps,
+  type BreadcrumbProps,
+  type ButtonProps,
+  type CardProps,
+  type DialogProps,
+  type EmptyStateProps,
+  type ErrorSummaryProps,
+  type FileFieldProps,
+  type FormProps,
+  type GridProps,
+  type LinkProps,
+  type PageHeaderProps,
+  type SectionLayoutProps,
+  type SelectProps,
+  type StackProps,
+  type TextFieldProps,
+  type TextProps,
 } from '@moderato-dev/ui-contracts';
 import { useState, type ReactNode } from 'react';
 
@@ -124,11 +125,14 @@ export const Card = ({ title, children, testId }: CardProps) => (
   </section>
 );
 
-export const Link = ({ to, children, testId }: LinkProps) => (
-  <a href={to} data-testid={testId}>
-    {children}
-  </a>
-);
+export function Link({ to, children, isExternal, testId }: LinkProps) {
+  const { hrefOf } = useUiEnvironment();
+  return (
+    <a href={isExternal ? to : hrefOf(to)} data-testid={testId}>
+      {children}
+    </a>
+  );
+}
 
 export const Stack = ({ children, testId }: StackProps) => (
   <div data-testid={testId}>{children}</div>

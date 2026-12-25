@@ -267,14 +267,4 @@ static Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.operator !=(
 static Moderato.Modules.Tenants.Contracts.InvalidTenantContactError.operator ==(Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? left, Moderato.Modules.Tenants.Contracts.InvalidTenantContactError? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantProfileResponse.operator !=(Moderato.Modules.Tenants.Contracts.TenantProfileResponse? left, Moderato.Modules.Tenants.Contracts.TenantProfileResponse? right) -> bool
 static Moderato.Modules.Tenants.Contracts.TenantProfileResponse.operator ==(Moderato.Modules.Tenants.Contracts.TenantProfileResponse? left, Moderato.Modules.Tenants.Contracts.TenantProfileResponse? right) -> bool
-Moderato.Modules.Tenants.Contracts.NoOwnTenantError
-Moderato.Modules.Tenants.Contracts.NoOwnTenantError.Equals(Moderato.Modules.Tenants.Contracts.NoOwnTenantError? other) -> bool
-Moderato.Modules.Tenants.Contracts.NoOwnTenantError.NoOwnTenantError() -> void
-override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.<Clone>$() -> Moderato.Modules.Tenants.Contracts.NoOwnTenantError!
-override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.Equals(object? obj) -> bool
-override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.GetHashCode() -> int
-override Moderato.Modules.Tenants.Contracts.NoOwnTenantError.ToString() -> string!
 static Moderato.Modules.Tenants.Contracts.TenantsPermissions.Platform.get -> System.Collections.Generic.IReadOnlyList<string!>!
-override sealed Moderato.Modules.Tenants.Contracts.NoOwnTenantError.Equals(Moderato.Results.NotFoundError? other) -> bool
-static Moderato.Modules.Tenants.Contracts.NoOwnTenantError.operator !=(Moderato.Modules.Tenants.Contracts.NoOwnTenantError? left, Moderato.Modules.Tenants.Contracts.NoOwnTenantError? right) -> bool
-static Moderato.Modules.Tenants.Contracts.NoOwnTenantError.operator ==(Moderato.Modules.Tenants.Contracts.NoOwnTenantError? left, Moderato.Modules.Tenants.Contracts.NoOwnTenantError? right) -> bool

@@ -114,6 +114,7 @@ export async function startApp({
         queryClient={queryClient}
         telemetry={telemetry}
         navigate={(to) => void router.navigate({ to })}
+        basePath={basepath}
         versionWatch={versionWatch}
         sessionWatch={sessionWatch}
         environmentWatch={environmentWatch}

@@ -108,8 +108,8 @@ public sealed class ChangingTheOwnTenantProfile(
         using var noTenantChange = await Change(
             app.CreateClient(null, TenantsPermissions.ProfileEdit), 1, "Mine", null, null);
 
-        await noTenant.AssertStatusAsync(HttpStatusCode.NotFound);
-        await noTenantChange.AssertStatusAsync(HttpStatusCode.NotFound);
+        await noTenant.AssertProblemAsync(HttpStatusCode.Forbidden, "tenancy.tenant-required");
+        await noTenantChange.AssertProblemAsync(HttpStatusCode.Forbidden, "tenancy.tenant-required");
     }
 
     private static HttpClient Editor(TenantsApp app, TenantResponse tenant) =>

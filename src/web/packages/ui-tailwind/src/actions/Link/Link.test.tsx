@@ -1,7 +1,8 @@
+import { UiProvider } from '@moderato-dev/ui-contracts';
 import { Link } from '@moderato-dev/ui-contracts/components';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderUi } from '../../testing/render.js';
 
 describe('Link', () => {
@@ -11,6 +12,22 @@ describe('Link', () => {
     expect(link).toHaveAttribute('href', '/accounts');
     await userEvent.click(link);
     expect(navigate).toHaveBeenCalledWith('/accounts');
+  });
+
+  it('has the path of the tenant in its address, so a new tab opens the same page', () => {
+    render(
+      <UiProvider navigate={vi.fn()} basePath="/t/acme">
+        <Link to="/accounts">Accounts</Link>
+        <Link to="/t/other/" isExternal>
+          Other
+        </Link>
+      </UiProvider>,
+    );
+    expect(screen.getByRole('link', { name: 'Accounts' })).toHaveAttribute(
+      'href',
+      '/t/acme/accounts',
+    );
+    expect(screen.getByRole('link', { name: 'Other' })).toHaveAttribute('href', '/t/other/');
   });
 
   it('leaves modified clicks (new tab) to the browser', async () => {

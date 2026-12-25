@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useLinkClick } from '../../shared/useLinkClick.js';
+import { useAppLink } from '../../shared/useAppLink.js';
 
 export function SectionLink({
   to,
@@ -14,13 +14,12 @@ export function SectionLink({
   children: ReactNode;
   testId?: string;
 }) {
-  const onClick = useLinkClick(to);
+  const appLink = useAppLink(to);
   return (
     <a
-      href={to}
       className={className}
       data-testid={testId}
-      onClick={onClick}
+      {...appLink}
       {...(isCurrent ? { 'aria-current': 'page' } : {})}
     >
       {children}

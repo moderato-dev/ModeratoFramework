@@ -37,6 +37,8 @@ export interface ShellProviderProps {
   auth: BffAuth | false;
   queryClient: QueryClient;
   navigate: (to: string) => void;
+  /** The path the app runs under, for the address of a link, e.g. `/t/acme`. `startApp` passes the tenant's and the unit's; default: the root. */
+  basePath?: string;
   telemetry?: TelemetrySink;
   i18n?: I18n;
   /** Overrides; the shell texts come from its own i18n namespace `shell` (en, nl), else English. */
@@ -68,6 +70,7 @@ export function ShellProvider({
   auth,
   queryClient,
   navigate,
+  basePath = '',
   telemetry = createTelemetrySink(undefined),
   i18n,
   messages,
@@ -133,7 +136,11 @@ export function ShellProvider({
   );
   const content = (
     <ShellContext value={shell}>
-      <UiProvider navigate={navigate} {...(messages?.ui ? { messages: messages.ui } : {})}>
+      <UiProvider
+        navigate={navigate}
+        basePath={basePath}
+        {...(messages?.ui ? { messages: messages.ui } : {})}
+      >
         <ErrorBoundary onError={onError}>
           <QueryClientProvider client={queryClient}>
             <ToastProvider>

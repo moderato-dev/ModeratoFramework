@@ -141,7 +141,7 @@ describe('A user without a tenant', () => {
     await renderApp('/');
 
     expect(await screen.findByTestId('tenant-acme-events')).toHaveTextContent('Acme Events');
-    expect(screen.getByTestId('tenant-switcher')).toBeInTheDocument();
+    expect(await screen.findByTestId('tenant-switcher')).toBeInTheDocument();
     expect(screen.getByTestId('nav-tenants')).toHaveTextContent('Organisations');
   });
 });

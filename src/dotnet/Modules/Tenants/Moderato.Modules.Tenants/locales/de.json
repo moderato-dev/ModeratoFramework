@@ -2,7 +2,6 @@
   "tenants.not-found": "Dieser Mandant existiert nicht.",
   "tenants.exists": "Ein Mandant mit dieser ID existiert bereits.",
   "tenants.name-invalid": "Geben Sie einen Namen mit höchstens 128 Zeichen ein.",
-  "tenants.no-own-tenant": "Ihre Anfrage hat keine eigene Organisation.",
   "tenants.contact-invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
   "tenants.slug-taken": "Dieser Kurzname ist bereits vergeben. Wählen Sie einen anderen.",
   "tenants.slug-not-found": "Kein Mandant hält diesen Kurznamen.",

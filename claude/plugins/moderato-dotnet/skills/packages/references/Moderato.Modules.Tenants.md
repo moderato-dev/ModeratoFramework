@@ -33,7 +33,7 @@ From the app's own code, alone or with a first admin and own data: `ITenants` ([
 |`QUERY /{tenantId}/users`|`tenants.users.read`|200 `PagedResult<UserListItem>`: the users of that tenant, also of a suspended one; 422 `tenants.users-not-supported` without the identity module's `UseUsersPerTenant()`|
 |`POST /{tenantId}/users/{userId}/disable` · `/enable`|`tenants.users.disable` · `.enable`|204; 422 `identity.last-tenant-admin` (with `ManageRoles`)|
 
-|`GET /current`|`tenants.profile.read`|200 `TenantProfileResponse` (name, contact name, contact email) + `ETag`: the tenant of the request, in tenant scope; never another one; 404 `tenants.no-own-tenant` without a tenant (platform request)|
+|`GET /current`|`tenants.profile.read`|200 `TenantProfileResponse` (name, contact name, contact email) + `ETag`: the tenant of the request, in tenant scope; never another one; 403 `tenancy.tenant-required` without a tenant (platform request)|
 |`PUT /current` with `If-Match`|`tenants.profile.edit`|200; name and contact; the slug stays (only the platform renames); 400 `tenants.contact-invalid`, 412|
 
 No endpoint lists the users of all tenants, and the rest of a tenant's data stays closed for the platform.

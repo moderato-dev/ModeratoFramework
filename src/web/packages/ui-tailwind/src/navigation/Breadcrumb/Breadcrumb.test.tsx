@@ -15,7 +15,7 @@ const options = [
   { id: 'website', label: 'Website' },
 ];
 
-it('names every level and marks the last one as the current', () => {
+it('names every level and marks the last one as the current', async () => {
   renderUi(<Breadcrumb levels={levels} testId="units" />);
 
   expect(screen.getByRole('navigation', { name: 'Where you are' })).toBe(
@@ -25,18 +25,22 @@ it('names every level and marks the last one as the current', () => {
     'href',
     '/t/acme/',
   );
-  expect(screen.getByRole('button', { name: 'Project: Studio' })).toHaveAttribute('aria-current');
+  expect(await screen.findByRole('button', { name: 'Project: Studio' })).toHaveAttribute(
+    'aria-current',
+  );
   expect(screen.getByRole('button', { name: 'Workspace: Core' })).not.toHaveAttribute(
     'aria-current',
   );
 });
 
-it('says the state of a level', () => {
+it('says the state of a level', async () => {
   renderUi(
     <Breadcrumb levels={[{ id: 'a', kind: 'Project', label: 'Old', status: 'Archived' }]} />,
   );
 
-  expect(screen.getByRole('button', { name: /Project: Old\s*Archived/ })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('button', { name: /Project: Old\s*Archived/ }),
+  ).toBeInTheDocument();
 });
 
 it('opens the list of a level, searches it and jumps, all with the keyboard', async () => {
@@ -54,7 +58,7 @@ it('opens the list of a level, searches it and jumps, all with the keyboard', as
     />,
   );
 
-  screen.getByTestId('units-project').focus();
+  (await screen.findByTestId('units-project')).focus();
   await user.keyboard('{Enter}');
   expect(onSearch).toHaveBeenLastCalledWith('project', '');
   expect(screen.getByTestId('units-project-search')).toHaveFocus();
@@ -82,7 +86,7 @@ it('goes up to the unit that is already chosen on a higher level', async () => {
     />,
   );
 
-  await user.click(screen.getByTestId('units-workspace'));
+  await user.click(await screen.findByTestId('units-workspace'));
   await user.click(screen.getByTestId('units-workspace-option-core'));
 
   expect(onSelect).toHaveBeenCalledWith('workspace', 'core');
@@ -92,7 +96,7 @@ it('marks the current unit in the list', async () => {
   const user = userEvent.setup();
   renderUi(<Breadcrumb levels={levels} options={options} selectedId="studio" testId="units" />);
 
-  await user.click(screen.getByTestId('units-project'));
+  await user.click(await screen.findByTestId('units-project'));
 
   expect(screen.getByTestId('units-project-option-studio')).toHaveAttribute('aria-checked', 'true');
 });
@@ -109,7 +113,7 @@ it('closes with Escape without a jump and gives the focus back', async () => {
       testId="units"
     />,
   );
-  await user.click(screen.getByTestId('units-project'));
+  await user.click(await screen.findByTestId('units-project'));
 
   await user.keyboard('{Escape}');
 
@@ -132,7 +136,7 @@ it('clears the search text with the first Escape and closes with the second, wit
       testId="units"
     />,
   );
-  await user.click(screen.getByTestId('units-project'));
+  await user.click(await screen.findByTestId('units-project'));
   await user.keyboard('st{ArrowDown}');
 
   await user.keyboard('{Escape}');
@@ -148,7 +152,7 @@ it('reaches the levels in between through the button with three dots', async () 
   const onSearch = vi.fn();
   renderUi(<Breadcrumb levels={levels} options={options} onSearch={onSearch} testId="units" />);
 
-  await user.click(screen.getByRole('button', { name: 'Show the levels in between' }));
+  await user.click(await screen.findByRole('button', { name: 'Show the levels in between' }));
   await user.click(screen.getByTestId('units-more-workspace'));
 
   expect(onSearch).toHaveBeenCalledWith('workspace', '');
@@ -164,7 +168,7 @@ it.each([
   const user = userEvent.setup();
   renderUi(<Breadcrumb levels={levels} testId="units" {...props} />);
 
-  await user.click(screen.getByTestId('units-project'));
+  await user.click(await screen.findByTestId('units-project'));
 
   expect(within(screen.getByRole('dialog')).getByRole('status')).toHaveTextContent(text);
 });

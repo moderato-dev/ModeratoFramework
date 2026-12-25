@@ -11,15 +11,13 @@ internal sealed class OwnTenantProfile(
     ITenantContext context
 )
 {
-    public async Task<Result<TenantProfileResponse, OwnTenantProfileError>> GetAsync(
+    public async Task<Result<TenantProfileResponse, TenantNotFoundError>> GetAsync(
         CancellationToken cancellationToken)
     {
-        if (context.TenantId is not { } tenantId)
-            return (OwnTenantProfileError)new NoOwnTenantError();
-
+        var tenantId = context.RequiredTenantId;
         return await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false) is { } tenant
             ? tenant.ToProfile()
-            : (OwnTenantProfileError)new TenantNotFoundError(tenantId);
+            : new TenantNotFoundError(tenantId);
     }
 
     public async Task<Result<TenantProfileResponse, ChangeTenantProfileError>> ChangeAsync(
@@ -33,9 +31,7 @@ internal sealed class OwnTenantProfile(
         if (!Tenant.IsValidContactEmail(request.ContactEmail))
             return (ChangeTenantProfileError)new InvalidTenantContactError();
 
-        if (context.TenantId is not { } tenantId)
-            return (ChangeTenantProfileError)new NoOwnTenantError();
-
+        var tenantId = context.RequiredTenantId;
         var tenant = await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false);
         if (tenant is null)
             return (ChangeTenantProfileError)new TenantNotFoundError(tenantId);

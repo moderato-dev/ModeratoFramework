@@ -5,6 +5,8 @@ import { mergeMessages, type DeepPartial, type UiMessages } from './messages.js'
 export interface UiEnvironment {
   /** Client-side navigation (the shell passes the router's). */
   navigate: (to: string) => void;
+  /** The `href` of a link to a page of the app: with the base path, so a new tab opens the same page. */
+  hrefOf: (to: string) => string;
   messages: UiMessages;
 }
 
@@ -12,15 +14,21 @@ const UiContext = createContext<UiEnvironment | null>(null);
 
 export interface UiProviderProps {
   navigate: (to: string) => void;
+  /** The path the app runs under, e.g. `/t/acme`; default: the root. */
+  basePath?: string;
   /** Translated texts rendered by the components themselves; missing ones fall back to English. */
   messages?: DeepPartial<UiMessages>;
   children: ReactNode;
 }
 
-export function UiProvider({ navigate, messages, children }: UiProviderProps) {
+export function UiProvider({ navigate, basePath = '', messages, children }: UiProviderProps) {
   const value = useMemo(
-    () => ({ navigate, messages: mergeMessages(messages) }),
-    [navigate, messages],
+    () => ({
+      navigate,
+      hrefOf: (to: string) => (/^\/(?!\/)/.test(to) ? basePath + to : to),
+      messages: mergeMessages(messages),
+    }),
+    [navigate, basePath, messages],
   );
   return <UiContext value={value}>{children}</UiContext>;
 }

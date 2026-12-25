@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import type { BffUserResponse } from '@moderato-dev/shell';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll } from 'vitest';
@@ -21,6 +21,8 @@ export const server = setupServer(
     HttpResponse.json({ modules: [], hasUnits: false, hasUserNames: false }),
   ),
 );
+
+configure({ asyncUtilTimeout: 8000 }); // the first lazy part of a run can take longer than the default second
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
