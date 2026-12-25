@@ -1,0 +1,129 @@
+using Moderato.Notifications.Abstractions;
+
+namespace Moderato.Notifications.Tests;
+
+public sealed class SummaryMailsAndLinks
+{
+    private static readonly TimeZoneInfo Brussels = TimeZoneInfo.FindSystemTimeZoneById("Europe/Brussels");
+
+    private static async Task<(Harness H, RecordingDigestSender Sender, NotificationDigestRunner Runner)> Waiting(
+        int count, bool hasFirstRead = false)
+    {
+        var h = new Harness();
+        h.Preferences.Choose("tickets.assigned", NotificationFrequency.Daily);
+        var ids = new List<Guid>();
+        for (var i = 0; i < count; i++)
+        {
+            var queued = Harness.Queued(new TicketAssigned($"T-{i}", "7"));
+            ids.Add(queued.Id);
+            await h.Dispatcher.DispatchAsync(queued, CancellationToken.None);
+        }
+
+        if (hasFirstRead)
+            h.Digests.Read.Add(ids[0]);
+
+        var sender = new RecordingDigestSender();
+        return (h, sender, new NotificationDigestRunner(h.Digests, sender, h.Users));
+    }
+
+    [Fact]
+    public void A_daily_summary_is_due_at_eight_local_time_and_a_weekly_one_on_monday()
+    {
+        var eightLocal = new DateTimeOffset(2026, 12, 25, 7, 0, 0, TimeSpan.Zero);
+
+        Assert.True(NotificationDigestRunner.IsDue(NotificationFrequency.Daily, eightLocal, Brussels));
+        Assert.False(NotificationDigestRunner.IsDue(NotificationFrequency.Daily, eightLocal.AddHours(1), Brussels));
+        Assert.False(NotificationDigestRunner.IsDue(NotificationFrequency.Weekly, eightLocal, Brussels));
+        Assert.True(NotificationDigestRunner.IsDue(NotificationFrequency.Weekly, eightLocal.AddDays(3), Brussels));
+        Assert.False(NotificationDigestRunner.IsDue(NotificationFrequency.Now, eightLocal, Brussels));
+    }
+
+    [Fact]
+    public void An_own_schedule_runs_on_its_days_only()
+    {
+        var monAndThu = NotificationFrequency.Schedule(8, DayOfWeek.Monday, DayOfWeek.Thursday);
+        var friday = new DateTimeOffset(2026, 12, 25, 7, 0, 0, TimeSpan.Zero);
+
+        Assert.False(NotificationDigestRunner.IsDue(monAndThu, friday, Brussels));
+        Assert.True(NotificationDigestRunner.IsDue(monAndThu, friday.AddDays(-1), Brussels));
+    }
+
+    [Fact]
+    public async Task One_summary_mail_bundles_the_waiting_notifications_and_empties_the_store()
+    {
+        var (h, sender, runner) = await Waiting(3);
+
+        var count = await runner.RunAsync(Harness.Now, CancellationToken.None);
+
+        Assert.Equal(1, count);
+        var digest = Assert.Single(sender.Sent);
+        Assert.Equal(3, digest.Groups.Single().Count());
+        Assert.Empty(h.Digests.Items);
+    }
+
+    [Fact]
+    public async Task A_summary_skips_what_the_user_already_read_and_sends_nothing_when_all_is_read()
+    {
+        var (h, sender, runner) = await Waiting(2, hasFirstRead: true);
+        await runner.RunAsync(Harness.Now, CancellationToken.None);
+        Assert.Single(sender.Sent.Single().Groups.Single());
+
+        h.Digests.Read.UnionWith(h.Digests.Items.Select(i => i.Delivery.Id));
+        Assert.Equal(0, await runner.RunAsync(Harness.Now, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Nothing_is_sent_outside_the_hour_of_the_schedule()
+    {
+        var (_, sender, runner) = await Waiting(1);
+
+        await runner.RunAsync(Harness.Now.AddHours(2), CancellationToken.None);
+
+        Assert.Empty(sender.Sent);
+    }
+
+    [Fact]
+    public async Task A_required_type_gets_no_unsubscribe_token()
+    {
+        var h = new Harness();
+
+        var none = await h.Links.UnsubscribeTokenAsync("identity.password-changed", "u1", null, CancellationToken.None);
+        Assert.Null(none);
+        Assert.NotNull(await h.Links.UnsubscribeTokenAsync("tickets.assigned", "u1", null, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task One_click_unsubscribe_switches_off_mail_of_this_type_only_by_default()
+    {
+        var h = new Harness();
+        var token = (await h.Links.UnsubscribeTokenAsync("tickets.assigned", "u1", null, CancellationToken.None))!;
+
+        Assert.True(await h.Links.UnsubscribeAsync(token, CancellationToken.None));
+
+        Assert.Equal(NotificationFrequency.Off, h.Preferences.Saved[("u1", "tickets.assigned")].MailFrequency);
+        Assert.False(h.Preferences.Saved.ContainsKey(("u1", "identity.password-changed")));
+    }
+
+    [Fact]
+    public async Task One_click_unsubscribe_of_a_wrong_token_does_nothing()
+    {
+        var h = new Harness();
+
+        Assert.False(await h.Links.UnsubscribeAsync("unsubscribe~u1|nope.nope", CancellationToken.None));
+        Assert.False(await h.Links.UnsubscribeAsync("garbage", CancellationToken.None));
+        Assert.Empty(h.Preferences.Saved);
+    }
+
+    [Fact]
+    public void Only_an_action_the_app_allows_to_run_directly_gets_a_token_and_it_reads_back()
+    {
+        var h = new Harness();
+        var id = Guid.NewGuid();
+
+        Assert.Null(h.Links.ActionToken(new("u1", id, "tickets.assigned", "open")));
+        var token = h.Links.ActionToken(new("u1", id, "tickets.assigned", "read"))!;
+
+        Assert.Equal(new NotificationActionClaim("u1", id, "tickets.assigned", "read"), h.Links.ReadAction(token));
+        Assert.Null(h.Links.ReadAction("action~broken"));
+    }
+}

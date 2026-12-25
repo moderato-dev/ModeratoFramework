@@ -45,6 +45,8 @@
     <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications.Abstractions/Moderato.Notifications.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications/Moderato.Notifications.csproj" />
     <Project Path="src/dotnet/Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Settings/Moderato.Settings.csproj" />
     <Project Path="src/dotnet/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
@@ -70,6 +72,7 @@
     <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.Notifications.Tests/Moderato.Notifications.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.Tests/Moderato.Settings.Tests.csproj" />
     <Project Path="tests/Moderato.Units.Tests/Moderato.Units.Tests.csproj" />
   </Folder>

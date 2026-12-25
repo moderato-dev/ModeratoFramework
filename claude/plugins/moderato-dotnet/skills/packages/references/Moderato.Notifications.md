@@ -1,0 +1,25 @@
+# Moderato.Notifications
+
+Sending notifications (ADR-0071): the registry of types, the route per user, dispatching to channels in the language of the recipient, summary mails, one-click unsubscribe and direct action links.
+
+## Install
+1. `<PackageReference Include="Moderato.Notifications" />`
+2. `services.AddModeratoNotifications()` and `services.AddNotificationType<T>()` per type (a wrong declaration fails at start).
+3. The app adds: `INotificationChannel`s, `INotificationUsers`, `INotificationPreferenceStore`, `INotificationTranslator`, and for summaries `INotificationDigestStore` + `INotificationDigestSender`; for links `INotificationLinkSigner`.
+
+## Use
+|Type|What|
+|-|-|
+|`NotificationRouter`|Route = channels on + mail frequency: type default < tenant/app `INotificationPolicy` < user choice. Required = always the defaults, mail at once. Not possible (`DisabledChannels`) = never|
+|`NotificationDispatcher`|Queued notification to the channels of the route; translated per recipient; a summary choice holds the mail in the digest store|
+|`NotificationDigestRunner`|`RunAsync(now)` every hour: sends one summary per user that is due; skips read items|
+|`NotificationLinks`|`UnsubscribeTokenAsync` (none for a required type), `UnsubscribeAsync` (one-click POST, no page, no sign-in), `ActionToken` (only for `CanRunDirectly` actions), `ReadAction`|
+
+## Configure
+|Setting|Default|Meaning|
+|-|-|-|
+|`DirectActionLifetime`|7 days|How long a direct action link works|
+
+## Rules
+- The caller of a direct action link still checks the permission of the user at the click.
+- [Notifications](../../dotnet-backend/references/notifications.md) · [ADR-0071](../../../../../../docs/adr/0071-backend-notifications.md)
