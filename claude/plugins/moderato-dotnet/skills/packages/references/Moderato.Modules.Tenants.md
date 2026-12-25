@@ -47,7 +47,7 @@ No endpoint lists the users of all tenants, and the rest of a tenant's data stay
 
 - Choosing a tenant opens its management page, never its data.
 - Not yet: a switcher for users with several tenants (one sign-on, #246); create, rename and suspend have endpoints, no screens.
-- The first platform administrator: a stored app user without a tenant that has the platform role (`IAppUserStore.CreateAsync` in host scope; `samples/Ticketing/src/Ticketing.Host/Seeding/PlatformAdmin.cs`), or a role from the identity provider.
+- The first platform administrator: a stored app user without a tenant that has the platform role (`IAppUserStore.CreateAsync` in host scope; `samples/Ticketing/src/Ticketing.Host/Seeding/PlatformAdmin.cs`), or a role from the identity provider. Local accounts: `.AddFirstAdmin("platform", hasUsersPerTenant: true)` in the Migrator ([Moderato.Modules.Identity](Moderato.Modules.Identity.md)).
 
 ## Configure
 No defaults: `AddTenantsModule` throws `InvalidOperationException` until every choice is made.
