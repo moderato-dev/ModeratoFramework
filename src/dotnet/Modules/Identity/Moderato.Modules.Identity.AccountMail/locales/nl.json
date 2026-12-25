@@ -4,5 +4,14 @@
   "mail.identity.reset-password.name": "Nieuw wachtwoord kiezen",
   "mail.identity.reset-password.description": "Verstuurd naar een account dat een nieuw wachtwoord vraagt.",
   "mail.identity.confirm-new-email.name": "Nieuw e-mailadres bevestigen",
-  "mail.identity.confirm-new-email.description": "Verstuurd naar het nieuwe adres wanneer iemand het e-mailadres van het account wijzigt."
+  "mail.identity.confirm-new-email.description": "Verstuurd naar het nieuwe adres wanneer iemand het e-mailadres van het account wijzigt.",
+  "identity.invitation-invalid": "Deze link werkt niet: hij is fout, al gebruikt, verlopen of vervangen door een nieuwe. Vraag een nieuwe uitnodiging aan wie je uitnodigde.",
+  "identity.invitation-not-found": "Deze uitnodiging bestaat niet meer.",
+  "identity.invitation-email-invalid": "Dit is niet één e-mailadres.",
+  "identity.invitation-already-user": "Dit adres is al van een gebruiker. Geef de rollen op de pagina van de gebruiker.",
+  "identity.invitation-already-sent": "Dit adres heeft al een uitnodiging. Verstuur ze opnieuw of trek ze in.",
+  "identity.invitation-without-role": "Kies minstens één rol op de eenheid.",
+  "identity.invitation-local-in-tenant": "Mensen met een wachtwoord van deze app kunnen niet voor een tenant worden uitgenodigd.",
+  "mail.identity.invitation.name": "Uitnodiging",
+  "mail.identity.invitation.description": "Verstuurd naar iemand die een beheerder uitnodigt."
 }

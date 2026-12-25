@@ -4,5 +4,14 @@
   "mail.identity.reset-password.name": "Choisir un nouveau mot de passe",
   "mail.identity.reset-password.description": "Envoyé à un compte qui demande un nouveau mot de passe.",
   "mail.identity.confirm-new-email.name": "Confirmer une nouvelle adresse e-mail",
-  "mail.identity.confirm-new-email.description": "Envoyé à la nouvelle adresse quand quelqu’un change l’adresse e-mail du compte."
+  "mail.identity.confirm-new-email.description": "Envoyé à la nouvelle adresse quand quelqu’un change l’adresse e-mail du compte.",
+  "identity.invitation-invalid": "Ce lien ne fonctionne pas : il est incorrect, déjà utilisé, expiré ou remplacé par un nouveau. Demandez une nouvelle invitation à la personne qui vous a invité.",
+  "identity.invitation-not-found": "Cette invitation n’existe plus.",
+  "identity.invitation-email-invalid": "Ce n’est pas une adresse e-mail.",
+  "identity.invitation-already-user": "Cette adresse appartient déjà à un utilisateur. Attribuez les rôles sur la page de l’utilisateur.",
+  "identity.invitation-already-sent": "Cette adresse a déjà une invitation. Renvoyez-la ou retirez-la.",
+  "identity.invitation-without-role": "Choisissez au moins un rôle pour l’unité.",
+  "identity.invitation-local-in-tenant": "Les personnes avec un mot de passe de cette application ne peuvent pas être invitées dans un tenant.",
+  "mail.identity.invitation.name": "Invitation",
+  "mail.identity.invitation.description": "Envoyé à une personne invitée par un administrateur."
 }

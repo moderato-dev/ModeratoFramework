@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -13,6 +14,7 @@ using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
+using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.AccountMail.Tests;
@@ -36,7 +38,8 @@ internal sealed class MailApp(
         string connectionString,
         bool hasAccountMails = true,
         bool hasRecordedMail = true,
-        string? tenantPath = null)
+        string? tenantPath = null,
+        InvitationAcceptance? invitations = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var recorded = new RecordedMail(time);
@@ -47,6 +50,9 @@ internal sealed class MailApp(
             ["Moderato:Bff:Authority"] = "https://login.example.test",
             ["Moderato:Bff:ClientId"] = "app",
             ["ConnectionStrings:Default"] = connectionString,
+            ["Moderato:Bff:RolePermissions:admin:0"] = IdentityPermissions.UsersInvite,
+            ["Moderato:Bff:RolePermissions:admin:1"] = IdentityPermissions.RoleAssignmentsAssign,
+            ["Moderato:Bff:RolePermissions:boss:0"] = IdentityPermissions.UsersDisable,
             ["Moderato:Mail:AppName"] = "Test",
             ["Moderato:Mail:AppUrl"] = "https://app.test",
             ["Moderato:Mail:System:Address"] = "noreply@app.test",
@@ -65,6 +71,8 @@ internal sealed class MailApp(
             identity.UseSqlServerConnectionString("Default").AddAccountPage();
             if (hasAccountMails)
                 identity.AddAccountMails();
+            if (invitations is { } acceptedBy)
+                identity.ManageUsers().AddInvitations(acceptedBy);
         });
         builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
         if (hasRecordedMail)
@@ -106,6 +114,32 @@ internal sealed class MailApp(
         var created = hasPassword ? await users.CreateAsync(user, Password) : await users.CreateAsync(user);
         Assert.True(created.Succeeded, string.Join(", ", created.Errors.Select(error => error.Code)));
         return user.Id;
+    }
+
+    public async Task GiveRoleAsync(Guid user, string role)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
+        var given = await users.AddClaimAsync(
+            (await users.FindByIdAsync(user.ToString()))!,
+            new Claim(ClaimTypes.Role, role));
+        Assert.True(given.Succeeded);
+    }
+
+    public async Task<IReadOnlyList<string>> RolesOfAsync(string userName)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
+        return [.. (await users.GetClaimsAsync((await users.FindByNameAsync(userName))!))
+            .Where(claim => claim.Type == ClaimTypes.Role)
+            .Select(claim => claim.Value)];
+    }
+
+    public async Task<IdentityModuleUser?> FindByNameAsync(string userName)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>()
+            .FindByNameAsync(userName);
     }
 
     public async Task<IdentityModuleUser> FindAsync(Guid id)

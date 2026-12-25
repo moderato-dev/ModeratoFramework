@@ -10,6 +10,7 @@ using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
 using Moderato.Modules.AuthorizationServer;
 using Moderato.Modules.Identity;
+using Moderato.Modules.Identity.AccountMail;
 using Moderato.Modules.Tenants;
 using Moderato.ServiceDefaults;
 using Ticketing.Host;
@@ -39,7 +40,8 @@ builder.AddIdentityModule(identity => identity
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant()
     .AddAccountPage()
-    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
+    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin))
+    .AddInvitations(InvitationAcceptance.OnlyInvitedAddress));
 builder.AddModeratoIdentity(identity => identity.AddAppRoles());
 // AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.
 builder.AddAuthorizationServerModule(server => server

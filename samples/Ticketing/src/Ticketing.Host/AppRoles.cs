@@ -53,6 +53,7 @@ public static class AppRoles
                 CatalogPermissions.Read,
                 CatalogPermissions.VenuesManage,
                 IdentityPermissions.UsersRead,
+                IdentityPermissions.UsersInvite,
                 IdentityPermissions.RolesRead,
                 IdentityPermissions.RoleAssignmentsRead,
                 IdentityPermissions.RoleAssignmentsAssign,

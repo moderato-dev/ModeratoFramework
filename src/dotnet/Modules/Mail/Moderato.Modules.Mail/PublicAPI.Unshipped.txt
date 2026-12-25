@@ -1,20 +1,19 @@
 #nullable enable
 Moderato.Modules.Mail.Application.FailedMailItem
 Moderato.Modules.Mail.Application.FailedMailItem.<Clone>$() -> Moderato.Modules.Mail.Application.FailedMailItem!
-Moderato.Modules.Mail.Application.FailedMailItem.Deconstruct(out System.Guid Id, out string! Template, out System.DateTimeOffset FailedAt, out string! Error) -> void
 Moderato.Modules.Mail.Application.FailedMailItem.Equals(Moderato.Modules.Mail.Application.FailedMailItem? other) -> bool
 Moderato.Modules.Mail.Application.FailedMailItem.Error.get -> string!
 Moderato.Modules.Mail.Application.FailedMailItem.Error.init -> void
 Moderato.Modules.Mail.Application.FailedMailItem.FailedAt.get -> System.DateTimeOffset
 Moderato.Modules.Mail.Application.FailedMailItem.FailedAt.init -> void
-Moderato.Modules.Mail.Application.FailedMailItem.FailedMailItem(System.Guid Id, string! Template, System.DateTimeOffset FailedAt, string! Error) -> void
+Moderato.Modules.Mail.Application.FailedMailItem.FailedMailItem() -> void
 Moderato.Modules.Mail.Application.FailedMailItem.Id.get -> System.Guid
 Moderato.Modules.Mail.Application.FailedMailItem.Id.init -> void
 Moderato.Modules.Mail.Application.FailedMailItem.Template.get -> string!
 Moderato.Modules.Mail.Application.FailedMailItem.Template.init -> void
 Moderato.Modules.Mail.Application.IFailedMails
 Moderato.Modules.Mail.Application.IFailedMails.DeleteAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Modules.Mail.Application.IFailedMails.ListAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Modules.Mail.Application.FailedMailItem!>!>!
+Moderato.Modules.Mail.Application.IFailedMails.ListAsync(Moderato.Contracts.PageRequest! page, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Contracts.PagedResult<Moderato.Modules.Mail.Application.FailedMailItem!>!>!
 Moderato.Modules.Mail.Application.IFailedMails.SendAgainAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!

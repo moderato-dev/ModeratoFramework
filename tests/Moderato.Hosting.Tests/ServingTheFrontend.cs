@@ -163,6 +163,7 @@ public sealed class ServingTheFrontend : IDisposable
     [InlineData("/sign-in-refused")]
     [InlineData("/account/connect-refused?error=invalid_request")]
     [InlineData("/account/forgot-password")]
+    [InlineData("/account/accept-invitation")]
     [InlineData("/account/reset-password?userId=1&token=2")]
     [InlineData("/account/confirm-email")]
     [InlineData("/account/index.html")]

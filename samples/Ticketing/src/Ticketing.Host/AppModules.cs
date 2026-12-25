@@ -2,11 +2,14 @@ using Moderato.AspNetCore.OpenApi;
 using Moderato.Jobs;
 using Moderato.Jobs.Hangfire;
 using Moderato.Jobs.InMemory;
+using Moderato.Mail.Smtp;
 using Moderato.Messaging;
 using Moderato.Messaging.AzureServiceBus;
 using Moderato.Messaging.InProcess;
 using Moderato.Modularity;
 using Moderato.Modules.Audit;
+using Moderato.Modules.Identity;
+using Moderato.Modules.Mail;
 using Moderato.Modules.Settings;
 
 namespace Ticketing.Host;
@@ -54,6 +57,15 @@ public static class AppModules
                 .UseSqlServerConnectionString(
                     HostSettings.AuditConnectionStringName,
                     fallbackName: HostSettings.DefaultConnectionStringName));
+
+        // Invitations go by mail; in Development Mailpit catches them. After the audit: the mail module has no audit
+        // records of its own.
+        builder.AddMailModule(mail => mail
+            .UsedBy(IdentityModule.ModuleName)
+            .UseSqlServerConnectionString(
+                HostSettings.MailConnectionStringName,
+                fallbackName: HostSettings.DefaultConnectionStringName));
+        builder.Services.AddModeratoMailSmtp(builder.Configuration);
 
         return builder;
     }

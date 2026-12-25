@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Contracts;
 using Moderato.Jobs.Abstractions;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
@@ -65,8 +66,8 @@ public sealed class KeepingFailedMails(
         using var scope = Scope(tenant: null);
         await SucceedAsync(scope, Payload(), attempt: 3);
 
-        var item = Assert.Single(await scope.ServiceProvider.GetRequiredService<IFailedMails>()
-            .ListAsync(TestContext.Current.CancellationToken));
+        var item = Assert.Single((await scope.ServiceProvider.GetRequiredService<IFailedMails>()
+            .ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items);
 
         Assert.Equal("app.welcome", item.Template);
         Assert.Equal(_time.GetUtcNow(), item.FailedAt);
@@ -80,13 +81,13 @@ public sealed class KeepingFailedMails(
         var payload = Payload();
         await SucceedAsync(scope, payload, attempt: 3);
         var failed = scope.ServiceProvider.GetRequiredService<IFailedMails>();
-        var id = (await failed.ListAsync(TestContext.Current.CancellationToken)).Single().Id;
+        var id = (await failed.ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items.Single().Id;
 
         var found = await failed.SendAgainAsync(id, TestContext.Current.CancellationToken);
 
         Assert.True(found);
         Assert.Equal(payload, Assert.Single(_jobs.Enqueued).Payload);
-        Assert.Empty(await failed.ListAsync(TestContext.Current.CancellationToken));
+        Assert.Empty((await failed.ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items);
         Assert.False(await failed.SendAgainAsync(id, TestContext.Current.CancellationToken));
     }
 
@@ -96,11 +97,11 @@ public sealed class KeepingFailedMails(
         using var scope = Scope(tenant: null);
         await SucceedAsync(scope, Payload(), attempt: 3);
         var failed = scope.ServiceProvider.GetRequiredService<IFailedMails>();
-        var id = (await failed.ListAsync(TestContext.Current.CancellationToken)).Single().Id;
+        var id = (await failed.ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items.Single().Id;
 
         Assert.True(await failed.DeleteAsync(id, TestContext.Current.CancellationToken));
 
-        Assert.Empty(await failed.ListAsync(TestContext.Current.CancellationToken));
+        Assert.Empty((await failed.ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items);
         Assert.Empty(_jobs.Enqueued);
     }
 
@@ -115,8 +116,10 @@ public sealed class KeepingFailedMails(
         var ofAcme = acmeScope.ServiceProvider.GetRequiredService<IFailedMails>();
         var ofHost = hostScope.ServiceProvider.GetRequiredService<IFailedMails>();
 
-        var seenByAcme = Assert.Single(await ofAcme.ListAsync(TestContext.Current.CancellationToken));
-        var seenByHost = Assert.Single(await ofHost.ListAsync(TestContext.Current.CancellationToken));
+        var seenByAcme = Assert.Single(
+            (await ofAcme.ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items);
+        var seenByHost = Assert.Single(
+            (await ofHost.ListAsync(new PageRequest(), TestContext.Current.CancellationToken)).Items);
 
         Assert.NotEqual(seenByAcme.Id, seenByHost.Id);
         Assert.False(await ofAcme.DeleteAsync(seenByHost.Id, TestContext.Current.CancellationToken));

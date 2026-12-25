@@ -71,7 +71,10 @@ public sealed class ChoosingTheUserScope
         var model = Model(app);
 
         Assert.Equal(
-            ["AppUserRoles", "AspNetUserLogins", "AspNetUsers", "NamedTenantAdmins", "Roles", "UserSessions"],
+            [
+                "AppUserRoles", "AspNetUserLogins", "AspNetUsers", "Invitations", "NamedTenantAdmins", "Roles",
+                "UserSessions",
+            ],
             model.GetEntityTypes().Where(entity => entity.FindProperty("TenantId") is not null)
                 .Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));
         Assert.Equal(

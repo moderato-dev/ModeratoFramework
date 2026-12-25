@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Net.Http.Headers;
 using Moderato.AspNetCore.Bff;
+using Moderato.Modules.Identity.AccountMail;
 using Moderato.Testing.Integration;
 
 namespace Ticketing.FlowTests.Fixtures;
@@ -70,9 +71,33 @@ public sealed class SignInTicketingApi(
         string signInPath,
         WebApplicationFactory<Program>? host = null)
     {
-        var cancellation = TestContext.Current.CancellationToken;
-        using var browser = (host ?? Factory).CreateClient(
+        using var browser = Browser(host);
+        return await SessionAsync(browser, user, signInPath);
+    }
+
+    // The link of the mail, opened in a new browser: /bff/user after the sign-in, null when it was refused.
+    public async Task<JsonElement?> AcceptInvitationAsync(FakeOidcUser user, Uri link)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+        using var browser = Browser();
+        browser.DefaultRequestHeaders.Add("X-CSRF", "1");
+        using var opened = await browser.PostAsJsonAsync(
+            new Uri("/api/moderato/identity/account/invitation", UriKind.Relative),
+            new OpenInvitationRequest { Token = link.Fragment[1..] },
+            TestContext.Current.CancellationToken);
+        await opened.AssertStatusAsync(HttpStatusCode.OK);
+        var page = await opened.ReadAsync<OpenInvitationResponse>();
+        browser.DefaultRequestHeaders.Remove("X-CSRF");
+        return await SessionAsync(browser, user, page.SignInPath!);
+    }
+
+    private HttpClient Browser(WebApplicationFactory<Program>? host = null) =>
+        (host ?? Factory).CreateClient(
             new WebApplicationFactoryClientOptions { BaseAddress = Origin, AllowAutoRedirect = false });
+
+    private async Task<JsonElement?> SessionAsync(HttpClient browser, FakeOidcUser user, string signInPath)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
         using var login = await browser.GetAsync(new Uri(signInPath, UriKind.Relative), cancellation);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         var authorization = IdentityProvider.Authorize(login.Headers.Location!, user);

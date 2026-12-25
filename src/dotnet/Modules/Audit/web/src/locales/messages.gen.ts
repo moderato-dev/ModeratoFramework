@@ -256,6 +256,14 @@ export interface AuditMessages {
   'audit.identity.email-change-requested': NoParameters;
   /** Changed the email address with a mailed link */
   'audit.identity.email-changed': NoParameters;
+  /** Invited a person */
+  'audit.identity.invitation-sent': NoParameters;
+  /** Sent an invitation again */
+  'audit.identity.invitation-sent-again': NoParameters;
+  /** Withdrew an invitation */
+  'audit.identity.invitation-withdrawn': NoParameters;
+  /** Accepted an invitation */
+  'audit.identity.invitation-accepted': NoParameters;
   /** Changed the text of a mail */
   'audit.mail-templates.text-changed': NoParameters;
   /** Went back to the original text of a mail */
@@ -298,6 +306,8 @@ export interface AuditMessages {
   'audit.entity.role-assignment': NoParameters;
   /** Tenant administrator */
   'audit.entity.named-tenant-admin': NoParameters;
+  /** Invitation */
+  'audit.entity.invitation': NoParameters;
   /** Mail text */
   'audit.entity.mail-text': NoParameters;
   /** Tenant */
@@ -324,6 +334,18 @@ export interface AuditMessages {
   'audit.field.role-assignment.unitId': NoParameters;
   /** Email */
   'audit.field.named-tenant-admin.email': NoParameters;
+  /** Email */
+  'audit.field.invitation.email': NoParameters;
+  /** Roles */
+  'audit.field.invitation.roles': NoParameters;
+  /** Unit ID */
+  'audit.field.invitation.unitId': NoParameters;
+  /** Invited */
+  'audit.field.invitation.invitedAt': NoParameters;
+  /** Sent */
+  'audit.field.invitation.sentAt': NoParameters;
+  /** Valid until */
+  'audit.field.invitation.expiresAt': NoParameters;
   /** Mail */
   'audit.field.mail-text.mailType': NoParameters;
   /** Language */

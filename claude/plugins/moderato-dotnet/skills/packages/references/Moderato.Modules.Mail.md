@@ -14,7 +14,7 @@ The central mail module (ADR-0070): subscribes to the mails of the listed module
 |-|-|
 |`UsedBy(modules)`|The modules that queue mail, at least one|
 |`UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|Its database|
-|`GET /api/moderato/mail/failed`|Failed mails: type, time, error; never the content or the recipient|
+|`GET /api/moderato/mail/failed`|Failed mails, paged (`PagedResult`): type, time, error; never the content or the recipient|
 |`POST /api/moderato/mail/failed/{id}/send-again`|Sends with the current text; leaves the list|
 |`DELETE /api/moderato/mail/failed/{id}`|Deletes it|
 |`MailPermissions.ManageFailed`|`mail.failed.manage`: needed for the three endpoints. In a role of a tenant: its failed mails. In a role of the platform (`RoleLevels.App`), for a user without a tenant: those of no tenant, such as a mail to a platform admin. No list over all tenants|

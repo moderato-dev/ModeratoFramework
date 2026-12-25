@@ -144,18 +144,7 @@ internal sealed class AccountMails(
 
     private static string Id(Guid id) => id.ToString(null, CultureInfo.InvariantCulture);
 
-    private string LinkTo(HttpRequest request, string path, params (string Key, string Value)[] query)
-    {
-        var app = mailOptions.Value.AppUrl
-            ?? throw new InvalidOperationException("The mail module needs Moderato:Mail:AppUrl for the links.");
-        return new Uri(AddressOf(request, app), $"{request.PathBase}{path}").AbsoluteUri
-            + "?" + string.Join('&', query.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value)));
-    }
-
-    // The tenant of the request stays in the link: in its path base, or as a subdomain of the app's own address. Any
-    // other host is what somebody sent, never in a mail.
-    private static Uri AddressOf(HttpRequest request, Uri app) =>
-        request.Host.Host.EndsWith("." + app.Host, StringComparison.OrdinalIgnoreCase)
-            ? new UriBuilder(app) { Host = request.Host.Host }.Uri
-            : app;
+    private string LinkTo(HttpRequest request, string path, params (string Key, string Value)[] query) =>
+        AccountLinks.In(request, AccountLinks.AppUrlOf(mailOptions.Value), path).AbsoluteUri
+        + "?" + string.Join('&', query.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value)));
 }

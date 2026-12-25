@@ -92,6 +92,16 @@ internal sealed class PerTenantIdentityModuleDbContext(
                 .HasFilter("[Name] IS NOT NULL");
         });
         builder.Entity<UserSessionRow>(IsInTenant);
+        builder.Entity<Invitation>(invitation =>
+        {
+            IsInTenant(invitation);
+            invitation.Metadata.RemoveIndex(
+                invitation.Metadata.GetIndexes().Single(
+                    index => index.Name == IdentityModuleTables.InvitationEmailIndex));
+            invitation.HasIndex([tenantId, nameof(Invitation.Email)], IdentityModuleTables.InvitationEmailIndex)
+                .IsUnique()
+                .HasFilter(null);
+        });
         builder.Entity<NamedTenantAdmin>(named =>
         {
             named.ToTable(IdentityModuleTables.NamedTenantAdminsTableName);

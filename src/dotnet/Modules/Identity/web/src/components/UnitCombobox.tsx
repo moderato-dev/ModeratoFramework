@@ -4,8 +4,8 @@ import type { SelectProps } from '@moderato-dev/ui-contracts';
 import { Combobox } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { AssignableRoleItem } from '../../api/generated/identity/index.js';
-import { suggestUnits } from '../../queries.js';
+import type { AssignableRoleItem } from '../api/generated/identity/index.js';
+import { suggestUnits } from '../queries.js';
 
 interface UnitComboboxProps {
   role: AssignableRoleItem;

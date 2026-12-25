@@ -2,7 +2,14 @@ import { defineFeature, type AdminPart } from '@moderato-dev/shell';
 import { accountPage } from './accountPage.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
-import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
+import {
+  invitationsRoute,
+  newRoleRoute,
+  roleRoute,
+  rolesRoute,
+  userRoute,
+  usersRoute,
+} from './routes.js';
 
 export { accountPage } from './accountPage.js';
 export { identityMessages } from './i18n.js';
@@ -49,10 +56,10 @@ export const rolesAdminPart: AdminPart = {
 };
 
 /** The users an administrator manages, those of the own tenant or, for an administrator of a unit, of that unit:
- * `/users`, and `/users/<id>?tab=roles` for one of them; and the roles: `/roles`, `/roles/new` and `/roles/<role>` with the permissions as a tree. */
+ * `/users`, `/users/<id>?tab=roles` for one of them and `/users/invitations`; and the roles: `/roles`, `/roles/new` and `/roles/<role>` with the permissions as a tree. */
 export const identityFeature = defineFeature({
   id: 'identity',
-  routes: [usersRoute, userRoute, rolesRoute, newRoleRoute, roleRoute],
+  routes: [usersRoute, invitationsRoute, userRoute, rolesRoute, newRoleRoute, roleRoute],
   navigation: [
     {
       label: 'Users',

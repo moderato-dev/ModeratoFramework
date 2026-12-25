@@ -101,7 +101,7 @@ public static class BffEndpointRouteBuilderExtensions
         var requested = named ?? (SessionTenants.IsMultiTenant(context) ? tenant : null);
         if (ScreenLock.IsUnlock(target))
             requested ??= SessionTenants.IsMultiTenant(context) ? SessionTenants.TenantOf(context, context.User) : null;
-        else if (await IsSignedInToAsync(context, store, requested))
+        else if (!InvitationSignIn.IsKept(context, bff.Value) && await IsSignedInToAsync(context, store, requested))
             return TypedResults.LocalRedirect(
                 await SessionTenants.UrlInTenantAsync(
                     context,
@@ -134,7 +134,10 @@ public static class BffEndpointRouteBuilderExtensions
         }
 
         ReturnToTheRegisteredUrl(context);
-        return TypedResults.Challenge(SignInState(context, requested, target), [signInScheme]);
+        var state = SignInState(context, requested, target);
+        if (signInScheme == BffDefaults.OpenIdConnectScheme)
+            InvitationSignIn.MoveTo(state, context, bff.Value);
+        return TypedResults.Challenge(state, [signInScheme]);
     }
 
     // One redirect URI at the identity provider for every tenant path: /bff/signin-oidc, not /t/acme/bff/signin-oidc.

@@ -6,6 +6,7 @@ export const pages = {
   forgotPassword: '/account/forgot-password',
   resetPassword: '/account/reset-password',
   confirmEmail: '/account/confirm-email',
+  acceptInvitation: '/account/accept-invitation',
 } as const;
 
 /** Which page an address is, and the tenant's path before it (`/t/acme`, or `''`). */

@@ -16,6 +16,8 @@
     <ProjectReference Include="../Moderato.Settings/Moderato.Settings.csproj" />
     <InternalsVisibleTo Include="Moderato.AspNetCore.Bff.Tests" />
     <!-- Its consent is a step of the sign-in page (IReturnStep); own steps of an app are not possible yet. -->
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Identity" />
     <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.AccountMail" />
   </ItemGroup>
 </Project>

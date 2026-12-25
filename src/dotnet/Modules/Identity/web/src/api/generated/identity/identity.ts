@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  AcceptInvitationRequest,
   AssignRoleParams,
   AssignableUnitsResponse,
   ChangeEmailRequest,
@@ -16,17 +17,24 @@ import type {
   FileUploadResponse,
   ForgotPasswordRequest,
   HeadListAssignableUnitsParams,
+  HeadListInvitationsParams,
   HeadListOwnSessionsParams,
   HeadListUnitMembersParams,
   HeadListUserSessionsParams,
+  InvitationChoicesResponse,
+  InviteUserRequest,
   ListAssignableUnitsParams,
+  ListInvitationsParams,
   ListOwnSessionsParams,
   ListUnitMembersParams,
   ListUserSessionsParams,
   MakeRoleDefaultRequest,
   OneTimePasswordResponse,
+  OpenInvitationRequest,
+  OpenInvitationResponse,
   OwnAccountResponse,
   OwnPasswordRules,
+  PagedResultOfInvitationItem,
   PagedResultOfUnitMemberItem,
   PagedResultOfUserListItem,
   PagedResultOfUserSessionItem,
@@ -442,6 +450,221 @@ export const confirmEmailChange = async (confirmEmailChangeRequest: ConfirmEmail
   {
     ...options,
     ...jsonRequestOptions('POST', confirmEmailChangeRequest, options?.headers)
+  }
+);}
+
+
+export const getListInvitationsUrl = (params?: ListInvitationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/invitations?${stringifiedParams}` : `/api/moderato/identity/invitations`
+}
+
+/**
+ * @summary Lists the open and expired invitations, the last one sent first.
+ */
+export const listInvitations = async (params?: ListInvitationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfInvitationItem> => {
+
+  return apiFetch<PagedResultOfInvitationItem>(getListInvitationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListInvitationsUrl = (params?: HeadListInvitationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/invitations?${stringifiedParams}` : `/api/moderato/identity/invitations`
+}
+
+/**
+ * @summary Lists the open and expired invitations, the last one sent first.
+ */
+export const headListInvitations = async (params?: HeadListInvitationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfInvitationItem> => {
+
+  return apiFetch<PagedResultOfInvitationItem>(getHeadListInvitationsUrl(params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getInviteUserUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/invitations`
+}
+
+/**
+ * @summary Mails a person a link that works once and gives the roles.
+ */
+export const inviteUser = async (inviteUserRequest: InviteUserRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getInviteUserUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', inviteUserRequest, options?.headers)
+  }
+);}
+
+
+export const getGetInvitationChoicesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/invitations/choices`
+}
+
+/**
+ * @summary The roles the signed-in user can invite with.
+ */
+export const getInvitationChoices = async ( options?: Parameters<typeof apiFetch>[1]): Promise<InvitationChoicesResponse> => {
+
+  return apiFetch<InvitationChoicesResponse>(getGetInvitationChoicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadInvitationChoicesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/invitations/choices`
+}
+
+/**
+ * @summary The roles the signed-in user can invite with.
+ */
+export const headInvitationChoices = async ( options?: Parameters<typeof apiFetch>[1]): Promise<InvitationChoicesResponse> => {
+
+  return apiFetch<InvitationChoicesResponse>(getHeadInvitationChoicesUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getSendInvitationAgainUrl = (invitationId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/invitations/${encodeURIComponent(String(invitationId))}/send-again`
+}
+
+/**
+ * @summary Mails a new link, with a new expiry date; the old link stops.
+ */
+export const sendInvitationAgain = async (invitationId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getSendInvitationAgainUrl(invitationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getWithdrawInvitationUrl = (invitationId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/invitations/${encodeURIComponent(String(invitationId))}`
+}
+
+/**
+ * @summary Withdraws an invitation: its link stops.
+ */
+export const withdrawInvitation = async (invitationId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getWithdrawInvitationUrl(invitationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getOpenInvitationUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/invitation`
+}
+
+/**
+ * @summary What the page of an invitation shows, and how the person goes on; same answer for any link that does not work.
+ */
+export const openInvitation = async (openInvitationRequest: OpenInvitationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OpenInvitationResponse> => {
+
+  return apiFetch<OpenInvitationResponse>(getOpenInvitationUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', openInvitationRequest, options?.headers)
+  }
+);}
+
+
+export const getAcceptInvitationUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/invitation/accept`
+}
+
+/**
+ * @summary Accepts an invitation with a new local account; with a provider the sign-in accepts it.
+ */
+export const acceptInvitation = async (acceptInvitationRequest: AcceptInvitationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getAcceptInvitationUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', acceptInvitationRequest, options?.headers)
   }
 );}
 

@@ -1,8 +1,10 @@
 import { sortDirectionOf } from '@moderato-dev/api';
 import type { ListQuery } from '@moderato-dev/shell';
 import {
+  getInvitationChoicesQuery,
   getOwnAccountQuery,
   getUserAccessQuery,
+  listInvitationsQuery,
   listOwnSessionsQuery,
   getUserPermissionsQuery,
   getRoleQuery,
@@ -68,3 +70,10 @@ export const findPermissions = listPermissionsQuery;
 
 /** How many existing users get a role when it becomes a default role. */
 export const previewDefault = previewDefaultRoleQuery;
+
+/** The open and expired invitations, the last one sent first. */
+export const findInvitations = ({ page, pageSize }: Pick<ListQuery, 'page' | 'pageSize'>) =>
+  listInvitationsQuery({ Page: page, PageSize: pageSize });
+
+/** The roles the signed-in user can invite with. */
+export const getInvitationChoices = getInvitationChoicesQuery;

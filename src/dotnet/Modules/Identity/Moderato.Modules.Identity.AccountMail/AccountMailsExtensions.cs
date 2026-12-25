@@ -6,6 +6,7 @@ using Moderato.AspNetCore.Bff;
 using Moderato.Localization;
 using Moderato.Mail;
 using Moderato.Mail.Messaging;
+using Moderato.Mail.Templates;
 using Moderato.Messaging;
 using Moderato.Modules.Identity.Infrastructure;
 
@@ -49,6 +50,8 @@ public static class AccountMailsExtensions
                     typeof(AccountMailTokenProvider));
             });
             services.AddTransient<AccountMailTokenProvider>();
+            // These mails are Markdown: the default renderer cannot write them.
+            services.AddModeratoMailTemplates();
             services.AddMailTemplate<ResetPasswordMail>();
             services.AddMailTemplate<ConfirmNewEmailMail>();
             services.AddScoped(provider => ActivatorUtilities.CreateInstance<AccountMails>(

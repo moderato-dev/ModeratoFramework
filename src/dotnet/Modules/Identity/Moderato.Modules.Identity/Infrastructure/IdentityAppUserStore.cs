@@ -40,6 +40,13 @@ internal sealed class IdentityAppUserStore(
 
     public async ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct)
     {
+        Add(db, user, login);
+        return await TrySaveAsync(ct);
+    }
+
+    // The caller saves.
+    public static void Add(IdentityModuleDbContext db, AppUser user, UserLoginInfo login)
+    {
         // Identity wants a unique user name; without a password nobody can sign in with it.
         var name = user.Id.ToString();
         var row = new IdentityModuleUser(name)
@@ -53,7 +60,6 @@ internal sealed class IdentityAppUserStore(
         db.Users.Add(row);
         db.UserLogins.Add(ToRow(user.Id, login));
         db.AppUserRoles.AddRange(user.Roles.Select(role => ToRow(user.Id, role)));
-        return await TrySaveAsync(ct);
     }
 
     public async ValueTask UpdateAsync(AppUser user, CancellationToken ct)
@@ -184,7 +190,7 @@ internal sealed class IdentityAppUserStore(
         }
     }
 
-    private static bool IsDuplicate(DbUpdateException exception) =>
+    public static bool IsDuplicate(DbUpdateException exception) =>
         exception.InnerException is SqlException { Number: 2601 or 2627 };
 
     private async Task<AppUser> ToAppUserAsync(IdentityModuleUser user, CancellationToken ct)
