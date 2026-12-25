@@ -2,7 +2,13 @@ import type { NamespaceDefinition } from '@moderato-dev/i18n';
 import { auditFeature, auditMessages, auditTexts } from '@moderato-dev/module-audit';
 import { identityFeature, identityMessages } from '@moderato-dev/module-identity';
 import { tenantsFeature, tenantsMessages } from '@moderato-dev/module-tenants';
-import { backofficeFeature, backofficeMessages } from '@ticketing/features-backoffice';
+import { platformSettings, tenantSettings } from '@moderato-dev/shell';
+import {
+  backofficeFeature,
+  backofficeMessages,
+  orderSettingsSection,
+  platformOrderSettingsSection,
+} from '@ticketing/features-backoffice';
 import { bookingFeature, bookingMessages } from '@ticketing/features-booking';
 import { catalogFeature, catalogMessages } from '@ticketing/features-catalog';
 import { homeFeature } from './home.js';
@@ -15,6 +21,8 @@ export const features = [
   tenantsFeature,
   identityFeature,
   auditFeature,
+  tenantSettings([orderSettingsSection]),
+  platformSettings([platformOrderSettingsSection]),
 ] as const;
 
 export const featureMessages: NamespaceDefinition[] = [

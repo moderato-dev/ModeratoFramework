@@ -11,5 +11,7 @@
   "nav./backoffice/performances": "Voorstellingen beheren",
   "nav./backoffice/discount-codes": "Kortingscodes",
   "nav./backoffice/payments": "Betalingen",
-  "nav./audit": "Auditlog"
+  "nav./audit": "Auditlog",
+  "nav./settings": "Instellingen",
+  "nav./platform-settings": "Platforminstellingen"
 }

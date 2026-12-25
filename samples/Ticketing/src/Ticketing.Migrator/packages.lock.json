@@ -477,6 +477,7 @@
         "resolved": "0.0.0-dev",
         "contentHash": "boq6FsCxMNgDQTNi6kkFSIFdCFQErfXQPyom+rx/Wr2Ls72DnAcBRTHzw9X+T8vggeezvn+YhBIsY02X0JtcPw==",
         "dependencies": {
+          "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev"
         }
       },

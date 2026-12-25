@@ -21,6 +21,7 @@ import type {
   PagedResultOfOrderListItem,
   PlaceOrderRequest,
   PlaceOrderResponse,
+  PlatformOrderSettingsResponse,
   RequestCheckoutRequest,
   SeatMapResponse,
   TenantsToCorrectResponse
@@ -341,6 +342,52 @@ export const changeOrderSettings = async (changeOrderSettingsRequest: ChangeOrde
   {
     ...options,
     ...jsonRequestOptions('PUT', changeOrderSettingsRequest, options?.headers)
+  }
+);}
+
+
+export const getGetPlatformOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/platform/settings/orders`
+}
+
+/**
+ * @summary Reads the default order settings of every tenant, and what a tenant may set.
+ */
+export const getPlatformOrderSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PlatformOrderSettingsResponse> => {
+
+  return apiFetch<PlatformOrderSettingsResponse>(getGetPlatformOrderSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadPlatformOrderSettingsUrl = () => {
+
+
+
+
+  return `/api/reservations/platform/settings/orders`
+}
+
+/**
+ * @summary Reads the default order settings of every tenant, and what a tenant may set.
+ */
+export const headPlatformOrderSettings = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PlatformOrderSettingsResponse> => {
+
+  return apiFetch<PlatformOrderSettingsResponse>(getHeadPlatformOrderSettingsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
   }
 );}
 

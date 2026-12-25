@@ -1,3 +1,5 @@
+using Moderato.Contracts;
+
 namespace Reservations.Application.Contracts.Orders;
 
 /// <summary>The order settings that apply to this tenant now.</summary>
@@ -11,11 +13,6 @@ public sealed record OrderSettingsResponse
     /// <example>10</example>
     public required int HighestMaxSeatsPerOrder { get; init; }
 
-    /// <summary>Whether the tenant set the value itself; otherwise it follows the platform or the app.</summary>
-    /// <example>true</example>
-    public required bool IsOwnValue { get; init; }
-
-    /// <summary>Whether the platform locked the setting: show it read-only.</summary>
-    /// <example>false</example>
-    public required bool IsLockedByPlatform { get; init; }
+    /// <summary>Who set the maximum, and who locked it.</summary>
+    public required SettingOrigin MaxSeatsPerOrderOrigin { get; init; }
 }

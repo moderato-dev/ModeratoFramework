@@ -212,6 +212,44 @@ export interface BackofficeMessages {
   'refund.submit': NoParameters;
   /** Keep payment */
   'refund.keep': NoParameters;
+  /** Loading the settings… */
+  'settings.loading': NoParameters;
+  /** Save */
+  'settings.save': NoParameters;
+  /** Cancel */
+  'settings.cancel': NoParameters;
+  /** Use the default */
+  'settings.useDefault': NoParameters;
+  /** Orders */
+  'settings.orders': NoParameters;
+  /** Seats per order */
+  'settings.orders.description': NoParameters;
+  /** Most seats in one order */
+  'settings.orders.seats': NoParameters;
+  /** At most {max}. */
+  'settings.orders.seatsHelp': { max: string | number | boolean | null };
+  /** Enter a whole number from 1 to {max}. */
+  'settings.orders.seatsBetween': { max: string | number | boolean | null };
+  /** For every organisation without a number of its own. */
+  'settings.orders.defaultHelp': NoParameters;
+  /** The default cannot be more than an organisation may choose. */
+  'settings.orders.defaultAboveLimit': NoParameters;
+  /** Most an organisation may choose */
+  'settings.orders.highest': NoParameters;
+  /** Empty: no limit of the platform. */
+  'settings.orders.highestHelp': NoParameters;
+  /** The same for every organisation */
+  'settings.orders.lock': NoParameters;
+  /** Organisations see the number but cannot change it. A number of their own counts again after unlocking. */
+  'settings.orders.lockHelp': NoParameters;
+  /** Some organisations are above the limit */
+  'settings.orders.correct': NoParameters;
+  /** {count, plural, one {# organisation allows} other {# organisations allow}} more than {max} seats in one order. */
+  'settings.orders.toCorrect': { count: number; max: string | number | boolean | null };
+  /** Lower to {max} */
+  'settings.orders.correctNearest': { max: string | number | boolean | null };
+  /** Use the default */
+  'settings.orders.correctReset': NoParameters;
   /** Use at most {max} characters. */
   'form.tooLong': { max: string | number | boolean | null };
 }

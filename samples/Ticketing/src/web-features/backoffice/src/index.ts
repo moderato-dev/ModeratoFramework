@@ -8,6 +8,7 @@ import {
 } from './routes.js';
 
 export { backofficeMessages } from './i18n.js';
+export { orderSettingsSection, platformOrderSettingsSection } from './settings/index.js';
 
 export const backofficeFeature = defineFeature({
   id: 'backoffice',

@@ -13,6 +13,8 @@ const navigationLabels = {
   '/backoffice/discount-codes': 'nav./backoffice/discount-codes',
   '/backoffice/payments': 'nav./backoffice/payments',
   '/audit': 'nav./audit',
+  '/settings': 'nav./settings',
+  '/platform-settings': 'nav./platform-settings',
 } as const;
 
 export function Layout({ children }: { children: ReactNode }) {
