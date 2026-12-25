@@ -30,6 +30,15 @@ internal sealed class ConnectSignedInUser(
         var session = await http.AuthenticateAsync(BffDefaults.CookieScheme);
         if (session.Principal is not { } signedIn)
         {
+            // The metadata names one address for every tenant; the session belongs to a tenant.
+            if (await SessionTenants.UrlInOpenTenantAsync(http, LocalUrlOf(http.Request)) is { } url)
+            {
+                http.Response.Headers.CacheControl = "no-store";
+                http.Response.Redirect($"{http.Request.PathBase.ToUriComponent()}{url}");
+                context.HandleRequest();
+                return;
+            }
+
             if (context.Request.HasPromptValue(PromptValues.None))
             {
                 context.Reject(Errors.LoginRequired, "The user is not signed in.");
@@ -88,10 +97,13 @@ internal sealed class ConnectSignedInUser(
         return new ClaimsPrincipal(identity);
     }
 
+    private static string LocalUrlOf(HttpRequest request) =>
+        $"{request.Path.ToUriComponent()}{request.QueryString.ToUriComponent()}";
+
     private static async Task SignInFirstAsync(HttpContext http)
     {
         var request = http.Request;
-        var here = $"{request.Path.ToUriComponent()}{request.QueryString.ToUriComponent()}";
+        var here = LocalUrlOf(request);
         var pathBase = request.PathBase.ToUriComponent();
         http.Response.Headers.CacheControl = "no-store";
         // The session cookie is SameSite=Strict: a browser that comes from another site leaves it out. Loading the page

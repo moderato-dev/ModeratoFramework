@@ -43,7 +43,8 @@ public sealed class RepeatingAnEffect
             public sealed record JobOptions
             {
                 public static JobOptions Default { get; } = new();
-                public static JobOptions Deduplicate(string key) => new();
+                public string? DeduplicationKey { get; init; }
+                public static JobOptions Deduplicate(string key) => new() { DeduplicationKey = key };
             }
 
             public interface IJobScheduler
@@ -90,6 +91,51 @@ public sealed class RepeatingAnEffect
         "var key = Guid.CreateVersion7(); "
         + "await provider.{|MOD0602:RefundAsync|}(message.OrderId, key.ToString());")]
     public Task An_effect_with_no_key_or_a_new_key_per_run_is_reported(string body) => VerifyRunAsync(body);
+
+    [Theory]
+    [InlineData("new JobOptions()")]
+    [InlineData("new()")]
+    [InlineData("new JobOptions { DeduplicationKey = null }")]
+    [InlineData("new JobOptions { DeduplicationKey = Guid.NewGuid().ToString() }")]
+    [InlineData("JobOptions.Default with { }")]
+    [InlineData("JobOptions.Default with { DeduplicationKey = $\"r-{Guid.NewGuid()}\" }")]
+    [InlineData("message.OrderId == default ? JobOptions.Deduplicate(\"none\") : new JobOptions()")]
+    public async Task Options_with_no_key_or_a_new_key_per_run_are_reported(string options)
+    {
+        await VerifyRunAsync(
+            $"await jobs.{{|MOD0602:EnqueueAsync|}}(new OrderArgs(message.OrderId), {options});",
+            "IJob<OrderArgs>");
+        await VerifyRunAsync(
+            $"JobOptions options = {options}; "
+            + "await jobs.{|MOD0602:EnqueueAsync|}(new OrderArgs(message.OrderId), options);");
+    }
+
+    [Theory]
+    [InlineData("new JobOptions { DeduplicationKey = $\"receipt-{message.OrderId}\" }")]
+    [InlineData("JobOptions.Default with { DeduplicationKey = message.OrderId.ToString() }")]
+    [InlineData("JobOptions.Deduplicate(\"receipt\") with { }")]
+    public Task Options_with_a_key_of_the_message_are_not_reported(string options) =>
+        VerifyRunAsync($"await jobs.EnqueueAsync(new OrderArgs(message.OrderId), {options});");
+
+    [Fact]
+    public Task Options_that_get_their_key_later_are_not_reported() => VerifyRunAsync("""
+        var options = new JobOptions();
+        options = JobOptions.Deduplicate($"receipt-{message.OrderId}");
+        await jobs.EnqueueAsync(new OrderArgs(message.OrderId), options);
+        """);
+
+    [Fact]
+    public Task Options_without_a_key_in_one_branch_are_reported() => VerifyRunAsync("""
+        var none = new JobOptions();
+        var options = message.OrderId == default ? none with { DeduplicationKey = "receipt" } : none;
+        await jobs.{|MOD0602:EnqueueAsync|}(new OrderArgs(message.OrderId), options);
+        """);
+
+    [Theory]
+    [InlineData("JobOptions options = {|CS0165:options|} with { DeduplicationKey = \"receipt\" };")]
+    [InlineData("JobOptions options = {|CS0841:other|} with { }, other = options with { };")]
+    public Task Options_that_read_themselves_give_only_the_compiler_error(string declaration) =>
+        VerifyRunAsync($"{declaration} await jobs.EnqueueAsync(new OrderArgs(message.OrderId), options);");
 
     [Fact]
     public Task A_job_is_checked_too() =>
