@@ -72,6 +72,14 @@ public sealed partial class ModuleFilesBuilder
                 nameof(upload));
         }
 
+        // '<folder>--<name>' is where variants live: the cleanup of a folder owns everything under that prefix.
+        if (upload.Folder.Contains("--", StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                $"Upload '{upload.Purpose}': its folder '{upload.Folder}' may not contain '--'.",
+                nameof(upload));
+        }
+
         EnsureVariants(upload);
         _uploads.Add(upload);
         return this;
@@ -86,13 +94,6 @@ public sealed partial class ModuleFilesBuilder
         {
             throw new ArgumentException(
                 $"Upload '{upload.Purpose}' has variants: it accepts only PNG, JPEG and WebP.",
-                nameof(upload));
-        }
-
-        if (upload.Folder.Contains("--", StringComparison.Ordinal))
-        {
-            throw new ArgumentException(
-                $"Upload '{upload.Purpose}' has variants: its folder '{upload.Folder}' may not contain '--'.",
                 nameof(upload));
         }
 

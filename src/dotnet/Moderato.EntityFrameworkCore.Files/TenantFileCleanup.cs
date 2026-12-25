@@ -51,7 +51,9 @@ internal sealed partial class TenantFileCleanup(
                 .ConfigureAwait(false);
             rows += await DeleteWithoutContentAsync(folder, stored, startedAt, cancellationToken)
                 .ConfigureAwait(false);
-            content += await CleanVariantFoldersAsync(folder, cancellationToken).ConfigureAwait(false);
+            // Only a folder in use: an old record's folder may now belong to another module, whose variants lie there.
+            if (folder.IsInUse)
+                content += await CleanVariantFoldersAsync(folder, cancellationToken).ConfigureAwait(false);
         }
 
         foreach (var name in folders.Where(folder => folder.IsInUse).Select(folder => folder.Name).Distinct())

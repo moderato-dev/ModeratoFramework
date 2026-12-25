@@ -46,6 +46,19 @@ public sealed class RegisteringFiles
             StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_folder_with_a_double_hyphen_is_refused_also_without_variants()
+    {
+        var upload = EventFiles.Floorplan with { Folder = "photos--old", Variants = [] };
+
+        var exception = Assert.Throws<ArgumentException>(
+            () => new ServiceCollection().AddMessaging(
+                "events",
+                m => m.UseEntityFrameworkFiles<EventsDbContext>(files => files.Upload(upload))));
+
+        Assert.Contains("may not contain '--'", exception.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("products.floorplan", "documents", "is not 'events.")]
     [InlineData("events.Floorplan", "documents", "is not 'events.")]
