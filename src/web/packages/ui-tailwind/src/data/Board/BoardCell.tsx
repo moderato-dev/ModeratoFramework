@@ -39,6 +39,8 @@ export const BoardCell = memo(function BoardCell({
   const cellId = rowId === null ? columnId : `${columnId}-${rowId}`;
   return (
     <GridList
+      // React Aria calls its drag hooks only when they are given: a new list when that changes.
+      key={String(isMovable)}
       aria-label={label}
       className={cx(styles['board__cell'], hasLine && styles['board__cell--line'])}
       data-testid={testId && `${testId}-cell-${cellId}`}

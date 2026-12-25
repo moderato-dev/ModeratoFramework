@@ -85,6 +85,36 @@ describe('Board', () => {
     expect(screen.queryAllByRole('button')).toEqual([]);
   });
 
+  it('follows onMove when it appears or disappears after the first render', async () => {
+    const onMove = moves();
+    function LatePermission() {
+      const [canMove, setCanMove] = useState(false);
+      return (
+        <>
+          <input
+            type="checkbox"
+            onChange={() => {
+              setCanMove(!canMove);
+            }}
+          />
+          <Board
+            aria-label="Work"
+            columns={columns}
+            cards={cards}
+            testId="board"
+            {...(canMove ? { onMove } : {})}
+          />
+        </>
+      );
+    }
+    renderUi(<LatePermission />);
+    await userEvent.click(screen.getByRole('checkbox'));
+    expect(screen.getByTestId('board-a-menu')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox'));
+    expect(screen.queryAllByRole('button')).toEqual([]);
+    expect(cardsIn('todo')).toEqual(['a', 'b']);
+  });
+
   describe('through the menu', () => {
     it('moves a card to another column, reports the neighbours, tells it and keeps the focus on it', async () => {
       const onMove = moves();
