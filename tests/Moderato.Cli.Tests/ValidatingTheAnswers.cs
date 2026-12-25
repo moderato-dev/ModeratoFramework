@@ -77,9 +77,13 @@ public sealed class ValidatingTheAnswers
             Validate(answers));
 
     [Fact]
-    public void A_single_tenant_app_has_no_choice_for_AI_clients_yet() =>
+    public void A_single_tenant_app_hears_why_it_cannot_have_AI_clients_yet_and_how_to_add_them() =>
         Assert.Equal(
-            ["mcp: leave it out, singleTenant is true"],
+            [
+                "mcp: not generated for one organisation (--single-tenant), whose app keeps no users yet. Leave it out "
+                + "and add it by hand: the page Moderato.AspNetCore.Mcp.AddByHand of the packages skill "
+                + "(moderato-dotnet plugin)",
+            ],
             Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true, "mcp": true }"""));
 
     [Theory]

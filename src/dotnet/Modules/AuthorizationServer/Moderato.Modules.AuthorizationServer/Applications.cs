@@ -67,9 +67,7 @@ internal sealed class Applications(
                 IsVerified = access.IsVerified(new McpClient(descriptor.ClientId!, source)),
                 DisplayName = descriptor.DisplayName,
                 RedirectUris = [.. descriptor.RedirectUris],
-                PermissionGroups = [.. descriptor.Permissions
-                    .Where(permission => permission.StartsWith(Permissions.Prefixes.Scope, StringComparison.Ordinal))
-                    .Select(permission => permission[Permissions.Prefixes.Scope.Length..])],
+                PermissionGroups = [.. groups.AllowedFor(descriptor.Properties, descriptor.Permissions)],
                 IsTrusted = descriptor.ConsentType == ConsentTypes.Implicit,
             });
         }

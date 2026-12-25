@@ -4,7 +4,7 @@ Tests of the tools for AI clients ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore
 
 ## Install
 1. `<PackageReference Include="Moderato.Testing.Integration.Mcp" />` in `<M>.IntegrationTests` and `<App>.ConventionTests`.
-2. Module fixture: `.WithMcp()` on the `ModuleHostBuilder`: its tools on `/mcp`. An app's fixture (`ApiFixture<Program>`) needs nothing: `Program` maps the endpoints.
+2. Module fixture: `.WithMcp()` on the `ModuleHostBuilder` (`using Moderato.Testing.Integration.Mcp;`): its tools on `/mcp`. An app's fixture (`ApiFixture<Program>`) needs nothing: `Program` maps the endpoints.
 
 ## Use
 <!-- snippet: account-tools-integration -->

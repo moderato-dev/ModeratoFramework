@@ -155,9 +155,13 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         {
             options.CodeChallengeMethods.Clear();
             options.CodeChallengeMethods.Add(CodeChallengeMethods.Sha256);
+            // Its page needs an inline script and a form to another site; the content security policy allows neither.
+            options.ResponseModes.Remove(ResponseModes.FormPost);
         });
         // RequireResourceOfThisApp checks them: the app's address is known per request only.
         server.DisableResourceValidation().IgnoreResourcePermissions();
+        // RequireAllowedGroups checks them: a client that registered itself has no stored groups.
+        server.IgnoreScopePermissions();
 
         var host = server.UseAspNetCore();
         if (environment.IsDevelopment())
@@ -177,6 +181,10 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
             handler => handler.UseSingletonHandler<RequireResourceOfThisApp>().SetOrder(LastCheck));
         server.AddEventHandler<OpenIddictServerEvents.ValidateTokenRequestContext>(
             handler => handler.UseSingletonHandler<RequireResourceOfThisApp>().SetOrder(LastCheck));
+        server.AddEventHandler<OpenIddictServerEvents.ValidateAuthorizationRequestContext>(
+            handler => handler.UseScopedHandler<RequireAllowedGroups>().SetOrder(LastCheck));
+        server.AddEventHandler<OpenIddictServerEvents.ValidateTokenRequestContext>(
+            handler => handler.UseScopedHandler<RequireAllowedGroups>().SetOrder(LastCheck));
         server.AddEventHandler<OpenIddictServerEvents.HandleAuthorizationRequestContext>(
             handler => handler.UseScopedHandler<ConnectSignedInUser>());
         server.AddEventHandler<OpenIddictServerEvents.ApplyAuthorizationResponseContext>(

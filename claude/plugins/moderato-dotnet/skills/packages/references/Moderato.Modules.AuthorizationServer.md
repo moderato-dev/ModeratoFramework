@@ -15,7 +15,7 @@ builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
     .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
         newVersionMakesTokensAfter: TimeSpan.FromDays(30))
-    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read, ReservationsPermissions.Read)
+    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read, ReservationsPermissions.Read)   // PermissionEffect: using Moderato.AspNetCore.Endpoints;
     .AddPermissionGroup("propose", PermissionEffect.Changes, ReservationsPermissions.OrdersPropose)
     .UseMcpClients(mcp =>   // which AI products may connect: required, no default
     {
@@ -85,9 +85,9 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 - Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`).
 
 ## Permission groups
-- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group; the user decides ([Consent](#consent)).
+- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group the app has now, also one added after it registered; the user decides ([Consent](#consent)).
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
-- A group taken from an application stops at its next token. A new one needs a new connection.
+- A group taken from an application or from the app stops at the next token. A new one needs a new connection.
 - One permission in a group = access to one use case or tool. A permission no module declares: the host does not start. The effect (`Reads`, `Changes`, `Destroys`) is optional: AI clients show it with each tool ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md#annotations)).
 - Own code that reads the user's rights past the principal (an own `IUnitAccess`) also asks `Principal.IsWithinPermissionLimit(permission)`.
 
@@ -103,7 +103,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## What it answers
 |Path|What|
 |-|-|
-|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only. An error goes to the client, at a redirect address registered as its own; else (unknown client or address, an AI product the policy keeps out) the user sees `/account/connect-refused` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)) with the error code, and the log has the details|
+|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only; `response_mode=form_post` is refused (ASP.NET Core's `AddOpenIdConnect` default: set `ResponseMode = "query"`). Every error goes to the client with its `state`, at a redirect address registered as its own; else (unknown client or address, an AI product the policy keeps out) the user sees `/account/connect-refused` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)) with the error code, and the log has the details|
 |`/connect/register`|A client registers itself (JSON); 403 unless the policy is `All`|
 |`/connect/token` · `/connect/revoke`|Tokens, refresh tokens (scope `offline_access`) · ends a token|
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|

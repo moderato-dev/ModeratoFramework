@@ -67,7 +67,7 @@ internal sealed class AppSchema
 
         problems.AddRange(Properties
             .Where(p => !p.AppliesTo(answers) && answers[p.Name] is { } value && !JsonNode.DeepEquals(value, p.Default))
-            .Select(p => $"{p.Name}: leave it out, {p.Unless} is true"));
+            .Select(p => $"{p.Name}: {p.UnlessReason ?? $"leave it out, {p.Unless} is true"}"));
 
         if (isComplete)
         {
@@ -109,7 +109,8 @@ internal sealed record SchemaProperty(
     string? TemplateParameter,
     bool IsUniqueList,
     IReadOnlyList<string> Examples,
-    string? Unless
+    string? Unless,
+    string? UnlessReason
 )
 {
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
@@ -128,7 +129,8 @@ internal sealed record SchemaProperty(
         (string?)node["x-template-parameter"],
         (bool?)node["x-unique-list"] ?? false,
         node["examples"]?.AsArray().Select(v => (string)v!).ToArray() ?? [],
-        (string?)node["x-unless"]);
+        (string?)node["x-unless"],
+        (string?)node["x-unless-reason"]);
 
     public bool AppliesTo(JsonObject answers) =>
         Unless is null || answers[Unless] is not JsonValue value || !value.TryGetValue<bool>(out var isOff) || !isOff;
