@@ -82,7 +82,9 @@ public sealed class LookingUpBreachedPasswords
 
         var warnings = logs.Messages.Where(message => message.Contains("did not answer", StringComparison.Ordinal));
         Assert.Equal(2, warnings.Count());
-        Assert.DoesNotContain(logs.Messages, message => message.Contains(Hash[..5], StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(
+            logs.Messages,
+            message => message.Contains(Hash[..5], StringComparison.OrdinalIgnoreCase));
     }
 
     private static async Task<bool> IsRefusedAsync(ServiceProvider services, string password)
@@ -118,13 +120,19 @@ public sealed class LookingUpBreachedPasswords
         {
             ShouldListenTo = source => source.Name == "System.Net.Http",
             Sample = (ref _) => ActivitySamplingResult.AllDataAndRecorded,
-            ActivityStopped = activity => activities.Enqueue(string.Join(' ', activity.TagObjects.Select(t => t.Value))),
+            ActivityStopped = activity => activities.Enqueue(
+                string.Join(' ', activity.TagObjects.Select(tag => tag.Value))),
         };
         ActivitySource.AddActivityListener(listener);
         return listener;
     }
 
-    private sealed record Request(string Method, string Target, long Length, IReadOnlyList<string> Headers);
+    private sealed record Request(
+        string Method,
+        string Target,
+        long Length,
+        IReadOnlyList<string> Headers
+    );
 
     private sealed class FakeService(
         WebApplication app

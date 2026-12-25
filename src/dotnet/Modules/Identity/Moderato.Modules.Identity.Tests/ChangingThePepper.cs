@@ -109,7 +109,9 @@ public sealed class ChangingThePepper(
     {
         await using var connection = new SqlConnection(database.ConnectionString);
         await connection.OpenAsync(Cancel);
-        await using var command = new SqlCommand("UPDATE [identity].[AspNetUsers] SET [PasswordHash] = @hash", connection);
+        await using var command = new SqlCommand(
+            "UPDATE [identity].[AspNetUsers] SET [PasswordHash] = @hash",
+            connection);
         command.Parameters.AddWithValue("@hash", hash);
         await command.ExecuteNonQueryAsync(Cancel);
     }

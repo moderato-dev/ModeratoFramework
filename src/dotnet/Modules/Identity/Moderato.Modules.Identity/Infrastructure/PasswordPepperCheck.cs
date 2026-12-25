@@ -52,12 +52,16 @@ internal sealed partial class PasswordPepperCheck(
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         // The build starts the host only to write the OpenAPI document.
-        if (!services.IsService(typeof(LocalSignIn)) || Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+        if (!services.IsService(typeof(LocalSignIn))
+            || Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+        {
             return;
+        }
 
         await using var scope = scopes.CreateAsyncScope();
         // An app with a hasher of its own has no pepper of ours.
-        if (scope.ServiceProvider.GetRequiredService<IPasswordHasher<IdentityModuleUser>>() is not PepperedPasswordHasher)
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<IdentityModuleUser>>();
+        if (hasher is not PepperedPasswordHasher)
             return;
 
         foreach (var (pepper, users) in await CountAsync(scope.ServiceProvider, cancellationToken))

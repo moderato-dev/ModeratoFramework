@@ -141,9 +141,10 @@ public sealed class ChoosingANewPasswordByMail(
         string password,
         string brokenRule)
     {
+        var email = $"{brokenRule}@contoso.test";
         await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
-        await app.AddLocalAccountAsync("weak@contoso.test");
-        var (_, mail) = await AskAsync(app, "weak@contoso.test");
+        await app.AddLocalAccountAsync(email);
+        var (_, mail) = await AskAsync(app, email);
         var query = MailLink.QueryOf(mail!);
         using var visitor = app.Visitor();
         using var rules = await visitor.FetchAsync("/api/moderato/identity/account/reset-password");
