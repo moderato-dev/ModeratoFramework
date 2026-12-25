@@ -4,8 +4,7 @@ using Moderato.Results;
 namespace Moderato.Modules.Identity.Contracts;
 
 /// <summary>The users of the scope's tenant, for a platform administrator who manages them from outside the tenant. It
-/// checks no permission: the caller decides who may call it. Only with <c>ManageRoles</c> and users per
-/// tenant.</summary>
+/// checks no permission: the caller decides who may call it. Only with users per tenant.</summary>
 public interface ITenantUsers
 {
     /// <summary>The users of the tenant, by name.</summary>
