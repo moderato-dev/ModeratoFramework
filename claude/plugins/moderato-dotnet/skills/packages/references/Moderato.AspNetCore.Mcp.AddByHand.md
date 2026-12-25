@@ -14,10 +14,12 @@ builder.AddModeratoIdentity();
 ```json
 "Moderato": { "Identity": {
   "Schemes": { "Moderato.Bff.OpenIdConnect": { "SignIn": "Open" } },
-  "RoleSource": { "Kind": "Claims", "Schemes": [ "Moderato.Bff.OpenIdConnect" ], "ClaimType": "roles" } } }
+  "RoleSource": { "Kind": "Claims", "Schemes": [ "Moderato.Bff.OpenIdConnect" ], "ClaimType": "roles" },
+  "RoleMap": { "admin": [ "admin" ], "viewer": [ "viewer" ] } } }
 ```
 - Packages: `Moderato.AspNetCore.Identity` and `Moderato.Modules.Identity` in the host, `Moderato.Modules.Identity.Migrations` in the Migrator, with `.AddIdentity(hasUsersPerTenant: false)` (`true` with tenants).
-- This keeps the roles of the identity provider. Move `Moderato:Bff:RolePermissions` to `Moderato:Identity:RolePermissions`, in every `appsettings*.json`. The convention test `UsingTheFakeIdentityProvider` reads them there too: change `HostRoles`. Roles given in the app instead: [identity module](Moderato.Modules.Identity.md#manage-roles-in-the-app).
+- This keeps the roles of the identity provider. Every provider role needs a `RoleMap` entry (provider role → roles of the app), also when the names are equal: an unmapped value grants nothing, in the app and over MCP.
+- Move `Moderato:Bff:RolePermissions` to `Moderato:Identity:RolePermissions`, in every `appsettings*.json`. The convention test `UsingTheFakeIdentityProvider` reads them there too: change `HostRoles`. Roles given in the app instead: [identity module](Moderato.Modules.Identity.md#manage-roles-in-the-app).
 - Add `identity` to the `AuditedModules(...)` of the audit module.
 
 ## 2. The app is its own authorization server
