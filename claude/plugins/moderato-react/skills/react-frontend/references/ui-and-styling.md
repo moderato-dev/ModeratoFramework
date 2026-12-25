@@ -38,18 +38,39 @@ Tokens live once in Tailwind's `@theme` (emitted as CSS custom properties); comp
 ```css
 /* src/web/packages/ui-tailwind/src/actions/actions.module.css */
 @reference '../styles/theme.css';
-.button { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium; }
+.button { @apply inline-flex min-h-control items-center justify-center gap-sm rounded-control border-line px-control-x py-control-y text-sm font-medium; }
 .button--primary { @apply bg-primary text-text-inverse; }
 ```
 ```tsx
 // actions/Button/Button.tsx
 className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styles['button--sm'])}
 ```
-- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): spacing, colour, type, radius. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
-- Enforced by tests in `ui-tailwind/src/conformance.test.tsx`: no raw colours or sizes in CSS modules, BEM class names.
+- Tokens (`src/styles/theme.css`, `@theme static`, defaults cleared): density (`--spacing-control`, `--spacing-cell-y`, `--gap-md`, …), colour, border, radius, shadow, type. Every colour token is `light-dark(light, dark)`: the system colour scheme by default, `data-color-scheme="light"|"dark"` on `<html>` (set by the shell's `ColorSchemeSelect`) overrides it; a new colour token needs both values. App CSS: `import '@moderato-dev/ui-tailwind/styles.css'` once in `main.tsx`.
+- Enforced by tests in `ui-tailwind/src/conformance.test.tsx`: no raw colours or sizes in CSS modules, density, borders and shadows only from named tokens (`px-control-x`, `border-line`, `box-shadow: var(--shadow-raised)`), BEM class names.
 - Business code gets layout through primitives and props (`Stack gap`, `Text tone`), never classes or styles, and imports no styling or component library (lint `moderato/no-ui-plumbing`, `.ts` files too).
 - Colours that belong together keep their contrast, light and dark (text 4.5, borders and focus 3): tested in the same file; a new pair goes in its list.
 - A state that is only a background (pressed, selected) also gets a `forced-colors` rule: a high contrast theme drops backgrounds.
+
+## Styles: the look of an app
+|Style|Look|
+|-|-|
+|`compact`|Businesslike and dense: much on one screen; roomier on a touch screen|
+|`warm`|Friendly and spacious, soft round shapes|
+|`vivid`|Colourful and modern: white panels on a tinted page|
+
+```ts
+// src/web/src/main.tsx and src/web/account/main.tsx
+import '@moderato-dev/ui-tailwind/styles.css';
+import '@moderato-dev/ui-tailwind/styles/compact.css';   // one style; without this line the neutral look
+import './theme.css';                                    // only to change single tokens; account/main.tsx: '../src/theme.css'
+```
+```css
+/* src/web/src/theme.css: tokens on :root, never a class of a component */
+:root { --color-primary: light-dark(#0b6e4f, #7ee2b8); --radius-control: 0; }
+```
+- A style is only token values, light and dark; the order of the imports does not matter. A colour you change yourself: check its contrast (Accessibility).
+- A style cannot do it with tokens: add a token to `theme.css` and use it in the component, or report it (`framework-feedback`); never a rule per style.
+- Names: `ui-tailwind/src/styles/theme.css`. Same screens in every style: stories `Styles`.
 
 ## Layout of a screen
 |Part|Component|Brings|

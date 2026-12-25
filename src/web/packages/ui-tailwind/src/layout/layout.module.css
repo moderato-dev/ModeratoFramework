@@ -7,27 +7,28 @@
   @apply sr-only;
 }
 .app-frame__skip:focus {
-  @apply not-sr-only m-2 self-start px-4 py-2 text-primary underline;
+  @apply not-sr-only m-2 self-start px-control-x py-control-y text-primary underline;
 }
 .app-frame__header {
-  @apply border-b border-border-subtle;
+  @apply border-b-line border-border-subtle bg-header;
+  box-shadow: var(--shadow-header);
 }
 .app-frame__bar,
 .app-frame__main {
-  @apply mx-auto w-full max-w-page px-4;
+  @apply mx-auto w-full max-w-page px-page-x;
 }
 .app-frame__bar {
-  @apply flex flex-wrap items-center justify-between gap-4 py-3;
+  @apply flex flex-wrap items-center justify-between gap-md py-bar-y;
 }
 .app-frame__navigation,
 .app-frame__actions {
-  @apply flex flex-wrap items-center gap-4;
+  @apply flex flex-wrap items-center gap-md;
 }
 .app-frame__navigation {
   @apply grow;
 }
 .app-frame__main {
-  @apply py-6 outline-none;
+  @apply py-page-y outline-none;
 }
 
 .stack {
@@ -43,19 +44,19 @@
   @apply gap-0;
 }
 .gap--xs {
-  @apply gap-1;
+  @apply gap-xs;
 }
 .gap--sm {
-  @apply gap-2;
+  @apply gap-sm;
 }
 .gap--md {
-  @apply gap-4;
+  @apply gap-md;
 }
 .gap--lg {
-  @apply gap-6;
+  @apply gap-lg;
 }
 .gap--xl {
-  @apply gap-10;
+  @apply gap-xl;
 }
 .align--start {
   @apply items-start;
@@ -100,20 +101,21 @@
 }
 
 .card {
-  @apply flex flex-col gap-4 rounded-lg border border-border-subtle bg-surface-raised p-6 shadow-raised;
+  @apply flex flex-col gap-md rounded-lg border-line border-border-subtle bg-surface-raised p-panel;
+  box-shadow: var(--shadow-raised);
 }
 .card__header {
-  @apply flex items-start justify-between gap-4;
+  @apply flex items-start justify-between gap-md;
 }
 .card__title {
   @apply min-w-0 text-lg font-bold wrap-anywhere;
 }
 
 .heading--1 {
-  @apply text-2xl font-bold;
+  @apply text-2xl font-bold tracking-heading;
 }
 .heading--2 {
-  @apply text-xl font-bold;
+  @apply text-xl font-bold tracking-heading;
 }
 .heading--3 {
   @apply text-lg font-bold;
@@ -150,7 +152,7 @@
 }
 
 .empty-state {
-  @apply flex flex-col items-center gap-2 rounded-lg border border-dashed border-border-subtle px-6 py-10 text-center;
+  @apply flex flex-col items-center gap-sm rounded-lg border-line border-dashed border-border-subtle px-panel py-empty text-center;
 }
 .empty-state__title {
   @apply text-lg font-bold;
@@ -160,22 +162,22 @@
 }
 
 .page-header {
-  @apply flex flex-col gap-2 pb-6;
+  @apply flex flex-col gap-sm pb-page-y;
 }
 .page-header__row {
-  @apply flex flex-wrap items-start justify-between gap-4;
+  @apply flex flex-wrap items-start justify-between gap-md;
 }
 .page-header__description {
   @apply max-w-prose text-text-muted;
 }
 .page-header__actions {
-  @apply flex flex-wrap gap-2;
+  @apply flex flex-wrap gap-sm;
 }
 .breadcrumbs__list {
-  @apply flex flex-wrap items-center gap-1 text-sm text-text-muted;
+  @apply flex flex-wrap items-center gap-xs text-sm text-text-muted;
 }
 .breadcrumbs__item:not(:last-child)::after {
-  @apply px-1;
+  @apply px-inset;
   content: '/';
 }
 
@@ -187,7 +189,7 @@
   @apply flex flex-col;
 }
 .section-layout__section {
-  @apply hidden min-w-0 flex-col gap-4;
+  @apply hidden min-w-0 flex-col gap-md;
 }
 .section-layout__columns--open .section-layout__list {
   @apply hidden;
@@ -196,7 +198,7 @@
   @apply flex;
 }
 .section-layout__item {
-  @apply flex flex-col rounded-md px-3 py-2 wrap-anywhere;
+  @apply flex flex-col rounded-md px-item-x py-item-y wrap-anywhere;
 }
 .section-layout__item:hover {
   @apply bg-surface-muted;
@@ -214,14 +216,14 @@
   @apply text-text;
 }
 .section-layout__back {
-  @apply self-start py-1 font-medium text-primary;
+  @apply self-start py-inset font-medium text-primary;
 }
 .section-layout__back::before {
   content: '‹ ' / '';
 }
 @container (width >= theme(--breakpoint-sm)) {
   .section-layout__columns {
-    @apply flex-row items-start gap-6;
+    @apply flex-row items-start gap-lg;
   }
   .section-layout__columns .section-layout__list {
     @apply block w-md shrink-0;

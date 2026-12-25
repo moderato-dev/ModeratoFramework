@@ -1,4 +1,4 @@
-/** The light and dark value of a colour token in `theme.css`. */
+/** The light and dark value of a colour token: the first one in `theme`, so put a style before `theme.css`. */
 export function valuesOf(theme: string, name: string): [light: string, dark: string] {
   const match = new RegExp(`--color-${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`).exec(
     theme,

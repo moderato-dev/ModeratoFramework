@@ -1,0 +1,59 @@
+/* Style `warm`: friendly and spacious, soft round shapes (like Notion, Airbnb). Tokens only. */
+@layer theme, style, base, components, utilities;
+@layer style {
+  :root {
+    --spacing-control: 2.75rem;
+    --spacing-control-x: 1.25rem;
+    --spacing-control-sm: 2.25rem;
+    --spacing-control-sm-x: 0.875rem;
+    --spacing-field-x: 0.875rem;
+    --spacing-item-y: 0.625rem;
+    --spacing-cell-y: 0.75rem;
+    --spacing-badge-x: 0.625rem;
+    --spacing-panel: 1.75rem;
+    --spacing-tile: 0.625rem;
+    --spacing-empty: 3rem;
+    --spacing-page-x: 1.5rem;
+    --spacing-page-y: 2rem;
+    --gap-lg: 2rem;
+    --gap-xl: 3rem;
+
+    --color-page: light-dark(#fbf8f4, #1c1917);
+    --color-header: light-dark(#fbf8f4, #1c1917);
+    --color-surface: light-dark(#ffffff, #221e1b);
+    --color-surface-muted: light-dark(#f5efe7, #332d28);
+    --color-surface-raised: light-dark(#ffffff, #292420);
+    --color-text: light-dark(#33291f, #faf5ef);
+    --color-text-muted: light-dark(#6b5d4f, #d3c7ba);
+    --color-text-inverse: light-dark(#ffffff, #2b1408);
+    --color-border: light-dark(#8a7a6a, #a89a8c);
+    --color-border-subtle: light-dark(#e8dfd4, #443c35);
+    --color-focus: light-dark(#a8401c, #f7b08f);
+    --color-primary: light-dark(#a8401c, #f7b08f);
+    --color-primary-hover: light-dark(#8a3214, #fbcab3);
+    --color-primary-subtle: light-dark(#fcebe2, #562813);
+    --color-danger: light-dark(#b0182f, #fda4af);
+    --color-danger-hover: light-dark(#8f1226, #fecdd3);
+    --color-danger-subtle: light-dark(#fde8ea, #4c0c18);
+    --color-success: light-dark(#13703a, #86efac);
+    --color-info: light-dark(#235f8f, #9ccbef);
+    --color-info-subtle: light-dark(#e4f0f9, #173a55);
+    --color-neutral-subtle: light-dark(#ede5db, #443c35);
+
+    --font-sans: ui-rounded, 'Nunito', 'Seravek', 'Segoe UI', system-ui, sans-serif;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.375rem;
+    --text-2xl: 1.875rem;
+    --text-2xl--line-height: 2.375rem;
+
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1.25rem;
+    --table-background: var(--color-surface-raised);
+    --table-radius: var(--radius-lg);
+    --radius-control: 0.75rem;
+    --shadow-raised: 0 2px 8px 0 rgb(84 56 28 / 0.08);
+    --shadow-table: var(--shadow-raised);
+    --shadow-overlay: 0 12px 32px -4px rgb(84 56 28 / 0.25);
+  }
+}

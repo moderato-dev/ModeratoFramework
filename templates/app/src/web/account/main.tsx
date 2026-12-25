@@ -1,4 +1,5 @@
 import '@moderato-dev/ui-tailwind/styles.css';
+import '@moderato-dev/ui-tailwind/styles/compact.css'; // the look: compact, warm or vivid
 import { startAccount } from '@moderato-dev/account';
 //#if (aiClients)
 import { connectSteps } from '@moderato-dev/account/connect';

@@ -5,7 +5,7 @@
 }
 
 .field {
-  @apply flex max-w-field flex-col gap-1;
+  @apply flex max-w-field flex-col gap-xs;
 }
 .field__label {
   @apply text-sm font-medium text-text;
@@ -20,11 +20,12 @@
   @apply text-sm font-medium text-danger;
 }
 .field__control {
-  @apply min-h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-base text-text;
+  @apply min-h-control w-full rounded-control border-line border-border bg-surface px-field-x py-field-y text-base text-text;
+  box-shadow: var(--shadow-control);
 }
 .field__control[aria-invalid='true'],
 .field__control--invalid {
-  @apply border-2 border-danger;
+  @apply border-strong border-danger;
 }
 .field__control:disabled {
   @apply cursor-not-allowed bg-surface-muted text-text-muted;

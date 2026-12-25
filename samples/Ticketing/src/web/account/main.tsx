@@ -1,4 +1,5 @@
 import '@moderato-dev/ui-tailwind/styles.css';
+import '@moderato-dev/ui-tailwind/styles/compact.css'; // the look: compact, warm or vivid
 import { startAccount } from '@moderato-dev/account';
 import { connectSteps } from '@moderato-dev/account/connect';
 import languages from '../../../languages.json' with { type: 'json' };
