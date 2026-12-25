@@ -7,6 +7,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.Mail/Moderato.Mail.csproj" />
+    <ProjectReference Include="../../src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

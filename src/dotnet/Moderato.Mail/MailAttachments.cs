@@ -1,8 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
 using Moderato.Files.Abstractions;
 using Moderato.Mail.Abstractions;
-using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Mail;
@@ -14,7 +15,6 @@ public interface IMailAttachmentSource
     /// <param name="file">The reference.</param>
     /// <param name="tenantId">The tenant the mail was queued in, or <see langword="null"/> for the host scope.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The attachment.</returns>
     /// <exception cref="MailSendException">Missing or not <c>Clean</c> yet: the job tries again.</exception>
     Task<OutgoingAttachment> OpenAsync(MailAttachmentRef file, Guid? tenantId, CancellationToken cancellationToken);
 }
@@ -35,17 +35,23 @@ internal sealed class FilesMailAttachmentSource(
         var scope = scopes.CreateAsyncScope();
         await using (scope.ConfigureAwait(false))
         {
-            if (tenantId is { } tenant)
-            {
-                var accessor = scope.ServiceProvider.GetService<TenantContextAccessor>()
-                    ?? throw new MailSendException("A tenant mail has attachments but no tenant scope is possible.");
-                accessor.Set(new TenantId(tenant));
-            }
-
+            using var inTenant = tenantId is { } tenant ? EnterTenant(tenant, scope.ServiceProvider) : null;
             var files = scope.ServiceProvider.GetKeyedService<IFiles>(file.Module)
                 ?? throw new MailSendException("A mail has attachments but its files module is not registered.");
             return await ReadAsync(files, file, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    // Fails closed: without tenant scope the read would run in the host scope.
+    private static IDisposable EnterTenant(Guid tenant, IServiceProvider scope)
+    {
+        var headers = new Dictionary<string, string> { [ContextHeaders.TenantId] = new TenantId(tenant).ToString() };
+        var restored = scope.GetService<IContextPropagator>()?.Restore(headers, scope);
+        if (restored is not null && scope.GetService<ITenantContext>()?.TenantId == new TenantId(tenant))
+            return restored;
+
+        restored?.Dispose();
+        throw new MailSendException("A tenant mail has attachments but no tenant scope is possible.");
     }
 
     [SuppressMessage("Maintainability", "CA1508", Justification = "False positive on the FileDownload union.")]

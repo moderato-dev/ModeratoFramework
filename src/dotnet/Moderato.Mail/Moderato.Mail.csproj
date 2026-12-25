@@ -5,7 +5,8 @@
   <ItemGroup>
     <ProjectReference Include="../Moderato.Mail.Abstractions/Moderato.Mail.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Files.Abstractions/Moderato.Files.Abstractions.csproj" />
-    <ProjectReference Include="../Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <ProjectReference Include="../Moderato.Context/Moderato.Context.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <InternalsVisibleTo Include="Moderato.Mail.Tests" />
     <InternalsVisibleTo Include="Moderato.Mail.Templates" />
     <InternalsVisibleTo Include="Moderato.Mail.Templates.Tests" />

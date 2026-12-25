@@ -43,16 +43,65 @@ public sealed class WritingMarkdownMails
 
     [Theory]
     [InlineData("{{ list }}")]
+    [InlineData("{{ objects }}")]
+    [InlineData("{{ nested }}")]
+    [InlineData("{{ codes }}")]
     [InlineData("{{ v | escape }}")]
     [InlineData("{{ v | escape_once }}")]
     [InlineData("{{ v | raw }}")]
-    public async Task Lists_and_the_escape_filters_are_escaped_as_they_are_written_out(string placeholder)
+    [InlineData("{{ v | split: '|' }}")]
+    [InlineData("{{ list | reverse }}")]
+    [InlineData("{{ list | sort }}")]
+    [InlineData("{{ list | uniq }}")]
+    [InlineData("{{ list | compact }}")]
+    [InlineData("{{ list | concat: objects }}")]
+    [InlineData("{{ list | first | raw }}")]
+    [InlineData("{{ list | slice: 0 }}")]
+    [InlineData("{{ codes | map: 'value' }}")]
+    [InlineData("{% assign a = list | sort %}{{ a }}")]
+    [InlineData("{% capture c %}{{ list }}{% endcapture %}{{ c }}")]
+    [InlineData("{% capture c %}{{ v }}{% endcapture %}{{ c | remove: '\\\\' }}")]
+    [InlineData("{% for i in nested %}{% if true %}{{ i }}{% endif %}{% endfor %}")]
+    [InlineData("{% unless false %}{% case 1 %}{% when 1 %}{{ list }}{% endcase %}{% endunless %}")]
+    [InlineData("{% if false %}{% elsif true %}{{ list }}{% endif %}")]
+    [InlineData("{% if false %}{% else %}{{ list }}{% endif %}")]
+    [InlineData("{% ifchanged %}{{ list }}{% endifchanged %}")]
+    [InlineData("{% tablerow i in list %}{{ list }}{% endtablerow %}")]
+    [InlineData("{% echo list %}")]
+    public async Task Every_output_is_escaped_whatever_its_type_or_filter(string placeholder)
     {
         var mail = await RenderAsync(new Evil(placeholder));
 
         Assert.DoesNotContain("<a ", mail.Html, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"https://evil.test", mail.Html, StringComparison.Ordinal);
         Assert.Contains("[x](https://evil.test)", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_captured_block_keeps_the_markdown_of_the_author()
+    {
+        var mail = await RenderAsync(new Evil("{% capture c %}**Hi** {{ v }}{% endcapture %}{{ c }}"));
+
+        Assert.Contains("<strong>Hi</strong>", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<a ", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_list_still_works_as_a_list()
+    {
+        var mail = await RenderAsync(new Evil(
+            "{% if letters contains 'b' %}FOUND{% endif %} "
+            + "{{ letters | slice: 1, 2 | join: '+' }} {{ letters.size }}"));
+
+        Assert.Contains("FOUND b+c 3", mail.Text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{% cycle v, v %}")]
+    [InlineData("{% liquid\n echo v %}")]
+    [InlineData("{% render 'secret' %}")]
+    public async Task A_tag_outside_the_sandbox_does_not_parse(string source)
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RenderAsync(new Evil(source)));
     }
 
     [Fact]
@@ -292,12 +341,21 @@ public sealed class WritingMarkdownMails
         static string IMailTemplate<Raw>.Name => "app.raw";
     }
 
-    private sealed record Evil(
-        string Body,
-        string V = "[x](https://evil.test)",
-        string[]? List = null) : IMailTemplate<Evil>, IMarkdownMail
+    private sealed record Evil(string Body) : IMailTemplate<Evil>, IMarkdownMail
     {
-        public string[] List { get; init; } = List ?? ["[x](https://evil.test)"];
+        private const string Link = "[x](https://evil.test)";
+
+        public string V { get; } = Link;
+
+        public string[] List { get; } = [Link];
+
+        public object[] Objects { get; } = [Link];
+
+        public string[][] Nested { get; } = [[Link]];
+
+        public IReadOnlyList<Code> Codes { get; } = [new(Link)];
+
+        public string[] Letters { get; } = ["a", "b", "c"];
 
         public static string Description => "Test.";
 

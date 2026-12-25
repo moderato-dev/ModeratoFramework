@@ -1,19 +1,20 @@
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Encodings.Web;
 using Fluid;
+using Fluid.Ast;
 using Fluid.Values;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Mail.Templates;
 
 // Fluid, sandboxed (ML-13): only public properties of the model graph and context records, no includes or code.
-// Every value is escaped as it is written out (ML-23): a value is never Markdown or HTML. Not on the way in, so
-// comparisons in the template still see the real value.
+// Values are escaped on the way out (ML-23), not in: comparisons in the template see the real value.
 internal sealed class MailSandbox
 {
-    private static readonly FluidParser Parser = new();
+    private static readonly FluidParser Parser = CreateParser();
     private readonly TemplateOptions _markdown = Options();
     private readonly TemplateOptions _plain = Options();
 
@@ -53,6 +54,7 @@ internal sealed class MailSandbox
         if (!Parser.TryParse(source, out var template, out var error))
             throw new InvalidOperationException($"A mail text does not parse: {error}");
 
+        var escaped = new EscapeEveryOutput().VisitTemplate(template);
         var fluid = new TemplateContext(options);
         foreach (var property in model.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
@@ -67,7 +69,18 @@ internal sealed class MailSandbox
         fluid.SetValue("sender", context.Sender);
         fluid.SetValue("date", context.SendDate);
         fluid.SetValue("branding", context.Tenant?.Branding ?? new Dictionary<string, string>());
-        return await template.RenderAsync(fluid, encoder).ConfigureAwait(false);
+        return await escaped.RenderAsync(fluid, encoder).ConfigureAwait(false);
+    }
+
+    // include and render read other templates; cycle writes values outside an output, so it would skip the escaping;
+    // Fluid renders nothing for liquid.
+    private static FluidParser CreateParser()
+    {
+        var parser = new FluidParser();
+        foreach (var tag in new[] { "include", "render", "cycle", "liquid" })
+            parser.RegisteredTags.Remove(tag);
+
+        return parser;
     }
 
     private static TemplateOptions Options()
@@ -76,15 +89,8 @@ internal sealed class MailSandbox
         options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
         options.FileProvider = null;
 
-        // raw, escape and escape_once mark a value as already safe: it would skip the encoder (ML-23).
-        foreach (var name in new[] { "raw", "escape", "escape_once" })
-            options.Filters.AddFilter(name, static (input, _, _) => new StringValue(input.ToStringValue()));
-
-        // A list writes each item through the encoder.
-        options.ValueConverters.Add(static value =>
-            value is not string && value is IEnumerable<string> items
-                ? new EncodedArrayValue(items.Select(static i => new StringValue(i)).ToArray())
-                : null);
+        options.Captured = static (_, value, _) =>
+            ValueTask.FromResult(EscapeEveryOutput.MarkCaptured(value));
         return options;
     }
 
@@ -164,41 +170,36 @@ internal sealed class MarkdownEncoder : TextEncoder
     }
 }
 
-// A list written out as {{ list }} puts each item through the encoder (ML-23); everything else is the ArrayValue.
-internal sealed class EncodedArrayValue(
-    FluidValue[] items
-) : FluidValue
+// Turns the result of every output into plain text first, whatever its type or filters; Fluid then sends that text
+// through the encoder. Fluid itself writes lists and the results of raw and escape without it.
+internal sealed class EscapeEveryOutput : AstRewriter
 {
-    private readonly ArrayValue _inner = new(items);
-    private readonly FluidValue[] _items = items;
+    // The values of capture blocks, by reference: the values inside were escaped when the block was written.
+    private static readonly ConditionalWeakTable<FluidValue, object> Captured = [];
 
-    public override FluidValues Type => _inner.Type;
-
-    public override bool Equals(FluidValue other) => _inner.Equals(other);
-
-    public override bool ToBooleanValue() => _inner.ToBooleanValue();
-
-    public override decimal ToNumberValue() => _inner.ToNumberValue();
-
-    public override object ToObjectValue() => _inner.ToObjectValue();
-
-    public override string ToStringValue() => _inner.ToStringValue();
-
-    public override ValueTask<FluidValue> GetValueAsync(string name, TemplateContext context) =>
-        _inner.GetValueAsync(name, context);
-
-    public override ValueTask<FluidValue> GetIndexAsync(FluidValue index, TemplateContext context) =>
-        _inner.GetIndexAsync(index, context);
-
-    public override bool Equals(object? obj) => _inner.Equals(obj);
-
-    public override int GetHashCode() => _inner.GetHashCode();
-
-    public override IEnumerable<FluidValue> Enumerate(TemplateContext context) => _inner.Enumerate(context);
-
-    public override async ValueTask WriteToAsync(TextWriter writer, TextEncoder encoder, CultureInfo cultureInfo)
+    public static FluidValue MarkCaptured(FluidValue block)
     {
-        foreach (var item in _items)
-            await writer.WriteAsync(encoder.Encode(item.ToStringValue())).ConfigureAwait(false);
+        var text = new StringValue(block.ToStringValue(), encode: false);
+        Captured.Add(text, true);
+        return text;
+    }
+
+    protected override Statement VisitOutputStatement(OutputStatement outputStatement) =>
+        new OutputStatement(new PlainText(outputStatement.Expression));
+
+    private sealed class PlainText(
+        Expression inner
+    ) : Expression
+    {
+        public override async ValueTask<FluidValue> EvaluateAsync(TemplateContext context)
+        {
+            var value = await inner.EvaluateAsync(context).ConfigureAwait(false);
+            if (Captured.TryGetValue(value, out _))
+                return value;
+
+            using var text = new StringWriter(context.CultureInfo);
+            await value.WriteToAsync(text, NullEncoder.Default, context.CultureInfo).ConfigureAwait(false);
+            return new StringValue(text.ToString());
+        }
     }
 }

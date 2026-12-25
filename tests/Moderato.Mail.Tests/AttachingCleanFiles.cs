@@ -30,6 +30,18 @@ public sealed class AttachingCleanFiles
         Assert.Equal(("order", "7"), files.OwnerSeen);
     }
 
+    [Fact]
+    public async Task A_tenant_mail_never_reads_files_in_the_host_scope()
+    {
+        var files = new FakeFiles(Delivered(FileState.Clean, new FileContent(new MemoryStream([1]), 1)));
+        await using var provider = Provider(files, hasTenants: false);
+
+        await Assert.ThrowsAsync<MailSendException>(
+            () => Source(provider).OpenAsync(Docs, Guid.NewGuid(), TestContext.Current.CancellationToken));
+
+        Assert.Null(files.OwnerSeen);
+    }
+
     [Theory]
     [InlineData(FileState.Pending)]
     [InlineData(FileState.Scanning)]
@@ -102,7 +114,7 @@ public sealed class AttachingCleanFiles
     private static DeliveredFile Delivered(FileState state, FileDownload download) =>
         new(new StoredFile(FileId, "invoice.pdf", "application/pdf", 3, null, state, "u1"), download);
 
-    private static ServiceProvider Provider(FakeFiles files)
+    private static ServiceProvider Provider(FakeFiles files, bool hasTenants = true)
     {
         var services = new ServiceCollection();
         services.AddModeratoMail(configure: o =>
@@ -111,10 +123,12 @@ public sealed class AttachingCleanFiles
             o.AppUrl = new Uri("https://app.test");
             o.System = new SenderProfile("noreply@app.test");
         });
-        services.AddScoped<TenantContextAccessor>();
+        if (hasTenants)
+            services.AddModeratoMultiTenancy();
+
         services.AddKeyedScoped<IFiles>("docs", (provider, _) =>
         {
-            files.Tenant = provider.GetRequiredService<TenantContextAccessor>();
+            files.Tenant = provider.GetService<TenantContextAccessor>();
             return files;
         });
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
