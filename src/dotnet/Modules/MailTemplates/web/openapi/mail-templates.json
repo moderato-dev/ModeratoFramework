@@ -7,9 +7,7 @@
   "paths": {
     "/api/moderato/mail-templates/platform/texts": {
       "get": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
         "operationId": "ListPlatformMailTexts",
         "responses": {
@@ -26,9 +24,7 @@
         }
       },
       "head": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
         "operationId": "HeadListPlatformMailTexts",
         "responses": {
@@ -47,9 +43,7 @@
     },
     "/api/moderato/mail-templates/platform/texts/{mailType}/{language}": {
       "get": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
         "operationId": "GetPlatformMailText",
         "parameters": [
@@ -121,9 +115,7 @@
         }
       },
       "head": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
         "operationId": "HeadPlatformMailText",
         "parameters": [
@@ -195,9 +187,7 @@
         }
       },
       "put": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Changes the text of a mail in a language: a new version (If-Match required).",
         "operationId": "ChangePlatformMailText",
         "parameters": [
@@ -304,9 +294,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Stops using the changed text; its versions stay (If-Match required).",
         "operationId": "ResetPlatformMailText",
         "parameters": [
@@ -395,9 +383,7 @@
     },
     "/api/moderato/mail-templates/platform/texts/{mailType}/{language}/versions": {
       "get": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the versions of a text, newest first, with who changed it.",
         "operationId": "ListPlatformMailTextVersions",
         "parameters": [
@@ -478,9 +464,7 @@
         }
       },
       "head": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the versions of a text, newest first, with who changed it.",
         "operationId": "HeadListPlatformMailTextVersions",
         "parameters": [
@@ -563,9 +547,7 @@
     },
     "/api/moderato/mail-templates/platform/texts/{mailType}/{language}/preview": {
       "post": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Writes the mail with sample data; saves nothing.",
         "operationId": "PreviewPlatformMailText",
         "parameters": [
@@ -632,9 +614,7 @@
     },
     "/api/moderato/mail-templates/platform/texts/{mailType}/{language}/test-mail": {
       "post": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Sends the preview to the own mail address of the caller; saves nothing.",
         "operationId": "SendPlatformTestMail",
         "parameters": [
@@ -704,9 +684,7 @@
     },
     "/api/moderato/mail-templates/texts": {
       "get": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
         "operationId": "ListMailTexts",
         "responses": {
@@ -723,9 +701,7 @@
         }
       },
       "head": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
         "operationId": "HeadListMailTexts",
         "responses": {
@@ -744,9 +720,7 @@
     },
     "/api/moderato/mail-templates/texts/{mailType}/{language}": {
       "get": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
         "operationId": "GetMailText",
         "parameters": [
@@ -818,9 +792,7 @@
         }
       },
       "head": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
         "operationId": "HeadMailText",
         "parameters": [
@@ -892,9 +864,7 @@
         }
       },
       "put": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Changes the text of a mail in a language: a new version (If-Match required).",
         "operationId": "ChangeMailText",
         "parameters": [
@@ -1001,9 +971,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Stops using the changed text; its versions stay (If-Match required).",
         "operationId": "ResetMailText",
         "parameters": [
@@ -1092,9 +1060,7 @@
     },
     "/api/moderato/mail-templates/texts/{mailType}/{language}/versions": {
       "get": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the versions of a text, newest first, with who changed it.",
         "operationId": "ListMailTextVersions",
         "parameters": [
@@ -1175,9 +1141,7 @@
         }
       },
       "head": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Lists the versions of a text, newest first, with who changed it.",
         "operationId": "HeadListMailTextVersions",
         "parameters": [
@@ -1260,9 +1224,7 @@
     },
     "/api/moderato/mail-templates/texts/{mailType}/{language}/preview": {
       "post": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Writes the mail with sample data; saves nothing.",
         "operationId": "PreviewMailText",
         "parameters": [
@@ -1329,9 +1291,7 @@
     },
     "/api/moderato/mail-templates/texts/{mailType}/{language}/test-mail": {
       "post": {
-        "tags": [
-          "MailTemplates"
-        ],
+        "tags": ["MailTemplates"],
         "summary": "Sends the preview to the own mail address of the caller; saves nothing.",
         "operationId": "SendTestMail",
         "parameters": [
@@ -1406,62 +1366,35 @@
         "type": "object",
         "properties": {
           "type": {
-            "examples": [
-              "https://docs.example.com/errors/<code>"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["https://docs.example.com/errors/<code>"],
+            "type": ["null", "string"],
             "description": "A link to the documentation of the error."
           },
           "title": {
-            "examples": [
-              "One or more validation errors occurred."
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["One or more validation errors occurred."],
+            "type": ["null", "string"],
             "description": "The status phrase."
           },
           "status": {
-            "examples": [
-              400
-            ],
-            "type": [
-              "null",
-              "integer"
-            ],
+            "examples": [400],
+            "type": ["null", "integer"],
             "description": "The HTTP status.",
             "format": "int32"
           },
           "detail": {
-            "examples": [
-              "The value is not valid."
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["The value is not valid."],
+            "type": ["null", "string"],
             "description": "The error, translated to the request language."
           },
           "instance": {
-            "examples": [
-              "/api/<module>/<resource>"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["/api/<module>/<resource>"],
+            "type": ["null", "string"],
             "description": "The request path."
           },
           "errors": {
             "examples": [
               {
-                "Name": [
-                  "The value is not valid."
-                ]
+                "Name": ["The value is not valid."]
               }
             ],
             "type": "object",
@@ -1474,16 +1407,12 @@
             "description": "The validation errors by field."
           },
           "code": {
-            "examples": [
-              "<area>.<kebab-code>"
-            ],
+            "examples": ["<area>.<kebab-code>"],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
-            "examples": [
-              "<area>.<kebab-code>"
-            ],
+            "examples": ["<area>.<kebab-code>"],
             "type": "string",
             "description": "The translation key of detail."
           },
@@ -1494,24 +1423,18 @@
               }
             ],
             "type": "object",
-            "additionalProperties": { },
+            "additionalProperties": {},
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
-            "examples": [
-              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
-            ],
+            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
             "type": "string",
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
       },
       "MailPreviewResponse": {
-        "required": [
-          "subject",
-          "html",
-          "text"
-        ],
+        "required": ["subject", "html", "text"],
         "type": "object",
         "properties": {
           "subject": {
@@ -1526,11 +1449,7 @@
         }
       },
       "MailTextField": {
-        "required": [
-          "name",
-          "type",
-          "fields"
-        ],
+        "required": ["name", "type", "fields"],
         "type": "object",
         "properties": {
           "name": {
@@ -1548,13 +1467,7 @@
         }
       },
       "MailTextListItem": {
-        "required": [
-          "mailType",
-          "name",
-          "description",
-          "canEdit",
-          "changedLanguages"
-        ],
+        "required": ["mailType", "name", "description", "canEdit", "changedLanguages"],
         "type": "object",
         "properties": {
           "mailType": {
@@ -1578,10 +1491,7 @@
         }
       },
       "MailTextListResponse": {
-        "required": [
-          "languages",
-          "mails"
-        ],
+        "required": ["languages", "mails"],
         "type": "object",
         "properties": {
           "languages": {
@@ -1599,17 +1509,10 @@
         }
       },
       "MailTextOrigin": {
-        "enum": [
-          "Original",
-          "Platform",
-          "Tenant"
-        ]
+        "enum": ["Original", "Platform", "Tenant"]
       },
       "MailTextRequest": {
-        "required": [
-          "subject",
-          "body"
-        ],
+        "required": ["subject", "body"],
         "type": "object",
         "properties": {
           "subject": {
@@ -1693,10 +1596,7 @@
         }
       },
       "MailTextVersionItem": {
-        "required": [
-          "version",
-          "changedAt"
-        ],
+        "required": ["version", "changedAt"],
         "type": "object",
         "properties": {
           "version": {
@@ -1704,43 +1604,26 @@
             "format": "int64"
           },
           "subject": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "body": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           },
           "changedAt": {
             "type": "string",
             "format": "date-time"
           },
           "changedBy": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": ["null", "string"]
           }
         }
       },
       "PagedResultOfMailTextVersionItem": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalItems",
-          "totalPages"
-        ],
+        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
         "type": "object",
         "properties": {
           "items": {
-            "examples": [
-              [ ]
-            ],
+            "examples": [[]],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MailTextVersionItem"
@@ -1748,33 +1631,25 @@
             "description": "The items on this page."
           },
           "page": {
-            "examples": [
-              1
-            ],
+            "examples": [1],
             "type": "integer",
             "description": "The 1-based page number.",
             "format": "int32"
           },
           "pageSize": {
-            "examples": [
-              25
-            ],
+            "examples": [25],
             "type": "integer",
             "description": "The maximum number of items per page.",
             "format": "int32"
           },
           "totalItems": {
-            "examples": [
-              42
-            ],
+            "examples": [42],
             "type": "integer",
             "description": "The number of items over all pages.",
             "format": "int64"
           },
           "totalPages": {
-            "examples": [
-              2
-            ],
+            "examples": [2],
             "type": "integer",
             "description": "The number of pages, 0 when there are no items.",
             "format": "int32"
@@ -1786,67 +1661,38 @@
         "type": "object",
         "properties": {
           "type": {
-            "examples": [
-              "https://docs.example.com/errors/<code>"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["https://docs.example.com/errors/<code>"],
+            "type": ["null", "string"],
             "description": "A link to the documentation of the error."
           },
           "title": {
-            "examples": [
-              "Unprocessable Entity"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["Unprocessable Entity"],
+            "type": ["null", "string"],
             "description": "The status phrase."
           },
           "status": {
-            "examples": [
-              422
-            ],
-            "type": [
-              "null",
-              "integer"
-            ],
+            "examples": [422],
+            "type": ["null", "integer"],
             "description": "The HTTP status.",
             "format": "int32"
           },
           "detail": {
-            "examples": [
-              "At most 5 are allowed."
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["At most 5 are allowed."],
+            "type": ["null", "string"],
             "description": "The error, translated to the request language."
           },
           "instance": {
-            "examples": [
-              "/api/<module>/<resource>"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
+            "examples": ["/api/<module>/<resource>"],
+            "type": ["null", "string"],
             "description": "The request path."
           },
           "code": {
-            "examples": [
-              "<area>.<kebab-code>"
-            ],
+            "examples": ["<area>.<kebab-code>"],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
-            "examples": [
-              "<area>.<kebab-code>"
-            ],
+            "examples": ["<area>.<kebab-code>"],
             "type": "string",
             "description": "The translation key of detail."
           },
@@ -1858,13 +1704,11 @@
               }
             ],
             "type": "object",
-            "additionalProperties": { },
+            "additionalProperties": {},
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
-            "examples": [
-              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
-            ],
+            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
             "type": "string",
             "description": "The trace id of the request; quote it when reporting a problem."
           }
