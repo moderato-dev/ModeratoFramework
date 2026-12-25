@@ -52,6 +52,8 @@ export interface AuthorizationServerMessages {
   'keys.revokeConsequence': NoParameters;
   /** Never */
   'keys.never': NoParameters;
+  /** Every unit */
+  'keys.allUnits': NoParameters;
   /** Application */
   'column.application': NoParameters;
   /** Kind */
@@ -64,6 +66,8 @@ export interface AuthorizationServerMessages {
   'column.permissions': NoParameters;
   /** Organisation */
   'column.tenant': NoParameters;
+  /** Units */
+  'column.units': NoParameters;
   /** Connected */
   'column.connectedAt': NoParameters;
   /** Key */

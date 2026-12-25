@@ -98,6 +98,10 @@ public sealed record PersonalKeyItem
     /// <example>["Acme"]</example>
     public required IReadOnlyList<string> TenantNames { get; init; }
 
+    /// <summary>The units it works in, with everything below them; empty: not limited to units.</summary>
+    /// <example>["Core"]</example>
+    public required IReadOnlyList<string> UnitNames { get; init; }
+
     /// <summary>When it stops working.</summary>
     /// <example>2027-12-01T09:00:00+00:00</example>
     public required DateTimeOffset ExpiresAt { get; init; }

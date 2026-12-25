@@ -15,6 +15,9 @@ using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing.Abstractions;
 using Moderato.MultiTenancy.Primitives;
+using Microsoft.EntityFrameworkCore;
+using Moderato.Units;
+using Moderato.Units.Abstractions;
 using Moderato.Units.Primitives;
 using Moderato.AspNetCore.Units;
 using Microsoft.AspNetCore.Builder;
@@ -395,30 +398,107 @@ public sealed class UsingAPersonalKey(
 
     private static readonly UnitId Core = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000001"));
     private static readonly UnitId Labs = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000002"));
+    private static readonly UnitId Studio = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000003"));
+
+    [Theory]
+    [InlineData("/w/core/where")]
+    [InlineData("/w/core/p/studio/where")]
+    public async Task A_key_for_a_unit_works_in_it_and_below(string address)
+    {
+        await using var app = await StartWithUnitsAsync();
+        var (user, keys) = await UserAsync(app, "una");
+        var created = await keys.CreateAsync(user, "test", NewKey(app) with { Units = [Core] }, Cancel);
+
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, created.Secret, address));
+    }
+
+    [Theory]
+    [InlineData("/w/labs/where")]
+    [InlineData("/where")]
+    public async Task A_key_for_a_unit_is_refused_in_another_unit_and_without_a_unit(string address)
+    {
+        await using var app = await StartWithUnitsAsync();
+        var (user, keys) = await UserAsync(app, "unb");
+        var created = await keys.CreateAsync(user, "test", NewKey(app) with { Units = [Core] }, Cancel);
+
+        using var response = await CallAsync(app, created.Secret, address);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Contains("units.credential-not-allowed", await response.Content.ReadAsStringAsync(Cancel));
+    }
 
     [Fact]
-    public async Task A_key_limited_to_units_tells_the_request_which_units_it_may_work_in()
+    public async Task A_key_without_units_works_in_every_unit()
     {
-        await using var app = await StartAsync(
-            map: routes => routes.MapGet(
-                "/api/units",
-                (HttpContext context) => context.Features.Get<CredentialUnitsFeature>()?.Units.Count ?? 0)
-                .RequireAccessToken());
-        var (user, keys) = await UserAsync(app, "una");
-        var limited = await keys.CreateAsync(user, "test", NewKey(app) with { Units = [Core, Labs, Core] }, Cancel);
+        await using var app = await StartWithUnitsAsync();
+        var (user, keys) = await UserAsync(app, "unc");
         var open = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
 
-        using var two = await CallAsync(app, limited.Secret, "/api/units");
-        using var none = await CallAsync(app, open.Secret, "/api/units");
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(app, open.Secret, "/w/labs/where"));
+    }
 
-        Assert.Equal(("2", "0"), (await two.Content.ReadAsStringAsync(Cancel), await none.Content.ReadAsStringAsync(Cancel)));
-        Assert.Equal([Core, Labs], limited.Key.Units);
+    [Fact]
+    public async Task An_app_without_units_refuses_a_key_for_units()
+    {
+        await using var app = await StartAsync();
+        var (user, keys) = await UserAsync(app, "und");
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => keys.CreateAsync(user, "test", NewKey(app) with { Units = [Core] }, Cancel));
+    }
+
+    [Fact]
+    public async Task An_app_without_units_does_not_accept_a_key_that_has_units()
+    {
+        await using var app = await StartAsync(map: routes => routes.MapGet("/api/units", () => "ok")
+            .RequireAccessToken());
+        var (user, keys) = await UserAsync(app, "une");
+        var created = await keys.CreateAsync(user, "test", NewKey(app), Cancel);
+        await using (var scope = app.App.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<AuthorizationServerDbContext>();
+            await database.PersonalKeys.ExecuteUpdateAsync(
+                set => set.SetProperty(row => row.Units, Core.Value.ToString("D")),
+                Cancel);
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusAsync(app, created.Secret, "/api/units"));
+    }
+
+    private Task<ConnectApp> StartWithUnitsAsync() => StartAsync(
+        arrange: builder =>
+        {
+            builder.AddModeratoUnits(units => units.UsePath<Project>("/w/{workspace}/p/{project}"));
+            builder.Services.AddSingleton<IUnitTree>(new Board());
+        },
+        map: routes => routes.MapGet("/where", () => "here").RequireAccessToken());
+
+    public sealed class Workspace : Unit;
+
+    public sealed class Project : Unit<Workspace>;
+
+    private sealed class Board : IUnitTree
+    {
+        private static readonly UnitTree Tree = new(
+        [
+            new UnitNode(typeof(Workspace), Core, null) { Slug = UnitSlug.From("core"), Name = "Core" },
+            new UnitNode(typeof(Workspace), Labs, null) { Slug = UnitSlug.From("labs"), Name = "Labs" },
+            new UnitNode(typeof(Project), Studio, Core) { Slug = UnitSlug.From("studio"), Name = "Studio" },
+        ]);
+
+        public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);
+
+        public UnitTree GetNow() => Tree;
+
+        public void Evict()
+        {
+        }
     }
 
     [Fact]
     public async Task A_duplicate_and_the_admin_filter_keep_the_units()
     {
-        await using var app = await StartAsync();
+        await using var app = await StartWithUnitsAsync();
         var (user, keys) = await UserAsync(app, "ugo");
         var one = await keys.CreateAsync(user, "test", NewKey(app) with { Name = "one", Units = [Core] }, Cancel);
         await keys.CreateAsync(user, "test", NewKey(app) with { Name = "two", Units = [Labs] }, Cancel);

@@ -74,6 +74,9 @@ internal sealed class PersonalKeys(
         if (key.Units.Any(unit => unit == default))
             throw Invalid("A unit of the key must not be the default unit ID.", nameof(key));
 
+        if (key.Units.Count > 0 && !PersonalKeyUnits.AreRegistered(services))
+            throw Invalid("This app has no units: a key cannot be limited to units.", nameof(key));
+
         CheckExpiry(key.ExpiresAt, limit.Longest);
         if (chosen.FirstOrDefault(group => !limit.Groups.Contains(group) || !groups.Names.Contains(group)) is { } no)
             throw Invalid($"A personal key cannot have the permission group '{no}'.", nameof(key));

@@ -15,7 +15,7 @@ Who works as which user, and ending that: for admins, and for users on their acc
 
 - Roles: `.. AuthorizationServerPermissions.Tenant` for the tenant admin, `.. AuthorizationServerPermissions.Platform` for the platform role.
 - Saving the policy needs the settings module; without it: 409 `settings.not-changeable`. Then leave the settings sections and permissions out.
-- `personalKeysSection` only with `AllowPersonalKeys`. Creating a key on the screen: #493.
+- `personalKeysSection` only with `AllowPersonalKeys`. Creating a key on the screen, with the choice of units: #493 (not done yet).
 - Ending works at once: access and refresh token, and the remembered consent.
 
 ## Module

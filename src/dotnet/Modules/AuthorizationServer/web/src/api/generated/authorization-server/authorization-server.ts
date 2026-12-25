@@ -404,7 +404,7 @@ export const getListPlatformPersonalKeysUrl = (params?: ListPlatformPersonalKeys
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.
  */
 export const listPlatformPersonalKeys = async (params?: ListPlatformPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 
@@ -434,7 +434,7 @@ export const getHeadListPlatformPersonalKeysUrl = (params?: HeadListPlatformPers
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.
  */
 export const headListPlatformPersonalKeys = async (params?: HeadListPlatformPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 
@@ -718,7 +718,7 @@ export const getListPersonalKeysUrl = (params?: ListPersonalKeysParams,) => {
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.
  */
 export const listPersonalKeys = async (params?: ListPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 
@@ -748,7 +748,7 @@ export const getHeadListPersonalKeysUrl = (params?: HeadListPersonalKeysParams,)
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.
  */
 export const headListPersonalKeys = async (params?: HeadListPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 

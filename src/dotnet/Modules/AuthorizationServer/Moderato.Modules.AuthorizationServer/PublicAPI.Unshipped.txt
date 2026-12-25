@@ -424,6 +424,8 @@ Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Prefix.get -> st
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Prefix.init -> void
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.TenantNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.TenantNames.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UnitNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UnitNames.init -> void
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserId.get -> string!
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserId.init -> void
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserName.get -> string?

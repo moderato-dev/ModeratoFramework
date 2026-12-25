@@ -130,7 +130,13 @@ internal sealed class AccessTokenHandler(
         if (tenant is not null)
             claims.Add(new Claim(users.TenantClaimType, tenant));
         if (key.UnitIds is { Length: > 0 } units)
+        {
+            // Nothing else enforces the units: without them a limited key would work everywhere.
+            if (!PersonalKeyUnits.AreRegistered(Context.RequestServices))
+                return AuthenticateResult.Fail("The key is limited to units, which this app does not have.");
             Context.Features.Set(new CredentialUnitsFeature(units));
+        }
+
         var accepted = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
         accepted.SetScopes(key.GroupNames.Where(limit.Groups.Contains));
         if (await users.FindAsync(accepted, Context.RequestAborted) is not { } user)

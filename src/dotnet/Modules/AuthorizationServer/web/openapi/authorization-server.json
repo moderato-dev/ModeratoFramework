@@ -578,7 +578,7 @@
     "/api/moderato/authorization-server/platform/personal-keys": {
       "get": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
         "operationId": "ListPlatformPersonalKeys",
         "parameters": [
           {
@@ -606,6 +606,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -633,7 +641,7 @@
       },
       "head": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
         "operationId": "HeadListPlatformPersonalKeys",
         "parameters": [
           {
@@ -661,6 +669,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1089,7 +1105,7 @@
     "/api/moderato/authorization-server/personal-keys": {
       "get": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
         "operationId": "ListPersonalKeys",
         "parameters": [
           {
@@ -1117,6 +1133,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1144,7 +1168,7 @@
       },
       "head": {
         "tags": ["AuthorizationServer"],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, only those of a unit when asked; never a secret.",
         "operationId": "HeadListPersonalKeys",
         "parameters": [
           {
@@ -1172,6 +1196,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -1763,6 +1795,7 @@
           "prefix",
           "permissionGroups",
           "tenantNames",
+          "unitNames",
           "expiresAt",
           "lastUsedAt"
         ],
@@ -1809,6 +1842,14 @@
               "type": "string"
             },
             "description": "The tenants it works in."
+          },
+          "unitNames": {
+            "examples": [["Core"]],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The units it works in, with everything below them; empty: not limited to units."
           },
           "expiresAt": {
             "examples": ["2027-12-01T09:00:00+00:00"],

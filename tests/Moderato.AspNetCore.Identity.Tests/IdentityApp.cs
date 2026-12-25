@@ -10,6 +10,7 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.ProblemDetails;
+using Moderato.AspNetCore.Units;
 using Moderato.Context;
 using Moderato.MultiTenancy;
 
@@ -134,13 +135,18 @@ internal sealed class IdentityApp : IAsyncDisposable
 
         var app = builder.Build();
         app.UseModeratoProblemDetails();
+        var hasUnits = app.Services.GetRequiredService<IServiceProviderIsService>().IsService(typeof(UnitLinks));
         if (hasTenantInPath)
             app.UseModeratoTenantAddress();
+        if (hasUnits)
+            app.UseModeratoUnitAddress();
         app.UseAuthentication();
         app.UseModeratoBff();
         app.UseModeratoCurrentUser();
         if (isMultiTenant)
             app.UseModeratoTenantResolution();
+        if (hasUnits)
+            app.UseModeratoUnitResolution();
         app.UseAuthorization();
 
         app.MapModeratoBff();

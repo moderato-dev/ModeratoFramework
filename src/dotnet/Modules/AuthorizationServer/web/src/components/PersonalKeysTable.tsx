@@ -57,6 +57,17 @@ export function PersonalKeysTable({ reach, keys, isLoading }: PersonalKeysTableP
       cell: (key) => key.userName ?? key.userId,
     });
   }
+  if (keys.some((key) => key.unitNames.length > 0)) {
+    columns.splice(
+      columns.findIndex((column) => column.id === 'lastUsedAt'),
+      0,
+      {
+        id: 'units',
+        header: t('column.units'),
+        cell: (key) => (key.unitNames.length > 0 ? key.unitNames.join(', ') : t('keys.allUnits')),
+      },
+    );
+  }
   if (reach !== 'tenant' && keys.some((key) => key.tenantNames.length > 0)) {
     columns.push({
       id: 'tenant',

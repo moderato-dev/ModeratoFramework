@@ -39,7 +39,7 @@ internal sealed class AccountEndpoints : IEndpoint
                .WithSummary("Ends an own connection: the application loses its access at once.");
         account.MapGetAndHead("/personal-keys",
             async ([AsParameters] PageRequest page, [FromServices] ManagePersonalKeys handler, CancellationToken ct) =>
-                TypedResults.Ok(await handler.ListAsync(Reach, page, ct)))
+                TypedResults.Ok(await handler.ListAsync(Reach, page, unit: null, ct)))
                .WithName("ListOwnPersonalKeys")
                .WithSummary("Lists the own personal keys that work, newest first; never a secret.")
                .Produces<PagedResult<PersonalKeyItem>>()

@@ -64,6 +64,7 @@ export const key = {
   prefix: 'mod_pk_ab',
   permissionGroups: ['read'],
   tenantNames: ['Acme'],
+  unitNames: [] as string[],
   expiresAt: '2027-12-01T10:00:00Z',
   lastUsedAt: null,
 };
