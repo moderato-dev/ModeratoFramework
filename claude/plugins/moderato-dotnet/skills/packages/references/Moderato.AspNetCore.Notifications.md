@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Notifications
 
-The inbox endpoints of the signed-in user in the open tenant (ADR-0071); the bell of `@moderato-dev/shell` calls them.
+The inbox endpoints and the web push subscription endpoints of the signed-in user in the open tenant (ADR-0071); the bell and `<PushToggle />` of `@moderato-dev/shell` call them.
 
 ## Install
 1. `<PackageReference Include="Moderato.AspNetCore.Notifications" />` in the Api layer.
@@ -15,6 +15,13 @@ The inbox endpoints of the signed-in user in the open tenant (ADR-0071); the bel
 |`GET /?archived&skip&take`|`{ items, hasMore }`, newest first (`take` at most 100)|
 |`POST /{id}/read`, `POST /read-all`|Body `{ device }`; `read-all` answers the number of items changed|
 |`POST /{id}/archive`|204; an unknown item: 404 `notifications.not-found`|
+
+## Web push (PWA)
+`app.MapNotificationPush()` (default `/api/notifications/push`; needs `AddModeratoWebPush`, `AddModeratoNotificationPush` and an `IPushDeviceStore`):
+|Endpoint|Meaning|
+|-|-|
+|`GET /key`|`{ publicKey }`: the VAPID key the browser subscribes with|
+|`PUT /devices`|Body `{ endpoint, p256dh, auth }` (a browser `PushSubscription`): saves the device of the user; the same endpoint twice = one device. A non-HTTPS endpoint or empty keys: 400|
 
 ## Rules
 - Requires authorization; the user is `FindUserId()`, the tenant `ITenantContext` (none without tenants).
