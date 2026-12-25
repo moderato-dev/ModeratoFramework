@@ -1,0 +1,1880 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Moderato.Modules.MailTemplates",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/moderato/mail-templates/platform/texts": {
+      "get": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
+        "operationId": "ListPlatformMailTexts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
+        "operationId": "HeadListPlatformMailTexts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/platform/texts/{mailType}/{language}": {
+      "get": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
+        "operationId": "GetPlatformMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
+        "operationId": "HeadPlatformMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Changes the text of a mail in a language: a new version (If-Match required).",
+        "operationId": "ChangePlatformMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Stops using the changed text; its versions stay (If-Match required).",
+        "operationId": "ResetPlatformMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/platform/texts/{mailType}/{language}/versions": {
+      "get": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the versions of a text, newest first, with who changed it.",
+        "operationId": "ListPlatformMailTextVersions",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfMailTextVersionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the versions of a text, newest first, with who changed it.",
+        "operationId": "HeadListPlatformMailTextVersions",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfMailTextVersionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/platform/texts/{mailType}/{language}/preview": {
+      "post": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Writes the mail with sample data; saves nothing.",
+        "operationId": "PreviewPlatformMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/platform/texts/{mailType}/{language}/test-mail": {
+      "post": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Sends the preview to the own mail address of the caller; saves nothing.",
+        "operationId": "SendPlatformTestMail",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/texts": {
+      "get": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
+        "operationId": "ListMailTexts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the mails of the app, each with when it is sent and the languages with a changed text.",
+        "operationId": "HeadListMailTexts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/texts/{mailType}/{language}": {
+      "get": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
+        "operationId": "GetMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Reads the text of a mail in a language, the original and the fields it can use.",
+        "operationId": "HeadMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTextResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Changes the text of a mail in a language: a new version (If-Match required).",
+        "operationId": "ChangeMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Stops using the changed text; its versions stay (If-Match required).",
+        "operationId": "ResetMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/texts/{mailType}/{language}/versions": {
+      "get": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the versions of a text, newest first, with who changed it.",
+        "operationId": "ListMailTextVersions",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfMailTextVersionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Lists the versions of a text, newest first, with who changed it.",
+        "operationId": "HeadListMailTextVersions",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfMailTextVersionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/texts/{mailType}/{language}/preview": {
+      "post": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Writes the mail with sample data; saves nothing.",
+        "operationId": "PreviewMailText",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail-templates/texts/{mailType}/{language}/test-mail": {
+      "post": {
+        "tags": [
+          "MailTemplates"
+        ],
+        "summary": "Sends the preview to the own mail address of the caller; saves nothing.",
+        "operationId": "SendTestMail",
+        "parameters": [
+          {
+            "name": "mailType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailTextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "The value is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "errors": {
+            "examples": [
+              {
+                "Name": [
+                  "The value is not valid."
+                ]
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "The validation errors by field."
+          },
+          "code": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "reason": "invalid"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      },
+      "MailPreviewResponse": {
+        "required": [
+          "subject",
+          "html",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "MailTextField": {
+        "required": [
+          "name",
+          "type",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailTextField"
+            }
+          }
+        }
+      },
+      "MailTextListItem": {
+        "required": [
+          "mailType",
+          "name",
+          "description",
+          "canEdit",
+          "changedLanguages"
+        ],
+        "type": "object",
+        "properties": {
+          "mailType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "changedLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MailTextListResponse": {
+        "required": [
+          "languages",
+          "mails"
+        ],
+        "type": "object",
+        "properties": {
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailTextListItem"
+            }
+          }
+        }
+      },
+      "MailTextOrigin": {
+        "enum": [
+          "Original",
+          "Platform",
+          "Tenant"
+        ]
+      },
+      "MailTextRequest": {
+        "required": [
+          "subject",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "body": {
+            "maxLength": 20000,
+            "type": "string"
+          }
+        }
+      },
+      "MailTextResponse": {
+        "required": [
+          "mailType",
+          "name",
+          "description",
+          "language",
+          "languages",
+          "canEdit",
+          "subject",
+          "body",
+          "origin",
+          "isOutdated",
+          "originalSubject",
+          "originalBody",
+          "version",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "mailType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/MailTextOrigin"
+          },
+          "isOutdated": {
+            "type": "boolean"
+          },
+          "originalSubject": {
+            "type": "string"
+          },
+          "originalBody": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailTextField"
+            }
+          }
+        }
+      },
+      "MailTextVersionItem": {
+        "required": [
+          "version",
+          "changedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PagedResultOfMailTextVersionItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailTextVersionItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A link to the documentation of the error."
+          },
+          "title": {
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The status phrase."
+          },
+          "status": {
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The HTTP status.",
+            "format": "int32"
+          },
+          "detail": {
+            "examples": [
+              "At most 5 are allowed."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The error, translated to the request language."
+          },
+          "instance": {
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The request path."
+          },
+          "code": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The error code of a business error; also the translation key."
+          },
+          "messageKey": {
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
+            "type": "string",
+            "description": "The translation key of detail."
+          },
+          "parameters": {
+            "examples": [
+              {
+                "actual": 6,
+                "maximum": 5
+              }
+            ],
+            "type": "object",
+            "additionalProperties": { },
+            "description": "The typed parameters of the error by placeholder name."
+          },
+          "traceId": {
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
+            "type": "string",
+            "description": "The trace id of the request; quote it when reporting a problem."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "MailTemplates"
+    }
+  ]
+}

@@ -1,4 +1,8 @@
 {
   "identity.link-invalid": "Dieser Link ist falsch, schon benutzt oder abgelaufen. Fordere eine neue Mail an.",
-  "identity.email-not-changeable": "Die E-Mail-Adresse dieses Kontos kann hier nicht geändert werden."
+  "identity.email-not-changeable": "Die E-Mail-Adresse dieses Kontos kann hier nicht geändert werden.",
+  "mail.identity.reset-password.name": "Neues Passwort wählen",
+  "mail.identity.reset-password.description": "Wird an ein Konto gesendet, das ein neues Passwort anfordert.",
+  "mail.identity.confirm-new-email.name": "Neue E-Mail-Adresse bestätigen",
+  "mail.identity.confirm-new-email.description": "Wird an die neue Adresse gesendet, wenn jemand die E-Mail-Adresse des Kontos ändert."
 }

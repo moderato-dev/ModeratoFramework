@@ -1,0 +1,10 @@
+{
+  "mail-templates.not-found": "Deze mail of taal bestaat niet.",
+  "mail-templates.not-editable": "De tekst van deze mail kan hier niet gewijzigd worden.",
+  "mail-templates.no-own-address": "Je account heeft geen e-mailadres om de testmail naar te sturen.",
+  "mail-templates.text-empty": "Schrijf een tekst.",
+  "mail-templates.text-unknown-field": "{name} is geen veld van deze mail. Kies er een uit de lijst.",
+  "mail-templates.text-not-allowed": "{name} kan niet in de tekst van een mail.",
+  "mail-templates.text-html": "Gebruik Markdown, geen HTML: {name}",
+  "mail-templates.text-syntax": "Een veld of tag is niet volledig: {name}"
+}

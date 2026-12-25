@@ -14,6 +14,9 @@ namespace Moderato.Mail.Templates;
 // Values are escaped on the way out (ML-23), not in: comparisons in the template see the real value.
 internal sealed class MailSandbox
 {
+    // Far more than a mail needs; stops a text whose loops do not end in time.
+    private const int MaxSteps = 50_000;
+
     private static readonly FluidParser Parser = CreateParser();
     private readonly TemplateOptions _markdown = Options();
     private readonly TemplateOptions _plain = Options();
@@ -88,6 +91,7 @@ internal sealed class MailSandbox
         var options = new TemplateOptions { MemberAccessStrategy = new DefaultMemberAccessStrategy() };
         options.MemberAccessStrategy.MemberNameStrategy = MemberNameStrategies.CamelCase;
         options.FileProvider = null;
+        options.MaxSteps = MaxSteps;
 
         options.Captured = static (_, value, _) =>
             ValueTask.FromResult(EscapeEveryOutput.MarkCaptured(value));
@@ -106,7 +110,7 @@ internal sealed class MailSandbox
             Allow(options, allowed, property.PropertyType);
     }
 
-    private static Type Unwrap(Type type)
+    internal static Type Unwrap(Type type)
     {
         if (Nullable.GetUnderlyingType(type) is { } inner)
             return Unwrap(inner);
@@ -120,7 +124,7 @@ internal sealed class MailSandbox
         return type;
     }
 
-    private static bool IsScalar(Type type) =>
+    internal static bool IsScalar(Type type) =>
         type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) || type == typeof(Guid)
         || type == typeof(DateTime) || type == typeof(DateTimeOffset) || type == typeof(TimeSpan) || type == typeof(Uri)
         || type == typeof(object) || type.Namespace?.StartsWith("System", StringComparison.Ordinal) == true;

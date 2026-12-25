@@ -16,6 +16,9 @@ public sealed record MailContext(
     MailSenderContext Sender
 )
 {
+    /// <summary>The tenant the mail was queued in, also when the app gives no <see cref="Tenant"/> details.</summary>
+    public Guid? TenantId { get; init; }
+
     /// <summary>Whether it is a transactional mail or a notification of the mail type.</summary>
     public MailKind Kind { get; init; }
 }

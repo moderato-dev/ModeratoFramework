@@ -186,6 +186,9 @@
     <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail.Migrations/Moderato.Modules.Mail.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail.Tests/Moderato.Modules.Mail.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail/Moderato.Modules.Mail.csproj" />
+    <Project Path="src/dotnet/Modules/MailTemplates/Moderato.Modules.MailTemplates.Migrations/Moderato.Modules.MailTemplates.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/MailTemplates/Moderato.Modules.MailTemplates.Tests/Moderato.Modules.MailTemplates.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/MailTemplates/Moderato.Modules.MailTemplates/Moderato.Modules.MailTemplates.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Migrations/Moderato.Modules.Settings.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Tests/Moderato.Modules.Settings.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings/Moderato.Modules.Settings.csproj" />

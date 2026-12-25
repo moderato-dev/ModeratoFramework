@@ -56,7 +56,8 @@ public static class MailServiceCollectionExtensions
                 TTemplate.LatestSendTime,
                 TTemplate.Kind,
                 TTemplate.IsRequired,
-                TTemplate.Description));
+                TTemplate.Description,
+                TTemplate.Sample));
         return services;
     }
 }

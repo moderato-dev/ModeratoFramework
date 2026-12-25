@@ -15,6 +15,7 @@ Moderato.Mail.Abstractions.IMailTemplate<TSelf>.IsRequired.get -> bool
 Moderato.Mail.Abstractions.IMailTemplate<TSelf>.Kind.get -> Moderato.Mail.Abstractions.MailKind
 Moderato.Mail.Abstractions.IMailTemplate<TSelf>.LatestSendTime.get -> System.TimeSpan?
 Moderato.Mail.Abstractions.IMailTemplate<TSelf>.Name.get -> string!
+Moderato.Mail.Abstractions.IMailTemplate<TSelf>.Sample.get -> TSelf?
 Moderato.Mail.Abstractions.IMailTenantSource
 Moderato.Mail.Abstractions.IMailTenantSource.GetAsync(System.Guid tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.MailTenant?>!
 Moderato.Mail.Abstractions.IMailTransport
@@ -49,9 +50,11 @@ Moderato.Mail.Abstractions.MailBuilder
 Moderato.Mail.Abstractions.MailBuilder.Attach(Moderato.Mail.Abstractions.MailAttachmentRef! file) -> Moderato.Mail.Abstractions.MailBuilder!
 Moderato.Mail.Abstractions.MailBuilder.From(Moderato.Mail.Abstractions.MailSender! sender) -> Moderato.Mail.Abstractions.MailBuilder!
 Moderato.Mail.Abstractions.MailBuilder.InLanguage(string! language) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.MailBuilder.InTenant(System.Guid? tenantId) -> Moderato.Mail.Abstractions.MailBuilder!
 Moderato.Mail.Abstractions.MailBuilder.MailBuilder(Moderato.Mail.Abstractions.IMailStager! queue, System.TimeProvider! time, System.Guid? tenantId, Moderato.Mail.Abstractions.MailRecipient! recipient) -> void
 Moderato.Mail.Abstractions.MailBuilder.Queue() -> void
 Moderato.Mail.Abstractions.MailBuilder.UseTemplate<TTemplate>(TTemplate! model) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.MailBuilder.WithUnsubscribeTopic(string! topic) -> Moderato.Mail.Abstractions.MailBuilder!
 Moderato.Mail.Abstractions.MailContent
 Moderato.Mail.Abstractions.MailContent.<Clone>$() -> Moderato.Mail.Abstractions.MailContent!
 Moderato.Mail.Abstractions.MailContent.Equals(Moderato.Mail.Abstractions.MailContent? other) -> bool
@@ -78,6 +81,8 @@ Moderato.Mail.Abstractions.MailContext.Sender.get -> Moderato.Mail.Abstractions.
 Moderato.Mail.Abstractions.MailContext.Sender.init -> void
 Moderato.Mail.Abstractions.MailContext.Tenant.get -> Moderato.Mail.Abstractions.MailTenant?
 Moderato.Mail.Abstractions.MailContext.Tenant.init -> void
+Moderato.Mail.Abstractions.MailContext.TenantId.get -> System.Guid?
+Moderato.Mail.Abstractions.MailContext.TenantId.init -> void
 Moderato.Mail.Abstractions.MailKind
 Moderato.Mail.Abstractions.MailKind.Notification = 1 -> Moderato.Mail.Abstractions.MailKind
 Moderato.Mail.Abstractions.MailKind.Transactional = 0 -> Moderato.Mail.Abstractions.MailKind
@@ -217,6 +222,8 @@ Moderato.Mail.Abstractions.QueuedMail.Template.get -> string!
 Moderato.Mail.Abstractions.QueuedMail.Template.init -> void
 Moderato.Mail.Abstractions.QueuedMail.TenantId.get -> System.Guid?
 Moderato.Mail.Abstractions.QueuedMail.TenantId.init -> void
+Moderato.Mail.Abstractions.QueuedMail.Topic.get -> string?
+Moderato.Mail.Abstractions.QueuedMail.Topic.init -> void
 Moderato.Mail.Abstractions.SenderProfile
 Moderato.Mail.Abstractions.SenderProfile.<Clone>$() -> Moderato.Mail.Abstractions.SenderProfile!
 Moderato.Mail.Abstractions.SenderProfile.Address.get -> string!
@@ -307,7 +314,3 @@ static Moderato.Mail.Abstractions.QueuedMail.operator !=(Moderato.Mail.Abstracti
 static Moderato.Mail.Abstractions.QueuedMail.operator ==(Moderato.Mail.Abstractions.QueuedMail? left, Moderato.Mail.Abstractions.QueuedMail? right) -> bool
 static Moderato.Mail.Abstractions.SenderProfile.operator !=(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
 static Moderato.Mail.Abstractions.SenderProfile.operator ==(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
-Moderato.Mail.Abstractions.MailBuilder.InTenant(System.Guid? tenantId) -> Moderato.Mail.Abstractions.MailBuilder!
-Moderato.Mail.Abstractions.MailBuilder.WithUnsubscribeTopic(string! topic) -> Moderato.Mail.Abstractions.MailBuilder!
-Moderato.Mail.Abstractions.QueuedMail.Topic.get -> string?
-Moderato.Mail.Abstractions.QueuedMail.Topic.init -> void

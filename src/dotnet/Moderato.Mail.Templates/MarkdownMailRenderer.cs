@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Mail.Templates;
@@ -7,7 +9,10 @@ namespace Moderato.Mail.Templates;
 internal sealed class MarkdownMailRenderer(
     MailSandbox sandbox,
     IMailLayout layout,
-    Microsoft.Extensions.Options.IOptions<MailLayoutOptions> layoutOptions
+    IOptions<MailLayoutOptions> layoutOptions,
+    MailTemplates templates,
+    ILogger<MarkdownMailRenderer> logger,
+    IMailTextSource? texts = null
 ) : IMailRenderer
 {
     public async Task<MailContent> RenderAsync(
@@ -18,11 +23,45 @@ internal sealed class MarkdownMailRenderer(
         if (mailType is not IMarkdownMail markdown)
             return mailType.Render(context);
 
-        var text = markdown.Text(context.Recipient.Language);
+        var text = await ChangedTextAsync(mailType, context, cancellationToken).ConfigureAwait(false)
+            ?? markdown.Text(context.Recipient.Language);
+        return await WriteAsync(text, mailType, context).ConfigureAwait(false);
+    }
+
+    public async Task<MailContent> WriteAsync(MarkdownMailText text, IMailTemplate mailType, MailContext context)
+    {
         var style = MailStyles.Of(layoutOptions.Value, context);
         var subject = await sandbox.RenderSubjectAsync(text.Subject, context, mailType).ConfigureAwait(false);
         var body = await sandbox.RenderMarkdownAsync(text.Body, context, mailType).ConfigureAwait(false);
         var (html, plain) = MailMarkdown.Convert(body, style);
         return new MailContent(subject, layout.Text(plain, context), layout.Html(html, context, style));
     }
+
+    // A release can remove a field a stored text still uses: the original mail is better than one with a hole.
+    private async Task<MarkdownMailText?> ChangedTextAsync(
+        IMailTemplate mailType,
+        MailContext context,
+        CancellationToken cancellationToken)
+    {
+        if (texts is null || templates.Find(mailType.GetType()) is not { } registration)
+            return null;
+
+        var text = await texts
+            .FindAsync(registration.Name, context.Recipient.Language, context.TenantId, cancellationToken)
+            .ConfigureAwait(false);
+        if (text is null || MailTextEditing.Check(registration.Type, text).Count == 0)
+            return text;
+
+        logger.TextNoLongerFits(registration.Name, context.Recipient.Language);
+        return null;
+    }
+}
+
+internal static partial class Log
+{
+    [LoggerMessage(
+        1,
+        LogLevel.Warning,
+        "The changed text of mail {MailType} ({Language}) no longer fits the mail: the original text is sent")]
+    public static partial void TextNoLongerFits(this ILogger logger, string mailType, string language);
 }
