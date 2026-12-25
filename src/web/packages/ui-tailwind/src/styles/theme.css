@@ -1,5 +1,6 @@
 /*
- * Moderato design tokens: the only source of colour, spacing, typography and radius.
+ * Moderato design tokens: the only source of colour, density, border, radius, shadow and typography.
+ * The values here are the neutral look; a style (./<name>.css) gives the same tokens other values.
  * Tailwind v4 `@theme static` emits every token as a CSS custom property on :root and derives the
  * utilities that component CSS modules use with @apply. Default Tailwind tokens are cleared.
  * Colours are light-dark(light, dark): the system scheme by default; the shell's switch sets
@@ -8,8 +9,42 @@
 @theme static {
   --*: initial;
 
+  /* The unit of details that never change: icons, a gap in a line. */
   --spacing: 0.25rem;
 
+  /* Density: height and inner space per kind of part. */
+  --spacing-control: 2.5rem;
+  --spacing-control-x: 1rem;
+  --spacing-control-y: 0.5rem;
+  --spacing-control-sm: 2rem;
+  --spacing-control-sm-x: 0.75rem;
+  --spacing-control-sm-y: 0.25rem;
+  --spacing-field-x: 0.75rem;
+  --spacing-field-y: 0.5rem;
+  --spacing-item-x: 0.75rem;
+  --spacing-item-y: 0.5rem;
+  --spacing-cell-x: 0.75rem;
+  --spacing-cell-y: 0.5rem;
+  --spacing-badge-x: 0.5rem;
+  --spacing-badge-y: 0.125rem;
+  --spacing-panel: 1.5rem;
+  --spacing-popover: 1rem;
+  --spacing-notice: 1rem;
+  --spacing-tile: 0.5rem;
+  --spacing-inset: 0.25rem;
+  --spacing-empty: 2.5rem;
+  --spacing-bar-y: 0.75rem;
+  --spacing-page-x: 1rem;
+  --spacing-page-y: 1.5rem;
+  --spacing-board-header: calc(var(--spacing-control) + 0.5rem);
+  --gap-xs: 0.25rem;
+  --gap-sm: 0.5rem;
+  --gap-md: 1rem;
+  --gap-lg: 1.5rem;
+  --gap-xl: 2.5rem;
+
+  --color-page: light-dark(#ffffff, #111827);
+  --color-header: light-dark(#ffffff, #111827);
   --color-surface: light-dark(#ffffff, #111827);
   --color-surface-muted: light-dark(#f3f4f6, #1f2937);
   --color-surface-raised: light-dark(#ffffff, #1f2937);
@@ -49,12 +84,27 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
+  --tracking-heading: 0;
 
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
   --radius-full: 9999px;
+  --radius-control: 0.375rem;
+  --radius-badge: 9999px;
 
+  /* A table lies on the page; a style can make it a panel. */
+  --table-background: transparent;
+  --table-radius: 0;
+
+  --border-width-line: 1px;
+  --border-width-strong: 2px;
+  --border-width-accent: 4px;
+
+  /* Use as `box-shadow: var(--shadow-…)`: a Tailwind utility copies the value, so a style cannot change it. */
+  --shadow-control: 0 0 0 0 transparent;
+  --shadow-header: 0 0 0 0 transparent;
+  --shadow-table: 0 0 0 0 transparent;
   --shadow-raised: 0 1px 3px 0 rgb(0 0 0 / 0.12), 0 1px 2px -1px rgb(0 0 0 / 0.12);
   --shadow-overlay: 0 10px 25px -5px rgb(0 0 0 / 0.2);
 

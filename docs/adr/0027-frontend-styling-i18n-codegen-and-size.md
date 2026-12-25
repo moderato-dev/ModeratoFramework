@@ -4,6 +4,11 @@ Accepted · frontend · 2026-12-11
 
 Amendment decided 2026-12-16: split into five ADRs, ICU via libraries, API client generator replacement, build-time UI binding (#38, #42, #44, #40)
 
+## Amendment 2026-12-25 (owner): ready-made styles (#472)
+- `ui-tailwind` ships three styles over the same components: `compact` (businesslike, dense), `warm` (friendly, spacious), `vivid` (colourful, modern). A style = one CSS file with other values for the design tokens, light and dark. An app imports one and can override single tokens; only that file is in its bundle.
+- So density, borders, shadows and heading type are named tokens too, and components use nothing else for them (tested). No component code per style: what tokens cannot do becomes a token or an issue.
+- Cascade layer `style` (after `theme`): a style beats the neutral values, an app's own `:root` beats the style, in any import order. Branding per tenant (#74) builds on the same tokens.
+
 ## Context
 - UI components must be themeable and accessible without business code, and the bundle must not grow unnoticed.
 - The backend's ICU subset (ADR-0009) has to behave the same in the browser; HTTP `QUERY` and OpenAPI 3.2 are newer than the common tooling.

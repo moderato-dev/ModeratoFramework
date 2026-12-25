@@ -8,7 +8,7 @@
 }
 
 .check {
-  @apply flex items-start gap-2;
+  @apply flex items-start gap-sm;
 }
 .check__input {
   @apply mt-0.5 size-5 shrink-0;
@@ -18,11 +18,11 @@
   @apply outline-2 outline-danger;
 }
 .check__text {
-  @apply flex flex-col gap-1;
+  @apply flex flex-col gap-xs;
 }
 
 .switch {
-  @apply relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-border bg-surface-muted;
+  @apply relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border-strong border-border bg-surface-muted;
 }
 .switch::after {
   @apply absolute top-0.5 left-0.5 size-4 rounded-full bg-border;
@@ -38,17 +38,17 @@
 }
 
 .radio-group {
-  @apply flex flex-col gap-2 border-0 p-0;
+  @apply flex flex-col gap-sm border-0 p-0;
 }
 .radio-group__options {
-  @apply flex flex-col gap-2;
+  @apply flex flex-col gap-sm;
 }
 .radio-group__options--horizontal {
-  @apply flex-row flex-wrap gap-4;
+  @apply flex-row flex-wrap gap-md;
 }
 
 .drop-zone {
-  @apply relative flex min-h-20 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border bg-surface px-3 py-4 text-center text-sm;
+  @apply relative flex min-h-20 flex-col items-center justify-center gap-xs rounded-control border-strong border-dashed border-border bg-surface px-field-x py-notice text-center text-sm;
 }
 .drop-zone--active {
   @apply border-solid border-primary bg-primary-subtle;
@@ -78,10 +78,11 @@
 }
 
 .group {
-  @apply flex min-h-10 w-full items-center gap-1 rounded-md border border-border bg-surface px-3;
+  @apply flex min-h-control w-full items-center gap-xs rounded-control border-line border-border bg-surface px-field-x;
+  box-shadow: var(--shadow-control);
 }
 .group[data-invalid] {
-  @apply border-2 border-danger;
+  @apply border-strong border-danger;
 }
 .group[data-disabled] {
   @apply cursor-not-allowed bg-surface-muted text-text-muted;
@@ -91,16 +92,16 @@
   outline-offset: 2px;
 }
 .group__input {
-  @apply min-w-0 flex-1 bg-transparent py-2 text-base outline-none;
+  @apply min-w-0 flex-1 bg-transparent py-field-y text-base outline-none;
 }
 .group__button {
-  @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-sm text-text-muted;
+  @apply inline-flex size-control-sm shrink-0 cursor-pointer items-center justify-center rounded-sm text-text-muted;
 }
 .group__button[data-hovered] {
   @apply bg-surface-muted;
 }
 .date-input {
-  @apply flex flex-1 py-2;
+  @apply flex flex-1 py-field-y;
 }
 .date-segment {
   @apply rounded-sm px-0.5 tabular-nums;
@@ -113,13 +114,14 @@
 }
 
 .popover {
-  @apply rounded-md border border-border-subtle bg-surface-raised shadow-overlay;
+  @apply rounded-md border-line border-border-subtle bg-surface-raised;
+  box-shadow: var(--shadow-overlay);
 }
 .listbox {
-  @apply max-h-72 overflow-auto p-1 outline-none;
+  @apply max-h-72 overflow-auto p-inset outline-none;
 }
 .option {
-  @apply flex cursor-pointer flex-col rounded-sm px-3 py-2 outline-none;
+  @apply flex cursor-pointer flex-col rounded-sm px-item-x py-item-y outline-none;
 }
 .option[data-focused] {
   @apply bg-primary-subtle;
@@ -131,14 +133,14 @@
   @apply text-sm text-text-muted;
 }
 .empty {
-  @apply px-3 py-2 text-sm text-text-muted;
+  @apply px-item-x py-item-y text-sm text-text-muted;
 }
 
 .calendar {
-  @apply p-3;
+  @apply p-popover;
 }
 .calendar__header {
-  @apply mb-2 flex items-center justify-between gap-2;
+  @apply mb-2 flex items-center justify-between gap-sm;
 }
 .calendar__heading {
   @apply text-base font-medium;

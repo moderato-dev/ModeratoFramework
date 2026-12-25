@@ -1,0 +1,52 @@
+/* Style `vivid`: colourful and modern, white panels that float on a tinted page (like Stripe). Tokens only. */
+@layer theme, style, base, components, utilities;
+@layer style {
+  :root {
+    --spacing-control: 2.375rem;
+    --spacing-control-y: 0.375rem;
+    --spacing-field-y: 0.375rem;
+    --spacing-cell-y: 0.625rem;
+    --spacing-badge-x: 0.625rem;
+    --spacing-page-x: 1.5rem;
+    --spacing-page-y: 2rem;
+
+    --color-page: light-dark(#f3f4fd, #0c0e24);
+    --color-header: light-dark(#ffffff, #14173a);
+    --color-surface: light-dark(#ffffff, #14173a);
+    --color-surface-muted: light-dark(#ecedfb, #23285a);
+    --color-surface-raised: light-dark(#ffffff, #1a1e47);
+    --color-text: light-dark(#14173a, #f5f6ff);
+    --color-text-muted: light-dark(#50567d, #c3c8ea);
+    --color-text-inverse: light-dark(#ffffff, #14103a);
+    --color-border: light-dark(#7479a3, #8f96cc);
+    --color-border-subtle: light-dark(#dcdef2, #323872);
+    --color-focus: light-dark(#5b2be0, #b9a6ff);
+    --color-primary: light-dark(#5b2be0, #b9a6ff);
+    --color-primary-hover: light-dark(#4519b8, #d4c8ff);
+    --color-primary-subtle: light-dark(#ebe5ff, #3a2590);
+    --color-danger: light-dark(#c01048, #ff9dbb);
+    --color-danger-hover: light-dark(#9a0c39, #ffc4d6);
+    --color-danger-subtle: light-dark(#ffe4ec, #500a26);
+    --color-success: light-dark(#04724d, #6ee7b7);
+    --color-success-subtle: light-dark(#d5f8e8, #053b2b);
+    --color-info: light-dark(#0369a1, #7dd3fc);
+    --color-info-subtle: light-dark(#dff3ff, #0b3a5a);
+    --color-neutral-subtle: light-dark(#e4e6f7, #323872);
+
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --text-2xl: 1.875rem;
+    --text-2xl--line-height: 2.25rem;
+    --tracking-heading: -0.02em;
+
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --table-background: var(--color-surface-raised);
+    --table-radius: var(--radius-lg);
+    --radius-control: 0.5rem;
+    --shadow-control: 0 1px 2px 0 rgb(20 23 58 / 0.12);
+    --shadow-header: 0 1px 6px 0 rgb(20 23 58 / 0.08);
+    --shadow-raised: 0 6px 16px -4px rgb(38 32 120 / 0.14), 0 2px 5px -2px rgb(38 32 120 / 0.1);
+    --shadow-table: var(--shadow-raised);
+    --shadow-overlay: 0 24px 48px -12px rgb(38 32 120 / 0.35);
+  }
+}

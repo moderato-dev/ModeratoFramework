@@ -1,18 +1,21 @@
 @reference '../styles/theme.css';
 
 .filters {
-  @apply mb-4 flex flex-wrap items-end gap-4;
+  @apply mb-(--gap-md) flex flex-wrap items-end gap-md;
 }
 
 /* `relative`: hidden inputs in the cells scroll along instead of widening the page. */
 .table-scroll {
   @apply relative overflow-x-auto;
+  background: var(--table-background);
+  border-radius: var(--table-radius);
+  box-shadow: var(--shadow-table);
 }
 .table {
   @apply w-full border-collapse text-sm;
 }
 .table__column {
-  @apply border-b-2 border-border-subtle px-3 py-2 text-left font-medium text-text-muted outline-none;
+  @apply border-b-strong border-border-subtle px-cell-x py-cell-y text-left font-medium text-text-muted outline-none;
 }
 .table__column--end,
 .table__cell--end {
@@ -44,13 +47,14 @@
   @apply cursor-pointer;
 }
 .table__cell {
-  @apply border-b border-border-subtle px-3 py-2 outline-none;
+  @apply border-b-line border-border-subtle px-cell-x py-cell-y outline-none;
 }
 .table__empty {
-  @apply px-3 py-8 text-center text-text-muted;
+  @apply px-cell-x text-center text-text-muted;
+  padding-block: calc(4 * var(--spacing-cell-y));
 }
 .table__checkbox {
-  @apply inline-flex size-5 items-center justify-center rounded-sm border-2 border-border bg-surface;
+  @apply inline-flex size-5 items-center justify-center rounded-sm border-strong border-border bg-surface;
 }
 .table__checkbox[data-selected],
 .table__checkbox[data-indeterminate] {
@@ -64,7 +68,7 @@
   @apply flex flex-col;
 }
 .file {
-  @apply flex items-center gap-3 border-b border-border-subtle py-2;
+  @apply flex items-center gap-3 border-b-line border-border-subtle py-cell-y;
 }
 .file__preview {
   @apply flex size-10 shrink-0 items-center justify-center rounded-sm bg-surface-muted object-cover text-sm font-medium text-text-muted;
@@ -82,11 +86,11 @@
   @apply text-sm text-text-muted;
 }
 .file__actions {
-  @apply flex shrink-0 gap-1;
+  @apply flex shrink-0 gap-xs;
 }
 
 .description-list {
-  @apply grid gap-x-6 gap-y-2;
+  @apply grid gap-x-lg gap-y-sm;
   grid-template-columns: max-content 1fr;
 }
 .description-list__term {
@@ -116,7 +120,7 @@
   outline-offset: -2px;
 }
 .tree__content {
-  @apply flex min-h-10 items-center gap-2 pr-2;
+  @apply flex min-h-control items-center gap-sm pr-tile;
   padding-inline-start: calc((var(--tree-item-level) - 1) * var(--spacing) * 5);
 }
 .tree__row--virtual .tree__label {
@@ -146,16 +150,16 @@
 }
 /* Scrolls in both directions itself: only then the names of the columns can stay on top. */
 .board {
-  @apply relative grid content-start overflow-auto rounded-lg border border-border-subtle bg-surface-muted text-sm;
+  @apply relative grid content-start overflow-auto rounded-lg border-line border-border-subtle bg-surface-muted text-sm;
   grid-template-columns: repeat(var(--board-columns), minmax(--spacing(60), 1fr));
   max-height: 85dvh;
   scroll-padding-block-start: --spacing(24);
 }
 .board__column {
-  @apply sticky top-0 z-20 flex h-12 min-w-0 items-center gap-2 border-b border-border-subtle bg-surface-muted px-3;
+  @apply sticky top-0 z-20 flex h-board-header min-w-0 items-center gap-sm border-b-line border-border-subtle bg-surface-muted px-cell-x;
 }
 .board__row {
-  @apply sticky top-12 z-10 flex h-10 items-center border-y border-border-subtle bg-surface-muted;
+  @apply sticky top-board-header z-10 flex h-control items-center border-y-line border-border-subtle bg-surface-muted;
   grid-column: 1 / -1;
 }
 .board__column + .board__row {
@@ -163,10 +167,10 @@
 }
 /* As wide as its text: it stays in view while the board scrolls sideways. */
 .board__row-name {
-  @apply sticky left-0 flex max-w-full items-center gap-2 px-2;
+  @apply sticky left-0 flex max-w-full items-center gap-sm px-tile;
 }
 .board__fold {
-  @apply flex min-h-8 min-w-0 cursor-pointer items-center gap-2 rounded-sm px-1;
+  @apply flex min-h-control-sm min-w-0 cursor-pointer items-center gap-sm rounded-sm px-inset;
 }
 .board__fold:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -178,10 +182,10 @@
   @apply shrink-0 text-text-muted;
 }
 .board__cell {
-  @apply flex min-h-16 min-w-0 flex-col gap-2 border-border-subtle p-2 outline-none;
+  @apply flex min-h-16 min-w-0 flex-col gap-sm border-border-subtle p-tile outline-none;
 }
 .board__cell--line {
-  @apply border-r;
+  @apply border-r-line;
 }
 .board__cell[data-drop-target] {
   @apply bg-primary-subtle;
@@ -193,10 +197,10 @@
   outline-offset: -2px;
 }
 .board__empty {
-  @apply p-2 text-text-muted;
+  @apply p-tile text-text-muted;
 }
 .board__card {
-  @apply flex items-start gap-1 rounded-md border border-border-subtle bg-surface p-2 outline-none;
+  @apply flex items-start gap-xs rounded-md border-line border-border-subtle bg-surface p-tile outline-none;
 }
 .board__card--movable {
   @apply cursor-grab;
@@ -214,7 +218,7 @@
   @apply opacity-50;
 }
 .board__card-text {
-  @apply flex min-w-0 flex-1 flex-col items-start gap-1 py-1 wrap-anywhere;
+  @apply flex min-w-0 flex-1 flex-col items-start gap-xs py-inset wrap-anywhere;
 }
 .board__card-detail {
   @apply text-text-muted;
@@ -223,7 +227,7 @@
   @apply flex shrink-0;
 }
 .board__button {
-  @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-text-muted outline-none;
+  @apply inline-flex size-control-sm cursor-pointer items-center justify-center rounded-sm text-text-muted outline-none;
 }
 .board__button[data-hovered] {
   @apply bg-surface-muted;

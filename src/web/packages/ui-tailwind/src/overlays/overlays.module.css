@@ -1,25 +1,26 @@
 @reference '../styles/theme.css';
 
 .dialog {
-  @apply m-auto w-full max-w-lg rounded-lg border border-border-subtle bg-surface-raised p-0 text-text shadow-overlay;
+  @apply m-auto w-full max-w-lg rounded-lg border-line border-border-subtle bg-surface-raised p-0 text-text;
+  box-shadow: var(--shadow-overlay);
 }
 .dialog::backdrop {
   background: var(--color-backdrop);
 }
 .dialog__body {
-  @apply flex flex-col gap-4 p-6;
+  @apply flex flex-col gap-md p-panel;
 }
 .dialog__header {
-  @apply flex items-start justify-between gap-4;
+  @apply flex items-start justify-between gap-md;
 }
 .dialog__title {
   @apply min-w-0 text-xl font-bold wrap-anywhere;
 }
 .dialog__actions {
-  @apply flex flex-wrap justify-end gap-2;
+  @apply flex flex-wrap justify-end gap-sm;
 }
 .dialog__close {
-  @apply inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-text-muted;
+  @apply inline-flex size-control cursor-pointer items-center justify-center rounded-control text-text-muted;
 }
 .dialog__close:hover {
   @apply bg-surface-muted;
@@ -27,7 +28,8 @@
 
 .popover {
   /* 100% = the room between the button and the edge of the window: a long panel scrolls inside. */
-  @apply m-0 max-h-full w-max overflow-y-auto overscroll-contain rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
+  @apply m-0 max-h-full w-max overflow-y-auto overscroll-contain rounded-md border-line border-border-subtle bg-surface-raised p-popover text-text;
+  box-shadow: var(--shadow-overlay);
   max-width: min(var(--container-lg), 100vw - --spacing(8));
   position-area: block-end span-inline-end;
   /* The width is that of the content, so near an edge it flips instead of becoming a narrow column. */
@@ -42,16 +44,17 @@
 }
 
 .menu-popover {
-  @apply min-w-48 rounded-md border border-border-subtle bg-surface-raised shadow-overlay;
+  @apply min-w-48 rounded-md border-line border-border-subtle bg-surface-raised;
+  box-shadow: var(--shadow-overlay);
 }
 .menu {
-  @apply p-1 outline-none;
+  @apply p-inset outline-none;
 }
 .menu__title {
-  @apply px-3 pt-2 pb-1 text-sm font-medium text-text-muted;
+  @apply px-item-x pt-item-y pb-inset text-sm font-medium text-text-muted;
 }
 .menu__item {
-  @apply cursor-pointer rounded-sm px-3 py-2 text-sm outline-none;
+  @apply cursor-pointer rounded-sm px-item-x py-item-y text-sm outline-none;
 }
 .menu__item[data-focused] {
   @apply bg-primary-subtle;
@@ -64,14 +67,14 @@
 }
 
 .side-panel-layout {
-  @apply flex flex-wrap items-start gap-6;
+  @apply flex flex-wrap items-start gap-lg;
 }
 .side-panel-layout__main {
   @apply min-w-0 outline-none;
   flex: 999 1 var(--container-lg);
 }
 .side-panel {
-  @apply min-w-0 rounded-lg border border-border-subtle bg-surface-raised text-text;
+  @apply min-w-0 rounded-lg border-line border-border-subtle bg-surface-raised text-text;
   flex: 1 1 var(--container-lg);
 }
 .side-panel[tabindex]:focus-visible {
@@ -79,13 +82,14 @@
   outline-offset: 2px;
 }
 .side-panel--modal {
-  @apply ml-auto h-full w-full max-w-lg overflow-y-auto rounded-none shadow-overlay;
+  @apply ml-auto h-full w-full max-w-lg overflow-y-auto rounded-none;
+  box-shadow: var(--shadow-overlay);
 }
 .side-panel__dialog {
   @apply outline-none;
 }
 .side-panel__body {
-  @apply flex flex-col gap-4 p-6;
+  @apply flex flex-col gap-md p-panel;
 }
 .side-panel-backdrop {
   @apply fixed inset-0;
