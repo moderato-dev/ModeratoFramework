@@ -49,6 +49,31 @@ public sealed class ChangingTheEmailAddressByMail(
         using var signedIn = await app.SignInAsync("confirmed@contoso.test");
     }
 
+    [Theory]
+    [InlineData("apostrophe@contoso.test", "o'brien@contoso.test")]
+    [InlineData("accent@contoso.test", "ren\u00e9@contoso.test")]
+    public async Task An_address_with_other_characters_than_a_plain_user_name_becomes_the_user_name_too(
+        string address,
+        string newAddress)
+    {
+        await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
+        var id = await app.AddLocalAccountAsync(address);
+        using var browser = await app.SignInAsync(address);
+        using var asked = await MailApp.PostAsync(
+            browser,
+            "/email",
+            new { newEmail = newAddress, currentPassword = MailApp.Password });
+        var query = MailLink.QueryOf(Assert.Single(app.Mails.Queued));
+        using var visitor = app.Visitor();
+
+        using var confirmed = await MailApp.PostAsync(visitor, "/email/confirm", Confirm(query));
+
+        await confirmed.AssertStatusAsync(HttpStatusCode.NoContent);
+        var user = await app.FindAsync(id);
+        Assert.Equal((newAddress, newAddress), (user.Email, user.UserName));
+        using var signedIn = await app.SignInAsync(newAddress);
+    }
+
     [Fact]
     public async Task The_account_page_offers_it_to_a_local_account_only_with_this_package()
     {
