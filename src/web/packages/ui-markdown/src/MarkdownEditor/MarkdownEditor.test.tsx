@@ -196,6 +196,20 @@ describe('MarkdownEditor', () => {
     expect(calls.at(-2)).toBe('change:Quick');
   });
 
+  it('reports typed text in onChange when it unmounts at once, without a blur', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <UiProvider navigate={noop}>
+        <MarkdownEditor name="description" label="Description" value="" onChange={onChange} />
+      </UiProvider>,
+    );
+    await user.click(await editor());
+    await user.keyboard('Unsaved');
+    unmount();
+    expect(onChange).toHaveBeenLastCalledWith(expect.stringContaining('Unsaved'));
+  });
+
   it('is the target of its link in the error summary', async () => {
     Element.prototype.scrollIntoView = noop;
     const user = userEvent.setup();

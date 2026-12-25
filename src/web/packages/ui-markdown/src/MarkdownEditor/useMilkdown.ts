@@ -94,12 +94,14 @@ export function useMilkdown(state: EditorState) {
     });
     return () => {
       disposed = true;
-      quiet.current = true;
       if (editor.current === made) {
         editor.current = null;
+        // Report the debounced text first; the quiet flag only silences the destroy.
         flush(made);
+        quiet.current = true;
         void made.destroy();
       }
+      quiet.current = true;
     };
   }, []);
 
