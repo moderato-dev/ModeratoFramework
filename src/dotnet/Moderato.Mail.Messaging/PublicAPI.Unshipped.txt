@@ -1,0 +1,19 @@
+#nullable enable
+const Moderato.Mail.Messaging.MailQueuedIntegrationEvent.MessageTypeSuffix = "mail-queued.v1" -> string!
+Moderato.Mail.Messaging.MailMessaging
+Moderato.Mail.Messaging.MailQueuedIntegrationEvent
+Moderato.Mail.Messaging.MailQueuedIntegrationEvent.MailQueuedIntegrationEvent() -> void
+Moderato.Mail.Messaging.MailQueuedIntegrationEvent.MailQueuedIntegrationEvent(Moderato.Mail.Messaging.MailQueuedIntegrationEvent! original) -> void
+Moderato.Mail.Messaging.MailQueuedIntegrationEvent.Payload.get -> string!
+Moderato.Mail.Messaging.MailQueuedIntegrationEvent.Payload.init -> void
+override Moderato.Mail.Messaging.MailQueuedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Mail.Messaging.MailQueuedIntegrationEvent.GetHashCode() -> int
+override Moderato.Mail.Messaging.MailQueuedIntegrationEvent.ToString() -> string!
+static Moderato.Mail.Messaging.MailMessaging.UseMail<TModule>(this Moderato.Messaging.ModuleMessagingBuilder! builder) -> Moderato.Messaging.ModuleMessagingBuilder!
+static Moderato.Mail.Messaging.MailQueuedIntegrationEvent.MessageTypeOf(string! module) -> string!
+static Moderato.Mail.Messaging.MailQueuedIntegrationEvent.operator !=(Moderato.Mail.Messaging.MailQueuedIntegrationEvent? left, Moderato.Mail.Messaging.MailQueuedIntegrationEvent? right) -> bool
+static Moderato.Mail.Messaging.MailQueuedIntegrationEvent.operator ==(Moderato.Mail.Messaging.MailQueuedIntegrationEvent? left, Moderato.Mail.Messaging.MailQueuedIntegrationEvent? right) -> bool
+virtual Moderato.Mail.Messaging.MailQueuedIntegrationEvent.<Clone>$() -> Moderato.Mail.Messaging.MailQueuedIntegrationEvent!
+virtual Moderato.Mail.Messaging.MailQueuedIntegrationEvent.EqualityContract.get -> System.Type!
+virtual Moderato.Mail.Messaging.MailQueuedIntegrationEvent.Equals(Moderato.Mail.Messaging.MailQueuedIntegrationEvent? other) -> bool
+virtual Moderato.Mail.Messaging.MailQueuedIntegrationEvent.PrintMembers(System.Text.StringBuilder! builder) -> bool

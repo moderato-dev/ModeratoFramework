@@ -120,6 +120,12 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
 |Module host|Test host of one module without an app (`ModuleHostBuilder` in `Moderato.Testing.Integration`): the module, the platform defaults, test sign-in, fake clock, in-memory test server|-|ADR-0044 (Tests)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
+|Notification inbox|A user's in-app list of notifications (unread, read, archived); not the message inbox above|-|Moderato.Notifications.Inbox|
+|Mail type|One mail in code: a record with its data, name, description and text; queued with `mail.To(..).UseTemplate(..).Queue()`|-|ADR-0070|
+|Sender profile|Who a mail is from: the system, a named profile (own From and Reply-To) or on behalf of a user (the user only as Reply-To)|`MailAddress` (From, ReplyTo)|ADR-0070|
+|Failed mail|A mail that failed after all attempts: kept encrypted, listed for admins by type, time and error, never content|Dead letter|ADR-0070|
+|Notification type|One notification in code: a record with its data, key, channels, actions and translatable text; queued with `notifications.To(..).Send(..).Queue()`|-|ADR-0071|
+|Summary mail|One mail that bundles the unread notifications of a user on a schedule (daily, weekly or own days)|Digest|ADR-0071|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
 |Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|
 |Published elsewhere|An integration event a module subscribes to that no module of the app publishes (another service or system); listed explicitly in `MessagingConventions.EverySubscribedEventIsPublished`|-|ADR-0019|
