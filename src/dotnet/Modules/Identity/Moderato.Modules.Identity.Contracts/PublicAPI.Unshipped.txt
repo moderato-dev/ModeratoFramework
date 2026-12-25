@@ -1,15 +1,9 @@
 #nullable enable
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RoleAssignmentsAssign = "identity.role-assignments.assign" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RoleAssignmentsRead = "identity.role-assignments.read" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RoleAssignmentsRemove = "identity.role-assignments.remove" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesCopy = "identity.roles.copy" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesCreate = "identity.roles.create" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesDelete = "identity.roles.delete" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesDisable = "identity.roles.disable" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesEdit = "identity.roles.edit" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesEnable = "identity.roles.enable" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesRead = "identity.roles.read" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesSetDefault = "identity.roles.set-default" -> string!
+Moderato.Modules.Identity.Contracts.AddTenantAdminError
+Moderato.Modules.Identity.Contracts.AddTenantAdminError.AddTenantAdminError() -> void
+Moderato.Modules.Identity.Contracts.AddTenantAdminError.AddTenantAdminError(Moderato.Modules.Identity.Contracts.TooManyRolesError! value) -> void
+Moderato.Modules.Identity.Contracts.AddTenantAdminError.AddTenantAdminError(Moderato.Modules.Identity.Contracts.UserNotFoundError! value) -> void
+Moderato.Modules.Identity.Contracts.AddTenantAdminError.Value.get -> object?
 Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent
 Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent!
 Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.AppUserCreatedIntegrationEvent(System.Guid AppUserId) -> void
@@ -35,6 +29,14 @@ Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.MergedAppUser
 Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.MergedAppUserId.init -> void
 Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.SurvivingAppUserId.get -> System.Guid
 Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.SurvivingAppUserId.init -> void
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest!
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.ChangeOwnPasswordRequest() -> void
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.CurrentPassword.get -> string!
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.CurrentPassword.init -> void
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.Equals(Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest? other) -> bool
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.NewPassword.get -> string!
+Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.NewPassword.init -> void
 Moderato.Modules.Identity.Contracts.CopyRoleRequest
 Moderato.Modules.Identity.Contracts.CopyRoleRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.CopyRoleRequest!
 Moderato.Modules.Identity.Contracts.CopyRoleRequest.CopyRoleRequest() -> void
@@ -55,14 +57,39 @@ Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.Users.get -> in
 Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.Users.init -> void
 Moderato.Modules.Identity.Contracts.IAccessResolver
 Moderato.Modules.Identity.Contracts.IAccessResolver.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Moderato.Modules.Identity.Contracts.UserAccess!>
-Moderato.Modules.Identity.Contracts.IdentityPermissions
-Moderato.Modules.Identity.Contracts.InvalidRoleNameError
-Moderato.Modules.Identity.Contracts.InvalidRoleNameError.Equals(Moderato.Modules.Identity.Contracts.InvalidRoleNameError? other) -> bool
-Moderato.Modules.Identity.Contracts.InvalidRoleNameError.InvalidRoleNameError() -> void
+Moderato.Modules.Identity.Contracts.ITenantAdmins
+Moderato.Modules.Identity.Contracts.ITenantAdmins.AddAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.AddTenantAdminError>>!
+Moderato.Modules.Identity.Contracts.ITenantAdmins.NameFirstAsync(string! email, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.InvalidAdminEmailError!>>!
 Moderato.Modules.Identity.Contracts.ITenantUsers
 Moderato.Modules.Identity.Contracts.ITenantUsers.DisableAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.SwitchTenantUserError>>!
 Moderato.Modules.Identity.Contracts.ITenantUsers.EnableAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.SwitchTenantUserError>>!
 Moderato.Modules.Identity.Contracts.ITenantUsers.SearchAsync(Moderato.Modules.Identity.Contracts.UsersQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Contracts.PagedResult<Moderato.Modules.Identity.Contracts.UserListItem!>!>!
+Moderato.Modules.Identity.Contracts.IUserProfiles
+Moderato.Modules.Identity.Contracts.IUserProfiles.FindAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Modules.Identity.Contracts.UserProfileDetails?>!
+Moderato.Modules.Identity.Contracts.IdentityPermissions
+Moderato.Modules.Identity.Contracts.InvalidAdminEmailError
+Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.Equals(Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? other) -> bool
+Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.InvalidAdminEmailError() -> void
+Moderato.Modules.Identity.Contracts.InvalidProfileFieldError
+Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.Deconstruct(out string! Key) -> void
+Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.Equals(Moderato.Modules.Identity.Contracts.InvalidProfileFieldError? other) -> bool
+Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.InvalidProfileFieldError(string! Key) -> void
+Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.Key.get -> string!
+Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.Key.init -> void
+Moderato.Modules.Identity.Contracts.InvalidProfileNameError
+Moderato.Modules.Identity.Contracts.InvalidProfileNameError.Equals(Moderato.Modules.Identity.Contracts.InvalidProfileNameError? other) -> bool
+Moderato.Modules.Identity.Contracts.InvalidProfileNameError.InvalidProfileNameError() -> void
+Moderato.Modules.Identity.Contracts.InvalidRoleNameError
+Moderato.Modules.Identity.Contracts.InvalidRoleNameError.Equals(Moderato.Modules.Identity.Contracts.InvalidRoleNameError? other) -> bool
+Moderato.Modules.Identity.Contracts.InvalidRoleNameError.InvalidRoleNameError() -> void
+Moderato.Modules.Identity.Contracts.LastSignIn
+Moderato.Modules.Identity.Contracts.LastSignIn.In30Days = 1 -> Moderato.Modules.Identity.Contracts.LastSignIn
+Moderato.Modules.Identity.Contracts.LastSignIn.In7Days = 0 -> Moderato.Modules.Identity.Contracts.LastSignIn
+Moderato.Modules.Identity.Contracts.LastSignIn.Never = 3 -> Moderato.Modules.Identity.Contracts.LastSignIn
+Moderato.Modules.Identity.Contracts.LastSignIn.NotIn90Days = 2 -> Moderato.Modules.Identity.Contracts.LastSignIn
+Moderato.Modules.Identity.Contracts.LastTenantAdminError
+Moderato.Modules.Identity.Contracts.LastTenantAdminError.Equals(Moderato.Modules.Identity.Contracts.LastTenantAdminError? other) -> bool
+Moderato.Modules.Identity.Contracts.LastTenantAdminError.LastTenantAdminError() -> void
 Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent
 Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.<Clone>$() -> Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent!
 Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.AppUserId.get -> System.Guid
@@ -87,6 +114,99 @@ Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.ConfirmedUsers.get ->
 Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.ConfirmedUsers.init -> void
 Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.Equals(Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest? other) -> bool
 Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.MakeRoleDefaultRequest() -> void
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Deconstruct(out string! Reason) -> void
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Equals(Moderato.Modules.Identity.Contracts.NewPasswordRefusedError? other) -> bool
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.NewPasswordRefusedError(string! Reason) -> void
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Reason.get -> string!
+Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Reason.init -> void
+Moderato.Modules.Identity.Contracts.NoPasswordError
+Moderato.Modules.Identity.Contracts.NoPasswordError.Equals(Moderato.Modules.Identity.Contracts.NoPasswordError? other) -> bool
+Moderato.Modules.Identity.Contracts.NoPasswordError.NoPasswordError() -> void
+Moderato.Modules.Identity.Contracts.OwnAccountError
+Moderato.Modules.Identity.Contracts.OwnAccountError.Equals(Moderato.Modules.Identity.Contracts.OwnAccountError? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnAccountError.OwnAccountError() -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnAccountResponse!
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Avatar.get -> Moderato.Modules.Identity.Contracts.OwnAvatar?
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Avatar.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Email.get -> string?
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Email.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Equals(Moderato.Modules.Identity.Contracts.OwnAccountResponse? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Fields.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.OwnProfileField!>!
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Fields.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.HasAvatars.get -> bool
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.HasAvatars.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.IsEmailVerified.get -> bool
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.IsEmailVerified.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.IsNameReadOnly.get -> bool
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.IsNameReadOnly.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Language.get -> string?
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Language.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Languages.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Logins.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.OwnLogin!>!
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Logins.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Name.get -> string!
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Name.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.OwnAccountResponse() -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Password.get -> Moderato.Modules.Identity.Contracts.OwnPasswordRules?
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Password.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.TimeZone.get -> string?
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.TimeZone.init -> void
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Version.get -> long
+Moderato.Modules.Identity.Contracts.OwnAccountResponse.Version.init -> void
+Moderato.Modules.Identity.Contracts.OwnAvatar
+Moderato.Modules.Identity.Contracts.OwnAvatar.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnAvatar!
+Moderato.Modules.Identity.Contracts.OwnAvatar.Equals(Moderato.Modules.Identity.Contracts.OwnAvatar? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnAvatar.FileId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.OwnAvatar.FileId.init -> void
+Moderato.Modules.Identity.Contracts.OwnAvatar.FileName.get -> string?
+Moderato.Modules.Identity.Contracts.OwnAvatar.FileName.init -> void
+Moderato.Modules.Identity.Contracts.OwnAvatar.OwnAvatar() -> void
+Moderato.Modules.Identity.Contracts.OwnAvatar.Size.get -> long?
+Moderato.Modules.Identity.Contracts.OwnAvatar.Size.init -> void
+Moderato.Modules.Identity.Contracts.OwnLogin
+Moderato.Modules.Identity.Contracts.OwnLogin.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnLogin!
+Moderato.Modules.Identity.Contracts.OwnLogin.Equals(Moderato.Modules.Identity.Contracts.OwnLogin? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnLogin.Name.get -> string?
+Moderato.Modules.Identity.Contracts.OwnLogin.Name.init -> void
+Moderato.Modules.Identity.Contracts.OwnLogin.OwnLogin() -> void
+Moderato.Modules.Identity.Contracts.OwnLogin.Scheme.get -> string!
+Moderato.Modules.Identity.Contracts.OwnLogin.Scheme.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnPasswordRules!
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.Equals(Moderato.Modules.Identity.Contracts.OwnPasswordRules? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsDigitRequired.get -> bool
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsDigitRequired.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsLowercaseRequired.get -> bool
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsLowercaseRequired.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsSymbolRequired.get -> bool
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsSymbolRequired.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsUppercaseRequired.get -> bool
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.IsUppercaseRequired.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.MinLength.get -> int
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.MinLength.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.MinUniqueCharacters.get -> int
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.MinUniqueCharacters.init -> void
+Moderato.Modules.Identity.Contracts.OwnPasswordRules.OwnPasswordRules() -> void
+Moderato.Modules.Identity.Contracts.OwnProfileField
+Moderato.Modules.Identity.Contracts.OwnProfileField.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnProfileField!
+Moderato.Modules.Identity.Contracts.OwnProfileField.Equals(Moderato.Modules.Identity.Contracts.OwnProfileField? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnProfileField.IsRequired.get -> bool
+Moderato.Modules.Identity.Contracts.OwnProfileField.IsRequired.init -> void
+Moderato.Modules.Identity.Contracts.OwnProfileField.Key.get -> string!
+Moderato.Modules.Identity.Contracts.OwnProfileField.Key.init -> void
+Moderato.Modules.Identity.Contracts.OwnProfileField.Label.get -> string!
+Moderato.Modules.Identity.Contracts.OwnProfileField.Label.init -> void
+Moderato.Modules.Identity.Contracts.OwnProfileField.MaxLength.get -> int
+Moderato.Modules.Identity.Contracts.OwnProfileField.MaxLength.init -> void
+Moderato.Modules.Identity.Contracts.OwnProfileField.OwnProfileField() -> void
+Moderato.Modules.Identity.Contracts.OwnProfileField.Value.get -> string?
+Moderato.Modules.Identity.Contracts.OwnProfileField.Value.init -> void
+Moderato.Modules.Identity.Contracts.PasswordLockedOutError
+Moderato.Modules.Identity.Contracts.PasswordLockedOutError.Equals(Moderato.Modules.Identity.Contracts.PasswordLockedOutError? other) -> bool
+Moderato.Modules.Identity.Contracts.PasswordLockedOutError.PasswordLockedOutError() -> void
 Moderato.Modules.Identity.Contracts.PermissionItem
 Moderato.Modules.Identity.Contracts.PermissionItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.PermissionItem!
 Moderato.Modules.Identity.Contracts.PermissionItem.Equals(Moderato.Modules.Identity.Contracts.PermissionItem? other) -> bool
@@ -107,12 +227,36 @@ Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.Equals(Moderato.Modu
 Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.Permissions.init -> void
 Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.PermissionsNotHeldError(System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
+Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError
+Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.Equals(Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError? other) -> bool
+Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.ProfileNameReadOnlyError() -> void
+Moderato.Modules.Identity.Contracts.RefusedUser
+Moderato.Modules.Identity.Contracts.RefusedUser.<Clone>$() -> Moderato.Modules.Identity.Contracts.RefusedUser!
+Moderato.Modules.Identity.Contracts.RefusedUser.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.RefusedUser.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.RefusedUser.Code.get -> string!
+Moderato.Modules.Identity.Contracts.RefusedUser.Code.init -> void
+Moderato.Modules.Identity.Contracts.RefusedUser.Detail.get -> string!
+Moderato.Modules.Identity.Contracts.RefusedUser.Detail.init -> void
+Moderato.Modules.Identity.Contracts.RefusedUser.Equals(Moderato.Modules.Identity.Contracts.RefusedUser? other) -> bool
+Moderato.Modules.Identity.Contracts.RefusedUser.RefusedUser() -> void
 Moderato.Modules.Identity.Contracts.RoleDisabledError
 Moderato.Modules.Identity.Contracts.RoleDisabledError.Deconstruct(out string! Role) -> void
 Moderato.Modules.Identity.Contracts.RoleDisabledError.Equals(Moderato.Modules.Identity.Contracts.RoleDisabledError? other) -> bool
 Moderato.Modules.Identity.Contracts.RoleDisabledError.Role.get -> string!
 Moderato.Modules.Identity.Contracts.RoleDisabledError.Role.init -> void
 Moderato.Modules.Identity.Contracts.RoleDisabledError.RoleDisabledError(string! Role) -> void
+Moderato.Modules.Identity.Contracts.RoleGrant
+Moderato.Modules.Identity.Contracts.RoleGrant.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleGrant!
+Moderato.Modules.Identity.Contracts.RoleGrant.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Permissions, out Moderato.Units.Primitives.UnitId? UnitId, out bool IsInherited) -> void
+Moderato.Modules.Identity.Contracts.RoleGrant.Equals(Moderato.Modules.Identity.Contracts.RoleGrant? other) -> bool
+Moderato.Modules.Identity.Contracts.RoleGrant.IsInherited.get -> bool
+Moderato.Modules.Identity.Contracts.RoleGrant.IsInherited.init -> void
+Moderato.Modules.Identity.Contracts.RoleGrant.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.Contracts.RoleGrant.Permissions.init -> void
+Moderato.Modules.Identity.Contracts.RoleGrant.RoleGrant(System.Collections.Generic.IReadOnlyList<string!>! Permissions, Moderato.Units.Primitives.UnitId? UnitId, bool IsInherited = true) -> void
+Moderato.Modules.Identity.Contracts.RoleGrant.UnitId.get -> Moderato.Units.Primitives.UnitId?
+Moderato.Modules.Identity.Contracts.RoleGrant.UnitId.init -> void
 Moderato.Modules.Identity.Contracts.RoleLevelError
 Moderato.Modules.Identity.Contracts.RoleLevelError.Deconstruct(out string! Role) -> void
 Moderato.Modules.Identity.Contracts.RoleLevelError.Equals(Moderato.Modules.Identity.Contracts.RoleLevelError? other) -> bool
@@ -145,6 +289,14 @@ Moderato.Modules.Identity.Contracts.RoleNotStaticError.Equals(Moderato.Modules.I
 Moderato.Modules.Identity.Contracts.RoleNotStaticError.Role.get -> string!
 Moderato.Modules.Identity.Contracts.RoleNotStaticError.Role.init -> void
 Moderato.Modules.Identity.Contracts.RoleNotStaticError.RoleNotStaticError(string! Role) -> void
+Moderato.Modules.Identity.Contracts.RoleOption
+Moderato.Modules.Identity.Contracts.RoleOption.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleOption!
+Moderato.Modules.Identity.Contracts.RoleOption.Equals(Moderato.Modules.Identity.Contracts.RoleOption? other) -> bool
+Moderato.Modules.Identity.Contracts.RoleOption.Name.get -> string!
+Moderato.Modules.Identity.Contracts.RoleOption.Name.init -> void
+Moderato.Modules.Identity.Contracts.RoleOption.Role.get -> string!
+Moderato.Modules.Identity.Contracts.RoleOption.Role.init -> void
+Moderato.Modules.Identity.Contracts.RoleOption.RoleOption() -> void
 Moderato.Modules.Identity.Contracts.RoleResponse
 Moderato.Modules.Identity.Contracts.RoleResponse.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleResponse!
 Moderato.Modules.Identity.Contracts.RoleResponse.Description.get -> string?
@@ -158,6 +310,8 @@ Moderato.Modules.Identity.Contracts.RoleResponse.IsDefault.get -> bool
 Moderato.Modules.Identity.Contracts.RoleResponse.IsDefault.init -> void
 Moderato.Modules.Identity.Contracts.RoleResponse.IsDisabled.get -> bool
 Moderato.Modules.Identity.Contracts.RoleResponse.IsDisabled.init -> void
+Moderato.Modules.Identity.Contracts.RoleResponse.IsInherited.get -> bool
+Moderato.Modules.Identity.Contracts.RoleResponse.IsInherited.init -> void
 Moderato.Modules.Identity.Contracts.RoleResponse.IsStatic.get -> bool
 Moderato.Modules.Identity.Contracts.RoleResponse.IsStatic.init -> void
 Moderato.Modules.Identity.Contracts.RoleResponse.Name.get -> string!
@@ -171,6 +325,18 @@ Moderato.Modules.Identity.Contracts.RoleResponse.Users.get -> int
 Moderato.Modules.Identity.Contracts.RoleResponse.Users.init -> void
 Moderato.Modules.Identity.Contracts.RoleResponse.Version.get -> long
 Moderato.Modules.Identity.Contracts.RoleResponse.Version.init -> void
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest!
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Equals(Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest? other) -> bool
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Fields.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>!
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Fields.init -> void
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Language.get -> string?
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Language.init -> void
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Name.get -> string!
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Name.init -> void
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.SaveOwnProfileRequest() -> void
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.TimeZone.get -> string?
+Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.TimeZone.init -> void
 Moderato.Modules.Identity.Contracts.SaveRoleRequest
 Moderato.Modules.Identity.Contracts.SaveRoleRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.SaveRoleRequest!
 Moderato.Modules.Identity.Contracts.SaveRoleRequest.Description.get -> string?
@@ -181,6 +347,12 @@ Moderato.Modules.Identity.Contracts.SaveRoleRequest.Name.init -> void
 Moderato.Modules.Identity.Contracts.SaveRoleRequest.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Modules.Identity.Contracts.SaveRoleRequest.Permissions.init -> void
 Moderato.Modules.Identity.Contracts.SaveRoleRequest.SaveRoleRequest() -> void
+Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest
+Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest!
+Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.Equals(Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest? other) -> bool
+Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.FileId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.FileId.init -> void
+Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.SetOwnAvatarRequest() -> void
 Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError
 Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Deconstruct(out string! Role) -> void
 Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Equals(Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? other) -> bool
@@ -193,27 +365,117 @@ Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError(
 Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError(Moderato.Modules.Identity.Contracts.UserNotFoundError! value) -> void
 Moderato.Modules.Identity.Contracts.SwitchTenantUserError.SwitchTenantUserError(Moderato.Results.ConcurrencyConflictError! value) -> void
 Moderato.Modules.Identity.Contracts.SwitchTenantUserError.Value.get -> object?
+Moderato.Modules.Identity.Contracts.SwitchUsersRequest
+Moderato.Modules.Identity.Contracts.SwitchUsersRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.SwitchUsersRequest!
+Moderato.Modules.Identity.Contracts.SwitchUsersRequest.AppUserIds.get -> System.Collections.Generic.IReadOnlyList<System.Guid>!
+Moderato.Modules.Identity.Contracts.SwitchUsersRequest.AppUserIds.init -> void
+Moderato.Modules.Identity.Contracts.SwitchUsersRequest.Equals(Moderato.Modules.Identity.Contracts.SwitchUsersRequest? other) -> bool
+Moderato.Modules.Identity.Contracts.SwitchUsersRequest.SwitchUsersRequest() -> void
+Moderato.Modules.Identity.Contracts.SwitchUsersResponse
+Moderato.Modules.Identity.Contracts.SwitchUsersResponse.<Clone>$() -> Moderato.Modules.Identity.Contracts.SwitchUsersResponse!
+Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Equals(Moderato.Modules.Identity.Contracts.SwitchUsersResponse? other) -> bool
+Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Refused.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RefusedUser!>!
+Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Refused.init -> void
+Moderato.Modules.Identity.Contracts.SwitchUsersResponse.SwitchUsersResponse() -> void
 Moderato.Modules.Identity.Contracts.TooManyRolesError
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Deconstruct(out int Maximum) -> void
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(Moderato.Modules.Identity.Contracts.TooManyRolesError? other) -> bool
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Maximum.get -> int
 Moderato.Modules.Identity.Contracts.TooManyRolesError.Maximum.init -> void
 Moderato.Modules.Identity.Contracts.TooManyRolesError.TooManyRolesError(int Maximum) -> void
+Moderato.Modules.Identity.Contracts.UnchangedPasswordError
+Moderato.Modules.Identity.Contracts.UnchangedPasswordError.Equals(Moderato.Modules.Identity.Contracts.UnchangedPasswordError? other) -> bool
+Moderato.Modules.Identity.Contracts.UnchangedPasswordError.UnchangedPasswordError() -> void
+Moderato.Modules.Identity.Contracts.UnitMemberItem
+Moderato.Modules.Identity.Contracts.UnitMemberItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnitMemberItem!
+Moderato.Modules.Identity.Contracts.UnitMemberItem.DisplayName.get -> string!
+Moderato.Modules.Identity.Contracts.UnitMemberItem.DisplayName.init -> void
+Moderato.Modules.Identity.Contracts.UnitMemberItem.Email.get -> string?
+Moderato.Modules.Identity.Contracts.UnitMemberItem.Email.init -> void
+Moderato.Modules.Identity.Contracts.UnitMemberItem.Equals(Moderato.Modules.Identity.Contracts.UnitMemberItem? other) -> bool
+Moderato.Modules.Identity.Contracts.UnitMemberItem.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.UserRoleItem!>!
+Moderato.Modules.Identity.Contracts.UnitMemberItem.Roles.init -> void
+Moderato.Modules.Identity.Contracts.UnitMemberItem.UnitMemberItem() -> void
+Moderato.Modules.Identity.Contracts.UnitMemberItem.UserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.UnitMemberItem.UserId.init -> void
+Moderato.Modules.Identity.Contracts.UnknownLanguageError
+Moderato.Modules.Identity.Contracts.UnknownLanguageError.Deconstruct(out string! Language) -> void
+Moderato.Modules.Identity.Contracts.UnknownLanguageError.Equals(Moderato.Modules.Identity.Contracts.UnknownLanguageError? other) -> bool
+Moderato.Modules.Identity.Contracts.UnknownLanguageError.Language.get -> string!
+Moderato.Modules.Identity.Contracts.UnknownLanguageError.Language.init -> void
+Moderato.Modules.Identity.Contracts.UnknownLanguageError.UnknownLanguageError(string! Language) -> void
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Equals(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? other) -> bool
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Permissions.init -> void
 Moderato.Modules.Identity.Contracts.UnknownPermissionsError.UnknownPermissionsError(System.Collections.Generic.IReadOnlyList<string!>! Permissions) -> void
+Moderato.Modules.Identity.Contracts.UnknownTimeZoneError
+Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.Deconstruct(out string! TimeZone) -> void
+Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.Equals(Moderato.Modules.Identity.Contracts.UnknownTimeZoneError? other) -> bool
+Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.TimeZone.get -> string!
+Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.TimeZone.init -> void
+Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.UnknownTimeZoneError(string! TimeZone) -> void
 Moderato.Modules.Identity.Contracts.UserAccess
 Moderato.Modules.Identity.Contracts.UserAccess.Has(string! permission) -> bool
+Moderato.Modules.Identity.Contracts.UserAccess.Has(string! permission, Moderato.Units.Primitives.UnitId unitId) -> bool
 Moderato.Modules.Identity.Contracts.UserAccess.HasOnAnyLevel(string! permission) -> bool
+Moderato.Modules.Identity.Contracts.UserAccess.UnitsWith(string! permission) -> Moderato.Units.Abstractions.VisibleUnits!
+Moderato.Modules.Identity.Contracts.UserAccess.UserAccess(System.Collections.Generic.IReadOnlyCollection<Moderato.Modules.Identity.Contracts.RoleGrant!>! grants, Moderato.Units.Abstractions.UnitTree! units) -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse
+Moderato.Modules.Identity.Contracts.UserAccessResponse.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserAccessResponse!
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanDisable.get -> bool
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanDisable.init -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanEnable.get -> bool
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanEnable.init -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.get -> bool
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.init -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse.Equals(Moderato.Modules.Identity.Contracts.UserAccessResponse? other) -> bool
+Moderato.Modules.Identity.Contracts.UserAccessResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RoleOption!>!
+Moderato.Modules.Identity.Contracts.UserAccessResponse.Roles.init -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse.UserAccessResponse() -> void
+Moderato.Modules.Identity.Contracts.UserListItem
+Moderato.Modules.Identity.Contracts.UserListItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserListItem!
+Moderato.Modules.Identity.Contracts.UserListItem.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.UserListItem.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.UserListItem.DisplayName.get -> string!
+Moderato.Modules.Identity.Contracts.UserListItem.DisplayName.init -> void
+Moderato.Modules.Identity.Contracts.UserListItem.Equals(Moderato.Modules.Identity.Contracts.UserListItem? other) -> bool
+Moderato.Modules.Identity.Contracts.UserListItem.IsEnabled.get -> bool
+Moderato.Modules.Identity.Contracts.UserListItem.IsEnabled.init -> void
+Moderato.Modules.Identity.Contracts.UserListItem.LastSignInAt.get -> System.DateTimeOffset?
+Moderato.Modules.Identity.Contracts.UserListItem.LastSignInAt.init -> void
+Moderato.Modules.Identity.Contracts.UserListItem.UserListItem() -> void
 Moderato.Modules.Identity.Contracts.UserNotFoundError
 Moderato.Modules.Identity.Contracts.UserNotFoundError.AppUserId.get -> System.Guid
 Moderato.Modules.Identity.Contracts.UserNotFoundError.AppUserId.init -> void
 Moderato.Modules.Identity.Contracts.UserNotFoundError.Deconstruct(out System.Guid AppUserId) -> void
 Moderato.Modules.Identity.Contracts.UserNotFoundError.Equals(Moderato.Modules.Identity.Contracts.UserNotFoundError? other) -> bool
 Moderato.Modules.Identity.Contracts.UserNotFoundError.UserNotFoundError(System.Guid AppUserId) -> void
+Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError
+Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Deconstruct(out System.Guid AppUserId) -> void
+Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Equals(Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? other) -> bool
+Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.UserOnOtherUnitsError(System.Guid AppUserId) -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails
+Moderato.Modules.Identity.Contracts.UserProfileDetails.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserProfileDetails!
+Moderato.Modules.Identity.Contracts.UserProfileDetails.AppUserId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.UserProfileDetails.AppUserId.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Email.get -> string?
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Email.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Equals(Moderato.Modules.Identity.Contracts.UserProfileDetails? other) -> bool
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Fields.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Fields.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.IsEmailVerified.get -> bool
+Moderato.Modules.Identity.Contracts.UserProfileDetails.IsEmailVerified.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Language.get -> string?
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Language.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Name.get -> string!
+Moderato.Modules.Identity.Contracts.UserProfileDetails.Name.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.TimeZone.get -> string?
+Moderato.Modules.Identity.Contracts.UserProfileDetails.TimeZone.init -> void
+Moderato.Modules.Identity.Contracts.UserProfileDetails.UserProfileDetails() -> void
 Moderato.Modules.Identity.Contracts.UserRoleItem
 Moderato.Modules.Identity.Contracts.UserRoleItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserRoleItem!
 Moderato.Modules.Identity.Contracts.UserRoleItem.Equals(Moderato.Modules.Identity.Contracts.UserRoleItem? other) -> bool
@@ -230,6 +492,61 @@ Moderato.Modules.Identity.Contracts.UserRolesResponse.Equals(Moderato.Modules.Id
 Moderato.Modules.Identity.Contracts.UserRolesResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.UserRoleItem!>!
 Moderato.Modules.Identity.Contracts.UserRolesResponse.Roles.init -> void
 Moderato.Modules.Identity.Contracts.UserRolesResponse.UserRolesResponse() -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem
+Moderato.Modules.Identity.Contracts.UserSessionItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserSessionItem!
+Moderato.Modules.Identity.Contracts.UserSessionItem.Equals(Moderato.Modules.Identity.Contracts.UserSessionItem? other) -> bool
+Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.get -> string?
+Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.get -> bool
+Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.get -> string!
+Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.SignedInAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.Contracts.UserSessionItem.SignedInAt.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserAgent.get -> string?
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserAgent.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionId.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionItem() -> void
+Moderato.Modules.Identity.Contracts.UserSort
+Moderato.Modules.Identity.Contracts.UserSort.LastSignIn = 1 -> Moderato.Modules.Identity.Contracts.UserSort
+Moderato.Modules.Identity.Contracts.UserSort.Name = 0 -> Moderato.Modules.Identity.Contracts.UserSort
+Moderato.Modules.Identity.Contracts.UsersQuery
+Moderato.Modules.Identity.Contracts.UsersQuery.Direction.get -> Moderato.Contracts.SortDirection
+Moderato.Modules.Identity.Contracts.UsersQuery.Direction.init -> void
+Moderato.Modules.Identity.Contracts.UsersQuery.Equals(Moderato.Modules.Identity.Contracts.UsersQuery? other) -> bool
+Moderato.Modules.Identity.Contracts.UsersQuery.IsEnabled.get -> bool?
+Moderato.Modules.Identity.Contracts.UsersQuery.IsEnabled.init -> void
+Moderato.Modules.Identity.Contracts.UsersQuery.LastSignIn.get -> Moderato.Modules.Identity.Contracts.LastSignIn?
+Moderato.Modules.Identity.Contracts.UsersQuery.LastSignIn.init -> void
+Moderato.Modules.Identity.Contracts.UsersQuery.Role.get -> string?
+Moderato.Modules.Identity.Contracts.UsersQuery.Role.init -> void
+Moderato.Modules.Identity.Contracts.UsersQuery.Search.get -> string?
+Moderato.Modules.Identity.Contracts.UsersQuery.Search.init -> void
+Moderato.Modules.Identity.Contracts.UsersQuery.Sort.get -> Moderato.Modules.Identity.Contracts.UserSort
+Moderato.Modules.Identity.Contracts.UsersQuery.Sort.init -> void
+Moderato.Modules.Identity.Contracts.UsersQuery.UsersQuery() -> void
+Moderato.Modules.Identity.Contracts.WrongPasswordError
+Moderato.Modules.Identity.Contracts.WrongPasswordError.Equals(Moderato.Modules.Identity.Contracts.WrongPasswordError? other) -> bool
+Moderato.Modules.Identity.Contracts.WrongPasswordError.WrongPasswordError() -> void
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RoleAssignmentsAssign = "identity.role-assignments.assign" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RoleAssignmentsRead = "identity.role-assignments.read" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RoleAssignmentsRemove = "identity.role-assignments.remove" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesCopy = "identity.roles.copy" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesCreate = "identity.roles.create" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesDelete = "identity.roles.delete" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesDisable = "identity.roles.disable" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesEdit = "identity.roles.edit" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesEnable = "identity.roles.enable" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesRead = "identity.roles.read" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.RolesSetDefault = "identity.roles.set-default" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsEnd = "identity.sessions.end" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsRead = "identity.sessions.read" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersDisable = "identity.users.disable" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersEnable = "identity.users.enable" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersRead = "identity.users.read" -> string!
 override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.ToString() -> string!
@@ -239,6 +556,9 @@ override Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent
 override Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.CopyRoleRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.CopyRoleRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.CopyRoleRequest.ToString() -> string!
@@ -249,10 +569,26 @@ override Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.<Clone
 override Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.<Clone>$() -> Moderato.Modules.Identity.Contracts.InvalidAdminEmailError!
+override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.<Clone>$() -> Moderato.Modules.Identity.Contracts.InvalidProfileFieldError!
+override Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.InvalidProfileNameError.<Clone>$() -> Moderato.Modules.Identity.Contracts.InvalidProfileNameError!
+override Moderato.Modules.Identity.Contracts.InvalidProfileNameError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.InvalidProfileNameError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.InvalidProfileNameError.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.InvalidRoleNameError.<Clone>$() -> Moderato.Modules.Identity.Contracts.InvalidRoleNameError!
 override Moderato.Modules.Identity.Contracts.InvalidRoleNameError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.InvalidRoleNameError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.InvalidRoleNameError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.LastTenantAdminError.<Clone>$() -> Moderato.Modules.Identity.Contracts.LastTenantAdminError!
+override Moderato.Modules.Identity.Contracts.LastTenantAdminError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.LastTenantAdminError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.LastTenantAdminError.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.ToString() -> string!
@@ -262,6 +598,37 @@ override Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.ToStri
 override Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.<Clone>$() -> Moderato.Modules.Identity.Contracts.NewPasswordRefusedError!
+override Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.NoPasswordError.<Clone>$() -> Moderato.Modules.Identity.Contracts.NoPasswordError!
+override Moderato.Modules.Identity.Contracts.NoPasswordError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.NoPasswordError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.NoPasswordError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.OwnAccountError.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnAccountError!
+override Moderato.Modules.Identity.Contracts.OwnAccountError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.OwnAccountError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.OwnAccountError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.OwnAccountResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.OwnAccountResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.OwnAccountResponse.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.OwnAvatar.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.OwnAvatar.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.OwnAvatar.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.OwnLogin.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.OwnLogin.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.OwnLogin.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.OwnPasswordRules.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.OwnPasswordRules.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.OwnPasswordRules.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.OwnProfileField.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.OwnProfileField.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.OwnProfileField.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.PasswordLockedOutError.<Clone>$() -> Moderato.Modules.Identity.Contracts.PasswordLockedOutError!
+override Moderato.Modules.Identity.Contracts.PasswordLockedOutError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.PasswordLockedOutError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.PasswordLockedOutError.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.PermissionItem.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.PermissionItem.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.PermissionItem.ToString() -> string!
@@ -272,10 +639,20 @@ override Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.<Clone>$() 
 override Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.<Clone>$() -> Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError!
+override Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.RefusedUser.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.RefusedUser.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.RefusedUser.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.RoleDisabledError.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleDisabledError!
 override Moderato.Modules.Identity.Contracts.RoleDisabledError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.RoleDisabledError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.RoleDisabledError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.RoleGrant.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.RoleGrant.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.RoleGrant.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.RoleLevelError.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleLevelError!
 override Moderato.Modules.Identity.Contracts.RoleLevelError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.RoleLevelError.GetHashCode() -> int
@@ -295,37 +672,100 @@ override Moderato.Modules.Identity.Contracts.RoleNotStaticError.<Clone>$() -> Mo
 override Moderato.Modules.Identity.Contracts.RoleNotStaticError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.RoleNotStaticError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.RoleNotStaticError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.RoleOption.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.RoleOption.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.RoleOption.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.RoleResponse.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.RoleResponse.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.RoleResponse.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.SaveRoleRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.SaveRoleRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.SaveRoleRequest.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.<Clone>$() -> Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError!
 override Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.SwitchUsersRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.SwitchUsersRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.SwitchUsersRequest.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.SwitchUsersResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.SwitchUsersResponse.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.<Clone>$() -> Moderato.Modules.Identity.Contracts.TooManyRolesError!
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.TooManyRolesError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UnchangedPasswordError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnchangedPasswordError!
+override Moderato.Modules.Identity.Contracts.UnchangedPasswordError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UnchangedPasswordError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UnchangedPasswordError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UnitMemberItem.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UnitMemberItem.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UnitMemberItem.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UnknownLanguageError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnknownLanguageError!
+override Moderato.Modules.Identity.Contracts.UnknownLanguageError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UnknownLanguageError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UnknownLanguageError.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnknownPermissionsError!
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.UnknownPermissionsError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnknownTimeZoneError!
+override Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UserAccessResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UserAccessResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UserAccessResponse.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UserListItem.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UserListItem.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UserListItem.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.UserNotFoundError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserNotFoundError!
 override Moderato.Modules.Identity.Contracts.UserNotFoundError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.UserNotFoundError.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.UserNotFoundError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError!
+override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UserProfileDetails.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UserProfileDetails.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UserProfileDetails.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.UserRoleItem.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.UserRoleItem.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.UserRoleItem.ToString() -> string!
 override Moderato.Modules.Identity.Contracts.UserRolesResponse.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.UserRolesResponse.GetHashCode() -> int
 override Moderato.Modules.Identity.Contracts.UserRolesResponse.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UserSessionItem.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UserSessionItem.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UserSessionItem.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.UsersQuery.<Clone>$() -> Moderato.Modules.Identity.Contracts.UsersQuery!
+override Moderato.Modules.Identity.Contracts.UsersQuery.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UsersQuery.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UsersQuery.ToString() -> string!
+override Moderato.Modules.Identity.Contracts.WrongPasswordError.<Clone>$() -> Moderato.Modules.Identity.Contracts.WrongPasswordError!
+override Moderato.Modules.Identity.Contracts.WrongPasswordError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.WrongPasswordError.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.WrongPasswordError.ToString() -> string!
 override sealed Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.Equals(Moderato.Results.StateConflictError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.InvalidProfileNameError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.InvalidRoleNameError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.LastTenantAdminError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.NoPasswordError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.OwnAccountError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.PasswordLockedOutError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.RoleDisabledError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.RoleLevelError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.RoleNameTakenError.Equals(Moderato.Results.StateConflictError? other) -> bool
@@ -333,8 +773,14 @@ override sealed Moderato.Modules.Identity.Contracts.RoleNotFoundError.Equals(Mod
 override sealed Moderato.Modules.Identity.Contracts.RoleNotStaticError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.Equals(Moderato.Results.RuleViolationError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.TooManyRolesError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.UnchangedPasswordError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.UnknownLanguageError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.UnknownPermissionsError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Modules.Identity.Contracts.UserNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.UsersQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
+override sealed Moderato.Modules.Identity.Contracts.WrongPasswordError.Equals(Moderato.Results.InvalidError? other) -> bool
 static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.MessageType.get -> string!
 static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? right) -> bool
 static Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent? right) -> bool
@@ -344,6 +790,8 @@ static Moderato.Modules.Identity.Contracts.AppUserRolesChangedIntegrationEvent.o
 static Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.MessageType.get -> string!
 static Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? right) -> bool
 static Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.AppUsersMergedIntegrationEvent? right) -> bool
+static Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.operator !=(Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest? left, Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest.operator ==(Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest? left, Moderato.Modules.Identity.Contracts.ChangeOwnPasswordRequest? right) -> bool
 static Moderato.Modules.Identity.Contracts.CopyRoleRequest.operator !=(Moderato.Modules.Identity.Contracts.CopyRoleRequest? left, Moderato.Modules.Identity.Contracts.CopyRoleRequest? right) -> bool
 static Moderato.Modules.Identity.Contracts.CopyRoleRequest.operator ==(Moderato.Modules.Identity.Contracts.CopyRoleRequest? left, Moderato.Modules.Identity.Contracts.CopyRoleRequest? right) -> bool
 static Moderato.Modules.Identity.Contracts.DefaultRolePreviewResponse.operator !=(Moderato.Modules.Identity.Contracts.DefaultRolePreviewResponse? left, Moderato.Modules.Identity.Contracts.DefaultRolePreviewResponse? right) -> bool
@@ -351,8 +799,16 @@ static Moderato.Modules.Identity.Contracts.DefaultRolePreviewResponse.operator =
 static Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.operator !=(Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError? left, Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError? right) -> bool
 static Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError.operator ==(Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError? left, Moderato.Modules.Identity.Contracts.DefaultRoleUsersChangedError? right) -> bool
 static Moderato.Modules.Identity.Contracts.IdentityPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.operator !=(Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? left, Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? right) -> bool
+static Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.operator ==(Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? left, Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? right) -> bool
+static Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.operator !=(Moderato.Modules.Identity.Contracts.InvalidProfileFieldError? left, Moderato.Modules.Identity.Contracts.InvalidProfileFieldError? right) -> bool
+static Moderato.Modules.Identity.Contracts.InvalidProfileFieldError.operator ==(Moderato.Modules.Identity.Contracts.InvalidProfileFieldError? left, Moderato.Modules.Identity.Contracts.InvalidProfileFieldError? right) -> bool
+static Moderato.Modules.Identity.Contracts.InvalidProfileNameError.operator !=(Moderato.Modules.Identity.Contracts.InvalidProfileNameError? left, Moderato.Modules.Identity.Contracts.InvalidProfileNameError? right) -> bool
+static Moderato.Modules.Identity.Contracts.InvalidProfileNameError.operator ==(Moderato.Modules.Identity.Contracts.InvalidProfileNameError? left, Moderato.Modules.Identity.Contracts.InvalidProfileNameError? right) -> bool
 static Moderato.Modules.Identity.Contracts.InvalidRoleNameError.operator !=(Moderato.Modules.Identity.Contracts.InvalidRoleNameError? left, Moderato.Modules.Identity.Contracts.InvalidRoleNameError? right) -> bool
 static Moderato.Modules.Identity.Contracts.InvalidRoleNameError.operator ==(Moderato.Modules.Identity.Contracts.InvalidRoleNameError? left, Moderato.Modules.Identity.Contracts.InvalidRoleNameError? right) -> bool
+static Moderato.Modules.Identity.Contracts.LastTenantAdminError.operator !=(Moderato.Modules.Identity.Contracts.LastTenantAdminError? left, Moderato.Modules.Identity.Contracts.LastTenantAdminError? right) -> bool
+static Moderato.Modules.Identity.Contracts.LastTenantAdminError.operator ==(Moderato.Modules.Identity.Contracts.LastTenantAdminError? left, Moderato.Modules.Identity.Contracts.LastTenantAdminError? right) -> bool
 static Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.MessageType.get -> string!
 static Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.operator !=(Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? right) -> bool
 static Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginAddedIntegrationEvent? right) -> bool
@@ -361,14 +817,38 @@ static Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.operator
 static Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent.operator ==(Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? left, Moderato.Modules.Identity.Contracts.LoginRemovedIntegrationEvent? right) -> bool
 static Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.operator !=(Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest? left, Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest? right) -> bool
 static Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest.operator ==(Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest? left, Moderato.Modules.Identity.Contracts.MakeRoleDefaultRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.operator !=(Moderato.Modules.Identity.Contracts.NewPasswordRefusedError? left, Moderato.Modules.Identity.Contracts.NewPasswordRefusedError? right) -> bool
+static Moderato.Modules.Identity.Contracts.NewPasswordRefusedError.operator ==(Moderato.Modules.Identity.Contracts.NewPasswordRefusedError? left, Moderato.Modules.Identity.Contracts.NewPasswordRefusedError? right) -> bool
+static Moderato.Modules.Identity.Contracts.NoPasswordError.operator !=(Moderato.Modules.Identity.Contracts.NoPasswordError? left, Moderato.Modules.Identity.Contracts.NoPasswordError? right) -> bool
+static Moderato.Modules.Identity.Contracts.NoPasswordError.operator ==(Moderato.Modules.Identity.Contracts.NoPasswordError? left, Moderato.Modules.Identity.Contracts.NoPasswordError? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnAccountError.operator !=(Moderato.Modules.Identity.Contracts.OwnAccountError? left, Moderato.Modules.Identity.Contracts.OwnAccountError? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnAccountError.operator ==(Moderato.Modules.Identity.Contracts.OwnAccountError? left, Moderato.Modules.Identity.Contracts.OwnAccountError? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnAccountResponse.operator !=(Moderato.Modules.Identity.Contracts.OwnAccountResponse? left, Moderato.Modules.Identity.Contracts.OwnAccountResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnAccountResponse.operator ==(Moderato.Modules.Identity.Contracts.OwnAccountResponse? left, Moderato.Modules.Identity.Contracts.OwnAccountResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnAvatar.operator !=(Moderato.Modules.Identity.Contracts.OwnAvatar? left, Moderato.Modules.Identity.Contracts.OwnAvatar? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnAvatar.operator ==(Moderato.Modules.Identity.Contracts.OwnAvatar? left, Moderato.Modules.Identity.Contracts.OwnAvatar? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnLogin.operator !=(Moderato.Modules.Identity.Contracts.OwnLogin? left, Moderato.Modules.Identity.Contracts.OwnLogin? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnLogin.operator ==(Moderato.Modules.Identity.Contracts.OwnLogin? left, Moderato.Modules.Identity.Contracts.OwnLogin? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnPasswordRules.operator !=(Moderato.Modules.Identity.Contracts.OwnPasswordRules? left, Moderato.Modules.Identity.Contracts.OwnPasswordRules? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnPasswordRules.operator ==(Moderato.Modules.Identity.Contracts.OwnPasswordRules? left, Moderato.Modules.Identity.Contracts.OwnPasswordRules? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnProfileField.operator !=(Moderato.Modules.Identity.Contracts.OwnProfileField? left, Moderato.Modules.Identity.Contracts.OwnProfileField? right) -> bool
+static Moderato.Modules.Identity.Contracts.OwnProfileField.operator ==(Moderato.Modules.Identity.Contracts.OwnProfileField? left, Moderato.Modules.Identity.Contracts.OwnProfileField? right) -> bool
+static Moderato.Modules.Identity.Contracts.PasswordLockedOutError.operator !=(Moderato.Modules.Identity.Contracts.PasswordLockedOutError? left, Moderato.Modules.Identity.Contracts.PasswordLockedOutError? right) -> bool
+static Moderato.Modules.Identity.Contracts.PasswordLockedOutError.operator ==(Moderato.Modules.Identity.Contracts.PasswordLockedOutError? left, Moderato.Modules.Identity.Contracts.PasswordLockedOutError? right) -> bool
 static Moderato.Modules.Identity.Contracts.PermissionItem.operator !=(Moderato.Modules.Identity.Contracts.PermissionItem? left, Moderato.Modules.Identity.Contracts.PermissionItem? right) -> bool
 static Moderato.Modules.Identity.Contracts.PermissionItem.operator ==(Moderato.Modules.Identity.Contracts.PermissionItem? left, Moderato.Modules.Identity.Contracts.PermissionItem? right) -> bool
 static Moderato.Modules.Identity.Contracts.PermissionListResponse.operator !=(Moderato.Modules.Identity.Contracts.PermissionListResponse? left, Moderato.Modules.Identity.Contracts.PermissionListResponse? right) -> bool
 static Moderato.Modules.Identity.Contracts.PermissionListResponse.operator ==(Moderato.Modules.Identity.Contracts.PermissionListResponse? left, Moderato.Modules.Identity.Contracts.PermissionListResponse? right) -> bool
 static Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.operator !=(Moderato.Modules.Identity.Contracts.PermissionsNotHeldError? left, Moderato.Modules.Identity.Contracts.PermissionsNotHeldError? right) -> bool
 static Moderato.Modules.Identity.Contracts.PermissionsNotHeldError.operator ==(Moderato.Modules.Identity.Contracts.PermissionsNotHeldError? left, Moderato.Modules.Identity.Contracts.PermissionsNotHeldError? right) -> bool
+static Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.operator !=(Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError? left, Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError? right) -> bool
+static Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError.operator ==(Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError? left, Moderato.Modules.Identity.Contracts.ProfileNameReadOnlyError? right) -> bool
+static Moderato.Modules.Identity.Contracts.RefusedUser.operator !=(Moderato.Modules.Identity.Contracts.RefusedUser? left, Moderato.Modules.Identity.Contracts.RefusedUser? right) -> bool
+static Moderato.Modules.Identity.Contracts.RefusedUser.operator ==(Moderato.Modules.Identity.Contracts.RefusedUser? left, Moderato.Modules.Identity.Contracts.RefusedUser? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleDisabledError.operator !=(Moderato.Modules.Identity.Contracts.RoleDisabledError? left, Moderato.Modules.Identity.Contracts.RoleDisabledError? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleDisabledError.operator ==(Moderato.Modules.Identity.Contracts.RoleDisabledError? left, Moderato.Modules.Identity.Contracts.RoleDisabledError? right) -> bool
+static Moderato.Modules.Identity.Contracts.RoleGrant.operator !=(Moderato.Modules.Identity.Contracts.RoleGrant? left, Moderato.Modules.Identity.Contracts.RoleGrant? right) -> bool
+static Moderato.Modules.Identity.Contracts.RoleGrant.operator ==(Moderato.Modules.Identity.Contracts.RoleGrant? left, Moderato.Modules.Identity.Contracts.RoleGrant? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleLevelError.operator !=(Moderato.Modules.Identity.Contracts.RoleLevelError? left, Moderato.Modules.Identity.Contracts.RoleLevelError? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleLevelError.operator ==(Moderato.Modules.Identity.Contracts.RoleLevelError? left, Moderato.Modules.Identity.Contracts.RoleLevelError? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleListResponse.operator !=(Moderato.Modules.Identity.Contracts.RoleListResponse? left, Moderato.Modules.Identity.Contracts.RoleListResponse? right) -> bool
@@ -379,253 +859,54 @@ static Moderato.Modules.Identity.Contracts.RoleNotFoundError.operator !=(Moderat
 static Moderato.Modules.Identity.Contracts.RoleNotFoundError.operator ==(Moderato.Modules.Identity.Contracts.RoleNotFoundError? left, Moderato.Modules.Identity.Contracts.RoleNotFoundError? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleNotStaticError.operator !=(Moderato.Modules.Identity.Contracts.RoleNotStaticError? left, Moderato.Modules.Identity.Contracts.RoleNotStaticError? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleNotStaticError.operator ==(Moderato.Modules.Identity.Contracts.RoleNotStaticError? left, Moderato.Modules.Identity.Contracts.RoleNotStaticError? right) -> bool
-static Moderato.Modules.Identity.Contracts.RoleResponse.operator !=(Moderato.Modules.Identity.Contracts.RoleResponse? left, Moderato.Modules.Identity.Contracts.RoleResponse? right) -> bool
-static Moderato.Modules.Identity.Contracts.RoleResponse.operator ==(Moderato.Modules.Identity.Contracts.RoleResponse? left, Moderato.Modules.Identity.Contracts.RoleResponse? right) -> bool
-static Moderato.Modules.Identity.Contracts.SaveRoleRequest.operator !=(Moderato.Modules.Identity.Contracts.SaveRoleRequest? left, Moderato.Modules.Identity.Contracts.SaveRoleRequest? right) -> bool
-static Moderato.Modules.Identity.Contracts.SaveRoleRequest.operator ==(Moderato.Modules.Identity.Contracts.SaveRoleRequest? left, Moderato.Modules.Identity.Contracts.SaveRoleRequest? right) -> bool
-static Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.operator !=(Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? left, Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? right) -> bool
-static Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.operator ==(Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? left, Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? right) -> bool
-static Moderato.Modules.Identity.Contracts.TooManyRolesError.operator !=(Moderato.Modules.Identity.Contracts.TooManyRolesError? left, Moderato.Modules.Identity.Contracts.TooManyRolesError? right) -> bool
-static Moderato.Modules.Identity.Contracts.TooManyRolesError.operator ==(Moderato.Modules.Identity.Contracts.TooManyRolesError? left, Moderato.Modules.Identity.Contracts.TooManyRolesError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UnknownPermissionsError.operator !=(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? left, Moderato.Modules.Identity.Contracts.UnknownPermissionsError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UnknownPermissionsError.operator ==(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? left, Moderato.Modules.Identity.Contracts.UnknownPermissionsError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserNotFoundError.operator !=(Moderato.Modules.Identity.Contracts.UserNotFoundError? left, Moderato.Modules.Identity.Contracts.UserNotFoundError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserNotFoundError.operator ==(Moderato.Modules.Identity.Contracts.UserNotFoundError? left, Moderato.Modules.Identity.Contracts.UserNotFoundError? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserRoleItem.operator !=(Moderato.Modules.Identity.Contracts.UserRoleItem? left, Moderato.Modules.Identity.Contracts.UserRoleItem? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserRoleItem.operator ==(Moderato.Modules.Identity.Contracts.UserRoleItem? left, Moderato.Modules.Identity.Contracts.UserRoleItem? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserRolesResponse.operator !=(Moderato.Modules.Identity.Contracts.UserRolesResponse? left, Moderato.Modules.Identity.Contracts.UserRolesResponse? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserRolesResponse.operator ==(Moderato.Modules.Identity.Contracts.UserRolesResponse? left, Moderato.Modules.Identity.Contracts.UserRolesResponse? right) -> bool
-Moderato.Modules.Identity.Contracts.RoleGrant
-Moderato.Modules.Identity.Contracts.RoleGrant.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleGrant!
-Moderato.Modules.Identity.Contracts.RoleGrant.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Permissions, out Moderato.Units.Primitives.UnitId? UnitId, out bool IsInherited) -> void
-Moderato.Modules.Identity.Contracts.RoleGrant.Equals(Moderato.Modules.Identity.Contracts.RoleGrant? other) -> bool
-Moderato.Modules.Identity.Contracts.RoleGrant.IsInherited.get -> bool
-Moderato.Modules.Identity.Contracts.RoleGrant.IsInherited.init -> void
-Moderato.Modules.Identity.Contracts.RoleGrant.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Moderato.Modules.Identity.Contracts.RoleGrant.Permissions.init -> void
-Moderato.Modules.Identity.Contracts.RoleGrant.RoleGrant(System.Collections.Generic.IReadOnlyList<string!>! Permissions, Moderato.Units.Primitives.UnitId? UnitId, bool IsInherited = true) -> void
-Moderato.Modules.Identity.Contracts.RoleGrant.UnitId.get -> Moderato.Units.Primitives.UnitId?
-Moderato.Modules.Identity.Contracts.RoleGrant.UnitId.init -> void
-Moderato.Modules.Identity.Contracts.RoleResponse.IsInherited.get -> bool
-Moderato.Modules.Identity.Contracts.RoleResponse.IsInherited.init -> void
-Moderato.Modules.Identity.Contracts.UnitMemberItem
-Moderato.Modules.Identity.Contracts.UnitMemberItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UnitMemberItem!
-Moderato.Modules.Identity.Contracts.UnitMemberItem.DisplayName.get -> string!
-Moderato.Modules.Identity.Contracts.UnitMemberItem.DisplayName.init -> void
-Moderato.Modules.Identity.Contracts.UnitMemberItem.Email.get -> string?
-Moderato.Modules.Identity.Contracts.UnitMemberItem.Email.init -> void
-Moderato.Modules.Identity.Contracts.UnitMemberItem.Equals(Moderato.Modules.Identity.Contracts.UnitMemberItem? other) -> bool
-Moderato.Modules.Identity.Contracts.UnitMemberItem.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.UserRoleItem!>!
-Moderato.Modules.Identity.Contracts.UnitMemberItem.Roles.init -> void
-Moderato.Modules.Identity.Contracts.UnitMemberItem.UnitMemberItem() -> void
-Moderato.Modules.Identity.Contracts.UnitMemberItem.UserId.get -> System.Guid
-Moderato.Modules.Identity.Contracts.UnitMemberItem.UserId.init -> void
-Moderato.Modules.Identity.Contracts.UserAccess.Has(string! permission, Moderato.Units.Primitives.UnitId unitId) -> bool
-Moderato.Modules.Identity.Contracts.UserAccess.UnitsWith(string! permission) -> Moderato.Units.Abstractions.VisibleUnits!
-Moderato.Modules.Identity.Contracts.UserAccess.UserAccess(System.Collections.Generic.IReadOnlyCollection<Moderato.Modules.Identity.Contracts.RoleGrant!>! grants, Moderato.Units.Abstractions.UnitTree! units) -> void
-override Moderato.Modules.Identity.Contracts.RoleGrant.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.RoleGrant.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.RoleGrant.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.UnitMemberItem.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.UnitMemberItem.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UnitMemberItem.ToString() -> string!
-static Moderato.Modules.Identity.Contracts.RoleGrant.operator !=(Moderato.Modules.Identity.Contracts.RoleGrant? left, Moderato.Modules.Identity.Contracts.RoleGrant? right) -> bool
-static Moderato.Modules.Identity.Contracts.RoleGrant.operator ==(Moderato.Modules.Identity.Contracts.RoleGrant? left, Moderato.Modules.Identity.Contracts.RoleGrant? right) -> bool
-static Moderato.Modules.Identity.Contracts.UnitMemberItem.operator !=(Moderato.Modules.Identity.Contracts.UnitMemberItem? left, Moderato.Modules.Identity.Contracts.UnitMemberItem? right) -> bool
-static Moderato.Modules.Identity.Contracts.UnitMemberItem.operator ==(Moderato.Modules.Identity.Contracts.UnitMemberItem? left, Moderato.Modules.Identity.Contracts.UnitMemberItem? right) -> bool
-Moderato.Modules.Identity.Contracts.InvalidAdminEmailError
-override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.ToString() -> string!
-static Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.operator !=(Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? left, Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? right) -> bool
-static Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.operator ==(Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? left, Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? right) -> bool
-override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.Equals(object? obj) -> bool
-override sealed Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.Equals(Moderato.Results.InvalidError? other) -> bool
-Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.Equals(Moderato.Modules.Identity.Contracts.InvalidAdminEmailError? other) -> bool
-override Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.<Clone>$() -> Moderato.Modules.Identity.Contracts.InvalidAdminEmailError!
-Moderato.Modules.Identity.Contracts.LastTenantAdminError
-override Moderato.Modules.Identity.Contracts.LastTenantAdminError.ToString() -> string!
-static Moderato.Modules.Identity.Contracts.LastTenantAdminError.operator !=(Moderato.Modules.Identity.Contracts.LastTenantAdminError? left, Moderato.Modules.Identity.Contracts.LastTenantAdminError? right) -> bool
-static Moderato.Modules.Identity.Contracts.LastTenantAdminError.operator ==(Moderato.Modules.Identity.Contracts.LastTenantAdminError? left, Moderato.Modules.Identity.Contracts.LastTenantAdminError? right) -> bool
-override Moderato.Modules.Identity.Contracts.LastTenantAdminError.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.LastTenantAdminError.Equals(object? obj) -> bool
-override sealed Moderato.Modules.Identity.Contracts.LastTenantAdminError.Equals(Moderato.Results.RuleViolationError? other) -> bool
-Moderato.Modules.Identity.Contracts.LastTenantAdminError.Equals(Moderato.Modules.Identity.Contracts.LastTenantAdminError? other) -> bool
-override Moderato.Modules.Identity.Contracts.LastTenantAdminError.<Clone>$() -> Moderato.Modules.Identity.Contracts.LastTenantAdminError!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersRead = "identity.users.read" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersDisable = "identity.users.disable" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersEnable = "identity.users.enable" -> string!
-Moderato.Modules.Identity.Contracts.AddTenantAdminError
-Moderato.Modules.Identity.Contracts.AddTenantAdminError.AddTenantAdminError(Moderato.Modules.Identity.Contracts.UserNotFoundError! value) -> void
-Moderato.Modules.Identity.Contracts.AddTenantAdminError.Value.get -> object?
-Moderato.Modules.Identity.Contracts.AddTenantAdminError.AddTenantAdminError(Moderato.Modules.Identity.Contracts.TooManyRolesError! value) -> void
-Moderato.Modules.Identity.Contracts.AddTenantAdminError.AddTenantAdminError() -> void
-Moderato.Modules.Identity.Contracts.ITenantAdmins
-Moderato.Modules.Identity.Contracts.UsersQuery
-override Moderato.Modules.Identity.Contracts.UsersQuery.ToString() -> string!
-static Moderato.Modules.Identity.Contracts.UsersQuery.operator !=(Moderato.Modules.Identity.Contracts.UsersQuery? left, Moderato.Modules.Identity.Contracts.UsersQuery? right) -> bool
-static Moderato.Modules.Identity.Contracts.UsersQuery.operator ==(Moderato.Modules.Identity.Contracts.UsersQuery? left, Moderato.Modules.Identity.Contracts.UsersQuery? right) -> bool
-override Moderato.Modules.Identity.Contracts.UsersQuery.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UsersQuery.Equals(object? obj) -> bool
-override sealed Moderato.Modules.Identity.Contracts.UsersQuery.Equals(Moderato.Contracts.PageRequest? other) -> bool
-Moderato.Modules.Identity.Contracts.UsersQuery.Equals(Moderato.Modules.Identity.Contracts.UsersQuery? other) -> bool
-override Moderato.Modules.Identity.Contracts.UsersQuery.<Clone>$() -> Moderato.Modules.Identity.Contracts.UsersQuery!
-Moderato.Modules.Identity.Contracts.UsersQuery.UsersQuery() -> void
-Moderato.Modules.Identity.Contracts.UserListItem
-override Moderato.Modules.Identity.Contracts.UserListItem.ToString() -> string!
-static Moderato.Modules.Identity.Contracts.UserListItem.operator !=(Moderato.Modules.Identity.Contracts.UserListItem? left, Moderato.Modules.Identity.Contracts.UserListItem? right) -> bool
-static Moderato.Modules.Identity.Contracts.UserListItem.operator ==(Moderato.Modules.Identity.Contracts.UserListItem? left, Moderato.Modules.Identity.Contracts.UserListItem? right) -> bool
-override Moderato.Modules.Identity.Contracts.UserListItem.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UserListItem.Equals(object? obj) -> bool
-Moderato.Modules.Identity.Contracts.UserListItem.Equals(Moderato.Modules.Identity.Contracts.UserListItem? other) -> bool
-Moderato.Modules.Identity.Contracts.UserListItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserListItem!
-Moderato.Modules.Identity.Contracts.UserListItem.UserListItem() -> void
-Moderato.Modules.Identity.Contracts.UserListItem.AppUserId.get -> System.Guid
-Moderato.Modules.Identity.Contracts.UserListItem.AppUserId.init -> void
-Moderato.Modules.Identity.Contracts.UserListItem.DisplayName.get -> string!
-Moderato.Modules.Identity.Contracts.UserListItem.DisplayName.init -> void
-Moderato.Modules.Identity.Contracts.UserListItem.IsEnabled.get -> bool
-Moderato.Modules.Identity.Contracts.UserListItem.IsEnabled.init -> void
-Moderato.Modules.Identity.Contracts.UsersQuery.Search.get -> string?
-Moderato.Modules.Identity.Contracts.UsersQuery.Search.init -> void
-Moderato.Modules.Identity.Contracts.UsersQuery.IsEnabled.get -> bool?
-Moderato.Modules.Identity.Contracts.UsersQuery.IsEnabled.init -> void
-Moderato.Modules.Identity.Contracts.ITenantAdmins.AddAsync(System.Guid appUserId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.AddTenantAdminError>>!
-Moderato.Modules.Identity.Contracts.ITenantAdmins.NameFirstAsync(string! email, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Results.Result<Moderato.Modules.Identity.Contracts.InvalidAdminEmailError!>>!
-Moderato.Modules.Identity.Contracts.InvalidAdminEmailError.InvalidAdminEmailError() -> void
-Moderato.Modules.Identity.Contracts.LastTenantAdminError.LastTenantAdminError() -> void
-Moderato.Modules.Identity.Contracts.LastSignIn
-Moderato.Modules.Identity.Contracts.LastSignIn.In30Days = 1 -> Moderato.Modules.Identity.Contracts.LastSignIn
-Moderato.Modules.Identity.Contracts.LastSignIn.In7Days = 0 -> Moderato.Modules.Identity.Contracts.LastSignIn
-Moderato.Modules.Identity.Contracts.LastSignIn.Never = 3 -> Moderato.Modules.Identity.Contracts.LastSignIn
-Moderato.Modules.Identity.Contracts.LastSignIn.NotIn90Days = 2 -> Moderato.Modules.Identity.Contracts.LastSignIn
-Moderato.Modules.Identity.Contracts.OwnAccountError
-Moderato.Modules.Identity.Contracts.OwnAccountError.Equals(Moderato.Modules.Identity.Contracts.OwnAccountError? other) -> bool
-Moderato.Modules.Identity.Contracts.OwnAccountError.OwnAccountError() -> void
-Moderato.Modules.Identity.Contracts.RefusedUser
-Moderato.Modules.Identity.Contracts.RefusedUser.<Clone>$() -> Moderato.Modules.Identity.Contracts.RefusedUser!
-Moderato.Modules.Identity.Contracts.RefusedUser.AppUserId.get -> System.Guid
-Moderato.Modules.Identity.Contracts.RefusedUser.AppUserId.init -> void
-Moderato.Modules.Identity.Contracts.RefusedUser.Code.get -> string!
-Moderato.Modules.Identity.Contracts.RefusedUser.Code.init -> void
-Moderato.Modules.Identity.Contracts.RefusedUser.Detail.get -> string!
-Moderato.Modules.Identity.Contracts.RefusedUser.Detail.init -> void
-Moderato.Modules.Identity.Contracts.RefusedUser.Equals(Moderato.Modules.Identity.Contracts.RefusedUser? other) -> bool
-Moderato.Modules.Identity.Contracts.RefusedUser.RefusedUser() -> void
-Moderato.Modules.Identity.Contracts.RoleOption
-Moderato.Modules.Identity.Contracts.RoleOption.<Clone>$() -> Moderato.Modules.Identity.Contracts.RoleOption!
-Moderato.Modules.Identity.Contracts.RoleOption.Equals(Moderato.Modules.Identity.Contracts.RoleOption? other) -> bool
-Moderato.Modules.Identity.Contracts.RoleOption.Name.get -> string!
-Moderato.Modules.Identity.Contracts.RoleOption.Name.init -> void
-Moderato.Modules.Identity.Contracts.RoleOption.Role.get -> string!
-Moderato.Modules.Identity.Contracts.RoleOption.Role.init -> void
-Moderato.Modules.Identity.Contracts.RoleOption.RoleOption() -> void
-Moderato.Modules.Identity.Contracts.SwitchUsersRequest
-Moderato.Modules.Identity.Contracts.SwitchUsersRequest.<Clone>$() -> Moderato.Modules.Identity.Contracts.SwitchUsersRequest!
-Moderato.Modules.Identity.Contracts.SwitchUsersRequest.AppUserIds.get -> System.Collections.Generic.IReadOnlyList<System.Guid>!
-Moderato.Modules.Identity.Contracts.SwitchUsersRequest.AppUserIds.init -> void
-Moderato.Modules.Identity.Contracts.SwitchUsersRequest.Equals(Moderato.Modules.Identity.Contracts.SwitchUsersRequest? other) -> bool
-Moderato.Modules.Identity.Contracts.SwitchUsersRequest.SwitchUsersRequest() -> void
-Moderato.Modules.Identity.Contracts.SwitchUsersResponse
-Moderato.Modules.Identity.Contracts.SwitchUsersResponse.<Clone>$() -> Moderato.Modules.Identity.Contracts.SwitchUsersResponse!
-Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Equals(Moderato.Modules.Identity.Contracts.SwitchUsersResponse? other) -> bool
-Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Refused.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RefusedUser!>!
-Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Refused.init -> void
-Moderato.Modules.Identity.Contracts.SwitchUsersResponse.SwitchUsersResponse() -> void
-Moderato.Modules.Identity.Contracts.UserAccessResponse
-Moderato.Modules.Identity.Contracts.UserAccessResponse.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserAccessResponse!
-Moderato.Modules.Identity.Contracts.UserAccessResponse.CanDisable.get -> bool
-Moderato.Modules.Identity.Contracts.UserAccessResponse.CanDisable.init -> void
-Moderato.Modules.Identity.Contracts.UserAccessResponse.CanEnable.get -> bool
-Moderato.Modules.Identity.Contracts.UserAccessResponse.CanEnable.init -> void
-Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.get -> bool
-Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.init -> void
-Moderato.Modules.Identity.Contracts.UserAccessResponse.Equals(Moderato.Modules.Identity.Contracts.UserAccessResponse? other) -> bool
-Moderato.Modules.Identity.Contracts.UserAccessResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RoleOption!>!
-Moderato.Modules.Identity.Contracts.UserAccessResponse.Roles.init -> void
-Moderato.Modules.Identity.Contracts.UserAccessResponse.UserAccessResponse() -> void
-Moderato.Modules.Identity.Contracts.UserListItem.LastSignInAt.get -> System.DateTimeOffset?
-Moderato.Modules.Identity.Contracts.UserListItem.LastSignInAt.init -> void
-Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError
-Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.AppUserId.get -> System.Guid
-Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.AppUserId.init -> void
-Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Deconstruct(out System.Guid AppUserId) -> void
-Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Equals(Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? other) -> bool
-Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.UserOnOtherUnitsError(System.Guid AppUserId) -> void
-Moderato.Modules.Identity.Contracts.UserSort
-Moderato.Modules.Identity.Contracts.UserSort.LastSignIn = 1 -> Moderato.Modules.Identity.Contracts.UserSort
-Moderato.Modules.Identity.Contracts.UserSort.Name = 0 -> Moderato.Modules.Identity.Contracts.UserSort
-Moderato.Modules.Identity.Contracts.UsersQuery.Direction.get -> Moderato.Contracts.SortDirection
-Moderato.Modules.Identity.Contracts.UsersQuery.Direction.init -> void
-Moderato.Modules.Identity.Contracts.UsersQuery.LastSignIn.get -> Moderato.Modules.Identity.Contracts.LastSignIn?
-Moderato.Modules.Identity.Contracts.UsersQuery.LastSignIn.init -> void
-Moderato.Modules.Identity.Contracts.UsersQuery.Role.get -> string?
-Moderato.Modules.Identity.Contracts.UsersQuery.Role.init -> void
-Moderato.Modules.Identity.Contracts.UsersQuery.Sort.get -> Moderato.Modules.Identity.Contracts.UserSort
-Moderato.Modules.Identity.Contracts.UsersQuery.Sort.init -> void
-override Moderato.Modules.Identity.Contracts.OwnAccountError.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnAccountError!
-override Moderato.Modules.Identity.Contracts.OwnAccountError.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.OwnAccountError.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.OwnAccountError.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.RefusedUser.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.RefusedUser.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.RefusedUser.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.RoleOption.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.RoleOption.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.RoleOption.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.SwitchUsersRequest.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.SwitchUsersRequest.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.SwitchUsersRequest.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.SwitchUsersResponse.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.SwitchUsersResponse.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.SwitchUsersResponse.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.UserAccessResponse.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.UserAccessResponse.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UserAccessResponse.ToString() -> string!
-override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError!
-override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.ToString() -> string!
-override sealed Moderato.Modules.Identity.Contracts.OwnAccountError.Equals(Moderato.Results.RuleViolationError? other) -> bool
-override sealed Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.Equals(Moderato.Results.RuleViolationError? other) -> bool
-static Moderato.Modules.Identity.Contracts.OwnAccountError.operator !=(Moderato.Modules.Identity.Contracts.OwnAccountError? left, Moderato.Modules.Identity.Contracts.OwnAccountError? right) -> bool
-static Moderato.Modules.Identity.Contracts.OwnAccountError.operator ==(Moderato.Modules.Identity.Contracts.OwnAccountError? left, Moderato.Modules.Identity.Contracts.OwnAccountError? right) -> bool
-static Moderato.Modules.Identity.Contracts.RefusedUser.operator !=(Moderato.Modules.Identity.Contracts.RefusedUser? left, Moderato.Modules.Identity.Contracts.RefusedUser? right) -> bool
-static Moderato.Modules.Identity.Contracts.RefusedUser.operator ==(Moderato.Modules.Identity.Contracts.RefusedUser? left, Moderato.Modules.Identity.Contracts.RefusedUser? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleOption.operator !=(Moderato.Modules.Identity.Contracts.RoleOption? left, Moderato.Modules.Identity.Contracts.RoleOption? right) -> bool
 static Moderato.Modules.Identity.Contracts.RoleOption.operator ==(Moderato.Modules.Identity.Contracts.RoleOption? left, Moderato.Modules.Identity.Contracts.RoleOption? right) -> bool
+static Moderato.Modules.Identity.Contracts.RoleResponse.operator !=(Moderato.Modules.Identity.Contracts.RoleResponse? left, Moderato.Modules.Identity.Contracts.RoleResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.RoleResponse.operator ==(Moderato.Modules.Identity.Contracts.RoleResponse? left, Moderato.Modules.Identity.Contracts.RoleResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.operator !=(Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest? left, Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest.operator ==(Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest? left, Moderato.Modules.Identity.Contracts.SaveOwnProfileRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.SaveRoleRequest.operator !=(Moderato.Modules.Identity.Contracts.SaveRoleRequest? left, Moderato.Modules.Identity.Contracts.SaveRoleRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.SaveRoleRequest.operator ==(Moderato.Modules.Identity.Contracts.SaveRoleRequest? left, Moderato.Modules.Identity.Contracts.SaveRoleRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.operator !=(Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest? left, Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest.operator ==(Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest? left, Moderato.Modules.Identity.Contracts.SetOwnAvatarRequest? right) -> bool
+static Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.operator !=(Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? left, Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? right) -> bool
+static Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError.operator ==(Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? left, Moderato.Modules.Identity.Contracts.StaticRoleReadOnlyError? right) -> bool
 static Moderato.Modules.Identity.Contracts.SwitchUsersRequest.operator !=(Moderato.Modules.Identity.Contracts.SwitchUsersRequest? left, Moderato.Modules.Identity.Contracts.SwitchUsersRequest? right) -> bool
 static Moderato.Modules.Identity.Contracts.SwitchUsersRequest.operator ==(Moderato.Modules.Identity.Contracts.SwitchUsersRequest? left, Moderato.Modules.Identity.Contracts.SwitchUsersRequest? right) -> bool
 static Moderato.Modules.Identity.Contracts.SwitchUsersResponse.operator !=(Moderato.Modules.Identity.Contracts.SwitchUsersResponse? left, Moderato.Modules.Identity.Contracts.SwitchUsersResponse? right) -> bool
 static Moderato.Modules.Identity.Contracts.SwitchUsersResponse.operator ==(Moderato.Modules.Identity.Contracts.SwitchUsersResponse? left, Moderato.Modules.Identity.Contracts.SwitchUsersResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.TooManyRolesError.operator !=(Moderato.Modules.Identity.Contracts.TooManyRolesError? left, Moderato.Modules.Identity.Contracts.TooManyRolesError? right) -> bool
+static Moderato.Modules.Identity.Contracts.TooManyRolesError.operator ==(Moderato.Modules.Identity.Contracts.TooManyRolesError? left, Moderato.Modules.Identity.Contracts.TooManyRolesError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnchangedPasswordError.operator !=(Moderato.Modules.Identity.Contracts.UnchangedPasswordError? left, Moderato.Modules.Identity.Contracts.UnchangedPasswordError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnchangedPasswordError.operator ==(Moderato.Modules.Identity.Contracts.UnchangedPasswordError? left, Moderato.Modules.Identity.Contracts.UnchangedPasswordError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnitMemberItem.operator !=(Moderato.Modules.Identity.Contracts.UnitMemberItem? left, Moderato.Modules.Identity.Contracts.UnitMemberItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnitMemberItem.operator ==(Moderato.Modules.Identity.Contracts.UnitMemberItem? left, Moderato.Modules.Identity.Contracts.UnitMemberItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnknownLanguageError.operator !=(Moderato.Modules.Identity.Contracts.UnknownLanguageError? left, Moderato.Modules.Identity.Contracts.UnknownLanguageError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnknownLanguageError.operator ==(Moderato.Modules.Identity.Contracts.UnknownLanguageError? left, Moderato.Modules.Identity.Contracts.UnknownLanguageError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnknownPermissionsError.operator !=(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? left, Moderato.Modules.Identity.Contracts.UnknownPermissionsError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnknownPermissionsError.operator ==(Moderato.Modules.Identity.Contracts.UnknownPermissionsError? left, Moderato.Modules.Identity.Contracts.UnknownPermissionsError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.operator !=(Moderato.Modules.Identity.Contracts.UnknownTimeZoneError? left, Moderato.Modules.Identity.Contracts.UnknownTimeZoneError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UnknownTimeZoneError.operator ==(Moderato.Modules.Identity.Contracts.UnknownTimeZoneError? left, Moderato.Modules.Identity.Contracts.UnknownTimeZoneError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserAccessResponse.operator !=(Moderato.Modules.Identity.Contracts.UserAccessResponse? left, Moderato.Modules.Identity.Contracts.UserAccessResponse? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserAccessResponse.operator ==(Moderato.Modules.Identity.Contracts.UserAccessResponse? left, Moderato.Modules.Identity.Contracts.UserAccessResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserListItem.operator !=(Moderato.Modules.Identity.Contracts.UserListItem? left, Moderato.Modules.Identity.Contracts.UserListItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserListItem.operator ==(Moderato.Modules.Identity.Contracts.UserListItem? left, Moderato.Modules.Identity.Contracts.UserListItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserNotFoundError.operator !=(Moderato.Modules.Identity.Contracts.UserNotFoundError? left, Moderato.Modules.Identity.Contracts.UserNotFoundError? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserNotFoundError.operator ==(Moderato.Modules.Identity.Contracts.UserNotFoundError? left, Moderato.Modules.Identity.Contracts.UserNotFoundError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.operator !=(Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? left, Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.operator ==(Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? left, Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? right) -> bool
-Moderato.Modules.Identity.Contracts.UserSessionItem
-Moderato.Modules.Identity.Contracts.UserSessionItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserSessionItem!
-Moderato.Modules.Identity.Contracts.UserSessionItem.Equals(Moderato.Modules.Identity.Contracts.UserSessionItem? other) -> bool
-Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.get -> string?
-Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.get -> bool
-Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.get -> System.DateTimeOffset
-Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.get -> string!
-Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.SignedInAt.get -> System.DateTimeOffset
-Moderato.Modules.Identity.Contracts.UserSessionItem.SignedInAt.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.UserAgent.get -> string?
-Moderato.Modules.Identity.Contracts.UserSessionItem.UserAgent.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionId.get -> System.Guid
-Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionId.init -> void
-Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionItem() -> void
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsEnd = "identity.sessions.end" -> string!
-const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsRead = "identity.sessions.read" -> string!
-override Moderato.Modules.Identity.Contracts.UserSessionItem.Equals(object? obj) -> bool
-override Moderato.Modules.Identity.Contracts.UserSessionItem.GetHashCode() -> int
-override Moderato.Modules.Identity.Contracts.UserSessionItem.ToString() -> string!
+static Moderato.Modules.Identity.Contracts.UserProfileDetails.operator !=(Moderato.Modules.Identity.Contracts.UserProfileDetails? left, Moderato.Modules.Identity.Contracts.UserProfileDetails? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserProfileDetails.operator ==(Moderato.Modules.Identity.Contracts.UserProfileDetails? left, Moderato.Modules.Identity.Contracts.UserProfileDetails? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserRoleItem.operator !=(Moderato.Modules.Identity.Contracts.UserRoleItem? left, Moderato.Modules.Identity.Contracts.UserRoleItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserRoleItem.operator ==(Moderato.Modules.Identity.Contracts.UserRoleItem? left, Moderato.Modules.Identity.Contracts.UserRoleItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserRolesResponse.operator !=(Moderato.Modules.Identity.Contracts.UserRolesResponse? left, Moderato.Modules.Identity.Contracts.UserRolesResponse? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserRolesResponse.operator ==(Moderato.Modules.Identity.Contracts.UserRolesResponse? left, Moderato.Modules.Identity.Contracts.UserRolesResponse? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserSessionItem.operator !=(Moderato.Modules.Identity.Contracts.UserSessionItem? left, Moderato.Modules.Identity.Contracts.UserSessionItem? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserSessionItem.operator ==(Moderato.Modules.Identity.Contracts.UserSessionItem? left, Moderato.Modules.Identity.Contracts.UserSessionItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UsersQuery.operator !=(Moderato.Modules.Identity.Contracts.UsersQuery? left, Moderato.Modules.Identity.Contracts.UsersQuery? right) -> bool
+static Moderato.Modules.Identity.Contracts.UsersQuery.operator ==(Moderato.Modules.Identity.Contracts.UsersQuery? left, Moderato.Modules.Identity.Contracts.UsersQuery? right) -> bool
+static Moderato.Modules.Identity.Contracts.WrongPasswordError.operator !=(Moderato.Modules.Identity.Contracts.WrongPasswordError? left, Moderato.Modules.Identity.Contracts.WrongPasswordError? right) -> bool
+static Moderato.Modules.Identity.Contracts.WrongPasswordError.operator ==(Moderato.Modules.Identity.Contracts.WrongPasswordError? left, Moderato.Modules.Identity.Contracts.WrongPasswordError? right) -> bool
 Moderato.Modules.Identity.Contracts.AssignableRoleItem
 Moderato.Modules.Identity.Contracts.AssignableRoleItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.AssignableRoleItem!
 Moderato.Modules.Identity.Contracts.AssignableRoleItem.AssignableRoleItem() -> void

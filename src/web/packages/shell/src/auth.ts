@@ -21,6 +21,8 @@ export interface BffUserResponse {
   signedInSecondsAgo?: number;
   /** Seconds without activity before the screen locks; absent: never. */
   lockAfterSeconds?: number;
+  /** The language the user chose in the account; left out: the browser's. */
+  language?: string;
 }
 
 export interface User {
@@ -38,6 +40,8 @@ export interface User {
   signedInAt?: number;
   /** Seconds without activity before the screen locks; absent: never. */
   lockAfterSeconds?: number;
+  /** The language the user chose; absent: the app keeps the browser's. */
+  language?: string;
 }
 
 export interface BffAuth {
@@ -93,6 +97,7 @@ function toUser(body: unknown): User {
       ? { signedInAt: Date.now() - b.signedInSecondsAgo * 1000 }
       : {}),
     ...(typeof b.lockAfterSeconds === 'number' ? { lockAfterSeconds: b.lockAfterSeconds } : {}),
+    ...(typeof b.language === 'string' && b.language ? { language: b.language } : {}),
   };
 }
 

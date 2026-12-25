@@ -70,6 +70,23 @@ internal sealed class IdentityAppUserStore(
     public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
         ChangeAsync(user, roles, _ => { }, ct);
 
+    public ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
+        ChangeAsync(user, roles: null, row =>
+        {
+            if (profile.Name is { } name)
+            {
+                row.DisplayName = Shortened(name);
+                row.IsNameFromProvider = true;
+            }
+
+            if (profile.Email is { Length: <= StringLengths.Default } email)
+            {
+                row.Email = email;
+                row.NormalizedEmail = email.ToUpperInvariant();
+                row.EmailConfirmed = profile.IsEmailVerified;
+                row.IsEmailFromProvider = true;
+            }
+        }, ct);
     // Not a change of the user: no audit record, no new concurrency stamp.
     public async ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct)
     {
@@ -99,7 +116,7 @@ internal sealed class IdentityAppUserStore(
     // the others then find nothing left to change.
     private async ValueTask ChangeAsync(
         AppUserId user,
-        IReadOnlyList<string> roles,
+        IReadOnlyList<string>? roles,
         Action<IdentityModuleUser> change,
         CancellationToken ct)
     {
@@ -120,24 +137,30 @@ internal sealed class IdentityAppUserStore(
 
     private async Task ChangeOnceAsync(
         AppUserId user,
-        IReadOnlyList<string> roles,
+        IReadOnlyList<string>? roles,
         Action<IdentityModuleUser> change,
         CancellationToken ct)
     {
         var row = await db.Users.SingleOrDefaultAsync(u => u.Id == user.Value, ct)
             ?? throw new InvalidOperationException($"App user {user} does not exist.");
-        var stored = await db.AppUserRoles.Where(role => role.UserId == user.Value && role.UnitId == null).ToListAsync(
-            ct);
-
         change(row);
-        db.AppUserRoles.RemoveRange(stored.Where(role => !roles.Contains(role.Role, StringComparer.Ordinal)));
-        db.AppUserRoles.AddRange(
-            roles.Except(stored.Select(role => role.Role), StringComparer.Ordinal).Select(role => ToRow(user, role)));
+        if (roles is not null)
+            await ChangeRolesAsync(user, roles, ct);
+
         if (!db.ChangeTracker.HasChanges())
             return;
 
         row.ConcurrencyStamp = Guid.NewGuid().ToString();
         await db.SaveChangesAsync(ct);
+    }
+
+    private async Task ChangeRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct)
+    {
+        var stored = await db.AppUserRoles.Where(role => role.UserId == user.Value && role.UnitId == null).ToListAsync(
+            ct);
+        db.AppUserRoles.RemoveRange(stored.Where(role => !roles.Contains(role.Role, StringComparer.Ordinal)));
+        db.AppUserRoles.AddRange(
+            roles.Except(stored.Select(role => role.Role), StringComparer.Ordinal).Select(role => ToRow(user, role)));
     }
 
     private Task<Guid?> OwnerAsync(UserLoginInfo login, CancellationToken ct) =>

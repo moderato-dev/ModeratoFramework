@@ -250,10 +250,13 @@ public static class BffEndpointRouteBuilderExtensions
         var signedInAt = SessionLifetime.SignedInAt(
             context.Features.Get<IAuthenticateResultFeature>()?.AuthenticateResult?.Properties);
         var lockAfter = SessionLifetime.SettingsOf(context, user).LockAfter;
+        var profile = context.RequestServices.GetService<IBffUserProfiles>() is { } profiles
+            ? await profiles.FindAsync(sub, context.RequestAborted)
+            : null;
         return TypedResults.Ok(new BffUserResponse(
             sub,
-            user.Identity?.Name ?? sub,
-            user.FindFirst(BffClaims.Email)?.Value,
+            profile?.Name ?? user.Identity?.Name ?? sub,
+            profile?.Email ?? user.FindFirst(BffClaims.Email)?.Value,
             tenantId,
             await TenantSlugOfAsync(context, tenantId),
             [.. user.FindAll(permissions.Value.ClaimType).Select(claim => claim.Value).Order(StringComparer.Ordinal)],
@@ -263,6 +266,7 @@ public static class BffEndpointRouteBuilderExtensions
         {
             // With the header alone, the app may still name a tenant on its API calls.
             IsTenantMissing = tenantId is null && SessionTenants.IsTenantOfPage(context),
+            Language = profile?.Language,
             SignedInSecondsAgo = signedInAt is { } at ? (long)(time.GetUtcNow() - at).TotalSeconds : null,
             LockAfterSeconds = lockAfter > TimeSpan.Zero ? (long)lockAfter.TotalSeconds : null,
         });

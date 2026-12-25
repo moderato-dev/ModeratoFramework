@@ -12,6 +12,9 @@ using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
+using Moderato.Files;
+using Moderato.Files.FileSystem;
+using Moderato.Modules.Files;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
@@ -43,7 +46,7 @@ public sealed class DescribingTheApi
             + "@moderato-dev/module-identity run generate` and `pnpm format`.");
     }
 
-    // With own roles and units: every endpoint the module can have.
+    // With own roles, units and avatars: every endpoint the module can have.
     private static WebApplication Build()
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
@@ -55,6 +58,14 @@ public sealed class DescribingTheApi
             ["Moderato:MultiTenancy:Tenants:0:Id"] = TestTenants.Acme,
             ["Moderato:MultiTenancy:Tenants:0:Slug"] = "acme",
             ["Moderato:MultiTenancy:Tenants:0:Name"] = "Acme",
+            ["ConnectionStrings:Default"] = "Server=none",
+            ["Moderato:Files:ContainerCreation"] = "Create",
+            ["Moderato:Files:Containers:avatars:Delivery"] = "Stream",
+            ["Moderato:Files:Containers:uploads:Delivery"] = "Stream",
+            ["Moderato:Files:Containers:quarantine:Delivery"] = "Stream",
+            ["Moderato:Files:FileSystem:RootPath"] = Path.GetTempPath(),
+            ["Moderato:Files:Uploads:MaxSize"] = "5000000",
+            ["Moderato:Files:Uploads:AllowedExtensions:0"] = "png",
         });
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoETags();
@@ -72,9 +83,12 @@ public sealed class DescribingTheApi
         builder.Services.AddModeratoOpenApi();
         builder.AddModeratoMessaging(
             messaging => messaging.UseInProcess().ConfigureRelay(options => options.IsEnabled = false));
+        builder.AddModeratoFiles(files => files.UseFileSystem().UseNoScanner());
+        builder.AddFilesModule(files => files.UsedBy("identity").UseSqlServerConnectionString("Default"));
         builder.AddIdentityModule(identity => identity
             .UseSqlServer("Server=none")
             .UseUsersPerTenant()
+            .AddAccountPage(account => account.AllowAvatars())
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
         builder.AddModeratoIdentity(
             identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));

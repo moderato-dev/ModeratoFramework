@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
@@ -21,9 +22,10 @@ using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.Identity;
 
-/// <summary>The management of users and roles (ADR-0061): endpoints under <c>/api/moderato/identity</c> and audit
-/// records. Only in an app that calls <see cref="IdentityModuleBuilder.ManageRoles"/> or
-/// <see cref="IdentityModuleBuilder.ManageUsers"/>; added by
+/// <summary>The management of users and roles (ADR-0061) and the own account (ADR-0062): endpoints under
+/// <c>/api/moderato/identity</c> and audit records. Only in an app that calls
+/// <see cref="IdentityModuleBuilder.ManageRoles"/>, <see cref="IdentityModuleBuilder.ManageUsers"/> or
+/// <see cref="IdentityModuleBuilder.AddAccountPage"/>; added by
 /// <see cref="IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule"/>.</summary>
 public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 {
@@ -43,7 +45,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             d => d.ServiceType == typeof(IdentityModuleBuilder))?.ImplementationInstance as IdentityModuleBuilder
             ?? throw new InvalidOperationException(
                 "The identity module needs its settings: add it with builder.AddIdentityModule(identity => "
-                + "identity.ManageRoles(...)) or ManageUsers().");
+                + "identity.ManageRoles(...)), ManageUsers() or AddAccountPage().");
 
         if (settings.Roles is not null)
         {
@@ -57,7 +59,9 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddStronglyTypedValues(IdentityStronglyTypedValues.Catalog);
-        services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null));
+        if (settings.HasAdministration)
+            services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null));
+
         services.AddSingleton(settings.Roles?.Settings ?? new ManagedRoles());
         services.AddSingleton(provider => new StoredRolesCache(provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<StoredRoles>();
@@ -109,15 +113,46 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
                 .Ignore("concurrencyStamp")
                 .Ignore("accessFailedCount")
                 .Ignore("lastSignInAt")
-                .Ignore("rolesSyncedAt"))
+                .Ignore("rolesSyncedAt")
+                .Ignore("isNameFromProvider")
+                .Ignore("isEmailFromProvider"))
+            .Entity("user-profile", AuditLevel.Full, profile => profile
+                .ExcludeValue("language")
+                .ExcludeValue("timeZone")
+                .ExcludeValue("fieldValues"))
             .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
         services.AddPermissions(IdentityPermissions.All);
+        if (settings.AccountPage is { } page)
+            AddAccountPage(services, page.Build());
+    }
+
+    private static void AddAccountPage(IServiceCollection services, AccountPage page)
+    {
+        services.AddSingleton(page);
+        services.AddScoped<OwnAccountStore>();
+        services.AddScoped<IOwnAccountStore>(provider => provider.GetRequiredService<OwnAccountStore>());
+        services.AddScoped<IUserProfiles>(provider => provider.GetRequiredService<OwnAccountStore>());
+        services.AddScoped<IBffUserProfiles>(provider => provider.GetRequiredService<OwnAccountStore>());
+        services.AddScoped<IOwnPassword, OwnPassword>();
+        services.AddScoped<ReadOwnAccount>();
+        services.AddScoped<SaveOwnProfile>();
+        services.AddScoped<ChangeOwnPassword>();
+        services.TryAddScoped<IUserSessionReadStore, UserSessionReadStore>();
+        services.AddScoped<ManageOwnSessions>();
+        if (page.HasAvatars)
+            services.AddScoped<ManageOwnAvatar>();
     }
 
     /// <inheritdoc />
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
+        if (app.ServiceProvider.GetService<AccountPage>() is { } page)
+            MapAccountPage(app, page);
+
+        if (app.ServiceProvider.GetService<UserAdministration>() is null)
+            return;
+
         app.Map<SearchUsersEndpoint>()
             .Map<GetUserAccessEndpoint>()
             .Map<GetUserEndpoint>()
@@ -164,5 +199,18 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         .Entity<Role>("role", role => role.Key, role => role.Field(nameof(Role.PermissionList), "permissions"))
         .Entity<AppUserRoleRow>("role-assignment", row => row.UserId)
         .Entity<IdentityModuleUser>("user", user => user.Id)
+        .Entity<UserProfile>("user-profile", profile => profile.UserId)
         .Entity<NamedTenantAdmin>("named-tenant-admin", named => named.Id);
+
+    private static void MapAccountPage(IEndpointRouteBuilder app, AccountPage page)
+    {
+        app.Map<GetOwnAccountEndpoint>()
+            .Map<SaveOwnProfileEndpoint>()
+            .Map<ChangeOwnPasswordEndpoint>()
+            .Map<ListOwnSessionsEndpoint>()
+            .Map<EndOwnSessionsEndpoint>()
+            .Map<EndOwnSessionEndpoint>();
+        if (page.HasAvatars)
+            app.Map<OwnAvatarEndpoints>();
+    }
 }

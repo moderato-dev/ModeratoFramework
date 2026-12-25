@@ -1,7 +1,8 @@
 import { createI18n } from '@moderato-dev/i18n';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  createBffAuth,
   createShellQueryClient,
   parseRuntimeConfig,
   ShellProvider,
@@ -64,5 +65,36 @@ describe('The document language', () => {
 
     await i18n.changeLanguage('nl');
     expect(root.lang).toBe('nl');
+  });
+});
+
+describe('The language of the user', () => {
+  it('replaces the language of the browser once the user is known', async () => {
+    const i18n = await i18nIn('en');
+    const fetch = () =>
+      Promise.resolve(
+        Response.json({
+          sub: 'u1',
+          name: 'Ada',
+          permissions: [],
+          logoutUrl: '/bff/logout',
+          language: 'nl',
+        }),
+      );
+    render(
+      <ShellProvider
+        config={parseRuntimeConfig({ apiBaseUrl: '/api' })}
+        auth={createBffAuth({ bffBaseUrl: '/bff', fetch })}
+        queryClient={createShellQueryClient()}
+        navigate={vi.fn()}
+        i18n={i18n}
+      >
+        <p>app</p>
+      </ShellProvider>,
+    );
+
+    await waitFor(() => {
+      expect(i18n.language).toBe('nl');
+    });
   });
 });

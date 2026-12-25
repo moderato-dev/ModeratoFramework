@@ -31,6 +31,8 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
 
     public DbSet<UserSessionRow> UserSessions => Set<UserSessionRow>();
 
+    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var joining = Joining();
@@ -124,6 +126,18 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             session.HasIndex(s => new { s.UserId, s.SignedInAt });
             session.HasIndex(s => s.SignedInAt);
             session.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(s => s.UserId);
+        });
+        builder.Entity<UserProfile>(profile =>
+        {
+            profile.ToTable(IdentityModuleTables.UserProfilesTableName);
+            profile.HasKey(p => p.UserId).HasName(IdentityModuleTables.UserProfileKey);
+            profile.Property(p => p.UserId).ValueGeneratedNever();
+            profile.Property(p => p.Language).HasMaxLength(StringLengths.Code);
+            profile.Property(p => p.TimeZone).HasMaxLength(StringLengths.Code);
+            profile.Property(p => p.FieldValues).HasColumnType(Unbounded);
+            profile.Ignore(p => p.Fields);
+            profile.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<UserProfile>(p => p.UserId);
+            profile.HasVersion();
         });
         builder.Entity<Role>(role =>
         {

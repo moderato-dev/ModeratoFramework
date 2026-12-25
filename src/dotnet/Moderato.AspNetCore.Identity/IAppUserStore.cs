@@ -42,6 +42,13 @@ public interface IAppUserStore
     /// user. Unchanged roles change nothing.</summary>
     ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct);
 
+    /// <summary>Keeps what the identity provider said at this sign-in, before the session starts. A value that is
+    /// <see langword="null"/> changes nothing. Default: not kept.</summary>
+    /// <param name="user">The app user id.</param>
+    /// <param name="profile">The name and e-mail address.</param>
+    /// <param name="ct">The cancellation token.</param>
+    ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
+        ValueTask.CompletedTask;
     /// <summary>The role source has just given the app user's roles, changed or not: an administrator sees when that
     /// last happened. A store that does not keep it does nothing.</summary>
     ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct) => ValueTask.CompletedTask;

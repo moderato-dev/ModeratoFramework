@@ -49,6 +49,7 @@ public sealed class AddingTheIdentityModule
                 "InboxMessages",
                 "OutboxMessages",
                 "Roles",
+                "UserProfiles",
                 "UserSessions",
             ],
             model.GetEntityTypes().Select(entity => entity.GetTableName()).Order(StringComparer.Ordinal));

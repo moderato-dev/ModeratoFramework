@@ -1,0 +1,23 @@
+using System.Globalization;
+using Moderato.Context;
+using Moderato.Contracts;
+using Moderato.Modules.Identity.Contracts;
+
+namespace Moderato.Modules.Identity.Application;
+
+// The sign-ins of the signed-in user: never an ID of the request.
+internal sealed class ManageOwnSessions(
+    IUserSessionReadStore sessions,
+    ICurrentUser currentUser
+)
+{
+    private Guid UserId =>
+        Guid.TryParse(currentUser.UserId, CultureInfo.InvariantCulture, out var id) ? id : default;
+
+    public Task<PagedResult<UserSessionItem>> ListAsync(PageRequest page, CancellationToken cancellationToken) =>
+        sessions.ListAsync(UserId, isOpen: null, page, cancellationToken);
+
+    // One session, or null: all of them, also this one.
+    public Task EndAsync(Guid? sessionId, CancellationToken cancellationToken) =>
+        sessions.EndAsync(UserId, sessionId, cancellationToken);
+}

@@ -1,7 +1,9 @@
 import { sortDirectionOf } from '@moderato-dev/api';
 import type { ListQuery } from '@moderato-dev/shell';
 import {
+  getOwnAccountQuery,
   getUserAccessQuery,
+  listOwnSessionsQuery,
   getUserPermissionsQuery,
   getRoleQuery,
   getUserQuery,
@@ -29,6 +31,12 @@ export const findUsers = (list: ListQuery & UserFilters & { sort: UserSort }) =>
 
 /** What the user may do with users, also when only on one unit: their permissions do not tell that. */
 export const getUserAccess = getUserAccessQuery;
+
+/** The profile, avatar, logins and password rules of the signed-in user. */
+export const getOwnAccount = getOwnAccountQuery;
+
+/** The own sign-ins, the last one first. */
+export const listOwnSessions = () => listOwnSessionsQuery({ Page: 1, PageSize: 10 });
 
 export const getUser = getUserQuery;
 

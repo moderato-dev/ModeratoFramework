@@ -1,37 +1,43 @@
 #nullable enable
-Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder
-Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
-Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
-Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions
-Moderato.Modules.Identity.Infrastructure.IdentityModuleTables
-const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
-const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
-const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.Schema = "identity" -> string!
-static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
-Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseUsersPerTenant() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.get -> string!
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.set -> void
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IdentityModuleUser() -> void
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IdentityModuleUser(string! userName) -> void
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.get -> bool
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.set -> void
 Moderato.Modules.Identity.IdentityModule
 Moderato.Modules.Identity.IdentityModule.IdentityModule() -> void
 Moderato.Modules.Identity.IdentityModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 Moderato.Modules.Identity.IdentityModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
 Moderato.Modules.Identity.IdentityModule.Name.get -> string!
+Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions
+Moderato.Modules.Identity.Infrastructure.AccountPageBuilder
+Moderato.Modules.Identity.Infrastructure.AccountPageBuilder.AddProfileField(string! key, string! label, int maxLength = 256, bool isRequired = false) -> Moderato.Modules.Identity.Infrastructure.AccountPageBuilder!
+Moderato.Modules.Identity.Infrastructure.AccountPageBuilder.AllowAvatars() -> Moderato.Modules.Identity.Infrastructure.AccountPageBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.AddAccountPage(System.Action<Moderato.Modules.Identity.Infrastructure.AccountPageBuilder!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.KeepSignInHistoryFor(System.TimeSpan time) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageRoles(System.Action<Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.UseUsersPerTenant() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleTables
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.get -> string!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.DisplayName.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.get -> bool
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IdentityModuleUser() -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IdentityModuleUser(string! userName) -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEmailFromProvider.get -> bool
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.get -> bool
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsNameFromProvider.get -> bool
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.get -> System.DateTimeOffset?
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.set -> void
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.AllowOwnRoles(Moderato.AspNetCore.Identity.RoleLevels levels) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
-const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.UseTenantAdminRole(string! role) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.get -> bool
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.set -> void
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.get -> System.DateTimeOffset?
-Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.set -> void
-Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.KeepSignInHistoryFor(System.TimeSpan time) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.LoginProviderMaxLength = 128 -> int
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.ProviderKeyMaxLength = 256 -> int
+const Moderato.Modules.Identity.Infrastructure.IdentityModuleTables.Schema = "identity" -> string!
+static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageUsers() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.get -> System.DateTimeOffset?
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.set -> void

@@ -2071,6 +2071,793 @@
           }
         }
       }
+    },
+    "/api/moderato/identity/account": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The profile and the ways to sign in of the signed-in user.",
+        "operationId": "GetOwnAccount",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnAccountResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The profile and the ways to sign in of the signed-in user.",
+        "operationId": "HeadOwnAccount",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnAccountResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/profile": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes the profile of the signed-in user (If-Match required).",
+        "operationId": "SaveOwnProfile",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOwnProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnAccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/password": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes the password of the signed-in user, which ends every session, also this one.",
+        "operationId": "ChangeOwnPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeOwnPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/sessions": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "operationId": "ListOwnSessions",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserSessionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "operationId": "HeadListOwnSessions",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserSessionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Signs the user out everywhere, this session included.",
+        "operationId": "EndOwnSessions",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Ends one own session.",
+        "operationId": "EndOwnSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/avatar": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The avatar of the signed-in user.",
+        "operationId": "DownloadOwnAvatar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Uses an uploaded image as avatar of the signed-in user.",
+        "operationId": "SetOwnAvatar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetOwnAvatarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Removes the avatar of the signed-in user.",
+        "operationId": "RemoveOwnAvatar",
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/avatar/upload": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "StartIdentityAvatarUpload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartFileUploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartedFileUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/avatar/upload/{fileId}/content": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "SendIdentityAvatarContent",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/Stream"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/avatar/upload/{fileId}/complete": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "CompleteIdentityAvatarUpload",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/avatar/upload/{fileId}": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "GetIdentityAvatarUpload",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileUploadResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/avatar/upload/{fileId}/preview": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "GetIdentityAvatarPreview",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2397,7 +3184,7 @@
               }
             ],
             "type": "object",
-            "additionalProperties": { },
+            "additionalProperties": {},
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
@@ -2463,7 +3250,7 @@
         "properties": {
           "items": {
             "examples": [
-              [ ]
+              []
             ],
             "type": "array",
             "items": {
@@ -2518,7 +3305,7 @@
         "properties": {
           "items": {
             "examples": [
-              [ ]
+              []
             ],
             "type": "array",
             "items": {
@@ -2573,7 +3360,7 @@
         "properties": {
           "items": {
             "examples": [
-              [ ]
+              []
             ],
             "type": "array",
             "items": {
@@ -2785,7 +3572,7 @@
               }
             ],
             "type": "object",
-            "additionalProperties": { },
+            "additionalProperties": {},
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
@@ -3686,6 +4473,508 @@
           }
         },
         "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there."
+      },
+      "ChangeOwnPasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "examples": [
+              "Correct-horse-9"
+            ],
+            "type": "string",
+            "description": "The password until now."
+          },
+          "newPassword": {
+            "examples": [
+              "Battery-staple-9"
+            ],
+            "type": "string",
+            "description": "The new password."
+          }
+        },
+        "description": "Chooses another password."
+      },
+      "FileState": {
+        "enum": [
+          "Pending",
+          "Scanning",
+          "Clean",
+          "Infected",
+          "ScanFailed"
+        ],
+        "description": "How far a file is. Only a FileState.Clean file can be used."
+      },
+      "FileUploadResponse": {
+        "required": [
+          "fileId",
+          "name",
+          "size",
+          "state",
+          "hasPreview"
+        ],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "description": "The ID of the file.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "size": {
+            "type": "integer",
+            "description": "Its size in bytes.",
+            "format": "int64"
+          },
+          "state": {
+            "description": "Only a clean file can be used by the action.",
+            "$ref": "#/components/schemas/FileState"
+          },
+          "hasPreview": {
+            "type": "boolean",
+            "description": "Whether `GET {fileId}/preview` shows it: a clean image."
+          }
+        },
+        "description": "How far an upload is."
+      },
+      "OwnAccountResponse": {
+        "required": [
+          "name",
+          "isNameReadOnly",
+          "isEmailVerified",
+          "languages",
+          "fields",
+          "hasAvatars",
+          "logins",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string",
+            "description": "The name shown in the app."
+          },
+          "isNameReadOnly": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "The name comes from the identity provider: it cannot be changed here."
+          },
+          "email": {
+            "examples": [
+              "ada@contoso.example"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The e-mail address, if known; it cannot be changed here."
+          },
+          "isEmailVerified": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether somebody confirmed that the address belongs to this person."
+          },
+          "language": {
+            "examples": [
+              "nl"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the app for this user; empty: the browser's."
+          },
+          "languages": {
+            "examples": [
+              [
+                "en",
+                "nl"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The languages the app has."
+          },
+          "timeZone": {
+            "examples": [
+              "Europe/Brussels"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The time zone of this user (IANA) for what the app sends; empty: not chosen."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnProfileField"
+            },
+            "description": "The app's own fields, in the order of the code."
+          },
+          "hasAvatars": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "The app has avatars."
+          },
+          "avatar": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The avatar; empty: none.",
+                "$ref": "#/components/schemas/OwnAvatar"
+              }
+            ]
+          },
+          "logins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnLogin"
+            },
+            "description": "The ways this user signs in with an account somewhere else."
+          },
+          "password": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The rules of a new password; empty: this user signs in without a password.",
+                "$ref": "#/components/schemas/OwnPasswordRules"
+              }
+            ]
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version to send as `If-Match`; 0 before the first change.",
+            "format": "int64"
+          }
+        },
+        "description": "The account of the signed-in user, for the account page."
+      },
+      "OwnAvatar": {
+        "required": [
+          "fileId"
+        ],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d4a"
+            ],
+            "type": "string",
+            "description": "The file; another one after every change.",
+            "format": "uuid"
+          },
+          "fileName": {
+            "examples": [
+              "ada.png"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the file; empty: the image is still being stored, ask again in a moment."
+          },
+          "size": {
+            "examples": [
+              48213
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The size in bytes; empty: the image is still being stored.",
+            "format": "int64"
+          }
+        },
+        "description": "The avatar of the signed-in user; the image is at `GET /account/avatar`."
+      },
+      "OwnLogin": {
+        "required": [
+          "scheme"
+        ],
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "examples": [
+              "oidc"
+            ],
+            "type": "string",
+            "description": "The sign-in scheme."
+          },
+          "name": {
+            "examples": [
+              "Contoso"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the provider, if it has one."
+          }
+        },
+        "description": "An account somewhere else that signs this user in."
+      },
+      "OwnPasswordRules": {
+        "required": [
+          "minLength",
+          "minUniqueCharacters",
+          "isDigitRequired",
+          "isLowercaseRequired",
+          "isUppercaseRequired",
+          "isSymbolRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "minLength": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "The fewest characters.",
+            "format": "int32"
+          },
+          "minUniqueCharacters": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The fewest different characters.",
+            "format": "int32"
+          },
+          "isDigitRequired": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "At least one digit."
+          },
+          "isLowercaseRequired": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "At least one lowercase letter."
+          },
+          "isUppercaseRequired": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "At least one capital letter."
+          },
+          "isSymbolRequired": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "At least one symbol."
+          }
+        },
+        "description": "What a new password must have."
+      },
+      "OwnProfileField": {
+        "required": [
+          "key",
+          "label",
+          "maxLength",
+          "isRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "examples": [
+              "jobTitle"
+            ],
+            "type": "string",
+            "description": "The key of the field."
+          },
+          "label": {
+            "examples": [
+              "Job title"
+            ],
+            "type": "string",
+            "description": "The label in the base language; a translation has the key `profile.&lt;key&gt;`."
+          },
+          "maxLength": {
+            "examples": [
+              100
+            ],
+            "type": "integer",
+            "description": "The most characters.",
+            "format": "int32"
+          },
+          "isRequired": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "The profile cannot be saved without it."
+          },
+          "value": {
+            "examples": [
+              "Teller"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The value; empty: none."
+          }
+        },
+        "description": "A field the app added to the profile, with the value of this user."
+      },
+      "SaveOwnProfileRequest": {
+        "required": [
+          "name",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The name shown in the app; the same as now when it comes from the identity provider."
+          },
+          "language": {
+            "examples": [
+              "nl"
+            ],
+            "maxLength": 64,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "One of the languages of the app; empty: the browser's."
+          },
+          "timeZone": {
+            "examples": [
+              "Europe/Brussels"
+            ],
+            "maxLength": 64,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "An IANA time zone; empty: not chosen."
+          },
+          "fields": {
+            "examples": [
+              {
+                "jobTitle": "Teller"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The values of the app's own fields by key; a field that is left out becomes empty."
+          }
+        },
+        "description": "Replaces the profile of the signed-in user."
+      },
+      "SetOwnAvatarRequest": {
+        "required": [
+          "fileId"
+        ],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d4a"
+            ],
+            "type": "string",
+            "description": "The uploaded file.",
+            "format": "uuid"
+          }
+        },
+        "description": "Uses an uploaded image as avatar."
+      },
+      "StartedFileUploadResponse": {
+        "required": [
+          "fileId",
+          "expiresAt",
+          "location",
+          "headers"
+        ],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "description": "The ID of the file; send it with the action.",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Until when the content is accepted.",
+            "format": "date-time"
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where to `PUT` the content; `null` = `{fileId}/content` of this app. After a `PUT` to the storage, `POST {fileId}/complete`.",
+            "format": "uri"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The headers the `PUT` must carry."
+          }
+        },
+        "description": "An upload that may begin."
+      },
+      "StartFileUploadRequest": {
+        "required": [
+          "fileName",
+          "size"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "The name of the file, without a path."
+          },
+          "size": {
+            "type": "integer",
+            "description": "Its size in bytes.",
+            "format": "int64"
+          }
+        },
+        "description": "Starts an upload."
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
       }
     }
   },
