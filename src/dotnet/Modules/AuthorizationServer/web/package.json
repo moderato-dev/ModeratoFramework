@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/authorization-server.json --output src/api/generated && moderato-i18n generate --namespace authorization-server",
+    "generate": "prettier --write openapi/authorization-server.json && moderato-api generate --input openapi/authorization-server.json --output src/api/generated && moderato-i18n generate --namespace authorization-server",
     "build": "moderato-api check --input openapi/authorization-server.json --output src/api/generated && moderato-i18n check --namespace authorization-server && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace authorization-server --sources src",

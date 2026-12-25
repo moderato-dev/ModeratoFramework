@@ -44,7 +44,7 @@ public sealed class DescribingTheApi
         Assert.True(
             JsonNode.DeepEquals(JsonNode.Parse(written), JsonNode.Parse(served)),
             $"The API of the identity module changed. Run this test with {Rewrite}=1, then `pnpm --filter "
-            + "@moderato-dev/module-identity run generate` and `pnpm format`.");
+            + "@moderato-dev/module-identity run generate`.");
     }
 
     // With own roles, units, avatars and account mails: every endpoint the module can have.

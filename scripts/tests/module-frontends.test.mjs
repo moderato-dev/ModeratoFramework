@@ -125,5 +125,13 @@ describe('the npm packages of this repository', () => {
   test('every module package lies in the folder of its module', () =>
     assert.deepEqual(misplacedModulePackages(manifests.map((manifest) => ({ manifest, name: JSON.parse(read(manifest)).name }))), []));
 
+  test('generating the client also formats the API document that the .NET test writes (#272)', () => {
+    for (const manifest of manifests.filter((file) => file.startsWith('src/dotnet/Modules/'))) {
+      const { generate } = JSON.parse(read(manifest)).scripts;
+      const [, document] = /--input (\S+)/.exec(generate) ?? [];
+      assert.ok(document && generate.startsWith(`prettier --write ${document} && `), manifest);
+    }
+  });
+
   test('every package under src is in the workspace', () => assert.deepEqual(manifests, jsManifests(root).sort()));
 });

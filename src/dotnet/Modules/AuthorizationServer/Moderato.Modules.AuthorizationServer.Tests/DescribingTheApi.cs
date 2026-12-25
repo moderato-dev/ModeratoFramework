@@ -40,7 +40,7 @@ public sealed class DescribingTheApi
         Assert.True(
             JsonNode.DeepEquals(JsonNode.Parse(written), JsonNode.Parse(served)),
             $"The API of the authorization server changed. Run this test with {Rewrite}=1, then `pnpm --filter "
-            + "@moderato-dev/module-authorization-server run generate` and `pnpm format`.");
+            + "@moderato-dev/module-authorization-server run generate`.");
     }
 
     private static WebApplication Build()
