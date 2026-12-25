@@ -8,12 +8,12 @@ import { BoardItem } from './BoardItem.js';
 import { useBoardDrag } from './useBoardDrag.js';
 
 interface BoardCellProps {
-  /** "Doing, First release". */
+  // "Doing, First release".
   label: string;
   columnId: string;
   rowId: string | null;
   cards: readonly BoardCard[];
-  /** Another column follows. */
+  // Another column follows.
   hasLine: boolean;
 }
 

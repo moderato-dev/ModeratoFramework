@@ -30,7 +30,7 @@ const releases: BoardRow[] = [
   { id: 'second', label: 'Second release' },
 ];
 
-/** Stores a move as an app would: takes the card out and puts it before its new neighbour. */
+// Stores a move as an app would: takes the card out and puts it before its new neighbour.
 function withMove(all: readonly BoardCard[], move: BoardMove): BoardCard[] {
   const card = all.find(({ id }) => id === move.cardId);
   const others = all.filter(({ id }) => id !== move.cardId);
