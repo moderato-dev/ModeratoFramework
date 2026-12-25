@@ -15,9 +15,8 @@ public sealed partial class AccountPageBuilder
     }
 
     /// <summary>Adds a text field of the app to the profile: on the account page, in the API and in
-    /// <c>IUserProfiles</c>. The order of the calls is the order on the page.</summary>
-    /// <param name="key">The key, camelCase (<c>jobTitle</c>); it stays the same for good.</param>
-    /// <param name="label">The label in the base language; translate it as <c>profile.&lt;key&gt;</c>.</param>
+    /// <c>IUserProfiles</c>. The order of the calls is the order on the page.
+    /// The key is camelCase and stays the same for good; the label is translated as <c>profile.&lt;key&gt;</c>.</summary>
     /// <exception cref="ArgumentException">The key is not camelCase, too long or added twice.</exception>
     public AccountPageBuilder AddProfileField(
         string key,
