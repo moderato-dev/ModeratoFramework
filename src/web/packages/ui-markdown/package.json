@@ -1,7 +1,7 @@
 {
   "name": "@moderato-dev/ui-markdown",
   "version": "0.0.0-dev",
-  "description": "Implements @moderato-dev/ui-markdown-contracts: react-markdown, with shiki and Mermaid loaded only when a text needs them; styled by the design tokens of the app.",
+  "description": "Implements @moderato-dev/ui-markdown-contracts: react-markdown, with shiki and Mermaid loaded only when a text needs them, and the Milkdown editor loaded only on a page that edits; styled by the design tokens of the app.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": [
@@ -28,6 +28,7 @@
     "storybook:build": "storybook build --quiet -o storybook-static"
   },
   "dependencies": {
+    "@milkdown/kit": "7.27.0",
     "mermaid": "13.0.0",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1",
