@@ -125,6 +125,19 @@ public sealed class RepeatingAnEffect
         """);
 
     [Fact]
+    public Task Options_without_a_key_in_one_branch_are_reported() => VerifyRunAsync("""
+        var none = new JobOptions();
+        var options = message.OrderId == default ? none with { DeduplicationKey = "receipt" } : none;
+        await jobs.{|MOD0602:EnqueueAsync|}(new OrderArgs(message.OrderId), options);
+        """);
+
+    [Theory]
+    [InlineData("JobOptions options = {|CS0165:options|} with { DeduplicationKey = \"receipt\" };")]
+    [InlineData("JobOptions options = {|CS0841:other|} with { }, other = options with { };")]
+    public Task Options_that_read_themselves_give_only_the_compiler_error(string declaration) =>
+        VerifyRunAsync($"{declaration} await jobs.EnqueueAsync(new OrderArgs(message.OrderId), options);");
+
+    [Fact]
     public Task A_job_is_checked_too() =>
         VerifyRunAsync("await jobs.{|MOD0602:EnqueueAsync|}(new OrderArgs(message.OrderId));", "IJob<OrderArgs>");
 

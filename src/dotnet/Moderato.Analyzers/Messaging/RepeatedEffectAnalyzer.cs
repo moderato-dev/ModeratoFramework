@@ -106,20 +106,23 @@ public sealed class RepeatedEffectAnalyzer : DiagnosticAnalyzer
 
         private string? ProblemOfOptions(IInvocationOperation call) =>
             call.Arguments.FirstOrDefault(argument => Is(argument.Parameter?.Type, _jobOptions)) is { } options
-                ? ProblemOfOptions(options.Value)
+                ? ProblemOfOptions(options.Value, ImmutableHashSet.Create<ILocalSymbol>(SymbolEqualityComparer.Default))
                 : NoDeduplicationKey;
 
         // Options from elsewhere (a parameter, a method) count as options with a key. A new key in Deduplicate(...) is
-        // reported there.
-        private string? ProblemOfOptions(IOperation? options) => options switch
+        // reported there. A local is not followed again inside itself: code that does not compile can
+        // have a local that reads itself.
+        private string? ProblemOfOptions(IOperation? options, ImmutableHashSet<ILocalSymbol> followed) => options switch
         {
-            IConversionOperation conversion => ProblemOfOptions(conversion.Operand),
+            IConversionOperation conversion => ProblemOfOptions(conversion.Operand, followed),
             IPropertyReferenceOperation { Property: { Name: "Default" } property }
                 when Is(property.ContainingType, _jobOptions) => NoDeduplicationKey,
             IObjectCreationOperation creation => ProblemOfKey(creation.Initializer, NoDeduplicationKey),
-            IWithOperation copy => ProblemOfKey(copy.Initializer, ProblemOfOptions(copy.Operand)),
-            IConditionalOperation choice => ProblemOfOptions(choice.WhenTrue) ?? ProblemOfOptions(choice.WhenFalse),
-            ILocalReferenceOperation local when !IsAssignedAgain(local) => ProblemOfOptions(InitializerOf(local)),
+            IWithOperation copy => ProblemOfKey(copy.Initializer, ProblemOfOptions(copy.Operand, followed)),
+            IConditionalOperation choice =>
+                ProblemOfOptions(choice.WhenTrue, followed) ?? ProblemOfOptions(choice.WhenFalse, followed),
+            ILocalReferenceOperation local when !followed.Contains(local.Local) && !IsAssignedAgain(local) =>
+                ProblemOfOptions(InitializerOf(local), followed.Add(local.Local)),
             _ => null,
         };
 
