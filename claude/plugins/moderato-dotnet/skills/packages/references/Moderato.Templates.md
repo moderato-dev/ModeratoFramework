@@ -28,7 +28,7 @@ dotnet new moderato-feature -n AddProduct --module Catalog --aggregate Product -
 - The host serves the built web app (`builder.AddModeratoFrontend()`, Moderato.Hosting): files from `Moderato:Frontend:Path`, else `wwwroot` (publish copies `dist` there), else `../web/dist`; `index.html` for every GET or HEAD that matched no endpoint and is outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar` (ADR-0028). Unknown API paths and missing built files keep their 404; no build present: API only. Tested by `ServingTheFrontend` in the generated convention tests.
 - The generated tests fail until the use case is implemented, on purpose: `<Feature>Rules` (command, `Assert.Fail`) and the success case of `<Feature>OverHttp`; the handler throws `NotImplementedException`.
 - The hosts (`AddReferencedModules()`) and the convention tests reference module projects by pattern; without modules the audit module is skipped (it refuses to run empty) and `MapModules` maps nothing. Modules are mounted at `/api/<module>` (ADR-0044).
-- Third-party versions are in the app's `Directory.Packages.props` (copy of the framework's pins); `Directory.Build.targets` copies package XML docs next to the assemblies (OpenAPI examples).
+- Third-party versions come from `Moderato.Sdk` (the app's `Directory.Packages.props` lists only its own packages); the SDK also copies package XML docs next to a host's assemblies (OpenAPI examples).
 
 ## Configure
 |Setting|Default|Meaning|
