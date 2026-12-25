@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="../Moderato.Notifications/Moderato.Notifications.csproj" />
     <ProjectReference Include="../Moderato.WebPush/Moderato.WebPush.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
     <InternalsVisibleTo Include="Moderato.Notifications.Push.Tests" />

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
+using Moderato.Messaging;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications.Mail;
@@ -32,13 +33,23 @@ public sealed class MailChannel(
         var titles = delivery.Actions.Select(a => a.Title).ToList();
         var builder = Mail().To(recipient).InLanguage(delivery.Language).InTenant(delivery.TenantId);
         if (await IsRequiredAsync(delivery, cancellationToken))
-            builder.UseTemplate(new RequiredNotificationMail(delivery.Id, delivery.Title, delivery.Body, titles));
+            builder.UseTemplate(new RequiredNotificationMail(delivery.Id, delivery.Title, delivery.Body, titles)
+            {
+                PreferencesTitle = PreferencesTitle(delivery.Language),
+            });
         else
             builder.WithUnsubscribeTopic(delivery.TypeKey)
-                .UseTemplate(new NotificationMail(delivery.Id, delivery.Title, delivery.Body, titles));
+                .UseTemplate(new NotificationMail(delivery.Id, delivery.Title, delivery.Body, titles)
+                {
+                    PreferencesTitle = PreferencesTitle(delivery.Language),
+                });
 
         builder.Queue();
     }
+
+    /// <inheritdoc />
+    public Task CommitAsync(CancellationToken cancellationToken) =>
+        services.GetRequiredKeyedService<IOutboxUnitOfWork>(options.Value.Module).SaveAsync(cancellationToken);
 
     /// <inheritdoc />
     public async Task SendAsync(NotificationDigest digest, CancellationToken cancellationToken)
@@ -54,9 +65,17 @@ public sealed class MailChannel(
             digest.Language);
         Mail().To(recipient).InLanguage(digest.Language).InTenant(digest.TenantId)
             .UseTemplate(new NotificationDigestMail(
-                subject, [.. deliveries.Select(d => new NotificationDigestEntry(d.Id, d.Title, d.Body))]))
+                subject, [.. deliveries.Select(d => new NotificationDigestEntry(d.Id, d.Title, d.Body))])
+            {
+                PreferencesTitle = PreferencesTitle(digest.Language),
+            })
             .Queue();
+        // Now: the runner removes the waiting items after this.
+        await CommitAsync(cancellationToken);
     }
+
+    private string PreferencesTitle(string language) =>
+        translator.Translate(NotificationText.Of("notifications.mail.preferences"), language);
 
     private IMail Mail() => services.GetRequiredKeyedService<IMail>(options.Value.Module);
 

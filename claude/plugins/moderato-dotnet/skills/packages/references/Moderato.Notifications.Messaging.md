@@ -13,7 +13,7 @@ Lets a module queue notifications through its outbox, in the transaction of the 
 |-|-|
 |`m.UseNotifications<TModule>()`|Publishes `<module>.notification-queued.v1`, adds the keyed `INotifications` (tenant of the scope; outbox partition = user)|
 |`NotificationQueuedIntegrationEvent`|The wire event: the queued notification as JSON|
-|`DispatchQueuedNotification`|Handler: reads the event, calls `NotificationDispatcher`|
+|`DispatchQueuedNotification`|Handler: reads the event, calls `NotificationDispatcher`, which also commits what a channel staged (the mail)|
 
 ## Rules
 - [Notifications](../../dotnet-backend/references/notifications.md) · [Moderato.Notifications](Moderato.Notifications.md)

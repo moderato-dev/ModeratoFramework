@@ -20,4 +20,5 @@ One type per notification, in code; queued through the module's outbox like mail
 - Push types say `LockScreen`: no default; a type that did not say shows the neutral text.
 - Channels are their own packages the app chooses: [Notifications.Mail](../../packages/references/Moderato.Notifications.Mail.md), [Notifications.Push](../../packages/references/Moderato.Notifications.Push.md) (devices, payload, tap opens `/notifications/<id>`); an app writes its own with `INotificationChannel`.
 - Inbox ([Notifications.Inbox](../../packages/references/Moderato.Notifications.Inbox.md), endpoints [AspNetCore.Notifications](../../packages/references/Moderato.AspNetCore.Notifications.md)): the app sets `PollInterval` and `Retention` (required); read on one device = read everywhere, with time and device; archived or read items are skipped by summaries.
+- Links in mail and push carry the tenant of the notification; never build them from `/notifications/<id>` yourself (`ITenantLinks`).
 - Everything works without tenants; with tenants only the open tenant counts (#360 for more).

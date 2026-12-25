@@ -47,7 +47,7 @@ public sealed class MailTemplateCatalog
         {
             Fields = MembersOf(typeof(MailRecipientContext), 0),
         },
-        new("links", "links (signIn, account, notificationPreferences)")
+        new("links", "links (home, signIn, account, notificationPreferences)")
         {
             Fields = MembersOf(typeof(MailLinks), 0),
         },

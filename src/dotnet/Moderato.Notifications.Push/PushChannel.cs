@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Notifications.Abstractions;
 using Moderato.WebPush;
 
@@ -10,7 +12,8 @@ public sealed partial class PushChannel(
     IPushDeviceStore devices,
     IPushSender sender,
     INotificationTranslator translator,
-    ILogger<PushChannel> logger
+    ILogger<PushChannel> logger,
+    ITenantLinks? tenantLinks = null
 ) : INotificationChannel
 {
     /// <summary>The translation key of the neutral text.</summary>
@@ -25,7 +28,7 @@ public sealed partial class PushChannel(
     /// <inheritdoc />
     public async Task SendAsync(NotificationDelivery delivery, CancellationToken cancellationToken)
     {
-        var payload = PayloadOf(delivery).ToBytes();
+        var payload = PayloadOf(delivery, await UrlOfAsync(delivery, cancellationToken)).ToBytes();
         foreach (var device in await devices.ForUserAsync(delivery.UserId, cancellationToken))
         {
             WebPushResult result;
@@ -47,15 +50,21 @@ public sealed partial class PushChannel(
         }
     }
 
-    private PushPayload PayloadOf(NotificationDelivery delivery)
+    private async ValueTask<Uri> UrlOfAsync(NotificationDelivery delivery, CancellationToken cancellationToken)
     {
-        var url = new Uri(NotificationPaths.Detail(delivery.Id), UriKind.Relative);
-        return delivery.LockScreen == NotificationLockScreen.Details
+        var path = NotificationPaths.Detail(delivery.Id);
+        if (delivery.TenantId is { } tenant && tenantLinks is not null)
+            path = await tenantLinks.PathOfAsync(TenantId.From(tenant), path, cancellationToken);
+
+        return new Uri(path, UriKind.Relative);
+    }
+
+    private PushPayload PayloadOf(NotificationDelivery delivery, Uri url) =>
+        delivery.LockScreen == NotificationLockScreen.Details
             ? new PushPayload(delivery.Id, delivery.TypeKey, delivery.Title, delivery.Body, url)
             : new PushPayload(
                 delivery.Id, delivery.TypeKey,
                 translator.Translate(NotificationText.Of(NeutralTextKey), delivery.Language), "", url);
-    }
 
     [LoggerMessage(1, LogLevel.Warning, "Push for {Type} was not accepted by the push service (status {Status})")]
     private partial void LogFailed(int status, string type);

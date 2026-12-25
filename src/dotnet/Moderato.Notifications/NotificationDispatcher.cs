@@ -62,6 +62,11 @@ public sealed partial class NotificationDispatcher(
             sent.Add(key);
         }
 
+        // After all sends: the commit also stores that this message was handled, so a failing channel is tried again.
+        foreach (var key in sent)
+            if (_channels.TryGetValue(key, out var channel))
+                await channel.CommitAsync(cancellationToken);
+
         return sent;
     }
 

@@ -11,7 +11,7 @@ The web push channel (PWA) of notifications (ADR-0071): sends to the devices of 
 |Type|What|
 |-|-|
 |`PushChannel`|Channel `push`: one message per device of the user. A gone device (404/410) is removed; another failure is logged, the others still get it|
-|`PushPayload`|The JSON the service worker gets: `id`, `typeKey`, `title`, `body`, `url`. `url` = `NotificationPaths.Detail(id)` (`/notifications/<id>`): the service worker opens it on a tap (shell: `notificationsFeature()`)|
+|`PushPayload`|The JSON the service worker gets: `id`, `typeKey`, `title`, `body`, `url`. `url` = `NotificationPaths.Detail(id)` (`/notifications/<id>`), with the tenant in front when the app names it in the path (`/t/acme/...`, `ITenantLinks`): the service worker opens it on a tap (shell: `notificationsFeature()`)|
 |`IPushSender`|Sends one payload; default `WebPushClient`, urgency high. Replace it in tests|
 
 ## Rules

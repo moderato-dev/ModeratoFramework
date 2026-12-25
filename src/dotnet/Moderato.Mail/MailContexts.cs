@@ -1,4 +1,6 @@
 using Moderato.Mail.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Mail;
 
@@ -19,6 +21,7 @@ internal static class MailContexts
         MailContextRequest request,
         MailOptions settings,
         IMailTenantSource? tenants,
+        ITenantLinks? tenantLinks,
         CancellationToken cancellationToken)
     {
         var baseUrl = settings.AppUrl!;
@@ -33,14 +36,24 @@ internal static class MailContexts
                 request.Language,
                 request.Recipient.TimeZone ?? settings.DefaultTimeZone),
             new MailLinks(
-                new Uri(baseUrl, settings.SignInPath),
-                new Uri(baseUrl, settings.AccountPath),
-                new Uri(baseUrl, settings.NotificationPreferencesPath)),
+                await LinkAsync("/").ConfigureAwait(false),
+                await LinkAsync(settings.SignInPath).ConfigureAwait(false),
+                await LinkAsync(settings.AccountPath).ConfigureAwait(false),
+                settings.NotificationPreferencesPath is { } preferences
+                    ? await LinkAsync(preferences).ConfigureAwait(false)
+                    : null),
             request.SendDate,
             new MailSenderContext(request.SenderProfile, request.From.DisplayName, request.From.Address))
         {
             Kind = request.Kind,
             TenantId = request.TenantId,
         };
+
+        // A path of the app gets the tenant; a whole address in the settings stays as it is.
+        async ValueTask<Uri> LinkAsync(string path) =>
+            request.TenantId is { } id && tenantLinks is not null && path.StartsWith('/', StringComparison.Ordinal)
+                ? await tenantLinks.UriOfAsync(TenantId.From(id), baseUrl, path, cancellationToken)
+                    .ConfigureAwait(false)
+                : new Uri(baseUrl, path);
     }
 }

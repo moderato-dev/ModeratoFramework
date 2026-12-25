@@ -33,6 +33,7 @@ public static class InProcessMessagingExtensions
             new InMemoryOutboxStore(
                 provider.GetService<TimeProvider>() ?? TimeProvider.System,
                 provider.GetService<IOutboxSignal>()));
+        builder.Services.AddKeyedSingleton<IOutboxUnitOfWork>(builder.Module, (_, _) => new InMemoryOutboxUnitOfWork());
         builder.Services.AddKeyedSingleton<IInboxStore>(builder.Module, (_, _) => new InMemoryInboxStore());
         return builder;
     }
