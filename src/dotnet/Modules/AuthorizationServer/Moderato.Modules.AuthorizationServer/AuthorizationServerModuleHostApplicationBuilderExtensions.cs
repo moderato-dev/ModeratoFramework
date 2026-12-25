@@ -78,6 +78,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddScoped<UserConnections>();
         services.AddScoped<IUserConnections>(provider => provider.GetRequiredService<UserConnections>());
         services.AddScoped<IUserAccessEnder>(provider => provider.GetRequiredService<UserConnections>());
+        services.AddScoped<IApplicationConnections, ApplicationConnections>();
         services.AddSingleton<Applications>();
         services.AddSingleton<IApplications>(provider => provider.GetRequiredService<Applications>());
         services.AddSingleton(new PersonalKeyGroups(settings.PersonalKeyGroups));

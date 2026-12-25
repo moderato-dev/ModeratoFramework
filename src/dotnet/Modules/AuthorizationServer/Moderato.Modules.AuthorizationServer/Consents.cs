@@ -65,6 +65,20 @@ internal sealed class Consents(
             await authorizations.TryRevokeAsync(authorization, ct);
     }
 
+    // One tenant: its remembered answer and its last choice, so the application must ask again there.
+    public async Task ForgetAsync(string userId, object application, string? tenantId, CancellationToken ct)
+    {
+        var old = new List<object>();
+        await foreach (var (authorization, answer) in AnswersAsync(application, userId, ct))
+        {
+            if (answer.TenantId == tenantId)
+                old.Add(authorization);
+        }
+
+        foreach (var authorization in old)
+            await authorizations.TryRevokeAsync(authorization, ct);
+    }
+
     public async Task RememberAsync(
         object application,
         ConsentOwner owner,

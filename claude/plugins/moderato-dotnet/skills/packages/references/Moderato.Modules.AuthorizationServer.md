@@ -1,6 +1,6 @@
 # Moderato.Modules.AuthorizationServer
 
-Status: connect with the user's consent, refresh, revoke, metadata, one tenant per connection, maximum lifetimes, applications with permission groups, AI products (MCP clients) that register themselves. Not yet: screens for applications and connections (#261).
+Status: connect with consent, refresh, revoke, metadata, tenant per connection, maximum lifetimes, applications with permission groups, self-registering AI products (MCP clients), management API for connections (`IApplicationConnections`). Not yet: admin screen, account section, notification of a new connection (#261).
 
 The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: other programs (API and MCP clients) get access as a user of the app. Opt-in (ADR-0063). The tables come from [`.Migrations`](Moderato.Modules.AuthorizationServer.Migrations.md), certificates from Key Vault with [`.KeyVault`](Moderato.Modules.AuthorizationServer.KeyVault.md). Terms: `docs/GLOSSARY.md`.
 
@@ -82,7 +82,7 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 - An unticked group stays out of the token, also after a refresh, and is remembered as unticked. Refused: `access_denied` to the client. Nothing ticked is no answer.
 - **Tenant**: one per connection. A request that names none (`UsePath`, no tenant in the address) goes on in the one tenant the browser is signed in to; else it asks which: those it is signed in to, or another by its slug. From the consent the user can still go to another one. An application with `IsTrusted` takes the tenant of the session. With only `UseHeader` a browser names no tenant: add `UseSessionChoice()` or `UsePath`.
 - Texts of a group: `permission-group.<name>` and `permission-group.<name>.description` in the `locales/*.json` of a module or the overlay; without them the name.
-- Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`).
+- Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`). Screens: `IApplicationConnections` lists (`ApplicationConnection`: user, application, groups, tenant, when) and ends (one or all, of one application or all) the working connections of a `ConnectionScope`: `OfUser`, `OfTenant`, `Platform`. The caller decides who gets which scope. Ending stops access and refresh token at once (AA-D3) and forgets the consent of that tenant.
 
 ## Permission groups
 - The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group the app has now, also one added after it registered; the user decides ([Consent](#consent)).

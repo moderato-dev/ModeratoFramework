@@ -250,3 +250,46 @@ const Moderato.Modules.AuthorizationServer.KnownMcpClients.Claude = "https://cla
 const Moderato.Modules.AuthorizationServer.KnownMcpClients.ClaudeCode = "https://claude.ai/oauth/claude-code-client-metadata" -> string!
 const Moderato.Modules.AuthorizationServer.KnownMcpClients.Codex = "https://chatgpt.com/oauth/codex/client.json" -> string!
 const Moderato.Modules.AuthorizationServer.McpClientSettings.Section = "Moderato:AuthorizationServer:McpClients" -> string!
+Moderato.Modules.AuthorizationServer.ApplicationConnection
+Moderato.Modules.AuthorizationServer.ApplicationConnection.<Clone>$() -> Moderato.Modules.AuthorizationServer.ApplicationConnection!
+Moderato.Modules.AuthorizationServer.ApplicationConnection.ApplicationConnection(System.Guid Id, string! UserId, string! ClientId, string? DisplayName, Moderato.Modules.AuthorizationServer.ApplicationKind Kind, bool IsVerified, System.Collections.Generic.IReadOnlyList<string!>! PermissionGroups, string? TenantId, System.DateTimeOffset ConnectedAt) -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.ClientId.get -> string!
+Moderato.Modules.AuthorizationServer.ApplicationConnection.ClientId.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.ConnectedAt.get -> System.DateTimeOffset
+Moderato.Modules.AuthorizationServer.ApplicationConnection.ConnectedAt.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.Deconstruct(out System.Guid Id, out string! UserId, out string! ClientId, out string? DisplayName, out Moderato.Modules.AuthorizationServer.ApplicationKind Kind, out bool IsVerified, out System.Collections.Generic.IReadOnlyList<string!>! PermissionGroups, out string? TenantId, out System.DateTimeOffset ConnectedAt) -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.DisplayName.get -> string?
+Moderato.Modules.AuthorizationServer.ApplicationConnection.DisplayName.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.Equals(Moderato.Modules.AuthorizationServer.ApplicationConnection? other) -> bool
+Moderato.Modules.AuthorizationServer.ApplicationConnection.Id.get -> System.Guid
+Moderato.Modules.AuthorizationServer.ApplicationConnection.Id.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.IsVerified.get -> bool
+Moderato.Modules.AuthorizationServer.ApplicationConnection.IsVerified.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.Kind.get -> Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.ApplicationConnection.Kind.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.PermissionGroups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.ApplicationConnection.PermissionGroups.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.TenantId.get -> string?
+Moderato.Modules.AuthorizationServer.ApplicationConnection.TenantId.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationConnection.UserId.get -> string!
+Moderato.Modules.AuthorizationServer.ApplicationConnection.UserId.init -> void
+Moderato.Modules.AuthorizationServer.ConnectionScope
+Moderato.Modules.AuthorizationServer.ConnectionScope.<Clone>$() -> Moderato.Modules.AuthorizationServer.ConnectionScope!
+Moderato.Modules.AuthorizationServer.ConnectionScope.Equals(Moderato.Modules.AuthorizationServer.ConnectionScope? other) -> bool
+Moderato.Modules.AuthorizationServer.IApplicationConnections
+Moderato.Modules.AuthorizationServer.IApplicationConnections.EndAllAsync(Moderato.Modules.AuthorizationServer.ConnectionScope! scope, string? clientId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<int>!
+Moderato.Modules.AuthorizationServer.IApplicationConnections.EndAsync(Moderato.Modules.AuthorizationServer.ConnectionScope! scope, System.Guid id, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.Modules.AuthorizationServer.IApplicationConnections.ListAsync(Moderato.Modules.AuthorizationServer.ConnectionScope! scope, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Modules.AuthorizationServer.ApplicationConnection!>!>!
+override Moderato.Modules.AuthorizationServer.ApplicationConnection.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.ApplicationConnection.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.ApplicationConnection.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.ConnectionScope.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.ConnectionScope.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.ConnectionScope.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.ApplicationConnection.operator !=(Moderato.Modules.AuthorizationServer.ApplicationConnection? left, Moderato.Modules.AuthorizationServer.ApplicationConnection? right) -> bool
+static Moderato.Modules.AuthorizationServer.ApplicationConnection.operator ==(Moderato.Modules.AuthorizationServer.ApplicationConnection? left, Moderato.Modules.AuthorizationServer.ApplicationConnection? right) -> bool
+static Moderato.Modules.AuthorizationServer.ConnectionScope.OfTenant(Moderato.MultiTenancy.Primitives.TenantId tenant) -> Moderato.Modules.AuthorizationServer.ConnectionScope!
+static Moderato.Modules.AuthorizationServer.ConnectionScope.OfUser(Moderato.AspNetCore.Identity.AppUserId user) -> Moderato.Modules.AuthorizationServer.ConnectionScope!
+static Moderato.Modules.AuthorizationServer.ConnectionScope.Platform.get -> Moderato.Modules.AuthorizationServer.ConnectionScope!
+static Moderato.Modules.AuthorizationServer.ConnectionScope.operator !=(Moderato.Modules.AuthorizationServer.ConnectionScope? left, Moderato.Modules.AuthorizationServer.ConnectionScope? right) -> bool
+static Moderato.Modules.AuthorizationServer.ConnectionScope.operator ==(Moderato.Modules.AuthorizationServer.ConnectionScope? left, Moderato.Modules.AuthorizationServer.ConnectionScope? right) -> bool
