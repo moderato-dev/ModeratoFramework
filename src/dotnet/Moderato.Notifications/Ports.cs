@@ -123,6 +123,17 @@ public interface INotificationDigestStore
     Task RemoveAsync(IReadOnlyCollection<Guid> notificationIds, CancellationToken cancellationToken);
 }
 
+/// <summary>Another place where a user can read a notification, such as the inbox; summary mails skip what it
+/// reports as read.</summary>
+public interface INotificationReadState
+{
+    /// <summary>Whether the user has read the notification.</summary>
+    /// <param name="notificationId">The notification.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns><see langword="true"/> when read.</returns>
+    Task<bool> IsReadAsync(Guid notificationId, CancellationToken cancellationToken);
+}
+
 /// <summary>Sends one summary mail; the mail channel implements it.</summary>
 public interface INotificationDigestSender
 {

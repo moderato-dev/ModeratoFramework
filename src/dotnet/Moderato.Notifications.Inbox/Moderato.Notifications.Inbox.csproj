@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the Module project: what the package does.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Notifications/Moderato.Notifications.csproj" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Inbox.Tests" />
+    <ProjectReference Include="../Moderato.Results/Moderato.Results.csproj" />
+  </ItemGroup>
+</Project>

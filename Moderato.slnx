@@ -46,6 +46,7 @@
     <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.Notifications.Abstractions/Moderato.Notifications.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications.Inbox/Moderato.Notifications.Inbox.csproj" />
     <Project Path="src/dotnet/Moderato.Notifications/Moderato.Notifications.csproj" />
     <Project Path="src/dotnet/Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Settings/Moderato.Settings.csproj" />
@@ -73,6 +74,7 @@
     <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.Notifications.Inbox.Tests/Moderato.Notifications.Inbox.Tests.csproj" />
     <Project Path="tests/Moderato.Notifications.Tests/Moderato.Notifications.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.Tests/Moderato.Settings.Tests.csproj" />
     <Project Path="tests/Moderato.Units.Tests/Moderato.Units.Tests.csproj" />
@@ -89,6 +91,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Notifications/Moderato.AspNetCore.Notifications.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
@@ -121,6 +124,7 @@
     <Project Path="tests/Moderato.AspNetCore.Identity.Tests/Moderato.AspNetCore.Identity.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Mcp.Tests/Moderato.AspNetCore.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Notifications.Tests/Moderato.AspNetCore.Notifications.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Units.Tests/Moderato.AspNetCore.Units.Tests.csproj" />
