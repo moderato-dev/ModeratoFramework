@@ -179,6 +179,10 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
             handler => handler.UseSingletonHandler<RequireResourceOfThisApp>().SetOrder(LastCheck));
         server.AddEventHandler<OpenIddictServerEvents.HandleAuthorizationRequestContext>(
             handler => handler.UseScopedHandler<ConnectSignedInUser>());
+        server.AddEventHandler<OpenIddictServerEvents.ApplyAuthorizationResponseContext>(
+            handler => handler.UseScopedHandler<SendErrorToClient>().SetOrder(SendErrorToClient.Order));
+        server.AddEventHandler<OpenIddictServerEvents.ApplyAuthorizationResponseContext>(
+            handler => handler.UseSingletonHandler<ShowErrorToUser>().SetOrder(ShowErrorToUser.Order));
         server.AddEventHandler<OpenIddictServerEvents.HandleTokenRequestContext>(
             handler => handler.UseScopedHandler<LimitTokens>());
     }

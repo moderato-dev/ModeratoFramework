@@ -111,6 +111,23 @@ public sealed class ManagingUsersFromThePlatform(
         Assert.Empty(user.GetProperty("permissions").EnumerateArray());
     }
 
+    // As an app with local accounts (dotnet new moderato-app --auth local).
+    [Fact]
+    public async Task The_users_of_a_tenant_are_managed_too_when_the_app_does_not_manage_roles()
+    {
+        await using var app = await StartAsync(hasManagedRoles: false);
+        using var platform = await PlatformAdminAsync(app, "no-roles");
+        var tenant = await CreateTenantAsync(platform, "no-roles");
+        using var member = await MemberAsync(app, tenant, "frank");
+
+        var user = Assert.Single((await UsersAsync(platform, tenant)).Items);
+        using var disabled = await SwitchAsync(platform, tenant, user.AppUserId, "disable");
+
+        Assert.Equal("frank", user.DisplayName);
+        await disabled.AssertStatusAsync(HttpStatusCode.NoContent);
+        Assert.False(Assert.Single((await UsersAsync(platform, tenant)).Items).IsEnabled);
+    }
+
     private static async Task<Browser> PlatformAdminAsync(IdentityApp app, string subject, string role = "platform")
     {
         await using (var scope = app.Services.CreateAsyncScope())
@@ -155,7 +172,7 @@ public sealed class ManagingUsersFromThePlatform(
     private static Task<HttpResponseMessage> SwitchAsync(Browser browser, Guid tenant, Guid user, string action) =>
         browser.SendJsonAsync(HttpMethod.Post, $"/api/moderato/tenants/{tenant}/users/{user}/{action}");
 
-    private Task<IdentityApp> StartAsync() => IdentityApp.StartAsync(
+    private Task<IdentityApp> StartAsync(bool hasManagedRoles = true) => IdentityApp.StartAsync(
         identity => identity
             .AddRole("admin", RoleLevels.Tenant, IdentityPermissions.All)
             .AddRole("platform", RoleLevels.App, TenantsPermissions.All)
@@ -170,10 +187,12 @@ public sealed class ManagingUsersFromThePlatform(
                 .UseSqlServer(database.Database.ConnectionString)
                 .CreatedByPlatformAdmins()
                 .ReserveOldSlugs());
-            builder.AddIdentityModule(identity => identity
-                .UseSqlServer(database.Database.ConnectionString)
-                .UseUsersPerTenant()
-                .ManageRoles(roles => roles.UseTenantAdminRole("admin")));
+            builder.AddIdentityModule(identity =>
+            {
+                identity.UseSqlServer(database.Database.ConnectionString).UseUsersPerTenant();
+                if (hasManagedRoles)
+                    identity.ManageRoles(roles => roles.UseTenantAdminRole("admin"));
+            });
         },
         map: web => web.MapGroup("").RequireBffCsrfHeader().MapModules());
 }

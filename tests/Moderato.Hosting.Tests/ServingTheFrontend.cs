@@ -161,6 +161,7 @@ public sealed class ServingTheFrontend : IDisposable
     [Theory]
     [InlineData("/account?returnUrl=%2F")]
     [InlineData("/sign-in-refused")]
+    [InlineData("/account/connect-refused?error=invalid_request")]
     [InlineData("/account/index.html")]
     public async Task The_sign_in_pages_run_only_the_scripts_of_their_build_and_are_never_kept_or_framed(string path)
     {

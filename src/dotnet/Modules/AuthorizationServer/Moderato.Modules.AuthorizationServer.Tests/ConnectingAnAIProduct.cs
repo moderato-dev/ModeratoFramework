@@ -92,6 +92,25 @@ public sealed class ConnectingAnAIProduct(
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_product_the_app_does_not_let_in_hears_it_only_at_an_address_the_app_knows(bool isKnown)
+    {
+        await using var app = await StartAsync(McpClientPolicy.VerifiedOnly);
+        if (isKnown)
+            await ConnectAsync(app, KnownMcpClients.ClaudeCode);
+        _admin.Set(SettingLayer.Platform, ISettingValueSource.PlatformScope, "Policy", "\"None\"");
+        using var browser = await app.SignInAsync("ada");
+
+        using var response = await browser.NavigateAsync(
+            ConnectApp.AuthorizeUrl(("client_id", KnownMcpClients.ClaudeCode)));
+
+        Assert.Equal(
+            Errors.UnauthorizedClient,
+            isKnown ? ConnectApp.AnswerIn(response)["error"] : ConnectApp.ShownErrorIn(response));
+    }
+
+    [Theory]
     [InlineData("Policy", "\"None\"")]
     [InlineData("Policy", "\"NamedProducts\"")]
     [InlineData("VerifiedClients", "[\"" + KnownMcpClients.Codex + "\"]")]
@@ -334,6 +353,11 @@ public sealed class ConnectingAnAIProduct(
             if (ConnectApp.IsAskingTheUser(response))
                 return AsksTheUser;
 
+            if (response.Headers.Location!.OriginalString.StartsWith(
+                AuthorizationServerDefaults.ConnectRefusedPath,
+                StringComparison.Ordinal))
+                return ConnectApp.ShownErrorIn(response);
+
             Assert.StartsWith(redirectUri, response.Headers.Location!.AbsoluteUri, StringComparison.Ordinal);
             return Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(response.Headers.Location.Query)
                 .TryGetValue("error", out var error)
@@ -341,9 +365,7 @@ public sealed class ConnectingAnAIProduct(
                     : null;
         }
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var text = await response.Content.ReadAsStringAsync(Cancel);
-        return text.Split('\n').Single(line => line.StartsWith("error:", StringComparison.Ordinal))[6..].Trim();
+        return $"{response.StatusCode}";
     }
 
     private static Task<Tokens> ConnectAsync(ConnectApp app, string clientId) =>

@@ -1,11 +1,20 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { connectSteps } from '../src/connect/index.js';
-import type { ConsentQuestion } from '../src/connect/questions.js';
+import type { ConsentQuestion, PermissionGroup } from '../src/connect/questions.js';
 import { ok, refused, renderSignIn, state } from './render.js';
 
 const search = '?returnUrl=%2Fconnect%2Fauthorize%3Fclient_id%3Dx';
 const done = () => ok(state('done', { url: '/connect/authorize?client_id=x' }));
+
+const group = (name: string, title: string, change: Partial<PermissionGroup> = {}) => ({
+  name,
+  title,
+  description: null,
+  isSelected: true,
+  isNew: false,
+  ...change,
+});
 
 const question: ConsentQuestion = {
   application: {
@@ -17,10 +26,7 @@ const question: ConsentQuestion = {
   userName: 'Ann',
   tenant: 'Acme',
   canChooseTenant: true,
-  groups: [
-    { name: 'read', title: 'Look at orders', description: null },
-    { name: 'propose', title: 'Prepare orders', description: null },
-  ],
+  groups: [group('read', 'Look at orders'), group('propose', 'Prepare orders')],
 };
 
 const renderConsent = (change: Partial<ConsentQuestion> = {}, ...answers: Response[]) =>
@@ -61,6 +67,23 @@ describe('the consent for an application', () => {
     expect(requests[1]).toMatchObject({
       url: `/bff/sign-in/steps/consent${search}`,
       body: { groups: ['read'] },
+    });
+  });
+
+  it('starts as the user chose the last time and marks a new group', async () => {
+    const groups = [
+      group('read', 'Look at orders'),
+      group('propose', 'Prepare orders', { isSelected: false }),
+      group('decide', 'Approve orders', { isNew: true }),
+    ];
+    const { requests, user } = await renderConsent({ groups }, done());
+
+    expect(screen.getByTestId('new-decide')).toHaveTextContent('New');
+    expect(screen.queryByTestId('new-propose')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('consent-allow'));
+
+    await waitFor(() => {
+      expect(requests[1]?.body).toEqual({ groups: ['read', 'decide'] });
     });
   });
 

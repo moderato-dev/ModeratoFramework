@@ -28,5 +28,9 @@ public static class AuthorizationServerDefaults
     /// <summary>The metadata of the app as protected resource (RFC 9728); the path of an endpoint may follow.</summary>
     public const string ProtectedResourceMetadataPath = "/.well-known/oauth-protected-resource";
 
+    /// <summary>The page of the sign-in bundle for a request to connect that cannot be sent back to the client;
+    /// <c>?error=</c> has the OAuth error code.</summary>
+    public const string ConnectRefusedPath = "/account/connect-refused";
+
     internal const string SchemeSelector = "Moderato.AuthorizationServer.Selector";
 }

@@ -68,7 +68,7 @@ app.MapModeratoMcp("/mcp/support", mcp => mcp
 |A host of its own|`MapModeratoMcp("/", …).RequireHost("mcp.example.com")`; the host also serves sign-in and `/connect`: register its redirect address at the identity provider|From the token|
 |One address for the whole app|`"/mcp"`|From the token|
 
-No default: the app chooses the address and the tools. Without sessions each call brings everything it needs: ids are parameters.
+No default: the app chooses the address and the tools. With a host of its own `/` stays the start page of the app on every other host. Without sessions each call brings everything it needs: ids are parameters.
 
 ## Permissions
 - `[Authorize(Policy = <permission>)]` on the method (or class). A caller without the permission does not see the tool, and its call is refused. Resources the same.
@@ -86,7 +86,7 @@ No default: the app chooses the address and the tools. Without sessions each cal
 |`string`, or content of the SDK|As is, no schema|
 
 - `rule`: the translated error; `solution`: what to do, by error kind (`locales/*.json`, reworded in the app's overlay). `code` and `parameters`: as in [Problem Details](Moderato.AspNetCore.ProblemDetails.md).
-- `field`: `WithArgument` names it, only where an error is about one argument. Without it return the result of the use case as it is.
+- `field`: `WithArgument` (as `ToResource`: `using Moderato.AspNetCore.Mcp;`) names it, only where an error is about one argument. Without it return the result of the use case as it is.
 - Arguments are checked before the tool runs, all at once: unknown, missing, wrong type, invalid value object, data annotations (also the maximum page size).
 - A list is a `PagedResult<T>` with a `PageRequest` parameter; another list type, or a page without that parameter, stops the start. A short fixed list: wrap it in a record. Never cut an answer without saying so.
 - JSON as the app's API (`ConfigureHttpJsonOptions`), typed IDs as their value.

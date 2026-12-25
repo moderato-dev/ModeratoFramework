@@ -10,10 +10,12 @@ export interface ModeratoAccountOptions {
 const html = 'account/index.html';
 const environmentName = 'account';
 
-// `/account` and `/sign-in-refused`, also under the tenant's path.
+// `/account`, `/account/connect-refused` and `/sign-in-refused`, also under the tenant's path.
 function isAccountPage(pathname: string, tenantPath: string | undefined): boolean {
   const tenant = tenantPath?.replace('{tenant}', '[a-z0-9-]+');
-  return new RegExp(`^(${tenant ?? ''})?/(account|sign-in-refused)/?$`).test(pathname);
+  return new RegExp(
+    `^(${tenant ?? ''})?/(account|account/connect-refused|sign-in-refused)/?$`,
+  ).test(pathname);
 }
 
 /**

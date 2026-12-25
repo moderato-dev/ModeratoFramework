@@ -15,6 +15,9 @@ using Moderato.Modules.Tenants.Contracts;
 //#endif
 using Moderato.Testing.Integration;
 using ModeratoApp.FlowTests.Fixtures;
+//#if (tenantDb)
+using ModeratoApp.Host.Seeding;
+//#endif
 using ModeratoApp.Migrator;
 
 namespace ModeratoApp.FlowTests;
@@ -56,6 +59,18 @@ public sealed class SigningInAsTheFirstAdmin(
             Offered().Order(StringComparer.Ordinal),
             user.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()!).Order(
                 StringComparer.Ordinal));
+//#if (tenantDb)
+
+        await DemoData.CreateTenantsAsync(host.Services, Cancellation);
+        using var request = new HttpRequestMessage(
+            new HttpMethod("QUERY"),
+            $"/api/moderato/tenants/{DemoData.Tenants[0].Id}/users")
+        {
+            Content = JsonContent.Create(new { }),
+        };
+        using var users = await browser.SendAsync(request, Cancellation);
+        await users.AssertStatusAsync(HttpStatusCode.OK);
+//#endif
     }
 
     private Task AddFirstAdminAsync() => ModeratoMigrator.MigrateAsync(

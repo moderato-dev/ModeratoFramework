@@ -76,6 +76,8 @@ export interface AccountMessages {
   'consent.choose': NoParameters;
   /** This application wants to know who you are. It gets no other access. */
   'consent.nothing': NoParameters;
+  /** New */
+  'consent.new': NoParameters;
   /** It can never do more than you can. */
   'consent.limit': NoParameters;
   /** Allow */
@@ -100,6 +102,24 @@ export interface AccountMessages {
   'chooseTenant.required': NoParameters;
   /** This organisation is not known. Check the name. */
   'chooseTenant.unknown': NoParameters;
+  /** This application is not allowed here */
+  'connectRefused.notAllowed.title': NoParameters;
+  /** This app does not give access to the application that you want to connect. Do you need it? Ask your administrator to allow it. */
+  'connectRefused.notAllowed.body': NoParameters;
+  /** Connecting does not work now */
+  'connectRefused.unavailable.title': NoParameters;
+  /** Wait a few minutes. Then go back to the application and connect again. */
+  'connectRefused.unavailable.body': NoParameters;
+  /** This application cannot connect */
+  'connectRefused.wrongRequest.title': NoParameters;
+  /** The application asked for access in a way that is not right. Go back to it and connect again. Does it still not work? Give your administrator the code below. */
+  'connectRefused.wrongRequest.body': NoParameters;
+  /** The application may still be waiting for an answer: stop it there. You can close this page. */
+  'connectRefused.close': NoParameters;
+  /** Go to {app} */
+  'connectRefused.openApp': { app: string | number | boolean | null };
+  /** Code for support: {code} */
+  'connectRefused.code': { code: string | number | boolean | null };
   /** This user name or password is not right. After several wrong passwords the account is locked for a while. */
   'problem.credentials': NoParameters;
   /** Too many attempts to sign in. Wait {count, plural, one {# second} other {# seconds}} and try again. */

@@ -82,7 +82,12 @@ it('the dev server shows the page at its addresses, also under the path of a ten
     const base = server.resolvedUrls?.local[0] ?? '';
     const bodyOf = async (path: string) => (await fetch(new URL(path, base))).text();
 
-    for (const path of ['account?returnUrl=%2F', 't/acme/account', 'sign-in-refused']) {
+    for (const path of [
+      'account?returnUrl=%2F',
+      't/acme/account',
+      'sign-in-refused',
+      'account/connect-refused?error=invalid_request',
+    ]) {
       const [script = ''] = /\/account\/main\.js/.exec(await bodyOf(path)) ?? [];
       expect(await bodyOf(script)).toContain('late');
     }

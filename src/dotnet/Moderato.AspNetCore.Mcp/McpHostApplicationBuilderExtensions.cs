@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -39,6 +40,7 @@ public static class McpHostApplicationBuilderExtensions
             return mcp;
 
         services.AddSingleton(_ => new McpEndpoints());
+        services.AddSingleton<MatcherPolicy>(_ => new HostBeforeMethod());
         services.AddSingleton(provider => new McpJson(
             provider.GetRequiredService<IOptions<JsonOptions>>(),
             provider.GetServices<IStronglyTypedValueCatalog>()));

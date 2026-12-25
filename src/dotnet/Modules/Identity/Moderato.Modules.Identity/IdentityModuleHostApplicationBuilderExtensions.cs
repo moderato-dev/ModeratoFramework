@@ -10,6 +10,7 @@ using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
 
@@ -63,6 +64,9 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         }
 
         services.TryAddScoped<IAppUserStore, IdentityAppUserStore>();
+        services.AddScoped<IUserStore, UserStore>();
+        if (settings.HasUsersPerTenant)
+            services.AddScoped<ITenantUsers, TenantUsers>();
         services.TryAddScoped<ISecurityEventRecorder, SecurityEventRecorder>();
         services.Configure<ModeratoLocalizationOptions>(
             localization => localization.AddFrameworkResources(typeof(IdentityModuleBuilder).Assembly));

@@ -77,7 +77,7 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 |`AlwaysAsk`|At every connect|
 |`RememberUntilChanged`|Again only when it asks for another group, a group gets other permissions, or its name, redirect addresses or verified state change; per user, application and tenant|
 
-- A layered setting (`ConsentSettings`, `Moderato:AuthorizationServer:Consent:Memory`), as the one for AI products: a tenant can only be stricter. `prompt=consent` always asks.
+- A layered setting (`ConsentSettings`, `Moderato:AuthorizationServer:Consent:Memory`), as the one for AI products: a tenant can only be stricter. `prompt=consent` always asks (Claude Code sends it at every connect). Asked again, also with `AlwaysAsk`: the groups start as the user chose them the last time; a group the application did not ask for then starts ticked, marked "New". That last choice gives no access by itself.
 - `RememberUntilChanged` trusts the client ID. A program on the user's computer can use that of another (`localhost`) and connects without a question: choose `AlwaysAsk` when that matters.
 - An unticked group stays out of the token, also after a refresh, and is remembered as unticked. Refused: `access_denied` to the client. Nothing ticked is no answer.
 - **Tenant**: one per connection. A request that names none (`UsePath`, no tenant in the address) goes on in the one tenant the browser is signed in to; else it asks which: those it is signed in to, or another by its slug. From the consent the user can still go to another one. An application with `IsTrusted` takes the tenant of the session. With only `UseHeader` a browser names no tenant: add `UseSessionChoice()` or `UsePath`.
@@ -103,7 +103,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## What it answers
 |Path|What|
 |-|-|
-|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only|
+|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only. An error goes to the client, at a redirect address registered as its own; else (unknown client or address, an AI product the policy keeps out) the user sees `/account/connect-refused` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)) with the error code, and the log has the details|
 |`/connect/register`|A client registers itself (JSON); 403 unless the policy is `All`|
 |`/connect/token` · `/connect/revoke`|Tokens, refresh tokens (scope `offline_access`) · ends a token|
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|

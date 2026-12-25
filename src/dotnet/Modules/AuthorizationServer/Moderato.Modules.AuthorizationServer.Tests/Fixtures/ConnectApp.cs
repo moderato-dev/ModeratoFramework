@@ -174,6 +174,15 @@ internal sealed class ConnectApp : IAsyncDisposable
             .ToDictionary(parameter => parameter.Key, parameter => parameter.Value.ToString());
     }
 
+    // The error on the page of the app, for a request the client cannot be told about.
+    public static string? ShownErrorIn(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var page = response.Headers.Location!.OriginalString.Split('?');
+        Assert.EndsWith(AuthorizationServerDefaults.ConnectRefusedPath, page[0], StringComparison.Ordinal);
+        return QueryHelpers.ParseQuery(page[1])["error"];
+    }
+
     // The whole flow: sign in, connect, trade the code for tokens.
     public async Task<Tokens> ConnectAsync(
         string user,
