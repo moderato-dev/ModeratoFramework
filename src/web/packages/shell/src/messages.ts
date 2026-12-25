@@ -1,4 +1,5 @@
 import { isApiProblem } from '@moderato-dev/api';
+import { retryAfterSeconds, retryWait } from '@moderato-dev/i18n';
 import type { DeepPartial } from '@moderato-dev/ui-contracts';
 import { shellLocales, type ShellKey } from './locales/index.js';
 
@@ -42,14 +43,16 @@ export interface ShellMessages {
 /** A shell text by key with its ICU values (`{traceId}`). */
 export type ShellText = (key: ShellKey, values?: Record<string, string>) => string;
 
-// At least 2, so no language needs a singular; minutes when seconds are hard to picture.
 function tooManyRequests(text: ShellText, seconds: number | undefined): string {
   if (seconds === undefined) {
     return text('error.tooManyRequests');
   }
-  return seconds > 90
-    ? text('error.tooManyRequestsMinutes', { count: String(Math.ceil(seconds / 60)) })
-    : text('error.tooManyRequestsSeconds', { count: String(Math.max(2, seconds)) });
+
+  const { unit, count } = retryWait(seconds);
+  return text(
+    unit === 'minutes' ? 'error.tooManyRequestsMinutes' : 'error.tooManyRequestsSeconds',
+    { count: String(count) },
+  );
 }
 
 /** The shell's texts from one source of them (the English defaults, or the app's i18n `shell` namespace). */
@@ -114,7 +117,7 @@ export function describeError(
     ? formatKey?.(error.messageKey, { ...error.parameters })
     : undefined;
   if (error.isRateLimited) {
-    return ofKey ?? messages.error.tooManyRequests(error.retryAfterSeconds);
+    return ofKey ?? messages.error.tooManyRequests(retryAfterSeconds(error.response));
   }
   switch (error.kind) {
     case 'network':

@@ -103,6 +103,13 @@ export const NoConnection: StoryObj = {
   },
 };
 
+export const TooManyRequests: StoryObj = {
+  render: () => {
+    const problem = { code: 'unknown', isRateLimited: true, retryAfterSeconds: 42 };
+    return page({ ...at('identifier'), show: answered({ problem }) });
+  },
+};
+
 export const Refused: StoryObj = {
   render: () => (
     <AccountProviders i18n={inEnglish} goTo={() => undefined}>

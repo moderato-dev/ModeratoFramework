@@ -44,7 +44,7 @@ describe('The BFF auth client', () => {
     );
   });
 
-  it('reports an answer that is no user as a problem, with when to try again', async () => {
+  it('reports an answer that is no user as a problem', async () => {
     await expect(setup(new Response(null, { status: 500 })).auth.loadUser()).rejects.toMatchObject({
       kind: 'server',
       status: 500,
@@ -55,7 +55,6 @@ describe('The BFF auth client', () => {
     );
     await expect(setup(limited).auth.loadUser()).rejects.toMatchObject({
       isRateLimited: true,
-      retryAfterSeconds: 42,
     });
   });
 

@@ -125,3 +125,21 @@ describe('the choice of the organisation', () => {
     expect(screen.queryByTestId('sign-in-problem')).not.toBeInTheDocument();
   });
 });
+
+describe('too many requests', () => {
+  it.each([
+    ['consent', question, 'consent-allow'],
+    ['choose-tenant', { tenants: [{ id: '1', name: 'Acme' }] }, 'tenant-1'],
+  ])('at the step %s says when to try again', async (step, data, button) => {
+    const limited = refused('rate-limited', 429, {}, { 'Retry-After': '42' });
+    const { user } = await renderSignIn([ok(state(step, { data })), limited], {
+      steps: connectSteps,
+      search,
+    });
+
+    await user.click(screen.getByTestId(button));
+
+    expect(await screen.findByTestId('sign-in-problem')).toHaveTextContent('Wait 42 seconds');
+    expect(screen.getByTestId(button)).toBeInTheDocument();
+  });
+});

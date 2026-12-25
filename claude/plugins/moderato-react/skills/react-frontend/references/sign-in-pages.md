@@ -18,7 +18,7 @@
 |Choose the organisation, give access|An application connects ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md#consent)); only with `connectSteps`|
 |Refused (`/sign-in-refused`)|The provider or the sign-in policy let the user not in|
 
-Too many attempts: the page stays and says how long to wait.
+Too many attempts or too many requests (429): the page stays and says how long to wait.
 
 ## Rules
 - `account/` imports no shell, no feature, no API client and nothing of the app's `src/` (lint: `no-restricted-imports`). No analytics, no tag manager, no code from another address.
