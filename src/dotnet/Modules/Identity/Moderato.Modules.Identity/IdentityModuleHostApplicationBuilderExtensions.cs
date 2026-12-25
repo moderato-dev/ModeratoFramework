@@ -71,6 +71,14 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             .AddUserManager<IdentityModuleUserManager>()
             .AddSignInManager<IdentityModuleSignInManager>()
             .AddDefaultTokenProviders();
+        if (settings.BreachedPasswords is { } breached)
+        {
+            services.AddSingleton(breached);
+            identity.AddPasswordValidator<BreachedPasswordValidator>();
+            if (breached.HasHaveIBeenPwned)
+                HaveIBeenPwned.AddTo(services);
+        }
+
         if (settings.HasUsersPerTenant)
         {
             services.AddDbContext<IdentityModuleDbContext, PerTenantIdentityModuleDbContext>(database);

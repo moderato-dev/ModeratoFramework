@@ -28,6 +28,7 @@
   "rule.uppercase": "At least one capital letter.",
   "rule.symbol": "At least one symbol, for example ! or ?.",
   "rule.unchanged": "Choose another password than the one you were given.",
+  "rule.breached": "This password is known from a data leak. Choose another one.",
   "forgotPassword.link": "Forgot your password?",
   "forgotPassword.title": "Forgot your password?",
   "forgotPassword.body": "Enter the email address of your account. We send you a link to choose a new password.",

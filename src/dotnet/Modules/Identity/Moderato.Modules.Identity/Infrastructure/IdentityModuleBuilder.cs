@@ -20,6 +20,8 @@ public sealed class IdentityModuleBuilder
 
     internal AccountPageBuilder? AccountPage { get; private set; }
 
+    internal BreachedPasswordsBuilder? BreachedPasswords { get; private set; }
+
     internal bool CanManageUsers { get; private set; }
 
     internal bool HasAdministration => CanManageUsers || Roles is not null;
@@ -78,6 +80,26 @@ public sealed class IdentityModuleBuilder
     public IdentityModuleBuilder ManageUsers()
     {
         CanManageUsers = true;
+        return this;
+    }
+
+    /// <summary>Refuses a new password that is known from data leaks, wherever a password is set; the app chooses where
+    /// to look. Off without this call. An own check: an <c>IPasswordValidator&lt;IdentityModuleUser&gt;</c>, registered
+    /// after <c>AddIdentityModule</c>.</summary>
+    /// <exception cref="ArgumentException"><paramref name="configure"/> chooses nothing.</exception>
+    public IdentityModuleBuilder RefuseBreachedPasswords(Action<BreachedPasswordsBuilder> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        var settings = new BreachedPasswordsBuilder();
+        configure(settings);
+        if (settings is { HasCommonPasswords: false, HasHaveIBeenPwned: false })
+        {
+            throw new ArgumentException(
+                "Choose where to look: UseCommonPasswords(), UseHaveIBeenPwned() or both.",
+                nameof(configure));
+        }
+
+        BreachedPasswords = settings;
         return this;
     }
 

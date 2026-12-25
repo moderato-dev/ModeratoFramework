@@ -28,6 +28,7 @@
   "rule.uppercase": "Minstens één hoofdletter.",
   "rule.symbol": "Minstens één leesteken, bijvoorbeeld ! of ?.",
   "rule.unchanged": "Kies een ander wachtwoord dan het wachtwoord dat je kreeg.",
+  "rule.breached": "Dit wachtwoord is bekend uit een datalek. Kies een ander.",
   "forgotPassword.link": "Wachtwoord vergeten?",
   "forgotPassword.title": "Wachtwoord vergeten?",
   "forgotPassword.body": "Vul het e-mailadres van je account in. We sturen je een link om een nieuw wachtwoord te kiezen.",

@@ -70,7 +70,8 @@ internal sealed class MailApp(
         builder.Services.AddModeratoMail(builder.Configuration);
         builder.AddIdentityModule(identity =>
         {
-            identity.UseSqlServerConnectionString("Default").AddAccountPage();
+            identity.UseSqlServerConnectionString("Default").AddAccountPage()
+                .RefuseBreachedPasswords(breached => breached.UseCommonPasswords());
             if (hasAccountMails)
                 identity.AddAccountMails();
             if (invitations is { } acceptedBy)

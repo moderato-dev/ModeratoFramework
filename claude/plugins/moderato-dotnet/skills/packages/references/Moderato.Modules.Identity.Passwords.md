@@ -40,5 +40,19 @@ A stored password whose pepper is neither configured nor retired stops the host 
 - Measured (.NET 11, one core, as an App Service B1 has): 75 ms per sign-in; 200 at once took 15 s and the process stayed under 170 MiB. Four cores: 242 MiB.
 - An own `IPasswordHasher<IdentityModuleUser>`: register it before `AddIdentityModule`; the pepper is then not used.
 
+## Refuse breached passwords
+Off until the app chooses one or both:
+```csharp
+builder.AddIdentityModule(identity => identity.UseSqlServerConnectionString("Identity")
+    .RefuseBreachedPasswords(breached => breached.UseCommonPasswords().UseHaveIBeenPwned()));
+```
+|Choice|What|
+|-|-|
+|`UseCommonPasswords()`|About 92,000 most used passwords inside the package, upper and lower case the same; no connection|
+|`UseHaveIBeenPwned()`|`api.pwnedpasswords.com` (allow it in the firewall). Only the first 5 characters of the SHA-1 hash leave the server, nothing about the user; no log, trace or cache of the call. No answer in 3 s: the password is accepted and the log has a warning|
+
+- Checked wherever a password is set: own change, reset, replacing a one-time password, invitation, and the app's own `UserManager` calls. The rule code is `PasswordBreached`; the sign-in pages have the text. Not checked: passwords that exist, and the first admin's in the Migrator (works once).
+- Own check: `builder.Services.AddScoped<IPasswordValidator<IdentityModuleUser>, MyCheck>()` after `AddIdentityModule`.
+
 ## Rules
 - ADR-0036 (stored passwords) · [Security](../../../../moderato-engineering/skills/security/SKILL.md)

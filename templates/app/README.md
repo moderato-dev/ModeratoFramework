@@ -142,6 +142,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The password check limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
 - Stored passwords: hashed with a pepper, the secret `Moderato:Identity:Passwords:Peppers:v1`; without it the host does not start. Development: generated into the user secrets. Azure: `infra/` makes a Key Vault the host reads (`KeyVault:Uri`); set the secret once per environment, before the first start, and keep a copy outside Azure: losing it means that everybody resets their password. You need the role Key Vault Secrets Officer:
   `az keyvault secret set --vault-name <keyVaultName> --name Moderato--Identity--Passwords--Peppers--v1 --value "$(openssl rand -base64 32)"`
+- Passwords known from data leaks are accepted until you add `.RefuseBreachedPasswords(...)` to `AddIdentityModule` (a list in the app, Have I Been Pwned or both).
 <!--#if (localUsers) -->
 - Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: block and unblock an account, change its name, give it a one-time password, see its roles, sessions and sign-in history.
 <!--#endif -->

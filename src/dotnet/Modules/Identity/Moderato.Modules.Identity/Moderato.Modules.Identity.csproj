@@ -31,6 +31,11 @@
     <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
+  <!-- RefuseBreachedPasswords. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/common-passwords.txt.gz" LogicalName="common-passwords.txt.gz" WithCulture="false" />
+    <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <!-- Roles managed in the app (ManageRoles): endpoints, audit records. -->
   <ItemGroup>
     <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />

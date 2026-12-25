@@ -47,3 +47,7 @@ Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.IdentityModuleFea
 virtual Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
 virtual Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
 virtual Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.UseMessaging(Moderato.Messaging.ModuleMessagingBuilder! messaging) -> void
+Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder
+Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder.UseCommonPasswords() -> Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder!
+Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder.UseHaveIBeenPwned() -> Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.RefuseBreachedPasswords(System.Action<Moderato.Modules.Identity.Infrastructure.BreachedPasswordsBuilder!>! configure) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
