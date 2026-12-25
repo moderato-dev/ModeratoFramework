@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Modules.Mail.Application;
 
 namespace Moderato.Modules.Mail.Api;
 

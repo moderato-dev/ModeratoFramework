@@ -1,28 +1,24 @@
 #nullable enable
-const Moderato.Modules.Mail.Infrastructure.MailTables.FailedMailsTableName = "FailedMails" -> string!
-const Moderato.Modules.Mail.Infrastructure.MailTables.Schema = "mail" -> string!
-const Moderato.Modules.Mail.MailModule.ModuleName = "mail" -> string!
-const Moderato.Modules.Mail.MailPermissions.ManageFailed = "mail.failed.manage" -> string!
-Moderato.Modules.Mail.FailedMailItem
-Moderato.Modules.Mail.FailedMailItem.<Clone>$() -> Moderato.Modules.Mail.FailedMailItem!
-Moderato.Modules.Mail.FailedMailItem.Deconstruct(out System.Guid Id, out string! Template, out System.DateTimeOffset FailedAt, out string! Error) -> void
-Moderato.Modules.Mail.FailedMailItem.Equals(Moderato.Modules.Mail.FailedMailItem? other) -> bool
-Moderato.Modules.Mail.FailedMailItem.Error.get -> string!
-Moderato.Modules.Mail.FailedMailItem.Error.init -> void
-Moderato.Modules.Mail.FailedMailItem.FailedAt.get -> System.DateTimeOffset
-Moderato.Modules.Mail.FailedMailItem.FailedAt.init -> void
-Moderato.Modules.Mail.FailedMailItem.FailedMailItem(System.Guid Id, string! Template, System.DateTimeOffset FailedAt, string! Error) -> void
-Moderato.Modules.Mail.FailedMailItem.Id.get -> System.Guid
-Moderato.Modules.Mail.FailedMailItem.Id.init -> void
-Moderato.Modules.Mail.FailedMailItem.Template.get -> string!
-Moderato.Modules.Mail.FailedMailItem.Template.init -> void
-Moderato.Modules.Mail.IFailedMails
-Moderato.Modules.Mail.IFailedMails.DeleteAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
-Moderato.Modules.Mail.IFailedMails.ListAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Modules.Mail.FailedMailItem!>!>!
-Moderato.Modules.Mail.IFailedMails.SendAgainAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Modules.Mail.Application.FailedMailItem
+Moderato.Modules.Mail.Application.FailedMailItem.<Clone>$() -> Moderato.Modules.Mail.Application.FailedMailItem!
+Moderato.Modules.Mail.Application.FailedMailItem.Deconstruct(out System.Guid Id, out string! Template, out System.DateTimeOffset FailedAt, out string! Error) -> void
+Moderato.Modules.Mail.Application.FailedMailItem.Equals(Moderato.Modules.Mail.Application.FailedMailItem? other) -> bool
+Moderato.Modules.Mail.Application.FailedMailItem.Error.get -> string!
+Moderato.Modules.Mail.Application.FailedMailItem.Error.init -> void
+Moderato.Modules.Mail.Application.FailedMailItem.FailedAt.get -> System.DateTimeOffset
+Moderato.Modules.Mail.Application.FailedMailItem.FailedAt.init -> void
+Moderato.Modules.Mail.Application.FailedMailItem.FailedMailItem(System.Guid Id, string! Template, System.DateTimeOffset FailedAt, string! Error) -> void
+Moderato.Modules.Mail.Application.FailedMailItem.Id.get -> System.Guid
+Moderato.Modules.Mail.Application.FailedMailItem.Id.init -> void
+Moderato.Modules.Mail.Application.FailedMailItem.Template.get -> string!
+Moderato.Modules.Mail.Application.FailedMailItem.Template.init -> void
+Moderato.Modules.Mail.Application.IFailedMails
+Moderato.Modules.Mail.Application.IFailedMails.DeleteAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Modules.Mail.Application.IFailedMails.ListAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Modules.Mail.Application.FailedMailItem!>!>!
+Moderato.Modules.Mail.Application.IFailedMails.SendAgainAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder
-Moderato.Modules.Mail.Infrastructure.MailModuleBuilder.UsedBy(params System.Collections.Generic.IEnumerable<string!>! modules) -> Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!
 Moderato.Modules.Mail.Infrastructure.MailModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!
+Moderato.Modules.Mail.Infrastructure.MailModuleBuilder.UsedBy(params System.Collections.Generic.IEnumerable<string!>! modules) -> Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!
 Moderato.Modules.Mail.Infrastructure.MailTables
 Moderato.Modules.Mail.MailModule
 Moderato.Modules.Mail.MailModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
@@ -31,9 +27,13 @@ Moderato.Modules.Mail.MailModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndp
 Moderato.Modules.Mail.MailModule.Name.get -> string!
 Moderato.Modules.Mail.MailModuleHostApplicationBuilderExtensions
 Moderato.Modules.Mail.MailPermissions
-override Moderato.Modules.Mail.FailedMailItem.Equals(object? obj) -> bool
-override Moderato.Modules.Mail.FailedMailItem.GetHashCode() -> int
-override Moderato.Modules.Mail.FailedMailItem.ToString() -> string!
-static Moderato.Modules.Mail.FailedMailItem.operator !=(Moderato.Modules.Mail.FailedMailItem? left, Moderato.Modules.Mail.FailedMailItem? right) -> bool
-static Moderato.Modules.Mail.FailedMailItem.operator ==(Moderato.Modules.Mail.FailedMailItem? left, Moderato.Modules.Mail.FailedMailItem? right) -> bool
+const Moderato.Modules.Mail.Infrastructure.MailTables.FailedMailsTableName = "FailedMails" -> string!
+const Moderato.Modules.Mail.Infrastructure.MailTables.Schema = "mail" -> string!
+const Moderato.Modules.Mail.MailModule.ModuleName = "mail" -> string!
+const Moderato.Modules.Mail.MailPermissions.ManageFailed = "mail.failed.manage" -> string!
+override Moderato.Modules.Mail.Application.FailedMailItem.Equals(object? obj) -> bool
+override Moderato.Modules.Mail.Application.FailedMailItem.GetHashCode() -> int
+override Moderato.Modules.Mail.Application.FailedMailItem.ToString() -> string!
+static Moderato.Modules.Mail.Application.FailedMailItem.operator !=(Moderato.Modules.Mail.Application.FailedMailItem? left, Moderato.Modules.Mail.Application.FailedMailItem? right) -> bool
+static Moderato.Modules.Mail.Application.FailedMailItem.operator ==(Moderato.Modules.Mail.Application.FailedMailItem? left, Moderato.Modules.Mail.Application.FailedMailItem? right) -> bool
 static Moderato.Modules.Mail.MailModuleHostApplicationBuilderExtensions.AddMailModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Mail.Infrastructure.MailModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

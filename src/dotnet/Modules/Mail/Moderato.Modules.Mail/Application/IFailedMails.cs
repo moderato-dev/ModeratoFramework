@@ -1,4 +1,4 @@
-namespace Moderato.Modules.Mail;
+namespace Moderato.Modules.Mail.Application;
 
 /// <summary>A mail that failed after all attempts. Never the content or the recipient.</summary>
 /// <param name="Id">The ID.</param>

@@ -6,6 +6,7 @@ using Moderato.Mail.Abstractions;
 using Moderato.Mail.Messaging;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.Modules.Mail.Application;
 using Moderato.Modules.Mail.Infrastructure;
 using Moderato.Modules.Mail.Tests.Fixtures;
 using Moderato.Testing.Integration;

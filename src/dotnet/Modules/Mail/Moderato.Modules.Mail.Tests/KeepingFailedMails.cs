@@ -199,6 +199,7 @@ public sealed class KeepingFailedMails(
         services.AddSingleton<ITenantContext>(new FixedTenant(tenant));
         services.AddScoped<FailedMails>();
         services.AddScoped<IFailedMails>(p => p.GetRequiredService<FailedMails>());
+        services.AddScoped<IFailedMailStore>(p => p.GetRequiredService<FailedMails>());
         services.AddScoped<SendMailJob>();
         services.AddScoped<CleanUpFailedMailsJob>();
         var provider = services.BuildServiceProvider();

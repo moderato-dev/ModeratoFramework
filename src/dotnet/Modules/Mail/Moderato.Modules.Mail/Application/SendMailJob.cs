@@ -4,14 +4,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.Jobs.Abstractions;
 using Moderato.Mail;
-using Moderato.Modules.Mail.Infrastructure;
 
 namespace Moderato.Modules.Mail.Application;
 
 // Retries come from the job runtime (backoff). On the last attempt the mail is kept for the admins, still encrypted.
 internal sealed class SendMailJob(
     MailDelivery delivery,
-    FailedMails failed,
+    IFailedMailStore failed,
     IJobScheduler jobs,
     IOptions<MailOptions> options,
     TimeProvider time,
@@ -63,7 +62,7 @@ internal sealed class SendMailJob(
 internal sealed record CleanUpFailedMailsArgs;
 
 internal sealed class CleanUpFailedMailsJob(
-    FailedMails failed,
+    IFailedMailStore failed,
     IOptions<MailOptions> options
 ) : IJob<CleanUpFailedMailsArgs>
 {
