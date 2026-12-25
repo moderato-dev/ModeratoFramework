@@ -10,7 +10,9 @@ Optional module (ADR-0070): admins change the text of the app's Markdown mails o
 
 ## Use
 ```csharp
-builder.AddMailModule(mail => mail.UsedBy("identity", "mailTemplates").UseSqlServerConnectionString("Mail", fallbackName: "Default"));
+builder.AddMailModule(mail => mail
+    .UsedBy("identity", "mailTemplates")
+    .UseSqlServerConnectionString("Mail", fallbackName: "Default"));
 builder.AddMailTemplatesModule(texts => texts
     .UseSqlServerConnectionString("MailTemplates", fallbackName: "Default")
     .UseLanguages("en", "nl")
