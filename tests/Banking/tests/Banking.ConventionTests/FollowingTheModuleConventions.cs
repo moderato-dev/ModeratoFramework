@@ -45,6 +45,10 @@ public sealed class FollowingTheModuleConventions
 
     // <snippet-hide> the same for the isolation filters, migrations marker, folders, booleans and enums (table below)
     [Fact]
+    public void A_use_case_that_is_only_in_the_app_has_no_tool_and_takes_no_access_token() =>
+        Banking.OnlyInAppUseCasesStayInTheApp();
+
+    [Fact]
     public void No_query_goes_past_the_tenant_and_unit_filter() => Banking.QueriesKeepTheIsolationFilters();
 
     [Fact]

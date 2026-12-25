@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Mcp
 
-Status: endpoints, tools and resources with a permission, answers and errors, paging, annotations, progress. Not yet: audit and metrics per call (#308), contract tests (#309), template option (#310).
+Status: endpoints, tools and resources with a permission, answers and errors, paging, annotations, progress, links into the app, audit and metrics per call. Not yet: contract tests (#309), template option (#310).
 
 Lets AI clients (Claude, Codex) use the app over MCP, on the official C# SDK (ADR-0067): Streamable HTTP, no sessions. Opt-in (ADR-0063). Clients connect through [Moderato.Modules.AuthorizationServer](Moderato.Modules.AuthorizationServer.md).
 
@@ -92,6 +92,12 @@ builder.AddAuthorizationServerModule(server => server   // with UseMcpClients(..
 - Without the authorization server module: `services.Configure<PermissionOptions>(o => o.SetEffect(PermissionEffect.Reads, …))`.
 - Only a hint: it gives and refuses nothing.
 
+## Only in the app
+A critical action (a refund) has no tool. A tool can send the user to the page: `Task<InAppAction>` from `links.DoInAppAsync(instruction, "/backoffice/payments", ct)`, with `AppLinks links` in the constructor. When and how: [critical actions](../../../../moderato-engineering/skills/security/references/critical-actions.md).
+- The answer: `isDone` false, `message` for the AI, `instruction`, `link`, and the names of `tenant` and `unit`.
+- The link has the tenant and unit of the call when they are in the app's addresses (`UsePath`). A tenant that is only in the session is named, not chosen: the user may have to switch.
+- `mcp.AppAddress`: required when the endpoint has a host of its own; `https://{tenant}.example.com` with a subdomain per tenant.
+
 ## Resources and progress
 ```csharp
 [McpServerResource(UriTemplate = "accounts://{accountId}/statement", MimeType = "text/markdown")]
@@ -101,6 +107,28 @@ public Task<string> Statement(AccountId accountId, CancellationToken cancellatio
 ```
 - Not every client reads resources: give the same data in a tool too.
 - Progress: a parameter `IProgress<ProgressNotificationValue>`; it reaches clients that ask for it, during the call.
+
+## Audit, metrics and traces
+Every call to a tool is recorded in the audit of the module of that tool, before the use case runs: a call that cannot be recorded does not happen.
+|Key|When|
+|-|-|
+|`audit.mcp.tool-called` `{tool}`|The caller may use the tool; also when the use case then fails|
+|`audit.mcp.tool-refused` `{tool}`|No permission|
+
+- User, application (client ID), channel `mcp`, tenant, unit and trace are on the record, as on every other. Category `custom`: read with the module's right for changes.
+- From a call to what it changed: the `parentScopeId` of the call is the `scopeId` of the changes, or their `parentScopeId` when the handler begins a scope. The `scopeId` of the call is only its own. All share the `traceId`.
+- AI model: extension `aiModel`, when the client names it in the `_meta` of the call (key `gen_ai.request.model`, or `mcp.AiModelMetaKey`). There is no standard for it, and which products send it is not verified. A claim of the client: never give rights on it.
+- A module with tools and without audit: the host does not start, until it chooses `builder.AddModeratoMcp(mcp => mcp.WithoutAudit("support"))`.
+- Reads of a resource are not recorded: offer sensitive data as a tool.
+
+|Meter `Moderato.Mcp`|What|
+|-|-|
+|`moderato.mcp.tool.calls` · `.errors`|Calls · those that did not succeed|
+|`moderato.mcp.tool.duration` · `.answer_size`|Seconds · bytes the AI has to read|
+
+- Tags: `mcp.tool`, `mcp.application`, `mcp.outcome` (`done`, `failed`, `refused`, `error`, `cancelled`). No user or tenant. With `McpClientPolicy.All` every unknown client is an application of its own.
+- One trace per call: request → the SDK's span → use case. A client that names a trace of its own is linked, and the use case stays in the trace of the request.
+- [Moderato.ServiceDefaults](Moderato.ServiceDefaults.md) collects both; names in `McpTelemetry`.
 
 ## Behaviour
 |Case|Result|

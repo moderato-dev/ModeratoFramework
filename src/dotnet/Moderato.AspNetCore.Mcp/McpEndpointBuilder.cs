@@ -11,6 +11,7 @@ public sealed class McpEndpointBuilder
     private readonly IReadOnlyList<IModule> _modules;
     private readonly McpServerPrimitiveCollection<McpServerTool> _tools = [];
     private readonly McpServerResourceCollection _resources = [];
+    private readonly Dictionary<McpServerTool, string> _modulesOfTools = [];
 
     internal McpEndpointBuilder(PrimitiveFactory factory, IReadOnlyList<IModule> modules) =>
         (_factory, _modules) = (factory, modules);
@@ -43,7 +44,7 @@ public sealed class McpEndpointBuilder
         _tools.IsEmpty && _resources.IsEmpty
             ? throw new InvalidOperationException(
                 $"The MCP endpoint '{pattern}' offers nothing: choose modules with AddModules() or AddModule<T>().")
-            : new McpEndpoint(pattern, _tools, _resources);
+            : new McpEndpoint(pattern, _tools, _resources, _modulesOfTools);
 
     private void Add(IModule module, IReadOnlyCollection<string> names)
     {
@@ -62,6 +63,8 @@ public sealed class McpEndpointBuilder
         {
             if (!_tools.TryAdd(tool))
                 throw Twice(module, tool.ProtocolTool.Name);
+
+            _modulesOfTools.Add(tool, module.Name);
         }
 
         foreach (var resource in offered.Resources.Where(resource => IsChosen(NameOf(resource), names)))

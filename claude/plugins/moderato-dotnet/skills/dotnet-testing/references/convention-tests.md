@@ -68,6 +68,7 @@ public sealed class DeclaringTheUnitOfEveryEntity(
 |Handlers take `CancellationToken` (not an `AuthorizationHandler<,>`)|`HandlersTakeCancellationToken()`|CA2016 forwards|
 |A use-case handler writes through one repository (ADR-0021); on purpose more: pass the type|`HandlersWriteThroughOneRepository(params exceptions)`|MOD0405 (two saves on one path)|
 |Endpoints leave resource checks to the handler (no `IAuthorizationService`/`ICurrentUser` in `*.Api`)|`EndpointsLeaveResourceChecksToHandlers()`|ADR-0049|
+|A use case with `[OnlyInApp]` has no tool for AI clients and takes no access token|`OnlyInAppUseCasesStayInTheApp()`|also refused at run time|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|MOD0401|
 |EF Core maps the aggregate itself, no row class (ADR-0050)|`AggregatesAreMappedDirectly()`|MOD0403 (no `JsonSerializer` in persistence)|
 |No query goes past the tenant and unit filter: no unnamed `IgnoreQueryFilters()`, no raw SQL, no list over units with self-made `VisibleUnits`; on purpose: pass the type|`QueriesKeepTheIsolationFilters(params filteredByHand)`|ADR-0065; both filters also refuse at run time|

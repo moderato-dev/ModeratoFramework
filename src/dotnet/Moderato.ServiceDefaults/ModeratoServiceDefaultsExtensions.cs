@@ -31,6 +31,9 @@ public static class ModeratoServiceDefaultsExtensions
     private const string AppInsightsConnectionString = "APPLICATIONINSIGHTS_CONNECTION_STRING";
     private static readonly string[] HealthPathPrefix = ["/health"];
 
+    // McpTelemetry: by name, as MCP is opt-in (ADR-0063) and its package not here.
+    private static readonly string[] McpNames = ["Moderato.Mcp", "Experimental.ModelContextProtocol"];
+
     /// <summary>Registers container validation, OpenTelemetry, per-request log buffering, health checks, request
     /// timeouts, CORS, the shutdown timeout and the app version header. Configuration overrides
     /// <paramref name="configure"/>.</summary>
@@ -144,6 +147,7 @@ public static class ModeratoServiceDefaultsExtensions
                     ContextTelemetry.ActivitySourceName,
                     MessagingTelemetry.ActivitySourceName,
                     JobsTelemetry.ActivitySourceName)
+                .AddSource(McpNames)
                 .AddAspNetCoreInstrumentation(options =>
                     options.Filter = context => !context.Request.Path.StartsWithSegments(
                         HealthPathPrefix[0],
@@ -152,6 +156,7 @@ public static class ModeratoServiceDefaultsExtensions
                 .AddSqlClientInstrumentation())
             .WithMetrics(metrics => metrics
                 .AddMeter(MessagingTelemetry.MeterName, JobsTelemetry.MeterName)
+                .AddMeter(McpNames)
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation());

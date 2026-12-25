@@ -10,5 +10,8 @@
   "mcp.solution-find-it": "Zoek de juiste id op met een tool die ze toont of vindt. Misschien mag deze gebruiker het niet zien.",
   "mcp.solution-read-state": "Lees eerst de huidige toestand. Herhaal dezelfde aanroep niet: ze werkt alleen in een andere toestand.",
   "mcp.solution-follow-rule": "Pas de aanroep aan zodat ze de regel volgt, of leg de gebruiker uit waarom het niet kan.",
-  "mcp.solution-read-again": "Iemand heeft het intussen gewijzigd: lees het opnieuw en herhaal de aanroep op de nieuwe gegevens."
+  "mcp.solution-read-again": "Iemand heeft het intussen gewijzigd: lees het opnieuw en herhaal de aanroep op de nieuwe gegevens.",
+  "mcp.only-in-app": "Alleen een persoon kan dit doen, in de app. Geef de gebruiker deze link en zeg wat er te doen is; zeg niet dat het gebeurd is.",
+  "audit.mcp.tool-called": "AI gebruikte {tool}",
+  "audit.mcp.tool-refused": "AI kreeg geen toegang tot {tool}"
 }

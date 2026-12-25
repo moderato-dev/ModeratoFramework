@@ -10,5 +10,8 @@
   "mcp.solution-find-it": "Suchen Sie die richtige ID mit einem Tool, das sie auflistet oder findet. Vielleicht darf dieser Benutzer sie nicht sehen.",
   "mcp.solution-read-state": "Lesen Sie zuerst den aktuellen Zustand. Wiederholen Sie denselben Aufruf nicht: Er funktioniert nur in einem anderen Zustand.",
   "mcp.solution-follow-rule": "Ändern Sie den Aufruf so, dass er die Regel erfüllt, oder erklären Sie dem Benutzer, warum es nicht geht.",
-  "mcp.solution-read-again": "Jemand hat es inzwischen geändert: Lesen Sie es erneut und wiederholen Sie den Aufruf mit den neuen Daten."
+  "mcp.solution-read-again": "Jemand hat es inzwischen geändert: Lesen Sie es erneut und wiederholen Sie den Aufruf mit den neuen Daten.",
+  "mcp.only-in-app": "Nur eine Person kann das tun, in der App. Geben Sie dem Benutzer diesen Link und sagen Sie, was dort zu tun ist; sagen Sie nicht, dass es erledigt ist.",
+  "audit.mcp.tool-called": "KI hat {tool} verwendet",
+  "audit.mcp.tool-refused": "KI wurde {tool} verweigert"
 }

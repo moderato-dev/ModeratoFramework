@@ -1,4 +1,6 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Builder;
+using Moderato.Authorization;
 
 namespace Moderato.AspNetCore.Endpoints;
 
@@ -12,7 +14,7 @@ public static class AcceptAccessTokenEndpointConventionBuilderExtensions
         where TBuilder : IEndpointConventionBuilder
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return builder.WithMetadata(AcceptsAccessTokenMetadata.Instance);
+        return builder.WithMetadata(AcceptsAccessTokenMetadata.Instance).LeavesOutOnlyInApp();
     }
 
     /// <summary>The endpoint takes an access token of the app's authorization server
@@ -22,7 +24,27 @@ public static class AcceptAccessTokenEndpointConventionBuilderExtensions
         where TBuilder : IEndpointConventionBuilder
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return builder.WithMetadata(RequiresAccessTokenMetadata.Instance).RequireAuthorization();
+        return builder.WithMetadata(RequiresAccessTokenMetadata.Instance).RequireAuthorization().LeavesOutOnlyInApp();
+    }
+
+    // The handler is a parameter of the endpoint, so the mark on the use case is enough.
+    private static TBuilder LeavesOutOnlyInApp<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder
+    {
+        builder.Add(endpoint =>
+        {
+            var handler = endpoint.Metadata.OfType<MethodInfo>()
+                .SelectMany(method => method.GetParameters())
+                .Select(parameter => parameter.ParameterType)
+                .FirstOrDefault(type => type.IsDefined(typeof(OnlyInAppAttribute), inherit: false));
+            if (handler is not null)
+            {
+                throw new InvalidOperationException(
+                    $"'{endpoint.DisplayName}' takes access tokens, but {handler.Name} is [OnlyInApp]: only the "
+                    + "session of a signed-in user reaches it. Remove AcceptAccessToken() or RequireAccessToken().");
+            }
+        });
+        return builder;
     }
 }
 

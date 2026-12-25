@@ -11,21 +11,23 @@ internal static class OrdersApp
     private static readonly string[] All =
         [OrdersModule.Read, OrdersModule.Change, OrdersModule.Delete, Permissions.AccountsRead];
 
+    public static Task<TestApp> StartAsync() => TestApp.StartAsync(
+        app => app.MapModeratoMcp("/mcp", mcp => mcp.AddModule<OrdersModule>()),
+        builder =>
+        {
+            builder.AddModule<OrdersModule>();
+            // As the permission groups of the authorization server do.
+            builder.Services.Configure<PermissionOptions>(options =>
+            {
+                options.SetEffect(PermissionEffect.Reads, OrdersModule.Read);
+                options.SetEffect(PermissionEffect.Changes, OrdersModule.Read, OrdersModule.Change);
+                options.SetEffect(PermissionEffect.Destroys, OrdersModule.Delete);
+            });
+        });
+
     public static async Task WithClientAsync(Func<McpClient, Task> use)
     {
-        await using var app = await TestApp.StartAsync(
-            app => app.MapModeratoMcp("/mcp", mcp => mcp.AddModule<OrdersModule>()),
-            builder =>
-            {
-                builder.AddModule<OrdersModule>();
-                // As the permission groups of the authorization server do.
-                builder.Services.Configure<PermissionOptions>(options =>
-                {
-                    options.SetEffect(PermissionEffect.Reads, OrdersModule.Read);
-                    options.SetEffect(PermissionEffect.Changes, OrdersModule.Read, OrdersModule.Change);
-                    options.SetEffect(PermissionEffect.Destroys, OrdersModule.Delete);
-                });
-            });
+        await using var app = await StartAsync();
         await using var client = await app.ConnectAsync(All);
         await use(client);
     }

@@ -30,7 +30,9 @@ internal sealed class TestApp : IAsyncDisposable
 
     private readonly WebApplication _app;
 
-    private TestApp(WebApplication app) => _app = app;
+    private TestApp(WebApplication app, RecordedCalls calls) => (_app, Calls) = (app, calls);
+
+    public RecordedCalls Calls { get; }
 
     public IServiceProvider Services => _app.Services;
 
@@ -54,6 +56,9 @@ internal sealed class TestApp : IAsyncDisposable
         builder.AddModeratoUnits(units => units.UsePath<Workspace>("/w/{workspace}"));
         builder.AddModule<BankingModule>();
         builder.AddModule<SupportModule>();
+        var calls = new RecordedCalls();
+        foreach (var module in new[] { "banking", "support", "orders", "watched", "refunds" })
+            builder.Services.AddKeyedScoped(module, (scope, _) => calls.For(module, scope));
         builder.AddModeratoMcp();
         arrange?.Invoke(builder);
 
@@ -76,7 +81,7 @@ internal sealed class TestApp : IAsyncDisposable
             throw;
         }
 
-        return new TestApp(app);
+        return new TestApp(app, calls);
     }
 
     public HttpClient CreateHttpClient(
