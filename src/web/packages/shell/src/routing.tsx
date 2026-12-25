@@ -100,11 +100,17 @@ export function isGranted(
   return typeof permission === 'string' ? granted.has(permission) : permission(granted);
 }
 
-/** The navigation entries the current user may see (without sign-in: all of them). */
-export function useNavigation(features: readonly Feature[]): NavigationItem[] {
+/** What `useAllowed` needs of an item: where it leads, the permission and the question for a right on one unit. */
+export interface AllowedItem {
+  to: string;
+  permission?: RequiredPermission | undefined;
+  isAllowed?: (() => Promise<boolean>) | undefined;
+}
+
+/** The items the current user may see: by permission, else by the answer of `isAllowed` (asked once, per address). */
+export function useAllowed<T extends AllowedItem>(items: readonly T[]): T[] {
   const permissions = usePermissions();
-  const items = features.flatMap((f) => f.navigation ?? []);
-  const isShown = ({ permission }: NavigationItem) => isGranted(permission, permissions);
+  const isShown = ({ permission }: T) => isGranted(permission, permissions);
   const asked = items.filter((item) => item.isAllowed && !isShown(item));
   const answers = useQueries({
     queries: asked.map(({ to, isAllowed }) => ({
@@ -116,6 +122,11 @@ export function useNavigation(features: readonly Feature[]): NavigationItem[] {
     })),
   });
   return items.filter((item) => isShown(item) || answers[asked.indexOf(item)]?.data === true);
+}
+
+/** The navigation entries the current user may see (without sign-in: all of them). */
+export function useNavigation(features: readonly Feature[]): NavigationItem[] {
+  return useAllowed(features.flatMap((f) => f.navigation ?? []));
 }
 
 // Else the next page shows a cached error again instead of asking the API.

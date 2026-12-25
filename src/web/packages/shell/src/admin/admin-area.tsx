@@ -2,9 +2,14 @@ import { Card, Grid, Link, PageHeader, Text } from '@moderato-dev/ui-contracts/c
 import { createRoute } from '@tanstack/react-router';
 import type { FeatureLabel } from '../context.js';
 import { useShell } from '../context.js';
-import { defineFeature, isGranted, rootRoute, type RequiredPermission } from '../routing.js';
+import {
+  defineFeature,
+  isGranted,
+  rootRoute,
+  useAllowed,
+  type RequiredPermission,
+} from '../routing.js';
 import { shellNamespace } from '../shell-i18n.js';
-import { usePermissions } from '../use-auth.js';
 
 /** One part of an admin area: a screen that exists (users, roles, settings, applications) and that the admin has the right for. */
 export interface AdminPart extends FeatureLabel {
@@ -16,12 +21,13 @@ export interface AdminPart extends FeatureLabel {
   description?: Omit<FeatureLabel, 'namespace'>;
   /** Who sees it: the permission of the screen itself. The screen refuses the rest on a direct link. */
   permission: RequiredPermission;
+  /** Asked once when `permission` says no: for a right the admin has on this unit only, which their permissions do not tell. */
+  isAllowed?: () => Promise<boolean>;
 }
 
 function AdminPage({ parts }: { parts: readonly AdminPart[] }) {
   const { messages, labelOf } = useShell();
-  const granted = usePermissions();
-  const shown = parts.filter(({ permission }) => isGranted(permission, granted));
+  const shown = useAllowed(parts);
 
   return (
     <>
@@ -75,6 +81,12 @@ export function adminArea(parts: readonly AdminPart[]) {
         to: '/admin',
         permission: (granted: ReadonlySet<string>) =>
           parts.some(({ permission }) => isGranted(permission, granted)),
+        isAllowed: async () => {
+          const answers = await Promise.all(
+            parts.map(({ isAllowed }) => isAllowed?.() ?? Promise.resolve(false)),
+          );
+          return answers.some(Boolean);
+        },
       },
     ],
   });

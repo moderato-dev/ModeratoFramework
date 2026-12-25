@@ -16,9 +16,12 @@ const roles: AdminPart = {
   to: '/roles',
   permission: (granted) => granted.has('identity.roles.read'),
 };
-const features = [adminArea([users, roles])];
-
-function renderAt(path: string, permissions: string[]) {
+function renderAt(
+  path: string,
+  permissions: string[],
+  parts: readonly AdminPart[] = [users, roles],
+) {
+  const features = [adminArea(parts)];
   const Layout = ({ children }: { children: React.ReactNode }) => (
     <>
       <p data-testid="navigation">{useNavigation(features).map(({ to }) => `${to} `)}</p>
@@ -57,6 +60,25 @@ describe('An admin area', () => {
     renderAt('/admin', ['identity.users.read']);
 
     await screen.findByTestId('admin-users');
+    expect(screen.getByTestId('navigation')).toHaveTextContent('/admin');
+  });
+
+  it('asks the server for a right the admin has on this unit only', async () => {
+    const unitUsers: AdminPart = {
+      ...users,
+      permission: 'identity.users.read',
+      isAllowed: () => Promise.resolve(true),
+    };
+    const refused: AdminPart = {
+      ...roles,
+      permission: 'x',
+      isAllowed: () => Promise.resolve(false),
+    };
+
+    renderAt('/admin', [], [unitUsers, refused]);
+
+    expect(await screen.findByTestId('admin-users')).toBeInTheDocument();
+    expect(screen.queryByTestId('admin-roles')).not.toBeInTheDocument();
     expect(screen.getByTestId('navigation')).toHaveTextContent('/admin');
   });
 });

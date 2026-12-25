@@ -15,6 +15,8 @@ export const usersAdminPart: AdminPart = {
   description: { label: 'The people you manage in this app.', labelKey: 'description' },
   to: '/users',
   permission: usersPermissions.read,
+  // An admin of one unit has the right there only: their permissions do not tell.
+  isAllowed: async () => (await getUserAccess()).canRead,
 };
 
 /** For `adminArea([...])`: the roles, and with them what a role may do. */
