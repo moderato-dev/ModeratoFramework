@@ -29,6 +29,7 @@ import { Alert } from '@moderato-dev/ui-contracts/components';
 |`children` (required)|`ReactNode`||The message.|
 |`actions`|`ReactNode`||Buttons or links that help to solve it.|
 |`live`|`'polite' \| 'assertive' \| 'off'`|`'assertive'` for danger and warning, `'polite'` for info and success|How it is announced: `assertive` interrupts, `off` for a notice that was already there.|
+|`scrollIntoViewFor`|`unknown`||The failure this alert answers: each new value scrolls the alert into view, when it is not. For the answer to a button further down the page (`FormProblem` does it).|
 |`testId`|`string`||Forwarded to `data-testid` for Playwright (`getByTestId`).|
 
 ## Types

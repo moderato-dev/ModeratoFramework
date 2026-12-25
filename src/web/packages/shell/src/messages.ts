@@ -19,6 +19,8 @@ export interface ShellMessages {
     invalid: string;
     /** A concurrency conflict (`concurrency.*`): changed meanwhile, reload. */
     conflict: string;
+    /** Over a rate limit (429); the seconds to wait when the server says so (`Retry-After`). */
+    tooManyRequests: (retryAfterSeconds: number | undefined) => string;
   };
   unsavedChanges: { title: string; body: string; stay: string; leave: string };
   pageNotFound: { title: string; body: string; home: string };
@@ -39,6 +41,16 @@ export interface ShellMessages {
 
 /** A shell text by key with its ICU values (`{traceId}`). */
 export type ShellText = (key: ShellKey, values?: Record<string, string>) => string;
+
+// At least 2, so no language needs a singular; minutes when seconds are hard to picture.
+function tooManyRequests(text: ShellText, seconds: number | undefined): string {
+  if (seconds === undefined) {
+    return text('error.tooManyRequests');
+  }
+  return seconds > 90
+    ? text('error.tooManyRequestsMinutes', { count: String(Math.ceil(seconds / 60)) })
+    : text('error.tooManyRequestsSeconds', { count: String(Math.max(2, seconds)) });
+}
 
 /** The shell's texts from one source of them (the English defaults, or the app's i18n `shell` namespace). */
 export function toShellMessages(text: ShellText): ShellMessages {
@@ -62,6 +74,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
         'conflict',
       ]),
       reference: (traceId) => text('error.reference', { traceId }),
+      tooManyRequests: (seconds) => tooManyRequests(text, seconds),
     },
     unsavedChanges: group('unsavedChanges', ['title', 'body', 'stay', 'leave']),
     pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
@@ -88,7 +101,7 @@ export type FormatMessageKey = (
   parameters?: Record<string, unknown>,
 ) => string | undefined;
 
-/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
+/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. A rate limit: its `messageKey` text, else when to try again. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
 export function describeError(
   error: unknown,
   messages: ShellMessages,
@@ -96,6 +109,12 @@ export function describeError(
 ): string {
   if (!isApiProblem(error)) {
     return messages.error.unexpected;
+  }
+  const ofKey = error.messageKey
+    ? formatKey?.(error.messageKey, { ...error.parameters })
+    : undefined;
+  if (error.isRateLimited) {
+    return ofKey ?? messages.error.tooManyRequests(error.retryAfterSeconds);
   }
   switch (error.kind) {
     case 'network':
@@ -105,10 +124,7 @@ export function describeError(
     case 'forbidden':
       return messages.error.forbidden;
     case 'validation':
-      return (
-        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
-        messages.error.invalid
-      );
+      return ofKey ?? messages.error.invalid;
     case 'business':
       if (error.isConcurrencyConflict) {
         return messages.error.conflict;
@@ -116,12 +132,7 @@ export function describeError(
       if (error.isNotFound) {
         return messages.error.notFound;
       }
-      return (
-        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
-        error.detail ??
-        error.title ??
-        messages.error.unexpected
-      );
+      return ofKey ?? error.detail ?? error.title ?? messages.error.unexpected;
     case 'unauthorized':
       return messages.error.unexpected;
   }

@@ -65,7 +65,7 @@ Over a limit: 429 with `Retry-After`. The host chooses how calls are counted, el
 
 - So an application at its limit stops neither another application nor the user's own browser.
 - `RequestsPerUser` and `RequestsPerApplication` are layered settings (ADR-0058): the platform admin changes them, a tenant can only lower them. `ISettingsWriter.ChangeAsync<RateLimitSettings>(layer, …)`; permissions: `RateLimitPermissions`.
-- Not counted: requests that match no endpoint (the web app's files), health probes, and what is answered before the limits (sign-in, `/connect/*`, an unknown tenant). Local sign-in and client registration have limits of their own.
+- Not counted: the web app itself (its files, `/config.json`, the sign-in pages), so a reload at the limit still opens and the shell says when to try again; requests that match no endpoint, endpoints with the native `.DisableRateLimiting()`, health probes, and what is answered before the limits (sign-in, `/connect/*`, an unknown tenant). Local sign-in and client registration have limits of their own.
 - `AddModeratoBearer()` with your own web app as client: set `WorkOriginOptions.Application` to its client ID, else all its users together count as one application.
 
 ## What UseModerato does

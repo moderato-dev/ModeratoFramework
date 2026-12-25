@@ -27,10 +27,13 @@ export const appFetch: ApiFetch = (url, init) => {
   return client(url, init);
 };
 
-/** Retries only what a retry can fix (network, 5xx), twice; 4xx answers are final. */
+/** Retries only what a retry can fix at once (network, 5xx), twice; 4xx answers are final. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   return (
-    failureCount < 2 && isApiProblem(error) && (error.kind === 'network' || error.kind === 'server')
+    failureCount < 2 &&
+    isApiProblem(error) &&
+    !error.isRateLimited &&
+    (error.kind === 'network' || error.kind === 'server')
   );
 }
 

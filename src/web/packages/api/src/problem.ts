@@ -113,6 +113,23 @@ export class ApiProblem extends Error {
     return this.code?.startsWith('concurrency.') ?? false;
   }
 
+  /** Seconds until a retry can work, from `Retry-After` (seconds or a date); none without that header. */
+  get retryAfterSeconds(): number | undefined {
+    const header = this.response?.headers.get('Retry-After');
+    if (!header) {
+      return undefined;
+    }
+    const seconds = /^\d+$/.test(header)
+      ? Number(header)
+      : Math.ceil((Date.parse(header) - Date.now()) / 1000);
+    return Number.isNaN(seconds) ? undefined : Math.max(1, seconds);
+  }
+
+  /** Over a rate limit (429), of the app or of a gateway before it. */
+  get isRateLimited(): boolean {
+    return this.status === 429;
+  }
+
   get isNotFound(): boolean {
     return this.status === 404;
   }
