@@ -10,7 +10,8 @@ import {
 } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { TenantsTable } from '../../components/TenantsTable.js';
-import { findTenants, tenantStatuses } from '../../queries.js';
+import { tenantStatuses } from '../../lib/tenantFilters.js';
+import { findTenants } from '../../queries.js';
 import { tenantsRoute as route } from '../../routes.js';
 
 export function TenantsPage() {

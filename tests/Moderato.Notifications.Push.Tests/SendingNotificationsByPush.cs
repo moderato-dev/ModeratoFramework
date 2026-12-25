@@ -27,7 +27,10 @@ public sealed class SendingNotificationsByPush
         };
 
     private async Task Register(WebPushSubscription subscription, string user = "u1") =>
-        await _devices.AddAsync(new PushDevice(Guid.NewGuid(), user, subscription), CancellationToken.None);
+        await _devices.AddAsync(
+            new PushDevice(
+                Guid.NewGuid(), user, subscription.Endpoint, subscription.P256dh, subscription.Auth),
+            CancellationToken.None);
 
     private JsonElement Sent(int index) => JsonDocument.Parse(_sender.Payloads[index]).RootElement;
 
@@ -84,7 +87,7 @@ public sealed class SendingNotificationsByPush
 
         Assert.Equal(2, _sender.Endpoints.Count);
         var left = await _devices.ForUserAsync("u1", CancellationToken.None);
-        Assert.Equal([Laptop.Endpoint], left.Select(d => d.Subscription.Endpoint));
+        Assert.Equal([Laptop.Endpoint], left.Select(d => d.Endpoint));
     }
 
     [Fact]

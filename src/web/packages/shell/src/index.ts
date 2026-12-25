@@ -47,7 +47,7 @@ export { FileUploadsField, type FileUploadsFieldProps } from './file-uploads-fie
 export { UnitBreadcrumb, type UnitBreadcrumbProps } from './unit-breadcrumb.js';
 export { FormErrorSummary, type FormErrorSummaryProps } from './form-error-summary.js';
 export { FormProblem } from './form-problem.js';
-export { lazyPage } from './lazy-page.js';
+export { lazyPage, loadFile } from './lazy-page.js';
 export { ProblemView } from './problem-view.js';
 export {
   bindCheckbox,
@@ -133,6 +133,9 @@ export { useSidePanel, type SidePanelState } from './use-side-panel.js';
 export { NotificationBell } from './notifications/notification-bell.js';
 export { NotificationInbox } from './notifications/notification-inbox.js';
 export { NotificationDetail } from './notifications/notification-detail.js';
+export { PushToggle } from './notifications/push-toggle.js';
+export { usePushSubscription } from './notifications/push-subscription.js';
+export type { PushState } from './notifications/push-subscription.js';
 export { notificationsFeature } from './notifications/notifications-feature.js';
 export { notificationDetailPath } from './notifications/inbox-api.js';
 export { useNotification } from './notifications/use-notification.js';

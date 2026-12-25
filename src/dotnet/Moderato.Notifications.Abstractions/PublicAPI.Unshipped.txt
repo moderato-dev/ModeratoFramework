@@ -192,3 +192,27 @@ static Moderato.Notifications.Abstractions.NotificationText.operator !=(Moderato
 static Moderato.Notifications.Abstractions.NotificationText.operator ==(Moderato.Notifications.Abstractions.NotificationText? left, Moderato.Notifications.Abstractions.NotificationText? right) -> bool
 static Moderato.Notifications.Abstractions.QueuedNotification.operator !=(Moderato.Notifications.Abstractions.QueuedNotification? left, Moderato.Notifications.Abstractions.QueuedNotification? right) -> bool
 static Moderato.Notifications.Abstractions.QueuedNotification.operator ==(Moderato.Notifications.Abstractions.QueuedNotification? left, Moderato.Notifications.Abstractions.QueuedNotification? right) -> bool
+Moderato.Notifications.Abstractions.IPushDeviceStore
+Moderato.Notifications.Abstractions.IPushDeviceStore.AddAsync(Moderato.Notifications.Abstractions.PushDevice! device, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Abstractions.IPushDeviceStore.ForUserAsync(string! userId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.PushDevice!>!>!
+Moderato.Notifications.Abstractions.IPushDeviceStore.RemoveAsync(System.Guid id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Abstractions.PushDevice
+Moderato.Notifications.Abstractions.PushDevice.<Clone>$() -> Moderato.Notifications.Abstractions.PushDevice!
+Moderato.Notifications.Abstractions.PushDevice.Deconstruct(out System.Guid Id, out string! UserId, out string! Endpoint, out string! P256dh, out string! Auth) -> void
+Moderato.Notifications.Abstractions.PushDevice.Equals(Moderato.Notifications.Abstractions.PushDevice? other) -> bool
+Moderato.Notifications.Abstractions.PushDevice.Id.get -> System.Guid
+Moderato.Notifications.Abstractions.PushDevice.Id.init -> void
+Moderato.Notifications.Abstractions.PushDevice.PushDevice(System.Guid Id, string! UserId, string! Endpoint, string! P256dh, string! Auth) -> void
+Moderato.Notifications.Abstractions.PushDevice.Endpoint.get -> string!
+Moderato.Notifications.Abstractions.PushDevice.Endpoint.init -> void
+Moderato.Notifications.Abstractions.PushDevice.P256dh.get -> string!
+Moderato.Notifications.Abstractions.PushDevice.P256dh.init -> void
+Moderato.Notifications.Abstractions.PushDevice.Auth.get -> string!
+Moderato.Notifications.Abstractions.PushDevice.Auth.init -> void
+Moderato.Notifications.Abstractions.PushDevice.UserId.get -> string!
+Moderato.Notifications.Abstractions.PushDevice.UserId.init -> void
+override Moderato.Notifications.Abstractions.PushDevice.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.PushDevice.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.PushDevice.ToString() -> string!
+static Moderato.Notifications.Abstractions.PushDevice.operator !=(Moderato.Notifications.Abstractions.PushDevice? left, Moderato.Notifications.Abstractions.PushDevice? right) -> bool
+static Moderato.Notifications.Abstractions.PushDevice.operator ==(Moderato.Notifications.Abstractions.PushDevice? left, Moderato.Notifications.Abstractions.PushDevice? right) -> bool
