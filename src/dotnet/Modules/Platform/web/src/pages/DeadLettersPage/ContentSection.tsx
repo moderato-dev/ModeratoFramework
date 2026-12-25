@@ -11,6 +11,9 @@ export function ContentSection({ item }: { item: DeadLetterListItem }) {
     ...readDeadLetterContent({ kind: item.kind, id: item.id }),
     staleTime: 0,
     gcTime: 0,
+    // Every read is an audit record: a returning operator did not ask for another one.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   return (
     <Stack gap="md">

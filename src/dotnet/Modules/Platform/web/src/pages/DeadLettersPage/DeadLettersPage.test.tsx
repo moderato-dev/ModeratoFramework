@@ -27,6 +27,20 @@ describe('The dead letters', () => {
     });
   });
 
+  it('does not read the content again when the window gets focus', async () => {
+    const { fetch, sent } = backend();
+    render((await renderAt('/platform/dead-letters', { fetch })).element);
+    await userEvent.click(await screen.findByTestId('view-message-1'));
+    await screen.findByTestId('content-body');
+    const reads = () => sent.filter((call) => call.url.includes('/dead-letters/content')).length;
+    expect(reads()).toBe(1);
+
+    window.dispatchEvent(new Event('visibilitychange'));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(reads()).toBe(1);
+  });
+
   it('says which right is missing instead of offering the content', async () => {
     render(
       (

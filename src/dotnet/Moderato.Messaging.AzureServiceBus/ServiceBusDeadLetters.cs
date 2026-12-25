@@ -6,7 +6,8 @@ using Moderato.Messaging.Abstractions;
 namespace Moderato.Messaging.AzureServiceBus;
 
 // The $DeadLetterQueue of every subscription; ID = <topic>/<subscription>/<sequence number>. Replay resends the message
-// with its ID, session and properties (tenant included) and completes the dead letter; inboxes drop duplicates.
+// with its session and properties (tenant included) under a new broker MessageId (the topic's duplicate detection would
+// drop the old one); the envelope ID travels in OriginalIdProperty, so inboxes still drop duplicates.
 internal sealed class ServiceBusDeadLetters(
     ServiceBusConnection connection,
     ServiceBusTopology topology
@@ -71,7 +72,7 @@ internal sealed class ServiceBusDeadLetters(
         try
         {
             await using var sender = connection.Client.CreateSender(topic);
-            await sender.SendMessageAsync(new ServiceBusMessage(message), cancellationToken).ConfigureAwait(false);
+            await sender.SendMessageAsync(Resend(message), cancellationToken).ConfigureAwait(false);
         }
         catch
         {
@@ -101,43 +102,65 @@ internal sealed class ServiceBusDeadLetters(
         return true;
     }
 
-    // A dead letter queue has no lookup by sequence number: lock messages until the wanted one is found, release the
-    // others.
-    private static async Task<ServiceBusReceivedMessage?> ReceiveAsync(
+    internal static ServiceBusMessage Resend(ServiceBusReceivedMessage message)
+    {
+        var resend = new ServiceBusMessage(message) { MessageId = Guid.NewGuid().ToString() };
+        resend.ApplicationProperties.Remove("DeadLetterReason");
+        resend.ApplicationProperties.Remove("DeadLetterErrorDescription");
+        resend.ApplicationProperties[ServiceBusEnvelopes.OriginalIdProperty] =
+            message.ApplicationProperties.GetValueOrDefault(ServiceBusEnvelopes.OriginalIdProperty)
+            ?? message.MessageId;
+        return resend;
+    }
+
+    // A dead letter queue has no lookup by sequence number: lock the messages until the wanted one is found or the
+    // queue is empty (a released message would come back first in the next round), then release the others.
+    internal static async Task<ServiceBusReceivedMessage?> ReceiveAsync(
         ServiceBusReceiver receiver,
         long sequence,
         CancellationToken cancellationToken)
     {
-        for (var round = 0; round < MaxReceiveRounds; round++)
+        var others = new List<ServiceBusReceivedMessage>();
+        try
         {
-            var batch = await receiver.ReceiveMessagesAsync(ReceiveBatch, ReceiveWait, cancellationToken)
-                .ConfigureAwait(false);
-            if (batch.Count == 0)
+            for (var round = 0; round < MaxReceiveRounds; round++)
             {
-                return null;
+                var batch = await receiver.ReceiveMessagesAsync(ReceiveBatch, ReceiveWait, cancellationToken)
+                    .ConfigureAwait(false);
+                if (batch.Count == 0)
+                {
+                    return null;
+                }
+
+                ServiceBusReceivedMessage? found = null;
+                foreach (var message in batch)
+                {
+                    if (message.SequenceNumber == sequence)
+                    {
+                        found = message;
+                    }
+                    else
+                    {
+                        others.Add(message);
+                    }
+                }
+
+                if (found is not null)
+                {
+                    return found;
+                }
             }
 
-            ServiceBusReceivedMessage? found = null;
-            foreach (var message in batch)
+            return null;
+        }
+        finally
+        {
+            foreach (var message in others)
             {
-                if (message.SequenceNumber == sequence)
-                {
-                    found = message;
-                }
-                else
-                {
-                    await receiver.AbandonMessageAsync(message, cancellationToken: CancellationToken.None)
-                        .ConfigureAwait(false);
-                }
-            }
-
-            if (found is not null)
-            {
-                return found;
+                await receiver.AbandonMessageAsync(message, cancellationToken: CancellationToken.None)
+                    .ConfigureAwait(false);
             }
         }
-
-        return null;
     }
 
     private ServiceBusReceiver Receiver(string topic, string subscription) =>
