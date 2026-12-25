@@ -129,3 +129,7 @@ export {
 } from './telemetry.js';
 export { useDebounced } from './use-debounced.js';
 export { useSidePanel, type SidePanelState } from './use-side-panel.js';
+export { NotificationBell } from './notifications/notification-bell.js';
+export { NotificationInbox } from './notifications/notification-inbox.js';
+export { useInbox, useInboxState } from './notifications/use-inbox.js';
+export type { InboxItem, InboxPage, InboxState } from './notifications/inbox-api.js';

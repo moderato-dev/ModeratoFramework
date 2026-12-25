@@ -1,0 +1,4 @@
+{
+  "notifications.not-found": "Cette notification n'existe pas.",
+  "@notifications.not-found": { "description": "The notification is not in the inbox of this user in the open tenant (ADR-0071)." }
+}

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host: encrypts (RFC 8291), signs (VAPID) and sends web push messages (RFC 8030), on the encryption classes of .NET without other packages (ADR-0071).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- IHttpClientFactory, options. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <InternalsVisibleTo Include="Moderato.WebPush.Tests" />
+  </ItemGroup>
+</Project>

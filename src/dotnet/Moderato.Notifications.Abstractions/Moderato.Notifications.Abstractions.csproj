@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application and repositories: notification types in code, the fluent notification builder, channels and preferences contracts (ADR-0071).</Description>
+  </PropertyGroup>
+</Project>

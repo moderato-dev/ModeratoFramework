@@ -45,10 +45,14 @@
     <Project Path="src/dotnet/Moderato.Modularity/Moderato.Modularity.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.MultiTenancy/Moderato.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications.Abstractions/Moderato.Notifications.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications.Inbox/Moderato.Notifications.Inbox.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications/Moderato.Notifications.csproj" />
     <Project Path="src/dotnet/Moderato.Settings.Abstractions/Moderato.Settings.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Settings/Moderato.Settings.csproj" />
     <Project Path="src/dotnet/Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Units/Moderato.Units.csproj" />
+    <Project Path="src/dotnet/Moderato.WebPush/Moderato.WebPush.csproj" />
     <Project Path="tests/Moderato.Auditing.Tests/Moderato.Auditing.Tests.csproj" />
     <Project Path="tests/Moderato.Authorization.Tests/Moderato.Authorization.Tests.csproj" />
     <Project Path="tests/Moderato.Context.Tests/Moderato.Context.Tests.csproj" />
@@ -70,8 +74,11 @@
     <Project Path="tests/Moderato.Modularity.Tests/Moderato.Modularity.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Abstractions.Tests/Moderato.MultiTenancy.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.MultiTenancy.Tests/Moderato.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.Notifications.Inbox.Tests/Moderato.Notifications.Inbox.Tests.csproj" />
+    <Project Path="tests/Moderato.Notifications.Tests/Moderato.Notifications.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.Tests/Moderato.Settings.Tests.csproj" />
     <Project Path="tests/Moderato.Units.Tests/Moderato.Units.Tests.csproj" />
+    <Project Path="tests/Moderato.WebPush.Tests/Moderato.WebPush.Tests.csproj" />
   </Folder>
   <Folder Name="/Level2/">
     <Project Path="src/dotnet/Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
@@ -85,6 +92,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.Mail/Moderato.AspNetCore.Mail.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Notifications/Moderato.AspNetCore.Notifications.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Units/Moderato.AspNetCore.Units.csproj" />
@@ -108,6 +116,7 @@
     <Project Path="src/dotnet/Moderato.Mail.Templates/Moderato.Mail.Templates.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
+    <Project Path="src/dotnet/Moderato.Notifications.Messaging/Moderato.Notifications.Messaging.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
     <Project Path="src/dotnet/Moderato.Settings.AzureKeyVault/Moderato.Settings.AzureKeyVault.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Auditing.Tests/Moderato.AspNetCore.Auditing.Tests.csproj" />
@@ -120,6 +129,7 @@
     <Project Path="tests/Moderato.AspNetCore.Mail.Tests/Moderato.AspNetCore.Mail.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Mcp.Tests/Moderato.AspNetCore.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Notifications.Tests/Moderato.AspNetCore.Notifications.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Units.Tests/Moderato.AspNetCore.Units.Tests.csproj" />
@@ -144,6 +154,7 @@
     <Project Path="tests/Moderato.Mail.Templates.Tests/Moderato.Mail.Templates.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
     <Project Path="tests/Moderato.Migrations.Tests/Moderato.Migrations.Tests.csproj" />
+    <Project Path="tests/Moderato.Notifications.Messaging.Tests/Moderato.Notifications.Messaging.Tests.csproj" />
     <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/Moderato.Settings.AzureKeyVault.Tests/Moderato.Settings.AzureKeyVault.Tests.csproj" />
   </Folder>

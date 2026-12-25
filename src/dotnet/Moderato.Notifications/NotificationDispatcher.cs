@@ -1,0 +1,89 @@
+using Microsoft.Extensions.Logging;
+using Moderato.Notifications.Abstractions;
+
+namespace Moderato.Notifications;
+
+/// <summary>Sends a queued notification to the channels the route allows, in the language of the recipient.</summary>
+public sealed partial class NotificationDispatcher(
+    NotificationTypes types,
+    NotificationRouter router,
+    INotificationUsers users,
+    INotificationTranslator translator,
+    IEnumerable<INotificationChannel> channels,
+    INotificationDigestStore digests,
+    ILogger<NotificationDispatcher> logger
+)
+{
+    private readonly Dictionary<string, INotificationChannel> _channels =
+        channels.ToDictionary(c => c.Key, StringComparer.Ordinal);
+
+    /// <summary>Dispatches one notification.</summary>
+    /// <param name="notification">The notification.</param>
+    /// <param name="cancellationToken">Cancels the dispatch.</param>
+    /// <returns>The channels it went to; mail for a summary counts as delivered to the summary.</returns>
+    public async Task<IReadOnlyList<string>> DispatchAsync(
+        QueuedNotification notification, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(notification);
+        var type = types.Find(notification.TypeKey)
+            ?? throw new InvalidOperationException($"Notification type '{notification.TypeKey}' is not registered.");
+        var user = await users.FindAsync(notification.UserId, cancellationToken);
+        if (user is null)
+        {
+            LogNotAnAppUser(notification.TypeKey);
+            return [];
+        }
+
+        var model = types.Read(notification);
+        var route = await router.ResolveAsync(type, notification.UserId, notification.TenantId, cancellationToken);
+        var language = notification.Language ?? user.Language;
+        var sent = new List<string>();
+        foreach (var key in route.Channels)
+        {
+            var delivery = Translate(notification, type, model, key, language);
+            if (key == NotificationChannels.Mail && route.MailFrequency.IsSummary)
+            {
+                await digests.AddAsync(new DigestItem(delivery, route.MailFrequency), cancellationToken);
+                sent.Add(key);
+                continue;
+            }
+
+            if (!_channels.TryGetValue(key, out var channel))
+            {
+                LogChannelMissing(key, notification.TypeKey);
+                continue;
+            }
+
+            await channel.SendAsync(delivery, cancellationToken);
+            sent.Add(key);
+        }
+
+        return sent;
+    }
+
+    private NotificationDelivery Translate(
+        QueuedNotification notification, NotificationTypeDefinition type, INotificationType model, string channel,
+        string language)
+    {
+        var message = model.Compose(channel);
+        return new NotificationDelivery(
+            notification.Id, type.Key, notification.UserId, channel, language,
+            translator.Translate(message.Title, language), translator.Translate(message.Body, language),
+            notification.CreatedAt)
+        {
+            TenantId = notification.TenantId,
+            About = notification.About,
+            Actions = type.Actions
+                .Select(a => new NotificationDeliveryAction(
+                    a.Key, translator.Translate(NotificationText.Of(a.TitleKey), language), a.CanRunDirectly))
+                .ToList(),
+            LockScreen = type.LockScreen,
+        };
+    }
+
+    [LoggerMessage(1, LogLevel.Warning, "Notification {Type} dropped: the recipient is not a user of the app")]
+    private partial void LogNotAnAppUser(string type);
+
+    [LoggerMessage(2, LogLevel.Warning, "Channel {Channel} of notification {Type} is not installed and is skipped")]
+    private partial void LogChannelMissing(string channel, string type);
+}
