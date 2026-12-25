@@ -59,7 +59,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
 |`Moderato.Mail.Abstractions` · `Moderato.Mail`|`IMail` builder, `IMailTemplate`, `MailSender`, `IMailTransport` · sending: current text, language, sender profiles, throttling per tenant and provider; opt-in (ADR-0070)|
-|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `AspNetCore.Notifications`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; opt-in (ADR-0071)|
+|`Moderato.Notifications.Abstractions` · `Moderato.Notifications` · `.Messaging` · `.Inbox` · `.Mail` · `.Push` · `AspNetCore.Notifications`|Notification types in code, `INotifications` builder, channel port · routes with tenant limits and user choices, dispatching, summary mails, one-click unsubscribe, action links; app inbox with read state, archive, retention and its endpoints; mail channel with summary mails; web push channel; opt-in (ADR-0071)|
 |`Moderato.WebPush`|Encrypts, signs (VAPID) and sends web push messages; no packages besides .NET; the push channel uses it (ADR-0071)|
 
 ## Level 2: integrations that bind a technology

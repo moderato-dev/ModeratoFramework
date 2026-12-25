@@ -12,7 +12,7 @@ The app inbox as a notification channel (ADR-0071): stores what is sent, read st
 |Type|What|
 |-|-|
 |`InboxChannel`|Channel `inbox`: stores a delivery; the same ID twice adds once (retried send)|
-|`InboxService`|What a user does: `GetStateAsync` (unread count + poll interval), `ListAsync` (inbox or archive, newest first), `MarkReadAsync`, `MarkAllReadAsync`, `ArchiveAsync`. Everything is per user and per tenant (`null` without tenants)|
+|`InboxService`|What a user does: `GetStateAsync` (unread count + poll interval), `GetAsync` (one item, the detail screen), `ListAsync` (inbox or archive, newest first), `MarkReadAsync`, `MarkAllReadAsync`, `ArchiveAsync`. Everything is per user and per tenant (`null` without tenants)|
 |`INotificationInboxStore`|The port: the first read keeps its time and device; an item of someone else or another tenant is "not found"|
 |`InboxRetention`|Deletes items older than `Retention`, read or not|
 |`INotificationReadState`|Registered by the package: the digest runner skips items read or archived here|

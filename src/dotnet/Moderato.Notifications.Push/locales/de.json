@@ -1,0 +1,6 @@
+{
+  "notifications.channels.push": "Push",
+  "@notifications.channels.push": { "description": "The name of the push channel in the notification preferences." },
+  "notifications.push.neutral": "Du hast eine neue Nachricht",
+  "@notifications.push.neutral": { "description": "The push text on a locked screen for a type that shows no details." }
+}

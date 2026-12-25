@@ -11,6 +11,7 @@ The inbox endpoints of the signed-in user in the open tenant (ADR-0071); the bel
 |Endpoint|Meaning|
 |-|-|
 |`GET /state`|`{ unreadCount, pollIntervalSeconds }`: the bell|
+|`GET /{id}`|One item (also archived): the detail screen; 404 when it is not the user's in the open tenant|
 |`GET /?archived&skip&take`|`{ items, hasMore }`, newest first (`take` at most 100)|
 |`POST /{id}/read`, `POST /read-all`|Body `{ device }`; `read-all` answers the number of items changed|
 |`POST /{id}/archive`|204; an unknown item: 404 `notifications.not-found`|

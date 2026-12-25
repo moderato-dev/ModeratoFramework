@@ -194,3 +194,5 @@ static Moderato.Notifications.NotificationUser.operator !=(Moderato.Notification
 static Moderato.Notifications.NotificationUser.operator ==(Moderato.Notifications.NotificationUser? left, Moderato.Notifications.NotificationUser? right) -> bool
 Moderato.Notifications.INotificationReadState
 Moderato.Notifications.INotificationReadState.IsReadAsync(System.Guid notificationId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Notifications.NotificationPaths
+static Moderato.Notifications.NotificationPaths.Detail(System.Guid notificationId) -> string!
