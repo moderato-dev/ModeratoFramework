@@ -1,3 +1,4 @@
+using System.Globalization;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,15 +37,33 @@ public static class SmtpMailServiceCollectionExtensions
     private static void Bind(IConfigurationSection section, SmtpOptions options)
     {
         options.Host = section[nameof(options.Host)] ?? options.Host;
-        if (int.TryParse(section[nameof(options.Port)], out var port))
-            options.Port = port;
-
-        if (Enum.TryParse<SecureSocketOptions>(section[nameof(options.Security)], true, out var security))
-            options.Security = security;
-
+        options.Port = Read<int>(section, nameof(options.Port)) ?? options.Port;
+        options.Security = ReadEnum<SecureSocketOptions>(section, nameof(options.Security)) ?? options.Security;
         options.UserName = section[nameof(options.UserName)] ?? options.UserName;
         options.Password = section[nameof(options.Password)] ?? options.Password;
-        if (bool.TryParse(section[nameof(options.IsDevCatcher)], out var catcher))
-            options.IsDevCatcher = catcher;
+        options.IsDevCatcher = Read<bool>(section, nameof(options.IsDevCatcher)) ?? options.IsDevCatcher;
+    }
+
+    private static T? Read<T>(IConfigurationSection section, string key)
+        where T : struct, IParsable<T>
+    {
+        if (section[key] is not { Length: > 0 } text)
+            return null;
+
+        return T.TryParse(text, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new InvalidOperationException($"{section.Path}:{key} is '{text}'; use a valid {typeof(T).Name}.");
+    }
+
+    private static TEnum? ReadEnum<TEnum>(IConfigurationSection section, string key)
+        where TEnum : struct, Enum
+    {
+        if (section[key] is not { Length: > 0 } text)
+            return null;
+
+        return Enum.TryParse<TEnum>(text, ignoreCase: true, out var value) && Enum.IsDefined(value)
+            ? value
+            : throw new InvalidOperationException(
+                $"{section.Path}:{key} is '{text}'; use {string.Join(" or ", Enum.GetNames<TEnum>())}.");
     }
 }

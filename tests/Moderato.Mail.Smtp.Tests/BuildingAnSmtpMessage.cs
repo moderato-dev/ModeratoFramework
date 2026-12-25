@@ -79,6 +79,26 @@ public sealed class BuildingAnSmtpMessage
         Assert.Contains("Password", result.FailureMessage, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Security", "SslOnConect")]
+    [InlineData("Security", "99")]
+    [InlineData("Port", "58x")]
+    [InlineData("IsDevCatcher", "yes")]
+    public void An_unreadable_setting_stops_the_start(string key, string value)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Moderato:Mail:Smtp:Host"] = "smtp.app.test",
+            [$"Moderato:Mail:Smtp:{key}"] = value,
+        }).Build();
+        using var provider = new ServiceCollection().AddModeratoMailSmtp(configuration).BuildServiceProvider();
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => provider.GetRequiredService<IOptions<SmtpOptions>>().Value);
+
+        Assert.Contains($"Moderato:Mail:Smtp:{key} is '{value}'", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_provider_binds_from_configuration_and_is_a_catcher_only_when_chosen()
     {
