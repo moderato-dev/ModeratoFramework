@@ -36,6 +36,8 @@
     <Project Path="src/dotnet/Moderato.Jobs.InMemory/Moderato.Jobs.InMemory.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs/Moderato.Jobs.csproj" />
     <Project Path="src/dotnet/Moderato.Localization/Moderato.Localization.csproj" />
+    <Project Path="src/dotnet/Moderato.Mail.Abstractions/Moderato.Mail.Abstractions.csproj" />
+    <Project Path="src/dotnet/Moderato.Mail/Moderato.Mail.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.Abstractions/Moderato.Messaging.Abstractions.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging/Moderato.Messaging.csproj" />
@@ -59,6 +61,8 @@
     <Project Path="tests/Moderato.Jobs.InMemory.Tests/Moderato.Jobs.InMemory.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Tests/Moderato.Jobs.Tests.csproj" />
     <Project Path="tests/Moderato.Localization.Tests/Moderato.Localization.Tests.csproj" />
+    <Project Path="tests/Moderato.Mail.Abstractions.Tests/Moderato.Mail.Abstractions.Tests.csproj" />
+    <Project Path="tests/Moderato.Mail.Tests/Moderato.Mail.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.Abstractions.Tests/Moderato.Messaging.Abstractions.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.InProcess.Tests/Moderato.Messaging.InProcess.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.Tests/Moderato.Messaging.Tests.csproj" />
@@ -97,6 +101,7 @@
     <Project Path="src/dotnet/Moderato.Hosting/Moderato.Hosting.csproj" />
     <Project Path="src/dotnet/Moderato.Http/Moderato.Http.csproj" />
     <Project Path="src/dotnet/Moderato.Jobs.Hangfire/Moderato.Jobs.Hangfire.csproj" />
+    <Project Path="src/dotnet/Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
     <Project Path="src/dotnet/Moderato.Messaging.AzureServiceBus/Moderato.Messaging.AzureServiceBus.csproj" />
     <Project Path="src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />
     <Project Path="src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
@@ -128,6 +133,7 @@
     <Project Path="tests/Moderato.Hosting.Tests/Moderato.Hosting.Tests.csproj" />
     <Project Path="tests/Moderato.Http.Tests/Moderato.Http.Tests.csproj" />
     <Project Path="tests/Moderato.Jobs.Hangfire.Tests/Moderato.Jobs.Hangfire.Tests.csproj" />
+    <Project Path="tests/Moderato.Mail.Messaging.Tests/Moderato.Mail.Messaging.Tests.csproj" />
     <Project Path="tests/Moderato.Messaging.AzureServiceBus.Tests/Moderato.Messaging.AzureServiceBus.Tests.csproj" />
     <Project Path="tests/Moderato.Migrations.Tests/Moderato.Migrations.Tests.csproj" />
     <Project Path="tests/Moderato.ServiceDefaults.Tests/Moderato.ServiceDefaults.Tests.csproj" />
@@ -152,6 +158,9 @@
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Tests/Moderato.Modules.Identity.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail.Migrations/Moderato.Modules.Mail.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail.Tests/Moderato.Modules.Mail.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Mail/Moderato.Modules.Mail/Moderato.Modules.Mail.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Migrations/Moderato.Modules.Settings.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings.Tests/Moderato.Modules.Settings.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Settings/Moderato.Modules.Settings/Moderato.Modules.Settings.csproj" />

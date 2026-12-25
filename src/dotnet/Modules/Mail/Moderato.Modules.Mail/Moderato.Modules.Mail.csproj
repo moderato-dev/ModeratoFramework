@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the mail module, sending queued mails with a job and retries, and the list of failed mails (ADR-0070).</Description>
+  </PropertyGroup>
+  <!-- A reusable business module in one package, like the audit module. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <ProjectReference Include="../../../Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <!-- The module's inbox and subscriptions. -->
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <!-- The send job and the clean-up job. -->
+    <ProjectReference Include="../../../Moderato.Jobs/Moderato.Jobs.csproj" />
+    <!-- IModuleWithEndpoints, permissions. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Modules.Mail.Tests" />
+  </ItemGroup>
+</Project>

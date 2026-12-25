@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For Application and repositories: the fluent mail builder, mail types, senders and the provider port (ADR-0070).</Description>
+  </PropertyGroup>
+</Project>
