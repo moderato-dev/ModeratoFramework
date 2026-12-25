@@ -162,7 +162,8 @@ public sealed class ReadingTheInbox
             await Send("u1", null, id: id);
         await _service.MarkReadAsync("u1", null, read, "phone", CancellationToken.None);
         await _service.ArchiveAsync("u1", null, archived, CancellationToken.None);
-        var services = new ServiceCollection().AddSingleton<INotificationInboxStore>(_store).AddModeratoNotificationInbox(o =>
+        var added = new ServiceCollection().AddSingleton<INotificationInboxStore>(_store);
+        var services = added.AddModeratoNotificationInbox(o =>
         {
             o.PollInterval = TimeSpan.FromSeconds(30);
             o.Retention = TimeSpan.FromDays(90);
@@ -181,7 +182,8 @@ public sealed class ReadingTheInbox
     [InlineData(1, 90, "PollInterval")]
     public void The_app_must_choose_both_the_poll_interval_and_the_retention(int? seconds, int? days, string named)
     {
-        var services = new ServiceCollection().AddSingleton<INotificationInboxStore>(_store).AddModeratoNotificationInbox(o =>
+        var added = new ServiceCollection().AddSingleton<INotificationInboxStore>(_store);
+        var services = added.AddModeratoNotificationInbox(o =>
         {
             o.PollInterval = seconds is null ? null : TimeSpan.FromSeconds(seconds.Value);
             o.Retention = days is null ? null : TimeSpan.FromDays(days.Value);

@@ -11,7 +11,7 @@ public sealed record TenantNotFoundError(TenantId TenantId) : NotFoundError("ten
 /// <param name="TenantId">The ID.</param>
 public sealed record TenantExistsError(TenantId TenantId) : StateConflictError("tenants.exists");
 
-/// <summary>The request has no tenant of its own (a platform request): there is no own profile to read or change.</summary>
+/// <summary>A request of the platform has no tenant, so no own profile to read or change.</summary>
 public sealed record NoOwnTenantError() : NotFoundError("tenants.no-own-tenant");
 
 /// <summary>The name is empty or too long.</summary>
