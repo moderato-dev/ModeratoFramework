@@ -92,6 +92,7 @@ public sealed class ConnectingAClient(
     [InlineData("response_type", null, Errors.InvalidRequest)]
     [InlineData("response_type", "nonsense", Errors.UnsupportedResponseType)]
     [InlineData("response_mode", "nonsense", Errors.InvalidRequest)]
+    [InlineData("response_mode", "form_post", Errors.InvalidRequest)]
     public async Task A_client_hears_that_its_way_to_get_the_answer_is_wrong(string name, string? value, string error)
     {
         using var browser = await fixture.App.SignInAsync("alice");
@@ -191,6 +192,9 @@ public sealed class ConnectingAClient(
         Assert.Equal("https://app.test/connect/authorize", server.GetProperty("authorization_endpoint").GetString());
         Assert.Equal("https://app.test/connect/token", server.GetProperty("token_endpoint").GetString());
         Assert.Equal("S256", server.GetProperty("code_challenge_methods_supported")[0].GetString());
+        Assert.Equal(
+            ["fragment", "query"],
+            server.GetProperty("response_modes_supported").EnumerateArray().Select(mode => mode.GetString()).Order());
     }
 
     [Fact]
