@@ -1,7 +1,7 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { Button, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import type { UserListItem } from '../../api/generated/identity/index.js';
-import type { SwitchUsersState } from './useSwitchUsers.js';
+import type { SwitchUsersState } from '../../lib/useSwitchUsers.js';
 
 interface SelectedUsersActionsProps {
   selected: readonly UserListItem[];

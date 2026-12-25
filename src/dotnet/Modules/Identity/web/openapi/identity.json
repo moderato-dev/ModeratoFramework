@@ -5,9 +5,895 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/moderato/identity/users": {
+      "query": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the users of the tenant, or of the units the caller manages.",
+        "operationId": "SearchUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsersQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/access": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the caller may do with users, on any level.",
+        "operationId": "GetUserAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the caller may do with users, on any level.",
+        "operationId": "HeadUserAccess",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads a user: the profile and the ways to sign in.",
+        "operationId": "GetUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads a user: the profile and the ways to sign in.",
+        "operationId": "HeadUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes the profile of a local account.",
+        "operationId": "EditUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/one-time-password": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Gives a local account a one-time password, shown once; every session of the user ends.",
+        "operationId": "SetOneTimePassword",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OneTimePasswordResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/permissions": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads the roles and permissions of a user, where each comes from, and the roles to give.",
+        "operationId": "GetUserPermissions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPermissionsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads the roles and permissions of a user, where each comes from, and the roles to give.",
+        "operationId": "HeadUserPermissions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPermissionsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/roles": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads the roles of a user, on every level.",
+        "operationId": "GetUserRoles",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRolesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads the roles of a user, on every level.",
+        "operationId": "HeadUserRoles",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRolesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Disables several users: no sign-in, and their sessions end; answers who was refused.",
+        "operationId": "DisableUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lets several disabled users in again; answers who was refused.",
+        "operationId": "EnableUsers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchUsersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Disables a user: no sign-in, and every session and connected application ends.",
+        "operationId": "DisableUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lets a disabled user in again.",
+        "operationId": "EnableUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/sessions": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the sign-ins of a user, the last one first; isOpen=true: only where they are still signed in.",
+        "operationId": "ListUserSessions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserSessionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the sign-ins of a user, the last one first; isOpen=true: only where they are still signed in.",
+        "operationId": "HeadListUserSessions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfUserSessionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Signs a user out everywhere.",
+        "operationId": "EndUserSessions",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Ends one session of a user.",
+        "operationId": "EndUserSession",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/roles": {
       "get": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Lists the roles: static ones and own ones.",
         "operationId": "ListRoles",
         "responses": {
@@ -24,7 +910,9 @@
         }
       },
       "head": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Lists the roles: static ones and own ones.",
         "operationId": "HeadListRoles",
         "responses": {
@@ -41,7 +929,9 @@
         }
       },
       "post": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Creates an own role from the permissions of the app.",
         "operationId": "CreateRole",
         "requestBody": {
@@ -90,7 +980,9 @@
     },
     "/api/moderato/identity/roles/{role}": {
       "get": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Reads a role.",
         "operationId": "GetRole",
         "parameters": [
@@ -154,7 +1046,9 @@
         }
       },
       "head": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Reads a role.",
         "operationId": "HeadRole",
         "parameters": [
@@ -218,7 +1112,9 @@
         }
       },
       "put": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Changes the name, description and permissions of an own role (If-Match required).",
         "operationId": "EditRole",
         "parameters": [
@@ -324,7 +1220,9 @@
         }
       },
       "delete": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Deletes an own role; its users lose it.",
         "operationId": "DeleteRole",
         "parameters": [
@@ -373,7 +1271,9 @@
     },
     "/api/moderato/identity/roles/permissions": {
       "get": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Lists the permissions a role can have.",
         "operationId": "ListPermissions",
         "responses": {
@@ -390,7 +1290,9 @@
         }
       },
       "head": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Lists the permissions a role can have.",
         "operationId": "HeadListPermissions",
         "responses": {
@@ -409,7 +1311,9 @@
     },
     "/api/moderato/identity/roles/{role}/disable": {
       "post": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Switches a static role off: it grants nothing.",
         "operationId": "DisableRole",
         "parameters": [
@@ -468,7 +1372,9 @@
     },
     "/api/moderato/identity/roles/{role}/enable": {
       "post": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Switches a static role on again.",
         "operationId": "EnableRole",
         "parameters": [
@@ -527,7 +1433,9 @@
     },
     "/api/moderato/identity/roles/{role}/default": {
       "get": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Counts the existing users that get the role when it becomes a default role.",
         "operationId": "PreviewDefaultRole",
         "parameters": [
@@ -564,7 +1472,9 @@
         }
       },
       "head": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Counts the existing users that get the role when it becomes a default role.",
         "operationId": "HeadPreviewDefaultRole",
         "parameters": [
@@ -601,7 +1511,9 @@
         }
       },
       "post": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Gives a role to every user, existing and new, after confirmation of their number.",
         "operationId": "MakeRoleDefault",
         "parameters": [
@@ -668,7 +1580,9 @@
         }
       },
       "delete": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "New users no longer get the role; nobody loses it.",
         "operationId": "MakeRoleNotDefault",
         "parameters": [
@@ -725,87 +1639,11 @@
         }
       }
     },
-    "/api/moderato/identity/users/{userId}/roles": {
-      "get": {
-        "tags": ["Identity"],
-        "summary": "Reads the roles of a user, on every level.",
-        "operationId": "GetUserRoles",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserRolesResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "head": {
-        "tags": ["Identity"],
-        "summary": "Reads the roles of a user, on every level.",
-        "operationId": "HeadUserRoles",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserRolesResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/moderato/identity/users/{userId}/roles/{role}": {
       "put": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Gives a role to a user: on a unit, or for the whole tenant (the whole app outside a tenant).",
         "operationId": "AssignRole",
         "parameters": [
@@ -859,7 +1697,9 @@
         }
       },
       "delete": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Takes a role from a user.",
         "operationId": "RemoveRole",
         "parameters": [
@@ -913,479 +1753,11 @@
         }
       }
     },
-    "/api/moderato/identity/users": {
-      "query": {
-        "tags": ["Identity"],
-        "summary": "Lists the users of the tenant, or of the units the caller manages.",
-        "operationId": "SearchUsers",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UsersQuery"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserListItem"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/access": {
-      "get": {
-        "tags": ["Identity"],
-        "summary": "What the caller may do with users, on any level.",
-        "operationId": "GetUserAccess",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccessResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "head": {
-        "tags": ["Identity"],
-        "summary": "What the caller may do with users, on any level.",
-        "operationId": "HeadUserAccess",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserAccessResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/disable": {
-      "post": {
-        "tags": ["Identity"],
-        "summary": "Disables several users: no sign-in, and their sessions end; answers who was refused.",
-        "operationId": "DisableUsers",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchUsersRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SwitchUsersResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/enable": {
-      "post": {
-        "tags": ["Identity"],
-        "summary": "Lets several disabled users in again; answers who was refused.",
-        "operationId": "EnableUsers",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SwitchUsersRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SwitchUsersResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/{userId}/disable": {
-      "post": {
-        "tags": ["Identity"],
-        "summary": "Disables a user: no sign-in, and every session and connected application ends.",
-        "operationId": "DisableUser",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/{userId}/enable": {
-      "post": {
-        "tags": ["Identity"],
-        "summary": "Lets a disabled user in again.",
-        "operationId": "EnableUser",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/{userId}/sessions": {
-      "get": {
-        "tags": ["Identity"],
-        "summary": "Lists the sign-ins of a user, the last one first, and which sessions are open.",
-        "operationId": "ListUserSessions",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Page",
-            "in": "query",
-            "description": "The 1-based page number.",
-            "schema": {
-              "maximum": 2147483647,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            },
-            "example": 1
-          },
-          {
-            "name": "PageSize",
-            "in": "query",
-            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
-            "schema": {
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 25
-            },
-            "example": 25
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserSessionItem"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "head": {
-        "tags": ["Identity"],
-        "summary": "Lists the sign-ins of a user, the last one first, and which sessions are open.",
-        "operationId": "HeadListUserSessions",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "Page",
-            "in": "query",
-            "description": "The 1-based page number.",
-            "schema": {
-              "maximum": 2147483647,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            },
-            "example": 1
-          },
-          {
-            "name": "PageSize",
-            "in": "query",
-            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
-            "schema": {
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer",
-              "format": "int32",
-              "default": 25
-            },
-            "example": 25
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagedResultOfUserSessionItem"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": ["Identity"],
-        "summary": "Signs a user out everywhere.",
-        "operationId": "EndUserSessions",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/moderato/identity/users/{userId}/sessions/{sessionId}": {
-      "delete": {
-        "tags": ["Identity"],
-        "summary": "Ends one session of a user.",
-        "operationId": "EndUserSession",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "sessionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/moderato/identity/units/{unitId}/members": {
       "get": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Lists the users with a role on a unit, or on a unit above it that also counts here.",
         "operationId": "ListUnitMembers",
         "parameters": [
@@ -1459,7 +1831,9 @@
         }
       },
       "head": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Lists the users with a role on a unit, or on a unit above it that also counts here.",
         "operationId": "HeadListUnitMembers",
         "parameters": [
@@ -1533,9 +1907,105 @@
         }
       }
     },
+    "/api/moderato/identity/roles/{role}/units": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the units on which the caller may give a role: the first 20 whose name matches.",
+        "operationId": "ListAssignableUnits",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignableUnitsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the units on which the caller may give a role: the first 20 whose name matches.",
+        "operationId": "HeadListAssignableUnits",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignableUnitsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/roles/{role}/copy": {
       "post": {
-        "tags": ["Identity"],
+        "tags": [
+          "Identity"
+        ],
         "summary": "Copies a role, static or own, to a new own role.",
         "operationId": "CopyRole",
         "parameters": [
@@ -1605,12 +2075,118 @@
   },
   "components": {
     "schemas": {
+      "AssignableRoleItem": {
+        "required": [
+          "role",
+          "name",
+          "isAssignable",
+          "isAssignableToUnits"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key of the role."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name."
+          },
+          "isAssignable": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "For the whole tenant (the whole app outside a tenant); `false` when the user has it already."
+          },
+          "isAssignableToUnits": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "On a unit: `GET /roles/{role}/units` says which."
+          }
+        },
+        "description": "A role the caller may give."
+      },
+      "AssignableUnitItem": {
+        "required": [
+          "unitId",
+          "name",
+          "above"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The unit ID.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Antwerp"
+            ],
+            "type": "string",
+            "description": "The name."
+          },
+          "above": {
+            "examples": [
+              [
+                "Belgium"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the units above it, highest first."
+          }
+        },
+        "description": "A unit to choose."
+      },
+      "AssignableUnitsResponse": {
+        "required": [
+          "items",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignableUnitItem"
+            },
+            "description": "The first units that match."
+          },
+          "hasMore": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether more units match."
+          }
+        },
+        "description": "Units on which the caller may give a role, by name; search when there are more."
+      },
       "CopyRoleRequest": {
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "type": "object",
         "properties": {
           "name": {
-            "examples": ["Front desk Antwerp"],
+            "examples": [
+              "Front desk Antwerp"
+            ],
             "maxLength": 128,
             "type": "string",
             "description": "The display name of the copy; unique within the tenant."
@@ -1619,11 +2195,15 @@
         "description": "Copies a role to a new own role."
       },
       "DefaultRolePreviewResponse": {
-        "required": ["users"],
+        "required": [
+          "users"
+        ],
         "type": "object",
         "properties": {
           "users": {
-            "examples": [12],
+            "examples": [
+              12
+            ],
             "type": "integer",
             "description": "The number of existing users that get the role.",
             "format": "int32"
@@ -1631,39 +2211,160 @@
         },
         "description": "What making a role default would do."
       },
+      "EditUserRequest": {
+        "required": [
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The name shown in the app."
+          }
+        },
+        "description": "Changes the profile of a local account."
+      },
+      "GivenRoleItem": {
+        "required": [
+          "role",
+          "name",
+          "isDefault",
+          "isDisabled",
+          "isExternal",
+          "canRemove"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key of the role."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name."
+          },
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit it is given on; empty: the whole tenant (the whole app outside a tenant).",
+            "format": "uuid"
+          },
+          "unitName": {
+            "examples": [
+              "Antwerp"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that unit."
+          },
+          "isDefault": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether every new user gets the role."
+          },
+          "isDisabled": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the role is switched off: it gives nothing."
+          },
+          "isExternal": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether it comes from outside the app."
+          },
+          "canRemove": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may take it away."
+          }
+        },
+        "description": "A role of a user, and what the caller may do with it."
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
           "type": {
-            "examples": ["https://docs.example.com/errors/<code>"],
-            "type": ["null", "string"],
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A link to the documentation of the error."
           },
           "title": {
-            "examples": ["One or more validation errors occurred."],
-            "type": ["null", "string"],
+            "examples": [
+              "One or more validation errors occurred."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The status phrase."
           },
           "status": {
-            "examples": [400],
-            "type": ["null", "integer"],
+            "examples": [
+              400
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
             "description": "The HTTP status.",
             "format": "int32"
           },
           "detail": {
-            "examples": ["The value is not valid."],
-            "type": ["null", "string"],
+            "examples": [
+              "The value is not valid."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The error, translated to the request language."
           },
           "instance": {
-            "examples": ["/api/<module>/<resource>"],
-            "type": ["null", "string"],
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The request path."
           },
           "errors": {
             "examples": [
               {
-                "Name": ["The value is not valid."]
+                "Name": [
+                  "The value is not valid."
+                ]
               }
             ],
             "type": "object",
@@ -1676,12 +2377,16 @@
             "description": "The validation errors by field."
           },
           "code": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The translation key of detail."
           },
@@ -1692,25 +2397,37 @@
               }
             ],
             "type": "object",
-            "additionalProperties": {},
+            "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
-            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
             "type": "string",
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
       },
       "LastSignIn": {
-        "enum": ["In7Days", "In30Days", "NotIn90Days", "Never", null]
+        "enum": [
+          "In7Days",
+          "In30Days",
+          "NotIn90Days",
+          "Never",
+          null
+        ]
       },
       "MakeRoleDefaultRequest": {
-        "required": ["confirmedUsers"],
+        "required": [
+          "confirmedUsers"
+        ],
         "type": "object",
         "properties": {
           "confirmedUsers": {
-            "examples": [12],
+            "examples": [
+              12
+            ],
             "type": "integer",
             "description": "The number of existing users that get the role, as the administrator saw and confirmed it (`GET /roles/{role}/default`).",
             "format": "int32"
@@ -1718,12 +2435,36 @@
         },
         "description": "Makes a role a default role."
       },
+      "OneTimePasswordResponse": {
+        "required": [
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "examples": [
+              "vK7-pQm2-xRt9-bNw4"
+            ],
+            "type": "string",
+            "description": "The password; the user chooses an own one at the next sign-in."
+          }
+        },
+        "description": "A new one-time password. It is shown this once: the app keeps only its hash."
+      },
       "PagedResultOfUnitMemberItem": {
-        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
-            "examples": [[]],
+            "examples": [
+              [ ]
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UnitMemberItem"
@@ -1731,25 +2472,33 @@
             "description": "The items on this page."
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "type": "integer",
             "description": "The 1-based page number.",
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "type": "integer",
             "description": "The maximum number of items per page.",
             "format": "int32"
           },
           "totalItems": {
-            "examples": [42],
+            "examples": [
+              42
+            ],
             "type": "integer",
             "description": "The number of items over all pages.",
             "format": "int64"
           },
           "totalPages": {
-            "examples": [2],
+            "examples": [
+              2
+            ],
             "type": "integer",
             "description": "The number of pages, 0 when there are no items.",
             "format": "int32"
@@ -1758,11 +2507,19 @@
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "PagedResultOfUserListItem": {
-        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
-            "examples": [[]],
+            "examples": [
+              [ ]
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserListItem"
@@ -1770,25 +2527,33 @@
             "description": "The items on this page."
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "type": "integer",
             "description": "The 1-based page number.",
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "type": "integer",
             "description": "The maximum number of items per page.",
             "format": "int32"
           },
           "totalItems": {
-            "examples": [42],
+            "examples": [
+              42
+            ],
             "type": "integer",
             "description": "The number of items over all pages.",
             "format": "int64"
           },
           "totalPages": {
-            "examples": [2],
+            "examples": [
+              2
+            ],
             "type": "integer",
             "description": "The number of pages, 0 when there are no items.",
             "format": "int32"
@@ -1797,11 +2562,19 @@
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "PagedResultOfUserSessionItem": {
-        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "items": {
-            "examples": [[]],
+            "examples": [
+              [ ]
+            ],
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserSessionItem"
@@ -1809,25 +2582,33 @@
             "description": "The items on this page."
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "type": "integer",
             "description": "The 1-based page number.",
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "type": "integer",
             "description": "The maximum number of items per page.",
             "format": "int32"
           },
           "totalItems": {
-            "examples": [42],
+            "examples": [
+              42
+            ],
             "type": "integer",
             "description": "The number of items over all pages.",
             "format": "int64"
           },
           "totalPages": {
-            "examples": [2],
+            "examples": [
+              2
+            ],
             "type": "integer",
             "description": "The number of pages, 0 when there are no items.",
             "format": "int32"
@@ -1836,16 +2617,23 @@
         "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "PermissionItem": {
-        "required": ["permission", "isHeld"],
+        "required": [
+          "permission",
+          "isHeld"
+        ],
         "type": "object",
         "properties": {
           "permission": {
-            "examples": ["banking.accounts.open"],
+            "examples": [
+              "banking.accounts.open"
+            ],
             "type": "string",
             "description": "The permission."
           },
           "isHeld": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the signed-in user has it, and so may put it in a role."
           }
@@ -1853,7 +2641,9 @@
         "description": "A permission of the app."
       },
       "PermissionListResponse": {
-        "required": ["permissions"],
+        "required": [
+          "permissions"
+        ],
         "type": "object",
         "properties": {
           "permissions": {
@@ -1866,42 +2656,124 @@
         },
         "description": "The permissions a role can have."
       },
+      "PermissionSourceItem": {
+        "required": [
+          "role",
+          "roleName",
+          "isExternal"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key of the role."
+          },
+          "roleName": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The display name of the role."
+          },
+          "unitId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit the role is given on; empty: the whole tenant (the whole app outside a tenant).",
+            "format": "uuid"
+          },
+          "unitName": {
+            "examples": [
+              "Antwerp"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of that unit."
+          },
+          "isExternal": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the role comes from outside the app."
+          }
+        },
+        "description": "Where a permission comes from."
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
           "type": {
-            "examples": ["https://docs.example.com/errors/<code>"],
-            "type": ["null", "string"],
+            "examples": [
+              "https://docs.example.com/errors/<code>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "A link to the documentation of the error."
           },
           "title": {
-            "examples": ["Unprocessable Entity"],
-            "type": ["null", "string"],
+            "examples": [
+              "Unprocessable Entity"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The status phrase."
           },
           "status": {
-            "examples": [422],
-            "type": ["null", "integer"],
+            "examples": [
+              422
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
             "description": "The HTTP status.",
             "format": "int32"
           },
           "detail": {
-            "examples": ["At most 5 are allowed."],
-            "type": ["null", "string"],
+            "examples": [
+              "At most 5 are allowed."
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The error, translated to the request language."
           },
           "instance": {
-            "examples": ["/api/<module>/<resource>"],
-            "type": ["null", "string"],
+            "examples": [
+              "/api/<module>/<resource>"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The request path."
           },
           "code": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The error code of a business error; also the translation key."
           },
           "messageKey": {
-            "examples": ["<area>.<kebab-code>"],
+            "examples": [
+              "<area>.<kebab-code>"
+            ],
             "type": "string",
             "description": "The translation key of detail."
           },
@@ -1913,33 +2785,45 @@
               }
             ],
             "type": "object",
-            "additionalProperties": {},
+            "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
           },
           "traceId": {
-            "examples": ["00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"],
+            "examples": [
+              "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+            ],
             "type": "string",
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
       },
       "RefusedUser": {
-        "required": ["appUserId", "code", "detail"],
+        "required": [
+          "appUserId",
+          "code",
+          "detail"
+        ],
         "type": "object",
         "properties": {
           "appUserId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
             "type": "string",
             "description": "The app user ID.",
             "format": "uuid"
           },
           "code": {
-            "examples": ["identity.last-tenant-admin"],
+            "examples": [
+              "identity.last-tenant-admin"
+            ],
             "type": "string",
             "description": "The error code."
           },
           "detail": {
-            "examples": ["This is the last tenant admin. Make somebody else tenant admin first."],
+            "examples": [
+              "This is the last tenant admin. Make somebody else tenant admin first."
+            ],
             "type": "string",
             "description": "Why, in the language of the caller."
           }
@@ -1947,11 +2831,16 @@
         "description": "A user that stays as it was."
       },
       "RoleListResponse": {
-        "required": ["hasOwnRoles", "roles"],
+        "required": [
+          "hasOwnRoles",
+          "roles"
+        ],
         "type": "object",
         "properties": {
           "hasOwnRoles": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether own roles can be made here; `false`: static roles only."
           },
@@ -1966,16 +2855,23 @@
         "description": "The roles of the tenant, or of the platform."
       },
       "RoleOption": {
-        "required": ["role", "name"],
+        "required": [
+          "role",
+          "name"
+        ],
         "type": "object",
         "properties": {
           "role": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The key."
           },
           "name": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The display name."
           }
@@ -1999,22 +2895,35 @@
         "type": "object",
         "properties": {
           "role": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The key; never changes. The name in code of a static role, an ID for an own role."
           },
           "name": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The display name; for a static role its key."
           },
           "description": {
-            "examples": ["Opens accounts at the counter"],
-            "type": ["null", "string"],
+            "examples": [
+              "Opens accounts at the counter"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "What the role is for."
           },
           "permissions": {
-            "examples": [["banking.accounts.read"]],
+            "examples": [
+              [
+                "banking.accounts.read"
+              ]
+            ],
             "type": "array",
             "items": {
               "type": "string"
@@ -2022,43 +2931,59 @@
             "description": "The permissions, sorted."
           },
           "isStatic": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the role comes from code: it can be switched off and copied, not changed."
           },
           "isDisabled": {
-            "examples": [false],
+            "examples": [
+              false
+            ],
             "type": "boolean",
             "description": "Whether the role is switched off: it grants nothing."
           },
           "isDefault": {
-            "examples": [false],
+            "examples": [
+              false
+            ],
             "type": "boolean",
             "description": "Whether every new user gets the role."
           },
           "isAssignable": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether it can be given for the whole tenant (the whole app outside a tenant)."
           },
           "isAssignableToUnits": {
-            "examples": [false],
+            "examples": [
+              false
+            ],
             "type": "boolean",
             "description": "Whether it can be given on one unit."
           },
           "isInherited": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether it also counts for the units below the level it is given on."
           },
           "users": {
-            "examples": [12],
+            "examples": [
+              12
+            ],
             "type": "integer",
             "description": "How many users have it, on any level.",
             "format": "int32"
           },
           "version": {
-            "examples": [3],
+            "examples": [
+              3
+            ],
             "type": "integer",
             "description": "The version: the `ETag`, and the `If-Match` of a change.",
             "format": "int64"
@@ -2067,23 +2992,37 @@
         "description": "A role."
       },
       "SaveRoleRequest": {
-        "required": ["name", "permissions"],
+        "required": [
+          "name",
+          "permissions"
+        ],
         "type": "object",
         "properties": {
           "name": {
-            "examples": ["Front desk"],
+            "examples": [
+              "Front desk"
+            ],
             "maxLength": 128,
             "type": "string",
             "description": "The display name; unique within the tenant."
           },
           "description": {
-            "examples": ["Opens accounts at the counter"],
+            "examples": [
+              "Opens accounts at the counter"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "What the role is for."
           },
           "permissions": {
-            "examples": [["banking.accounts.read"]],
+            "examples": [
+              [
+                "banking.accounts.read"
+              ]
+            ],
             "type": "array",
             "items": {
               "type": "string"
@@ -2094,15 +3033,24 @@
         "description": "Creates an own role, or replaces its name, description and permissions."
       },
       "SortDirection": {
-        "enum": ["Ascending", "Descending"],
+        "enum": [
+          "Ascending",
+          "Descending"
+        ],
         "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
       },
       "SwitchUsersRequest": {
-        "required": ["appUserIds"],
+        "required": [
+          "appUserIds"
+        ],
         "type": "object",
         "properties": {
           "appUserIds": {
-            "examples": [["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"]],
+            "examples": [
+              [
+                "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+              ]
+            ],
             "maxItems": 100,
             "minItems": 1,
             "type": "array",
@@ -2116,7 +3064,9 @@
         "description": "Disables or enables several users."
       },
       "SwitchUsersResponse": {
-        "required": ["refused"],
+        "required": [
+          "refused"
+        ],
         "type": "object",
         "properties": {
           "refused": {
@@ -2130,23 +3080,36 @@
         "description": "What happened: every user that is not refused is now disabled, or enabled."
       },
       "UnitMemberItem": {
-        "required": ["userId", "displayName", "roles"],
+        "required": [
+          "userId",
+          "displayName",
+          "roles"
+        ],
         "type": "object",
         "properties": {
           "userId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48"
+            ],
             "type": "string",
             "description": "The user.",
             "format": "uuid"
           },
           "displayName": {
-            "examples": ["Jane Doe"],
+            "examples": [
+              "Jane Doe"
+            ],
             "type": "string",
             "description": "The name shown in the app."
           },
           "email": {
-            "examples": ["jane@contoso.test"],
-            "type": ["null", "string"],
+            "examples": [
+              "jane@contoso.test"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The e-mail address, when the app knows it."
           },
           "roles": {
@@ -2160,23 +3123,74 @@
         "description": "A user with a role on a unit, or on a unit above it that also counts here. Users with a role for the whole tenant only are not listed."
       },
       "UserAccessResponse": {
-        "required": ["canRead", "canDisable", "canEnable", "roles"],
+        "required": [
+          "canRead",
+          "canDisable",
+          "canEnable",
+          "canEdit",
+          "canSetOneTimePassword",
+          "canReadRoles",
+          "canReadSessions",
+          "canEndSessions",
+          "roles"
+        ],
         "type": "object",
         "properties": {
           "canRead": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the caller may see users, of the tenant or of a unit."
           },
           "canDisable": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the caller may disable users."
           },
           "canEnable": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the caller may let disabled users in again."
+          },
+          "canEdit": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may change the profile of local accounts."
+          },
+          "canSetOneTimePassword": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may give local accounts a one-time password."
+          },
+          "canReadRoles": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may see the roles and permissions of users."
+          },
+          "canReadSessions": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may see the sessions and sign-in history of users."
+          },
+          "canEndSessions": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may end the sessions of users."
           },
           "roles": {
             "type": "array",
@@ -2189,51 +3203,304 @@
         "description": "What the caller may do with users, on any level: for the navigation, the buttons and the filters."
       },
       "UserListItem": {
-        "required": ["appUserId", "displayName", "isEnabled"],
+        "required": [
+          "appUserId",
+          "displayName",
+          "isEnabled"
+        ],
         "type": "object",
         "properties": {
           "appUserId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
             "type": "string",
             "description": "The app user ID.",
             "format": "uuid"
           },
           "displayName": {
-            "examples": ["Ada Lovelace"],
+            "examples": [
+              "Ada Lovelace"
+            ],
             "type": "string",
             "description": "The name shown in the app."
           },
           "isEnabled": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the user can sign in."
           },
           "lastSignInAt": {
-            "examples": ["2026-12-24T09:30:00+00:00"],
-            "type": ["null", "string"],
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The last sign-in; empty: never.",
             "format": "date-time"
           }
         },
         "description": "A user in a list."
       },
+      "UserLoginItem": {
+        "required": [
+          "scheme"
+        ],
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "examples": [
+              "Moderato.Bff.OpenIdConnect"
+            ],
+            "type": "string",
+            "description": "The sign-in scheme."
+          },
+          "issuer": {
+            "examples": [
+              "https://login.example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identity provider, when the scheme knows several."
+          },
+          "displayName": {
+            "examples": [
+              "Company account"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the scheme on the sign-in page."
+          }
+        },
+        "description": "An account at an identity provider."
+      },
+      "UserPermissionItem": {
+        "required": [
+          "permission",
+          "sources"
+        ],
+        "type": "object",
+        "properties": {
+          "permission": {
+            "examples": [
+              "banking.accounts.open"
+            ],
+            "type": "string",
+            "description": "The permission."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionSourceItem"
+            },
+            "description": "The roles that give it."
+          }
+        },
+        "description": "A permission of a user."
+      },
+      "UserPermissionsResponse": {
+        "required": [
+          "hasExternalRoles",
+          "roles",
+          "assignableRoles",
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "hasExternalRoles": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the roles for the whole tenant (or app) come from outside the app, such as an identity provider: they are read-only here."
+          },
+          "lastSignInAt": {
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last sign-in; empty: never.",
+            "format": "date-time"
+          },
+          "rolesSyncedAt": {
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "With external roles: when they were last taken over, a minute exact; empty: not yet.",
+            "format": "date-time"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GivenRoleItem"
+            },
+            "description": "The roles, by name; one on several units appears once per unit."
+          },
+          "assignableRoles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignableRoleItem"
+            },
+            "description": "The roles the caller may give to this user."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserPermissionItem"
+            },
+            "description": "Everything the user may do, by permission."
+          }
+        },
+        "description": "What a user may do and why: the roles, on which level, and what each gives. A caller with the permission on units only gets what counts there."
+      },
+      "UserResponse": {
+        "required": [
+          "appUserId",
+          "displayName",
+          "isEnabled",
+          "isOwnAccount",
+          "isExternal",
+          "hasPassword",
+          "hasOneTimePassword",
+          "logins"
+        ],
+        "type": "object",
+        "properties": {
+          "appUserId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": "string",
+            "description": "The app user ID.",
+            "format": "uuid"
+          },
+          "displayName": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string",
+            "description": "The name shown in the app."
+          },
+          "userName": {
+            "examples": [
+              "ada@example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name a local account signs in with; empty for an external user."
+          },
+          "email": {
+            "examples": [
+              "ada@example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The e-mail address, when the app keeps one."
+          },
+          "isEnabled": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the user can sign in."
+          },
+          "isOwnAccount": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether this is the caller."
+          },
+          "isExternal": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether an identity provider owns the account: the profile is read-only and there is no password here."
+          },
+          "hasPassword": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the user can sign in with a password of this app."
+          },
+          "hasOneTimePassword": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether that password works once: the user then chooses an own one."
+          },
+          "logins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserLoginItem"
+            },
+            "description": "The accounts at identity providers the user can sign in with."
+          },
+          "lastSignInAt": {
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last sign-in; empty: never.",
+            "format": "date-time"
+          }
+        },
+        "description": "One user: the profile and the ways to sign in."
+      },
       "UserRoleItem": {
-        "required": ["role", "name"],
+        "required": [
+          "role",
+          "name"
+        ],
         "type": "object",
         "properties": {
           "role": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The key of the role."
           },
           "name": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "type": "string",
             "description": "The display name."
           },
           "unitId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"],
-            "type": ["null", "string"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d47"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The unit it is given on; empty: the whole tenant (the whole app outside a tenant).",
             "format": "uuid"
           }
@@ -2241,7 +3508,9 @@
         "description": "One role given to a user."
       },
       "UserRolesResponse": {
-        "required": ["roles"],
+        "required": [
+          "roles"
+        ],
         "type": "object",
         "properties": {
           "roles": {
@@ -2255,72 +3524,116 @@
         "description": "The roles given to a user."
       },
       "UserSessionItem": {
-        "required": ["userSessionId", "scheme", "signedInAt", "lastSeenAt", "isOpen"],
+        "required": [
+          "userSessionId",
+          "scheme",
+          "signedInAt",
+          "lastSeenAt",
+          "isOpen"
+        ],
         "type": "object",
         "properties": {
           "userSessionId": {
-            "examples": ["0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d49"],
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d49"
+            ],
             "type": "string",
             "description": "The key to end the session with.",
             "format": "uuid"
           },
           "scheme": {
-            "examples": ["local"],
+            "examples": [
+              "local"
+            ],
             "type": "string",
             "description": "The sign-in scheme."
           },
           "signedInAt": {
-            "examples": ["2026-12-01T08:30:00+00:00"],
+            "examples": [
+              "2026-12-01T08:30:00+00:00"
+            ],
             "type": "string",
             "description": "When the user signed in.",
             "format": "date-time"
           },
           "lastSeenAt": {
-            "examples": ["2026-12-02T16:05:00+00:00"],
+            "examples": [
+              "2026-12-02T16:05:00+00:00"
+            ],
             "type": "string",
             "description": "The last request, some minutes exact.",
             "format": "date-time"
           },
           "isOpen": {
-            "examples": [true],
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the user is still signed in there."
           },
           "userAgent": {
-            "examples": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/147.0"],
-            "type": ["null", "string"],
+            "examples": [
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/147.0"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "How the browser named itself and its device; empty when the sign-in is too old to keep it."
           },
           "ipAddress": {
-            "examples": ["203.0.113.7"],
-            "type": ["null", "string"],
+            "examples": [
+              "203.0.113.7"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "The IP address at the sign-in; empty when the sign-in is too old to keep it."
           }
         },
         "description": "A sign-in of a user, and whether its session still works."
       },
       "UserSort": {
-        "enum": ["Name", "LastSignIn"],
+        "enum": [
+          "Name",
+          "LastSignIn"
+        ],
         "description": "The columns the users can be sorted on; the first is the default."
       },
       "UsersQuery": {
         "type": "object",
         "properties": {
           "search": {
-            "examples": ["ada"],
+            "examples": [
+              "ada"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Part of the display name."
           },
           "isEnabled": {
-            "examples": [true],
-            "type": ["null", "boolean"],
+            "examples": [
+              true
+            ],
+            "type": [
+              "null",
+              "boolean"
+            ],
             "description": "Only users who can sign in, or only disabled ones; empty: both."
           },
           "role": {
-            "examples": ["teller"],
+            "examples": [
+              "teller"
+            ],
             "maxLength": 256,
-            "type": ["null", "string"],
+            "type": [
+              "null",
+              "string"
+            ],
             "description": "Only users with this role (its key), on any level the caller sees."
           },
           "lastSignIn": {
@@ -2330,23 +3643,31 @@
               },
               {
                 "description": "Only users who last signed in then; empty: all.",
-                "examples": ["NotIn90Days"],
+                "examples": [
+                  "NotIn90Days"
+                ],
                 "$ref": "#/components/schemas/LastSignIn"
               }
             ]
           },
           "sort": {
             "description": "The column to sort on.",
-            "examples": ["LastSignIn"],
+            "examples": [
+              "LastSignIn"
+            ],
             "$ref": "#/components/schemas/UserSort"
           },
           "direction": {
             "description": "The order of that column.",
-            "examples": ["Descending"],
+            "examples": [
+              "Descending"
+            ],
             "$ref": "#/components/schemas/SortDirection"
           },
           "page": {
-            "examples": [1],
+            "examples": [
+              1
+            ],
             "maximum": 2147483647,
             "minimum": 1,
             "type": "integer",
@@ -2354,7 +3675,9 @@
             "format": "int32"
           },
           "pageSize": {
-            "examples": [25],
+            "examples": [
+              25
+            ],
             "maximum": 100,
             "minimum": 1,
             "type": "integer",

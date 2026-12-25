@@ -4,7 +4,7 @@ namespace Moderato.Modules.Identity.Application;
 
 // ADR-0061: a role counts for the units below, unless the code says "this level only".
 internal sealed class RoleInheritance(
-    IStaticRoles staticRoles,
+    KnownRoles staticRoles,
     ManagedRoles settings
 )
 {

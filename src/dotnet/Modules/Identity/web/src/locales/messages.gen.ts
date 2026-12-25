@@ -60,6 +60,144 @@ export interface IdentityMessages {
   'refused.title': { count: number };
   /** {name}: {reason} */
   'refused.user': { name: string | number | boolean | null; reason: string | number | boolean | null };
+  /** Save */
+  'save': NoParameters;
+  /** Cancel */
+  'cancel': NoParameters;
+  /** Close */
+  'close': NoParameters;
+  /** Parts of this user */
+  'user.tabs': NoParameters;
+  /** Profile */
+  'user.tab.profile': NoParameters;
+  /** Sign-in methods */
+  'user.tab.sign-in-methods': NoParameters;
+  /** Roles */
+  'user.tab.roles': NoParameters;
+  /** Sessions */
+  'user.tab.sessions': NoParameters;
+  /** Sign-in history */
+  'user.tab.history': NoParameters;
+  /** Name */
+  'profile.name': NoParameters;
+  /** Enter a name. */
+  'profile.nameRequired': NoParameters;
+  /** At most {max} characters. */
+  'profile.nameTooLong': { max: string | number | boolean | null };
+  /** User name */
+  'profile.userName': NoParameters;
+  /** E-mail address */
+  'profile.email': NoParameters;
+  /** This profile comes from the identity provider: change it there. You can still block the user. */
+  'profile.external': NoParameters;
+  /** Method */
+  'methods.name': NoParameters;
+  /** Details */
+  'methods.detail': NoParameters;
+  /** Password */
+  'methods.password': NoParameters;
+  /** Chosen by the user */
+  'methods.own': NoParameters;
+  /** One-time password: the user chooses an own one at the next sign-in */
+  'methods.oneTime': NoParameters;
+  /** Identity provider */
+  'methods.provider': NoParameters;
+  /** No sign-in method */
+  'methods.empty': NoParameters;
+  /** Give a one-time password */
+  'oneTime.open': NoParameters;
+  /** One-time password for {name} */
+  'oneTime.title': { name: string | number | boolean | null };
+  /** The current password stops working and the user is signed out everywhere. */
+  'oneTime.consequence': NoParameters;
+  /** Give the password */
+  'oneTime.confirm': NoParameters;
+  /** Give this password to the user yourself. After you close this window, nobody can read it again. */
+  'oneTime.shown': NoParameters;
+  /** Roles from the identity provider */
+  'external.title': NoParameters;
+  /** You cannot change these roles here. */
+  'external.body': NoParameters;
+  /** Roles last taken over */
+  'external.syncedAt': NoParameters;
+  /** Role */
+  'roles.role': NoParameters;
+  /** Level */
+  'roles.level': NoParameters;
+  /** Everywhere */
+  'roles.everywhere': NoParameters;
+  /** Comes from */
+  'roles.source': NoParameters;
+  /** This app */
+  'roles.fromApp': NoParameters;
+  /** Identity provider */
+  'roles.fromProvider': NoParameters;
+  /** Default */
+  'roles.default': NoParameters;
+  /** Switched off */
+  'roles.disabled': NoParameters;
+  /** Remove */
+  'roles.remove': NoParameters;
+  /** Remove {name} */
+  'roles.removeNamed': { name: string | number | boolean | null };
+  /** No roles */
+  'roles.empty': NoParameters;
+  /** Give a role */
+  'give.title': NoParameters;
+  /** A change of roles signs the user out everywhere. */
+  'give.consequence': NoParameters;
+  /** Choose a role. */
+  'give.roleRequired': NoParameters;
+  /** Unit */
+  'give.unit': NoParameters;
+  /** Choose a unit. */
+  'give.unitRequired': NoParameters;
+  /** Leave empty to give the role everywhere. */
+  'give.unitOptional': NoParameters;
+  /** The role counts on this unit. */
+  'give.unitHelp': NoParameters;
+  /** No unit found */
+  'give.noUnits': NoParameters;
+  /** The units could not be loaded. */
+  'give.unitsFailed': NoParameters;
+  /** Give the role */
+  'give.submit': NoParameters;
+  /** Permissions */
+  'permissions.title': NoParameters;
+  /** Permission */
+  'permissions.permission': NoParameters;
+  /** Because of */
+  'permissions.source': NoParameters;
+  /** {role} ({level}) */
+  'permissions.from': { role: string | number | boolean | null; level: string | number | boolean | null };
+  /** {role} ({level}), from the identity provider */
+  'permissions.fromProvider': { role: string | number | boolean | null; level: string | number | boolean | null };
+  /** No permissions */
+  'permissions.empty': NoParameters;
+  /** Signed in */
+  'sessions.signedInAt': NoParameters;
+  /** Last seen */
+  'sessions.lastSeenAt': NoParameters;
+  /** Device */
+  'sessions.device': NoParameters;
+  /** IP address */
+  'sessions.ipAddress': NoParameters;
+  /** Unknown */
+  'sessions.unknown': NoParameters;
+  /** Signed in */
+  'sessions.open': NoParameters;
+  /** Ended */
+  'sessions.ended': NoParameters;
+  /** End */
+  'sessions.end': NoParameters;
+  /** End the session on {device} */
+  'sessions.endNamed': { device: string | number | boolean | null };
+  /** End all sessions */
+  'sessions.endAll': NoParameters;
+  /** Not signed in anywhere */
+  'sessions.empty': NoParameters;
+  /** No sign-ins */
+  'sessions.none': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

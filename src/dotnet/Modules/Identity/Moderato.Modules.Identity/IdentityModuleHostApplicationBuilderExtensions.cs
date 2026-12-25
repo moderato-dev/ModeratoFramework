@@ -60,13 +60,13 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         if (settings.HasUsersPerTenant)
         {
             services.AddDbContext<IdentityModuleDbContext, PerTenantIdentityModuleDbContext>(database);
-            services.AddModuleMessaging<PerTenantIdentityModuleDbContext>(hasManagedRoles: settings.Roles is not null);
+            services.AddModuleMessaging<PerTenantIdentityModuleDbContext>(settings.HasAdministration);
             identity.AddEntityFrameworkStores<PerTenantIdentityModuleDbContext>();
         }
         else
         {
             services.AddDbContext<IdentityModuleDbContext>(database);
-            services.AddModuleMessaging<IdentityModuleDbContext>(hasManagedRoles: settings.Roles is not null);
+            services.AddModuleMessaging<IdentityModuleDbContext>(settings.HasAdministration);
             identity.AddEntityFrameworkStores<IdentityModuleDbContext>();
         }
 
@@ -76,13 +76,14 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         services.TryAddSingleton<IUserSessions, UserSessions>();
         services.AddSingleton<SignInHistoryCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<SignInHistoryCleanup>());
+        services.AddScoped<KnownRoles>();
         services.AddScoped<IUserStore, UserStore>();
         if (settings.HasUsersPerTenant)
             services.AddScoped<ITenantUsers, TenantUsers>();
         services.TryAddScoped<ISecurityEventRecorder, SecurityEventRecorder>();
         services.Configure<ModeratoLocalizationOptions>(
             localization => localization.AddFrameworkResources(typeof(IdentityModuleBuilder).Assembly));
-        if (settings.Roles is not null)
+        if (settings.HasAdministration)
         {
             services.AddSingleton(settings);
             builder.AddModule<IdentityModule>();
@@ -91,7 +92,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         return builder;
     }
 
-    private static void AddModuleMessaging<TDbContext>(this IServiceCollection services, bool hasManagedRoles)
+    private static void AddModuleMessaging<TDbContext>(this IServiceCollection services, bool hasAdministration)
         where TDbContext : IdentityModuleDbContext
     {
         services.AddMessaging(IdentityModuleTables.Schema, messaging => messaging
@@ -102,7 +103,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             .UseEntityFrameworkOutbox<TDbContext>()
             .UseEntityFrameworkAuditing<TDbContext>(audit =>
             {
-                if (hasManagedRoles)
+                if (hasAdministration)
                     IdentityModule.Audit(audit);
             }));
         services.ConfigureDbContext<TDbContext>(

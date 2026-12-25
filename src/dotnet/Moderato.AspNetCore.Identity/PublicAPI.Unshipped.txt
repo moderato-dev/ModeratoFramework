@@ -189,3 +189,4 @@ Moderato.AspNetCore.Identity.IAppUserPermissions
 Moderato.AspNetCore.Identity.IAppUserPermissions.GetAsync(Moderato.AspNetCore.Identity.AppUser! user, string! scheme, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
 Moderato.AspNetCore.Identity.IUserAccessEnder
 Moderato.AspNetCore.Identity.IUserAccessEnder.EndAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Identity.IAppUserStore.MarkRolesSyncedAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask

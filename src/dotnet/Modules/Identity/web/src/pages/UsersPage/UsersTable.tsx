@@ -1,9 +1,10 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn, TableProps } from '@moderato-dev/ui-contracts';
-import { EmptyState, StatusBadge, Table } from '@moderato-dev/ui-contracts/components';
+import { EmptyState, Link, Table } from '@moderato-dev/ui-contracts/components';
 import type { UserListItem } from '../../api/generated/identity/index.js';
-import { SwitchUserButton } from './SwitchUserButton.js';
-import type { SwitchUsersState } from './useSwitchUsers.js';
+import { SwitchUserButton } from '../../components/SwitchUserButton.js';
+import { UserStatusBadge } from '../../components/UserStatusBadge.js';
+import type { SwitchUsersState } from '../../lib/useSwitchUsers.js';
 
 interface UsersTableProps extends Pick<
   TableProps<UserListItem>,
@@ -23,16 +24,12 @@ export function UsersTable({ users, selected, change, ...table }: UsersTableProp
       header: t('column.name'),
       isRowHeader: true,
       isSortable: true,
-      cell: (user) => user.displayName,
+      cell: (user) => <Link to={`/users/${user.appUserId}`}>{user.displayName}</Link>,
     },
     {
       id: 'status',
       header: t('column.status'),
-      cell: (user) => (
-        <StatusBadge kind={user.isEnabled ? 'active' : 'inactive'}>
-          {user.isEnabled ? t('status.active') : t('status.blocked')}
-        </StatusBadge>
-      ),
+      cell: (user) => <UserStatusBadge isEnabled={user.isEnabled} />,
     },
     {
       id: 'LastSignIn',

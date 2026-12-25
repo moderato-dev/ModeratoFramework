@@ -42,6 +42,10 @@ public interface IAppUserStore
     /// user. Unchanged roles change nothing.</summary>
     ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct);
 
+    /// <summary>The role source has just given the app user's roles, changed or not: an administrator sees when that
+    /// last happened. A store that does not keep it does nothing.</summary>
+    ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct) => ValueTask.CompletedTask;
+
     /// <summary>Adds a login to an app user. A login (provider + key) belongs to one app user: the store keeps it
     /// unique.</summary>
     /// <returns><see langword="false"/> when the login belongs to another app user; <see langword="true"/> when it is

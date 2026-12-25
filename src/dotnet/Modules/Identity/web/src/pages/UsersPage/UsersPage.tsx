@@ -5,9 +5,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { findUsers } from '../../queries.js';
 import { usersRoute as route } from '../../routes.js';
-import { RefusedUsersAlert } from './RefusedUsersAlert.js';
+import { RefusedUsersAlert } from '../../components/RefusedUsersAlert.js';
 import { SelectedUsersActions } from './SelectedUsersActions.js';
-import { useSwitchUsers } from './useSwitchUsers.js';
+import { useSwitchUsers } from '../../lib/useSwitchUsers.js';
 import { UsersFilterFields } from './UsersFilterFields.js';
 import { UsersTable } from './UsersTable.js';
 

@@ -17,12 +17,14 @@ internal sealed class UserSessionReadStore(
 {
     public Task<PagedResult<UserSessionItem>> ListAsync(
         Guid userId,
+        bool? isOpen,
         PageRequest page,
         CancellationToken cancellationToken)
     {
         var open = db.UserSessions.WhereOpen(db.Users, time.GetUtcNow());
         return db.UserSessions.AsNoTracking()
             .Where(row => row.UserId == userId)
+            .WhereIf(isOpen is not null, row => open.Any(other => other.Id == row.Id) == isOpen)
             .OrderByDescending(row => row.SignedInAt)
             .ThenByDescending(row => row.Id)
             .ToPagedResultAsync(

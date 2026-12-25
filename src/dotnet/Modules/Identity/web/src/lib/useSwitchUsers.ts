@@ -5,11 +5,13 @@ import {
   enableUsers,
   identityQueries,
   type UserListItem,
-} from '../../api/generated/identity/index.js';
-import { getUserAccess } from '../../queries.js';
+} from '../api/generated/identity/index.js';
+import { getUserAccess } from '../queries.js';
+
+export type SwitchableUser = Pick<UserListItem, 'appUserId' | 'displayName' | 'isEnabled'>;
 
 interface SwitchUsers {
-  users: readonly UserListItem[];
+  users: readonly SwitchableUser[];
   isEnabled: boolean;
 }
 
@@ -26,12 +28,12 @@ export interface SwitchUsersState {
   error: ApiProblem | null;
   /** The users of the last change that stayed as they were. */
   refused: readonly RefusedUserName[];
-  block: (users: readonly UserListItem[]) => void;
-  unblock: (users: readonly UserListItem[]) => void;
+  block: (users: readonly SwitchableUser[]) => void;
+  unblock: (users: readonly SwitchableUser[]) => void;
 }
 
 /** Blocks and unblocks one or several users; `onDone` runs when the server has answered per user. */
-export function useSwitchUsers(onDone: () => void): SwitchUsersState {
+export function useSwitchUsers(onDone?: () => void): SwitchUsersState {
   const { data: access } = useQuery(getUserAccess());
   const change = useApiMutation(
     ({ users, isEnabled }: SwitchUsers, init) =>
@@ -39,7 +41,7 @@ export function useSwitchUsers(onDone: () => void): SwitchUsersState {
         { appUserIds: users.map((user) => user.appUserId) },
         init,
       ),
-    { invalidates: [identityQueries.all()], onSuccess: onDone },
+    { invalidates: [identityQueries.all()], ...(onDone ? { onSuccess: onDone } : {}) },
   );
   const nameOf = (id: string) =>
     change.variables?.users.find((user) => user.appUserId === id)?.displayName ?? id;

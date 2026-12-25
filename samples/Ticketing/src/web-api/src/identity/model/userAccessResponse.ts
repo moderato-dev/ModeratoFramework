@@ -16,6 +16,16 @@ export interface UserAccessResponse {
   canDisable: boolean;
   /** Whether the caller may let disabled users in again. */
   canEnable: boolean;
+  /** Whether the caller may change the profile of local accounts. */
+  canEdit: boolean;
+  /** Whether the caller may give local accounts a one-time password. */
+  canSetOneTimePassword: boolean;
+  /** Whether the caller may see the roles and permissions of users. */
+  canReadRoles: boolean;
+  /** Whether the caller may see the sessions and sign-in history of users. */
+  canReadSessions: boolean;
+  /** Whether the caller may end the sessions of users. */
+  canEndSessions: boolean;
   /** The roles to filter on: for a caller with units only, the ones a unit can have. */
   roles: RoleOption[];
 }

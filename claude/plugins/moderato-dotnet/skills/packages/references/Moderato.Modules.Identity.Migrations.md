@@ -25,6 +25,7 @@ migrator.AddReferencedModules().AddAudit().AddIdentity(hasUsersPerTenant: true);
 |`AddNamedTenantAdmins`|Only with `hasUsersPerTenant: true` (`2026_12_24_0006`): `NamedTenantAdmins`, at most one e-mail address per tenant|
 |`AddUserSessions`|Version 5 (`2026_12_25_0001`): `UserSessions` (sessions and sign-in history), `SessionStamp` on `AspNetUsers`|
 |`AddUserSessionsPerTenant`|Only with `hasUsersPerTenant: true` (`2026_12_25_0002`): `TenantId` on `UserSessions`|
+|`AddRolesSyncedAt`|Version 6 (`2026_12_25_0009`): `RolesSyncedAt` on `AspNetUsers`|
 
 ## Rules
 - ADR-0005 (module migrations) · ADR-0036 · ADR-0062

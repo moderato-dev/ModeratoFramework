@@ -14,6 +14,7 @@ namespace Moderato.Modules.Identity.Infrastructure;
     Justification = "Created by dependency injection.")]
 internal sealed class UserStore(
     IdentityModuleDbContext db,
+    KnownRoles roles,
     TimeProvider time,
     IServiceProvider services
 ) : IUserStore
@@ -30,7 +31,7 @@ internal sealed class UserStore(
             .WhereIf(query.IsEnabled is not null, user => user.IsEnabled == query.IsEnabled);
         if (units is not null || query.Role is not null)
         {
-            var given = db.AppUserRoles.AsNoTracking()
+            var given = db.RolesGiven(roles)
                 .WhereIf(
                     units is not null,
                     row => row.UnitId != null && EF.Parameter(units!).Contains(row.UnitId.Value))
@@ -70,15 +71,61 @@ internal sealed class UserStore(
             .Select(user => (bool?)user.IsEnabled)
             .SingleOrDefaultAsync(cancellationToken);
 
+    public async Task<UserAccount?> FindAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        if (await db.Users.AsNoTracking().SingleOrDefaultAsync(row => row.Id == userId, cancellationToken)
+            is not { } user)
+        {
+            return null;
+        }
+
+        var logins = await db.UserLogins.AsNoTracking()
+            .Where(login => login.UserId == userId)
+            .OrderBy(login => login.LoginProvider)
+            .Select(login => new UserAccountLogin(login.LoginProvider, login.ProviderDisplayName))
+            .ToListAsync(cancellationToken);
+        return new UserAccount
+        {
+            Id = user.Id,
+            DisplayName = user.DisplayName,
+            UserName = user.UserName,
+            Email = user.Email,
+            IsEnabled = user.IsEnabled,
+            HasPassword = user.PasswordHash is not null,
+            HasOneTimePassword = user.HasOneTimePassword,
+            Logins = logins,
+            LastSignInAt = user.LastSignInAt,
+            RolesSyncedAt = user.RolesSyncedAt,
+        };
+    }
+
+    public Task<Result<SaveUserError>> RenameAsync(
+        Guid userId,
+        string displayName,
+        CancellationToken cancellationToken) =>
+        ChangeAsync(userId, user => user.DisplayName = displayName, cancellationToken);
+
     public async Task<Result<SaveUserError>> SetEnabledAsync(
         Guid userId,
         bool isEnabled,
         CancellationToken cancellationToken)
     {
+        var saved = await ChangeAsync(userId, user => user.IsEnabled = isEnabled, cancellationToken);
+        if (saved.IsSuccess && !isEnabled)
+            await services.EndAccessAsync(AppUserId.From(userId), cancellationToken);
+
+        return saved;
+    }
+
+    private async Task<Result<SaveUserError>> ChangeAsync(
+        Guid userId,
+        Action<IdentityModuleUser> change,
+        CancellationToken cancellationToken)
+    {
         if (await db.Users.SingleOrDefaultAsync(row => row.Id == userId, cancellationToken) is not { } user)
             return (SaveUserError)new UserNotFoundError(userId);
 
-        user.IsEnabled = isEnabled;
+        change(user);
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
         try
         {
@@ -94,9 +141,6 @@ internal sealed class UserStore(
             db.ChangeTracker.Clear();
             return (SaveUserError)new ConcurrencyConflictError();
         }
-
-        if (!isEnabled)
-            await services.EndAccessAsync(AppUserId.From(userId), cancellationToken);
 
         return new Success();
     }

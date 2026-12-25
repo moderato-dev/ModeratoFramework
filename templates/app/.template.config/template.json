@@ -446,6 +446,14 @@
       "type": "computed",
       "value": "(!singleTenant && userScope == \"per-tenant\" && apiAuth != \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"
     },
+    "localUsers": {
+      "type": "computed",
+      "value": "(auth == \"local\" && (singleTenant || tenantCatalog == \"database\"))"
+    },
+    "userScreens": {
+      "type": "computed",
+      "value": "((!singleTenant && userScope == \"per-tenant\" && apiAuth != \"bearer\" && (auth == \"fake\" || auth == \"oidc\")) || (auth == \"local\" && (singleTenant || tenantCatalog == \"database\")))"
+    },
     "aiClients": {
       "type": "computed",
       "value": "(mcp && !singleTenant && userScope == \"per-tenant\" && apiAuth != \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"

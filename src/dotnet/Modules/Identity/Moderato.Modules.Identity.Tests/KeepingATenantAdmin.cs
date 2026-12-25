@@ -26,6 +26,7 @@ public sealed class KeepingATenantAdmin(
             "Deputy",
             [.. IdentityPermissions.All, IdentityApp.ReadAccounts, IdentityApp.OpenAccounts]);
         using var given = await first.AssignAsync(deputy.Id, own.Role);
+        await app.SignInAgainAsync(deputy);
 
         using var removed = await first.RemoveAsync(first.Id, "admin");
         using var disabled = await deputy.SwitchUserAsync(first.Id, "disable");

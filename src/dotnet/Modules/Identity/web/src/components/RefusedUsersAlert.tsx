@@ -1,6 +1,6 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { Alert, Stack, Text } from '@moderato-dev/ui-contracts/components';
-import type { RefusedUserName } from './useSwitchUsers.js';
+import type { RefusedUserName } from '../lib/useSwitchUsers.js';
 
 export function RefusedUsersAlert({ refused }: { refused: readonly RefusedUserName[] }) {
   const { t } = useTranslation('identity');

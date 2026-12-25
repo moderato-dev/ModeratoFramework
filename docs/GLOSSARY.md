@@ -13,7 +13,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Operation (authorization)|What a caller does with one resource (`OrderOperations.Read`); a resource handler decides who may, the use-case handler asks `CanAsync`|`OperationAuthorizationRequirement`, `AuthorizationHandler<TRequirement, TResource>`|#211, `Moderato.Authorization`|
 |Permission category / level|Display group of permissions (like Azure DevOps PAT scopes) / optional preset of dependent permissions; storage stays explicit permissions|-|ADR-0039, #83|
 |Role source|The one origin of an app user's roles per app/environment (claims, groups, database, own)|-|ADR-0036 (`IRoleSource`)|
-|Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`)|
+|Provider-managed users|Users and roles live in the identity provider; the app keeps a minimal stored app user and maps claims to static roles in code|-|ADR-0062 (`UseProviderManagedUsers`, with `ManageUsers` also a screen)|
 |Role map|Explicit configuration external claim/group value → Moderato role; unmapped grants nothing|-|ADR-0036 (`Moderato:Identity:RoleMap`, `UseProviderManagedUsers`)|
 |Role provider|Turns roles into permissions (Code, Configuration, Database); the app owns roles, modules ship only permissions|-|ADR-0039, ADR-0036|
 |Static role|A role from code or configuration: read-only in the app; it can be switched off or copied|-|ADR-0061 (`AddRole`, `IStaticRoles`)|

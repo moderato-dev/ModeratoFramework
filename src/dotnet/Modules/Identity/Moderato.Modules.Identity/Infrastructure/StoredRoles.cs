@@ -16,7 +16,7 @@ internal sealed class StoredRoles(
     IdentityModuleDbContext db,
     StoredRolesCache cache,
     ManagedRoles settings,
-    IStaticRoles staticRoles,
+    KnownRoles staticRoles,
     IServiceProvider services
 ) : IRoleProvider
 {

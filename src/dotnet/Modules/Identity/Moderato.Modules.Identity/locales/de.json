@@ -29,5 +29,9 @@
   "identity.admin-email-invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
   "identity.last-tenant-admin": "Das ist der letzte Mandantenadministrator. Ernennen Sie zuerst einen anderen.",
   "identity.own-account": "Sie können Ihr eigenes Konto nicht sperren.",
-  "identity.user-on-other-units": "Dieser Benutzer hat auch eine Rolle außerhalb der Einheiten, die Sie verwalten. Fragen Sie einen Administrator der gesamten Organisation."
+  "identity.user-on-other-units": "Dieser Benutzer hat auch eine Rolle außerhalb der Einheiten, die Sie verwalten. Fragen Sie einen Administrator der gesamten Organisation.",
+  "identity.profile-read-only": "Das Profil dieses Benutzers gehört dem Identitätsanbieter. Ändern Sie es dort.",
+  "identity.no-local-account": "Dieser Benutzer meldet sich mit einem Identitätsanbieter an und hat hier kein Passwort.",
+  "identity.own-password": "Sie können Ihrem eigenen Konto kein Einmalpasswort geben. Ändern Sie stattdessen Ihr Passwort.",
+  "identity.roles-external": "Die Rollen kommen von außerhalb dieser App, zum Beispiel vom Identitätsanbieter. Ändern Sie sie dort."
 }

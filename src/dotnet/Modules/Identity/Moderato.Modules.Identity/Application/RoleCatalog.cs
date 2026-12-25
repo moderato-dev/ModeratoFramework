@@ -30,7 +30,7 @@ internal sealed record RoleEntry(
 
 internal sealed class RoleCatalog(
     IRoleStore roles,
-    IStaticRoles staticRoles,
+    KnownRoles staticRoles,
     ManagedRoles settings,
     IServiceProvider services,
     ICurrentUser currentUser,

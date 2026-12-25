@@ -114,6 +114,8 @@
   "audit.identity.user-enabled": "Gebruiker gedeblokkeerd",
   "audit.identity.user-sessions-ended": "Gebruiker overal afgemeld",
   "audit.identity.user-session-ended": "Sessie van een gebruiker beëindigd",
+  "audit.identity.user-edited": "Profiel van een gebruiker gewijzigd",
+  "audit.identity.one-time-password-set": "Gebruiker een eenmalig wachtwoord gegeven",
   "audit.tenants.created": "Tenant aangemaakt",
   "audit.tenants.renamed": "Tenant hernoemd",
   "audit.tenants.suspended": "Tenant geschorst",

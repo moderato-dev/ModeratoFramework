@@ -29,5 +29,9 @@
   "identity.admin-email-invalid": "Saisissez une adresse e-mail valide.",
   "identity.last-tenant-admin": "C'est le dernier administrateur du tenant. Nommez d'abord un autre administrateur.",
   "identity.own-account": "Vous ne pouvez pas bloquer votre propre compte.",
-  "identity.user-on-other-units": "Cet utilisateur a aussi un rôle en dehors des unités que vous gérez. Demandez à un administrateur de toute l'organisation."
+  "identity.user-on-other-units": "Cet utilisateur a aussi un rôle en dehors des unités que vous gérez. Demandez à un administrateur de toute l'organisation.",
+  "identity.profile-read-only": "Le profil de cet utilisateur appartient au fournisseur d'identité. Modifiez-le là-bas.",
+  "identity.no-local-account": "Cet utilisateur se connecte avec un fournisseur d'identité et n'a pas de mot de passe ici.",
+  "identity.own-password": "Vous ne pouvez pas donner un mot de passe à usage unique à votre propre compte. Modifiez plutôt votre mot de passe.",
+  "identity.roles-external": "Les rôles viennent de l'extérieur de cette application, par exemple du fournisseur d'identité. Modifiez-les là-bas."
 }

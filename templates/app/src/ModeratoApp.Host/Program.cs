@@ -80,7 +80,12 @@ builder.AddIdentityModule(identity => identity
     .UseSqlServerConnectionString(
         HostSettings.IdentityConnectionStringName,
 #if (singleTenant)
-        fallbackName: HostSettings.DefaultConnectionStringName));
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .ManageUsers());
+#elseif (tenantDb)
+        fallbackName: HostSettings.DefaultConnectionStringName)
+    .UseUsersPerTenant()
+    .ManageUsers());
 #else
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant());

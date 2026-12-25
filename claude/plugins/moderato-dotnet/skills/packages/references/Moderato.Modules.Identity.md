@@ -2,12 +2,12 @@
 
 Status: stores the app users of `oidc` and `persona` sign-ins and the in-app accounts of `local`. Not yet: `windows` and `local` accounts as logins of an app user (#165), one user across tenants, passkeys (Identity schema version 3), register/reset endpoints.
 
-The identity module (ADR-0062): ASP.NET Core Identity on EF Core, in the module's own schema `identity`, is the app user store of [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md). One record per app user (`IdentityModuleUser : IdentityUser<Guid>`, namespace `Moderato.Modules.Identity.Infrastructure`); its `Id` is the app user id, kept over restarts. No Identity roles: roles come from the role source, or are managed in the app with `ManageRoles` (ADR-0061). The tables come from [`.Migrations`](Moderato.Modules.Identity.Migrations.md). Terms: `docs/GLOSSARY.md`.
+The identity module (ADR-0062): ASP.NET Core Identity on EF Core, in the module's own schema `identity`, is the app user store of [`Moderato.AspNetCore.Identity`](Moderato.AspNetCore.Identity.md). One record per app user (`IdentityModuleUser : IdentityUser<Guid>`, namespace `Moderato.Modules.Identity.Infrastructure`); its `Id` is the app user id, kept over restarts. No Identity roles: roles come from the role source, or are managed in the app with `ManageRoles` (ADR-0061); `ManageUsers` manages the users only. The tables come from [`.Migrations`](Moderato.Modules.Identity.Migrations.md). Terms: `docs/GLOSSARY.md`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity" />` in the host; `Moderato.Modules.Identity.Migrations` in the Migrator.
 2. After `builder.AddModeratoBff()`: `builder.AddIdentityModule(...)`, then `builder.AddModeratoIdentity()` (app users) or `builder.AddModeratoBffLocalSignIn<IdentityModuleUser>()` (local accounts); not both yet (#165).
-3. Screen, with `ManageRoles`: npm package `@moderato-dev/module-identity` ([below](#screen)).
+3. Screens, with `ManageRoles` or `ManageUsers`: npm package `@moderato-dev/module-identity` ([below](#screen)).
 
 ## Use
 ```csharp
@@ -47,7 +47,7 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 - Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in pages know no tenant of a local account: create local accounts outside a tenant.
 
 ### Sessions and sign-in history
-Every sign-in of an app user or local account is a row: time, last request (some minutes exact), scheme, device (user agent), IP address. The user sees and ends the own ones at `/bff/sessions` ([BFF](Moderato.AspNetCore.Bff.md)), an administrator those of a user (below).
+Every sign-in of an app user or local account is a row (and sets `LastSignInAt`; an own `ISecurityEventRecorder` does not): time, last request (some minutes exact), scheme, device (user agent), IP address. The user sees and ends the own ones at `/bff/sessions` ([BFF](Moderato.AspNetCore.Bff.md)), an administrator those of a user (below).
 
 |Change|Ends at the next request|
 |-|-|
@@ -56,8 +56,7 @@ Every sign-in of an app user or local account is a row: time, last request (some
 |A role itself: permissions, switched off, deleted, default for everyone|No session; it counts from the next role refresh|
 |Too many wrong passwords (lockout)|Nothing: else anybody could sign a user out|
 
-- Something else that lets a user in (own keys): `services.AddScoped<IUserAccessEnder, …>()`. Sessions from before the upgrade to this version end at the role refresh only.
-- History: `identity.KeepSignInHistoryFor(TimeSpan.FromDays(30))`, default 90 days; every 6 hours older sign-ins are deleted, and an open session of that age loses its device and address. The audit log keeps the sign-in without them.
+- Something else that lets a user in (own keys): `services.AddScoped<IUserAccessEnder, …>()`. Sessions from before the upgrade to this version end at the role refresh only. History: `identity.KeepSignInHistoryFor(TimeSpan.FromDays(30))`, default 90 days; every 6 hours older sign-ins are deleted, and an open session of that age loses its device and address. The audit log keeps the sign-in without them.
 
 ### First admin (local accounts only)
 The Migrator adds one: `.AddIdentity(hasUsersPerTenant: false).AddFirstAdmin("admin", hasUsersPerTenant: false)` (`true` with `UseUsersPerTenant()`). The role is a key of the host's `Moderato:Bff:RolePermissions` and may do everything the installation offers: with the [tenants module](Moderato.Modules.Tenants.md) the platform role (`tenants.*`), else the app's admin role. Map it in `appsettings.json`, not only for Development.
@@ -67,6 +66,9 @@ The Migrator adds one: `.AddIdentity(hasUsersPerTenant: false).AddFirstAdmin("ad
 4. Remove the password from the configuration.
 
 OpenID Connect or Windows: no `AddFirstAdmin`. The first platform admin gets the role from the provider: `ClaimsRoleSource` ([Moderato.AspNetCore.Identity](Moderato.AspNetCore.Identity.md)) or `ClaimMappings`. The first admin of a tenant: [multitenancy.md](../../dotnet-backend/references/multitenancy.md).
+
+## Manage users only
+`identity.ManageUsers()` instead of `ManageRoles` (which includes it), for an app whose roles are not managed here: `UseProviderManagedUsers` or an own role source (roles read-only, blocking works), or local accounts (roles = role claims, name and one-time password can be changed). The same user and session endpoints and the screens; no endpoint that gives or changes a role. Audit and permissions as below.
 
 ## Manage roles in the app
 ```csharp
@@ -101,26 +103,25 @@ A static role grants nothing outside its levels: a user without a tenant who hol
 |`QUERY /users`|`users.read`, for the tenant or on a unit|The users of the own tenant: `search`, `isEnabled`, `role`, `lastSignIn` (`In7Days`, `In30Days`, `NotIn90Days`, `Never`), `sort` (`Name`, `LastSignIn`), `direction`|
 |`POST /users/{userId}/disable` · `/enable` · `POST /users/disable` · `/users/enable`|`users.disable` · `.enable`, for the tenant or on a unit|One user; a disabled user is out at the next request; disabling again repeats a failed end of the connected applications · up to 100 `appUserIds`: each user on its own; 200 with `refused` (`code`, `detail`) for who stayed as they were|
 |`GET /users/access`|signed in|What the caller may do with users on any level, and the roles to filter on: for a menu and buttons|
-|`GET /users/{userId}/sessions` · `DELETE /users/{userId}/sessions` · `/sessions/{userSessionId}`|`sessions.read` · `sessions.end`|Sign-ins of a user, last first, `isOpen`; paged · sign the user out everywhere · end one session|
-|`GET /users/{userId}/roles` · `PUT` · `DELETE /users/{userId}/roles/{role}?unitId=`|`role-assignments.read` · `.assign` · `.remove`|Without `unitId`: the whole tenant (or app). `PUT` and `DELETE` with `unitId`: the permission on that unit; one for the tenant with `ThisLevelOnly` does not count|
+|`GET /users/{userId}` · `PUT` · `POST /users/{userId}/one-time-password`|`users.read` · `users.edit` · `users.set-one-time-password`|Profile and sign-in methods · display name, local accounts only (422 `identity.profile-read-only`) · a generated password, in this answer only (`no-store`), that works once; it replaces the old one, ends every session and a lockout; not for an external user (422 `identity.no-local-account`) or oneself (`identity.own-password`)|
+|`GET /users/{userId}/permissions` · `GET /roles/{role}/units?search=`|`role-assignments.read` · `.assign`|Roles (default, switched off, external, `canRemove`), the roles the caller may give, and per permission every role and level it comes from; external roles: last sign-in and last sync · the first 20 units the caller may give the role on|
+|`GET /users/{userId}/sessions` · `DELETE /users/{userId}/sessions` · `/sessions/{userSessionId}`|`sessions.read` · `sessions.end`|Sign-ins of a user, last first, paged; `?isOpen=true`: still signed in · sign the user out everywhere · end one session|
+|`GET /users/{userId}/roles` · `PUT` · `DELETE /users/{userId}/roles/{role}?unitId=`|`role-assignments.read` · `.assign` · `.remove`|Without `unitId`: the whole tenant (or app); not when these come from outside (422 `identity.roles-external`). `PUT` and `DELETE` with `unitId`: the permission on that unit; one for the tenant with `ThisLevelOnly` does not count|
 |`GET /units/{unitId}/members`|`role-assignments.read` on that unit; one for the tenant with `ThisLevelOnly` does not count|Paged: users with a role on the unit, or on a higher unit that counts here; `unitId` per role says where it is given. Only with `AddUnitTree`|
 
 - A tenant keeps at least one enabled tenant admin: taking the role from the last one, disabling or deleting them is refused (422 `identity.last-tenant-admin`; with `UserManager` a `LastTenantAdminException`), also when two admins do it at the same moment. With `EnableRetryOnFailure` such a change is not saved again after a lost connection: the request fails and the user repeats it. The role itself cannot be switched off in a tenant.
 - First tenant admin (`ITenantAdmins` in `.Contracts`, in a scope of that tenant): `AddAsync(appUserId)` for a user that exists, or `NameFirstAsync(email)`: the first sign-in with that address and `email_verified = true` (or Entra ID's optional claim `xms_edov`) gets the role, whatever the sign-in policy says. Naming again replaces the name; once the tenant has an enabled admin it does nothing. Entra ID: add the optional claims `email` and `xms_edov` to the ID token; without them nobody matches.
 - Users per level: a permission `users.…` for the tenant is about all its users. On a unit it is about the users with a role there or below it: others are not in the list (404 `identity.user-not-found`), and a user who also has a role on another unit cannot be disabled or enabled (422 `identity.user-on-other-units`).
 - Nobody disables their own account (422 `identity.own-account`). Nobody disables or enables a user with permissions they do not have. Nobody gives what they do not have: a permission added to a role, a role assigned, removed, made default or switched on needs all of those permissions with the caller (422 `identity.permissions-not-held`). On a unit: held there, and for a role that counts below also below. So nobody gives a role on a unit where they may not manage members.
-- At most 500 roles per user and level, `LimitRolesPerUser(n)` up to 1,000 (422 `identity.too-many-roles`: give one role on a higher level).
-- A change works from the next request: `RoleRefresh` becomes `EveryRequest` unless the configuration sets it. Role → permissions: at most one query per tenant per second and instance.
+- At most 500 roles per user and level, `LimitRolesPerUser(n)` up to 1,000 (422 `identity.too-many-roles`: give one role on a higher level). A change works from the next request: `RoleRefresh` becomes `EveryRequest` unless the configuration sets it. Role → permissions: at most one query per tenant per second and instance.
 - `IAccessResolver` (`.Contracts`): the current user's permissions for the tenant and per unit, loaded once per request. Endpoint policies see the tenant (or app) level only; for a unit ask `IUnitAccess` or `access.Has(permission, unitId)` in the handler, for a menu `HasOnAnyLevel`.
 - Audit: entities `role`, `role-assignment`, `user` and `named-tenant-admin` (names, addresses and hashes left out), scopes `audit.identity.role-…` and `.user-…`; each role change of a user is a security event too.
 
 ## Screen
-`@moderato-dev/module-identity` (en, nl, fr, de), needs `ManageRoles`; example `samples/Ticketing/src/web/src/features.ts`.
+`@moderato-dev/module-identity` (en, nl, fr, de), needs `ManageRoles` or `ManageUsers`; example `samples/Ticketing/src/web/src/features.ts`.
 
-- `identityFeature` in `features`, `identityMessages` in `featureMessages`: `/users`, menu entry included: search, filters, sort and page in the URL; block and unblock one or several users.
+- `identityFeature` in `features`, `identityMessages` in `featureMessages`: `/users`, menu entry included: search, filters, sort and page in the URL; block and unblock one or several users. `/users/<id>?tab=roles`: `profile` (default), `sign-in-methods`, `roles`, `sessions`, `history`; a tab without the right is not there. Not yet: roles themselves (#442).
 - A tenant admin sees the own tenant, an admin of a unit the users of that unit. A platform admin opens a tenant first ([tenant module](Moderato.Modules.Tenants.md#screens)); no list over all tenants.
-- `LastSignInAt` is kept with the security event of a sign-in (`ISecurityEventRecorder`): an own recorder does not fill it.
-- Not yet: the page of one user (#441), roles (#442).
 
 ## Events
 Published through the module's outbox, in the transaction of the change, also for a change with `UserManager`; a change that fails or rolls back publishes nothing. The host needs messaging (`AddModeratoMessaging`), else it does not start. Contracts: [`.Contracts`](Moderato.Modules.Identity.Contracts.md).
@@ -138,9 +139,8 @@ The tenant is the message's `tenant-id` header, not in the body. Partition key: 
 |Setting|Default|Meaning|
 |-|-|-|
 |`UseSqlServer(connectionString)` · `UseSqlServerConnectionString(name, sqlServer?, fallbackName?)`|required|The module's database (convention: connection string `Identity`, else `Default` = the app's database, one schema per module); the name is read when the first DbContext is built|
-|`UseUsersPerTenant()`|none: an app with tenants must choose|The user scope|
 |`KeepSignInHistoryFor(time)`|90 days|How long device and IP address of a sign-in are kept|
-|`ManageRoles(roles => …)`|off|Roles managed in the app; `UseTenantAdminRole(role)`, `AllowOwnRoles(levels)`, `LimitRolesPerUser(n)`|
+|`ManageUsers()` · `ManageRoles(roles => …)`|off|Users managed in the app · Roles managed in the app; `UseTenantAdminRole(role)`, `AllowOwnRoles(levels)`, `LimitRolesPerUser(n)`|
 |`IdentityOptions`|ASP.NET Core's|Password rules, lockout (5 failures → 5 min), `RequireConfirmedAccount`, user name characters|
 
 ## Rules

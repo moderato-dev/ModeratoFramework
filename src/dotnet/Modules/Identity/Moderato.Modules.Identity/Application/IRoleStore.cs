@@ -38,16 +38,30 @@ internal interface IUserStore
     // Null: no such user.
     Task<bool?> IsEnabledAsync(Guid userId, CancellationToken cancellationToken);
 
+    Task<UserAccount?> FindAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<Result<SaveUserError>> RenameAsync(Guid userId, string displayName, CancellationToken cancellationToken);
+
     Task<Result<SaveUserError>> SetEnabledAsync(Guid userId, bool isEnabled, CancellationToken cancellationToken);
 }
 
 internal interface IUserSessionReadStore
 {
-    // Open and ended ones, the last sign-in first.
-    Task<PagedResult<UserSessionItem>> ListAsync(Guid userId, PageRequest page, CancellationToken cancellationToken);
+    // The last sign-in first; null: open and ended ones.
+    Task<PagedResult<UserSessionItem>> ListAsync(
+        Guid userId,
+        bool? isOpen,
+        PageRequest page,
+        CancellationToken cancellationToken);
 
     // Null: every session of the user.
     Task EndAsync(Guid userId, Guid? sessionId, CancellationToken cancellationToken);
+}
+
+internal interface IOneTimePasswords
+{
+    // Replaces the password and ends every session; the text is kept nowhere.
+    Task<Result<string, SaveUserError>> SetAsync(Guid userId, CancellationToken cancellationToken);
 }
 
 internal interface INamedAdminStore
