@@ -74,11 +74,7 @@ public sealed class GivingApplicationsPermissions(
         using var response = await browser.NavigateAsync(
             ConnectApp.AuthorizeUrl(("client_id", "reader"), ("scope", Everything)));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Contains(
-            $"error:{Errors.InvalidRequest}",
-            await response.Content.ReadAsStringAsync(Cancel),
-            StringComparison.Ordinal);
+        Assert.Equal(Errors.InvalidRequest, ConnectApp.AnswerIn(response)["error"]);
     }
 
     [Fact]

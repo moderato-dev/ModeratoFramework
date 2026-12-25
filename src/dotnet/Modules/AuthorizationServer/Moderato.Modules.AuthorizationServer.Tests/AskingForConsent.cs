@@ -176,6 +176,47 @@ public sealed class AskingForConsent(
         Assert.True(await IsAskedAsync(app, "alice", Url(("prompt", "consent"))));
     }
 
+    [Theory]
+    [InlineData(ConsentMemory.AlwaysAsk)]
+    [InlineData(ConsentMemory.RememberUntilChanged)]
+    public async Task Asked_again_the_groups_start_as_the_user_chose_them_the_last_time(ConsentMemory memory)
+    {
+        await using var app = await StartAsync(memory);
+        await AllowAsync(app, "alice", ReadOnly);
+
+        Assert.Equal(
+            [("read", true, false), ("open", false, false)],
+            await GroupsAsync(app, "alice", ("prompt", "consent")));
+        Assert.Equal(
+            [("read", true, false), ("open", true, false)],
+            await GroupsAsync(app, "bob", ("prompt", "consent")));
+    }
+
+    [Fact]
+    public async Task A_group_the_application_did_not_ask_for_before_starts_ticked_and_is_marked_as_new()
+    {
+        await using var app = await StartAsync();
+        await AllowAsync(app, "alice", ReadOnly, scope: "offline_access read");
+
+        Assert.Equal([("read", true, false), ("open", true, true)], await GroupsAsync(app, "alice"));
+    }
+
+    [Fact]
+    public async Task The_last_choice_is_not_a_consent()
+    {
+        await using var app = await StartAsync();
+        var tokens = await AllowAsync(app, "alice", ReadOnly);
+        var user = AppUserId.Parse((await app.WhoAmIAsync(tokens)).UserId!, null);
+
+        // The app starts to remember: what was answered before does not count.
+        await using var remembering = await StartAsync(ConsentMemory.RememberUntilChanged, users: app.App.Users);
+        Assert.True(await IsAskedAsync(remembering, "alice"));
+
+        await using var scope = app.App.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IUserConnections>().EndAsync(user, Reporting, Cancel);
+        Assert.Equal([("read", true, false), ("open", true, false)], await GroupsAsync(app, "alice"));
+    }
+
     [Fact]
     public async Task A_remembered_answer_gives_the_same_groups()
     {
@@ -303,6 +344,21 @@ public sealed class AskingForConsent(
         using var browser = await app.SignInAsync(user, tenant);
         using var response = await browser.NavigateAsync(url ?? Url());
         return ConnectApp.IsAskingTheUser(response);
+    }
+
+    // The groups on the page: name, ticked, new.
+    private static async Task<IEnumerable<(string?, bool, bool)>> GroupsAsync(
+        ConnectApp app,
+        string user,
+        params (string Name, string? Value)[] changes)
+    {
+        using var browser = await app.SignInAsync(user);
+        using var response = await browser.NavigateAsync(Url(changes));
+        return [.. (await ConnectApp.QuestionInAsync(browser, response)).GetProperty("data").GetProperty("groups")
+            .EnumerateArray().Select(group => (
+                group.GetProperty("name").GetString(),
+                group.GetProperty("isSelected").GetBoolean(),
+                group.GetProperty("isNew").GetBoolean()))];
     }
 
     private static async Task<Tokens> AllowAsync(

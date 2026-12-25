@@ -10,6 +10,7 @@ namespace Moderato.Modules.AuthorizationServer;
 internal sealed class ConsentQuestions(
     IOpenIddictApplicationManager applications,
     McpClientAccess access,
+    Consents consents,
     IServiceProvider services
 )
 {
@@ -27,6 +28,7 @@ internal sealed class ConsentQuestions(
         var client = McpClient.In(consent.ClientId, await applications.GetPropertiesAsync(application, ct));
         var redirectUri = consent.RedirectUri
             ?? (await applications.GetRedirectUrisAsync(application, ct)).FirstOrDefault();
+        var last = await consents.LastChoiceAsync(application, consent.Owner, ct);
         return new ConsentQuestion(
             new ConsentApplication(
                 await applications.GetDisplayNameAsync(application, ct) ?? consent.ClientId,
@@ -36,16 +38,18 @@ internal sealed class ConsentQuestions(
             userName,
             tenant,
             canChooseTenant,
-            [.. consent.Asked.Select(Describe)]);
+            [.. consent.Asked.Select(group => Describe(group, last))]);
     }
 
-    private ConsentGroup Describe(string group)
+    private ConsentGroup Describe(string group, LastChoice? last)
     {
         var texts = services.GetService<IStringLocalizerFactory>()?.Create(typeof(ConsentQuestions));
         return new ConsentGroup(
             group,
             TextOf($"permission-group.{group}") ?? group,
-            TextOf($"permission-group.{group}.description"));
+            TextOf($"permission-group.{group}.description"),
+            IsSelected: last is null || !last.Asked.Contains(group) || last.Granted.Contains(group),
+            IsNew: last is not null && !last.Asked.Contains(group));
 
         string? TextOf(string key) => texts?[key] is { ResourceNotFound: false } text ? text.Value : null;
     }
@@ -74,4 +78,11 @@ internal sealed record ConsentApplication(
     bool IsVerified
 );
 
-internal sealed record ConsentGroup(string Name, string Title, string? Description);
+// As the user chose the last time. IsNew: not asked then, so it starts as at a first time.
+internal sealed record ConsentGroup(
+    string Name,
+    string Title,
+    string? Description,
+    bool IsSelected,
+    bool IsNew
+);

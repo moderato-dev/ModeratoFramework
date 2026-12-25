@@ -62,6 +62,7 @@ Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.RefreshToken.get -> S
 Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.RefreshToken.set -> void
 const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.AccessTokenScheme = "Moderato.AccessToken" -> string!
 const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.AuthorizationPath = "/connect/authorize" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.ConnectRefusedPath = "/account/connect-refused" -> string!
 const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.ProtectedResourceMetadataPath = "/.well-known/oauth-protected-resource" -> string!
 const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.RevocationPath = "/connect/revoke" -> string!
 const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.Schema = "oauth" -> string!

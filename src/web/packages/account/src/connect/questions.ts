@@ -20,6 +20,10 @@ export interface PermissionGroup {
   name: string;
   title: string;
   description: string | null;
+  /** As the user chose the last time; a group that was not asked before starts selected. */
+  isSelected: boolean;
+  /** The application did not ask for it the last time. */
+  isNew: boolean;
 }
 
 /** What the server sends with the step `choose-tenant`: the tenants this browser is signed in to. */

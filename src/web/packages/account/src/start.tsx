@@ -5,6 +5,7 @@ import { pageOf } from './address.js';
 import { AccountProviders } from './components/AccountProviders.js';
 import { createSignInFlow } from './flow.js';
 import { accountMessages } from './i18n.js';
+import { ConnectRefusedPage } from './pages/ConnectRefusedPage.js';
 import { RefusedPage } from './pages/RefusedPage.js';
 import { SignInPage } from './pages/SignInPage.js';
 import type { SignInStep } from './step.js';
@@ -27,7 +28,7 @@ const goTo = (url: string) => {
   window.location.replace(url); // Back never returns to a finished sign-in
 };
 
-/** Starts the sign-in pages (`/account`, `/sign-in-refused`) in the user's language and colour scheme. */
+/** Starts the sign-in pages (`/account`, `/sign-in-refused`, `/account/connect-refused`) in the user's language and colour scheme. */
 export async function startAccount(options: StartAccountOptions): Promise<void> {
   const { appName, languages, steps } = options;
   const root = options.container ?? document.getElementById('root');
@@ -46,14 +47,24 @@ export async function startAccount(options: StartAccountOptions): Promise<void> 
   createRoot(root).render(
     <StrictMode>
       <AccountProviders i18n={i18n} goTo={goTo}>
-        {page === 'refused' ? (
+        {page === 'connectRefused' && (
+          <ConnectRefusedPage
+            appName={appName}
+            error={new URLSearchParams(window.location.search).get('error')}
+            onOpenApp={() => {
+              goTo(`${base}/`);
+            }}
+          />
+        )}
+        {page === 'refused' && (
           <RefusedPage
             appName={appName}
             onStartAgain={() => {
               goTo(`${base}/account`);
             }}
           />
-        ) : (
+        )}
+        {page === 'signIn' && (
           <SignInPage appName={appName} flow={flow} goTo={goTo} steps={steps} />
         )}
       </AccountProviders>

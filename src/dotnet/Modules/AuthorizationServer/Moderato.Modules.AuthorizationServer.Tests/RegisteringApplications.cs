@@ -109,7 +109,7 @@ public sealed class RegisteringApplications(
 
         using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("client_id", OwnName)));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull(ConnectApp.ShownErrorIn(response));
         Assert.Contains(
             await app.Applications.ListAsync(Cancel),
             application => application.ClientId == OwnName && application.Kind == ApplicationKind.WebApplication);
