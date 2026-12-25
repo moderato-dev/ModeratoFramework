@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/tenants.json --output src/api/generated && moderato-i18n generate --namespace tenants",
+    "generate": "prettier --write openapi/tenants.json && moderato-api generate --input openapi/tenants.json --output src/api/generated && moderato-i18n generate --namespace tenants",
     "build": "moderato-api check --input openapi/tenants.json --output src/api/generated && moderato-i18n check --namespace tenants && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace tenants --sources src",

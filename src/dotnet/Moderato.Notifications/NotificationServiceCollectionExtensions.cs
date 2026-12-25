@@ -2,6 +2,8 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications;
@@ -23,13 +25,27 @@ public static class NotificationServiceCollectionExtensions
             options.Configure(configure);
 
         services.TryAddSingleton(provider => new NotificationTypes(provider.GetServices<NotificationTypeDefinition>()));
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, NotificationTypesCheck>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, NotificationsStartCheck>());
         services.TryAddSingleton<INotificationPolicy, NoNotificationLimits>();
         services.TryAddSingleton<INotificationTranslator, KeyNotificationTranslator>();
         services.TryAddScoped<NotificationRouter>();
         services.TryAddScoped<NotificationDispatcher>();
-        services.TryAddScoped<NotificationLinks>();
-        services.TryAddScoped<NotificationDigestRunner>();
+        // By hand: an app without links in mails or summaries registers no signer or digest store.
+        services.TryAddScoped(provider => new NotificationLinks(
+            provider.GetRequiredService<NotificationTypes>(),
+            provider.GetRequiredService<INotificationPolicy>(),
+            provider.GetRequiredService<INotificationPreferenceStore>(),
+            provider.GetService<INotificationLinkSigner>()
+                ?? throw new InvalidOperationException(MissingNotificationPart.LinkSigner),
+            provider.GetRequiredService<IOptions<NotificationOptions>>()));
+        services.TryAddScoped(provider => new NotificationDigestRunner(
+            provider.GetService<INotificationDigestStore>()
+                ?? throw new InvalidOperationException(MissingNotificationPart.DigestStore()),
+            provider.GetService<INotificationDigestSender>()
+                ?? throw new InvalidOperationException(MissingNotificationPart.DigestSender),
+            provider.GetRequiredService<INotificationUsers>(),
+            provider.GetRequiredService<ILogger<NotificationDigestRunner>>(),
+            provider.GetServices<INotificationReadState>()));
         return services;
     }
 
@@ -62,18 +78,4 @@ internal sealed class KeyNotificationTranslator : INotificationTranslator
 
     private static string Pairs(NotificationText text) =>
         string.Join(", ", text.Parameters.Select(p => $"{p.Key}={p.Value}"));
-}
-
-// Builds NotificationTypes at start, so a wrong or duplicate type fails the host and not the first dispatch.
-internal sealed class NotificationTypesCheck(
-    IServiceProvider services
-) : IHostedService
-{
-    public Task StartAsync(CancellationToken cancellationToken)
-    {
-        _ = services.GetRequiredService<NotificationTypes>();
-        return Task.CompletedTask;
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

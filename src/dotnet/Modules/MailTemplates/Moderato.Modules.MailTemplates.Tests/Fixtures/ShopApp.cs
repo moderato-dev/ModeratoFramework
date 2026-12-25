@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.ETags;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.AspNetCore.OpenApi;
 using Moderato.AspNetCore.ProblemDetails;
@@ -20,6 +20,7 @@ using Moderato.Messaging.InProcess;
 using Moderato.Modules.Audit;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Mail;
+using Moderato.Modules.MailTemplates.Domain;
 using Moderato.Modules.MailTemplates.Infrastructure;
 using Moderato.MultiTenancy.Primitives;
 using Moderato.Testing.Integration;
@@ -167,7 +168,9 @@ public sealed class ShopApp : IAsyncDisposable
             new MailApp("Shop", new("https://shop.test")),
             Tenant: null,
             new MailRecipientContext("Tim", language, "UTC"),
-            new MailLinks(new("https://shop.test/a"), new("https://shop.test/b"), new("https://shop.test/c")),
+            new MailLinks(
+                new("https://shop.test/"),
+                new("https://shop.test/a"), new("https://shop.test/b"), new("https://shop.test/c")),
             DateTimeOffset.UnixEpoch,
             new MailSenderContext("system", null, "noreply@shop.test"))
         {

@@ -1635,7 +1635,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "A button that tells whether the panel is open; the panel follows it in the tab order."
     ],
     "behaviour": [
-      "Closes on a click outside. Keeps its own state: it cannot be opened from code."
+      "Closes on a click outside and when a link inside is followed. Never higher than the room in the window: longer content scrolls inside. Keeps its own state: it cannot be opened from code."
     ],
     "props": [
       {

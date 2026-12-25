@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Mail;
 
@@ -65,7 +66,8 @@ public sealed class MailDelivery(
     ILogger<MailDelivery> logger,
     IMailTenantSource? tenants = null,
     IMailAttachmentSource? attachments = null,
-    MailUnsubscribeTokens? unsubscribe = null
+    MailUnsubscribeTokens? unsubscribe = null,
+    ITenantLinks? tenantLinks = null
 )
 {
     /// <summary>Sends the mail in <paramref name="payload"/>.</summary>
@@ -164,6 +166,7 @@ public sealed class MailDelivery(
                 now),
             settings,
             tenants,
+            tenantLinks,
             cancellationToken).ConfigureAwait(false);
         var content = await renderer.RenderAsync(mailType, context, cancellationToken).ConfigureAwait(false);
         var protection = settings.Protection;

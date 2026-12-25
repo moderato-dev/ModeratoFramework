@@ -33,8 +33,9 @@ public sealed class MailOptions
     /// <summary>The account page, relative to <see cref="AppUrl"/>.</summary>
     public string AccountPath { get; set; } = "/account";
 
-    /// <summary>The notification preferences page, relative to <see cref="AppUrl"/>.</summary>
-    public string NotificationPreferencesPath { get; set; } = "/account/notifications";
+    /// <summary>The notification preferences page, relative to <see cref="AppUrl"/>; <see langword="null"/> = the app
+    /// has none, and no mail links to it.</summary>
+    public string? NotificationPreferencesPath { get; set; }
 
     /// <summary>The one-click unsubscribe endpoint (<c>MapMailUnsubscribe</c>), relative to the app URL.</summary>
     public string UnsubscribePath { get; set; } = "/mail/unsubscribe";

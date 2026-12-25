@@ -4,10 +4,17 @@ import { useShell } from '../context.js';
 import { ProblemAlert } from '../problem-alert.js';
 import { InboxEntry } from './inbox-entry.js';
 import { defaultInboxPath } from './inbox-api.js';
+import type { NotificationTargets } from './notification-targets.js';
 import { useInbox } from './use-inbox.js';
 
 /** The list of the open tenant's notifications: inbox or archive, mark all read, archive, more. */
-export function NotificationInbox({ path = defaultInboxPath }: { path?: string }) {
+export function NotificationInbox({
+  path = defaultInboxPath,
+  targets = {},
+}: {
+  path?: string;
+  targets?: NotificationTargets;
+}) {
   const { notifications } = useShell().messages;
   const [isArchived, setIsArchived] = useState(false);
   const inbox = useInbox(isArchived, path);
@@ -52,6 +59,8 @@ export function NotificationInbox({ path = defaultInboxPath }: { path?: string }
         <InboxEntry
           key={item.id}
           item={item}
+          targets={targets}
+          path={path}
           onRead={(id) => {
             inbox.markRead.mutate(id);
           }}

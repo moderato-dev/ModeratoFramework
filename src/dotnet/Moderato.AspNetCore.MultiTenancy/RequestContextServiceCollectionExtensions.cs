@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Moderato.Context;
 using Moderato.Localization;
 using Moderato.MultiTenancy;
+using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.AspNetCore.MultiTenancy;
 
@@ -48,6 +49,7 @@ public static class RequestContextServiceCollectionExtensions
         services.TryAddScoped<TenantSelection>();
         services.TryAddScoped<RequestTenantFinder>();
         services.TryAddScoped<TenantLinks>();
+        services.TryAddScoped<ITenantLinks>(provider => provider.GetRequiredService<TenantLinks>());
         services.Configure<ModeratoLocalizationOptions>(
             o => o.AddFrameworkResources(typeof(TenancyProblemCodes).Assembly));
         configure?.Invoke(new TenantResolutionBuilder(services));

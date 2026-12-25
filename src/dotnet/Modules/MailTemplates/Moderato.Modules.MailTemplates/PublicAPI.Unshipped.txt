@@ -1,7 +1,12 @@
 #nullable enable
+Moderato.Modules.MailTemplates.Domain.MailTextEditors
+Moderato.Modules.MailTemplates.Domain.MailTextEditors.None = 0 -> Moderato.Modules.MailTemplates.Domain.MailTextEditors
+Moderato.Modules.MailTemplates.Domain.MailTextEditors.PlatformAdmin = 1 -> Moderato.Modules.MailTemplates.Domain.MailTextEditors
+Moderato.Modules.MailTemplates.Domain.MailTextEditors.PlatformAndTenantAdmin = Moderato.Modules.MailTemplates.Domain.MailTextEditors.PlatformAdmin | Moderato.Modules.MailTemplates.Domain.MailTextEditors.TenantAdmin -> Moderato.Modules.MailTemplates.Domain.MailTextEditors
+Moderato.Modules.MailTemplates.Domain.MailTextEditors.TenantAdmin = 2 -> Moderato.Modules.MailTemplates.Domain.MailTextEditors
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder
-Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.EditableBy<TTemplate>(Moderato.Modules.MailTemplates.MailTextEditors editors) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
-Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.OthersEditableBy(Moderato.Modules.MailTemplates.MailTextEditors editors) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
+Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.EditableBy<TTemplate>(Moderato.Modules.MailTemplates.Domain.MailTextEditors editors) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
+Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.OthersEditableBy(Moderato.Modules.MailTemplates.Domain.MailTextEditors editors) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.UseLanguages(params System.Collections.Generic.IEnumerable<string!>! languages) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesModuleBuilder!
 Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesTables
@@ -12,11 +17,6 @@ Moderato.Modules.MailTemplates.MailTemplatesModule.MapEndpoints(Microsoft.AspNet
 Moderato.Modules.MailTemplates.MailTemplatesModule.Name.get -> string!
 Moderato.Modules.MailTemplates.MailTemplatesModuleHostApplicationBuilderExtensions
 Moderato.Modules.MailTemplates.MailTemplatesPermissions
-Moderato.Modules.MailTemplates.MailTextEditors
-Moderato.Modules.MailTemplates.MailTextEditors.None = 0 -> Moderato.Modules.MailTemplates.MailTextEditors
-Moderato.Modules.MailTemplates.MailTextEditors.PlatformAdmin = 1 -> Moderato.Modules.MailTemplates.MailTextEditors
-Moderato.Modules.MailTemplates.MailTextEditors.PlatformAndTenantAdmin = Moderato.Modules.MailTemplates.MailTextEditors.PlatformAdmin | Moderato.Modules.MailTemplates.MailTextEditors.TenantAdmin -> Moderato.Modules.MailTemplates.MailTextEditors
-Moderato.Modules.MailTemplates.MailTextEditors.TenantAdmin = 2 -> Moderato.Modules.MailTemplates.MailTextEditors
 const Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesTables.MailTextVersionsTableName = "MailTextVersions" -> string!
 const Moderato.Modules.MailTemplates.Infrastructure.MailTemplatesTables.Schema = "mailTemplates" -> string!
 const Moderato.Modules.MailTemplates.MailTemplatesModule.ModuleName = "mailTemplates" -> string!

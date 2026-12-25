@@ -11,11 +11,12 @@ import { Popover } from '@moderato-dev/ui-contracts/components';
   <Text>The international number of a bank account.</Text>
 </Popover>
 
-<Popover trigger="New message">
-  <Text>
-    Travel Helper (mcp-20ae924f52834a8fa35051c7be90d1f220ae924f52834a8fa350) can now use the
-    app as you. Was this not you? End the connection on your account page.
-  </Text>
+<Popover trigger="Notifications">
+  <Stack testId="popover-long">
+    {Array.from({ length: 40 }, (_, n) => (
+      <Text key={n}>{`Notification ${n + 1}`}</Text>
+    ))}
+  </Stack>
 </Popover>
 ```
 
@@ -23,7 +24,7 @@ import { Popover } from '@moderato-dev/ui-contracts/components';
 
 - Keyboard: Enter or Space opens and closes it; Escape closes it.
 - Accessibility: A button that tells whether the panel is open; the panel follows it in the tab order.
-- Closes on a click outside. Keeps its own state: it cannot be opened from code.
+- Closes on a click outside and when a link inside is followed. Never higher than the room in the window: longer content scrolls inside. Keeps its own state: it cannot be opened from code.
 
 ## Props
 

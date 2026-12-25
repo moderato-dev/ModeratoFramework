@@ -6,7 +6,6 @@ using Moderato.AspNetCore.Identity;
 using Moderato.Context;
 using Moderato.Files.Abstractions;
 using Moderato.Modules.Identity.Contracts;
-using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Results;
 
 namespace Moderato.Modules.Identity.Application;
@@ -18,7 +17,6 @@ internal sealed class ReadOwnAccount(
     AccountPage page,
     ICurrentUser currentUser,
     IOptions<RequestLocalizationOptions> localization,
-    IEnumerable<IdentityModuleFeature> features,
     [FromKeyedServices(IdentityModule.ModuleName)] IFiles? files = null
 )
 {
@@ -41,8 +39,7 @@ internal sealed class ReadOwnAccount(
             Languages,
             await appUsers.GetLoginsAsync(AppUserId.From(UserId), cancellationToken),
             account.HasPassword ? password.Rules : null,
-            account is { HasPassword: true, IsEmailFromProvider: false } && features.Any(
-                feature => feature.CanChangeEmail),
+            account is { HasPassword: true, IsEmailFromProvider: false } && page.CanChangeEmail,
             avatar);
     }
 }

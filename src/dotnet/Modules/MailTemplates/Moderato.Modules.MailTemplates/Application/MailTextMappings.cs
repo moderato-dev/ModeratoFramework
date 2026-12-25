@@ -1,7 +1,6 @@
 using Moderato.Contracts;
 using Moderato.Mail.Abstractions;
 using Moderato.Mail.Templates;
-using Moderato.Modules.MailTemplates.Api;
 using Moderato.Modules.MailTemplates.Domain;
 
 namespace Moderato.Modules.MailTemplates.Application;

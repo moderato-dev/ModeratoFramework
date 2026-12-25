@@ -94,6 +94,7 @@ What transport and store adapters implement (namespace `Moderato.Messaging`; ADR
 |`DeliveryResult`|Transport adapter|`Status`: `Handled`, `Duplicate` (complete) · `NoHandler`, `Rejected` (dead-letter with `Reason`)|
 |`IOutboxStore`|Store adapter, keyed by module|`Append` · `LeaseBatchAsync(max, lease)` → `OutboxMessage(Envelope, FailedAttempts)` · `MarkSentAsync` · `PostponeAsync(ids, until)` (not a failure) · `MarkFailedAsync(id, lastError, retryAt?)` (null = dead letter) · `GetBacklogAsync` → `OutboxBacklog(PendingCount, DeadLetteredCount, OldestPendingAt?)`|
 |`IInboxStore`|Store adapter, keyed scoped by module|`TryBeginAsync(subscription, id)` (false = duplicate) · `CompleteAsync` (persists if the handler's save did not)|
+|`IOutboxUnitOfWork`|Store adapter, keyed scoped by module|`SaveAsync(ct)`: commits what framework code staged outside a handler of the module (notification mails); a failed save leaves nothing staged|
 |`IOutboxSignal`|Store adapter|`Notify()` after a commit that appended: the relay runs now instead of at the next poll|
 |`IMessagingRegistry`|Transports, AsyncAPI, convention tests|`Modules`, `Publications`, `Subscriptions` (`MessageSubscription.TimeoutJob`: the job of a timeout subscription), `DomainEventHandlers`, `SubscriptionsFor(type)`|
 |`MessageReceiving`|Registered by the transport adapter; convention tests|`IsEnabled`: this host runs its subscriptions (in-process: always; Azure Service Bus: `IsReceivingEnabled`); `IsCrossProcess`: the transport reaches other hosts (Azure Service Bus: yes; in-process: no)|

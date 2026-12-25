@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/audit.json --output src/api/generated && moderato-i18n generate --namespace audit",
+    "generate": "prettier --write openapi/audit.json && moderato-api generate --input openapi/audit.json --output src/api/generated && moderato-i18n generate --namespace audit",
     "build": "moderato-api check --input openapi/audit.json --output src/api/generated && moderato-i18n check --namespace audit && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace audit --sources src",

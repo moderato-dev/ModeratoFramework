@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/mail-templates.json --output src/api/generated && moderato-i18n generate --namespace mail-templates",
+    "generate": "prettier --write openapi/mail-templates.json && moderato-api generate --input openapi/mail-templates.json --output src/api/generated && moderato-i18n generate --namespace mail-templates",
     "build": "moderato-api check --input openapi/mail-templates.json --output src/api/generated && moderato-i18n check --namespace mail-templates && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace mail-templates --sources src",

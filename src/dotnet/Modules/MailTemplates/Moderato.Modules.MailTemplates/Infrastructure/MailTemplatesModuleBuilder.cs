@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Mail.Abstractions;
+using Moderato.Modules.MailTemplates.Application;
 using Moderato.Modules.MailTemplates.Domain;
 
 namespace Moderato.Modules.MailTemplates.Infrastructure;
@@ -13,17 +14,15 @@ public sealed class MailTemplatesModuleBuilder
 {
     private readonly Dictionary<string, MailTextEditors> _editors = new(StringComparer.Ordinal);
 
+    private IReadOnlyList<string> _languages = [];
+
+    private MailTextEditors? _otherEditors;
+
     internal MailTemplatesModuleBuilder()
     {
     }
 
     internal Action<IServiceProvider, DbContextOptionsBuilder>? Database { get; private set; }
-
-    internal IReadOnlyList<string> Languages { get; private set; } = [];
-
-    internal IReadOnlyDictionary<string, MailTextEditors> Editors => _editors;
-
-    internal MailTextEditors? OtherEditors { get; private set; }
 
     /// <summary>The languages an admin can change a text in: those of the app.</summary>
     /// <param name="languages">Their codes (<c>nl</c>, <c>en</c>).</param>
@@ -31,7 +30,7 @@ public sealed class MailTemplatesModuleBuilder
     public MailTemplatesModuleBuilder UseLanguages(params IEnumerable<string> languages)
     {
         ArgumentNullException.ThrowIfNull(languages);
-        Languages = [.. languages.Distinct(StringComparer.Ordinal)];
+        _languages = [.. languages.Distinct(StringComparer.Ordinal)];
         return this;
     }
 
@@ -52,7 +51,7 @@ public sealed class MailTemplatesModuleBuilder
     /// <returns>This builder.</returns>
     public MailTemplatesModuleBuilder OthersEditableBy(MailTextEditors editors)
     {
-        OtherEditors = editors;
+        _otherEditors = editors;
         return this;
     }
 
@@ -80,6 +79,8 @@ public sealed class MailTemplatesModuleBuilder
         return this;
     }
 
+    internal EditableMailChoices BuildChoices() => new(_languages, _editors, _otherEditors);
+
     internal void Validate()
     {
         if (Database is null)
@@ -88,8 +89,8 @@ public sealed class MailTemplatesModuleBuilder
                 "The mail template module has no database: add texts.UseSqlServerConnectionString(name).");
         }
 
-        if (Languages.Count == 0
-            || Languages.Any(language => language.Length is 0 or > MailTextVersion.LanguageMaxLength))
+        if (_languages.Count == 0
+            || _languages.Any(language => language.Length is 0 or > MailTextVersion.LanguageMaxLength))
         {
             throw new InvalidOperationException(
                 "The mail template module has no languages: add texts.UseLanguages(\"en\", \"nl\").");

@@ -16,7 +16,8 @@ Section `Moderato:Mail`.
 |`System`|required|The one sender of the app: `Address`, `DisplayName`, `ReplyTo`|
 |`Profiles`|none|Named senders (support, billing), each with own From and Reply-To|
 |`DefaultLanguage`, `DefaultTimeZone`|`en`, `UTC`|When the builder, template and recipient say nothing|
-|`SignInPath`, `AccountPath`, `NotificationPreferencesPath`|`/sign-in`, `/account`, `/account/notifications`|The `Links` variables|
+|`SignInPath`, `AccountPath`|`/sign-in`, `/account`|The `Links` variables, on the address of the mail's tenant (`ITenantLinks`); `Links.Home` = the start of the app there, the base of your own links|
+|`NotificationPreferencesPath`|none|The page with the notification preferences; not set = no mail links to it|
 |`UnsubscribePath`, `UnsubscribeScope`|`/mail/unsubscribe`, `ThisType`|One-click unsubscribe address and what one click switches off: this type, or `AllOptional` (the app chooses)|
 |`MaxMailsPerMinute`|0 (off)|Throttling per tenant and provider, counted per app instance (N instances send up to N times the limit: divide it); a full minute reschedules the mail without using an attempt|
 |`MaxAttempts`|8|Attempts (backoff 30 s doubling) before a mail is listed as failed|

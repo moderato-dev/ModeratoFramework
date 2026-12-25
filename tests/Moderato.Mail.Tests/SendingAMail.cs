@@ -2,6 +2,8 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Mail.Tests;
 
@@ -9,7 +11,8 @@ public sealed class SendingAMail
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 25, 10, 0, 0, TimeSpan.Zero);
     private static readonly MailRecipient Tim = MailRecipient.User("u1", "tim@example.com", "Tim")
-        with { TimeZone = "Europe/Brussels" };
+        with
+    { TimeZone = "Europe/Brussels" };
 
     [Fact]
     public async Task It_sends_the_mail_written_at_send_time_from_the_system_profile()
@@ -37,9 +40,25 @@ public sealed class SendingAMail
         Assert.Equal("Tim", context.Recipient.DisplayName);
         Assert.Equal("Europe/Brussels", context.Recipient.TimeZone);
         Assert.Equal("https://app.test/sign-in", context.Links.SignIn.ToString());
-        Assert.Equal("https://app.test/account/notifications", context.Links.NotificationPreferences.ToString());
+        Assert.Equal("https://app.test/", context.Links.Home.ToString());
+        Assert.Null(context.Links.NotificationPreferences);
         Assert.Equal(Now, context.SendDate);
         Assert.Equal("system", context.Sender.Profile);
+    }
+
+    [Fact]
+    public async Task The_links_carry_the_address_of_the_tenant()
+    {
+        var mail = new Harness(tenantLinks: new PathLinks(), preferencesPath: "/account/notifications");
+
+        await mail.SendAsync(Queued(new Welcome("x")) with { TenantId = Guid.NewGuid() });
+        await mail.SendAsync(Queued(new Welcome("x")));
+
+        var (inTenant, inApp) = (mail.Renderer.Contexts[0].Links, mail.Renderer.Contexts[1].Links);
+        Assert.Equal("https://app.test/t/acme/", inTenant.Home.ToString());
+        Assert.Equal("https://app.test/t/acme/account", inTenant.Account.ToString());
+        Assert.Equal("https://app.test/t/acme/account/notifications", inTenant.NotificationPreferences?.ToString());
+        Assert.Equal("https://app.test/", inApp.Home.ToString());
     }
 
     [Fact]
@@ -254,7 +273,9 @@ public sealed class SendingAMail
         public Harness(
             int maxPerMinute = 0,
             IMailRecipientLanguage[]? languages = null,
-            IMailTenantSource? tenants = null)
+            IMailTenantSource? tenants = null,
+            ITenantLinks? tenantLinks = null,
+            string? preferencesPath = null)
         {
             var options = new MailOptions
             {
@@ -262,6 +283,7 @@ public sealed class SendingAMail
                 AppUrl = new Uri("https://app.test"),
                 System = new SenderProfile("noreply@app.test"),
                 MaxMailsPerMinute = maxPerMinute,
+                NotificationPreferencesPath = preferencesPath,
             };
             options.Profiles["support"] = new SenderProfile("support@app.test")
             {
@@ -279,7 +301,8 @@ public sealed class SendingAMail
                 wrapped,
                 Clock,
                 new RecordingLogger<MailDelivery>(Logs),
-                tenants);
+                tenants,
+                tenantLinks: tenantLinks);
         }
 
         public RecordingTransport Transport { get; } = new();
@@ -307,6 +330,17 @@ public sealed class SendingAMail
 
         public Task<string?> GetLanguageAsync(MailRecipient recipient, CancellationToken cancellationToken) =>
             Task.FromResult(language);
+    }
+
+    private sealed class PathLinks : ITenantLinks
+    {
+        public ValueTask<string> PathOfAsync(
+            TenantId tenant, string localPath, CancellationToken cancellationToken) =>
+            ValueTask.FromResult("/t/acme" + localPath);
+
+        public ValueTask<Uri> UriOfAsync(
+            TenantId tenant, Uri appUrl, string localPath, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new Uri(appUrl, "/t/acme" + localPath));
     }
 
     private sealed class FixedTenants(

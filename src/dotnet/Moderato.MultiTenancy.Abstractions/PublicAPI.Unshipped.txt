@@ -30,3 +30,6 @@ Moderato.MultiTenancy.Abstractions.ITenantCatalog.FindBySlugAsync(Moderato.Multi
 Moderato.MultiTenancy.Abstractions.TenantInfo.IsSuspended.get -> bool
 Moderato.MultiTenancy.Abstractions.TenantInfo.Status.get -> Moderato.MultiTenancy.Primitives.TenantStatus
 Moderato.MultiTenancy.Abstractions.TenantInfo.Status.init -> void
+Moderato.MultiTenancy.Abstractions.ITenantLinks
+Moderato.MultiTenancy.Abstractions.ITenantLinks.PathOfAsync(Moderato.MultiTenancy.Primitives.TenantId tenant, string! localPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+Moderato.MultiTenancy.Abstractions.ITenantLinks.UriOfAsync(Moderato.MultiTenancy.Primitives.TenantId tenant, System.Uri! appUrl, string! localPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Uri!>

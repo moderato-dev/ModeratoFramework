@@ -137,6 +137,7 @@ export { PushToggle } from './notifications/push-toggle.js';
 export { usePushSubscription } from './notifications/push-subscription.js';
 export type { PushState } from './notifications/push-subscription.js';
 export { notificationsFeature } from './notifications/notifications-feature.js';
+export type { NotificationTargets } from './notifications/notification-targets.js';
 export { notificationDetailPath } from './notifications/inbox-api.js';
 export { useNotification } from './notifications/use-notification.js';
 export { useInbox, useInboxState } from './notifications/use-inbox.js';

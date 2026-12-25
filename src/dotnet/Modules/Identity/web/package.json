@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "generate": "moderato-api generate --input openapi/identity.json --output src/api/generated && moderato-i18n generate --namespace identity",
+    "generate": "prettier --write openapi/identity.json && moderato-api generate --input openapi/identity.json --output src/api/generated && moderato-i18n generate --namespace identity",
     "build": "moderato-api check --input openapi/identity.json --output src/api/generated && moderato-i18n check --namespace identity && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && moderato-i18n validate --namespace identity --sources src",

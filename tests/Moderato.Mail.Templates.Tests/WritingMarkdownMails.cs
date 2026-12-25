@@ -271,6 +271,15 @@ public sealed class WritingMarkdownMails
     }
 
     [Fact]
+    public async Task A_notification_has_no_link_to_the_preferences_in_an_app_without_that_page()
+    {
+        var notification = await RenderAsync(new Digest(), hasPreferences: false);
+
+        Assert.DoesNotContain("references", notification.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("references", notification.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_mail_written_in_html_in_code_keeps_its_own_content()
     {
         var mail = await RenderAsync(new CodeMail());
@@ -321,7 +330,8 @@ public sealed class WritingMarkdownMails
 
     private static async Task<MailContent> RenderAsync(IMailTemplate mail,
         MailTenant? tenant = null,
-        Action<IServiceCollection>? extra = null)
+        Action<IServiceCollection>? extra = null,
+        bool hasPreferences = true)
     {
         using var provider = Provider(extra);
         var context = new MailContext(
@@ -329,9 +339,10 @@ public sealed class WritingMarkdownMails
             tenant,
             new MailRecipientContext("Tim", "en", "UTC"),
             new MailLinks(
+                new Uri("https://app.test/"),
                 new Uri("https://app.test/sign-in"),
                 new Uri("https://app.test/account"),
-                new Uri("https://app.test/account/notifications")),
+                hasPreferences ? new Uri("https://app.test/account/notifications") : null),
             Now,
             new MailSenderContext("system", null, "noreply@app.test"))
         {

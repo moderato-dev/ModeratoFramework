@@ -32,6 +32,6 @@ One type per mail, in code; queued through the outbox of the calling module, in 
 - Admins change texts on a screen: opt-in [Modules.MailTemplates](../../packages/references/Moderato.Modules.MailTemplates.md); the app chooses per mail who may (nobody, platform, tenant, both). Tenant's text > platform's > original in code. Give a mail a `Sample` for a good preview.
 
 ## Notifications, unsubscribe, attachments
-- `Kind => MailKind.Notification` mails get `List-Unsubscribe` (one click, POST without page or sign-in): `app.MapMailUnsubscribe()` + an `IMailUnsubscribeHandler`. `IsRequired => true` = no button. Transactional mail never has one. The mail's footer links to the preferences page.
+- `Kind => MailKind.Notification` mails get `List-Unsubscribe` (one click, POST without page or sign-in): `app.MapMailUnsubscribe()` + an `IMailUnsubscribeHandler`. `IsRequired => true` = no button. Transactional mail never has one. The mail's footer links to the preferences page, when `NotificationPreferencesPath` is set.
 - `Moderato:Mail:UnsubscribeScope`: what one click switches off (this type, or all optional notifications); the client app chooses. The handler gets `MailUnsubscription` with `TenantId` (the link is anonymous on the shared app address).
 - `.Attach(new MailAttachmentRef(module, ownerType, ownerId, fileId))`: `module` is the key of the module's `IFiles`; read in a scope of the mail's tenant; only `Clean` files; one that is not clean yet fails the attempt and is retried.

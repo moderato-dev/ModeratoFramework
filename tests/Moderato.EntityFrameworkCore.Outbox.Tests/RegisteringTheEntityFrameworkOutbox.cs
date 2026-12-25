@@ -67,5 +67,6 @@ public sealed class RegisteringTheEntityFrameworkOutbox
 
         Assert.NotNull(scope.ServiceProvider.GetRequiredKeyedService<IOutboxStore>("orders"));
         Assert.NotNull(scope.ServiceProvider.GetRequiredKeyedService<IInboxStore>("orders"));
+        Assert.NotNull(scope.ServiceProvider.GetRequiredKeyedService<IOutboxUnitOfWork>("orders"));
     }
 }
