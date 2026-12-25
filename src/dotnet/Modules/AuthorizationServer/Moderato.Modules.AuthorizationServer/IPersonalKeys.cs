@@ -3,11 +3,10 @@ using Moderato.MultiTenancy.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer;
 
-/// <summary>The personal keys of users: a secret a program sends as <c>Authorization: Bearer</c> to the endpoints that
-/// take an access token and to MCP, as one user, with the permission groups the user picked (the app allows some with
-/// <c>AllowPersonalKeys</c>) and never more than the user may do. The audit has the user and, as application,
-/// <see cref="PersonalKeyInfo.ClientId"/>. A blocked user, a revoked or expired key, a suspended tenant: 401.
-/// Creating and revoking are security events.</summary>
+/// <summary>The personal keys of users: a secret sent as <c>Authorization: Bearer</c> to the token endpoints and MCP, as
+/// one user, with the picked permission groups (the app allows some with <c>AllowPersonalKeys</c>), never more than the
+/// user may do. A blocked user, revoked or expired key, suspended tenant: 401. Audit: user and
+/// <see cref="PersonalKeyInfo.ClientId"/>; creating and revoking are security events.</summary>
 public interface IPersonalKeys
 {
     /// <summary>Makes a key. The secret is only in the answer: the app keeps its hash.</summary>
