@@ -76,6 +76,10 @@ export const nl: Record<ShellKey, string> = {
   'notifications.showArchive': 'Toon archief',
   'notifications.showInbox': 'Toon inbox',
   'notifications.loadMore': 'Toon meer',
+  'notifications.pushEnable': 'Pushmeldingen aanzetten',
+  'notifications.pushOn': 'Pushmeldingen staan aan voor deze browser',
+  'notifications.pushDenied':
+    'Pushmeldingen zijn geblokkeerd; sta ze toe in de browserinstellingen',
   'notifications.bell': 'Meldingen, {count} ongelezen',
   'units.tenant': 'Organisatie',
   'units.archived': 'Gearchiveerd',

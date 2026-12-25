@@ -54,4 +54,4 @@ Amendment (#235, owner decision 2026-12-24), replaces the shell's idle sign-out 
 ## Follow-ups
 - `feat(bff): Entra ID authentication context (claims challenge) for step-up` (Entra uses `claims`, not `acr_values`).
 - `feat(shell): keep unsaved form input across a same-window re-login` (iOS standalone PWA).
-- `feat(templates): push notifications and background sync for the PWA` (not decided; only when an app needs it).
+- `feat(templates): push notifications and background sync for the PWA`: push done in #176 (`public/sw.js`, `<PushToggle />`, ADR-0071); background sync not decided, only when an app needs it.
