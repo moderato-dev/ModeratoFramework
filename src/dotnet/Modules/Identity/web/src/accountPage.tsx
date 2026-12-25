@@ -20,7 +20,10 @@ export function accountPage(sections: readonly AccountSection[]) {
       return Promise.all([
         pageFile,
         context.queryClient.query({ ...getOwnAccount(), staleTime: 'static' }),
-        context.queryClient.query({ ...listOwnSessions(), staleTime: 'static' }),
+        context.queryClient.query({
+          ...listOwnSessions({ page: 1, isOpen: true }),
+          staleTime: 'static',
+        }),
       ]);
     },
     component: () => <Page sections={sections} />,

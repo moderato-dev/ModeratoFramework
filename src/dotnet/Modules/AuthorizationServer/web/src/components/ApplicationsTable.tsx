@@ -1,5 +1,6 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
+import { usePage } from '@moderato-dev/shell';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
 import { Button, EmptyState, Pagination, Table } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -9,7 +10,6 @@ import {
   type ApplicationItem,
 } from '../api/generated/authorization-server/index.js';
 import { adminApi, useCanEnd, type AdminReach } from '../lib/reach.js';
-import { usePage } from '../lib/usePage.js';
 import { ApplicationName } from './ApplicationName.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 

@@ -50,6 +50,9 @@ public static class BffDefaults
     /// <summary>The page a refused sign-in ends on, in the same bundle as <see cref="SignInPagePath"/>.</summary>
     public const string SignInRefusedPath = "/sign-in-refused";
 
+    // The page then says that signing in failed, not that the account has no access.
+    internal const string SignInFailedPath = SignInRefusedPath + "?reason=failed";
+
     /// <summary>
     /// The steps of the sign-in page: <c>GET</c> tells the current one; every request needs <c>X-CSRF: 1</c>.
     /// </summary>
@@ -110,6 +113,22 @@ public static class BffDefaults
     public const string SessionsPath = "/bff" + SessionsSegment;
 
     internal const string SessionsSegment = "/sessions";
+
+    /// <summary>
+    /// <c>POST</c>, called by the identity provider with a signed <c>logout_token</c> (OpenID Connect Back-Channel
+    /// Logout): ends the sessions of that sign-in, or all of the user. Register it at the identity provider.
+    /// </summary>
+    public const string BackChannelLogoutPath = "/bff" + BackChannelLogoutSegment;
+
+    internal const string BackChannelLogoutSegment = "/backchannel-logout";
+
+    /// <summary>
+    /// <c>GET ?iss=&amp;sid=</c>, loaded by the identity provider in a frame (Front-Channel Logout, the only one of
+    /// Entra ID): ends the sessions of that sign-in. Register it at the identity provider.
+    /// </summary>
+    public const string FrontChannelLogoutPath = "/bff" + FrontChannelLogoutSegment;
+
+    internal const string FrontChannelLogoutSegment = "/frontchannel-logout";
 
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";

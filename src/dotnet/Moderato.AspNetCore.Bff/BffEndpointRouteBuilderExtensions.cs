@@ -18,7 +18,8 @@ namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
 /// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c>,
-/// <c>/bff/sign-in</c> (the steps of the sign-in page) and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
+/// <c>/bff/sign-in</c> (the steps of the sign-in page), <c>/bff/backchannel-logout</c>,
+/// <c>/bff/frontchannel-logout</c> and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
@@ -42,6 +43,7 @@ public static class BffEndpointRouteBuilderExtensions
         SignInFlowEndpoints.Map(
             group,
             hasLocalAccounts: known.IsService(typeof(LocalSignIn)));
+        ProviderLogoutEndpoints.Map(group);
         if (known.IsService(typeof(IUserSessions)))
             UserSessionEndpoints.Map(group);
         return group;

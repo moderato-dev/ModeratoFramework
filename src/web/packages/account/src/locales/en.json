@@ -103,5 +103,8 @@
   "loading": "Loading…",
   "pending": "Working…",
   "refused.title": "You cannot sign in",
-  "refused.body": "This account has no access to this app, or signing in was stopped. Ask your administrator for access, or sign in with another account."
+  "refused.body": "This account has no access to this app, or signing in was stopped. Ask your administrator for access, or sign in with another account.",
+  "refused.failedTitle": "Signing in did not work",
+  "refused.failedBody": "Something went wrong between this app and your sign-in provider. Your account is fine: start again.",
+  "refused.signInAgain": "Sign in again"
 }

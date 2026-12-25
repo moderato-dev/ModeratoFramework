@@ -29,7 +29,14 @@ internal sealed class ManageUserSessions(
         if (!await ExistsAsync(userId.Value, IdentityPermissions.SessionsEnd, cancellationToken))
             return new UserNotFoundError(userId.Value);
 
-        await sessions.EndAsync(userId.Value, sessionId, cancellationToken);
+        await sessions.EndAsync(
+            new EndedSessions(
+                userId.Value,
+                sessionId is null ? IdentityAuditKeys.UserSessionsEnded : IdentityAuditKeys.UserSessionEnded)
+            {
+                SessionId = sessionId,
+            },
+            cancellationToken);
         return new Success();
     }
 

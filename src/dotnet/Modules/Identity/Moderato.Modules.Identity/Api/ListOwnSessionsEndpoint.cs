@@ -14,11 +14,12 @@ internal sealed class ListOwnSessionsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/account/sessions",
-            async ([AsParameters] PageRequest page, [FromServices] ManageOwnSessions handler,
+            async ([FromQuery] bool? isOpen, [AsParameters] PageRequest page, [FromServices] ManageOwnSessions handler,
                    CancellationToken cancellationToken) =>
-                TypedResults.Ok(await handler.ListAsync(page, cancellationToken)))
+                TypedResults.Ok(await handler.ListAsync(isOpen, page, cancellationToken)))
            .WithName("ListOwnSessions")
-           .WithSummary("Lists the own sign-ins, the last one first, and which sessions are open.")
+           .WithSummary("Lists the own sign-ins, the last one first; isOpen=true: only where the user is still "
+               + "signed in.")
            .RequireAuthorization()
            .Produces<PagedResult<UserSessionItem>>()
            .ProducesValidationProblem();

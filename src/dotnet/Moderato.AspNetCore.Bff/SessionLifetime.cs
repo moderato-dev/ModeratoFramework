@@ -56,5 +56,8 @@ internal static class SessionLifetime
             ? time
             : null;
 
+    public static void Write(AuthenticationProperties properties, string item, DateTimeOffset time) =>
+        properties.Items[item] = Text(time);
+
     private static string Text(DateTimeOffset time) => time.ToString("O", CultureInfo.InvariantCulture);
 }

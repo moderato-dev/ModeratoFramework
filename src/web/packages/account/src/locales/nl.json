@@ -103,5 +103,8 @@
   "loading": "Laden…",
   "pending": "Bezig…",
   "refused.title": "Je kunt niet aanmelden",
-  "refused.body": "Dit account heeft geen toegang tot deze app, of het aanmelden is gestopt. Vraag je beheerder om toegang of meld je aan met een ander account."
+  "refused.body": "Dit account heeft geen toegang tot deze app, of het aanmelden is gestopt. Vraag je beheerder om toegang of meld je aan met een ander account.",
+  "refused.failedTitle": "Aanmelden is niet gelukt",
+  "refused.failedBody": "Er ging iets mis tussen deze app en je aanmelddienst. Met je account is niets mis: begin opnieuw.",
+  "refused.signInAgain": "Opnieuw aanmelden"
 }

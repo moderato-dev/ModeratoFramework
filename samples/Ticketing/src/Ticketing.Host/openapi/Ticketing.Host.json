@@ -1143,9 +1143,16 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "ListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -1200,9 +1207,16 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "HeadListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -1257,8 +1271,18 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Signs the user out everywhere, this session included.",
+        "summary": "Signs the user out everywhere; keepCurrent=true: everywhere else.",
         "operationId": "EndOwnSessions",
+        "parameters": [
+          {
+            "name": "keepCurrent",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "No Content"
@@ -12374,7 +12398,8 @@
           "scheme",
           "signedInAt",
           "lastSeenAt",
-          "isOpen"
+          "isOpen",
+          "isCurrent"
         ],
         "type": "object",
         "properties": {
@@ -12415,6 +12440,13 @@
             ],
             "type": "boolean",
             "description": "Whether the user is still signed in there."
+          },
+          "isCurrent": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether it is the session of this request: \"this device\"."
           },
           "userAgent": {
             "examples": [

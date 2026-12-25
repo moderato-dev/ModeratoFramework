@@ -35,6 +35,9 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
 
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
+    // The roles of now, not a decision about the user: their sessions follow them.
+    internal bool IsRoleRefresh { get; set; }
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var joining = Joining();
@@ -179,7 +182,7 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             .Where(entry => entry.State is EntityState.Added or EntityState.Deleted)
             .Select(entry => entry.Entity switch
             {
-                AppUserRoleRow role when !isRoleItself => role.UserId,
+                AppUserRoleRow role when !isRoleItself && !IsRoleRefresh => role.UserId,
                 IdentityUserClaim<Guid> { ClaimType: ClaimTypes.Role } claim => claim.UserId,
                 _ => (Guid?)null,
             })

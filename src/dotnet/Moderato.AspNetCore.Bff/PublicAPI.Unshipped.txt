@@ -229,3 +229,35 @@ static Moderato.AspNetCore.Bff.NewUserSession.operator !=(Moderato.AspNetCore.Bf
 static Moderato.AspNetCore.Bff.NewUserSession.operator ==(Moderato.AspNetCore.Bff.NewUserSession? left, Moderato.AspNetCore.Bff.NewUserSession? right) -> bool
 static Moderato.AspNetCore.Bff.UserSession.operator !=(Moderato.AspNetCore.Bff.UserSession? left, Moderato.AspNetCore.Bff.UserSession? right) -> bool
 static Moderato.AspNetCore.Bff.UserSession.operator ==(Moderato.AspNetCore.Bff.UserSession? left, Moderato.AspNetCore.Bff.UserSession? right) -> bool
+Moderato.AspNetCore.Bff.BffSessionSettings.RecheckInterval.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffSessionSettings.RecheckInterval.set -> void
+Moderato.AspNetCore.Bff.IWindowsDirectory
+Moderato.AspNetCore.Bff.IWindowsDirectory.FindAsync(string! sid, string! accountName, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Moderato.AspNetCore.Bff.WindowsAccount?>!
+Moderato.AspNetCore.Bff.RecheckedSignIn
+Moderato.AspNetCore.Bff.RecheckedSignIn.<Clone>$() -> Moderato.AspNetCore.Bff.RecheckedSignIn!
+Moderato.AspNetCore.Bff.RecheckedSignIn.Deconstruct(out System.Security.Claims.ClaimsPrincipal! SignIn) -> void
+Moderato.AspNetCore.Bff.RecheckedSignIn.Equals(Moderato.AspNetCore.Bff.RecheckedSignIn? other) -> bool
+Moderato.AspNetCore.Bff.RecheckedSignIn.RecheckedSignIn(System.Security.Claims.ClaimsPrincipal! SignIn) -> void
+Moderato.AspNetCore.Bff.RecheckedSignIn.SignIn.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.AspNetCore.Bff.RecheckedSignIn.SignIn.init -> void
+Moderato.AspNetCore.Bff.WindowsAccount
+Moderato.AspNetCore.Bff.WindowsAccount.<Clone>$() -> Moderato.AspNetCore.Bff.WindowsAccount!
+Moderato.AspNetCore.Bff.WindowsAccount.Deconstruct(out bool IsEnabled, out System.Collections.Generic.IReadOnlyList<string!>! GroupSids) -> void
+Moderato.AspNetCore.Bff.WindowsAccount.Equals(Moderato.AspNetCore.Bff.WindowsAccount? other) -> bool
+Moderato.AspNetCore.Bff.WindowsAccount.GroupSids.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Bff.WindowsAccount.GroupSids.init -> void
+Moderato.AspNetCore.Bff.WindowsAccount.IsEnabled.get -> bool
+Moderato.AspNetCore.Bff.WindowsAccount.IsEnabled.init -> void
+Moderato.AspNetCore.Bff.WindowsAccount.WindowsAccount(bool IsEnabled, System.Collections.Generic.IReadOnlyList<string!>! GroupSids) -> void
+const Moderato.AspNetCore.Bff.BffDefaults.BackChannelLogoutPath = "/bff/backchannel-logout" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.FrontChannelLogoutPath = "/bff/frontchannel-logout" -> string!
+override Moderato.AspNetCore.Bff.RecheckedSignIn.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.RecheckedSignIn.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.RecheckedSignIn.ToString() -> string!
+override Moderato.AspNetCore.Bff.WindowsAccount.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.WindowsAccount.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.WindowsAccount.ToString() -> string!
+static Moderato.AspNetCore.Bff.RecheckedSignIn.operator !=(Moderato.AspNetCore.Bff.RecheckedSignIn? left, Moderato.AspNetCore.Bff.RecheckedSignIn? right) -> bool
+static Moderato.AspNetCore.Bff.RecheckedSignIn.operator ==(Moderato.AspNetCore.Bff.RecheckedSignIn? left, Moderato.AspNetCore.Bff.RecheckedSignIn? right) -> bool
+static Moderato.AspNetCore.Bff.WindowsAccount.operator !=(Moderato.AspNetCore.Bff.WindowsAccount? left, Moderato.AspNetCore.Bff.WindowsAccount? right) -> bool
+static Moderato.AspNetCore.Bff.WindowsAccount.operator ==(Moderato.AspNetCore.Bff.WindowsAccount? left, Moderato.AspNetCore.Bff.WindowsAccount? right) -> bool

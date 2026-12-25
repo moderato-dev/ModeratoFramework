@@ -1,0 +1,10 @@
+{
+  "bff.csrf-header-required": "Diese Anfrage erfordert den Header X-CSRF: 1.",
+  "bff.logout-session-mismatch": "Dieser Abmeldelink gehört nicht zu Ihrer Sitzung. Melden Sie sich über das Menü der App ab.",
+  "bff.unknown-sign-in-scheme": "Die App kennt diese Anmeldeart nicht.",
+  "bff.sign-in-user-name-required": "Geben Sie Ihren Benutzernamen ein, höchstens 256 Zeichen.",
+  "bff.credentials-refused": "Benutzername oder Passwort ist nicht korrekt.",
+  "bff.password-refused": "Das neue Passwort entspricht nicht den Regeln.",
+  "bff.sign-in-step-mismatch": "Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Tab geändert. Beginnen Sie erneut.",
+  "bff.sign-in-rate-limited": "Zu viele Anmeldeversuche. Warten Sie einen Moment und versuchen Sie es erneut."
+}

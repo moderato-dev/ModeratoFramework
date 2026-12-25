@@ -211,3 +211,6 @@ static Moderato.AspNetCore.Identity.SignInDecision.operator ==(Moderato.AspNetCo
 static Moderato.AspNetCore.Identity.StaticRole.operator !=(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
 static Moderato.AspNetCore.Identity.StaticRole.operator ==(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
 ~override Moderato.AspNetCore.Identity.AppUserId.Equals(object obj) -> bool
+Moderato.AspNetCore.Identity.IAppUserStore.MarkRolesSyncedAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IAppUserStore.RefreshRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IUserAccessEnder.EndAfterPasswordChangeAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!

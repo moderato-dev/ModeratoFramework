@@ -24,5 +24,5 @@ internal sealed class UserSessionRow
 
     public DateTimeOffset ExpiresAt { get; init; }
 
-    public DateTimeOffset? EndedAt { get; init; }
+    public DateTimeOffset? EndedAt { get; set; }
 }
