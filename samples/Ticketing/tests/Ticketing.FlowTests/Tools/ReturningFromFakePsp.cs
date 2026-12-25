@@ -3,6 +3,7 @@ extern alias fakePsp;
 using System.Net;
 using fakePsp::FakePsp;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 
 namespace Ticketing.FlowTests.Tools;
 
@@ -14,11 +15,14 @@ public sealed class ReturningFromFakePsp : IDisposable
         .WithWebHostBuilder(host => host
             .UseSetting(WebhookSettings.WebhookSecretKey, "return-tests-webhook-secret")
             // nobody listens: the webhook is lost, the buyer goes back anyway
-            .UseSetting("FakePsp:CallbackUrl", "http://127.0.0.1:1/"));
+            .UseSetting(
+                ConfigurationPath.Combine(FakePspSettings.Section, nameof(FakePspSettings.CallbackUrl)),
+                "http://127.0.0.1:1/"));
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
-    private HttpClient Buyer() => _psp.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private HttpClient Buyer() =>
+        _psp.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private static Task<HttpResponseMessage> OpenAsync(HttpClient client, string? returnUrl)
     {
@@ -68,11 +72,11 @@ public sealed class ReturningFromFakePsp : IDisposable
     [Theory]
     [InlineData("javascript:alert(1)")]
     [InlineData("/booking/orders/42")]
-    public async Task A_return_url_that_is_not_a_web_address_is_refused(string returnUrl)
+    public async Task A_return_url_that_is_not_a_web_address_is_refused(string address)
     {
         using var merchant = Buyer();
 
-        using var response = await OpenAsync(merchant, returnUrl);
+        using var response = await OpenAsync(merchant, address);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

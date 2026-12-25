@@ -18,7 +18,9 @@ public static class PaymentPage
             : $"<p data-testid=\"psp-status-{WebUtility.HtmlEncode(
                 session.Status)}\">This session is <strong>{WebUtility.HtmlEncode(session.Status)}</strong>.</p>";
         var back = session.Status != "open" && session.ReturnUrl is { } returnUrl
-            ? $"<p><a data-testid=\"psp-return\" href=\"{WebUtility.HtmlEncode(returnUrl.AbsoluteUri)}\">Back to the shop</a></p>"
+            ? $"""
+              <p><a data-testid="psp-return" href="{WebUtility.HtmlEncode(returnUrl.AbsoluteUri)}">Back to the shop</a></p>
+              """
             : string.Empty;
         return $"""
             <!DOCTYPE html>
