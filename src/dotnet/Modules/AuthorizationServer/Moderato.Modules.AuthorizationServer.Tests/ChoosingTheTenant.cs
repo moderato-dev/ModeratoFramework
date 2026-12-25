@@ -40,6 +40,20 @@ public sealed class ChoosingTheTenant(
     }
 
     [Fact]
+    public async Task A_user_who_is_signed_in_to_one_tenant_is_asked_for_consent_there()
+    {
+        await using var app = await StartAsync();
+        using var browser = await app.SignInAsync("alice");
+
+        using var inTenant = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("client_id", "stranger")));
+        using var response = await browser.NavigateAsync(inTenant.Headers.Location!.OriginalString);
+        var question = await ConnectApp.QuestionInAsync(browser, response);
+
+        Assert.Equal("consent", question.GetProperty("step").GetString());
+        Assert.Equal("Acme", question.GetProperty("data").GetProperty("tenant").GetString());
+    }
+
+    [Fact]
     public async Task A_user_of_one_tenant_only_names_it_before_signing_in()
     {
         await using var app = await StartAsync(new UsersPerTenant());

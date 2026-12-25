@@ -36,6 +36,15 @@ internal sealed class ConnectSignedInUser(
         var session = await http.AuthenticateAsync(BffDefaults.CookieScheme);
         if (session.Principal is not { } signedIn)
         {
+            // The metadata names one address for every tenant; the session belongs to a tenant.
+            if (await SessionTenants.UrlInOpenTenantAsync(http, PendingConnections.Split(http.Request).Url) is { } url)
+            {
+                http.Response.Headers.CacheControl = "no-store";
+                http.Response.Redirect($"{http.Request.PathBase.ToUriComponent()}{url}");
+                context.HandleRequest();
+                return;
+            }
+
             if (context.Request.HasPromptValue(PromptValues.None))
                 context.Reject(Errors.LoginRequired, "The user is not signed in.");
             else
@@ -197,6 +206,7 @@ internal sealed class ConnectSignedInUser(
 
         http.Response.Redirect($"{pathBase}{BffDefaults.LoginPath}?returnUrl={Uri.EscapeDataString(here)}");
     }
+
     // Users of one tenant only: without the tenant the sign-in does not know them. Else the identity provider names it.
     private async Task<bool> IsTenantChosenFirstAsync(HttpContext http) =>
         TenantChoice.IsPossible(http)

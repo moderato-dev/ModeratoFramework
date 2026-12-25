@@ -80,7 +80,7 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 - A layered setting (`ConsentSettings`, `Moderato:AuthorizationServer:Consent:Memory`), as the one for AI products: a tenant can only be stricter. `prompt=consent` always asks.
 - `RememberUntilChanged` trusts the client ID. A program on the user's computer can use that of another (`localhost`) and connects without a question: choose `AlwaysAsk` when that matters.
 - An unticked group stays out of the token, also after a refresh, and is remembered as unticked. Refused: `access_denied` to the client. Nothing ticked is no answer.
-- **Tenant**: one per connection. A request that names none (`UsePath`, no tenant in the address) asks which: those the browser is signed in to, or another by its slug. From the consent the user can still go to another one. An application with `IsTrusted` takes the tenant of the session. With only `UseHeader` a browser names no tenant: add `UseSessionChoice()` or `UsePath`.
+- **Tenant**: one per connection. A request that names none (`UsePath`, no tenant in the address) goes on in the one tenant the browser is signed in to; else it asks which: those it is signed in to, or another by its slug. From the consent the user can still go to another one. An application with `IsTrusted` takes the tenant of the session. With only `UseHeader` a browser names no tenant: add `UseSessionChoice()` or `UsePath`.
 - Texts of a group: `permission-group.<name>` and `permission-group.<name>.description` in the `locales/*.json` of a module or the overlay; without them the name.
 - Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`).
 
@@ -109,7 +109,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|
 |`/.well-known/oauth-protected-resource[/path]`|Protected resource metadata (RFC 9728); a 401 on a `RequireAccessToken()` endpoint names it in `WWW-Authenticate`|
 
-- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer.
+- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer. A browser that is signed in to one tenant goes on there, without signing in again; signed in to several, the user chooses ([Consent](#consent)).
 - Production needs HTTPS; behind a proxy the host must see the public address (forwarded headers).
 
 ## Tokens
