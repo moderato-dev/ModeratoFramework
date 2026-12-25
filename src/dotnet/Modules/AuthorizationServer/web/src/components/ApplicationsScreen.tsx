@@ -20,7 +20,7 @@ export function ApplicationsScreen({ reach, list }: ApplicationsScreenProps) {
   const api = adminApi[reach];
   const canChangeSettings = usePermission(api.settingsPermission);
   const { page, pageSize, clientId } = list.query;
-  const { data: applications } = useQuery(api.applications());
+  const { data: applications } = useQuery(api.applications({ Page: 1, PageSize: 100 }));
   const { data } = useQuery({
     ...api.connections({ Page: page, PageSize: pageSize, ...(clientId ? { clientId } : {}) }),
     placeholderData: keepPreviousData,
@@ -47,7 +47,7 @@ export function ApplicationsScreen({ reach, list }: ApplicationsScreenProps) {
                 name="clientId"
                 label={t('connections.filter')}
                 placeholder={t('connections.all')}
-                options={(applications ?? []).map((item) => ({
+                options={(applications?.items ?? []).map((item) => ({
                   value: item.clientId,
                   label: item.displayName ?? item.clientId,
                 }))}

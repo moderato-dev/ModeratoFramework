@@ -55,15 +55,20 @@ internal static class AdminEndpoints
         MapSettings(app, reach, prefix, permissions);
     }
 
-    private static void MapConnections(IEndpointRouteBuilder app, ManagedReach reach, string prefix, AdminPermissions can)
+    private static void MapConnections(
+        IEndpointRouteBuilder app,
+        ManagedReach reach,
+        string prefix,
+        AdminPermissions can)
     {
         app.MapGetAndHead("/applications",
-            async ([FromServices] ManageConnections handler, CancellationToken ct) =>
-                TypedResults.Ok(await handler.ApplicationsAsync(reach, ct)))
+            async ([AsParameters] PageRequest page, [FromServices] ManageConnections handler, CancellationToken ct) =>
+                TypedResults.Ok(await handler.ApplicationsAsync(reach, page, ct)))
            .WithName($"List{prefix}Applications")
            .WithSummary("Lists the applications, each with its number of connections.")
            .RequireAuthorization(can.Read)
-           .Produces<IReadOnlyList<ApplicationItem>>();
+           .Produces<PagedResult<ApplicationItem>>()
+           .ProducesValidationProblem();
         app.MapGetAndHead("/connections",
             async ([AsParameters] PageRequest page, [FromQuery] string? clientId,
                    [FromServices] ManageConnections handler, CancellationToken ct) =>
@@ -95,7 +100,11 @@ internal static class AdminEndpoints
            .ProducesValidationProblem();
     }
 
-    private static void MapPersonalKeys(IEndpointRouteBuilder app, ManagedReach reach, string prefix, AdminPermissions can)
+    private static void MapPersonalKeys(
+        IEndpointRouteBuilder app,
+        ManagedReach reach,
+        string prefix,
+        AdminPermissions can)
     {
         app.MapGetAndHead("/personal-keys",
             async ([AsParameters] PageRequest page, [FromServices] ManagePersonalKeys handler, CancellationToken ct) =>
@@ -117,7 +126,11 @@ internal static class AdminEndpoints
            .RequireAuthorization(can.End);
     }
 
-    private static void MapSettings(IEndpointRouteBuilder app, ManagedReach reach, string prefix, AdminPermissions can)
+    private static void MapSettings(
+        IEndpointRouteBuilder app,
+        ManagedReach reach,
+        string prefix,
+        AdminPermissions can)
     {
         app.MapGetAndHead("/settings/mcp-clients",
             ([FromServices] ManageMcpClients handler) => TypedResults.Ok(handler.Read()))

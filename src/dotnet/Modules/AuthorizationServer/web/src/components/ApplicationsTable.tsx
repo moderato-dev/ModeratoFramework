@@ -1,8 +1,8 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import type { TableColumn } from '@moderato-dev/ui-contracts';
-import { Button, EmptyState, Table } from '@moderato-dev/ui-contracts/components';
-import { useQuery } from '@tanstack/react-query';
+import { Button, EmptyState, Pagination, Table } from '@moderato-dev/ui-contracts/components';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   authorizationServerQueries,
@@ -15,7 +15,11 @@ import { ConfirmDialog } from './ConfirmDialog.js';
 /** Per product: how many connections it has, and one button to end them all. */
 export function ApplicationsTable({ reach }: { reach: AdminReach }) {
   const { t } = useTranslation('authorization-server');
-  const { data } = useQuery(adminApi[reach].applications());
+  const [page, setPage] = useState(1);
+  const { data } = useQuery({
+    ...adminApi[reach].applications({ Page: page, PageSize: 100 }),
+    placeholderData: keepPreviousData,
+  });
   const canEnd = useCanEnd(reach);
   const [asked, setAsked] = useState<ApplicationItem | null>(null);
   const end = useApiMutation(adminApi[reach].endAll(), {
@@ -66,12 +70,15 @@ export function ApplicationsTable({ reach }: { reach: AdminReach }) {
         testId="applications"
         caption={t('applications.title')}
         columns={columns}
-        rows={data ?? []}
+        rows={data?.items ?? []}
         isLoading={!data}
         getRowId={(item) => item.clientId}
         selectionMode="none"
         emptyState={<EmptyState title={t('applications.empty')} />}
       />
+      {data && data.totalPages > 1 ? (
+        <Pagination {...data} testId="applications-pagination" onPageChange={setPage} />
+      ) : null}
       {asked ? (
         <ConfirmDialog
           title={t('connections.endAllNamed', { name: nameOf(asked) })}

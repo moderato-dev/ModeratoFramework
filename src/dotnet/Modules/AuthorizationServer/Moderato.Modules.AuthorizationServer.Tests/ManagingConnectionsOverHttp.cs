@@ -71,7 +71,7 @@ public sealed class ManagingConnectionsOverHttp(
             .Single(item => item.GetProperty("userName").GetString() == "emma");
         Assert.Contains(
             ConnectApp.ClientId,
-            (await JsonAsync(admin, "/applications")).EnumerateArray()
+            (await JsonAsync(admin, "/applications")).GetProperty("items").EnumerateArray()
                 .Select(application => application.GetProperty("clientId").GetString()));
 
         using var ended = await admin.SendJsonAsync(

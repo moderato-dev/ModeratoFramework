@@ -330,3 +330,136 @@ static Moderato.Modules.AuthorizationServer.PersonalKeyScope.OfUser(Moderato.Asp
 static Moderato.Modules.AuthorizationServer.PersonalKeyScope.Platform.get -> Moderato.Modules.AuthorizationServer.PersonalKeyScope!
 static Moderato.Modules.AuthorizationServer.PersonalKeyScope.operator !=(Moderato.Modules.AuthorizationServer.PersonalKeyScope? left, Moderato.Modules.AuthorizationServer.PersonalKeyScope? right) -> bool
 static Moderato.Modules.AuthorizationServer.PersonalKeyScope.operator ==(Moderato.Modules.AuthorizationServer.PersonalKeyScope? left, Moderato.Modules.AuthorizationServer.PersonalKeyScope? right) -> bool
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.ApplicationItem!
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.ApplicationItem() -> void
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.ClientId.get -> string!
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.ClientId.init -> void
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.Connections.get -> int
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.Connections.init -> void
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.DisplayName.get -> string?
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.DisplayName.init -> void
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.Equals(Moderato.Modules.AuthorizationServer.Management.ApplicationItem? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.IsVerified.get -> bool
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.IsVerified.init -> void
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.Kind.get -> Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.Management.ApplicationItem.Kind.init -> void
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest!
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.ChangeMcpClientSettingsRequest() -> void
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.Equals(Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.NamedClients.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.NamedClients.init -> void
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.Policy.get -> Moderato.Modules.AuthorizationServer.McpClientPolicy?
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.Policy.init -> void
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.VerifiedClients.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.VerifiedClients.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.ConnectionItem!
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ClientId.get -> string!
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ClientId.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ConnectedAt.get -> System.DateTimeOffset
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ConnectedAt.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ConnectionId.get -> System.Guid
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ConnectionId.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ConnectionItem() -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.DisplayName.get -> string?
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.DisplayName.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.Equals(Moderato.Modules.AuthorizationServer.Management.ConnectionItem? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.IsVerified.get -> bool
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.IsVerified.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.PermissionGroups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.PermissionGroups.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.TenantName.get -> string?
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.TenantName.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.UserId.get -> string!
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.UserId.init -> void
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.UserName.get -> string?
+Moderato.Modules.AuthorizationServer.Management.ConnectionItem.UserName.init -> void
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest!
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.ClientId.get -> string!
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.ClientId.init -> void
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.EndConnectionsRequest() -> void
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.Equals(Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.UserId.get -> string?
+Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.UserId.init -> void
+Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse
+Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse!
+Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.Ended.get -> int
+Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.Ended.init -> void
+Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.EndedConnectionsResponse() -> void
+Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.Equals(Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse!
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.Equals(Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.McpClientSettingsResponse() -> void
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.NamedClients.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.NamedClients.init -> void
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.NamedClientsOrigin.get -> Moderato.Contracts.SettingOrigin!
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.NamedClientsOrigin.init -> void
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.Policy.get -> Moderato.Modules.AuthorizationServer.McpClientPolicy
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.Policy.init -> void
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.PolicyOrigin.get -> Moderato.Contracts.SettingOrigin!
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.PolicyOrigin.init -> void
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.VerifiedClients.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.VerifiedClients.init -> void
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.VerifiedClientsOrigin.get -> Moderato.Contracts.SettingOrigin!
+Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.VerifiedClientsOrigin.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Equals(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.ExpiresAt.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.LastUsedAt.get -> System.DateTimeOffset?
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.LastUsedAt.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Name.get -> string!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Name.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.PermissionGroups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.PermissionGroups.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.PersonalKeyId.get -> System.Guid
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.PersonalKeyId.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.PersonalKeyItem() -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Prefix.get -> string!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Prefix.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.TenantNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.TenantNames.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserId.get -> string!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserId.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserName.get -> string?
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserName.init -> void
+override Moderato.Modules.AuthorizationServer.Management.ApplicationItem.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.ApplicationItem.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.ApplicationItem.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.Management.ConnectionItem.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.ConnectionItem.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.ConnectionItem.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.Management.ApplicationItem.operator !=(Moderato.Modules.AuthorizationServer.Management.ApplicationItem? left, Moderato.Modules.AuthorizationServer.Management.ApplicationItem? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.ApplicationItem.operator ==(Moderato.Modules.AuthorizationServer.Management.ApplicationItem? left, Moderato.Modules.AuthorizationServer.Management.ApplicationItem? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.operator !=(Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest? left, Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest.operator ==(Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest? left, Moderato.Modules.AuthorizationServer.Management.ChangeMcpClientSettingsRequest? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.ConnectionItem.operator !=(Moderato.Modules.AuthorizationServer.Management.ConnectionItem? left, Moderato.Modules.AuthorizationServer.Management.ConnectionItem? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.ConnectionItem.operator ==(Moderato.Modules.AuthorizationServer.Management.ConnectionItem? left, Moderato.Modules.AuthorizationServer.Management.ConnectionItem? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.operator !=(Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest? left, Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest.operator ==(Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest? left, Moderato.Modules.AuthorizationServer.Management.EndConnectionsRequest? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.operator !=(Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse? left, Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse.operator ==(Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse? left, Moderato.Modules.AuthorizationServer.Management.EndedConnectionsResponse? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.operator !=(Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? left, Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.operator ==(Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? left, Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.operator !=(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.operator ==(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? right) -> bool

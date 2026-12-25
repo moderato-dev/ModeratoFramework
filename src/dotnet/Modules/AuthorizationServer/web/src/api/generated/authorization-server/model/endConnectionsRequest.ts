@@ -5,8 +5,15 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * Whose connections of an application to end.
+ */
 export interface EndConnectionsRequest {
+  /** The client ID of the application. */
   clientId: string;
-  /** @nullable */
+  /**
+     * Only those of this user; empty: of every user the caller may manage.
+     * @nullable
+     */
   userId?: string | null;
 }

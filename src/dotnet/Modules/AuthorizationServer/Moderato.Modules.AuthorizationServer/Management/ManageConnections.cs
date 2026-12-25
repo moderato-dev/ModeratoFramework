@@ -14,7 +14,10 @@ internal sealed class ManageConnections(
 )
 {
     // A tenant sees the applications its users connected; what is registered is of the platform.
-    public async Task<IReadOnlyList<ApplicationItem>> ApplicationsAsync(ManagedReach reach, CancellationToken ct)
+    public async Task<PagedResult<ApplicationItem>> ApplicationsAsync(
+        ManagedReach reach,
+        PageRequest page,
+        CancellationToken ct)
     {
         var connected = (await connections.ListAsync(scopes.ConnectionsOf(reach), ct))
             .GroupBy(connection => connection.ClientId, StringComparer.Ordinal)
@@ -23,7 +26,13 @@ internal sealed class ManageConnections(
             ? (await applications.ListAsync(ct)).Select(
                 application => application.ToItem(connected.GetValueOrDefault(application.ClientId)?.Count ?? 0))
             : connected.Values.Select(ofClient => ofClient[0].ToApplicationItem(ofClient.Count));
-        return [.. items.OrderBy(item => item.DisplayName ?? item.ClientId, StringComparer.CurrentCultureIgnoreCase)];
+        ApplicationItem[] sorted =
+        [
+            .. items
+                .OrderBy(item => item.DisplayName ?? item.ClientId, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(item => item.ClientId, StringComparer.Ordinal),
+        ];
+        return ManagementMappings.PageOf(sorted, page);
     }
 
     public async Task<PagedResult<ConnectionItem>> ListAsync(

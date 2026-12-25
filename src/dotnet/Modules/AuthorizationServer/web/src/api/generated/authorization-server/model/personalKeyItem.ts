@@ -5,16 +5,32 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * A personal key; never its secret.
+ */
 export interface PersonalKeyItem {
+  /** The key to revoke it with. */
   personalKeyId: string;
+  /** The user it belongs to. */
   userId: string;
-  /** @nullable */
+  /**
+     * The name of the user, if known.
+     * @nullable
+     */
   userName: string | null;
+  /** The name the user gave it. */
   name: string;
+  /** The start of the secret, to recognise it. */
   prefix: string;
+  /** The permission groups it has. */
   permissionGroups: string[];
+  /** The tenants it works in. */
   tenantNames: string[];
+  /** When it stops working. */
   expiresAt: string;
-  /** @nullable */
+  /**
+     * When it last worked, a minute exact; empty when never.
+     * @nullable
+     */
   lastUsedAt: string | null;
 }

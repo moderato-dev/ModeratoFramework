@@ -5,6 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * What ending did.
+ */
 export interface EndedConnectionsResponse {
+  /** The number of connections that ended. */
   ended: number;
 }

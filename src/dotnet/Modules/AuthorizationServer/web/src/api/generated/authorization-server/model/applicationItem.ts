@@ -6,11 +6,21 @@
  */
 import type { ApplicationKind } from './applicationKind.js';
 
+/**
+ * An application, with the number of its connections.
+ */
 export interface ApplicationItem {
+  /** The client ID. */
   clientId: string;
-  /** @nullable */
+  /**
+     * The name the application gave itself, if any.
+     * @nullable
+     */
   displayName: string | null;
+  /** What kind of program it is. */
   kind: ApplicationKind;
+  /** Whether the app or its allow-list knows it; if not, its name proves nothing. */
   isVerified: boolean;
+  /** The number of working connections the caller may see. */
   connections: number;
 }

@@ -5,17 +5,35 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * An application that works as a user in a tenant.
+ */
 export interface ConnectionItem {
+  /** The key to end the connection with. */
   connectionId: string;
+  /** The user it belongs to. */
   userId: string;
-  /** @nullable */
+  /**
+     * The name of the user, if known.
+     * @nullable
+     */
   userName: string | null;
+  /** The client ID of the application. */
   clientId: string;
-  /** @nullable */
+  /**
+     * The name the application gave itself, if any.
+     * @nullable
+     */
   displayName: string | null;
+  /** Whether the app or its allow-list knows it; if not, its name proves nothing. */
   isVerified: boolean;
+  /** The permission groups it has. */
   permissionGroups: string[];
-  /** @nullable */
+  /**
+     * The tenant it works in; empty in an app without tenants.
+     * @nullable
+     */
   tenantName: string | null;
+  /** When the user connected it. */
   connectedAt: string;
 }

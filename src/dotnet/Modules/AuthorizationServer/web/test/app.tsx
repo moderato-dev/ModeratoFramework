@@ -102,7 +102,7 @@ export function backend({ keys = [key], isRefused = false } = {}) {
           : new Response(null, { status: 204 });
     }
     if (path.endsWith('/applications')) {
-      return Response.json(applications);
+      return pageOf(applications);
     }
     if (path.endsWith('/settings/mcp-clients')) {
       return Response.json(settings);

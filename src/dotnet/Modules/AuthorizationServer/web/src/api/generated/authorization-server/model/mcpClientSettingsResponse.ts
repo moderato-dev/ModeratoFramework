@@ -7,11 +7,20 @@
 import type { McpClientPolicy } from './mcpClientPolicy.js';
 import type { SettingOrigin } from './settingOrigin.js';
 
+/**
+ * Which AI products may connect, and where each value was set.
+ */
 export interface McpClientSettingsResponse {
+  /** Which products may connect. */
   policy: McpClientPolicy;
+  /** Where the policy was set. */
   policyOrigin: SettingOrigin;
+  /** The client IDs on the allow-list. */
   verifiedClients: string[];
+  /** Where the allow-list was set. */
   verifiedClientsOrigin: SettingOrigin;
+  /** With the policy for named products: which ones. */
   namedClients: string[];
+  /** Where the named products were set. */
   namedClientsOrigin: SettingOrigin;
 }

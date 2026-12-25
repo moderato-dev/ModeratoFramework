@@ -5,23 +5,27 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
-  ApplicationItem,
   ChangeMcpClientSettingsRequest,
   EndConnectionsRequest,
   EndedConnectionsResponse,
+  HeadListApplicationsParams,
   HeadListConnectionsParams,
   HeadListOwnConnectionsParams,
   HeadListOwnPersonalKeysParams,
   HeadListPersonalKeysParams,
+  HeadListPlatformApplicationsParams,
   HeadListPlatformConnectionsParams,
   HeadListPlatformPersonalKeysParams,
+  ListApplicationsParams,
   ListConnectionsParams,
   ListOwnConnectionsParams,
   ListOwnPersonalKeysParams,
   ListPersonalKeysParams,
+  ListPlatformApplicationsParams,
   ListPlatformConnectionsParams,
   ListPlatformPersonalKeysParams,
   McpClientSettingsResponse,
+  PagedResultOfApplicationItem,
   PagedResultOfConnectionItem,
   PagedResultOfPersonalKeyItem
 } from './model/index.js';
@@ -220,20 +224,27 @@ export const revokeOwnPersonalKey = async (personalKeyId: string, options?: Para
 );}
 
 
-export const getListPlatformApplicationsUrl = () => {
+export const getListPlatformApplicationsUrl = (params?: ListPlatformApplicationsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderato/authorization-server/platform/applications`
+  return stringifiedParams.length > 0 ? `/api/moderato/authorization-server/platform/applications?${stringifiedParams}` : `/api/moderato/authorization-server/platform/applications`
 }
 
 /**
  * @summary Lists the applications, each with its number of connections.
  */
-export const listPlatformApplications = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ApplicationItem[]> => {
+export const listPlatformApplications = async (params?: ListPlatformApplicationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfApplicationItem> => {
 
-  return apiFetch<ApplicationItem[]>(getListPlatformApplicationsUrl(),
+  return apiFetch<PagedResultOfApplicationItem>(getListPlatformApplicationsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -243,20 +254,27 @@ export const listPlatformApplications = async ( options?: Parameters<typeof apiF
 );}
 
 
-export const getHeadListPlatformApplicationsUrl = () => {
+export const getHeadListPlatformApplicationsUrl = (params?: HeadListPlatformApplicationsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderato/authorization-server/platform/applications`
+  return stringifiedParams.length > 0 ? `/api/moderato/authorization-server/platform/applications?${stringifiedParams}` : `/api/moderato/authorization-server/platform/applications`
 }
 
 /**
  * @summary Lists the applications, each with its number of connections.
  */
-export const headListPlatformApplications = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ApplicationItem[]> => {
+export const headListPlatformApplications = async (params?: HeadListPlatformApplicationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfApplicationItem> => {
 
-  return apiFetch<ApplicationItem[]>(getHeadListPlatformApplicationsUrl(),
+  return apiFetch<PagedResultOfApplicationItem>(getHeadListPlatformApplicationsUrl(params),
   {
     ...options,
     method: 'HEAD'
@@ -520,20 +538,27 @@ export const changePlatformMcpClientSettings = async (changeMcpClientSettingsReq
 );}
 
 
-export const getListApplicationsUrl = () => {
+export const getListApplicationsUrl = (params?: ListApplicationsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderato/authorization-server/applications`
+  return stringifiedParams.length > 0 ? `/api/moderato/authorization-server/applications?${stringifiedParams}` : `/api/moderato/authorization-server/applications`
 }
 
 /**
  * @summary Lists the applications, each with its number of connections.
  */
-export const listApplications = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ApplicationItem[]> => {
+export const listApplications = async (params?: ListApplicationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfApplicationItem> => {
 
-  return apiFetch<ApplicationItem[]>(getListApplicationsUrl(),
+  return apiFetch<PagedResultOfApplicationItem>(getListApplicationsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -543,20 +568,27 @@ export const listApplications = async ( options?: Parameters<typeof apiFetch>[1]
 );}
 
 
-export const getHeadListApplicationsUrl = () => {
+export const getHeadListApplicationsUrl = (params?: HeadListApplicationsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderato/authorization-server/applications`
+  return stringifiedParams.length > 0 ? `/api/moderato/authorization-server/applications?${stringifiedParams}` : `/api/moderato/authorization-server/applications`
 }
 
 /**
  * @summary Lists the applications, each with its number of connections.
  */
-export const headListApplications = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ApplicationItem[]> => {
+export const headListApplications = async (params?: HeadListApplicationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfApplicationItem> => {
 
-  return apiFetch<ApplicationItem[]>(getHeadListApplicationsUrl(),
+  return apiFetch<PagedResultOfApplicationItem>(getHeadListApplicationsUrl(params),
   {
     ...options,
     method: 'HEAD'

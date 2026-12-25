@@ -6,10 +6,19 @@
  */
 import type { McpClientPolicy } from './mcpClientPolicy.js';
 
+/**
+ * Which AI products may connect. A field that is null follows the level above again.
+ */
 export interface ChangeMcpClientSettingsRequest {
   policy?: null | McpClientPolicy;
-  /** @nullable */
+  /**
+     * The client IDs on the allow-list.
+     * @nullable
+     */
   verifiedClients?: string[] | null;
-  /** @nullable */
+  /**
+     * With the policy for named products: which ones.
+     * @nullable
+     */
   namedClients?: string[] | null;
 }

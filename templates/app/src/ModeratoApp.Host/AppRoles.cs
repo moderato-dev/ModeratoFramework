@@ -31,7 +31,7 @@ public static class AppRoles
                 [
                     .. IdentityPermissions.All,
 #if (tenantDb)
-                    // The name and contact of the own organisation; not the platform role, which has no tenant of its own.
+                    // The name and contact of the own organisation; not for the platform role: it has no tenant.
                     TenantsPermissions.ProfileRead,
                     TenantsPermissions.ProfileEdit,
 #endif

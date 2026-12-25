@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Auditing;
+using Moderato.EntityFrameworkCore.Auditing;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Localization;
 using Moderato.Messaging;
@@ -47,13 +48,17 @@ public sealed class AuthorizationServerModule : IFrameworkModule, IModuleWithEnd
         services.AddScoped<ManageConnections>();
         services.AddScoped<ManagePersonalKeys>();
         services.AddScoped<ManageMcpClients>();
-        if (settings.ConnectionNotice != NewConnectionNotice.Notification)
-            return;
-
-        services.AddNotificationType<ApplicationConnectedNotification>();
-        services.AddMessaging(ModuleName, m => m
-            .UseEntityFrameworkOutbox<AuthorizationServerDbContext>()
-            .UseNotifications<AuthorizationServerModule>());
+        var isTelling = settings.ConnectionNotice == NewConnectionNotice.Notification;
+        if (isTelling)
+            services.AddNotificationType<ApplicationConnectedNotification>();
+        services.AddMessaging(ModuleName, m =>
+        {
+            // Who connected, ended or revoked what is a security event; no row of this module is audited itself.
+            m.UseEntityFrameworkOutbox<AuthorizationServerDbContext>()
+                .UseEntityFrameworkAuditing<AuthorizationServerDbContext>(_ => { });
+            if (isTelling)
+                m.UseNotifications<AuthorizationServerModule>();
+        });
     }
 
     /// <inheritdoc />
