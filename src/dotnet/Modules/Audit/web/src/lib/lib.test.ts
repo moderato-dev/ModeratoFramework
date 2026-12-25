@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { auditTexts } from '../i18n.js';
 import { canReadAudit } from './auditRights.js';
@@ -32,16 +33,40 @@ describe('The link to a trace', () => {
   });
 });
 
-describe('The texts of the security events', () => {
-  it.each(['en', 'nl', 'fr', 'de'])('are those of the identity module (%s)', (language) => {
-    const read = (path: string) =>
-      JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as Record<string, unknown>;
-    const own = read(`../locales/${language}.json`);
-    const identity = read(
-      `../../../../Identity/Moderato.Modules.Identity/locales/${language}.json`,
+const dotnet = join(import.meta.dirname, '../../../../..');
+const languages = ['en', 'nl', 'fr', 'de'];
+const textsOf = (project: string, language: string) =>
+  JSON.parse(readFileSync(join(dotnet, project, 'locales', `${language}.json`), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+
+describe('The texts of the events of the framework', () => {
+  it.each(
+    ['Modules/Identity/Moderato.Modules.Identity', 'Moderato.EntityFrameworkCore.Files'].flatMap(
+      (project) => languages.map((language) => [project, language] as const),
+    ),
+  )('are those of %s (%s)', (project, language) => {
+    const own = textsOf('Modules/Audit/web/src', language);
+    const theirs = textsOf(project, language);
+    const keys = Object.keys(theirs).filter((key) => key.startsWith('audit.'));
+    expect(keys.map((key) => own[key])).toEqual(keys.map((key) => theirs[key]));
+  });
+
+  it.each(languages)('cover every key its packages record (%s)', (language) => {
+    const own = textsOf('Modules/Audit/web/src', language);
+    const keys = globSync('**/*.cs', {
+      cwd: dotnet,
+      exclude: (path) => /(^|\/)(web|bin|obj|[^/]*Tests)$/.test(path),
+    }).flatMap((file) =>
+      [
+        ...readFileSync(join(dotnet, file), 'utf8').matchAll(
+          /"(audit\.(?:files|identity|security|tenants)\.[a-z-]+)"/g,
+        ),
+      ].map(([, key]) => key ?? ''),
     );
-    const keys = Object.keys(identity).filter((key) => key.startsWith('audit.'));
-    expect(keys.map((key) => own[key])).toEqual(keys.map((key) => identity[key]));
+    expect(keys).toContain('audit.identity.role-assigned');
+    expect(keys.filter((key) => !(key in own))).toEqual([]);
   });
 });
 

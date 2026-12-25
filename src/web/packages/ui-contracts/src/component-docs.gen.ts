@@ -2668,6 +2668,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "behaviour": [
       "Shows `rows` in the given order: sorting, filtering and paging happen on the server, with `Pagination` below the table.",
       "No rows while a filter is active: a \"nothing matches\" text instead of `emptyState`.",
+      "Wider than its place, e.g. on a phone: the table scrolls sideways, the page does not.",
       "Loading without rows shows a spinner; loading with rows keeps them visible."
     ],
     "props": [
@@ -2895,7 +2896,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "Not modal: `main` and the panel are side by side and both stay usable; on a narrow screen the panel comes below.",
       "Modal: `main` is dimmed and a click outside the panel closes it.",
       "Controlled: Escape, the close button and a click outside only call `onOpenChange(false)`.",
-      "The focus goes into the panel when the user opens it and returns to where it was on closing. A not modal panel that is open from the start (a deep link) leaves the focus alone."
+      "The focus goes into the panel when the user opens it and returns on closing to where it was, or to the record chosen last. A not modal panel that is open from the start (a deep link) leaves the focus alone."
     ],
     "props": [
       {

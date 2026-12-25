@@ -148,6 +148,124 @@ export interface AuditMessages {
   'audit.security.tenant-suspended': NoParameters;
   /** Lifted the suspension of the tenant */
   'audit.security.tenant-resumed': NoParameters;
+  /** File uploaded */
+  'audit.files.uploaded': NoParameters;
+  /** File linked to {ownerType} {ownerId} */
+  'audit.files.picked-up': { ownerType: string | number | boolean | null; ownerId: string | number | boolean | null };
+  /** File deleted */
+  'audit.files.deleted': NoParameters;
+  /** File downloaded */
+  'audit.files.downloaded': NoParameters;
+  /** File refused: it holds malware */
+  'audit.files.infected': NoParameters;
+  /** The check of a file did not finish */
+  'audit.files.scan-failed': NoParameters;
+  /** Created a role */
+  'audit.identity.role-created': NoParameters;
+  /** Copied a role */
+  'audit.identity.role-copied': NoParameters;
+  /** Changed a role */
+  'audit.identity.role-edited': NoParameters;
+  /** Deleted a role */
+  'audit.identity.role-deleted': NoParameters;
+  /** Blocked a role */
+  'audit.identity.role-disabled': NoParameters;
+  /** Unblocked a role */
+  'audit.identity.role-enabled': NoParameters;
+  /** Made a role the default for new users */
+  'audit.identity.role-made-default': NoParameters;
+  /** Made a role no longer a default for new users */
+  'audit.identity.role-made-not-default': NoParameters;
+  /** Gave a user a role */
+  'audit.identity.role-assigned': NoParameters;
+  /** Took a role away from a user */
+  'audit.identity.role-removed': NoParameters;
+  /** Blocked a user */
+  'audit.identity.user-disabled': NoParameters;
+  /** Unblocked a user */
+  'audit.identity.user-enabled': NoParameters;
+  /** Created a tenant */
+  'audit.tenants.created': NoParameters;
+  /** Renamed a tenant */
+  'audit.tenants.renamed': NoParameters;
+  /** Suspended the tenant */
+  'audit.tenants.suspended': NoParameters;
+  /** Lifted the suspension of the tenant */
+  'audit.tenants.resumed': NoParameters;
+  /** Released an old short name of a tenant */
+  'audit.tenants.slug-released': NoParameters;
+  /** Blocked a user of the tenant */
+  'audit.tenants.user-disabled': NoParameters;
+  /** Unblocked a user of the tenant */
+  'audit.tenants.user-enabled': NoParameters;
+  /** File */
+  'audit.entity.file': NoParameters;
+  /** User */
+  'audit.entity.user': NoParameters;
+  /** Role */
+  'audit.entity.role': NoParameters;
+  /** Role of user */
+  'audit.entity.role-assignment': NoParameters;
+  /** Tenant administrator */
+  'audit.entity.named-tenant-admin': NoParameters;
+  /** Tenant */
+  'audit.entity.tenant': NoParameters;
+  /** Short name of tenant */
+  'audit.entity.tenant-slug': NoParameters;
+  /** Code */
+  'audit.field.role.key': NoParameters;
+  /** Name */
+  'audit.field.role.name': NoParameters;
+  /** Description */
+  'audit.field.role.description': NoParameters;
+  /** Permissions */
+  'audit.field.role.permissions': NoParameters;
+  /** Blocked */
+  'audit.field.role.isDisabled': NoParameters;
+  /** Default for new users */
+  'audit.field.role.isDefault': NoParameters;
+  /** User ID */
+  'audit.field.role-assignment.userId': NoParameters;
+  /** Role */
+  'audit.field.role-assignment.role': NoParameters;
+  /** Unit ID */
+  'audit.field.role-assignment.unitId': NoParameters;
+  /** Email */
+  'audit.field.named-tenant-admin.email': NoParameters;
+  /** Name */
+  'audit.field.tenant.name': NoParameters;
+  /** Short name */
+  'audit.field.tenant.slug': NoParameters;
+  /** Status */
+  'audit.field.tenant.status': NoParameters;
+  /** Short name */
+  'audit.field.tenant-slug.slug': NoParameters;
+  /** Tenant ID */
+  'audit.field.tenant-slug.tenantId': NoParameters;
+  /** Free from */
+  'audit.field.tenant-slug.freeFrom': NoParameters;
+  /** Name */
+  'audit.field.user.displayName': NoParameters;
+  /** User name */
+  'audit.field.user.userName': NoParameters;
+  /** Email */
+  'audit.field.user.email': NoParameters;
+  /** Email confirmed */
+  'audit.field.user.emailConfirmed': NoParameters;
+  /** Phone number */
+  'audit.field.user.phoneNumber': NoParameters;
+  /** Phone number confirmed */
+  'audit.field.user.phoneNumberConfirmed': NoParameters;
+  /** Password */
+  'audit.field.user.passwordHash': NoParameters;
+  /** Active */
+  'audit.field.user.isEnabled': NoParameters;
+  /** Sign-in in two steps */
+  'audit.field.user.twoFactorEnabled': NoParameters;
+  /** Can be locked out */
+  'audit.field.user.lockoutEnabled': NoParameters;
+  /** Locked out until */
+  'audit.field.user.lockoutEnd': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {
