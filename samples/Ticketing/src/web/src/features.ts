@@ -1,6 +1,16 @@
 import type { NamespaceDefinition } from '@moderato-dev/i18n';
 import { auditFeature, auditMessages, auditTexts } from '@moderato-dev/module-audit';
 import {
+  applicationsAdminPart,
+  applicationsFeature,
+  applicationsMessages,
+  connectedApplicationsSection,
+  mcpClientsSettingsSection,
+  platformApplicationsFeature,
+  platformMcpClientsSettingsSection,
+} from '@moderato-dev/module-authorization-server';
+import {
+  accountPage,
   identityFeature,
   identityMessages,
   rolesAdminPart,
@@ -28,25 +38,34 @@ export const features = [
   bookingFeature,
   backofficeFeature,
   tenantsFeature,
+  platformApplicationsFeature,
   identityFeature,
+  applicationsFeature,
+  accountPage([connectedApplicationsSection]),
   auditFeature,
-  tenantSettings([organisationSettingsSection, orderSettingsSection]),
+  tenantSettings([organisationSettingsSection, orderSettingsSection, mcpClientsSettingsSection]),
   // One place for the admin of an organisation: the screens above, by what the admin may open.
   adminArea([
     usersAdminPart,
     rolesAdminPart,
+    applicationsAdminPart,
     {
       id: 'settings',
       label: 'Settings',
       labelKey: 'admin.settings.title',
       namespace: 'app',
-      description: { label: 'Name, contact and orders of the organisation.', labelKey: 'admin.settings.description' },
+      description: {
+        label: 'Name, contact and orders of the organisation.',
+        labelKey: 'admin.settings.description',
+      },
       to: '/settings',
       permission: (granted) =>
-        granted.has('tenants.profile.read') || granted.has('reservations.settings.manage-tenant'),
+        granted.has('tenants.profile.read') ||
+        granted.has('reservations.settings.manage-tenant') ||
+        granted.has('authorization-server.settings.manage-tenant'),
     },
   ]),
-  platformSettings([platformOrderSettingsSection]),
+  platformSettings([platformOrderSettingsSection, platformMcpClientsSettingsSection]),
 ] as const;
 
 export const featureMessages: NamespaceDefinition[] = [
@@ -55,6 +74,7 @@ export const featureMessages: NamespaceDefinition[] = [
   backofficeMessages,
   tenantsMessages,
   identityMessages,
+  applicationsMessages,
   auditMessages,
   auditTexts(import.meta.glob('../../*/*.Domain.Shared/locales/*.json', { import: 'default' })),
 ];

@@ -188,7 +188,7 @@ public sealed class MailDelivery(
             ReplyToName = sender.ReplyTo?.DisplayName,
             Html = content.Html,
             ListUnsubscribe = registration is { Kind: MailKind.Notification, IsRequired: false }
-                ? unsubscribe?.Create(recipient, mail.Template, mail.TenantId)
+                ? unsubscribe?.Create(recipient, mail.Template, mail.TenantId, mail.Topic)
                 : null,
             Attachments = await OpenAttachmentsAsync(mail, cancellationToken).ConfigureAwait(false),
         };

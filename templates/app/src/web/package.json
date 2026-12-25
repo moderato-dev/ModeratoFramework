@@ -24,6 +24,9 @@
 //#if (bff)
     "@moderato-dev/module-audit": "MODERATO_VERSION",
 //#endif
+//#if (aiClients)
+    "@moderato-dev/module-authorization-server": "MODERATO_VERSION",
+//#endif
 //#if (userScreens)
     "@moderato-dev/module-identity": "MODERATO_VERSION",
 //#endif

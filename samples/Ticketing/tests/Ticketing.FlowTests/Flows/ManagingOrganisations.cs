@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Moderato.Modules.AuthorizationServer;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Testing.Integration;
@@ -28,6 +29,7 @@ public sealed class ManagingOrganisations(
         string[] expected =
         [
             .. TenantsPermissions.Platform,
+            .. AuthorizationServerPermissions.Platform,
             ReservationsPermissions.SettingsManagePlatform,
             IdentityPermissions.UsersRead,
             IdentityPermissions.UsersDisable,

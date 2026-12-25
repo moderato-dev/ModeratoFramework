@@ -1,16 +1,11 @@
 import { defineFeature, type AdminPart } from '@moderato-dev/shell';
+import { accountPage } from './accountPage.js';
 import { getUserAccess } from './api/generated/identity/index.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
-import {
-  accountRoute,
-  newRoleRoute,
-  roleRoute,
-  rolesRoute,
-  userRoute,
-  usersRoute,
-} from './routes.js';
+import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
 
+export { accountPage } from './accountPage.js';
 export { identityMessages } from './i18n.js';
 
 /** For `adminArea([...])`: the users of the tenant, or of the unit the admin is in. */
@@ -61,11 +56,5 @@ export const identityFeature = defineFeature({
   ],
 });
 
-/** The own account of every user: `/my-account` (`/account` is the sign-in bundle). Only for an app that has `AddAccountPage` on the server. */
-export const accountFeature = defineFeature({
-  id: 'identity-account',
-  routes: [accountRoute],
-  navigation: [
-    { label: 'Account', labelKey: 'account.title', namespace: 'identity', to: '/my-account' },
-  ],
-});
+/** The own account without sections of other modules: `accountPage([])`. */
+export const accountFeature = accountPage([]);

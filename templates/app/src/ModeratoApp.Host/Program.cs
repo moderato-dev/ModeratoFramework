@@ -114,7 +114,9 @@ builder.AddAuthorizationServerModule(server => server
         mcp.Policy = McpClientPolicy.VerifiedOnly;
         mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
     })
-    .UseConsentMemory(ConsentMemory.AlwaysAsk));
+    .UseConsentMemory(ConsentMemory.AlwaysAsk)
+    // With notifications in the app: NewConnectionNotice.Notification.
+    .UseNewConnectionNotice(NewConnectionNotice.None));
 builder.AddModeratoMcp();
 #endif
 #endif

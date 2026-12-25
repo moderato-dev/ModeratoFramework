@@ -11,6 +11,8 @@
   "nav./backoffice/performances": "Voorstellingen beheren",
   "nav./backoffice/discount-codes": "Kortingscodes",
   "nav./backoffice/payments": "Betalingen",
+  "nav./applications": "AI-producten",
+  "nav./platform-applications": "AI-producten van alle organisaties",
   "nav./audit": "Auditlog",
   "nav./admin": "Beheer",
   "nav./settings": "Instellingen",

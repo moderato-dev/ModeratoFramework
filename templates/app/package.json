@@ -48,6 +48,9 @@
 //#if (bff)
       "@moderato-dev/module-audit": "file:LOCAL_JS_PATH/moderato-dev-module-audit-MODERATO_VERSION.tgz",
 //#endif
+//#if (aiClients)
+      "@moderato-dev/module-authorization-server": "file:LOCAL_JS_PATH/moderato-dev-module-authorization-server-MODERATO_VERSION.tgz",
+//#endif
 //#if (userScreens)
       "@moderato-dev/module-identity": "file:LOCAL_JS_PATH/moderato-dev-module-identity-MODERATO_VERSION.tgz",
 //#endif

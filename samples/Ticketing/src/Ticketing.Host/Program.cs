@@ -32,6 +32,7 @@ builder.AddIdentityModule(identity => identity
         HostSettings.IdentityConnectionStringName,
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant()
+    .AddAccountPage()
     .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
 builder.AddModeratoIdentity(identity => identity.AddAppRoles());
 // AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.
@@ -45,7 +46,8 @@ builder.AddAuthorizationServerModule(server => server
         mcp.Policy = McpClientPolicy.VerifiedOnly;
         mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
     })
-    .UseConsentMemory(ConsentMemory.AlwaysAsk));
+    .UseConsentMemory(ConsentMemory.AlwaysAsk)
+    .UseNewConnectionNotice(NewConnectionNotice.None));
 builder.AddModeratoMcp();
 builder.AddModeratoFrontend();
 // Shared with tools/FakePsp, which signs the webhooks with it: generated in Development (user secrets).

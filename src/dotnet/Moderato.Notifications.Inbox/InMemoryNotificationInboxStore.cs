@@ -15,6 +15,10 @@ public sealed class InMemoryNotificationInboxStore : INotificationInboxStore
     }
 
     /// <inheritdoc />
+    public Task<InboxItem?> GetAsync(string userId, Guid? tenantId, Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Of(userId, tenantId).FirstOrDefault(i => i.Id == id));
+
+    /// <inheritdoc />
     public Task<InboxPage> ListAsync(InboxQuery query, CancellationToken cancellationToken)
     {
         var rows = Of(query.UserId, query.TenantId)

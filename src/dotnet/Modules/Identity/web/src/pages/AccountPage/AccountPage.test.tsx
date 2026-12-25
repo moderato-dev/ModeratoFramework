@@ -86,6 +86,17 @@ describe('The own account', () => {
     expect(await screen.findByTestId('sessions')).toHaveTextContent('Chrome, Linux');
   });
 
+  it('shows the cards of other modules after its own', async () => {
+    render((await renderAt('/my-account', { fetch: backend().fetch })).element);
+
+    const card = await screen.findByTestId('other-card');
+
+    expect(
+      screen.getByTestId('sessions').compareDocumentPosition(card) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('saves a changed profile with the version it read', async () => {
     const { fetch, calls } = backend();
     render((await renderAt('/my-account', { fetch })).element);

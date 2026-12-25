@@ -659,6 +659,638 @@
         }
       }
     },
+    "/api/moderato/tenants/current": {
+      "get": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Reads the name and contact of the tenant the request works in.",
+        "operationId": "GetOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsTenantProfileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Reads the name and contact of the tenant the request works in.",
+        "operationId": "HeadOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsTenantProfileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Tenants"
+        ],
+        "summary": "Changes the name and contact of the tenant the request works in (If-Match required).",
+        "operationId": "ChangeOwnTenantProfile",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantsChangeTenantProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantsTenantProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The profile and the ways to sign in of the signed-in user.",
+        "operationId": "GetOwnAccount",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityOwnAccountResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The profile and the ways to sign in of the signed-in user.",
+        "operationId": "HeadOwnAccount",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityOwnAccountResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified",
+            "headers": {
+              "ETag": {
+                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/profile": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes the profile of the signed-in user (If-Match required).",
+        "operationId": "SaveOwnProfile",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentitySaveOwnProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityOwnAccountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/password": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes the password of the signed-in user, which ends every session, also this one.",
+        "operationId": "ChangeOwnPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityChangeOwnPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/sessions": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "operationId": "ListOwnSessions",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityPagedResultOfUserSessionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "operationId": "HeadListOwnSessions",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityPagedResultOfUserSessionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Signs the user out everywhere, this session included.",
+        "operationId": "EndOwnSessions",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/sessions/{sessionId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Ends one own session.",
+        "operationId": "EndOwnSession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/moderato/identity/users": {
       "query": {
         "tags": [
@@ -2190,6 +2822,1358 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/connections": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the applications that work as the signed-in user, newest first.",
+        "operationId": "ListOwnConnections",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfConnectionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the applications that work as the signed-in user, newest first.",
+        "operationId": "HeadListOwnConnections",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfConnectionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/connections/{connectionId}": {
+      "delete": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Ends an own connection: the application loses its access at once.",
+        "operationId": "EndOwnConnection",
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/personal-keys": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the own personal keys that work, newest first; never a secret.",
+        "operationId": "ListOwnPersonalKeys",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfPersonalKeyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the own personal keys that work, newest first; never a secret.",
+        "operationId": "HeadListOwnPersonalKeys",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfPersonalKeyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/personal-keys/{personalKeyId}": {
+      "delete": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Stops an own personal key for good.",
+        "operationId": "RevokeOwnPersonalKey",
+        "parameters": [
+          {
+            "name": "personalKeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/applications": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the applications, each with its number of connections.",
+        "operationId": "ListPlatformApplications",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfApplicationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the applications, each with its number of connections.",
+        "operationId": "HeadListPlatformApplications",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfApplicationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/connections": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists which application works as which user, newest first; of one application or of all.",
+        "operationId": "ListPlatformConnections",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          },
+          {
+            "name": "clientId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfConnectionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists which application works as which user, newest first; of one application or of all.",
+        "operationId": "HeadListPlatformConnections",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          },
+          {
+            "name": "clientId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfConnectionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/connections/{connectionId}": {
+      "delete": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Ends a connection: the application loses its access at once.",
+        "operationId": "EndPlatformConnection",
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/connections/end": {
+      "post": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Ends every connection of an application, of one user or of all.",
+        "operationId": "EndPlatformConnections",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationServerEndConnectionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerEndedConnectionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/personal-keys": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "operationId": "ListPlatformPersonalKeys",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfPersonalKeyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "operationId": "HeadListPlatformPersonalKeys",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfPersonalKeyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/personal-keys/{personalKeyId}": {
+      "delete": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Stops a personal key for good.",
+        "operationId": "RevokePlatformPersonalKey",
+        "parameters": [
+          {
+            "name": "personalKeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/platform/settings/mcp-clients": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Reads which AI products may connect.",
+        "operationId": "GetPlatformMcpClientSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerMcpClientSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Reads which AI products may connect.",
+        "operationId": "HeadPlatformMcpClientSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerMcpClientSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Changes which AI products may connect; an empty field follows the level above.",
+        "operationId": "ChangePlatformMcpClientSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationServerChangeMcpClientSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/applications": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the applications, each with its number of connections.",
+        "operationId": "ListApplications",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfApplicationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the applications, each with its number of connections.",
+        "operationId": "HeadListApplications",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfApplicationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/connections": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists which application works as which user, newest first; of one application or of all.",
+        "operationId": "ListConnections",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          },
+          {
+            "name": "clientId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfConnectionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists which application works as which user, newest first; of one application or of all.",
+        "operationId": "HeadListConnections",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          },
+          {
+            "name": "clientId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfConnectionItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/connections/{connectionId}": {
+      "delete": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Ends a connection: the application loses its access at once.",
+        "operationId": "EndConnection",
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/connections/end": {
+      "post": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Ends every connection of an application, of one user or of all.",
+        "operationId": "EndConnections",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationServerEndConnectionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerEndedConnectionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/personal-keys": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "operationId": "ListPersonalKeys",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfPersonalKeyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "operationId": "HeadListPersonalKeys",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPagedResultOfPersonalKeyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/personal-keys/{personalKeyId}": {
+      "delete": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Stops a personal key for good.",
+        "operationId": "RevokePersonalKey",
+        "parameters": [
+          {
+            "name": "personalKeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/settings/mcp-clients": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Reads which AI products may connect.",
+        "operationId": "GetMcpClientSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerMcpClientSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Reads which AI products may connect.",
+        "operationId": "HeadMcpClientSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerMcpClientSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Changes which AI products may connect; an empty field follows the level above.",
+        "operationId": "ChangeMcpClientSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationServerChangeMcpClientSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5030,214 +7014,6 @@
           }
         }
       }
-    },
-    "/api/moderato/tenants/current": {
-      "get": {
-        "tags": [
-          "Tenants"
-        ],
-        "summary": "Reads the name and contact of the tenant the request works in.",
-        "operationId": "GetOwnTenantProfile",
-        "parameters": [
-          {
-            "name": "If-None-Match",
-            "in": "header",
-            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "headers": {
-              "ETag": {
-                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TenantProfileResponse"
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not Modified",
-            "headers": {
-              "ETag": {
-                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "head": {
-        "tags": [
-          "Tenants"
-        ],
-        "summary": "Reads the name and contact of the tenant the request works in.",
-        "operationId": "HeadOwnTenantProfile",
-        "parameters": [
-          {
-            "name": "If-None-Match",
-            "in": "header",
-            "description": "The ETag of the version the client has. Unchanged: 304 without a body.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "headers": {
-              "ETag": {
-                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TenantProfileResponse"
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not Modified",
-            "headers": {
-              "ETag": {
-                "description": "The version of the resource as a strong ETag. Send it back as If-None-Match to get 304 while unchanged, or as If-Match to update.",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Tenants"
-        ],
-        "summary": "Changes the name and contact of the tenant the request works in (If-Match required).",
-        "operationId": "ChangeOwnTenantProfile",
-        "parameters": [
-          {
-            "name": "If-Match",
-            "in": "header",
-            "description": "The ETag of the version the change is based on, as read with GET. Missing: 428. Not one version ETag: 400. Another version: 412.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeTenantProfileRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TenantProfileResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "412": {
-            "description": "Precondition Failed",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "428": {
-            "description": "Precondition Required",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -6021,6 +7797,586 @@
           }
         },
         "description": "An AuditValue on the wire: its kind and its value as invariant text, so every kind round-trips exactly."
+      },
+      "AuthorizationServerApplicationItem": {
+        "required": [
+          "clientId",
+          "displayName",
+          "kind",
+          "isVerified",
+          "connections"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "examples": [
+              "reporting"
+            ],
+            "type": "string",
+            "description": "The client ID."
+          },
+          "displayName": {
+            "examples": [
+              "Reporting"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name the application gave itself, if any."
+          },
+          "kind": {
+            "description": "What kind of program it is.",
+            "examples": [
+              "ApiClient"
+            ],
+            "$ref": "#/components/schemas/AuthorizationServerApplicationKind"
+          },
+          "isVerified": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the app or its allow-list knows it; if not, its name proves nothing."
+          },
+          "connections": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "The number of working connections the caller may see.",
+            "format": "int32"
+          }
+        },
+        "description": "An application, with the number of its connections."
+      },
+      "AuthorizationServerApplicationKind": {
+        "enum": [
+          "WebApplication",
+          "McpClient",
+          "ApiClient",
+          "PersonalKey"
+        ],
+        "description": "What kind of application calls the app; it decides the channel the audit records."
+      },
+      "AuthorizationServerChangeMcpClientSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Which products may connect.",
+                "examples": [
+                  "VerifiedOnly"
+                ],
+                "$ref": "#/components/schemas/AuthorizationServerMcpClientPolicy"
+              }
+            ]
+          },
+          "verifiedClients": {
+            "examples": [
+              [
+                "https://claude.ai/oauth/claude-code-client-metadata"
+              ]
+            ],
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The client IDs on the allow-list."
+          },
+          "namedClients": {
+            "examples": [
+              [
+                "https://claude.ai/oauth/claude-code-client-metadata"
+              ]
+            ],
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "With the policy for named products: which ones."
+          }
+        },
+        "description": "Which AI products may connect. A field that is null follows the level above again."
+      },
+      "AuthorizationServerConnectionItem": {
+        "required": [
+          "connectionId",
+          "userId",
+          "userName",
+          "clientId",
+          "displayName",
+          "isVerified",
+          "permissionGroups",
+          "tenantName",
+          "connectedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "connectionId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The key to end the connection with.",
+            "format": "uuid"
+          },
+          "userId": {
+            "examples": [
+              "0193a6f2-1111-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The user it belongs to."
+          },
+          "userName": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the user, if known."
+          },
+          "clientId": {
+            "examples": [
+              "reporting"
+            ],
+            "type": "string",
+            "description": "The client ID of the application."
+          },
+          "displayName": {
+            "examples": [
+              "Reporting"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name the application gave itself, if any."
+          },
+          "isVerified": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the app or its allow-list knows it; if not, its name proves nothing."
+          },
+          "permissionGroups": {
+            "examples": [
+              [
+                "read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission groups it has."
+          },
+          "tenantName": {
+            "examples": [
+              "Acme"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The tenant it works in; empty in an app without tenants."
+          },
+          "connectedAt": {
+            "examples": [
+              "2026-12-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the user connected it.",
+            "format": "date-time"
+          }
+        },
+        "description": "An application that works as a user in a tenant."
+      },
+      "AuthorizationServerEndConnectionsRequest": {
+        "required": [
+          "clientId"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "examples": [
+              "reporting"
+            ],
+            "type": "string",
+            "description": "The client ID of the application."
+          },
+          "userId": {
+            "examples": [
+              "0193a6f2-1111-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only those of this user; empty: of every user the caller may manage."
+          }
+        },
+        "description": "Whose connections of an application to end."
+      },
+      "AuthorizationServerEndedConnectionsResponse": {
+        "required": [
+          "ended"
+        ],
+        "type": "object",
+        "properties": {
+          "ended": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The number of connections that ended.",
+            "format": "int32"
+          }
+        },
+        "description": "What ending did."
+      },
+      "AuthorizationServerMcpClientPolicy": {
+        "enum": [
+          "None",
+          "NamedProducts",
+          "VerifiedOnly",
+          "All"
+        ],
+        "description": "Which MCP clients may connect."
+      },
+      "AuthorizationServerMcpClientSettingsResponse": {
+        "required": [
+          "policy",
+          "policyOrigin",
+          "verifiedClients",
+          "verifiedClientsOrigin",
+          "namedClients",
+          "namedClientsOrigin"
+        ],
+        "type": "object",
+        "properties": {
+          "policy": {
+            "description": "Which products may connect.",
+            "examples": [
+              "VerifiedOnly"
+            ],
+            "$ref": "#/components/schemas/AuthorizationServerMcpClientPolicy"
+          },
+          "policyOrigin": {
+            "description": "Where the policy was set.",
+            "$ref": "#/components/schemas/SettingOrigin"
+          },
+          "verifiedClients": {
+            "examples": [
+              [
+                "https://claude.ai/oauth/claude-code-client-metadata"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The client IDs on the allow-list."
+          },
+          "verifiedClientsOrigin": {
+            "description": "Where the allow-list was set.",
+            "$ref": "#/components/schemas/SettingOrigin"
+          },
+          "namedClients": {
+            "examples": [
+              [
+                "https://claude.ai/oauth/claude-code-client-metadata"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "With the policy for named products: which ones."
+          },
+          "namedClientsOrigin": {
+            "description": "Where the named products were set.",
+            "$ref": "#/components/schemas/SettingOrigin"
+          }
+        },
+        "description": "Which AI products may connect, and where each value was set."
+      },
+      "AuthorizationServerPagedResultOfApplicationItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationServerApplicationItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "AuthorizationServerPagedResultOfConnectionItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationServerConnectionItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "AuthorizationServerPagedResultOfPersonalKeyItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationServerPersonalKeyItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
+      },
+      "AuthorizationServerPersonalKeyItem": {
+        "required": [
+          "personalKeyId",
+          "userId",
+          "userName",
+          "name",
+          "prefix",
+          "permissionGroups",
+          "tenantNames",
+          "expiresAt",
+          "lastUsedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "personalKeyId": {
+            "examples": [
+              "0193a6f2-2222-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The key to revoke it with.",
+            "format": "uuid"
+          },
+          "userId": {
+            "examples": [
+              "0193a6f2-1111-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The user it belongs to."
+          },
+          "userName": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the user, if known."
+          },
+          "name": {
+            "examples": [
+              "Factory"
+            ],
+            "type": "string",
+            "description": "The name the user gave it."
+          },
+          "prefix": {
+            "examples": [
+              "mod_pk_ab"
+            ],
+            "type": "string",
+            "description": "The start of the secret, to recognise it."
+          },
+          "permissionGroups": {
+            "examples": [
+              [
+                "read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission groups it has."
+          },
+          "tenantNames": {
+            "examples": [
+              [
+                "Acme"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The tenants it works in."
+          },
+          "expiresAt": {
+            "examples": [
+              "2027-12-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it stops working.",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "examples": [
+              "2026-12-02T16:05:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it last worked, a minute exact; empty when never.",
+            "format": "date-time"
+          }
+        },
+        "description": "A personal key; never its secret."
       },
       "CatalogChangeHallLayoutRequest": {
         "required": [
@@ -7050,6 +9406,30 @@
         },
         "description": "A role the caller may give."
       },
+      "IdentityChangeOwnPasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "examples": [
+              "Correct-horse-9"
+            ],
+            "type": "string",
+            "description": "The password until now."
+          },
+          "newPassword": {
+            "examples": [
+              "Battery-staple-9"
+            ],
+            "type": "string",
+            "description": "The new password."
+          }
+        },
+        "description": "Chooses another password."
+      },
       "IdentityDefaultRolePreviewResponse": {
         "required": [
           "users"
@@ -7202,6 +9582,310 @@
           }
         },
         "description": "A new one-time password. It is shown this once: the app keeps only its hash."
+      },
+      "IdentityOwnAccountResponse": {
+        "required": [
+          "name",
+          "isNameReadOnly",
+          "isEmailVerified",
+          "languages",
+          "fields",
+          "hasAvatars",
+          "logins",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string",
+            "description": "The name shown in the app."
+          },
+          "isNameReadOnly": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "The name comes from the identity provider: it cannot be changed here."
+          },
+          "email": {
+            "examples": [
+              "ada@contoso.example"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The e-mail address, if known; it cannot be changed here."
+          },
+          "isEmailVerified": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether somebody confirmed that the address belongs to this person."
+          },
+          "language": {
+            "examples": [
+              "nl"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The language of the app for this user; empty: the browser's."
+          },
+          "languages": {
+            "examples": [
+              [
+                "en",
+                "nl"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The languages the app has."
+          },
+          "timeZone": {
+            "examples": [
+              "Europe/Brussels"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The time zone of this user (IANA) for what the app sends; empty: not chosen."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityOwnProfileField"
+            },
+            "description": "The app's own fields, in the order of the code."
+          },
+          "hasAvatars": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "The app has avatars."
+          },
+          "avatar": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The avatar; empty: none.",
+                "$ref": "#/components/schemas/IdentityOwnAvatar"
+              }
+            ]
+          },
+          "logins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityOwnLogin"
+            },
+            "description": "The ways this user signs in with an account somewhere else."
+          },
+          "password": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The rules of a new password; empty: this user signs in without a password.",
+                "$ref": "#/components/schemas/IdentityOwnPasswordRules"
+              }
+            ]
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version to send as `If-Match`; 0 before the first change.",
+            "format": "int64"
+          }
+        },
+        "description": "The account of the signed-in user, for the account page."
+      },
+      "IdentityOwnAvatar": {
+        "required": [
+          "fileId"
+        ],
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "examples": [
+              "0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d4a"
+            ],
+            "type": "string",
+            "description": "The file; another one after every change.",
+            "format": "uuid"
+          },
+          "fileName": {
+            "examples": [
+              "ada.png"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the file; empty: the image is still being stored, ask again in a moment."
+          },
+          "size": {
+            "examples": [
+              48213
+            ],
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The size in bytes; empty: the image is still being stored.",
+            "format": "int64"
+          }
+        },
+        "description": "The avatar of the signed-in user; the image is at `GET /account/avatar`."
+      },
+      "IdentityOwnLogin": {
+        "required": [
+          "scheme"
+        ],
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "examples": [
+              "oidc"
+            ],
+            "type": "string",
+            "description": "The sign-in scheme."
+          },
+          "name": {
+            "examples": [
+              "Contoso"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the provider, if it has one."
+          }
+        },
+        "description": "An account somewhere else that signs this user in."
+      },
+      "IdentityOwnPasswordRules": {
+        "required": [
+          "minLength",
+          "minUniqueCharacters",
+          "isDigitRequired",
+          "isLowercaseRequired",
+          "isUppercaseRequired",
+          "isSymbolRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "minLength": {
+            "examples": [
+              12
+            ],
+            "type": "integer",
+            "description": "The fewest characters.",
+            "format": "int32"
+          },
+          "minUniqueCharacters": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The fewest different characters.",
+            "format": "int32"
+          },
+          "isDigitRequired": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "At least one digit."
+          },
+          "isLowercaseRequired": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "At least one lowercase letter."
+          },
+          "isUppercaseRequired": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "At least one capital letter."
+          },
+          "isSymbolRequired": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "At least one symbol."
+          }
+        },
+        "description": "What a new password must have."
+      },
+      "IdentityOwnProfileField": {
+        "required": [
+          "key",
+          "label",
+          "maxLength",
+          "isRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "examples": [
+              "jobTitle"
+            ],
+            "type": "string",
+            "description": "The key of the field."
+          },
+          "label": {
+            "examples": [
+              "Job title"
+            ],
+            "type": "string",
+            "description": "The label in the base language; a translation has the key `profile.&lt;key&gt;`."
+          },
+          "maxLength": {
+            "examples": [
+              100
+            ],
+            "type": "integer",
+            "description": "The most characters.",
+            "format": "int32"
+          },
+          "isRequired": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "The profile cannot be saved without it."
+          },
+          "value": {
+            "examples": [
+              "Teller"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The value; empty: none."
+          }
+        },
+        "description": "A field the app added to the profile, with the value of this user."
       },
       "IdentityPagedResultOfUserListItem": {
         "required": [
@@ -7599,6 +10283,58 @@
           }
         },
         "description": "A role."
+      },
+      "IdentitySaveOwnProfileRequest": {
+        "required": [
+          "name",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The name shown in the app; the same as now when it comes from the identity provider."
+          },
+          "language": {
+            "examples": [
+              "nl"
+            ],
+            "maxLength": 64,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "One of the languages of the app; empty: the browser's."
+          },
+          "timeZone": {
+            "examples": [
+              "Europe/Brussels"
+            ],
+            "maxLength": 64,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "An IANA time zone; empty: not chosen."
+          },
+          "fields": {
+            "examples": [
+              {
+                "jobTitle": "Teller"
+              }
+            ],
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The values of the app's own fields by key; a field that is left out becomes empty."
+          }
+        },
+        "description": "Replaces the profile of the signed-in user."
       },
       "IdentitySwitchUsersRequest": {
         "required": [
@@ -10126,6 +12862,45 @@
         ],
         "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
       },
+      "TenantsChangeTenantProfileRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Acme Europe"
+            ],
+            "maxLength": 128,
+            "type": "string",
+            "description": "The display name."
+          },
+          "contactName": {
+            "examples": [
+              "Jo Peeters"
+            ],
+            "maxLength": 128,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who to contact; empty clears it."
+          },
+          "contactEmail": {
+            "examples": [
+              "jo@acme.example"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The address to contact the tenant on; empty clears it."
+          }
+        },
+        "description": "Changes the profile of the own tenant (`PUT` with `If-Match`)."
+      },
       "TenantsCreateTenantRequest": {
         "required": [
           "slug",
@@ -10310,6 +13085,51 @@
         },
         "description": "A tenant in a list."
       },
+      "TenantsTenantProfileResponse": {
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Acme Corporation"
+            ],
+            "type": "string",
+            "description": "The display name. The slug in the address stays as it is."
+          },
+          "contactName": {
+            "examples": [
+              "Jo Peeters"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who to contact at the tenant; none when not given."
+          },
+          "contactEmail": {
+            "examples": [
+              "jo@acme.example"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The address to contact the tenant on; none when not given."
+          },
+          "version": {
+            "examples": [
+              3
+            ],
+            "type": "integer",
+            "description": "The version: the `ETag`, and the `If-Match` of a change.",
+            "format": "int64"
+          }
+        },
+        "description": "The profile of the own tenant: what its admins keep up to date."
+      },
       "TenantsTenantResponse": {
         "required": [
           "tenantId",
@@ -10414,96 +13234,15 @@
           }
         },
         "description": "The body of `QUERY /api/moderato/tenants`: the tenants, by name."
-      },
-      "ChangeTenantProfileRequest": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "examples": [
-              "Acme Europe"
-            ],
-            "maxLength": 128,
-            "type": "string",
-            "description": "The display name."
-          },
-          "contactName": {
-            "examples": [
-              "Jo Peeters"
-            ],
-            "maxLength": 128,
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Who to contact; empty clears it."
-          },
-          "contactEmail": {
-            "examples": [
-              "jo@acme.example"
-            ],
-            "maxLength": 256,
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The address to contact the tenant on; empty clears it."
-          }
-        },
-        "description": "Changes the profile of the own tenant (`PUT` with `If-Match`)."
-      },
-      "TenantProfileResponse": {
-        "required": [
-          "name",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "examples": [
-              "Acme Corporation"
-            ],
-            "type": "string",
-            "description": "The display name. The slug in the address stays as it is."
-          },
-          "contactName": {
-            "examples": [
-              "Jo Peeters"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Who to contact at the tenant; none when not given."
-          },
-          "contactEmail": {
-            "examples": [
-              "jo@acme.example"
-            ],
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "The address to contact the tenant on; none when not given."
-          },
-          "version": {
-            "examples": [
-              3
-            ],
-            "type": "integer",
-            "description": "The version: the `ETag`, and the `If-Match` of a change.",
-            "format": "int64"
-          }
-        },
-        "description": "The profile of the own tenant: what its admins keep up to date."
       }
     }
   },
   "tags": [
     {
       "name": "Audit"
+    },
+    {
+      "name": "AuthorizationServer"
     },
     {
       "name": "Catalog"

@@ -16,6 +16,7 @@ tenantSettings([organisationSettingsSection, orderSettingsSection]),
 adminArea([
   usersAdminPart,   // @moderato-dev/module-identity: /users
   rolesAdminPart,   // /roles
+  applicationsAdminPart,   // @moderato-dev/module-authorization-server: /applications
   {
     id: 'settings', label: 'Settings', labelKey: 'admin.settings.title', namespace: 'app',
     description: { label: 'Name and contact of the organisation.', labelKey: 'admin.settings.description' },
@@ -27,7 +28,7 @@ adminArea([
 |-|-|-|
 |Users, Roles|`usersAdminPart`, `rolesAdminPart` (identity)|`/users`, `/roles`|
 |Settings|own part, `to: '/settings'`|The settings place; the section of the organisation is `organisationSettingsSection` (tenants)|
-|Applications|the app, when it has the screen (#261)|-|
+|Applications|`applicationsAdminPart` ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.Screens.md))|`/applications`|
 |Settings of a unit|the app: a screen of its own unit type (name, archive), as a part|-|
 
 - `isAllowed` (async): for a right the admin has on one unit only, which their permissions do not tell. `usersAdminPart` asks the server (`GET /users/access`); the roles and settings parts follow their permission. The server filters every list by the units the admin may see (ADR-0061).

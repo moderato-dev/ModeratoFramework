@@ -50,6 +50,18 @@ public sealed class ReadingTheInbox
     }
 
     [Fact]
+    public async Task One_item_is_read_by_its_owner_in_the_open_tenant_only_also_when_archived()
+    {
+        var id = Guid.NewGuid();
+        await Send("u1", Tenant, id: id);
+        await _service.ArchiveAsync("u1", Tenant, id, CancellationToken.None);
+
+        Assert.NotNull(await _service.GetAsync("u1", Tenant, id, CancellationToken.None));
+        Assert.Null(await _service.GetAsync("u2", Tenant, id, CancellationToken.None));
+        Assert.Null(await _service.GetAsync("u1", null, id, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task A_page_says_whether_more_follow()
     {
         for (var i = 0; i < 3; i++)
