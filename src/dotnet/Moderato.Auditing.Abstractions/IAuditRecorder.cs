@@ -28,7 +28,6 @@ public interface IAuditRecorder
     /// cannot be stored it throws, so the caller must not return the data.</summary>
     /// <param name="entityType">The entity type key that was read (<c>statement</c>).</param>
     /// <param name="entityId">The entity ID when exactly one was read; otherwise <see langword="null"/>.</param>
-    /// <param name="cancellationToken">The token.</param>
     /// <exception cref="InvalidOperationException">There is no current scope.</exception>
     Task RecordCurrentScopeAndSaveAsync(
         string entityType,
