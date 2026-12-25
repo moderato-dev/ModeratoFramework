@@ -28,6 +28,19 @@ internal sealed class MailOptionsValidator : IValidateOptions<MailOptions>
                 yield return $"{section}:{nameof(options.Profiles)}:{profile}:Address is not set.";
         }
 
+        if (!options.UnsubscribePath.StartsWith('/', StringComparison.Ordinal))
+            yield return $"{section}:{nameof(options.UnsubscribePath)} must start with '/'.";
+
+        var protection = options.Protection;
+        if (!protection.IsOn && (protection.AllowedAddresses.Count > 0 || protection.AllowedDomains.Count > 0))
+            yield return $"{section}:Protection lists addresses but {nameof(protection.TestMailbox)} is not set.";
+
+        if (protection.IsOn && protection.IsSendingToEveryone)
+        {
+            yield return $"{section}:Protection has a {nameof(protection.TestMailbox)} and "
+                + $"{nameof(protection.IsSendingToEveryone)}: choose one.";
+        }
+
         if (options.MaxMailsPerMinute < 0)
             yield return $"{section}:{nameof(options.MaxMailsPerMinute)} is negative; use 0 for no limit.";
 

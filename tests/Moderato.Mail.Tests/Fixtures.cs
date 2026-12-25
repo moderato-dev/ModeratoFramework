@@ -18,6 +18,8 @@ internal sealed class RecordingTransport : IMailTransport
 {
     public string Provider => "test";
 
+    public bool IsDevCatcher { get; set; }
+
     public List<OutgoingMail> Sent { get; } = [];
 
     public Exception? Failure { get; set; }

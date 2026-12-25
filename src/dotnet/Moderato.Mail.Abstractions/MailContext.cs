@@ -14,7 +14,11 @@ public sealed record MailContext(
     MailLinks Links,
     DateTimeOffset SendDate,
     MailSenderContext Sender
-);
+)
+{
+    /// <summary>Whether it is a transactional mail or a notification of the mail type.</summary>
+    public MailKind Kind { get; init; }
+}
 
 /// <summary>The app: name and base URL.</summary>
 /// <param name="Name">The name.</param>

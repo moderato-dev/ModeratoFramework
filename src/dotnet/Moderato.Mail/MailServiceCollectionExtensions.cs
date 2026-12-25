@@ -33,6 +33,8 @@ public static class MailServiceCollectionExtensions
         services.TryAddSingleton<IMailThrottle, MailThrottle>();
         services.TryAddSingleton<IMailRenderer, CodeMailRenderer>();
         services.TryAddSingleton(provider => new MailTemplates(provider.GetServices<MailTemplateRegistration>()));
+        services.TryAddSingleton<MailUnsubscribeTokens>();
+        services.TryAddSingleton<IMailAttachmentSource, FilesMailAttachmentSource>();
         services.TryAddScoped<MailDelivery>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, MailTransportCheck>());
         return services;
@@ -48,7 +50,13 @@ public static class MailServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton(
-            new MailTemplateRegistration(TTemplate.Name, typeof(TTemplate), TTemplate.LatestSendTime));
+            new MailTemplateRegistration(
+                TTemplate.Name,
+                typeof(TTemplate),
+                TTemplate.LatestSendTime,
+                TTemplate.Kind,
+                TTemplate.IsRequired,
+                TTemplate.Description));
         return services;
     }
 }

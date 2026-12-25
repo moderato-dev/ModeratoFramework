@@ -64,6 +64,12 @@ RUN arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
    && mkdir -p /var/opt/mssql; \
     fi
 
+# Mailpit (mail catcher, ADR-0070): started on demand with `eval "$(bash scripts/dev/start-mailpit.sh)"`. SMTP 1025, UI and API 8025.
+ARG MAILPIT_VERSION=v1.30.0
+RUN arch="${TARGETARCH:-$(dpkg --print-architecture)}" \
+ && curl -fsSL "https://github.com/axllent/mailpit/releases/download/${MAILPIT_VERSION}/mailpit-linux-${arch}.tar.gz" \
+  | tar -xz -C /usr/local/bin mailpit
+
 # Non-root user `dev` (uid 1000, devcontainer updates it to the host uid); sudo for ad-hoc packages.
 RUN userdel -r ubuntu \
  && useradd -m -u 1000 -s /bin/bash dev \

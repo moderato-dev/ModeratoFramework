@@ -1,0 +1,12 @@
+#nullable enable
+const Moderato.Mail.AzureCommunication.AzureCommunicationOptions.SectionName = "Moderato:Mail:AzureCommunication" -> string!
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.AzureCommunicationOptions() -> void
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.ConnectionString.get -> string?
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.ConnectionString.set -> void
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.Credential.get -> Azure.Core.TokenCredential?
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.Credential.set -> void
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.Endpoint.get -> System.Uri?
+Moderato.Mail.AzureCommunication.AzureCommunicationOptions.Endpoint.set -> void
+Moderato.Mail.AzureCommunication.AzureCommunicationServiceCollectionExtensions
+static Moderato.Mail.AzureCommunication.AzureCommunicationServiceCollectionExtensions.AddModeratoMailAzureCommunication(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration, System.Action<Moderato.Mail.AzureCommunication.AzureCommunicationOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

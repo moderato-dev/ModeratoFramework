@@ -63,7 +63,9 @@ public sealed class MailDelivery(
     IOptions<MailOptions> options,
     TimeProvider time,
     ILogger<MailDelivery> logger,
-    IMailTenantSource? tenants = null
+    IMailTenantSource? tenants = null,
+    IMailAttachmentSource? attachments = null,
+    MailUnsubscribeTokens? unsubscribe = null
 )
 {
     /// <summary>Sends the mail in <paramref name="payload"/>.</summary>
@@ -146,6 +148,7 @@ public sealed class MailDelivery(
     {
         var settings = options.Value;
         var mailType = templates.Read(mail);
+        var registration = templates.Find(mail.Template);
         var recipient = mail.Recipient;
         var language = mail.Language ?? mailType.Language ?? await LanguageOfAsync(recipient, cancellationToken)
             .ConfigureAwait(false) ?? settings.DefaultLanguage;
@@ -166,16 +169,45 @@ public sealed class MailDelivery(
                 new Uri(baseUrl, settings.AccountPath),
                 new Uri(baseUrl, settings.NotificationPreferencesPath)),
             now,
-            new MailSenderContext(mail.Sender.Profile, sender.From.DisplayName, sender.From.Address));
+            new MailSenderContext(mail.Sender.Profile, sender.From.DisplayName, sender.From.Address))
+        {
+            Kind = registration?.Kind ?? MailKind.Transactional,
+        };
         var content = await renderer.RenderAsync(mailType, context, cancellationToken).ConfigureAwait(false);
-        return new OutgoingMail(sender.From.Address, recipient.Address, content.Subject, content.Text)
+        var protection = settings.Protection;
+        var redirect = protection.IsOn && !protection.Allows(recipient.Address);
+        return new OutgoingMail(
+            sender.From.Address,
+            redirect ? protection.TestMailbox! : recipient.Address,
+            redirect ? $"[to: {recipient.Address}] {content.Subject}" : content.Subject,
+            content.Text)
         {
             FromName = sender.From.DisplayName,
-            ToName = recipient.DisplayName,
+            ToName = redirect ? null : recipient.DisplayName,
             ReplyTo = sender.ReplyTo?.Address,
             ReplyToName = sender.ReplyTo?.DisplayName,
             Html = content.Html,
+            ListUnsubscribe = registration is { Kind: MailKind.Notification, IsRequired: false }
+                ? unsubscribe?.Create(recipient, mail.Template, mail.TenantId)
+                : null,
+            Attachments = await OpenAttachmentsAsync(mail, cancellationToken).ConfigureAwait(false),
         };
+    }
+
+    private async Task<IReadOnlyList<OutgoingAttachment>> OpenAttachmentsAsync(
+        QueuedMail mail,
+        CancellationToken cancellationToken)
+    {
+        if (mail.Attachments.Count == 0)
+            return [];
+
+        var source = attachments
+            ?? throw new MailSendException("A mail has attachments but no attachment source is registered.");
+        var opened = new List<OutgoingAttachment>(mail.Attachments.Count);
+        foreach (var file in mail.Attachments)
+            opened.Add(await source.OpenAsync(file, mail.TenantId, cancellationToken).ConfigureAwait(false));
+
+        return opened;
     }
 
     private async Task<string?> LanguageOfAsync(MailRecipient recipient, CancellationToken cancellationToken)

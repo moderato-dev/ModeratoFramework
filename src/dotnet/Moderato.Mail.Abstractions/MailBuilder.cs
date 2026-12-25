@@ -16,6 +16,7 @@ public sealed class MailBuilder
     private MailKind _kind;
     private MailSender _sender = MailSender.System;
     private string? _language;
+    private readonly List<MailAttachmentRef> _attachments = [];
 
     /// <summary>Creates the builder; use <see cref="IMail.To"/>.</summary>
     /// <param name="queue">Where the mail goes.</param>
@@ -57,6 +58,7 @@ public sealed class MailBuilder
                 Language = _language,
                 TenantId = _tenantId,
                 LatestSendAt = TTemplate.LatestSendTime is { } limit ? now + limit : null,
+                Attachments = [.. _attachments],
             };
         };
         return this;
@@ -79,6 +81,16 @@ public sealed class MailBuilder
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
         _language = language;
+        return this;
+    }
+
+    /// <summary>Attaches a file of the files package (ML-19); it must be <c>Clean</c> when the mail is sent.</summary>
+    /// <param name="file">The file.</param>
+    /// <returns>The builder.</returns>
+    public MailBuilder Attach(MailAttachmentRef file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        _attachments.Add(file);
         return this;
     }
 

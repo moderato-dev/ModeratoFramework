@@ -23,4 +23,7 @@ public sealed record QueuedMail(
 
     /// <summary>Drop the mail when it is sent later than this.</summary>
     public DateTimeOffset? LatestSendAt { get; init; }
+
+    /// <summary>The files to attach; only <c>Clean</c> files are sent.</summary>
+    public IReadOnlyList<MailAttachmentRef> Attachments { get; init; } = [];
 }
