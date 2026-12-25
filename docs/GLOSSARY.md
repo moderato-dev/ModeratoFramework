@@ -38,6 +38,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
 |Pepper|A secret of one app and environment that is part of every stored password hash and never in the database; has a version|Secret key of Argon2 (RFC 9106)|ADR-0036, `Moderato.Modules.Identity.Passwords.md`|
 |First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
+|Recheck|The BFF asks the provider (refresh token) or the Windows directory again whether the user of an open session may still sign in, and with which roles|OIDC refresh token|ADR-0047 (`Moderato:Bff:Session:RecheckInterval`)|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
 |Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
 |Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|

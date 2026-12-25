@@ -463,3 +463,8 @@ static Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse
 static Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.operator ==(Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? left, Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? right) -> bool
 static Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.operator !=(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? right) -> bool
 static Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.operator ==(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? right) -> bool
+Moderato.Modules.AuthorizationServer.ConnectionSettings
+Moderato.Modules.AuthorizationServer.ConnectionSettings.ConnectionSettings() -> void
+Moderato.Modules.AuthorizationServer.ConnectionSettings.IsEndedByPasswordChange.get -> bool
+Moderato.Modules.AuthorizationServer.ConnectionSettings.IsEndedByPasswordChange.set -> void
+const Moderato.Modules.AuthorizationServer.ConnectionSettings.Section = "Moderato:AuthorizationServer:Connections" -> string!

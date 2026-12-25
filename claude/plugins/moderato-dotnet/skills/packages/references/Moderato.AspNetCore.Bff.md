@@ -25,7 +25,7 @@ app.UseModerato();                   // UseModeratoBff() after authentication, M
 ```
 From a script (curl): the sign-in is a `form_post` hop: after the login form the provider answers an auto-submit form to `/bff/signin-oidc`; post its `code`, `iss`, `state` and `session_state` there with the same cookie jar.
 
-Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`, post-logout redirect URI `https://<host>/bff/signout-callback-oidc`. The same two for every tenant path; with subdomains two per tenant until #246.
+Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`, post-logout redirect URI `https://<host>/bff/signout-callback-oidc`. The same two for every tenant path; with subdomains two per tenant until #246. Also let this client have refresh tokens (`offline_access`: [asked again](#asked-again-at-the-provider)), and for a sign-out at the provider either the back-channel logout URI `https://<host>/bff/backchannel-logout` (token type `logout+jwt`; the provider must reach the app) or, for Entra ID, the front-channel logout URL `https://<host>/bff/frontchannel-logout`, both with the session ID (`sid`) on.
 
 ## Contract (`auth.ts`)
 |Request|Answer|
@@ -35,13 +35,15 @@ Register at the identity provider: redirect URI `https://<host>/bff/signin-oidc`
 |`GET /bff/login?scheme=windows&returnUrl=/x`|401 `WWW-Authenticate: Negotiate`; the browser repeats the request with its token: session cookie (only the mapped claims, `sub` = SID), 302 to `/x`. No SID: 302 to `/sign-in-refused`, a warning log, no session. Negotiate only here, never per request|
 |`GET /bff/login?scheme=local&returnUrl=/x`, and `/bff/login` when there is a choice (more schemes with a display name, or `local`)|302 to the sign-in page `/account?returnUrl=/x`. One provider only: straight to it|
 |`/bff/sign-in…`|The sign-in page's own API ([below](#sign-in-flow))|
-|`GET /sign-in-refused`|Where a sign-in ends that the provider or the app refused (access denied, sign-in policy); a page of the web app|
+|`GET /sign-in-refused`|Where a sign-in ends that the provider or the app refused (access denied, sign-in policy); a page of the web app. `?reason=failed`: the answer of the provider could not be used (old or repeated, provider error), logged as a warning; the user starts again|
+|`POST /bff/backchannel-logout` (`logout_token`)|The provider ends its session (`sid`) or all of the user (`sub`): 200; an invalid, old or unsigned token: 400 `{ "error": "invalid_request" }`, nothing ends. No cookie, no `X-CSRF`|
+|`GET /bff/frontchannel-logout?iss=&sid=`|The same for one session, from a frame at the provider: 200; another issuer or no `sid`: 400|
 |`GET /bff/login?tenant=<tenant id>&returnUrl=/x`|Asks for that tenant (also: the tenant the request names itself, `/t/acme/bff/login`; both and different: 400 `tenancy.tenant-conflict`). With `UsePath` a sign-in returns under the path of its tenant. Signed in there: 302 to `/x`; else a sign-in, which ends on `/bff/tenant-no-access` without a session when the user does not belong to it (persona: 403). An ID token without any tenant: `ITenantMembership` decides, which `AddModeratoIdentity` fills from its stored users; without it nobody belongs|
 |`GET /bff/login` without `Authority`|Challenges the first additional sign-in scheme (`windows`, `local`)|
 |`GET /bff/schemes` + `X-CSRF: 1`|200 `{ schemes: [{ name, displayName }] }`: OpenID Connect first (when `Authority` is set), then `AdditionalSignInSchemes` (`no-store`)|
 |`GET /bff/signed-in`|The page the shell's session-expired dialog signs in to (`/bff/login?returnUrl=/bff/signed-in`, a new tab): posts `signed-in` on `BroadcastChannel('moderato-session')` and closes itself; static, `no-store`, CSP allows only its own script by hash (ADR-0047)|
 |`GET /bff/signed-in?unlock=true` as `returnUrl` of a login|Opens a locked screen: the credentials are asked again (`prompt=login`), also with a session. The same user keeps the other sessions of the browser; another user ends them all. `&to=/x`: redirects there instead of closing|
-|`GET /bff/sessions` + `X-CSRF: 1`|The user's own sessions and sign-ins, last first: `{ sessions: [{ id, scheme, signedInAt, lastSeenAt, isOpen, isCurrent, userAgent?, ipAddress? }] }`. Only with an `IUserSessions` (the identity module)|
+|`GET /bff/sessions` + `X-CSRF: 1`|The user's own sessions and sign-ins, last first: `{ sessions: [{ id, scheme, signedInAt, lastSeenAt, isOpen, isCurrent, userAgent?, ipAddress? }] }`. From every `IUserSessions`|
 |`DELETE /bff/sessions/{id}` · `DELETE /bff/sessions?keepCurrent=true`|204: ends one own session, or all (the others with `keepCurrent`), in every browser, in the tenant of the request|
 |Callback `POST /bff/signin-oidc`|Session cookie, 302 to `returnUrl`; not a local path (`//host`, `/\host`, absolute, control characters) → `/`|
 |`GET /bff/user` + `X-CSRF: 1`|200 `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing?, signedInSecondsAgo, lockAfterSeconds? }` (`no-store`); no session 401. `isTenantMissing: true`: the app has tenants, this user has none and the address names none; without permissions the shell shows a page that says so. `sub` = `ICurrentUser.UserId` = the shell's `useAuth().user.id` (with identity: the app user id, #107)|
@@ -79,11 +81,26 @@ The order of the steps is the framework's (`ISignInStep`, internal). A client th
 |Sign-ins at the same moment|From tabs that share the cookie: both sessions stay. The very first sign-in in two tabs at once (no cookie yet): the last one stays, the other tab signs in again|
 |Why Strict works with the OIDC redirect|The callback is a cross-site navigation, but it only *sets* the cookie and reads the handler's own correlation/nonce cookies (`SameSite=None`). The SPA's HTML is static; `/bff/user` and API calls are same-site fetches, logout a same-site navigation: they all carry a Strict cookie|
 |Claims|`sub`, `name` (`name` → `preferred_username` → `sub`), `email`, tenant (`TenantResolutionOptions.ClaimType`), `permission` per mapped role (`PermissionOptions.ClaimType`), `bff_sid` (random, for logout), `bff_scheme` (the sign-in scheme, every session). Nothing else from the ID token. `windows`: `sub` = SID (required: the login's provider key, ADR-0036), `name` = account name (`CONTOSO\alice`), `permission` per mapped group (the identity's role claims: group SIDs). `local`: `sub` = Identity user id (the login's provider key), `name` = user name, `email`, `permission` per mapped role claim of the account (Identity's `IUserClaimsPrincipalFactory`, e.g. `UserManager.AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`)|
-|Tokens|Only the ID token (for `id_token_hint`: logout without a confirmation prompt). No access or refresh token: same-host API calls need none|
+|Tokens|In the session only the ID token (for `id_token_hint`: logout without a confirmation prompt). The refresh token has an encrypted entry of its own, only for [asking again](#asked-again-at-the-provider). No access token: same-host API calls need none|
 |Lifetime|Sliding `IdleTimeout`, plus `AbsoluteLifetime` from sign-in; the store entry expires with the ticket (ADR-0047). A changed setting also counts for open sessions|
-|Ended from outside|`IUserSessions` (port, implemented by [`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)): asked at every request; a user it does not know has no such check. Without it only this browser can end its sessions|
+|Ended from outside|`IUserSessions` (port, implemented by [`Moderato.Modules.Identity`](Moderato.Modules.Identity.md)): asked at every request. Several can be registered: the last one that knows the user keeps the session. For users the app does not store (Windows accounts) the [SQL Server store](Moderato.AspNetCore.Bff.SqlServer.md) keeps them: always asked last, in any order of registration. Without any only this browser can end its sessions|
 |Screen lock|`LockAfter`: the shell covers the page, the session stays, so background work goes on until `AbsoluteLifetime`; signing in opens it, in any way the app has|
-|Store|Server side, always: `BffTicketStore` (`ITicketStore`) over the keyed `IDistributedCache` `BffDefaults.SessionStoreKey`, entries `bff:<key>` (256-bit random, new per sign-in), `bff:b:<browser>` and `bff:s:<browser>:<tenant>` (three reads per request), all encrypted with Data Protection (purpose `Moderato.Bff.Session`); the app's own cache never holds sessions. [`Moderato.AspNetCore.Bff.SqlServer`](Moderato.AspNetCore.Bff.SqlServer.md) registers it (table `bff.Sessions`); Redis or own: register another keyed cache. Development and Testing fall back to memory; elsewhere the host refuses to start without a keyed cache|
+|Store|Server side, always: `BffTicketStore` (`ITicketStore`) over the keyed `IDistributedCache` `BffDefaults.SessionStoreKey`, entries `bff:<key>` (256-bit random, new per sign-in), `bff:b:<browser>` and `bff:s:<browser>:<tenant>`, and `bff:p:…` for the sign-in at the provider (five reads per request), all encrypted with Data Protection (purpose `Moderato.Bff.Session`); the app's own cache never holds sessions. [`Moderato.AspNetCore.Bff.SqlServer`](Moderato.AspNetCore.Bff.SqlServer.md) registers it (table `bff.Sessions`); Redis or own: register another keyed cache. Development and Testing fall back to memory; elsewhere the host refuses to start without a keyed cache|
+
+### Asked again at the provider
+After `Session:RecheckInterval` the next request asks whether the user may still sign in, and with which roles:
+
+|Sign-in|Asked|Answer|
+|-|-|-|
+|OpenID Connect|The provider, with the refresh token|New ID token: its roles and groups are the rights from now on. Refused (`invalid_grant`: blocked, password changed there, access withdrawn), or another tenant: the session ends. The provider named tenants before and now names none: it ends too, unless `ITenantMembership` still knows the user in that tenant|
+|Windows|`IWindowsDirectory` (Active Directory on a Windows host; own: register one before)|The groups of now; account gone or disabled: the session ends|
+|Any|No answer in 10 seconds|A warning in the log; the session goes on, asked again after a minute, until `AbsoluteLifetime`|
+
+- A working refresh token never makes a session longer than `IdleTimeout` or `AbsoluteLifetime`.
+- One request asks at a time. When two instances ask at once and the provider accepts a token only once, the refused one takes the answer of the other.
+- No refresh token (the provider does not list `offline_access`, or refuses it): a warning at the sign-in, and only the next sign-in brings other rights.
+- Roles from the app itself (`Moderato:Identity:RoleSource` = database): asked too, for the block only.
+- A session the provider ended is open in the list of sessions until its next request or its end.
 
 ## Configure (`Moderato:Bff`)
 |Setting|Default|Meaning|
@@ -98,6 +115,7 @@ The order of the steps is the framework's (`ISignInStep`, internal). A client th
 |`RolePermissions`|empty|Role (or Windows group, or local account role claim) → permissions; unmapped roles grant nothing. Without identity only; with it: `Moderato:Identity:RolePermissions`|
 |`TenantClaimType`|`tenant_id`|ID token claim with the tenant id: the GUID of `Moderato:MultiTenancy:Tenants`, set by the identity provider|
 |`Session:IdleTimeout` · `Session:AbsoluteLifetime`|30 days · 90 days|At least a minute. A tenant can only make them shorter|
+|`Session:RecheckInterval`|15 min|How soon a block or another group at the provider counts for an open session; at least a minute. A tenant can only make it shorter|
 |`Session:LockAfter`|0 = no lock|Time without a key, click or touch before the screen locks; at least a minute. A tenant chooses its own|
 |`LocalSignInRateLimit.UserNamePermitLimit` · `UserNameWindow`|10 · 1 min|Local sign-in attempts per client IP (IPv6: per /64) + user name (any spelling Identity treats as the same)|
 |`LocalSignInRateLimit.IpPermitLimit` · `IpWindow`|100 · 1 min|Local sign-in attempts per client IP (IPv6: per /64), all user names; raise it for a large office behind one IP. Attempts the strict limit refused do not count|
@@ -106,10 +124,10 @@ The order of the steps is the framework's (`ISignInStep`, internal). A client th
 
 `Session` is a layered setting (`BffSessionSettings`, ADR-0058): app code (`AddModeratoBff(session: s => …)`) → configuration → platform → tenant. Change it with `ISettingsWriter.ChangeAsync<BffSessionSettings>(layer, …)`; permissions: `BffPermissions`.
 
-Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).
+Problem codes are translated (en, nl, fr, de). Invalid settings fail at start (`OptionsValidationException`), including a loopback `Authority` outside the Development and Testing environments (a fake provider never reaches production); the build-time OpenAPI run, which skips that validation, builds the pipeline without reading them. Roles, tenant and email must be in the **ID token** (userinfo is not read).
 
 ## Not built
-- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. Front/back-channel logout from the identity provider. A page for the own sessions (#238). Translations of the problem codes. Local sign-in: together with `AddModeratoIdentity`, and the tenant of an account (#165; until then a local user in a multi-tenant app has no tenant, a `tenant_id` claim on the account is not read, and tenant data answers 403), two-factor, passkeys, register/reset UI.
+- Proxy mode (YARP to a separately hosted API, token forwarding): the default app is one host. A page for the own sessions without the identity module (#238). Local sign-in: together with `AddModeratoIdentity`, and the tenant of an account (#165; until then a local user in a multi-tenant app has no tenant, a `tenant_id` claim on the account is not read, and tenant data answers 403), two-factor, passkeys, register/reset UI.
 
 ## Rules
 - [Security](../../../../moderato-engineering/skills/security/SKILL.md) · [Shell](../../../../moderato-react/skills/react-frontend/references/shell.md) · ADR-0006 · ADR-0017 (Keycloak in compose, tests use a fake identity provider)

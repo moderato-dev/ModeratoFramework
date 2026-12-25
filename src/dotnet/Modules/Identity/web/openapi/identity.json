@@ -271,9 +271,16 @@
     "/api/moderato/identity/account/sessions": {
       "get": {
         "tags": ["Identity"],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "ListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -326,9 +333,16 @@
       },
       "head": {
         "tags": ["Identity"],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "HeadListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -381,8 +395,18 @@
       },
       "delete": {
         "tags": ["Identity"],
-        "summary": "Signs the user out everywhere, this session included.",
+        "summary": "Signs the user out everywhere; keepCurrent=true: everywhere else.",
         "operationId": "EndOwnSessions",
+        "parameters": [
+          {
+            "name": "keepCurrent",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "No Content"
@@ -5056,7 +5080,7 @@
         "description": "The roles given to a user."
       },
       "UserSessionItem": {
-        "required": ["userSessionId", "scheme", "signedInAt", "lastSeenAt", "isOpen"],
+        "required": ["userSessionId", "scheme", "signedInAt", "lastSeenAt", "isOpen", "isCurrent"],
         "type": "object",
         "properties": {
           "userSessionId": {
@@ -5086,6 +5110,11 @@
             "examples": [true],
             "type": "boolean",
             "description": "Whether the user is still signed in there."
+          },
+          "isCurrent": {
+            "examples": [false],
+            "type": "boolean",
+            "description": "Whether it is the session of this request: \"this device\"."
           },
           "userAgent": {
             "examples": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/147.0"],

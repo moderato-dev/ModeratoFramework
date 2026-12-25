@@ -12,13 +12,14 @@ internal sealed class EndOwnSessionsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapDelete("/account/sessions",
-            async ([FromServices] ManageOwnSessions handler, CancellationToken cancellationToken) =>
+            async ([FromServices] ManageOwnSessions handler, CancellationToken cancellationToken,
+                   [FromQuery(Name = "keepCurrent")] bool isCurrentKept = false) =>
             {
-                await handler.EndAsync(sessionId: null, cancellationToken);
+                await handler.EndAllAsync(isCurrentKept, cancellationToken);
                 return TypedResults.NoContent();
             })
            .WithName("EndOwnSessions")
-           .WithSummary("Signs the user out everywhere, this session included.")
+           .WithSummary("Signs the user out everywhere; keepCurrent=true: everywhere else.")
            .RequireAuthorization()
-           .Audited("audit.identity.own-sessions-ended");
+           .Audited(IdentityAuditKeys.OwnSessionsEnded);
 }

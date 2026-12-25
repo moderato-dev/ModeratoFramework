@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Bff.SqlServer;
 using Moderato.Modules.Identity.Infrastructure;
 using Moderato.Testing.Integration.EntityFrameworkCore;
 
@@ -124,6 +126,27 @@ public sealed class AddingTheIdentityModule
             "identity-tests",
             scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.GetConnectionString(),
             StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_module_is_asked_to_keep_a_session_before_the_session_store_in_any_order(bool isModuleFirst)
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Configuration.AddInMemoryCollection([new("ConnectionStrings:Default", ConnectionString)]);
+        builder.Services.AddAuthentication();
+        if (isModuleFirst)
+            builder.AddIdentityModule(identity => identity.UseSqlServer(ConnectionString));
+        builder.AddModeratoBffSqlServerSessionStore("Default");
+        if (!isModuleFirst)
+            builder.AddIdentityModule(identity => identity.UseSqlServer(ConnectionString));
+        using var services = builder.Services.BuildServiceProvider();
+
+        // The last one is asked first.
+        Assert.Equal(
+            ["SqlUserSessions", nameof(UserSessions)],
+            services.GetServices<IUserSessions>().Select(sessions => sessions.GetType().Name));
     }
 
     private static ServiceProvider Build(

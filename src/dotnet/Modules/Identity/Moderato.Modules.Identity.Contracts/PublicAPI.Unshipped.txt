@@ -507,6 +507,8 @@ Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.get -> string?
 Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.init -> void
 Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.get -> bool
 Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.IsCurrent.get -> bool
+Moderato.Modules.Identity.Contracts.UserSessionItem.IsCurrent.init -> void
 Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.get -> System.DateTimeOffset
 Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.init -> void
 Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.get -> string!

@@ -10,7 +10,7 @@ import {
 } from '../../api/generated/identity/index.js';
 import { findUserSessions } from '../../queries.js';
 import { userRoute } from '../../routes.js';
-import { SessionsTable } from './SessionsTable.js';
+import { SessionsTable } from '../../components/SessionsTable.js';
 
 interface SessionsPanelProps {
   userId: string;

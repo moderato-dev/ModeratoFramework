@@ -9,6 +9,7 @@ import { LoginsSection } from './LoginsSection.js';
 import { PasswordSection } from './PasswordSection.js';
 import { ProfileSection } from './ProfileSection.js';
 import { SessionsSection } from './SessionsSection.js';
+import { SignInHistorySection } from './SignInHistorySection.js';
 
 /** The own account of the signed-in user: profile, avatar, password, logins, sign-ins and what other modules add. */
 export function AccountPage({ sections }: { sections: readonly AccountSection[] }) {
@@ -26,6 +27,7 @@ export function AccountPage({ sections }: { sections: readonly AccountSection[] 
       {account.password ? <PasswordSection rules={account.password} /> : null}
       <LoginsSection logins={account.logins} />
       <SessionsSection />
+      <SignInHistorySection />
       <AccountSections sections={sections} />
     </Stack>
   );

@@ -212,6 +212,12 @@ export interface AccountMessages {
   'refused.title': NoParameters;
   /** This account has no access to this app, or signing in was stopped. Ask your administrator for access, or sign in with another account. */
   'refused.body': NoParameters;
+  /** Signing in did not work */
+  'refused.failedTitle': NoParameters;
+  /** Something went wrong between this app and your sign-in provider. Your account is fine: start again. */
+  'refused.failedBody': NoParameters;
+  /** Sign in again */
+  'refused.signInAgain': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

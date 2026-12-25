@@ -33,7 +33,8 @@ public sealed class StoringTheSession
         using var browser = await app.SignedInBrowserAsync(Jan);
 
         var cookie = Assert.Single(browser.Cookies, cookie => cookie.Name == "__Host-bff");
-        Assert.Equal(3, sessions.Keys.Count);   // the key, the browser session and the session of the tenant
+        // The key, the browser session, the session of the tenant; the tokens and the session at the provider.
+        Assert.Equal(5, sessions.Keys.Count);
         Assert.True(cookie.Value.Length < 400, "a key, not a ticket");
         Assert.DoesNotContain("u-1", cookie.Value, StringComparison.Ordinal);
         Assert.NotNull(cookie.Expires);

@@ -76,6 +76,19 @@ internal sealed class IdentityAppUserStore(
     public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
         ChangeAsync(user, roles, _ => { }, ct);
 
+    public async ValueTask RefreshRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct)
+    {
+        db.IsRoleRefresh = true;
+        try
+        {
+            await SetRolesAsync(user, roles, ct);
+        }
+        finally
+        {
+            db.IsRoleRefresh = false;
+        }
+    }
+
     public ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
         ChangeAsync(user, roles: null, row =>
         {
@@ -93,6 +106,7 @@ internal sealed class IdentityAppUserStore(
                 row.IsEmailFromProvider = true;
             }
         }, ct);
+
     // Not a change of the user: no audit record, no new concurrency stamp.
     public async ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct)
     {

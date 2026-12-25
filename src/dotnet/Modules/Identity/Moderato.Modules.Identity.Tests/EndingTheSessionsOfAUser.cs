@@ -1,8 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Primitives;
 using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.Tests;
@@ -68,6 +70,30 @@ public sealed class EndingTheSessionsOfAUser(
 
         Assert.Equal([AppUserId.From(user.Id)], access.Ended);
         Assert.Equal(HttpStatusCode.Unauthorized, await user.MeAsync());
+    }
+
+    [Fact]
+    public async Task Another_password_by_the_user_or_an_administrator_ends_the_other_access_and_a_lockout_does_not()
+    {
+        var access = new OtherAccess();
+        await using var app = await StartAsync(access);
+        using var user = await app.SignInAsync("password-access-user");
+        await using var scope = app.InTenant(TestTenants.Acme);
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
+        var row = (await users.FindByIdAsync(user.Id.ToString()))!;
+
+        Assert.True((await users.AddPasswordAsync(row, "First-password-1")).Succeeded);
+        Assert.Equal(1, access.PasswordsChanged);
+        Assert.False((await users.ChangePasswordAsync(row, "Wrong-password-1", "Second-password-1")).Succeeded);
+        Assert.True((await users.SetLockoutEndDateAsync(row, app.Time.GetUtcNow().AddHours(1))).Succeeded);
+        Assert.Equal(1, access.PasswordsChanged);
+        Assert.True((await users.ChangePasswordAsync(row, "First-password-1", "Second-password-1")).Succeeded);
+        Assert.Equal(2, access.PasswordsChanged);
+        var token = await users.GeneratePasswordResetTokenAsync(row);
+        Assert.True((await users.ResetPasswordAsync(row, token, "Third-password-1")).Succeeded);
+
+        Assert.Equal(3, access.PasswordsChanged);
+        Assert.Empty(access.Ended);
     }
 
     [Fact]
@@ -174,6 +200,32 @@ public sealed class EndingTheSessionsOfAUser(
     }
 
     [Fact]
+    public async Task Ending_sessions_is_in_the_audit_log_with_who_did_it_and_for_whom()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("log-admin", TestTenants.Acme, "admin");
+        using var user = await app.SignInAsync("log-user");
+        using var phone = await app.SignInAsync("log-user");
+
+        using var ended = await admin.EndSessionsAsync(user.Id);
+        using var again = await admin.EndSessionsAsync(user.Id);
+
+        await again.AssertStatusAsync(HttpStatusCode.NoContent);
+        await using var scope = app.InTenant(TestTenants.Acme);
+        var bodies = await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database
+            .SqlQuery<byte[]>(
+                $"SELECT Body AS [Value] FROM [identity].OutboxMessages WHERE Type = 'identity.audit-recorded.v1'")
+            .ToListAsync(Cancel);
+        var record = Assert.Single(
+            bodies.Select(
+                body => JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>(body, JsonSerializerOptions.Web)!),
+            record => record.ScopeKey == "audit.identity.user-sessions-ended"
+                && record.EntityId == user.Id.ToString());
+        Assert.Equal((admin.Id.ToString(), "security"), (record.UserId, record.Category));
+        Assert.Equal("2", record.ScopeParameters["count"].Value);
+    }
+
+    [Fact]
     public async Task The_sessions_of_a_user_of_another_tenant_are_not_found()
     {
         await using var app = await StartAsync();
@@ -232,6 +284,14 @@ public sealed class EndingTheSessionsOfAUser(
         public bool IsFailing { get; set; }
 
         public List<AppUserId> Ended { get; } = [];
+
+        public int PasswordsChanged { get; private set; }
+
+        public Task EndAfterPasswordChangeAsync(AppUserId user, CancellationToken ct)
+        {
+            PasswordsChanged++;
+            return Task.CompletedTask;
+        }
 
         public Task EndAsync(AppUserId user, CancellationToken ct)
         {

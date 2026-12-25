@@ -37,8 +37,9 @@ export const getUserAccess = getUserAccessQuery;
 /** The profile, avatar, logins and password rules of the signed-in user. */
 export const getOwnAccount = getOwnAccountQuery;
 
-/** The own sign-ins, the last one first. */
-export const listOwnSessions = () => listOwnSessionsQuery({ Page: 1, PageSize: 10 });
+/** The own sign-ins, the last one first: where the user is still signed in, or the ended ones. */
+export const listOwnSessions = ({ page, isOpen }: { page: number; isOpen: boolean }) =>
+  listOwnSessionsQuery({ Page: page, PageSize: 10, isOpen });
 
 export const getUser = getUserQuery;
 

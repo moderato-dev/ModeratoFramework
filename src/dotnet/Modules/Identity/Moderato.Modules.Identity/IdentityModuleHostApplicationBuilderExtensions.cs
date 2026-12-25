@@ -95,7 +95,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         services.TryAddScoped<IAppUserStore, IdentityAppUserStore>();
         services.TryAddScoped<IUserNames, UserNames>();
         services.TryAddSingleton(TimeProvider.System);
-        services.TryAddSingleton<IUserSessions, UserSessions>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IUserSessions, UserSessions>());
         services.AddSingleton<SignInHistoryCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<SignInHistoryCleanup>());
         services.AddScoped<KnownRoles>();

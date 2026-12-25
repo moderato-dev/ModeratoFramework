@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -181,6 +182,34 @@ public sealed class SigningInWithStoredAppUsers(
         Assert.Equal(["new", "teller"], changed.Roles);
         Assert.False(changed.IsEnabled);
     }
+
+    [Fact]
+    public async Task Other_groups_at_the_provider_change_the_open_sessions_and_end_none()
+    {
+        var jan = new FakeOidcUser("regrouped", "Jan") { Claims = Groups("tellers") };
+        await using var app = await StartAsync(
+            ("Moderato:Identity:RoleSource:Kind", "Claims"),
+            ("Moderato:Identity:RoleSource:Schemes:0", BffDefaults.OpenIdConnectScheme),
+            ("Moderato:Identity:ClaimMappings:0:ClaimType", "groups"),
+            ("Moderato:Identity:ClaimMappings:0:Value", "tellers"),
+            ("Moderato:Identity:ClaimMappings:0:Role", "teller"),
+            ("Moderato:Identity:ClaimMappings:1:ClaimType", "groups"),
+            ("Moderato:Identity:ClaimMappings:1:Value", "auditors"),
+            ("Moderato:Identity:ClaimMappings:1:Role", "auditor"));
+        using var phone = await app.SignedInBrowserAsync(jan);
+        using var laptop = await app.SignedInBrowserAsync(jan);
+        var before = await phone.PermissionsAsync();
+
+        app.IdentityProvider.ChangeUser(jan with { Claims = Groups("auditors") });
+        app.Time.Advance(TimeSpan.FromMinutes(16));
+
+        Assert.Equal([IdentityApp.OpenAccounts, IdentityApp.ReadAccounts], before!.Order());
+        Assert.Equal([IdentityApp.ReadAccounts], (await phone.PermissionsAsync())!);
+        Assert.Equal([IdentityApp.ReadAccounts], (await laptop.PermissionsAsync())!);
+        Assert.Equal([IdentityApp.ReadAccounts], (await phone.PermissionsAsync())!);
+    }
+
+    private static JsonObject Groups(string group) => new() { ["groups"] = new JsonArray(group) };
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 

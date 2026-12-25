@@ -66,12 +66,15 @@ internal sealed class AppUserSessions(
     }
 
     // Null: the app user is gone or disabled.
-    public async Task<ClaimsPrincipal?> RefreshAsync(ClaimsPrincipal session, CancellationToken ct)
+    public async Task<ClaimsPrincipal?> RefreshAsync(
+        ClaimsPrincipal session,
+        ClaimsPrincipal? signIn,
+        CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         SetOrigin(scope.ServiceProvider, session.FindFirst(BffDefaults.SessionIdClaimType)?.Value);
         return await TryEnterTenantAsync(scope.ServiceProvider, session, ct)
-            ? await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().RefreshAsync(session, ct)
+            ? await scope.ServiceProvider.GetRequiredService<AppUserSignIn>().RefreshAsync(session, signIn, ct)
             : null;
     }
 

@@ -196,6 +196,53 @@ public sealed class SigningInWithWindows
     }
 
     [Fact]
+    public async Task Another_group_in_the_directory_changes_the_rights_of_the_open_session()
+    {
+        var directory = new FakeDirectory(new WindowsAccount(IsEnabled: true, [TellersGroupSid]));
+        await using var app = await StartWithDirectoryAsync(directory);
+        using var browser = app.CreateBrowser();
+        using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
+
+        directory.Account = new WindowsAccount(IsEnabled: true, [OtherGroupSid]);
+        var before = await browser.PermissionsAsync();
+        app.Time.Advance(TimeSpan.FromMinutes(15));
+
+        Assert.Equal([BffApp.OpenAccounts, BffApp.ReadAccounts], before!.Order());
+        Assert.Equal([BffApp.OpenAccounts], (await browser.PermissionsAsync())!);
+        Assert.Equal((AliceSid, @"CONTOSO\alice"), Assert.Single(directory.Asked));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_account_that_is_disabled_or_gone_in_the_directory_loses_its_session(bool isGone)
+    {
+        var directory = new FakeDirectory(new WindowsAccount(IsEnabled: true, [TellersGroupSid]));
+        await using var app = await StartWithDirectoryAsync(directory);
+        using var browser = app.CreateBrowser();
+        using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
+
+        directory.Account = isGone ? null : new WindowsAccount(IsEnabled: false, [TellersGroupSid]);
+        app.Time.Advance(TimeSpan.FromMinutes(15));
+
+        Assert.Null(await browser.PermissionsAsync());
+    }
+
+    [Fact]
+    public async Task A_directory_that_does_not_answer_ends_no_session()
+    {
+        var directory = new FakeDirectory(new WindowsAccount(IsEnabled: true, [TellersGroupSid]));
+        await using var app = await StartWithDirectoryAsync(directory);
+        using var browser = app.CreateBrowser();
+        using var login = await NegotiateAsync(browser, "/bff/login?scheme=windows");
+
+        directory.IsDown = true;
+        app.Time.Advance(TimeSpan.FromMinutes(15));
+
+        Assert.Equal([BffApp.OpenAccounts, BffApp.ReadAccounts], (await browser.PermissionsAsync())!.Order());
+    }
+
+    [Fact]
     public async Task Logout_of_a_windows_session_signs_out_only_the_session_cookie()
     {
         await using var app = await StartAsync();
@@ -214,14 +261,25 @@ public sealed class SigningInWithWindows
         Assert.Equal(HttpStatusCode.Unauthorized, gone.StatusCode);
     }
 
+    private static Task<BffApp> StartWithDirectoryAsync(FakeDirectory directory) => StartAsync(
+        new Dictionary<string, string?>
+        {
+            [$"Moderato:Bff:RolePermissions:{TellersGroupSid}:0"] = BffApp.ReadAccounts,
+            [$"Moderato:Bff:RolePermissions:{OtherGroupSid}:0"] = BffApp.OpenAccounts,
+        },
+        directory: directory);
+
     private static Task<BffApp> StartAsync(
         IReadOnlyDictionary<string, string?>? settings = null,
         string environmentName = "Testing",
-        RecordedSecurityEvents? events = null) =>
+        RecordedSecurityEvents? events = null,
+        FakeDirectory? directory = null) =>
         BffApp.StartAsync(settings, environmentName: environmentName, arrange: builder =>
         {
             if (events is not null)
                 builder.Services.AddSingleton<ISecurityEventRecorder>(events);
+            if (directory is not null)
+                builder.Services.AddSingleton<IWindowsDirectory>(directory);
 
             builder.AddModeratoBffWindowsSignIn();
             builder.Services.Configure<AuthenticationOptions>(options =>
@@ -242,6 +300,23 @@ public sealed class SigningInWithWindows
             .. json.RootElement.GetProperty("schemes").EnumerateArray().Select(
                 scheme => scheme.GetProperty("name").GetString())
         ];
+    }
+
+    private sealed class FakeDirectory(
+        WindowsAccount account
+    ) : IWindowsDirectory
+    {
+        public WindowsAccount? Account { get; set; } = account;
+
+        public bool IsDown { get; set; }
+
+        public List<(string Sid, string AccountName)> Asked { get; } = [];
+
+        public Task<WindowsAccount?> FindAsync(string sid, string accountName, CancellationToken ct)
+        {
+            Asked.Add((sid, accountName));
+            return IsDown ? throw new InvalidOperationException("No domain controller.") : Task.FromResult(Account);
+        }
     }
 
     private sealed class WarningRecorder : ILoggerProvider

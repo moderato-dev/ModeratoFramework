@@ -42,6 +42,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
     <!-- Moderato.AspNetCore.Bff: the platform's Windows sign-in (Kerberos/NTLM, ADR-0036). -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="11.0.1" />
+    <PackageVersion Include="System.DirectoryServices.AccountManagement" Version="11.0.1" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />
     <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
   </ItemGroup>

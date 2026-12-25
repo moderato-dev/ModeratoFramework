@@ -1,0 +1,10 @@
+{
+  "bff.csrf-header-required": "Cette requête exige l'en-tête X-CSRF: 1.",
+  "bff.logout-session-mismatch": "Ce lien de déconnexion n'appartient pas à votre session. Déconnectez-vous depuis le menu de l'application.",
+  "bff.unknown-sign-in-scheme": "L'application ne connaît pas ce mode de connexion.",
+  "bff.sign-in-user-name-required": "Saisissez votre nom d'utilisateur, 256 caractères au maximum.",
+  "bff.credentials-refused": "Le nom d'utilisateur ou le mot de passe est incorrect.",
+  "bff.password-refused": "Le nouveau mot de passe ne respecte pas les règles.",
+  "bff.sign-in-step-mismatch": "La connexion a pris trop de temps ou a été modifiée dans un autre onglet. Recommencez.",
+  "bff.sign-in-rate-limited": "Trop de tentatives de connexion. Patientez un instant et réessayez."
+}

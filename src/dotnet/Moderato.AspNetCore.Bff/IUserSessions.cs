@@ -3,8 +3,10 @@ using Moderato.MultiTenancy.Primitives;
 namespace Moderato.AspNetCore.Bff;
 
 /// <summary>Keeps who is signed in where, next to the session store: the list of a user's devices, the sign-in history,
-/// and ending a session from another device. The identity module (<c>AddIdentityModule</c>) registers it; without one
-/// there is no list and <c>/bff/sessions</c> does not exist.</summary>
+/// and ending a session from another device. The identity module (<c>AddIdentityModule</c>) registers it; the SQL
+/// Server session store registers one for the users no module keeps, asked last in any order of registration. Of the
+/// others the last registered one that keeps a user counts.
+/// Without any there is no list and <c>/bff/sessions</c> does not exist.</summary>
 public interface IUserSessions
 {
     /// <summary>Keeps a new session, before its cookie is set.</summary>
