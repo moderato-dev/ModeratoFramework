@@ -2856,6 +2856,114 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       "/** One column of a table. */\nexport interface TableColumn<T> {\n  /** Unique in the table; `TableSort.column` refers to it. */\n  id: string;\n  /** Text above the column. */\n  header: string;\n  /** Content of the cell for one row. */\n  cell: (row: T) => ReactNode;\n  /** The user can sort on this column. @defaultValue `false` */\n  isSortable?: boolean;\n  /** The column that names the row (screen readers announce it). One per table. @defaultValue `false` */\n  isRowHeader?: boolean;\n  /** `end` for numbers and amounts. @defaultValue `'start'` */\n  align?: 'start' | 'end';\n}"
     ]
   },
+  "Board": {
+    "text": "Cards in columns, and in rows when given, that move by dragging, by keyboard or through a menu: work by state, a story map. Cards that never move: `Table`, or a `Grid` of `Card`s.",
+    "keyboard": [
+      "Tab goes from cell to cell, Up and Down from card to card, Enter opens a card. Right reaches its drag button: Enter picks it up, Tab chooses the cell, Up and Down the place, Enter drops it, Escape cancels.",
+      "The menu of a card moves it up, down, to another column or to another row, on a phone too."
+    ],
+    "a11y": [
+      "Every cell is a `grid` named by its column and row. While dragging each place is read out; afterwards a status tells where the card landed."
+    ],
+    "behaviour": [
+      "A moved card is in its new place at once. It stays there until the promise of `onMove` settles: then `cards` counts again, so resolve when `cards` has the new place. Rejected: it goes back.",
+      "Scrolls inside itself in both directions; the names of the columns and of the row stay visible."
+    ],
+    "props": [
+      {
+        "name": "aria-label",
+        "isRequired": true,
+        "type": "string",
+        "text": "Accessible name of the board.",
+        "defaultValue": ""
+      },
+      {
+        "name": "columns",
+        "isRequired": true,
+        "type": "readonly BoardColumn[]",
+        "text": "The columns, in the order shown.",
+        "defaultValue": ""
+      },
+      {
+        "name": "rows",
+        "isRequired": false,
+        "type": "readonly BoardRow[]",
+        "text": "The rows, in the order shown. Without it the board has columns only.",
+        "defaultValue": ""
+      },
+      {
+        "name": "cards",
+        "isRequired": true,
+        "type": "readonly BoardCard[]",
+        "text": "All cards; within a cell in the order of this list. A card of an unknown column or row is not shown. Keep the same objects between renders: only cells with a changed card are drawn again.",
+        "defaultValue": ""
+      },
+      {
+        "name": "canMove",
+        "isRequired": false,
+        "type": "(move: BoardMove) => boolean",
+        "text": "The app's rule, asked before a drop and for each menu item; `false` refuses that place. Must be fast and without side effects.",
+        "defaultValue": ""
+      },
+      {
+        "name": "problem",
+        "isRequired": false,
+        "type": "ReactNode",
+        "text": "Message of a refused move, above the cards: `<FormProblem error={move.error} />`.",
+        "defaultValue": ""
+      },
+      {
+        "name": "foldedRowIds",
+        "isRequired": false,
+        "type": "ReadonlySet<string>",
+        "text": "Ids of the folded rows: controlled. Without it the board keeps them itself.",
+        "defaultValue": ""
+      },
+      {
+        "name": "defaultFoldedRowIds",
+        "isRequired": false,
+        "type": "ReadonlySet<string>",
+        "text": "Rows that are folded at the start, when `foldedRowIds` is not given.",
+        "defaultValue": ""
+      },
+      {
+        "name": "testId",
+        "isRequired": false,
+        "type": "string",
+        "text": "Forwarded to `data-testid` for Playwright (`getByTestId`).",
+        "defaultValue": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "onMove",
+        "isRequired": false,
+        "type": "(move: BoardMove) => Promise<unknown>",
+        "text": "The user moved a card. Return the promise of the save (`mutateAsync`). Without it cards do not move.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onOpenCard",
+        "isRequired": false,
+        "type": "(cardId: string) => void",
+        "text": "The user opened a card; gets its `id`. Without it a card does not open.",
+        "defaultValue": ""
+      },
+      {
+        "name": "onFoldedChange",
+        "isRequired": false,
+        "type": "(ids: ReadonlySet<string>) => void",
+        "text": "The user folded or unfolded a row; gets the ids of all folded rows.",
+        "defaultValue": ""
+      }
+    ],
+    "types": [
+      "/** A column of the board: a state of the work, an activity, a person. */\nexport interface BoardColumn {\n  /** Unique among the columns; the `columnId` of its cards. */\n  id: string;\n  /** The translated name; read out with every place in the column. */\n  label: string;\n  /** Short extra content beside the name: a limit, a `StatusBadge`. The number of cards is already there. Nothing interactive. */\n  detail?: ReactNode;\n}",
+      "/** A row across all columns: a release, a person, an epic. It folds. */\nexport interface BoardRow {\n  /** Unique among the rows; the `rowId` of its cards. */\n  id: string;\n  /** The translated name; read out with every place in the row. */\n  label: string;\n  /** Short extra content beside the name. The number of cards is already there. Nothing interactive. */\n  detail?: ReactNode;\n}",
+      "/** One card. */\nexport interface BoardCard {\n  /** Unique on the board. */\n  id: string;\n  /** The translated title; typing letters jumps to it. */\n  label: string;\n  /** The column it is in. */\n  columnId: string;\n  /** The row it is in; needed when the board has `rows`. */\n  rowId?: string;\n  /** Extra content under the title: a `StatusBadge`, a name. Nothing interactive. */\n  detail?: ReactNode;\n}",
+      "/** The new place of a card: a cell and its neighbours there. Enough to store an order without renumbering the other cards. */\nexport interface BoardMove {\n  /** The card that moves. */\n  cardId: string;\n  /** The column it goes to. */\n  columnId: string;\n  /** The row it goes to; `null` on a board without `rows`. */\n  rowId: string | null;\n  /** The card right above the new place; `null` at the top. */\n  previousCardId: string | null;\n  /** The card right below the new place; `null` at the bottom. */\n  nextCardId: string | null;\n}"
+    ]
+  },
   "Tree": {
     "text": "Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.",
     "keyboard": [

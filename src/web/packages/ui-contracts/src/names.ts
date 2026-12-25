@@ -3,6 +3,7 @@ import type { ButtonProps } from './actions/Button/Button.contract.js';
 import type { LinkProps } from './actions/Link/Link.contract.js';
 import type { ToggleButtonProps } from './actions/ToggleButton/ToggleButton.contract.js';
 import type { ToggleButtonGroupProps } from './actions/ToggleButtonGroup/ToggleButtonGroup.contract.js';
+import type { BoardProps } from './data/Board/Board.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
 import type { FileListProps } from './data/FileList/FileList.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
@@ -71,6 +72,7 @@ export interface UiComponents {
   Pagination: ComponentType<PaginationProps>;
   Table: <T>(props: TableProps<T>) => ReactElement | null;
   Tree: ComponentType<TreeProps>;
+  Board: ComponentType<BoardProps>;
   DescriptionList: ComponentType<DescriptionListProps>;
   FileList: ComponentType<FileListProps>;
   Spinner: ComponentType<SpinnerProps>;
@@ -137,6 +139,7 @@ export const contractNames = [
   'PageHeader',
   'SectionLayout',
   'Tree',
+  'Board',
   'SidePanel',
 ] as const satisfies readonly ContractName[];
 

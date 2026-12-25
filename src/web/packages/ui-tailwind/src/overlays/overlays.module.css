@@ -47,6 +47,9 @@
 .menu {
   @apply p-1 outline-none;
 }
+.menu__title {
+  @apply px-3 pt-2 pb-1 text-sm font-medium text-text-muted;
+}
 .menu__item {
   @apply cursor-pointer rounded-sm px-3 py-2 text-sm outline-none;
 }

@@ -45,6 +45,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [PageHeader](components/PageHeader.md): Top of every page: its title, the way back and the actions for the whole page.
 - [SectionLayout](components/SectionLayout.md): A list of sections with the open one beside it, each section a page with its own address: settings. Parts of one page: `Tabs`; details of a record: `SidePanel`.
 - [Table](components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
+- [Board](components/Board.md): Cards in columns, and in rows when given, that move by dragging, by keyboard or through a menu: work by state, a story map. Cards that never move: `Table`, or a `Grid` of `Card`s.
 - [Tree](components/Tree.md): Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.
 - [SidePanel](components/SidePanel.md): Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.
 - [HtmlPreview](components/HtmlPreview.md): Shows a whole HTML document as its reader gets it, as a mail before it is sent. Text of the app itself: `Markdown`. (UI module: `@moderato-dev/ui-markdown-contracts`)

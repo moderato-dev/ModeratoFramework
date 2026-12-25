@@ -4,6 +4,7 @@ export { Button } from './actions/Button/Button.js';
 export { Link } from './actions/Link/Link.js';
 export { ToggleButton } from './actions/ToggleButton/ToggleButton.js';
 export { ToggleButtonGroup } from './actions/ToggleButtonGroup/ToggleButtonGroup.js';
+export { Board } from './data/Board/Board.js';
 export { DescriptionList } from './data/DescriptionList/DescriptionList.js';
 export { FileList } from './data/FileList/FileList.js';
 export { Table } from './data/Table/Table.js';
