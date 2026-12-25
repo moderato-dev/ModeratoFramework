@@ -2,6 +2,16 @@
 
 Small packages, each with one job and only the dependencies of its layer. `Moderato.Layer.*` packages bundle them per layer for a quick start; replace a layer package by its parts when a project needs control. Versions always come from `Moderato.Sdk`. Every package has a doc `<Package>.md` in this folder (also its nupkg README).
 
+## Namespaces
+The namespace is the package name, extension methods included (`AddModeratoJobs` → `using Moderato.Jobs;`). Find the type in the tables below or in `<Package>.md`: its package is the `using`. A layer package has no types: use the namespace of the part. Exceptions:
+
+|Package|Namespace|
+|-|-|
+|`Moderato.StronglyTypedValues`: JSON converter bases|`Moderato.StronglyTypedValues.Json`|
+|`Moderato.Modules.<Name>` (not AuthorizationServer: its package name): its builder, tables and stored user (`IdentityModuleBuilder`, `AuditTables`)|`Moderato.Modules.<Name>.Infrastructure`|
+|`Moderato.Modules.<Name>.Migrations`: `AddAudit()`, `AddIdentity()`, … on the Migrator|`Moderato.Migrations`|
+|`Moderato.Modules.AuthorizationServer.KeyVault`|`Moderato.Modules.AuthorizationServer`|
+
 ## Build tooling (outside the levels)
 |Package|Contents|Depends on|
 |-|-|-|

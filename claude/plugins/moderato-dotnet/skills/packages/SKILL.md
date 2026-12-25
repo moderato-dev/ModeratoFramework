@@ -7,6 +7,7 @@ description: Explains which Moderato NuGet packages exist, which layer may use t
 
 - Overview, dependencies and layer packages: [overview.md](references/overview.md).
 - Per package (install · adopt · configure): `references/<Package>.md`, e.g. [Moderato.Sdk.md](references/Moderato.Sdk.md). The same file is the package README in the nupkg.
+- Which `using`: the namespace is the package name; exceptions in [overview.md](references/overview.md#namespaces).
 - Template for a new package doc: [_template.md](references/_template.md).
 
 ## Rules
