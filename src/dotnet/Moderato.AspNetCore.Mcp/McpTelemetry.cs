@@ -1,7 +1,7 @@
 namespace Moderato.AspNetCore.Mcp;
 
-/// <summary>Names of the meter, activity source, instruments and tags of MCP. <c>AddModeratoServiceDefaults</c> collects
-/// them, and those of the SDK (<see cref="SdkName"/>).</summary>
+/// <summary>Names of the meter, activity source, instruments and tags of MCP.
+/// <c>AddModeratoServiceDefaults</c> collects them, and those of the SDK (<see cref="SdkName"/>).</summary>
 public static class McpTelemetry
 {
     /// <summary>The meter.</summary>

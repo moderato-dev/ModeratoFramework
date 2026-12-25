@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Text;
 using ModelContextProtocol.Protocol;
@@ -18,6 +19,7 @@ internal sealed class ToolMetrics
     private readonly Histogram<double> _duration;
     private readonly Histogram<long> _answerSize;
 
+    [SuppressMessage("Reliability", "CA2000", Justification = "The factory disposes its meters.")]
     public ToolMetrics(IMeterFactory meters)
     {
         var meter = meters.Create(McpTelemetry.MeterName);

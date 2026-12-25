@@ -8,8 +8,6 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <ProjectReference Include="../../src/dotnet/Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
-    <!-- The names of its telemetry, which the host collects by name. -->
-    <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

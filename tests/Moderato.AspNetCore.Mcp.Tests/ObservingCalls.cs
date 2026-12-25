@@ -245,43 +245,45 @@ public sealed class ObservingCalls
 
         public void Dispose() => _listener.Dispose();
     }
+}
 
-    private sealed class WatchedModule : IModule, IModuleWithMcp
-    {
-        public const string Use = "watched.use";
-        public const string Hidden = "watched.hidden";
+internal sealed class WatchedModule : IModule, IModuleWithMcp
+{
+    public const string Use = "watched.use";
+    public const string Hidden = "watched.hidden";
 
-        public string Name => "watched";
+    public string Name => "watched";
 
-        public void Install(IServiceCollection services, IConfiguration configuration) =>
-            services.AddPermissions(Use, Hidden);
+    public void Install(IServiceCollection services, IConfiguration configuration) =>
+        services.AddPermissions(Use, Hidden);
 
-        public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<WatchedTools>();
-    }
+    public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<WatchedTools>();
+}
 
-    private sealed class UnauditedModule : IModule, IModuleWithMcp
-    {
-        public string Name => "unaudited";
+internal sealed class UnauditedModule : IModule, IModuleWithMcp
+{
+    public string Name => "unaudited";
 
-        public void Install(IServiceCollection services, IConfiguration configuration) =>
-            services.AddPermissions(WatchedModule.Use, WatchedModule.Hidden);
+    public void Install(IServiceCollection services, IConfiguration configuration) =>
+        services.AddPermissions(WatchedModule.Use, WatchedModule.Hidden);
 
-        public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<WatchedTools>();
-    }
+    public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<WatchedTools>();
+}
 
-    [McpServerToolType]
-    private sealed class WatchedTools(IAuditScopeFactory scopes)
-    {
-        [McpServerTool]
-        [Authorize(Policy = WatchedModule.Use)]
-        public string Look() => $"{scopes.Current?.Key} {Activity.Current?.TraceId.ToHexString()}";
+[McpServerToolType]
+public sealed class WatchedTools(
+    IAuditScopeFactory scopes
+)
+{
+    [McpServerTool]
+    [Authorize(Policy = WatchedModule.Use)]
+    public string Look() => $"{scopes.Current?.Key} {Activity.Current?.TraceId.ToHexString()}";
 
-        [McpServerTool]
-        [Authorize(Policy = WatchedModule.Use)]
-        public static string Break() => throw new InvalidOperationException("broken");
+    [McpServerTool]
+    [Authorize(Policy = WatchedModule.Use)]
+    public static string Break() => throw new InvalidOperationException("broken");
 
-        [McpServerTool]
-        [Authorize(Policy = WatchedModule.Hidden)]
-        public static string Hidden() => "hidden";
-    }
+    [McpServerTool]
+    [Authorize(Policy = WatchedModule.Hidden)]
+    public static string Hidden() => "hidden";
 }

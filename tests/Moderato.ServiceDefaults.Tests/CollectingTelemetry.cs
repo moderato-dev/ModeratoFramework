@@ -3,7 +3,6 @@ using System.Diagnostics.Metrics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Moderato.AspNetCore.Mcp;
 using Moderato.Context;
 using Moderato.Jobs;
 using Moderato.Messaging;
@@ -29,8 +28,8 @@ public sealed class CollectingTelemetry
     [InlineData(ContextTelemetry.ActivitySourceName)]
     [InlineData(MessagingTelemetry.ActivitySourceName)]
     [InlineData(JobsTelemetry.ActivitySourceName)]
-    [InlineData(McpTelemetry.ActivitySourceName)]
-    [InlineData(McpTelemetry.SdkName)]
+    [InlineData("Moderato.Mcp")]
+    [InlineData("Experimental.ModelContextProtocol")]
     public async Task Spans_of_the_Moderato_sources_are_collected(string sourceName)
     {
         var (host, telemetry) = await StartAsync();
@@ -59,8 +58,8 @@ public sealed class CollectingTelemetry
     [Theory]
     [InlineData(MessagingTelemetry.MeterName)]
     [InlineData(JobsTelemetry.MeterName)]
-    [InlineData(McpTelemetry.MeterName)]
-    [InlineData(McpTelemetry.SdkName)]
+    [InlineData("Moderato.Mcp")]
+    [InlineData("Experimental.ModelContextProtocol")]
     public async Task Metrics_of_the_Moderato_meters_are_collected(string meterName)
     {
         var (host, telemetry) = await StartAsync();

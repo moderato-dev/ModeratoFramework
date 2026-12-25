@@ -31,7 +31,8 @@ internal sealed class McpEndpoints
     public IReadOnlyList<McpEndpoint> All => _endpoints;
 
     public string? ModuleOf(McpServerTool tool) =>
-        _endpoints.Select(endpoint => endpoint.Modules.GetValueOrDefault(tool)).FirstOrDefault(name => name is not null);
+        _endpoints.Select(endpoint => endpoint.Modules.GetValueOrDefault(tool))
+            .FirstOrDefault(name => name is not null);
 
     public void Add(McpEndpoint endpoint) => _endpoints.Add(endpoint);
 }
