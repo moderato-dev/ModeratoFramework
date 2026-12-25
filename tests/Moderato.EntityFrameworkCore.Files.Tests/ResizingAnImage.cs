@@ -72,6 +72,33 @@ public sealed class ResizingAnImage
         Assert.Equal((20, 40), (info.Width, info.Height));
     }
 
+    [Fact]
+    public void Location_data_and_other_metadata_are_removed()
+    {
+        var jpeg = SidewaysJpeg(40, 20);
+        byte[] xmp = [.. "http://ns.adobe.com/xap/1.0/\0"u8, .. "<x:xmpmeta>gps</x:xmpmeta>"u8];
+        var withXmp = new byte[] { 0xFF, 0xE1, 0, (byte)(xmp.Length + 2) };
+        var source = (byte[])[.. jpeg[..2], .. withXmp, .. xmp, .. jpeg[2..]];
+
+        var webp = ImageResizer.Resize(source, 100, 100)!;
+
+        Assert.DoesNotContain("EXIF"u8.ToArray(), Chunks(webp));
+        Assert.DoesNotContain("XMP "u8.ToArray(), Chunks(webp));
+    }
+
+    // The four-letter names of the RIFF chunks of a WebP file.
+    private static List<byte[]> Chunks(byte[] webp)
+    {
+        var names = new List<byte[]>();
+        for (var at = 12; at + 8 <= webp.Length;)
+        {
+            names.Add(webp[at..(at + 4)]);
+            at += 8 + (int)BitConverter.ToUInt32(webp, at + 4) + (int)(BitConverter.ToUInt32(webp, at + 4) & 1);
+        }
+
+        return names;
+    }
+
     private static byte[] SidewaysJpeg(int width, int height)
     {
         using var bitmap = new SKBitmap(width, height);

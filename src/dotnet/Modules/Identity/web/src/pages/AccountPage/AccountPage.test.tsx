@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderAt } from '../../../test/app.js';
@@ -227,6 +227,34 @@ describe('The own account', () => {
       expect(
         calls.some((call) => call.method === 'DELETE' && call.path.endsWith('/account/sessions')),
       ).toBe(true);
+    });
+  });
+
+  describe('the avatar', () => {
+    const withAvatar = { ...account, hasAvatars: true, avatar: { fileId: 'f1', fileName: 'me.png', size: 10 } };
+    const open = async () => {
+      const { fetch } = backend();
+      const avatarFetch = (request: Request) =>
+        new URL(request.url).pathname.endsWith('/account') && request.method === 'GET'
+          ? Promise.resolve(Response.json(withAvatar))
+          : fetch(request);
+      render((await renderAt('/my-account', { fetch: avatarFetch })).element);
+      return (await screen.findByTestId('avatar')).querySelector('img');
+    };
+
+    it('shows the thumbnail and downloads the original', async () => {
+      const img = await open();
+
+      expect(img?.getAttribute('src')).toMatch(/\/thumbnail\?v=f1$/);
+    });
+
+    it('shows a placeholder while the thumbnail is not there (404)', async () => {
+      const img = await open();
+
+      fireEvent.error(img!);
+
+      expect(screen.getByTestId('avatar').querySelector('img')).toBeNull();
+      expect(screen.getByTestId('avatar')).toHaveTextContent('PNG');
     });
   });
 });

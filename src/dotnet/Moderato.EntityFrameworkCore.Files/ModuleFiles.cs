@@ -107,14 +107,31 @@ internal sealed partial class ModuleFiles<TDbContext>(
         }
 
         var name = $"{Path.GetFileNameWithoutExtension(file.Name)}-{size.Name}.webp";
+        var path = FileVariants.PathOf(storage, file, size);
         var download = await storage.DownloadAsync(
             file.Container,
-            FileVariants.PathOf(storage, file, size),
+            path,
             new FileDownloadHeaders(name, FileVariant.ContentType),
             cancellationToken).ConfigureAwait(false);
         // Not made yet, or never (not an image): no error, the caller shows a placeholder.
         var stored = file.ToStoredFile() with { Name = name, ContentType = FileVariant.ContentType };
-        return download is FileMissing ? null : new DeliveredFile(stored, download);
+        if (download is FileMissing)
+            return null;
+
+        // A signed link says nothing about the blob: look first, or a missing variant becomes a storage 404.
+        if (download is FileRedirect && !await ExistsAsync(file.Container, path, cancellationToken).ConfigureAwait(false))
+            return null;
+
+        return new DeliveredFile(stored, download);
+    }
+
+    private async Task<bool> ExistsAsync(string container, FilePath path, CancellationToken cancellationToken)
+    {
+        if (await storage.OpenReadAsync(container, path, cancellationToken).ConfigureAwait(false) is not { } content)
+            return false;
+
+        await content.Stream.DisposeAsync().ConfigureAwait(false);
+        return true;
     }
 
     // One partition per owner: a removal never overtakes the pick-up before it.

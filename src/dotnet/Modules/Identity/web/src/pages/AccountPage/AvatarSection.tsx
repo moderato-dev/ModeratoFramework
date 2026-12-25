@@ -3,6 +3,7 @@ import { useTranslation } from '@moderato-dev/i18n';
 import { FileUploadField, FormProblem } from '@moderato-dev/shell';
 import { Card, FileList } from '@moderato-dev/ui-contracts/components';
 import {
+  getDownloadOwnAvatarThumbnailUrl,
   getDownloadOwnAvatarUrl,
   getStartIdentityAvatarUploadUrl,
   identityQueries,
@@ -20,7 +21,10 @@ export function AvatarSection({ account }: { account: OwnAccountResponse }) {
     options,
   );
   const remove = useApiMutation((_: Record<string, never>, init) => removeOwnAvatar(init), options);
-  const avatarUrl = `${getDownloadOwnAvatarUrl()}?v=${account.avatar?.fileId ?? ''}`;
+  const version = `?v=${account.avatar?.fileId ?? ''}`;
+  const avatarUrl = `${getDownloadOwnAvatarUrl()}${version}`;
+  // The thumbnail is made after the pick-up: until then (or for an older avatar) it is a 404, the row shows its placeholder.
+  const thumbnailUrl = `${getDownloadOwnAvatarThumbnailUrl()}${version}`;
   return (
     <Card title={t('account.avatar')}>
       <FormProblem error={set.error ?? remove.error} testId="avatar-problem" />
@@ -34,7 +38,7 @@ export function AvatarSection({ account }: { account: OwnAccountResponse }) {
               name: account.avatar.fileName ?? t('account.avatar'),
               size: account.avatar.size ?? 0,
               downloadUrl: avatarUrl,
-              previewUrl: avatarUrl,
+              previewUrl: thumbnailUrl,
             },
           ]}
           onRemove={() => {

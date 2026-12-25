@@ -51,6 +51,7 @@ internal sealed partial class TenantFileCleanup(
                 .ConfigureAwait(false);
             rows += await DeleteWithoutContentAsync(folder, stored, startedAt, cancellationToken)
                 .ConfigureAwait(false);
+            content += await CleanVariantFoldersAsync(folder, cancellationToken).ConfigureAwait(false);
         }
 
         foreach (var name in folders.Where(folder => folder.IsInUse).Select(folder => folder.Name).Distinct())
@@ -128,6 +129,22 @@ internal sealed partial class TenantFileCleanup(
             .. recorded.Select(folder => new CleanedFolder(folder.Container, folder.Folder, IsInUse: false))
                 .Where(folder => !inUse.Contains(folder with { IsInUse = true })),
         ];
+    }
+
+    // Variants ('<folder>--<name>') of a file without record: whatever their name was, also a renamed or removed one.
+    private async Task<int> CleanVariantFoldersAsync(CleanedFolder folder, CancellationToken cancellationToken)
+    {
+        var writtenBefore = time.GetUtcNow() - _options.OrphanRetention;
+        var old = new List<FilePath>();
+        await foreach (var file in storage.ListFoldersAsync(folder.Container, $"{folder.Name}--", cancellationToken)
+            .ConfigureAwait(false))
+        {
+            if (file.LastModified <= writtenBefore)
+                old.Add(file.Path);
+        }
+
+        return await DeleteWithoutRecordAsync(folder.Container, old, _ => true, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private async Task<int> CleanFolderAsync(

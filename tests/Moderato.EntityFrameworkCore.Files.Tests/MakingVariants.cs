@@ -1,4 +1,5 @@
 using System.Net;
+using Moderato.Files;
 using Moderato.EntityFrameworkCore.Files.Tests.Fixtures;
 
 namespace Moderato.EntityFrameworkCore.Files.Tests;
@@ -83,5 +84,61 @@ public sealed class MakingVariants(
         Assert.Single(app.BlobsIn("documents"));
         using var response = await client.GetAsync(EventsApp.Url($"{eventId}/photo/thumbnail?fileId={fileId}"), Token);
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_container_that_redirects_gives_no_link_to_a_variant_that_is_not_there()
+    {
+        await using var app = await EventsApp.StartAsync(
+            database.ConnectionString,
+            settings: ("Moderato:Files:Containers:documents:Delivery", "Redirect"));
+        using var client = app.CreateClient();
+        var (eventId, fileId) = await app.CreateEventWithPhotoAsync(client, ResizingAnImage.Webp(64, 32));
+        var url = EventsApp.Url($"{eventId}/photo/thumbnail?fileId={fileId}");
+        using var made = await client.GetAsync(url, Token);
+        foreach (var blob in app.Store.Blobs.Keys.Where(blob => blob.Key.Contains("--thumbnail", StringComparison.Ordinal)).ToList())
+            app.Store.Blobs.Remove(blob);
+
+        using var missing = await client.GetAsync(url, Token);
+
+        Assert.Equal(HttpStatusCode.Redirect, made.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_cleanup_deletes_variants_without_an_original_whatever_their_name()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var (_, _) = await app.CreateEventWithPhotoAsync(client, ResizingAnImage.Webp(64, 32));
+        var folder = app.BlobsIn("documents").First(key => !key.Contains("--", StringComparison.Ordinal))
+            .Split('/')[..2];
+        var orphan = new BlobLocation(new(null, "documents"), $"{folder[0]}/{folder[1]}--renamed/{Guid.NewGuid()}");
+        await app.Store.WriteAsync(orphan, Stream.Null, Token);
+
+        await app.CleanUpAsync();
+        app.Time.Advance(TimeSpan.FromDays(7));
+        await app.CleanUpAsync();
+
+        Assert.DoesNotContain(orphan, app.Store.Blobs.Keys);
+        Assert.Equal(3, app.BlobsIn("documents").Count());
+    }
+
+    [Fact]
+    public async Task A_renamed_variant_of_a_deleted_file_goes_with_the_cleanup()
+    {
+        await using var app = await EventsApp.StartAsync(database.ConnectionString);
+        using var client = app.CreateClient();
+        var (eventId, fileId) = await app.CreateEventWithPhotoAsync(client, ResizingAnImage.Webp(64, 32));
+        var original = app.BlobsIn("documents").First(key => !key.Contains("--", StringComparison.Ordinal)).Split('/');
+        var renamed = new BlobLocation(new(null, "documents"), $"{original[0]}/{original[1]}--renamed/{fileId}");
+        await app.Store.WriteAsync(renamed, Stream.Null, Token);
+
+        using var deleted = await client.DeleteAsync(EventsApp.Url($"{eventId}"), Token);
+        await app.RelayAsync();
+        app.Time.Advance(TimeSpan.FromDays(7));
+        await app.CleanUpAsync();
+
+        Assert.Empty(app.BlobsIn("documents"));
     }
 }

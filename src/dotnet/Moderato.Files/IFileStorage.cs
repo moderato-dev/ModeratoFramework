@@ -64,6 +64,16 @@ public interface IFileStorage
     /// <param name="folder">The folder.</param>
     /// <param name="cancellationToken">Cancels the list.</param>
     IAsyncEnumerable<ListedFile> ListAsync(string container, string folder, CancellationToken cancellationToken);
+
+    /// <summary>Lists the files of the current tenant in every folder whose name starts with
+    /// <paramref name="folderPrefix"/>.</summary>
+    /// <param name="container">The container name, as the host configures it.</param>
+    /// <param name="folderPrefix">The start of the folder names.</param>
+    /// <param name="cancellationToken">Cancels the list.</param>
+    IAsyncEnumerable<ListedFile> ListFoldersAsync(
+        string container,
+        string folderPrefix,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>One file of a list.</summary>
