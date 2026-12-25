@@ -43,6 +43,8 @@ test.describe('A tab that stays open over a deploy', { tag: '@version' }, () => 
     await page.getByTestId('problem-refresh').click();
     await expect(page.getByTestId('problem')).toHaveCount(0);
     await expect(page).toHaveURL(/\/catalog$/);
+    await expect.poll(() => loads).toBe(1);
+    await page.waitForLoadState('networkidle'); // a second reload would have started by now
     expect(loads).toBe(1);
   });
 
