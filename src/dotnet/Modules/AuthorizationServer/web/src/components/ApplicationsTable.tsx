@@ -9,17 +9,19 @@ import {
   type ApplicationItem,
 } from '../api/generated/authorization-server/index.js';
 import { adminApi, useCanEnd, type AdminReach } from '../lib/reach.js';
+import { usePage } from '../lib/usePage.js';
 import { ApplicationName } from './ApplicationName.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 
 /** Per product: how many connections it has, and one button to end them all. */
 export function ApplicationsTable({ reach }: { reach: AdminReach }) {
   const { t } = useTranslation('authorization-server');
-  const [page, setPage] = useState(1);
-  const { data } = useQuery({
+  const { page, setPage, existing } = usePage();
+  const { data: loaded } = useQuery({
     ...adminApi[reach].applications({ Page: page, PageSize: 100 }),
     placeholderData: keepPreviousData,
   });
+  const data = existing(loaded);
   const canEnd = useCanEnd(reach);
   const [asked, setAsked] = useState<ApplicationItem | null>(null);
   const end = useApiMutation(adminApi[reach].endAll(), {

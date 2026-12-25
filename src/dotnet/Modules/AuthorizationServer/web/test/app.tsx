@@ -48,7 +48,7 @@ export const connections = [
   },
 ];
 
-const applications = connections.map((item) => ({
+export const applications = connections.map((item) => ({
   clientId: item.clientId,
   displayName: item.displayName,
   isVerified: item.isVerified,
@@ -56,7 +56,7 @@ const applications = connections.map((item) => ({
   connections: 1,
 }));
 
-const key = {
+export const key = {
   personalKeyId: 'k1',
   userId: 'u1',
   userName: 'Ada',
@@ -77,6 +77,29 @@ export interface Call {
 
 const pageOf = (items: unknown[]) =>
   Response.json({ items, page: 1, pageSize: 25, totalItems: items.length, totalPages: 1 });
+
+/** The API with two pages in the list at `path`; a change ends the only item of page 2. */
+export function backendWithTwoPages(path: string, items: unknown[]) {
+  const { fetch: rest } = backend();
+  let totalPages = 2;
+  return async (request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+    if (request.method !== 'GET') {
+      totalPages = 1;
+    } else if (url.pathname.endsWith(path)) {
+      const page = Number(url.searchParams.get('Page'));
+      const pageSize = Number(url.searchParams.get('PageSize'));
+      return Response.json({
+        items: page > totalPages ? [] : [items[page - 1]],
+        page,
+        pageSize,
+        totalItems: totalPages === 2 ? pageSize + 1 : pageSize,
+        totalPages,
+      });
+    }
+    return rest(request);
+  };
+}
 
 /** The API with two connections, one key and settings; ending or saving `refused` answers a problem. */
 export function backend({ keys = [key], isRefused = false } = {}) {
