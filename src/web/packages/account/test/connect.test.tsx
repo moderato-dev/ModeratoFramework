@@ -118,7 +118,9 @@ describe('the choice of the organisation', () => {
 
     await user.type(screen.getByTestId('tenant-name'), ' globex {Enter}');
 
-    expect(await screen.findByText(/is not known/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('tenant-name')).toHaveAccessibleDescription(/is not known/);
+    });
     expect(requests[1]?.body).toEqual({ tenant: 'globex' });
     expect(screen.queryByTestId('sign-in-problem')).not.toBeInTheDocument();
   });

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.Modules.AuthorizationServer;
 
@@ -24,7 +25,7 @@ internal sealed class SelfRegistrationLimiter(
 
     public bool TryAcquire(HttpContext http, out TimeSpan retryAfter)
     {
-        using var lease = _perIp.AttemptAcquire(http.Connection.RemoteIpAddress?.ToString() ?? "");
+        using var lease = _perIp.AttemptAcquire(ClientAddress.LimitKeyOf(http.Connection.RemoteIpAddress));
         _ = lease.TryGetMetadata(MetadataName.RetryAfter, out retryAfter);
         return lease.IsAcquired;
     }

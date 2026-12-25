@@ -64,9 +64,10 @@ One client per product, not per user: the product registers itself when a user f
 - A product that is no longer let in cannot connect or refresh; an access token it already has works until it expires (`MaximumLifetimes:AccessToken`).
 - **The name proves nothing.** `ApplicationRegistration.IsVerified` is true only for the allow-list and the app's own registrations, never for a client of `/connect/register`. Everywhere you show `DisplayName` of one that is not: write "not verified" and show the client ID or the host of the redirect address.
 - The server reads a document only over `https`, from a public address (checked at connecting), without redirects or proxy, 10 KB and 5 s at most. A host without direct access to the internet can only use the other two ways.
-- A document is used again for as long as it says (15 minutes to 1 day). Redirect addresses match exactly; on `localhost` any port, as RFC 8252 asks.
-- They may ask for every permission group; the user decides ([Consent](#consent)).
-- One IP address can add 20 unknown clients per hour (`SelfRegistration`). A client that registered itself is removed after a day without a connection.
+- A document is used again for as long as it says (15 minutes to 1 day); one that cannot be used is read again after a minute, per instance. Redirect addresses match exactly; on `localhost` any port, as RFC 8252 asks.
+- Refused: a client ID or redirect address with a host outside ASCII (look-alike letters; punycode is fine), a redirect address with an `iss` parameter, a `client_name` that is not valid text.
+- One IP address (IPv6: one /64) can add 20 unknown clients per hour (`SelfRegistration`). Behind a proxy without forwarded headers (`X-Forwarded-For`) everyone shares that one quota.
+- A client that registered itself is removed after a day without a connection. The day starts when the cleanup (every 6 hours) first finds none; an ended connection counts until its rows are deleted (Tokens). A remembered consent keeps a product with a metadata document, not one that posted its registration.
 - Claude on the web and desktop calls from Anthropic's servers: the app needs a public address.
 
 ## Consent
@@ -84,7 +85,7 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 - Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`).
 
 ## Permission groups
-- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions.
+- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group; the user decides ([Consent](#consent)).
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
 - A group taken from an application stops at its next token. A new one needs a new connection.
 - One permission in a group = access to one use case or tool. A permission no module declares: the host does not start.
@@ -139,7 +140,7 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |`PlatformMaximumLifetimes` · `TenantMaximumLifetimes:<tenant id>`|—|Can only shorten the level above. Read for every new token; a connection that is over a shorter maximum ends at its next refresh|
 |`McpClients:Policy` · `:VerifiedClients` · `:NamedClients`|required · empty · empty|See AI products; goes over the choice in code|
 |`Consent:Memory`|required|See Consent; goes over the choice in code|
-|`SelfRegistration:PermitLimit` · `:Window` · `:RemoveUnusedAfter`|20 · 1 hour · 1 day|New clients per IP address, per instance · when an unused one is removed|
+|`SelfRegistration:PermitLimit` · `:Window` · `:RemoveUnusedAfter`|20 · 1 hour · 1 day|New clients per IP address (IPv6: per /64), per instance · how long one without a connection is kept|
 
 The lifetimes are native options (ADR-0058): any options source can fill them. A client's own lifetime (`descriptor.SetAccessTokenLifetime(…)`) counts when it is shorter.
 

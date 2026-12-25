@@ -168,6 +168,23 @@ public sealed class ConnectingAnAIProduct(
     }
 
     [Theory]
+    [InlineData("https://a.example/b?iss=x", "Reporting")]
+    [InlineData("https://a.example/b?a=1&%69ss", "Reporting")]
+    [InlineData("https://a.example/b?a=1;iss=x", "Reporting")]
+    [InlineData("https://a.example/b", "\\ud800")]
+    public async Task A_registration_that_cannot_be_stored_is_refused(string goBack, string name)
+    {
+        await using var app = await StartAsync(McpClientPolicy.All);
+
+        using var response = await RegisterAsync(
+            app,
+            $$"""{"client_name":"{{name}}","redirect_uris":["{{goBack}}"]}""");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("invalid_client_metadata", await ConnectApp.ErrorInAsync(response));
+    }
+
+    [Theory]
     [InlineData(McpClientPolicy.None, false)]
     [InlineData(McpClientPolicy.NamedProducts, true)]
     [InlineData(McpClientPolicy.VerifiedOnly, true)]
@@ -222,6 +239,8 @@ public sealed class ConnectingAnAIProduct(
         var unused = (await JsonInAsync(response)).GetProperty("client_id").GetString()!;
         await ConnectAsync(app, KnownMcpClients.ClaudeCode);
         var cleanup = app.App.Services.GetRequiredService<TokenCleanup>();
+        // The clock below would start a second one next to it.
+        await cleanup.StopAsync(Cancel);
         await cleanup.RunAsync(Cancel);
         Assert.NotNull(await FindAsync(app, unused));
 
@@ -248,8 +267,15 @@ public sealed class ConnectingAnAIProduct(
         await ConnectAsync(app, registered);
         await ConnectAsync(app, KnownMcpClients.ClaudeCode);
 
+        var cleanup = app.App.Services.GetRequiredService<TokenCleanup>();
+        // The clock below would start a second one next to it.
+        await cleanup.StopAsync(Cancel);
+
         app.App.Time.Advance(TimeSpan.FromDays(60));   // both connections have ended
-        await app.App.Services.GetRequiredService<TokenCleanup>().RunAsync(Cancel);
+        await cleanup.RunAsync(Cancel);
+        Assert.NotNull(await FindAsync(app, registered));   // its day without a connection starts now
+        app.App.Time.Advance(TimeSpan.FromHours(25));
+        await cleanup.RunAsync(Cancel);
 
         Assert.Null(await FindAsync(app, registered));
         Assert.NotNull(await FindAsync(app, KnownMcpClients.ClaudeCode));

@@ -3,7 +3,12 @@ using System.Text.Json;
 namespace Moderato.Modules.AuthorizationServer;
 
 // What is stored with a client that registered itself. ReadAgainAt: when its metadata document is read again.
-internal sealed record SelfRegistration(ClientSource Source, DateTimeOffset RegisteredAt, DateTimeOffset? ReadAgainAt)
+// UnusedSince: when the cleanup first found it without a connection; OpenIddict deletes ended ones without a trace.
+internal sealed record SelfRegistration(
+    ClientSource Source,
+    DateTimeOffset? ReadAgainAt = null,
+    DateTimeOffset? UnusedSince = null
+)
 {
     private const string Property = "moderato_self_registration";
 
