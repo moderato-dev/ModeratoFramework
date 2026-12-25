@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moderato.Authorization;
-using Moderato.Notifications.Push;
+using Moderato.Notifications.Abstractions;
 using Moderato.WebPush;
 
 namespace Moderato.AspNetCore.Notifications;
@@ -43,10 +43,7 @@ public static class PushEndpointRouteBuilderExtensions
                         return TypedResults.BadRequest();
 
                     await context.RequestServices.GetRequiredService<IPushDeviceStore>().AddAsync(
-                        new PushDevice(
-                            Guid.NewGuid(),
-                            user,
-                            new WebPushSubscription(request.Endpoint, request.P256dh, request.Auth)),
+                        new PushDevice(Guid.NewGuid(), user, request.Endpoint, request.P256dh, request.Auth),
                         context.RequestAborted);
                     return TypedResults.NoContent();
                 })

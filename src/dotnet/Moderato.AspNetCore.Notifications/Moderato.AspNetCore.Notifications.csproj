@@ -5,7 +5,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Moderato.Notifications.Inbox/Moderato.Notifications.Inbox.csproj" />
-    <ProjectReference Include="../Moderato.Notifications.Push/Moderato.Notifications.Push.csproj" />
+    <ProjectReference Include="../Moderato.WebPush/Moderato.WebPush.csproj" />
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <ProjectReference Include="../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />

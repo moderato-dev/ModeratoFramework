@@ -31,7 +31,8 @@ public sealed partial class PushChannel(
             WebPushResult result;
             try
             {
-                result = await sender.SendAsync(device.Subscription, payload, cancellationToken);
+                result = await sender.SendAsync(
+                    new WebPushSubscription(device.Endpoint, device.P256dh, device.Auth), payload, cancellationToken);
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
             {

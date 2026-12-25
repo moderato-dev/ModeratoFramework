@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Notifications.Abstractions;
 using Moderato.Notifications.Push;
 using Moderato.Testing.Integration;
 using Moderato.WebPush;
@@ -24,7 +25,7 @@ public sealed class UsingPushOverHttp
         Assert.Equal(keys.PublicKey, (await key.Content.ReadFromJsonAsync<KeyBody>(Ct))!.PublicKey);
         Assert.Equal(HttpStatusCode.NoContent, save.StatusCode);
         var device = (await host.Store.ForUserAsync("u1", Ct)).Single();
-        Assert.Equal("https://push.example/a", device.Subscription.Endpoint);
+        Assert.Equal("https://push.example/a", device.Endpoint);
         Assert.Empty(await host.Store.ForUserAsync("u2", Ct));
     }
 
