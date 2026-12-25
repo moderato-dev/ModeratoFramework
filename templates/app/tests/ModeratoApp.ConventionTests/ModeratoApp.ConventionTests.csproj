@@ -12,6 +12,9 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Moderato.Layer.Testing" />
+    <!--#if (aiClients) -->
+    <PackageReference Include="Moderato.Testing.Integration.Mcp" />
+    <!--#endif -->
     <ProjectReference Include="../../src/ModeratoApp.Host/ModeratoApp.Host.csproj" />
     <!--#if (worker) -->
     <ProjectReference Include="../../src/ModeratoApp.Worker/ModeratoApp.Worker.csproj" />

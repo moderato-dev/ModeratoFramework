@@ -13,9 +13,10 @@ public sealed partial class ModuleConventions
         "Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions";
 
     // Matched by name: the rule needs neither the MCP SDK nor ASP.NET Core.
+    private const string ToolAttribute = "ModelContextProtocol.Server.McpServerToolAttribute";
     private static readonly string[] McpAttributes =
     [
-        "ModelContextProtocol.Server.McpServerToolAttribute",
+        ToolAttribute,
         "ModelContextProtocol.Server.McpServerResourceAttribute",
     ];
 

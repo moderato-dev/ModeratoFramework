@@ -1,0 +1,16 @@
+#nullable enable
+const Moderato.Testing.Integration.Mcp.McpTestClientExtensions.ModuleEndpoint = "/mcp" -> string!
+const Moderato.Testing.Integration.Mcp.McpToolList.WriteVariable = "MODERATO_WRITE_MCP_TOOLS" -> string!
+Moderato.Testing.Integration.Mcp.McpAnswerAssertions
+Moderato.Testing.Integration.Mcp.McpTestClientExtensions
+Moderato.Testing.Integration.Mcp.McpToolList
+Moderato.Testing.Integration.Mcp.McpToolList.AssertBudget(int maximumTools, int maximumSize) -> void
+Moderato.Testing.Integration.Mcp.McpToolList.AssertSnapshot(string! path) -> void
+Moderato.Testing.Integration.Mcp.McpToolList.Size.get -> int
+Moderato.Testing.Integration.Mcp.McpToolList.Tools.get -> System.Collections.Generic.IReadOnlyList<ModelContextProtocol.Protocol.Tool!>!
+static Moderato.Testing.Integration.Mcp.McpAnswerAssertions.AssertAnswer<T>(this ModelContextProtocol.Protocol.CallToolResult! answer, System.Text.Json.JsonSerializerOptions? options = null) -> T
+static Moderato.Testing.Integration.Mcp.McpAnswerAssertions.AssertError(this ModelContextProtocol.Protocol.CallToolResult! answer, string! code, string? field = null) -> void
+static Moderato.Testing.Integration.Mcp.McpTestClientExtensions.AssertRefusedAsync(this ModelContextProtocol.Client.McpClient! client, string! tool, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+static Moderato.Testing.Integration.Mcp.McpTestClientExtensions.ConnectMcpAsync(this System.Net.Http.HttpClient! client, string! endpoint, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<ModelContextProtocol.Client.McpClient!>!
+static Moderato.Testing.Integration.Mcp.McpTestClientExtensions.WithMcp(this Moderato.Testing.Integration.ModuleHostBuilder! builder, System.Action<Moderato.AspNetCore.Mcp.ModeratoMcpOptions!>? configure = null) -> Moderato.Testing.Integration.ModuleHostBuilder!
+static Moderato.Testing.Integration.Mcp.McpToolList.Of(System.IServiceProvider! services, string! endpoint) -> Moderato.Testing.Integration.Mcp.McpToolList!

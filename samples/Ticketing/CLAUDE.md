@@ -13,6 +13,7 @@ Moderato 0.0.0-dev (local packs until the first release, #77). Conventions come 
 |Multitenancy|tenant column; tenants (id = GUID key, slug = readable name) in the tenant module; an organiser creates one with `POST /api/sign-up` (`src/Ticketing.Host/SigningUp/`)|
 |Identity provider · sign-in|<Entra ID> · <BFF>|
 |App users|identity module, one per tenant; roles managed in the app (`ManageRoles`), defined in `AppRoles.cs`|
+|AI clients (MCP)|`/mcp`, tools of the modules (`IModuleWithMcp`); own authorization server, clients, permission groups and consent in `Program.cs`; tool list `src/Ticketing.Host/mcp/tools.json` (write: `MODERATO_WRITE_MCP_TOOLS=1 dotnet test --project tests/Ticketing.ConventionTests`)|
 |Languages|`languages.json` (base + extra), the only list; `locales/<language>.json` per module and feature|
 |Default time zone|Europe/Brussels|
 |Tickets|<Azure Boards>, key <1234>|

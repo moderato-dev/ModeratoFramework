@@ -24,6 +24,9 @@ public static class DatabaseMigrations
 #elseif (appUsers)
         .AddIdentity(hasUsersPerTenant: true)
 #endif
+#if (aiClients)
+        .AddAuthorizationServer()
+#endif
 #if (tenantDb)
         .AddTenants()
 #endif
