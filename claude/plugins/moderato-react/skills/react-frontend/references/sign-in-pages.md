@@ -17,7 +17,7 @@
 |Choose your own password|The password was a one-time one: first admin, invited user|
 |Choose the organisation, give access|An application connects ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md#consent)); only with `connectSteps`|
 |Forgot password (`/account/forgot-password`), new password (`/account/reset-password`), confirm a new address (`/account/confirm-email`)|Local accounts, only with [account mails](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Identity.AccountMail.md): the link on the password page and the links in the mails|
-|Refused (`/sign-in-refused`)|The provider or the sign-in policy let the user not in|
+|Refused (`/sign-in-refused`)|The provider or the sign-in policy let the user not in; `?reason=failed`: the answer of the provider could not be used, start again|
 |Application refused (`/account/connect-refused`)|An application cannot connect and the server may not tell it so: not allowed here, a wrong request, or try again later|
 
 Too many attempts or too many requests (429): the page stays and says how long to wait.

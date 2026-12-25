@@ -15,6 +15,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Localization;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 
@@ -70,6 +71,8 @@ public static class BffHostApplicationBuilderExtensions
         services.TryAddSingleton<OpenIdConnectRecheck>();
         services.TryAddSingleton<WindowsRecheck>();
         services.TryAddSingleton<SignInRecheck>();
+        services.Configure<ModeratoLocalizationOptions>(
+            localization => localization.AddFrameworkResources(typeof(BffProblemCodes).Assembly));
         services.TryAddSingleton(provider => new SignInFlowStore(
             SessionCache(provider),
             provider.GetRequiredService<IDataProtectionProvider>(),
@@ -425,6 +428,17 @@ public static class BffHostApplicationBuilderExtensions
                     context.HttpContext,
                     SessionTenants.RequestedIn(context.Properties),
                     BffDefaults.SignInRefusedPath));
+            context.HandleResponse();
+        };
+        // An old or repeated answer, a cookie that is gone, a provider that does not give the tokens.
+        oidc.Events.OnRemoteFailure = async context =>
+        {
+            BffLog.SignInCallbackFailed(LoggerOf(context.HttpContext), context.Failure);
+            context.Response.Redirect(
+                await SessionTenants.UrlInTenantAsync(
+                    context.HttpContext,
+                    SessionTenants.RequestedIn(context.Properties),
+                    BffDefaults.SignInFailedPath));
             context.HandleResponse();
         };
         // offline_access = a refresh token. A provider that lists its scopes without it would refuse the sign-in.
