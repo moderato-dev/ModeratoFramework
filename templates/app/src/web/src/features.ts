@@ -2,6 +2,13 @@ import type { NamespaceDefinition } from '@moderato-dev/i18n';
 //#if (bff)
 import { auditFeature, auditMessages, auditTexts } from '@moderato-dev/module-audit';
 //#endif
+//#if (aiClients)
+import {
+  applicationsAdminPart,
+  applicationsFeature,
+  applicationsMessages,
+} from '@moderato-dev/module-authorization-server';
+//#endif
 //#if (userScreens)
 import {
   identityFeature,
@@ -35,6 +42,9 @@ export const features = [
   //#if (userScreens)
   identityFeature,
   //#endif
+  //#if (aiClients)
+  applicationsFeature,
+  //#endif
   //#if (tenantDb && bff)
   tenantSettings([organisationSettingsSection]),
   //#endif
@@ -43,6 +53,9 @@ export const features = [
   adminArea([
     usersAdminPart,
     rolesAdminPart,
+    //#if (aiClients)
+    applicationsAdminPart,
+    //#endif
     //#if (tenantDb && bff)
     {
       id: 'settings',
@@ -68,6 +81,9 @@ export const featureMessages: NamespaceDefinition[] = [
   //#endif
   //#if (userScreens)
   identityMessages,
+  //#endif
+  //#if (aiClients)
+  applicationsMessages,
   //#endif
   //#if (bff)
   auditMessages,

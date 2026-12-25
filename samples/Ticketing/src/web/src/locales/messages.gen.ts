@@ -26,6 +26,10 @@ export interface AppMessages {
   'nav./backoffice/discount-codes': NoParameters;
   /** Payments */
   'nav./backoffice/payments': NoParameters;
+  /** AI products */
+  'nav./applications': NoParameters;
+  /** AI products of all organisations */
+  'nav./platform-applications': NoParameters;
   /** Audit log */
   'nav./audit': NoParameters;
   /** Administration */
