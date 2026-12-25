@@ -63,11 +63,9 @@ public static class OpenApiDocuments
             .ThenBy(property => property.Property, StringComparer.Ordinal)];
     }
 
-    /// <summary>Every JSON response with an <c>ETag</c> header, and whether its body has an integer <c>version</c>; for
-    /// an operation that declares editable items (<c>x-moderato-editable-items</c>) its 2xx JSON responses too, judged
-    /// on the item schema (the array, or the <c>items</c> array of a paged result). The input of
-    /// <c>ApiConventions.ETagResponsesCarryAVersion</c>. Reads the schema's own properties only, not <c>allOf</c>,
-    /// <c>oneOf</c> or <c>anyOf</c>.</summary>
+    /// <summary>Every JSON response with an <c>ETag</c> header (and 2xx JSON responses of operations with
+    /// <c>x-moderato-editable-items</c>, judged on the item schema), and whether its body has an integer
+    /// <c>version</c>. Input of <c>ApiConventions.ETagResponsesCarryAVersion</c>. Own properties only.</summary>
     /// <param name="document">The document.</param>
     /// <returns>The responses, ordered by operation.</returns>
     public static IReadOnlyList<OpenApiETagResponse> ETagResponses(OpenApiDocument document)

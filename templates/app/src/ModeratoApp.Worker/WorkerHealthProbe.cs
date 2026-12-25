@@ -13,8 +13,6 @@ public sealed class WorkerHealthProbe(
     int port
 ) : BackgroundService
 {
-    public const string PortSetting = "Worker:HealthPort";
-
     private TcpListener? listener;
 
     public override void Dispose()
