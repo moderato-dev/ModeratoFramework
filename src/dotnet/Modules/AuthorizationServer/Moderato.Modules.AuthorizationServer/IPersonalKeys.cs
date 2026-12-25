@@ -11,8 +11,7 @@ public interface IPersonalKeys
 {
     /// <summary>Makes a key. The secret is only in the answer: the app keeps its hash.</summary>
     /// <param name="user">The owner.</param>
-    /// <param name="scheme">The sign-in scheme of the session the user is in
-    /// (<c>BffDefaults.SignInSchemeClaimType</c>): the user's roles come from it.</param>
+    /// <param name="scheme">The session's sign-in scheme (<c>BffDefaults.SignInSchemeClaimType</c>): the roles come from it.</param>
     /// <param name="key">What the key is for.</param>
     /// <param name="ct">The cancellation token.</param>
     /// <exception cref="ArgumentException">The name, expiry, permission groups or tenants are not allowed.</exception>
