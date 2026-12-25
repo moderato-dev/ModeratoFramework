@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.Auditing.Abstractions;
+using Moderato.Localization;
 using Moderato.Mail.Abstractions;
 using Moderato.Messaging;
 using Moderato.Messaging.Abstractions;
@@ -23,6 +24,8 @@ public static class MailMessaging
         var module = builder.Module;
         builder.PublishesAs<ModuleMailQueued<TModule>>(MailQueuedIntegrationEvent.MessageTypeOf(module));
         builder.Services.AddDataProtection();
+        builder.Services.Configure<ModeratoLocalizationOptions>(
+            options => options.AddFrameworkResources(typeof(MailMessaging).Assembly));
         builder.Services.TryAddSingleton<IMailVault, DataProtectionMailVault>();
         builder.Services.AddKeyedScoped<IMail>(module, (provider, _) =>
         {

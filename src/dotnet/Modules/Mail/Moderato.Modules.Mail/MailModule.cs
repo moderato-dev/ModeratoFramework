@@ -10,6 +10,7 @@ using Moderato.Mail;
 using Moderato.Mail.Messaging;
 using Moderato.Messaging;
 using Moderato.Modularity;
+using Moderato.MultiTenancy.Abstractions;
 using Moderato.Modules.Mail.Api;
 using Moderato.Modules.Mail.Application;
 using Moderato.Modules.Mail.Infrastructure;
@@ -41,7 +42,12 @@ public sealed class MailModule : IFrameworkModule, IModuleWithEndpoints
 
         services.AddModeratoMail(configuration);
         services.AddDbContext<MailDbContext>(settings.Database!);
-        services.TryAddScoped<FailedMails>();
+        services.TryAddScoped(
+            provider => new FailedMails(
+                provider.GetRequiredService<MailDbContext>(),
+                provider.GetRequiredService<IJobScheduler>(),
+                provider.GetRequiredService<TimeProvider>(),
+                provider.GetService<ITenantContext>()));
         services.TryAddScoped<IFailedMails>(provider => provider.GetRequiredService<FailedMails>());
         services.AddMessaging(ModuleName, m =>
         {

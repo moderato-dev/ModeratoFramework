@@ -35,7 +35,8 @@ public sealed class MailOptions
     /// <summary>The notification preferences page, relative to <see cref="AppUrl"/>.</summary>
     public string NotificationPreferencesPath { get; set; } = "/account/notifications";
 
-    /// <summary>Mails per minute per tenant and provider; 0 = no limit.</summary>
+    /// <summary>Mails per minute per tenant and provider, counted in each app instance: with N instances the total
+    /// is up to N times this; divide by the number of instances. 0 = no limit.</summary>
     public int MaxMailsPerMinute { get; set; }
 
     /// <summary>How often a failing mail is tried before it is listed as failed.</summary>

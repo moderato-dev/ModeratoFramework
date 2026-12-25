@@ -17,7 +17,7 @@ Section `Moderato:Mail`.
 |`Profiles`|none|Named senders (support, billing), each with own From and Reply-To|
 |`DefaultLanguage`, `DefaultTimeZone`|`en`, `UTC`|When the builder, template and recipient say nothing|
 |`SignInPath`, `AccountPath`, `NotificationPreferencesPath`|`/sign-in`, `/account`, `/account/notifications`|The `Links` variables|
-|`MaxMailsPerMinute`|0 (off)|Throttling per tenant and provider; a full minute reschedules the mail without using an attempt|
+|`MaxMailsPerMinute`|0 (off)|Throttling per tenant and provider, counted per app instance (N instances send up to N times the limit: divide it); a full minute reschedules the mail without using an attempt|
 |`MaxAttempts`|8|Attempts (backoff 30 s doubling) before a mail is listed as failed|
 |`FailedRetention`|30 days|How long a failed mail stays in the list|
 
