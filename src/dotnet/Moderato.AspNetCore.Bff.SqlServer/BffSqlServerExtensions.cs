@@ -40,8 +40,12 @@ public static class BffSqlServerExtensions
                 TableName = Table,
             })));
         builder.Services.TryAddSingleton(TimeProvider.System);
-        builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IUserSessions, SqlUserSessions>(
-            provider => new SqlUserSessions(ConnectionString(), provider.GetRequiredService<TimeProvider>())));
+        var userSessions = ServiceDescriptor.Singleton<IUserSessions, SqlUserSessions>(
+            provider => new SqlUserSessions(ConnectionString(), provider.GetRequiredService<TimeProvider>()));
+        builder.Services.TryAddEnumerable(userSessions);
+        // It keeps every user and the first one is asked last: a module added earlier still keeps its own users.
+        if (builder.Services.Remove(userSessions))
+            builder.Services.Insert(0, userSessions);
         return builder;
 
         string ConnectionString() => configuration.GetConnectionString(connectionStringName)
