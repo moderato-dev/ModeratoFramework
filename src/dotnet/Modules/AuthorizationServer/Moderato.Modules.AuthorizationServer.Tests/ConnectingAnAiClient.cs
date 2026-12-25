@@ -104,7 +104,7 @@ public sealed class ConnectingAnAiClient(
         return client;
     }
 
-    private sealed class AccountsModule : IModule, IModuleWithMcp
+    internal sealed class AccountsModule : IModule, IModuleWithMcp
     {
         public string Name => "accounts";
 
