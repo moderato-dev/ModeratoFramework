@@ -1,0 +1,22 @@
+#nullable enable
+Moderato.Notifications.Messaging.DispatchQueuedNotification
+Moderato.Notifications.Messaging.DispatchQueuedNotification.DispatchQueuedNotification(Moderato.Notifications.NotificationDispatcher! dispatcher) -> void
+Moderato.Notifications.Messaging.DispatchQueuedNotification.HandleAsync(Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent! integrationEvent, Moderato.Messaging.Abstractions.MessageContext! context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Messaging.Abstractions.MessageOutcome>!
+Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent
+Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.NotificationQueuedIntegrationEvent() -> void
+Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.NotificationQueuedIntegrationEvent(Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent! original) -> void
+Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.Payload.get -> string!
+Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.Payload.init -> void
+Moderato.Notifications.Messaging.NotificationsMessaging
+const Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.MessageTypeSuffix = "notification-queued.v1" -> string!
+override Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.Equals(object? obj) -> bool
+override Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.GetHashCode() -> int
+override Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.ToString() -> string!
+static Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.MessageTypeOf(string! module) -> string!
+static Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.operator !=(Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent? left, Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent? right) -> bool
+static Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.operator ==(Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent? left, Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent? right) -> bool
+static Moderato.Notifications.Messaging.NotificationsMessaging.UseNotifications<TModule>(this Moderato.Messaging.ModuleMessagingBuilder! builder) -> Moderato.Messaging.ModuleMessagingBuilder!
+virtual Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.<Clone>$() -> Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent!
+virtual Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.EqualityContract.get -> System.Type!
+virtual Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.Equals(Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent? other) -> bool
+virtual Moderato.Notifications.Messaging.NotificationQueuedIntegrationEvent.PrintMembers(System.Text.StringBuilder! builder) -> bool

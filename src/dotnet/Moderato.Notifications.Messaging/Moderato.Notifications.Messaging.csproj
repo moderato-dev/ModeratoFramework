@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and modules: queues notifications through the outbox of a module and dispatches them after the commit (ADR-0071).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Notifications/Moderato.Notifications.csproj" />
+    <ProjectReference Include="../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../Moderato.MultiTenancy.Abstractions/Moderato.MultiTenancy.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Messaging.Tests" />
+  </ItemGroup>
+</Project>

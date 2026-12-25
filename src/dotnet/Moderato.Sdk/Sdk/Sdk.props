@@ -144,5 +144,8 @@
     <PackageVersion Include="Moderato.Mail.Abstractions" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Mail" Version="$(ModeratoVersion)" />
     <PackageVersion Include="Moderato.Mail.Messaging" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Abstractions" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications" Version="$(ModeratoVersion)" />
+    <PackageVersion Include="Moderato.Notifications.Messaging" Version="$(ModeratoVersion)" />
   </ItemGroup>
 </Project>

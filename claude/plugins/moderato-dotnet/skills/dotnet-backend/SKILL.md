@@ -42,7 +42,7 @@ paths:
 |Transactions, idempotency, retry, concurrency|[reliability.md](references/reliability.md)|
 |External integrations, resilience, tokens|[integrations.md](references/integrations.md)|
 |Files: upload, use in an action, download, cleanup|[files.md](references/files.md)|
-|Mail: queue a mail from any module, mail types, senders, failed mails|[mail.md](references/mail.md)|
+|Mail: queue a mail, mail types, senders, failed mails · Notifications: types, routes, summary mails|[mail.md](references/mail.md) · [notifications.md](references/notifications.md)|
 |Multitenancy|[multitenancy.md](references/multitenancy.md)|
 |Units below the tenant (workspace, branch): own data per unit|[units.md](references/units.md)|
 |Create, rename, archive units; the unit in the path|[units-lifecycle.md](references/units-lifecycle.md)|

@@ -1,0 +1,194 @@
+#nullable enable
+const Moderato.Notifications.Abstractions.NotificationChannels.Inbox = "inbox" -> string!
+const Moderato.Notifications.Abstractions.NotificationChannels.Mail = "mail" -> string!
+const Moderato.Notifications.Abstractions.NotificationChannels.Push = "push" -> string!
+Moderato.Notifications.Abstractions.INotificationChannel
+Moderato.Notifications.Abstractions.INotificationChannel.Key.get -> string!
+Moderato.Notifications.Abstractions.INotificationChannel.NameKey.get -> string!
+Moderato.Notifications.Abstractions.INotificationChannel.SendAsync(Moderato.Notifications.Abstractions.NotificationDelivery! delivery, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Abstractions.INotifications
+Moderato.Notifications.Abstractions.INotifications.To(string! userId) -> Moderato.Notifications.Abstractions.NotificationBuilder!
+Moderato.Notifications.Abstractions.INotificationStager
+Moderato.Notifications.Abstractions.INotificationStager.Stage(Moderato.Notifications.Abstractions.QueuedNotification! notification) -> void
+Moderato.Notifications.Abstractions.INotificationType
+Moderato.Notifications.Abstractions.INotificationType.About.get -> Moderato.Notifications.Abstractions.NotificationEntityLink?
+Moderato.Notifications.Abstractions.INotificationType.Body.get -> Moderato.Notifications.Abstractions.NotificationText!
+Moderato.Notifications.Abstractions.INotificationType.Compose(string! channel) -> Moderato.Notifications.Abstractions.NotificationMessage!
+Moderato.Notifications.Abstractions.INotificationType.Title.get -> Moderato.Notifications.Abstractions.NotificationText!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.Actions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationAction!>!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.Channels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.DefaultChannels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.DefaultMailFrequency.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.Description.get -> string!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.IsRequired.get -> bool
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.Key.get -> string!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.LockScreen.get -> Moderato.Notifications.Abstractions.NotificationLockScreen?
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.MailChoices.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationFrequency!>!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.RecipientRule.get -> string!
+Moderato.Notifications.Abstractions.INotificationType<TSelf>.Unsubscribe.get -> Moderato.Notifications.Abstractions.NotificationUnsubscribeScope
+Moderato.Notifications.Abstractions.NotificationAction
+Moderato.Notifications.Abstractions.NotificationAction.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationAction!
+Moderato.Notifications.Abstractions.NotificationAction.CanRunDirectly.get -> bool
+Moderato.Notifications.Abstractions.NotificationAction.CanRunDirectly.init -> void
+Moderato.Notifications.Abstractions.NotificationAction.Deconstruct(out string! Key, out string! TitleKey, out bool CanRunDirectly) -> void
+Moderato.Notifications.Abstractions.NotificationAction.Equals(Moderato.Notifications.Abstractions.NotificationAction? other) -> bool
+Moderato.Notifications.Abstractions.NotificationAction.Key.get -> string!
+Moderato.Notifications.Abstractions.NotificationAction.Key.init -> void
+Moderato.Notifications.Abstractions.NotificationAction.NotificationAction(string! Key, string! TitleKey, bool CanRunDirectly = false) -> void
+Moderato.Notifications.Abstractions.NotificationAction.TitleKey.get -> string!
+Moderato.Notifications.Abstractions.NotificationAction.TitleKey.init -> void
+Moderato.Notifications.Abstractions.NotificationBuilder
+Moderato.Notifications.Abstractions.NotificationBuilder.About(string! entityType, string! entityId) -> Moderato.Notifications.Abstractions.NotificationBuilder!
+Moderato.Notifications.Abstractions.NotificationBuilder.InLanguage(string! language) -> Moderato.Notifications.Abstractions.NotificationBuilder!
+Moderato.Notifications.Abstractions.NotificationBuilder.NotificationBuilder(Moderato.Notifications.Abstractions.INotificationStager! stager, System.TimeProvider! time, System.Guid? tenantId, string! userId) -> void
+Moderato.Notifications.Abstractions.NotificationBuilder.Queue() -> void
+Moderato.Notifications.Abstractions.NotificationBuilder.Send<TType>(TType! model) -> Moderato.Notifications.Abstractions.NotificationBuilder!
+Moderato.Notifications.Abstractions.NotificationChannels
+Moderato.Notifications.Abstractions.NotificationDelivery
+Moderato.Notifications.Abstractions.NotificationDelivery.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationDelivery!
+Moderato.Notifications.Abstractions.NotificationDelivery.About.get -> Moderato.Notifications.Abstractions.NotificationEntityLink?
+Moderato.Notifications.Abstractions.NotificationDelivery.About.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Actions.get -> System.Collections.Generic.IReadOnlyList<Moderato.Notifications.Abstractions.NotificationDeliveryAction!>!
+Moderato.Notifications.Abstractions.NotificationDelivery.Actions.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Body.get -> string!
+Moderato.Notifications.Abstractions.NotificationDelivery.Body.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Channel.get -> string!
+Moderato.Notifications.Abstractions.NotificationDelivery.Channel.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.CreatedAt.get -> System.DateTimeOffset
+Moderato.Notifications.Abstractions.NotificationDelivery.CreatedAt.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Deconstruct(out System.Guid Id, out string! TypeKey, out string! UserId, out string! Channel, out string! Language, out string! Title, out string! Body, out System.DateTimeOffset CreatedAt) -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Equals(Moderato.Notifications.Abstractions.NotificationDelivery? other) -> bool
+Moderato.Notifications.Abstractions.NotificationDelivery.Id.get -> System.Guid
+Moderato.Notifications.Abstractions.NotificationDelivery.Id.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Language.get -> string!
+Moderato.Notifications.Abstractions.NotificationDelivery.Language.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.LockScreen.get -> Moderato.Notifications.Abstractions.NotificationLockScreen?
+Moderato.Notifications.Abstractions.NotificationDelivery.LockScreen.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.NotificationDelivery(System.Guid Id, string! TypeKey, string! UserId, string! Channel, string! Language, string! Title, string! Body, System.DateTimeOffset CreatedAt) -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.TenantId.get -> System.Guid?
+Moderato.Notifications.Abstractions.NotificationDelivery.TenantId.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.Title.get -> string!
+Moderato.Notifications.Abstractions.NotificationDelivery.Title.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.TypeKey.get -> string!
+Moderato.Notifications.Abstractions.NotificationDelivery.TypeKey.init -> void
+Moderato.Notifications.Abstractions.NotificationDelivery.UserId.get -> string!
+Moderato.Notifications.Abstractions.NotificationDelivery.UserId.init -> void
+Moderato.Notifications.Abstractions.NotificationDeliveryAction
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationDeliveryAction!
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.CanRunDirectly.get -> bool
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.CanRunDirectly.init -> void
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.Deconstruct(out string! Key, out string! Title, out bool CanRunDirectly) -> void
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.Equals(Moderato.Notifications.Abstractions.NotificationDeliveryAction? other) -> bool
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.Key.get -> string!
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.Key.init -> void
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.NotificationDeliveryAction(string! Key, string! Title, bool CanRunDirectly) -> void
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.Title.get -> string!
+Moderato.Notifications.Abstractions.NotificationDeliveryAction.Title.init -> void
+Moderato.Notifications.Abstractions.NotificationEntityLink
+Moderato.Notifications.Abstractions.NotificationEntityLink.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationEntityLink!
+Moderato.Notifications.Abstractions.NotificationEntityLink.Deconstruct(out string! EntityType, out string! EntityId) -> void
+Moderato.Notifications.Abstractions.NotificationEntityLink.EntityId.get -> string!
+Moderato.Notifications.Abstractions.NotificationEntityLink.EntityId.init -> void
+Moderato.Notifications.Abstractions.NotificationEntityLink.EntityType.get -> string!
+Moderato.Notifications.Abstractions.NotificationEntityLink.EntityType.init -> void
+Moderato.Notifications.Abstractions.NotificationEntityLink.Equals(Moderato.Notifications.Abstractions.NotificationEntityLink? other) -> bool
+Moderato.Notifications.Abstractions.NotificationEntityLink.NotificationEntityLink(string! EntityType, string! EntityId) -> void
+Moderato.Notifications.Abstractions.NotificationFrequency
+Moderato.Notifications.Abstractions.NotificationFrequency.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationFrequency!
+Moderato.Notifications.Abstractions.NotificationFrequency.Days.get -> System.Collections.Generic.IReadOnlyList<System.DayOfWeek>!
+Moderato.Notifications.Abstractions.NotificationFrequency.Equals(Moderato.Notifications.Abstractions.NotificationFrequency? other) -> bool
+Moderato.Notifications.Abstractions.NotificationFrequency.Hour.get -> int
+Moderato.Notifications.Abstractions.NotificationFrequency.IsSummary.get -> bool
+Moderato.Notifications.Abstractions.NotificationFrequency.Name.get -> string!
+Moderato.Notifications.Abstractions.NotificationLockScreen
+Moderato.Notifications.Abstractions.NotificationLockScreen.Details = 0 -> Moderato.Notifications.Abstractions.NotificationLockScreen
+Moderato.Notifications.Abstractions.NotificationLockScreen.Neutral = 1 -> Moderato.Notifications.Abstractions.NotificationLockScreen
+Moderato.Notifications.Abstractions.NotificationMessage
+Moderato.Notifications.Abstractions.NotificationMessage.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationMessage!
+Moderato.Notifications.Abstractions.NotificationMessage.Body.get -> Moderato.Notifications.Abstractions.NotificationText!
+Moderato.Notifications.Abstractions.NotificationMessage.Body.init -> void
+Moderato.Notifications.Abstractions.NotificationMessage.Deconstruct(out Moderato.Notifications.Abstractions.NotificationText! Title, out Moderato.Notifications.Abstractions.NotificationText! Body) -> void
+Moderato.Notifications.Abstractions.NotificationMessage.Equals(Moderato.Notifications.Abstractions.NotificationMessage? other) -> bool
+Moderato.Notifications.Abstractions.NotificationMessage.NotificationMessage(Moderato.Notifications.Abstractions.NotificationText! Title, Moderato.Notifications.Abstractions.NotificationText! Body) -> void
+Moderato.Notifications.Abstractions.NotificationMessage.Title.get -> Moderato.Notifications.Abstractions.NotificationText!
+Moderato.Notifications.Abstractions.NotificationMessage.Title.init -> void
+Moderato.Notifications.Abstractions.NotificationText
+Moderato.Notifications.Abstractions.NotificationText.<Clone>$() -> Moderato.Notifications.Abstractions.NotificationText!
+Moderato.Notifications.Abstractions.NotificationText.Deconstruct(out string! Key, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Parameters) -> void
+Moderato.Notifications.Abstractions.NotificationText.Equals(Moderato.Notifications.Abstractions.NotificationText? other) -> bool
+Moderato.Notifications.Abstractions.NotificationText.Key.get -> string!
+Moderato.Notifications.Abstractions.NotificationText.Key.init -> void
+Moderato.Notifications.Abstractions.NotificationText.NotificationText(string! Key, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Parameters) -> void
+Moderato.Notifications.Abstractions.NotificationText.Parameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Notifications.Abstractions.NotificationText.Parameters.init -> void
+Moderato.Notifications.Abstractions.NotificationUnsubscribeScope
+Moderato.Notifications.Abstractions.NotificationUnsubscribeScope.AllOptional = 1 -> Moderato.Notifications.Abstractions.NotificationUnsubscribeScope
+Moderato.Notifications.Abstractions.NotificationUnsubscribeScope.ThisType = 0 -> Moderato.Notifications.Abstractions.NotificationUnsubscribeScope
+Moderato.Notifications.Abstractions.QueuedNotification
+Moderato.Notifications.Abstractions.QueuedNotification.<Clone>$() -> Moderato.Notifications.Abstractions.QueuedNotification!
+Moderato.Notifications.Abstractions.QueuedNotification.About.get -> Moderato.Notifications.Abstractions.NotificationEntityLink?
+Moderato.Notifications.Abstractions.QueuedNotification.About.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.CreatedAt.get -> System.DateTimeOffset
+Moderato.Notifications.Abstractions.QueuedNotification.CreatedAt.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.Deconstruct(out System.Guid Id, out string! TypeKey, out string! Model, out string! UserId, out System.DateTimeOffset CreatedAt) -> void
+Moderato.Notifications.Abstractions.QueuedNotification.Equals(Moderato.Notifications.Abstractions.QueuedNotification? other) -> bool
+Moderato.Notifications.Abstractions.QueuedNotification.Id.get -> System.Guid
+Moderato.Notifications.Abstractions.QueuedNotification.Id.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.Language.get -> string?
+Moderato.Notifications.Abstractions.QueuedNotification.Language.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.Model.get -> string!
+Moderato.Notifications.Abstractions.QueuedNotification.Model.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.QueuedNotification(System.Guid Id, string! TypeKey, string! Model, string! UserId, System.DateTimeOffset CreatedAt) -> void
+Moderato.Notifications.Abstractions.QueuedNotification.TenantId.get -> System.Guid?
+Moderato.Notifications.Abstractions.QueuedNotification.TenantId.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.TypeKey.get -> string!
+Moderato.Notifications.Abstractions.QueuedNotification.TypeKey.init -> void
+Moderato.Notifications.Abstractions.QueuedNotification.UserId.get -> string!
+Moderato.Notifications.Abstractions.QueuedNotification.UserId.init -> void
+override Moderato.Notifications.Abstractions.NotificationAction.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationAction.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationAction.ToString() -> string!
+override Moderato.Notifications.Abstractions.NotificationDelivery.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationDelivery.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationDelivery.ToString() -> string!
+override Moderato.Notifications.Abstractions.NotificationDeliveryAction.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationDeliveryAction.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationDeliveryAction.ToString() -> string!
+override Moderato.Notifications.Abstractions.NotificationEntityLink.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationEntityLink.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationEntityLink.ToString() -> string!
+override Moderato.Notifications.Abstractions.NotificationFrequency.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationFrequency.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationFrequency.ToString() -> string!
+override Moderato.Notifications.Abstractions.NotificationMessage.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationMessage.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationMessage.ToString() -> string!
+override Moderato.Notifications.Abstractions.NotificationText.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.NotificationText.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.NotificationText.ToString() -> string!
+override Moderato.Notifications.Abstractions.QueuedNotification.Equals(object? obj) -> bool
+override Moderato.Notifications.Abstractions.QueuedNotification.GetHashCode() -> int
+override Moderato.Notifications.Abstractions.QueuedNotification.ToString() -> string!
+static Moderato.Notifications.Abstractions.NotificationAction.operator !=(Moderato.Notifications.Abstractions.NotificationAction? left, Moderato.Notifications.Abstractions.NotificationAction? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationAction.operator ==(Moderato.Notifications.Abstractions.NotificationAction? left, Moderato.Notifications.Abstractions.NotificationAction? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationDelivery.operator !=(Moderato.Notifications.Abstractions.NotificationDelivery? left, Moderato.Notifications.Abstractions.NotificationDelivery? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationDelivery.operator ==(Moderato.Notifications.Abstractions.NotificationDelivery? left, Moderato.Notifications.Abstractions.NotificationDelivery? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationDeliveryAction.operator !=(Moderato.Notifications.Abstractions.NotificationDeliveryAction? left, Moderato.Notifications.Abstractions.NotificationDeliveryAction? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationDeliveryAction.operator ==(Moderato.Notifications.Abstractions.NotificationDeliveryAction? left, Moderato.Notifications.Abstractions.NotificationDeliveryAction? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationEntityLink.operator !=(Moderato.Notifications.Abstractions.NotificationEntityLink? left, Moderato.Notifications.Abstractions.NotificationEntityLink? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationEntityLink.operator ==(Moderato.Notifications.Abstractions.NotificationEntityLink? left, Moderato.Notifications.Abstractions.NotificationEntityLink? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationFrequency.Daily.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+static Moderato.Notifications.Abstractions.NotificationFrequency.Now.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+static Moderato.Notifications.Abstractions.NotificationFrequency.Off.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+static Moderato.Notifications.Abstractions.NotificationFrequency.operator !=(Moderato.Notifications.Abstractions.NotificationFrequency? left, Moderato.Notifications.Abstractions.NotificationFrequency? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationFrequency.operator ==(Moderato.Notifications.Abstractions.NotificationFrequency? left, Moderato.Notifications.Abstractions.NotificationFrequency? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationFrequency.Schedule(int hour, params System.DayOfWeek[]! days) -> Moderato.Notifications.Abstractions.NotificationFrequency!
+static Moderato.Notifications.Abstractions.NotificationFrequency.Weekly.get -> Moderato.Notifications.Abstractions.NotificationFrequency!
+static Moderato.Notifications.Abstractions.NotificationMessage.operator !=(Moderato.Notifications.Abstractions.NotificationMessage? left, Moderato.Notifications.Abstractions.NotificationMessage? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationMessage.operator ==(Moderato.Notifications.Abstractions.NotificationMessage? left, Moderato.Notifications.Abstractions.NotificationMessage? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationText.Of(string! key, params (string! Name, string! Value)[]! parameters) -> Moderato.Notifications.Abstractions.NotificationText!
+static Moderato.Notifications.Abstractions.NotificationText.operator !=(Moderato.Notifications.Abstractions.NotificationText? left, Moderato.Notifications.Abstractions.NotificationText? right) -> bool
+static Moderato.Notifications.Abstractions.NotificationText.operator ==(Moderato.Notifications.Abstractions.NotificationText? left, Moderato.Notifications.Abstractions.NotificationText? right) -> bool
+static Moderato.Notifications.Abstractions.QueuedNotification.operator !=(Moderato.Notifications.Abstractions.QueuedNotification? left, Moderato.Notifications.Abstractions.QueuedNotification? right) -> bool
+static Moderato.Notifications.Abstractions.QueuedNotification.operator ==(Moderato.Notifications.Abstractions.QueuedNotification? left, Moderato.Notifications.Abstractions.QueuedNotification? right) -> bool

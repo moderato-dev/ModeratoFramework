@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and modules: sending notifications to users: preferences with tenant limits, channels, digests, unsubscribe and action links (ADR-0071).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Notifications.Abstractions/Moderato.Notifications.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Tests" />
+  </ItemGroup>
+</Project>
