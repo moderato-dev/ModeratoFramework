@@ -106,6 +106,27 @@ resource allowAzureServices 'Microsoft.Sql/servers/firewallRules@2023-08-01' = {
   properties: { startIpAddress: '0.0.0.0', endIpAddress: '0.0.0.0' }
 }
 
+// Auditing to Log Analytics (PSRule Azure.SQL.Auditing): the server audits through a diagnostic setting on master.
+resource auditing 'Microsoft.Sql/servers/auditingSettings@2023-08-01' = {
+  parent: sql
+  name: 'default'
+  properties: { state: 'Enabled', isAzureMonitorTargetEnabled: true }
+}
+
+resource masterDatabase 'Microsoft.Sql/servers/databases@2023-08-01' existing = {
+  parent: sql
+  name: 'master'
+}
+
+resource auditLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
+  scope: masterDatabase
+  name: 'audit'
+  properties: {
+    workspaceId: workspace.id
+    logs: [{ category: 'SQLSecurityAuditEvents', enabled: true }]
+  }
+}
+
 resource database 'Microsoft.Sql/servers/databases@2023-08-01' = {
   parent: sql
   name: toLower(appName)

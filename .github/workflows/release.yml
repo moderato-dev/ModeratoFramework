@@ -173,7 +173,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Fresh app from the packed artifacts: build, test, pnpm install, api:generate, build, test
+      - name: Fresh app from the packed artifacts (build, test, pnpm install, api:generate, build, test)
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: node scripts/release-smoke.mjs release "$VERSION"

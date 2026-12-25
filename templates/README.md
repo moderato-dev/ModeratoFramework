@@ -10,7 +10,7 @@
 |`Directory.Build.props`|Applies `Moderato.Sdk`|
 |`Directory.Packages.props`|Versions of non-Moderato packages|
 |`.editorconfig`|IDE formatting only|
-|`.azuredevops/pull_request_template.md`|PR template with DoD|
+|`.github/pull_request_template.md`|PR template with DoD|
 |`docs/adr/README.md`|Project ADR index|
 |`nuget.config`, `.npmrc`|Moderato packages only from the Moderato feed (ADR-0013)|
 

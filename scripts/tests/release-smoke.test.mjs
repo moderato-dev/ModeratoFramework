@@ -25,6 +25,13 @@ describe('the release gate publishes nothing unless a fresh consumer works (#203
   });
 });
 
+describe('release.yml is valid YAML (#203)', () => {
+  test('no unquoted step name contains ": " (a plain scalar cannot)', () => {
+    const bad = read('.github/workflows/release.yml').split('\n').filter((l) => /^\s*(- )?name: [^'"|>\s][^\n]*: /.test(l));
+    assert.deepEqual(bad, []);
+  });
+});
+
 describe('the consumer of the gate', () => {
   test('the registry serves @moderato-dev/* only from what was published and proxies the rest', () => {
     const config = verdaccioConfig('/tmp/store');

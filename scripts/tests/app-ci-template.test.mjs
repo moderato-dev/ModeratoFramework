@@ -19,6 +19,9 @@ describe('the app template CI', () => {
     assert.match(ci, /cancel-in-progress: true/);
     assert.match(ci, /backend:\n {4}if: [^\n]*pull_request\.draft != true/);
   });
+  test('a label gets its own concurrency group: it never cancels the build and test jobs (#404)', () => {
+    assert.match(ci, /group: [^\n]*github\.event\.action == 'labeled'/);
+  });
   test('runs build, fast and slow tests, OpenAPI drift, the frontend checks and the Bicep lint', () => {
     for (const text of ['dotnet build ModeratoApp.slnx', 'dotnet test --solution ModeratoApp.slnx -c Release --no-build', 'ModeratoSlowTests=true', 'git diff --exit-code -- src/ModeratoApp.Host/openapi', 'pnpm format:check && pnpm api:check && pnpm typecheck && pnpm lint && pnpm test && pnpm size', 'az bicep build --file infra/main.bicep'])
       assert.ok(ci.includes(text), text);
@@ -34,6 +37,11 @@ describe('the Bicep base for App Service', () => {
   test('has the web app with a managed identity, HTTPS only, TLS 1.2 and no FTPS, plus monitoring and Entra-only SQL', () => {
     for (const text of ["'Microsoft.Web/sites@", "type: 'SystemAssigned'", 'httpsOnly: true', "minTlsVersion: '1.2'", "ftpsState: 'Disabled'", "'Microsoft.Insights/components@", 'azureADOnlyAuthentication: true'])
       assert.ok(bicep.includes(text), text);
+  });
+  test('PSRule expands the parameter files and audits SQL (#404)', () => {
+    const rule = read('templates/app/ps-rule.yaml');
+    assert.match(rule, /AZURE_BICEP_PARAMS_FILE_EXPANSION: true/);
+    assert.ok(bicep.includes('auditingSettings@') && bicep.includes('SQLSecurityAuditEvents'));
   });
   test('has a parameter file per environment', () => {
     for (const env of ['tst', 'acc', 'prd']) assert.match(read(`templates/app/infra/${env}.bicepparam`), new RegExp(`using './main\\.bicep'[\\s\\S]*param environment = '${env}'`));

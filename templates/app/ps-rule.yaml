@@ -6,9 +6,17 @@ include:
   module:
     - PSRule.Rules.Azure
 configuration:
-  AZURE_BICEP_FILE_EXPANSION: true
+  # Expand the parameter files (infra/*.bicepparam): main.bicep has required parameters without a default.
+  AZURE_BICEP_PARAMS_FILE_EXPANSION: true
+  AZURE_BICEP_FILE_EXPANSION: false
 output:
   culture: [en-US]
+rule:
+  exclude:
+    # Reason: the web app reaches SQL through AllowAzureServices (0.0.0.0) until the project adds a private endpoint. Expires 2027-06-30.
+    - Azure.SQL.FirewallIPRange
+    # Reason: B1 is the test plan (planSku in tst.bicepparam); acc and prd set P1v3. Expires 2027-06-30.
+    - Azure.AppService.MinPlan
 # suppression:
 #   # Reason: public by design (the web app). Expires 2027-03-31.
 #   Azure.AppService.HTTPS: [app-web]

@@ -1,4 +1,4 @@
-# CI of this app (GitHub Actions). Economical: only pull requests (not drafts), a release tag, and by hand; a new push cancels the run before it.
+# CI of this app (GitHub Actions). Economical: only pull requests (not drafts), a release tag, and by hand; a new push cancels the run before it; a label gets its own group, so it never cancels the build and test jobs.
 # .NET from global.json, pnpm from package.json (packageManager), Node 22. SQL Server tests use Testcontainers (Docker is on the runner).
 # Secret MODERATO_PACKAGES_TOKEN (GitHub classic PAT, read:packages): it reads the Moderato packages from GitHub Packages (nuget.config, .npmrc; ADR-0013).
 # Releases are bundled: tag v<year>.<n>.<patch> (ADR-0046) builds that version; deploys are not part of this file.
@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'labeled' && 'label' || 'code' }}
   cancel-in-progress: true
 env:
   DOTNET_NOLOGO: true
