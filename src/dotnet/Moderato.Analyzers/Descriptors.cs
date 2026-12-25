@@ -281,6 +281,40 @@ internal static class Descriptors
             + "PipeReader and types with a static BindAsync.",
         HelpLinks.For("Moderato.Analyzers", DiagnosticIds.ImplicitBindingSource));
 
+    public static readonly DiagnosticDescriptor WriteEndpointNotAudited = new(
+        DiagnosticIds.WriteEndpointNotAudited,
+        "Endpoint that writes is not audited",
+        "'{0}' writes ({1}) without an audit scope: add .Audited(\"audit.<area>.<action>\", ...)",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Every change carries the business action that caused it (ADR-0004): without a scope the audit trail shows "
+        + "'audit.unscoped'. An endpoint that changes nothing or begins its own scope: suppress with the reason.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.WriteEndpointNotAudited));
+
+    public static readonly DiagnosticDescriptor CreateWithoutIdempotencyKey = new(
+        DiagnosticIds.CreateWithoutIdempotencyKey,
+        "Endpoint that creates has no idempotency key",
+        "'{0}' creates (201) without an idempotency key: add .RequireIdempotencyKey()",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Clients retry (timeouts, double clicks): without a key the retry creates a second one (ADR-0021, ADR-0025). "
+        + "A create that is unique by another value: suppress with the reason.",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.CreateWithoutIdempotencyKey));
+
+    public static readonly DiagnosticDescriptor RepeatedEffect = new(
+        DiagnosticIds.RepeatedEffect,
+        "Message handler or job repeats an effect",
+        "'{0}' {1}: it runs at least once, so a second run repeats the effect",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        "Messages and jobs are delivered at least once (ADR-0021). The inbox covers the handler's own save, not a "
+        + "scheduled job or a call to another service: give those a key that is the same on every run "
+        + "(MessageContext.MessageId, an ID of the message or the aggregate).",
+        HelpLinks.For("Moderato.Analyzers", DiagnosticIds.RepeatedEffect));
+
     public static readonly DiagnosticDescriptor MatchLayout = new(
         DiagnosticIds.MatchLayout,
         "Match call without named arguments on their own lines",

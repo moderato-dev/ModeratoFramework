@@ -1,0 +1,17 @@
+{
+  "mcp.argument-missing": "Dit argument is verplicht.",
+  "mcp.argument-unknown": "Deze tool heeft dit argument niet.",
+  "mcp.value-invalid": "De waarde heeft niet het type van dit argument.",
+  "mcp.solution-add-argument": "Roep de tool opnieuw aan met dit argument.",
+  "mcp.solution-known-arguments": "{count, plural, =0 {Laat het weg.} other {Laat het weg, of gebruik een van: {arguments}.}}",
+  "mcp.solution-follow-schema": "Roep de tool opnieuw aan met een waarde volgens het invoerschema.",
+  "mcp.solution-correct-value": "Verbeter de waarde en probeer opnieuw.",
+  "mcp.solution-correct-reference": "Zoek op waarnaar dit verwijst met een tool die het toont of vindt, en probeer opnieuw.",
+  "mcp.solution-find-it": "Zoek de juiste id op met een tool die ze toont of vindt. Misschien mag deze gebruiker het niet zien.",
+  "mcp.solution-read-state": "Lees eerst de huidige toestand. Herhaal dezelfde aanroep niet: ze werkt alleen in een andere toestand.",
+  "mcp.solution-follow-rule": "Pas de aanroep aan zodat ze de regel volgt, of leg de gebruiker uit waarom het niet kan.",
+  "mcp.solution-read-again": "Iemand heeft het intussen gewijzigd: lees het opnieuw en herhaal de aanroep op de nieuwe gegevens.",
+  "mcp.only-in-app": "Alleen een persoon kan dit doen, in de app. Geef de gebruiker deze link en zeg wat er te doen is; zeg niet dat het gebeurd is.",
+  "audit.mcp.tool-called": "AI gebruikte {tool}",
+  "audit.mcp.tool-refused": "AI kreeg geen toegang tot {tool}"
+}

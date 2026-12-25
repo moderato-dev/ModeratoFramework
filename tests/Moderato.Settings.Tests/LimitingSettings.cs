@@ -12,6 +12,7 @@ public sealed class LimitingSettings : IDisposable
 {
     private const string Seats = "Shop:Limits:Seats";
     private const string Delivery = "Shop:Limits:Delivery";
+    private const string CallsPerMinute = "Shop:Limits:CallsPerMinute";
     private const string Countries = "Shop:Limits:Countries";
 
     private static readonly TenantId Acme = new(Guid.Parse("01980000-0000-7000-8000-00000000000a"));
@@ -49,6 +50,46 @@ public sealed class LimitingSettings : IDisposable
 
         Assert.Equal((6, 6), (Read().Seats, Read(Acme).Seats));
     }
+
+    [Theory]
+    [InlineData(null, 50, 50)]
+    [InlineData(null, 150, 100)]
+    [InlineData("80", 90, 80)]
+    [InlineData("200", 150, 150)]
+    public void A_setting_that_tenants_only_lower_is_never_above_the_value_of_the_platform(
+        string? platform,
+        int tenant,
+        int used)
+    {
+        if (platform is not null)
+            _stored.Store(SettingLayer.Platform, "", CallsPerMinute, platform);
+        StoreTenant(CallsPerMinute, $"{tenant}");
+
+        Assert.Equal(used, Read(Acme).CallsPerMinute);
+    }
+
+    [Fact]
+    public void A_tenant_that_raises_such_a_setting_is_refused_and_the_platform_is_not()
+    {
+        var refused = Check(SettingLayer.Tenant, change => change.Set(s => s.CallsPerMinute, 101));
+
+        Assert.True(refused.IsFailure);
+        Assert.Equal("at most 100", ((SettingsErrors.OutsideLimit)refused.Error.Value!).Limit.ToString());
+        Assert.True(Check(SettingLayer.Tenant, change => change.Set(s => s.CallsPerMinute, 100)).IsSuccess);
+        Assert.True(Check(SettingLayer.Platform, change => change.Set(s => s.CallsPerMinute, 101)).IsSuccess);
+    }
+
+    [Fact]
+    public void A_tenant_cannot_limit_such_a_setting_above_the_value_of_the_platform() => Assert.IsType<
+        SettingsErrors.LimitWidened>(
+            Check(SettingLayer.Tenant, change => change.Limit(s => s.CallsPerMinute, SettingLimit.AtMost(101)))
+                .Error.Value);
+
+    [Fact]
+    public void Only_a_number_or_duration_can_be_lowered() => Assert.Throws<InvalidOperationException>(
+        () => new ServiceCollection().AddSettings<OnlyText>(
+            "Shop:Text",
+            settings => settings.Setting(s => s.Text).OnlyLoweredByTenants(s => s.Text)));
 
     [Fact]
     public void A_stored_choice_that_is_no_longer_allowed_counts_as_the_inherited_one()
@@ -311,10 +352,17 @@ public sealed class LimitingSettings : IDisposable
             .Setting(s => s.Hold, SettingLayer.Platform)
             .Setting(s => s.Countries, SettingLayer.Platform, SettingLayer.Tenant)
             .Setting(s => s.Greeting, SettingLayer.Tenant)
+            .Setting(s => s.CallsPerMinute, SettingLayer.Platform, SettingLayer.Tenant)
+            .OnlyLoweredByTenants(s => s.CallsPerMinute)
             .Limit(s => s.Seats, SettingLimit.Range(1, 50))
             .ChangedWith(SettingLayer.Platform, "shop.settings.manage-platform")
             .ChangedWith(SettingLayer.Tenant, "shop.settings.manage-tenant"));
         return services.BuildServiceProvider();
+    }
+
+    private sealed class OnlyText
+    {
+        public string Text { get; set; } = "";
     }
 
     private sealed class ShopLimits
@@ -326,6 +374,8 @@ public sealed class LimitingSettings : IDisposable
         public IReadOnlyList<string> Countries { get; set; } = ["BE", "NL"];
 
         public string Greeting { get; set; } = "Hello";
+
+        public int CallsPerMinute { get; set; } = 100;
 
         public TimeSpan Hold { get; set; } = TimeSpan.FromMinutes(15);
     }

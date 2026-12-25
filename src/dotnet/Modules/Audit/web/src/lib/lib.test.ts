@@ -43,9 +43,11 @@ const textsOf = (project: string, language: string) =>
 
 describe('The texts of the events of the framework', () => {
   it.each(
-    ['Modules/Identity/Moderato.Modules.Identity', 'Moderato.EntityFrameworkCore.Files'].flatMap(
-      (project) => languages.map((language) => [project, language] as const),
-    ),
+    [
+      'Modules/Identity/Moderato.Modules.Identity',
+      'Moderato.AspNetCore.Mcp',
+      'Moderato.EntityFrameworkCore.Files',
+    ].flatMap((project) => languages.map((language) => [project, language] as const)),
   )('are those of %s (%s)', (project, language) => {
     const own = textsOf('Modules/Audit/web/src', language);
     const theirs = textsOf(project, language);
@@ -61,7 +63,7 @@ describe('The texts of the events of the framework', () => {
     }).flatMap((file) =>
       [
         ...readFileSync(join(dotnet, file), 'utf8').matchAll(
-          /"(audit\.(?:files|identity|security|tenants)\.[a-z-]+)"/g,
+          /"(audit\.(?:files|identity|mcp|security|tenants)\.[a-z-]+)"/g,
         ),
       ].map(([, key]) => key ?? ''),
     );

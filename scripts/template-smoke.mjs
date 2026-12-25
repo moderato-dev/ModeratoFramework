@@ -49,7 +49,7 @@ const features = [
 ];
 
 const APP_TESTS = 6 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 6 (API 3, OpenAPI drift 1, a document per module 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
-const MODULE_CONVENTION_TESTS = 16;   // the convention test classes moderato-module adds to the app
+const MODULE_CONVENTION_TESTS = 19;   // the convention test classes moderato-module adds to the app
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -214,6 +214,12 @@ try {
         writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `${kebab(`${aggregate}s`)}.${code}`, text));
       }
     }
+    if (kind === 'command') {   // and so does its audit key
+      for (const locale of ['en', 'nl']) {
+        const file = noSignInModule(`${WORDS_MODULE}.Domain.Shared`, 'locales', `${locale}.json`);
+        writeFileSync(file, addTranslation(readFileSync(file, 'utf8'), `audit.${kebab(`${aggregate}s`)}.${kebab(feature)}`, feature));
+      }
+    }
   };
   addNoSignInFeature('ListProducts', 'Product', true);
   addNoSignInFeature('AddProduct', 'Product', true, 'command');   // the command branch of --allow-anonymous compiles too
@@ -319,7 +325,8 @@ try {
         : [`${kebab(feature.area)}.${kebab(feature.name)}-not-allowed`, 'Not allowed.', 'Non autorisé.'];
       for (const [locale, text] of [['en', en], ['fr', fr]]) {   // the app's languages: en,fr (languages.json)
         const file = [...moduleDir, `${MODULE}.Domain.Shared`, 'locales', `${locale}.json`];
-        write(file, addTranslation(read(...file), key, text));
+        const withError = addTranslation(read(...file), key, text);
+        write(file, feature.kind === 'command' ? addTranslation(withError, `audit.${kebab(feature.area)}.${kebab(feature.name)}`, feature.name) : withError);
       }
     }
   }

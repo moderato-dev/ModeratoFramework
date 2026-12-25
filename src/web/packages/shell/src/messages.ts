@@ -1,4 +1,5 @@
 import { isApiProblem } from '@moderato-dev/api';
+import { retryAfterSeconds, retryWait } from '@moderato-dev/i18n';
 import type { DeepPartial } from '@moderato-dev/ui-contracts';
 import { shellLocales, type ShellKey } from './locales/index.js';
 
@@ -19,6 +20,8 @@ export interface ShellMessages {
     invalid: string;
     /** A concurrency conflict (`concurrency.*`): changed meanwhile, reload. */
     conflict: string;
+    /** Over a rate limit (429); the seconds to wait when the server says so (`Retry-After`). */
+    tooManyRequests: (retryAfterSeconds: number | undefined) => string;
   };
   /** Why a file of an upload field cannot be used. */
   file: {
@@ -48,6 +51,18 @@ export interface ShellMessages {
 /** A shell text by key with its ICU values (`{traceId}`). */
 export type ShellText = (key: ShellKey, values?: Record<string, string>) => string;
 
+function tooManyRequests(text: ShellText, seconds: number | undefined): string {
+  if (seconds === undefined) {
+    return text('error.tooManyRequests');
+  }
+
+  const { unit, count } = retryWait(seconds);
+  return text(
+    unit === 'minutes' ? 'error.tooManyRequestsMinutes' : 'error.tooManyRequestsSeconds',
+    { count: String(count) },
+  );
+}
+
 /** The shell's texts from one source of them (the English defaults, or the app's i18n `shell` namespace). */
 export function toShellMessages(text: ShellText): ShellMessages {
   const group = <K extends string>(prefix: string, keys: readonly K[]) =>
@@ -70,6 +85,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
         'conflict',
       ]),
       reference: (traceId) => text('error.reference', { traceId }),
+      tooManyRequests: (seconds) => tooManyRequests(text, seconds),
     },
     file: group('file', ['typeNotAllowed', 'tooLarge', 'empty', 'infected', 'scanFailed']),
     unsavedChanges: group('unsavedChanges', ['title', 'body', 'stay', 'leave']),
@@ -97,7 +113,7 @@ export type FormatMessageKey = (
   parameters?: Record<string, unknown>,
 ) => string | undefined;
 
-/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
+/** The user-facing text of an error. Validation: its `messageKey` text, else the generic `invalid` (field messages come from the form's schema). Concurrency: `conflict`. A rate limit: its `messageKey` text, else when to try again. Business problems: the catalogue's text for `messageKey` + `parameters` (ADR-0045), else the backend's `detail`, else `title`. */
 export function describeError(
   error: unknown,
   messages: ShellMessages,
@@ -105,6 +121,12 @@ export function describeError(
 ): string {
   if (!isApiProblem(error)) {
     return messages.error.unexpected;
+  }
+  const ofKey = error.messageKey
+    ? formatKey?.(error.messageKey, { ...error.parameters })
+    : undefined;
+  if (error.isRateLimited) {
+    return ofKey ?? messages.error.tooManyRequests(retryAfterSeconds(error.response));
   }
   switch (error.kind) {
     case 'network':
@@ -114,10 +136,7 @@ export function describeError(
     case 'forbidden':
       return messages.error.forbidden;
     case 'validation':
-      return (
-        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
-        messages.error.invalid
-      );
+      return ofKey ?? messages.error.invalid;
     case 'business':
       if (error.isConcurrencyConflict) {
         return messages.error.conflict;
@@ -125,12 +144,7 @@ export function describeError(
       if (error.isNotFound) {
         return messages.error.notFound;
       }
-      return (
-        (error.messageKey ? formatKey?.(error.messageKey, { ...error.parameters }) : undefined) ??
-        error.detail ??
-        error.title ??
-        messages.error.unexpected
-      );
+      return ofKey ?? error.detail ?? error.title ?? messages.error.unexpected;
     case 'unauthorized':
       return messages.error.unexpected;
   }

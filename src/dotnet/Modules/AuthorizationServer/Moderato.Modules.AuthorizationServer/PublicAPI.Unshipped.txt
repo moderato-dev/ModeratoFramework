@@ -1,0 +1,133 @@
+#nullable enable
+Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.ApplicationKind.ApiClient = 2 -> Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.ApplicationKind.McpClient = 1 -> Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.ApplicationKind.WebApplication = 0 -> Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.ApplicationRegistration
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.<Clone>$() -> Moderato.Modules.AuthorizationServer.ApplicationRegistration!
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.ApplicationRegistration(string! ClientId, Moderato.Modules.AuthorizationServer.ApplicationKind Kind) -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.ClientId.get -> string!
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.ClientId.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.Deconstruct(out string! ClientId, out Moderato.Modules.AuthorizationServer.ApplicationKind Kind) -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.DisplayName.get -> string?
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.DisplayName.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.Equals(Moderato.Modules.AuthorizationServer.ApplicationRegistration? other) -> bool
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.IsTrusted.get -> bool
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.IsTrusted.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.Kind.get -> Moderato.Modules.AuthorizationServer.ApplicationKind
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.Kind.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.PermissionGroups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.PermissionGroups.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.RedirectUris.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.RedirectUris.init -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.<Clone>$() -> Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates!
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.AuthorizationServerCertificates(System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! Signing, System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! Encryption) -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Deconstruct(out System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! Signing, out System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! Encryption) -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Encryption.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Encryption.init -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Equals(Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? other) -> bool
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.OnlyReading.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.OnlyReading.init -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.init -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.AddPermissionGroup(string! name, Moderato.AspNetCore.Endpoints.PermissionEffect effect, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.AddPermissionGroup(string! name, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseCertificates(System.Func<System.IServiceProvider!, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates!>! certificates) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleHostApplicationBuilderExtensions
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.AuthorizationServerOptions() -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.MaximumLifetimes.get -> Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes!
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.MaximumLifetimes.set -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.PlatformMaximumLifetimes.get -> Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes!
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.PlatformMaximumLifetimes.set -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.RememberTokenCheckFor.get -> System.TimeSpan?
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.RememberTokenCheckFor.set -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.TenantMaximumLifetimes.get -> System.Collections.Generic.IDictionary<string!, Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes!>!
+Moderato.Modules.AuthorizationServer.IApplications
+Moderato.Modules.AuthorizationServer.IApplications.ListAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Modules.AuthorizationServer.ApplicationRegistration!>!>!
+Moderato.Modules.AuthorizationServer.IApplications.RegisterAsync(Moderato.Modules.AuthorizationServer.ApplicationRegistration! application, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Moderato.Modules.AuthorizationServer.IApplications.RemoveAsync(string! clientId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.Modules.AuthorizationServer.IUserConnections
+Moderato.Modules.AuthorizationServer.IUserConnections.EndAllAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.AccessToken.get -> System.TimeSpan?
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.AccessToken.set -> void
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.MaximumTokenLifetimes() -> void
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.RefreshToken.get -> System.TimeSpan?
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.RefreshToken.set -> void
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.AccessTokenScheme = "Moderato.AccessToken" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.AuthorizationPath = "/connect/authorize" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.ProtectedResourceMetadataPath = "/.well-known/oauth-protected-resource" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.RevocationPath = "/connect/revoke" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.Schema = "oauth" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.SectionName = "Moderato:AuthorizationServer" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.TokenPath = "/connect/token" -> string!
+override Moderato.Modules.AuthorizationServer.ApplicationRegistration.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.ApplicationRegistration.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.ApplicationRegistration.ToString() -> string!
+override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.ApplicationRegistration.operator !=(Moderato.Modules.AuthorizationServer.ApplicationRegistration? left, Moderato.Modules.AuthorizationServer.ApplicationRegistration? right) -> bool
+static Moderato.Modules.AuthorizationServer.ApplicationRegistration.operator ==(Moderato.Modules.AuthorizationServer.ApplicationRegistration? left, Moderato.Modules.AuthorizationServer.ApplicationRegistration? right) -> bool
+static Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.operator !=(Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? left, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? right) -> bool
+static Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.operator ==(Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? left, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? right) -> bool
+static Moderato.Modules.AuthorizationServer.AuthorizationServerModuleHostApplicationBuilderExtensions.AddAuthorizationServerModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.IsSelfRegistered.get -> bool
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.IsSelfRegistered.init -> void
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.IsVerified.get -> bool
+Moderato.Modules.AuthorizationServer.ApplicationRegistration.IsVerified.init -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseMcpClients(System.Action<Moderato.Modules.AuthorizationServer.McpClientSettings!>! choose) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.SelfRegistration.get -> Moderato.Modules.AuthorizationServer.SelfRegistrationOptions!
+Moderato.Modules.AuthorizationServer.AuthorizationServerOptions.SelfRegistration.set -> void
+Moderato.Modules.AuthorizationServer.AuthorizationServerPermissions
+Moderato.Modules.AuthorizationServer.KnownMcpClients
+Moderato.Modules.AuthorizationServer.McpClientPolicy
+Moderato.Modules.AuthorizationServer.McpClientPolicy.All = 3 -> Moderato.Modules.AuthorizationServer.McpClientPolicy
+Moderato.Modules.AuthorizationServer.McpClientPolicy.NamedProducts = 1 -> Moderato.Modules.AuthorizationServer.McpClientPolicy
+Moderato.Modules.AuthorizationServer.McpClientPolicy.None = 0 -> Moderato.Modules.AuthorizationServer.McpClientPolicy
+Moderato.Modules.AuthorizationServer.McpClientPolicy.VerifiedOnly = 2 -> Moderato.Modules.AuthorizationServer.McpClientPolicy
+Moderato.Modules.AuthorizationServer.McpClientSettings
+Moderato.Modules.AuthorizationServer.McpClientSettings.McpClientSettings() -> void
+Moderato.Modules.AuthorizationServer.McpClientSettings.NamedClients.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.McpClientSettings.NamedClients.set -> void
+Moderato.Modules.AuthorizationServer.McpClientSettings.Policy.get -> Moderato.Modules.AuthorizationServer.McpClientPolicy?
+Moderato.Modules.AuthorizationServer.McpClientSettings.Policy.set -> void
+Moderato.Modules.AuthorizationServer.McpClientSettings.VerifiedClients.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.McpClientSettings.VerifiedClients.set -> void
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.PermitLimit.get -> int
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.PermitLimit.set -> void
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.RemoveUnusedAfter.get -> System.TimeSpan
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.RemoveUnusedAfter.set -> void
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.SelfRegistrationOptions() -> void
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.Window.get -> System.TimeSpan
+Moderato.Modules.AuthorizationServer.SelfRegistrationOptions.Window.set -> void
+const Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults.RegistrationPath = "/connect/register" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerPermissions.SettingsManagePlatform = "authorization-server.settings.manage-platform" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerPermissions.SettingsManageTenant = "authorization-server.settings.manage-tenant" -> string!
+const Moderato.Modules.AuthorizationServer.KnownMcpClients.Claude = "https://claude.ai/oauth/mcp-oauth-client-metadata" -> string!
+const Moderato.Modules.AuthorizationServer.KnownMcpClients.ClaudeCode = "https://claude.ai/oauth/claude-code-client-metadata" -> string!
+const Moderato.Modules.AuthorizationServer.KnownMcpClients.Codex = "https://chatgpt.com/oauth/codex/client.json" -> string!
+const Moderato.Modules.AuthorizationServer.McpClientSettings.Section = "Moderato:AuthorizationServer:McpClients" -> string!
+static Moderato.Modules.AuthorizationServer.AuthorizationServerPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseConsentMemory(Moderato.Modules.AuthorizationServer.ConsentMemory memory) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
+Moderato.Modules.AuthorizationServer.AuthorizationServerProblemCodes
+Moderato.Modules.AuthorizationServer.ConsentMemory
+Moderato.Modules.AuthorizationServer.ConsentMemory.AlwaysAsk = 0 -> Moderato.Modules.AuthorizationServer.ConsentMemory
+Moderato.Modules.AuthorizationServer.ConsentMemory.RememberUntilChanged = 1 -> Moderato.Modules.AuthorizationServer.ConsentMemory
+Moderato.Modules.AuthorizationServer.ConsentSettings
+Moderato.Modules.AuthorizationServer.ConsentSettings.ConsentSettings() -> void
+Moderato.Modules.AuthorizationServer.ConsentSettings.Memory.get -> Moderato.Modules.AuthorizationServer.ConsentMemory?
+Moderato.Modules.AuthorizationServer.ConsentSettings.Memory.set -> void
+Moderato.Modules.AuthorizationServer.IUserConnections.EndAsync(Moderato.AspNetCore.Identity.AppUserId user, string! clientId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.UnusedRefreshToken.get -> System.TimeSpan?
+Moderato.Modules.AuthorizationServer.MaximumTokenLifetimes.UnusedRefreshToken.set -> void
+const Moderato.Modules.AuthorizationServer.AuthorizationServerProblemCodes.PermissionGroupRequired = "authorization-server.permission-group-required" -> string!
+const Moderato.Modules.AuthorizationServer.AuthorizationServerProblemCodes.TenantNotFound = "authorization-server.tenant-not-found" -> string!
+const Moderato.Modules.AuthorizationServer.ConsentSettings.Section = "Moderato:AuthorizationServer:Consent" -> string!

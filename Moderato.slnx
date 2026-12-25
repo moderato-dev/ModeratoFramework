@@ -78,6 +78,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.Files/Moderato.AspNetCore.Files.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
@@ -107,6 +108,7 @@
     <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Idempotency.Tests/Moderato.AspNetCore.Idempotency.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Identity.Tests/Moderato.AspNetCore.Identity.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Mcp.Tests/Moderato.AspNetCore.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
@@ -137,6 +139,11 @@
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.KeyVault.Tests/Moderato.Modules.AuthorizationServer.KeyVault.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.KeyVault/Moderato.Modules.AuthorizationServer.KeyVault.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.Migrations/Moderato.Modules.AuthorizationServer.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.Tests/Moderato.Modules.AuthorizationServer.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer/Moderato.Modules.AuthorizationServer.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Tests/Moderato.Modules.Files.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files/Moderato.Modules.Files.csproj" />

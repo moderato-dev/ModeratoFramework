@@ -13,6 +13,7 @@ using Ticketing.Host.SigningUp;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddModeratoDefaults(HostSettings.Cultures);
+builder.AddModeratoRateLimits(limits => limits.CountPerServer());
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
 builder.AddModeratoBff();

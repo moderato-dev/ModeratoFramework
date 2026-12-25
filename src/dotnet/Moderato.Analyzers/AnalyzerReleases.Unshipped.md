@@ -28,9 +28,12 @@ MOD0504 | Moderato | Warning | LayerReferenceAnalyzer
 MOD0505 | Moderato | Warning | InnerNullGuardAnalyzer
 MOD0506 | Moderato | Warning | MappingLocationAnalyzer
 MOD0601 | Moderato | Warning | MessageTypeNameAnalyzer
+MOD0602 | Moderato | Warning | RepeatedEffectAnalyzer
 MOD0701 | Moderato | Warning | RequiredValueObjectMemberAnalyzer
 MOD0801 | Moderato | Warning | EndpointHandlerAnalyzer
 MOD0802 | Moderato | Warning | EndpointHandlerAnalyzer
+MOD0803 | Moderato | Warning | WriteEndpointAnalyzer
+MOD0804 | Moderato | Warning | WriteEndpointAnalyzer
 MOD0901 | Moderato | Warning | PrimaryConstructorLayoutAnalyzer
 MOD0902 | Moderato | Warning | GuardClauseLayoutAnalyzer
 MOD0903 | Moderato | Warning | LineLengthAnalyzer

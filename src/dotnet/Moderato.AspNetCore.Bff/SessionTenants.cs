@@ -86,6 +86,34 @@ internal static class SessionTenants
             ? links.PathOfAsync(id, localUrl, context.RequestAborted)
             : ValueTask.FromResult(localUrl);
 
+    // A request without a tenant, in an app with the tenant in the path: the same page in the one tenant this browser
+    // is signed in to. Null with several: only the user knows which.
+    public static async ValueTask<string?> UrlInOpenTenantAsync(HttpContext context, string localUrl)
+    {
+        if (!IsMultiTenant(context)
+            || Options(context).PathFormat is null
+            || await TenantOfRequestAsync(context, context.RequestAborted) is not null)
+            return null;
+
+        var catalog = context.RequestServices.GetRequiredService<ITenantCatalog>();
+        TenantId? open = null;
+        foreach (var session in await context.RequestServices.GetRequiredService<BffTicketStore>().SessionsAsync(
+            context,
+            context.RequestAborted))
+        {
+            if (!TenantId.TryParse(session, null, out var id)
+                || await catalog.FindAsync(id, context.RequestAborted) is not { IsSuspended: false })
+                continue;
+
+            if (open is not null)
+                return null;
+
+            open = id;
+        }
+
+        return open is null ? null : await UrlInTenantAsync(context, open, localUrl);
+    }
+
     public static TenantId? TenantOf(HttpContext context, ClaimsPrincipal? session) =>
         TenantId.TryParse(session?.FindFirst(ClaimType(context))?.Value, null, out var tenant) ? tenant : null;
 

@@ -37,13 +37,22 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 |-|-|
 |Sign-in (every BFF scheme)|User, tenant and session (the session keeps IP and device), scheme|
 |Sign-out, of one tenant or everywhere|User, tenant, session, scheme|
-|Refused sign-in (local form, app users, other or suspended tenant)|A known user by ID; else nobody: never the typed name. Scheme, reason, time, the requested tenant. No session: there is none yet|
+|Refused sign-in (local account, app users, other or suspended tenant)|A known user by ID; else nobody: never the typed name. Scheme, reason, time, the requested tenant. No session: there is none yet|
 |Tenant suspended or resumed (`Moderato.Modules.Tenants`)|Tenant, the user who did it|
 |Role change of an app user: `IAppUserStore` (`SetRolesAsync`, `UpdateAsync`), sign-in, refresh or the endpoints of `ManageRoles`|Roles added and removed (on a unit: `role@unitId`), tenant, the user who did it (none at a sign-in or refresh); stored in the transaction of the change. Not role claims of local accounts (`AddClaimAsync`): record those yourself|
 
 An e-mail never links a login: an unknown login with a known e-mail is a new app user. Linking = `IAppUserResolver` with verified claims.
 
-Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in form knows no tenant: create local accounts outside a tenant.
+Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in pages know no tenant of a local account: create local accounts outside a tenant.
+
+### First admin (local accounts only)
+The Migrator adds one: `.AddIdentity(hasUsersPerTenant: false).AddFirstAdmin("admin", hasUsersPerTenant: false)` (`true` with `UseUsersPerTenant()`). The role is a key of the host's `Moderato:Bff:RolePermissions` and may do everything the installation offers: with the [tenants module](Moderato.Modules.Tenants.md) the platform role (`tenants.*`), else the app's admin role. Map it in `appsettings.json`, not only for Development.
+1. Secret configuration of the Migrator: `Moderato:Identity:FirstAdmin:Email` and `:Password` (12 characters or more; never logged).
+2. Run it. Only while no account has the role, and never a change to an account that exists; every next run does nothing.
+3. Sign in: the password works once, then the admin chooses an own one.
+4. Remove the password from the configuration.
+
+OpenID Connect or Windows: no `AddFirstAdmin`. The first platform admin gets the role from the provider: `ClaimsRoleSource` ([Moderato.AspNetCore.Identity](Moderato.AspNetCore.Identity.md)) or `ClaimMappings`. The first admin of a tenant: [multitenancy.md](../../dotnet-backend/references/multitenancy.md).
 
 ## Manage roles in the app
 ```csharp

@@ -1,6 +1,6 @@
 namespace Moderato.ServiceDefaults;
 
-/// <summary>Names of the policies <c>AddModeratoServiceDefaults</c> registers, for per-endpoint use.</summary>
+/// <summary>Names of the policies the host registers, for per-endpoint use.</summary>
 public static class ModeratoPolicies
 {
     /// <summary>
@@ -10,7 +10,7 @@ public static class ModeratoPolicies
     public const string LongRequestTimeout = "moderato-long";
 
     /// <summary>
-    /// Rate limit policy for login and uniqueness checks
+    /// Rate limit policy of <c>AddModeratoRateLimits</c> (<c>Moderato.Hosting</c>), for sign-up and uniqueness checks
     /// (<c>.RequireRateLimiting(ModeratoPolicies.StrictRateLimit)</c>).
     /// </summary>
     public const string StrictRateLimit = "moderato-strict";

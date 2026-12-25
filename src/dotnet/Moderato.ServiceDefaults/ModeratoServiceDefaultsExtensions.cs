@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Threading.RateLimiting;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
@@ -35,8 +33,11 @@ public static class ModeratoServiceDefaultsExtensions
     private const string AppInsightsConnectionString = "APPLICATIONINSIGHTS_CONNECTION_STRING";
     private static readonly string[] HealthPathPrefix = ["/health"];
 
+    // McpTelemetry: by name, as MCP is opt-in (ADR-0063) and its package not here.
+    private static readonly string[] McpNames = ["Moderato.Mcp", "Experimental.ModelContextProtocol"];
+
     /// <summary>Registers container validation, OpenTelemetry, per-request log buffering, health checks, request
-    /// timeouts, CORS, rate limits, the shutdown timeout and the app version header. Configuration overrides
+    /// timeouts, CORS, the shutdown timeout and the app version header. Configuration overrides
     /// <paramref name="configure"/>.</summary>
     public static TBuilder AddModeratoServiceDefaults<TBuilder>(
         this TBuilder builder,
@@ -79,13 +80,12 @@ public static class ModeratoServiceDefaultsExtensions
         AddHealthChecks(services);
         AddRequestLimits(services, settings);
         AddCors(services, settings);
-        AddRateLimiting(services, settings);
         AddOptInPackageCheck(services);
         return builder;
     }
 
     /// <summary>Adds the middleware of the defaults, in this order: log-buffer flush, security headers, app version
-    /// header, CORS, rate limiter, request timeout, body size limit. Call it first (after <c>UseExceptionHandler</c> if
+    /// header, CORS, request timeout, body size limit. Call it first (after <c>UseExceptionHandler</c> if
     /// the exception handler should see the buffered logs flushed, before it otherwise), before authentication; see
     /// <c>Moderato.ServiceDefaults</c> for the full host order.</summary>
     public static WebApplication UseModeratoServiceDefaults(this WebApplication app)
@@ -100,8 +100,6 @@ public static class ModeratoServiceDefaultsExtensions
             app.UseMiddleware<AppVersionHeaderMiddleware>(settings.ServiceVersion);
         if (settings.Cors.AllowedOrigins.Length > 0)
             app.UseCors(ModeratoPolicies.Cors);
-        if (settings.RateLimiting.IsEnabled)
-            app.UseRateLimiter();
         app.UseRequestTimeouts();
         app.UseMiddleware<RequestBodyLimitMiddleware>();
         return app;
@@ -151,6 +149,7 @@ public static class ModeratoServiceDefaultsExtensions
                     ContextTelemetry.ActivitySourceName,
                     MessagingTelemetry.ActivitySourceName,
                     JobsTelemetry.ActivitySourceName)
+                .AddSource(McpNames)
                 .AddAspNetCoreInstrumentation(options =>
                     options.Filter = context => !context.Request.Path.StartsWithSegments(
                         HealthPathPrefix[0],
@@ -159,6 +158,7 @@ public static class ModeratoServiceDefaultsExtensions
                 .AddSqlClientInstrumentation())
             .WithMetrics(metrics => metrics
                 .AddMeter(MessagingTelemetry.MeterName, JobsTelemetry.MeterName, FilesMeterName)
+                .AddMeter(McpNames)
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation());
@@ -234,46 +234,4 @@ public static class ModeratoServiceDefaultsExtensions
             .WithHeaders(cors.AllowedHeaders)
             .WithExposedHeaders(cors.ExposedHeaders)));
     }
-
-    private static void AddRateLimiting(IServiceCollection services, ModeratoServiceDefaultsOptions settings)
-    {
-        if (!settings.RateLimiting.IsEnabled)
-            return;
-
-        var limits = settings.RateLimiting;
-        services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.OnRejected = (context, _) =>
-            {
-                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-                    context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(
-                        retryAfter.TotalSeconds)).ToString(
-                        CultureInfo.InvariantCulture);
-                return LimitProblems.WriteAsync(context.HttpContext, StatusCodes.Status429TooManyRequests);
-            };
-            // Only endpoints count: a request that matches none (the built frontend's files, its client-side routes) is
-            // cheap, and one page load fetches many of them before sign-in, on the IP's budget (#304).
-            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                context.Request.Path.StartsWithSegments(HealthPathPrefix[0], StringComparison.OrdinalIgnoreCase)
-                    ? RateLimitPartition.GetNoLimiter("health")
-                    : context.GetEndpoint() is null
-                    ? RateLimitPartition.GetNoLimiter("no-endpoint")
-                    : RateLimitPartition.GetFixedWindowLimiter(
-                        "all:" + Caller(context),
-                        _ => FixedWindow(limits.PermitLimit, limits.Window)));
-            options.AddPolicy(ModeratoPolicies.StrictRateLimit, context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    "strict:" + Caller(context),
-                    _ => FixedWindow(limits.StrictPermitLimit, limits.StrictWindow)));
-        });
-    }
-
-    private static FixedWindowRateLimiterOptions FixedWindow(int permits, TimeSpan window) =>
-        new() { PermitLimit = permits, Window = window, QueueLimit = 0, AutoReplenishment = true };
-
-    private static string Caller(HttpContext context) =>
-        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-        ?? context.Connection.RemoteIpAddress?.ToString()
-        ?? "unknown";
 }

@@ -55,7 +55,7 @@ public sealed class RetryingOutboundCalls
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(2, outbound.Network.Attempts);
-        Assert.All(outbound.Network.Headers, headers => Assert.Equal("order-42", headers["Idempotency-Key"]));
+        Assert.All(outbound.Network.Headers, headers => Assert.Equal("\"order-42\"", headers["Idempotency-Key"]));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class RetryingOutboundCalls
 
         await outbound.RunAsync(outbound.Client.Http.SendAsync(request, TestContext.Current.CancellationToken));
 
-        Assert.Equal("mine", outbound.Network.Headers.Single()["Idempotency-Key"]);
+        Assert.Equal("\"mine\"", outbound.Network.Headers.Single()["Idempotency-Key"]);
     }
 
     [Fact]

@@ -26,17 +26,43 @@ describe('apiFetch', () => {
     await apiFetch('/a', { method: 'POST', body: '{}' });
     await apiFetch('/a', { method: 'POST', body: '{}', idempotencyKey: 'k1' });
     const keys = calls.map((c) => c.headers.get('Idempotency-Key'));
-    expect(keys[0]).toBeTruthy();
+    expect(keys[0]).toMatch(/^"[0-9a-f-]{36}"$/);
     expect(keys[1]).not.toBe(keys[0]);
-    expect(keys[2]).toBe('k1');
+    expect(keys[2]).toBe('"k1"');
+  });
+
+  it('escapes quotes and backslashes in a given Idempotency-Key', async () => {
+    const { apiFetch, calls } = setup({ 'POST /api/a': { body: {} } });
+    await apiFetch('/a', { method: 'POST', body: '{}', idempotencyKey: 'a"b\\c' });
+    expect(calls[0]?.headers.get('Idempotency-Key')).toBe('"a\\"b\\\\c"');
   });
 
   it('sends a given Idempotency-Key on a non-POST call, and none on a GET', async () => {
     const { apiFetch, calls } = setup({ 'PUT /api/a': { body: {} }, 'GET /api/a': { body: {} } });
     await apiFetch('/a', { method: 'PUT', body: '{}', idempotencyKey: 'k2' });
     await apiFetch('/a');
-    expect(calls[0]?.headers.get('Idempotency-Key')).toBe('k2');
+    expect(calls[0]?.headers.get('Idempotency-Key')).toBe('"k2"');
     expect(calls[1]?.headers.has('Idempotency-Key')).toBe(false);
+  });
+
+  it('tells two files apart when it asks for the key of a request', async () => {
+    const { apiFetch } = setup({ 'POST /api/a': { body: {} } });
+    const requests: string[] = [];
+    const send = (body: Blob) =>
+      apiFetch('/a', {
+        method: 'POST',
+        body,
+        idempotencyKey: (request) => {
+          requests.push(request);
+          return 'k';
+        },
+      });
+    const plan = new Blob(['{}']);
+    await send(plan);
+    await send(plan);
+    await send(new Blob(['{}']));
+    expect(requests[1]).toBe(requests[0]);
+    expect(requests[2]).not.toBe(requests[0]);
   });
 
   it('sends the JSON body with its content type', async () => {

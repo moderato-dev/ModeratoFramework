@@ -20,7 +20,8 @@ internal static class TestHost
     public static async Task<WebApplication> StartAsync(
         Action<WebApplicationBuilder> capabilities,
         Action<WebApplication>? beforeAuthentication = null,
-        IReadOnlyDictionary<string, string?>? settings = null)
+        IReadOnlyDictionary<string, string?>? settings = null,
+        Action<RateLimitsBuilder>? limits = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
@@ -33,6 +34,7 @@ internal static class TestHost
         if (settings is not null)
             builder.Configuration.AddInMemoryCollection(settings);
         builder.AddModeratoDefaults(Cultures);
+        builder.AddModeratoRateLimits(limits ?? (choice => choice.CountPerServer()));
         capabilities(builder);
         builder.Services.AddOpenApi("v1");
         builder.AddModule<ShopModule>();

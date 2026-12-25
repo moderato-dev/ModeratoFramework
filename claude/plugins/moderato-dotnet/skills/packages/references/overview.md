@@ -56,6 +56,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |-|-|-|
 |`Moderato.AspNetCore.Endpoints`|`IEndpoint`, `IModuleWithEndpoints`, `MapModules`, `MapQuery`, permissions, header metadata|`Modularity`, `Contracts`|
 |`Moderato.AspNetCore.ProblemDetails` · `.ETags` · `.Idempotency` · `.Auditing` · `.MultiTenancy` · `.OpenApi`|One concern each (problems, ETag/If-Match/PATCH, `Idempotency-Key`, `.Audited`, user + tenant resolution, OpenAPI 3.2)|ASP.NET Core, `.Endpoints`/`Localization`|
+|`Moderato.AspNetCore.Mcp`|Tools and resources of the modules for AI clients over MCP, a permission per tool (ADR-0067); opt-in|`.Endpoints`, `.MultiTenancy`, `Modularity`, MCP C# SDK|
 |`Moderato.AspNetCore.Units`|The unit of the request (path or own resolver), links into a unit, the lists of the breadcrumb (ADR-0065); opt-in|`Units`, `.Endpoints`, `Localization`|
 |`Moderato.AspNetCore.Identity`|App users + logins on the BFF session: sign-in policies, `IAppUserResolver`, one role source, role providers, role refresh, persona sign-in (ADR-0036); opt-in in the host|`.Bff`|
 |`Moderato.AspNetCore.Bff`|Cookie BFF of `@moderato-dev/shell`: OIDC code flow + PKCE, `/bff/*`, `X-CSRF` rule; opt-in in the host (not in a layer package)|ASP.NET Core OpenIdConnect, `.MultiTenancy`, `.Endpoints`|
@@ -65,8 +66,8 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.EntityFrameworkCore.Units`|`IsOwnedBy<TUnit>()`: key column, filter and save guard per unit, lists over units (ADR-0065); opt-in|EF Core, `Units`, `.MultiTenancy`|
 |`Moderato.Migrations`|FluentMigrator runner per module (`ModuleMigrations`, `ModuleVersionTable`), frozen framework table scripts; for `<M>.Database.Migrations` and the Migrator, never the host|FluentMigrator (SQL Server)|
 |`Moderato.Http`|Token `DelegatingHandler` base, resilience defaults, trace/tenant propagation|`Microsoft.Extensions.Http.Resilience`, `Context`|
-|`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, ASP.NET Core JwtBearer|
-|`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS, rate limits (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
+|`Moderato.Hosting`|The web host's `Program.cs`: `AddModeratoDefaults`, `AddModeratoRateLimits` (calls per user and per application), `AddModeratoBearer`, `UseModerato` (the pipeline in its order; eject list on its page; ADR-0051). Composes the level-2 integrations, as an app does; only web hosts reference it|`ServiceDefaults`, `AspNetCore.*` (not `.Bff`), `Auditing`, `Localization`, `Settings`, ASP.NET Core JwtBearer|
+|`Moderato.ServiceDefaults`|OpenTelemetry, per-request log buffering, health, `ValidateOnBuild`, limits, headers, CORS (no Aspire, no service discovery)|ASP.NET Core, OpenTelemetry, `Messaging`, `Jobs`|
 |`Moderato.Jobs.Hangfire` · `Moderato.Messaging.AzureServiceBus`|Job adapter (Hangfire) · transport (Azure Service Bus)|Hangfire · Azure Service Bus SDK|
 |`Moderato.Files.AzureBlob` · `Moderato.Files.S3`|File storage in Azure Blob Storage, scanned by Defender · Amazon S3 and compatible|Azure.Storage.Blobs · AWSSDK.S3|
 |`Moderato.Settings.AzureKeyVault`|Secret store of the secret settings (ADR-0058); opt-in in the host|`Settings`, Azure Key Vault SDK|
@@ -83,6 +84,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
+|`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
 ## Layer packages (bundles, outside the levels)
 One per module project; multitenancy and unit packages come through `ModeratoMultiTenancy` and `ModeratoUnits`, not the bundles.
@@ -106,6 +108,7 @@ One per module project; multitenancy and unit packages come through `ModeratoMul
 |`@moderato-dev/api`|Fetch mutator of the generated client (ProblemDetails, idempotency key, `ifMatch`), query scope, `useApiMutation`, `moderato-api` generator (orval)|
 |`@moderato-dev/ui-contracts` · `ui-tailwind`|Component contracts, bound to an adapter at build time (`moderatoUi`, `/vite`); reference adapter (Tailwind tokens, BEM CSS modules)|
 |`@moderato-dev/ui-markdown-contracts` · `ui-markdown`|Optional UI module: Markdown and Mermaid diagrams, safe for text of anyone (ADR-0060)|
+|`@moderato-dev/account`|Sign-in pages at `/account`, a bundle of their own (`moderatoAccount`, `/vite`; `connectSteps`, `/connect`)|
 |`@moderato-dev/shell`|Shell building blocks: BFF auth, routing, forms, error boundaries|
 |`@moderato-dev/module-audit`|Screen of the audit module: the audit log ([page](Moderato.Modules.Audit.md#screen))|
 |`@moderato-dev/i18n`|ICU via FormatJS, typed keys, Vite type generator, locale validator|

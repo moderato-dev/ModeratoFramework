@@ -27,6 +27,20 @@ public sealed class TranslatingProblems
     }
 
     [Fact]
+    public async Task Links_to_the_error_documentation_of_the_app_when_it_has_one()
+    {
+        await using var app = await StartAsync(
+            isModeratoProblemDetails: true,
+            new Uri("https://docs.example.com/errors/"));
+
+        using var response = await PostAsync(app);
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.BadRequest, IdempotencyProblemCodes.KeyMissing);
+        Assert.Equal("https://docs.example.com/errors/idempotency.key-missing", problem.Type);
+        Assert.Equal([$"<{problem.Type}>; rel=\"describedby\""], response.Headers.GetValues("Link"));
+    }
+
+    [Fact]
     public async Task Leaves_the_problem_as_written_without_Moderato_problem_details()
     {
         await using var app = await StartAsync(isModeratoProblemDetails: false);
@@ -38,12 +52,12 @@ public sealed class TranslatingProblems
         Assert.False(problem.Extensions.ContainsKey("messageKey"));
     }
 
-    private static async Task<WebApplication> StartAsync(bool isModeratoProblemDetails)
+    private static async Task<WebApplication> StartAsync(bool isModeratoProblemDetails, Uri? errorDocs = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
         if (isModeratoProblemDetails)
-            builder.Services.AddModeratoProblemDetails();
+            builder.Services.AddModeratoProblemDetails(options => options.ErrorTypeBaseUri = errorDocs);
         else
             builder.Services.AddProblemDetails();
         builder.Services.AddModeratoIdempotency().AddInMemoryIdempotencyStore();

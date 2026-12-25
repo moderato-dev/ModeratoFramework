@@ -2,7 +2,8 @@ namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
 /// The two limits of the local sign-in post, enforced by the endpoint itself: a strict one per client IP and user name,
-/// a wide one per client IP over all user names. A refused attempt on one user name does not count for the wide one.
+/// a wide one per client IP over all user names. A refused attempt on one user name does not count for the wide one. An
+/// IPv6 /64 network counts as one client IP.
 /// </summary>
 public sealed class BffLocalSignInRateLimitOptions
 {

@@ -33,6 +33,8 @@ export function LoadUser({
     queryFn: ({ signal }) => auth.loadUser(signal),
     staleTime: Infinity,
     retry: false,
+    // Thrown below; the query's own throw would not load again after a retry in the error boundary.
+    throwOnError: false,
   });
   if (error) {
     throw error;

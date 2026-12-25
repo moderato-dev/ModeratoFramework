@@ -16,6 +16,8 @@ internal sealed class FakeTimeCache(
 
     public IReadOnlyList<byte[]> Values => [.. _entries.Values.Select(entry => entry.Value)];
 
+    public DateTimeOffset AbsoluteExpirationOf(string key) => _entries[key].Absolute;
+
     public byte[]? Get(string key) => Read(key);
 
     private byte[]? Read(string key)

@@ -40,6 +40,9 @@
     <!-- The fake identity provider and the host settings it must agree with (UsingTheFakeIdentityProvider). -->
     <None Include="../../personas.json" Link="identity/personas.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../tools/FakeOidc/appsettings.json" Link="identity/tools/FakeOidc/appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!--#if (authLocal) -->
+    <None Include="../../src/ModeratoApp.Host/appsettings.json" Link="identity/appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!--#endif -->
     <None Include="../../src/ModeratoApp.Host/appsettings.Development.json" Link="identity/appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../src/ModeratoApp.Host/Properties/launchSettings.json" Link="identity/Properties/launchSettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

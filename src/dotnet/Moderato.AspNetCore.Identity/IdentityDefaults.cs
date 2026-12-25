@@ -16,7 +16,8 @@ public static class IdentityDefaults
 /// <summary>The <c>code</c> of the identity building blocks' problems (RFC 9457).</summary>
 public static class IdentityProblemCodes
 {
-    /// <summary>403: the sign-in policy refused the login, or the app user is disabled.</summary>
+    /// <summary>403 of a persona sign-in: the sign-in policy refused the login, the app user is disabled, or the tenant
+    /// is not known or not the user's. An OpenID Connect sign-in goes to <c>/sign-in-refused</c> instead.</summary>
     public const string SignInRefused = "identity.sign-in-refused";
 
     /// <summary>400: <c>/bff/login?scheme=persona</c> names no persona of <c>personas.json</c>.</summary>

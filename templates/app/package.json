@@ -30,11 +30,17 @@
   },
   "prettier": {
     "printWidth": 100,
-    "singleQuote": true
+    "singleQuote": true,
+    "overrides": [
+      { "files": ["**/*.gen.ts", "**/generated/**"], "options": { "requirePragma": true } }
+    ]
   },
   "pnpm": {
 //#if (hasLocalJs)
     "overrides": {
+//#if (bff)
+      "@moderato-dev/account": "file:LOCAL_JS_PATH/moderato-dev-account-MODERATO_VERSION.tgz",
+//#endif
       "@moderato-dev/api": "file:LOCAL_JS_PATH/moderato-dev-api-MODERATO_VERSION.tgz",
       "@moderato-dev/eslint-config": "file:LOCAL_JS_PATH/moderato-dev-eslint-config-MODERATO_VERSION.tgz",
       "@moderato-dev/generators": "file:LOCAL_JS_PATH/moderato-dev-generators-MODERATO_VERSION.tgz",

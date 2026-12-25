@@ -44,7 +44,6 @@ public sealed class ProtectingResponsesAndRequests
             () => TypedResults.Content(
                 "<!DOCTYPE html><script type=\"module\" src=\"/assets/index.js\"></script>",
                 "text/html; charset=utf-8"));
-        routes.MapGet("/login-check", () => TypedResults.Ok()).RequireRateLimiting(ModeratoPolicies.StrictRateLimit);
     }
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? origin = null)
@@ -274,54 +273,6 @@ public sealed class ProtectingResponsesAndRequests
     }
 
     [Fact]
-    public async Task Requests_over_the_rate_limit_get_429_with_Retry_After()
-    {
-        await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.PermitLimit = 2);
-        var client = host.CreateClient();
-
-        using var first = await GetAsync(client, "/ping");
-        using var second = await GetAsync(client, "/ping");
-        using var third = await GetAsync(client, "/ping");
-
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
-        Assert.True(third.Headers.Contains("Retry-After"));
-    }
-
-    [Fact]
-    public async Task Requests_that_match_no_endpoint_such_as_the_frontend_files_do_not_count_against_the_rate_limit()
-    {
-        await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.PermitLimit = 1);
-        var client = host.CreateClient();
-
-        // One page load fetches many built files; they are cheap and come before sign-in, so they share the IP's budget
-        // (#304).
-        var files = new List<HttpResponseMessage>();
-        for (var i = 0; i < 5; i++)
-            files.Add(await GetAsync(client, $"/assets/chunk-{i}.js"));
-        using var api = await GetAsync(client, "/ping");
-
-        Assert.All(files, file => Assert.NotEqual(HttpStatusCode.TooManyRequests, file.StatusCode));
-        Assert.Equal(HttpStatusCode.OK, api.StatusCode);
-        files.ForEach(file => file.Dispose());
-    }
-
-    [Fact]
-    public async Task The_strict_policy_limits_an_endpoint_harder_than_the_default()
-    {
-        await using var host = await TestHost.StartAsync(Map, options => options.RateLimiting.StrictPermitLimit = 1);
-        var client = host.CreateClient();
-
-        using var first = await GetAsync(client, "/login-check");
-        using var second = await GetAsync(client, "/login-check");
-        using var other = await GetAsync(client, "/ping");
-
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, other.StatusCode);
-    }
-
-    [Fact]
     public async Task A_body_over_the_limit_gets_a_Problem_Details_body_when_the_host_writes_problems()
     {
         await using var host = await TestHost.StartAsync(
@@ -336,22 +287,6 @@ public sealed class ProtectingResponsesAndRequests
             TestContext.Current.CancellationToken);
 
         await AssertProblemAsync(response, HttpStatusCode.RequestEntityTooLarge);
-    }
-
-    [Fact]
-    public async Task A_request_over_the_rate_limit_gets_a_Problem_Details_body_when_the_host_writes_problems()
-    {
-        await using var host = await TestHost.StartAsync(
-            Map,
-            options => options.RateLimiting.PermitLimit = 1,
-            WithProblemDetails);
-        var client = host.CreateClient();
-
-        using var first = await GetAsync(client, "/ping");
-        using var second = await GetAsync(client, "/ping");
-
-        await AssertProblemAsync(second, HttpStatusCode.TooManyRequests);
-        Assert.True(second.Headers.Contains("Retry-After"));
     }
 
     [Fact]
@@ -377,21 +312,5 @@ public sealed class ProtectingResponsesAndRequests
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal((int)status, body.RootElement.GetProperty("status").GetInt32());
         Assert.False(string.IsNullOrEmpty(body.RootElement.GetProperty("title").GetString()));
-    }
-
-    [Fact]
-    public async Task Rate_limiting_can_be_switched_off_behind_a_gateway()
-    {
-        await using var host = await TestHost.StartAsync(Map, options =>
-        {
-            options.RateLimiting.IsEnabled = false;
-            options.RateLimiting.PermitLimit = 1;
-        });
-        var client = host.CreateClient();
-
-        using var first = await GetAsync(client, "/ping");
-        using var second = await GetAsync(client, "/ping");
-
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
     }
 }

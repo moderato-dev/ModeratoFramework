@@ -113,6 +113,11 @@ export class ApiProblem extends Error {
     return this.code?.startsWith('concurrency.') ?? false;
   }
 
+  /** Over a rate limit (429), of the app or of a gateway before it. */
+  get isRateLimited(): boolean {
+    return this.status === 429;
+  }
+
   get isNotFound(): boolean {
     return this.status === 404;
   }

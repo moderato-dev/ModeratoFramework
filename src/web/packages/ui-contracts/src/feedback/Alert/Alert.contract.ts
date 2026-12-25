@@ -18,4 +18,6 @@ export interface AlertProps extends BaseProps {
   actions?: ReactNode;
   /** How it is announced: `assertive` interrupts, `off` for a notice that was already there. @defaultValue `'assertive'` for danger and warning, `'polite'` for info and success */
   live?: 'polite' | 'assertive' | 'off';
+  /** The failure this alert answers: each new value scrolls the alert into view, when it is not. For the answer to a button further down the page (`FormProblem` does it). */
+  scrollIntoViewFor?: unknown;
 }

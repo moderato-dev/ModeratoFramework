@@ -84,18 +84,6 @@ public sealed class HealthEndpoints
 
         Assert.Equal(200, status);
     }
-
-    [Fact]
-    public async Task Probes_are_not_rate_limited()
-    {
-        await using var host = await TestHost.StartAsync(configure: options => options.RateLimiting.PermitLimit = 1);
-
-        var statuses = new List<int>();
-        for (var call = 0; call < 5; call++)
-            statuses.Add((await GetAsync(host, ModeratoHealth.LivePath)).Status);
-
-        Assert.All(statuses, status => Assert.Equal(200, status));
-    }
 }
 
 public sealed class DatabaseDown : IHealthCheck

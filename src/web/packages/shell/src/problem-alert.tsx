@@ -16,7 +16,11 @@ export function ProblemAlert({
   const formatKey = useMessageKeyFormatter();
   const traceId = isApiProblem(error) ? error.traceId : undefined;
   const canRetry =
-    onRetry && (!isApiProblem(error) || error.kind === 'network' || error.kind === 'server');
+    onRetry &&
+    (!isApiProblem(error) ||
+      error.kind === 'network' ||
+      error.kind === 'server' ||
+      error.isRateLimited);
   return (
     <Alert
       testId="problem"

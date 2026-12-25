@@ -28,6 +28,8 @@ public sealed class CollectingTelemetry
     [InlineData(ContextTelemetry.ActivitySourceName)]
     [InlineData(MessagingTelemetry.ActivitySourceName)]
     [InlineData(JobsTelemetry.ActivitySourceName)]
+    [InlineData("Moderato.Mcp")]
+    [InlineData("Experimental.ModelContextProtocol")]
     public async Task Spans_of_the_Moderato_sources_are_collected(string sourceName)
     {
         var (host, telemetry) = await StartAsync();
@@ -57,6 +59,8 @@ public sealed class CollectingTelemetry
     [InlineData(MessagingTelemetry.MeterName)]
     [InlineData(JobsTelemetry.MeterName)]
     [InlineData("Moderato.Files")]
+    [InlineData("Moderato.Mcp")]
+    [InlineData("Experimental.ModelContextProtocol")]
     public async Task Metrics_of_the_Moderato_meters_are_collected(string meterName)
     {
         var (host, telemetry) = await StartAsync();

@@ -16,7 +16,7 @@ internal sealed class PermissionPolicies(
                 options.AddPolicy(
                     permission,
                     policy => policy.RequireAuthenticatedUser().AddRequirements(
-                        new PermissionRequirement(declared.ClaimType, permission)));
+                        new PermissionRequirement(declared, permission)));
         }
     }
 }

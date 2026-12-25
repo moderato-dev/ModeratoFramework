@@ -24,6 +24,7 @@
   "audit.performances.changed": "Voorstelling gewijzigd",
   "audit.performances.put-on-sale": "Voorstelling in verkoop gezet",
   "audit.performances.cancelled": "Voorstelling geannuleerd",
+  "audit.organisations.signed-up": "Organisatie aangemeld met haar eerste zaal en beheerder",
   "audit.entity.hall": "Zaal",
   "audit.entity.performance": "Voorstelling",
   "audit.field.hall.name": "Naam",

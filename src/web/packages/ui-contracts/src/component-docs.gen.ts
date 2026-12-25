@@ -2138,6 +2138,13 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
         "defaultValue": "`'assertive'` for danger and warning, `'polite'` for info and success"
       },
       {
+        "name": "scrollIntoViewFor",
+        "isRequired": false,
+        "type": "unknown",
+        "text": "The failure this alert answers: each new value scrolls the alert into view, when it is not. For the answer to a button further down the page (`FormProblem` does it).",
+        "defaultValue": ""
+      },
+      {
         "name": "testId",
         "isRequired": false,
         "type": "string",

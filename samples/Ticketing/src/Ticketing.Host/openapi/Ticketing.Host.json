@@ -1545,7 +1545,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1567,7 +1567,7 @@
             "description": "Created",
             "headers": {
               "Idempotent-Replayed": {
-                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
                 "schema": {
                   "type": "string"
                 }
@@ -1583,6 +1583,14 @@
           },
           "400": {
             "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1599,6 +1607,12 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "content": {
@@ -1611,6 +1625,20 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1965,7 +1993,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1987,7 +2015,7 @@
             "description": "Created",
             "headers": {
               "Idempotent-Replayed": {
-                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
                 "schema": {
                   "type": "string"
                 }
@@ -2003,6 +2031,14 @@
           },
           "400": {
             "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2019,6 +2055,12 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "content": {
@@ -2031,6 +2073,20 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2722,7 +2778,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
             "required": true,
             "schema": {
               "type": "string"
@@ -2744,7 +2800,7 @@
             "description": "Accepted",
             "headers": {
               "Idempotent-Replayed": {
-                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
                 "schema": {
                   "type": "string"
                 }
@@ -2760,6 +2816,14 @@
           },
           "400": {
             "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2770,6 +2834,14 @@
           },
           "404": {
             "description": "Not Found",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2786,6 +2858,12 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "content": {
@@ -2798,6 +2876,20 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2990,7 +3082,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3012,7 +3104,7 @@
             "description": "Created",
             "headers": {
               "Idempotent-Replayed": {
-                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
                 "schema": {
                   "type": "string"
                 }
@@ -3028,6 +3120,14 @@
           },
           "400": {
             "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3044,6 +3144,12 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "content": {
@@ -3056,6 +3162,20 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3725,7 +3845,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "description": "A unique key per create attempt (a UUID), 1 to 255 visible ASCII characters. Repeat the request with the same key to get the same response without a second effect; the same key with another request is 422, while the first is running 409. Kept 24 hours.",
+            "description": "A unique key per create attempt (a UUID) as a quoted string (RFC 9651) of 1 to 255 printable ASCII characters: \"8e03978e-40d5-43e8-bc93-6894a57f9324\", quotes included. Repeat the request with the same key to get the same response without a second effect (Idempotent-Replayed: true). The key belongs to the request's fingerprint, a SHA-256 hash of method, path, query and body: with another request it is 422, while the first is running 409; missing or malformed 400. It expires 24 hours after the first request.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3747,7 +3867,7 @@
             "description": "Created",
             "headers": {
               "Idempotent-Replayed": {
-                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key.",
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
                 "schema": {
                   "type": "string"
                 }
@@ -3763,6 +3883,14 @@
           },
           "400": {
             "description": "Bad Request",
+            "headers": {
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3779,6 +3907,12 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "content": {
@@ -3791,6 +3925,20 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "true when the response is the stored response of an earlier request with the same Idempotency-Key; absent when the request itself ran.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "On an Idempotency-Key problem: the documentation of its type, rel=\"describedby\".",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {

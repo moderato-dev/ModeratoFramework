@@ -78,7 +78,17 @@ public sealed class DocumentingHeaders : IAsyncLifetime
 
         Assert.Equal(ParameterLocation.Header, header.In);
         Assert.True(header.Required);
+        Assert.Contains("24 hours", header.Description, StringComparison.Ordinal);
+        Assert.Contains("fingerprint", header.Description, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("201", "Idempotent-Replayed")]
+    [InlineData("422", "Idempotent-Replayed")]
+    [InlineData("409", "Link")]
+    [InlineData("422", "Link")]
+    public void An_idempotent_create_documents_its_response_headers(string status, string header) =>
+        Assert.Contains(header, _document.Operation("/accounts", "POST").Responses![status].Headers!.Keys);
 
     [Fact]
     public void If_None_Match_is_an_optional_header_parameter_of_a_read_with_an_ETag()

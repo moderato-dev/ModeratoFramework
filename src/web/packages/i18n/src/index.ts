@@ -26,4 +26,11 @@ export {
   type MessageValue,
   type MessageValues,
 } from './icu/formatter.js';
+export {
+  retryAfterSeconds,
+  retryWait,
+  tooManyRequestsText,
+  tooManyRequestsTexts,
+  type RetryWait,
+} from './too-many-requests.js';
 export type { i18n as I18n } from 'i18next';

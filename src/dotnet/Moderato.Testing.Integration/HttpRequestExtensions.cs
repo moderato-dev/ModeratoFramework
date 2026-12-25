@@ -36,12 +36,15 @@ public static class HttpRequestExtensions
 
     /// <summary>Sends <c>Idempotency-Key</c>: the same key twice gives the same response and one effect.</summary>
     /// <param name="request">The request.</param>
-    /// <param name="key">The key; reuse it to repeat the request.</param>
+    /// <param name="key">The key without quotes; reuse it to repeat the request.</param>
     /// <returns>The request.</returns>
     public static HttpRequestMessage WithIdempotencyKey(this HttpRequestMessage request, string key)
     {
         ArgumentNullException.ThrowIfNull(request);
-        request.Headers.Add(IdempotencyKeyHeader, key);
+        ArgumentNullException.ThrowIfNull(key);
+        var escaped = key.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\"", "\\\"", StringComparison.Ordinal);
+        request.Headers.Add(IdempotencyKeyHeader, $"\"{escaped}\"");
         return request;
     }
 

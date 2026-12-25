@@ -12,7 +12,10 @@ internal sealed record LocalAccount(
     string Name,
     string? Email,
     IReadOnlyList<string> Roles
-);
+)
+{
+    public string? SecurityStamp { get; init; }
+}
 
 internal sealed record LocalSignInOutcome(LocalAccount? Account, string? FailureReason)
 {
@@ -20,11 +23,22 @@ internal sealed record LocalSignInOutcome(LocalAccount? Account, string? Failure
     public string? UserId { get; init; }
 }
 
+internal sealed record PasswordRefusal(string Code, string Description);
+
+internal sealed record PasswordChange(IReadOnlyList<PasswordRefusal> Refusals, string? SecurityStamp);
+
 internal abstract class LocalSignIn
 {
     public abstract string NormalizeUserName(string userName);
 
     public abstract Task<LocalSignInOutcome> CheckPasswordAsync(string userName, string password);
+
+    // The account of a sign-in under way; null: blocked, deleted, or its password was changed in the meantime.
+    public abstract Task<LocalAccount?> FindAsync(string userId, string? securityStamp);
+
+    public abstract Task<bool> MustChangePasswordAsync(string userId);
+
+    public abstract Task<PasswordChange> ChangePasswordAsync(string userId, string newPassword);
 }
 
 // Signs in nothing itself: the BFF endpoint signs the session cookie.
@@ -37,6 +51,7 @@ internal sealed class LocalSignIn<TUser>(
 ) : LocalSignIn
     where TUser : class
 {
+    private const string UnchangedPassword = "PasswordUnchanged";
     private static string? _unknownUserHash;
 
     public override string NormalizeUserName(string userName) => signIn.UserManager.NormalizeName(userName) ?? "";
@@ -48,43 +63,99 @@ internal sealed class LocalSignIn<TUser>(
 
         if (await signIn.UserManager.FindByNameAsync(userName) is not { } user)
         {
-            // Hash anyway: an unknown user must cost the same time as a wrong password (no account enumeration by
-            // timing).
-            var hasher = signIn.UserManager.PasswordHasher;
-            var stranger = (TUser)RuntimeHelpers.GetUninitializedObject(typeof(TUser));
-            _ = hasher.VerifyHashedPassword(
-                stranger,
-                _unknownUserHash ??= hasher.HashPassword(stranger, Guid.NewGuid().ToString("N")),
-                password);
+            HashAnyway(password);
             return new LocalSignInOutcome(null, "unknown-user");
         }
 
+        // Before the check: the attempt that locks the account is hashed by Identity itself.
+        var isHashed = !await IsLockedOutAsync(user) && await signIn.UserManager.HasPasswordAsync(user);
         var result = await signIn.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (!isHashed || result.IsNotAllowed)
+            HashAnyway(password);
+
         if (!result.Succeeded)
             return await RefusedAsync(
                 user,
                 result.IsLockedOut ? "locked-out" : result.IsNotAllowed ? "not-allowed" : "wrong-password");
 
-        // Two-factor is Identity's second step (TwoFactorSignInAsync), which this form does not have: refuse rather
-        // than skip it.
+        // Two-factor is Identity's second step (TwoFactorSignInAsync), which the sign-in does not have yet: refuse
+        // rather than skip it.
         if (signIn.UserManager.SupportsUserTwoFactor && await signIn.UserManager.GetTwoFactorEnabledAsync(user))
             return await RefusedAsync(user, "two-factor-unsupported");
 
+        return new LocalSignInOutcome(await AccountAsync(user), null);
+    }
+
+    public override async Task<LocalAccount?> FindAsync(string userId, string? securityStamp) =>
+        await signIn.UserManager.FindByIdAsync(userId) is { } user
+        && await signIn.CanSignInAsync(user)
+        && await SecurityStampAsync(user) == securityStamp
+            ? await AccountAsync(user)
+            : null;
+
+    public override async Task<bool> MustChangePasswordAsync(string userId) =>
+        await signIn.UserManager.FindByIdAsync(userId) is IOneTimePasswordAccount { HasOneTimePassword: true };
+
+    public override async Task<PasswordChange> ChangePasswordAsync(string userId, string newPassword)
+    {
+        var users = signIn.UserManager;
+        var user = await users.FindByIdAsync(userId)
+            ?? throw new InvalidOperationException("The account of this sign-in is gone.");
+        if (newPassword.Length > 0 && await users.CheckPasswordAsync(user, newPassword))
+            return new PasswordChange([new PasswordRefusal(UnchangedPassword, "Choose another password.")], null);
+
+        // Cleared first: Identity stores the user together with the new password.
+        var oneTime = user as IOneTimePasswordAccount;
+        oneTime?.HasOneTimePassword = false;
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        var result = await users.ResetPasswordAsync(user, token, newPassword);
+        if (result.Succeeded)
+            return new PasswordChange([], await SecurityStampAsync(user));
+
+        oneTime?.HasOneTimePassword = true;
+        return new PasswordChange(
+            [.. result.Errors.Select(error => new PasswordRefusal(error.Code, error.Description))],
+            null);
+    }
+
+    private async Task<bool> IsLockedOutAsync(TUser user) =>
+        signIn.UserManager.SupportsUserLockout && await signIn.UserManager.IsLockedOutAsync(user);
+
+    // A refusal without a password check must cost the same time as a wrong password (no account enumeration by
+    // timing).
+    private void HashAnyway(string password)
+    {
+        var hasher = signIn.UserManager.PasswordHasher;
+        var stranger = (TUser)RuntimeHelpers.GetUninitializedObject(typeof(TUser));
+        _ = hasher.VerifyHashedPassword(
+            stranger,
+            _unknownUserHash ??= hasher.HashPassword(stranger, Guid.NewGuid().ToString("N")),
+            password);
+    }
+
+    private async Task<LocalAccount> AccountAsync(TUser user)
+    {
         var principal = await signIn.CreateUserPrincipalAsync(user);
         var claimTypes = signIn.Options.ClaimsIdentity;
         var id = await signIn.UserManager.GetUserIdAsync(user);
-        return new LocalSignInOutcome(new LocalAccount(
+        return new LocalAccount(
             id,
             await signIn.UserManager.GetUserNameAsync(user) ?? id,
             principal.FindFirst(claimTypes.EmailClaimType)?.Value,
-            [.. principal.FindAll(claimTypes.RoleClaimType).Select(claim => claim.Value)]), null);
+            [.. principal.FindAll(claimTypes.RoleClaimType).Select(claim => claim.Value)])
+        {
+            SecurityStamp = await SecurityStampAsync(user),
+        };
     }
+
+    private async Task<string?> SecurityStampAsync(TUser user) =>
+        signIn.UserManager.SupportsUserSecurityStamp ? await signIn.UserManager.GetSecurityStampAsync(user) : null;
 
     private async Task<LocalSignInOutcome> RefusedAsync(TUser user, string reason) =>
         new(null, reason) { UserId = await signIn.UserManager.GetUserIdAsync(user) };
 }
 
-// Authenticates nothing (the session cookie does): only its challenge redirects to the sign-in form.
+// Authenticates nothing (the session cookie does): only its challenge redirects to the sign-in page.
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",
     "CA1812",
@@ -101,43 +172,7 @@ internal sealed class LocalSignInHandler(
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
     {
         Response.Redirect(
-            $"{Request.PathBase}{BffDefaults.LocalSignInPath}"
-            + $"?returnUrl={Uri.EscapeDataString(properties.RedirectUri ?? "/")}");
+            SignInPage.UrlOf(Request, properties.RedirectUri ?? "/", SessionTenants.RequestedIn(properties)));
         return Task.CompletedTask;
-    }
-}
-
-internal static class LocalSignInForm
-{
-    public const string UserNameField = "userName";
-    public const string PasswordField = "password";
-    public const string ReturnUrlField = "returnUrl";
-    public const string FailedError = "sign-in-failed";
-
-    public static string Render(string action, string tokenField, string token, string returnUrl, bool hasFailed)
-    {
-        var html = HtmlEncoder.Default;
-        var error = hasFailed
-            ? """<p role="alert">The user name or password is not right, or the account is locked for a while.</p>"""
-            : "";
-        return $"""
-            <!doctype html>
-            <html lang="en">
-            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in</title></head>
-            <body>
-            <main>
-            <h1>Sign in</h1>
-            {error}
-            <form method="post" action="{html.Encode(action)}">
-            <input type="hidden" name="{html.Encode(tokenField)}" value="{html.Encode(token)}">
-            <input type="hidden" name="{ReturnUrlField}" value="{html.Encode(returnUrl)}">
-            <p><label>User name <input name="{UserNameField}" autocomplete="username" required autofocus></label></p>
-            <p><label>Password <input name="{PasswordField}" type="password" autocomplete="current-password" required></label></p>
-            <p><button type="submit">Sign in</button></p>
-            </form>
-            </main>
-            </body>
-            </html>
-            """;
     }
 }

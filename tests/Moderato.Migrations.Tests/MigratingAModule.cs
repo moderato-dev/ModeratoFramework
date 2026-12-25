@@ -1,3 +1,4 @@
+using Moderato.Migrations.Bff;
 using Moderato.Migrations.Tests.Fixtures;
 
 namespace Moderato.Migrations.Tests;
@@ -37,6 +38,23 @@ public sealed class MigratingAModule(
         ModuleMigrations.MigrateUp(ConnectionString, OrdersMigrations.Schema, typeof(OrdersMigrations).Assembly);
 
         Assert.Equal(1, await Sql.ScalarAsync<int>(ConnectionString, "SELECT COUNT(*) FROM orders.VersionInfo"));
+    }
+
+    [Fact]
+    public async Task With_a_namespace_only_the_migrations_in_it_run()
+    {
+        ModuleMigrations.MigrateUp(
+            ConnectionString,
+            BffSessionStoreMigrations.Schema,
+            typeof(CreateMarker).Assembly,   // also holds CreateOrders, in another namespace
+            typeof(CreateBffSessions).Namespace,
+            loggerFactory: null,
+            tags: [CreateMarker.Tag]);
+
+        Assert.Equal(1, await Sql.ScalarAsync<int>(ConnectionString, "SELECT COUNT(*) FROM bff.VersionInfo"));
+        Assert.Equal(
+            CreateMarker.Version,
+            await Sql.ScalarAsync<long>(ConnectionString, "SELECT MAX(Version) FROM bff.VersionInfo"));
     }
 
     [Theory]

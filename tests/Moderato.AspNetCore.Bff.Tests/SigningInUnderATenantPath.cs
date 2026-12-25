@@ -81,7 +81,7 @@ public sealed class SigningInUnderATenantPath
     }
 
     [Fact]
-    public async Task The_sign_in_form_returns_a_signed_in_user_to_the_tenants_page()
+    public async Task The_sign_in_page_sends_a_signed_in_user_on_to_the_tenants_page()
     {
         await using var app = await BffApp.StartAsync(
             arrange: builder =>
@@ -94,9 +94,11 @@ public sealed class SigningInUnderATenantPath
         using var browser = app.CreateBrowser();
         using var callback = await app.SignInAsync(browser, Eva, at: "/t/acme");
 
-        using var form = await browser.NavigateAsync("/t/acme/bff/login/local?returnUrl=/orders");
+        var state = await browser.SignInStateAsync("?returnUrl=/orders", at: "/t/acme");
+        using var next = await browser.NavigateAsync(state.GetProperty("continueAs").GetProperty("url").GetString()!);
 
-        Assert.Equal("/t/acme/orders", form.Headers.Location!.ToString());
+        Assert.Equal("Eva", state.GetProperty("continueAs").GetProperty("name").GetString());
+        Assert.Equal("/t/acme/orders", next.Headers.Location!.ToString());
     }
 
     [Fact]

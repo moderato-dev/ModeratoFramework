@@ -1,5 +1,10 @@
 # Security
 - [ ] Every endpoint has `RequireAuthorization(<permission>)`; `AllowAnonymous()` only in an app without sign-in (`--auth none`) or for a deliberately public endpoint.
+- [ ] `AcceptAccessToken()`/`RequireAccessToken()` only on endpoints other programs need, always with `RequireAuthorization(<permission>)`; permission groups hold the least an application needs, deciding in a group of its own; `IsTrusted` only for the app owner's own applications.
+- [ ] AI products: `McpClientPolicy.All` only when unknown clients are really wanted; the name of an application with `IsVerified` false is always shown as not verified.
+- [ ] The server calls an address a user or client chose: `https`, public addresses only (checked at connecting), no redirects, limits on size and time.
+- [ ] MCP (`MapModeratoMcp`): each endpoint offers only what its audience needs; every tool has `[Authorize(Policy = <permission>)]`, is a thin adapter to one use case and holds no rule or check of its own; the effect of each permission group is right (`Reads` only when nothing changes).
+- [ ] Critical actions ([critical-actions.md](../../security/references/critical-actions.md)): the owner of the app chose them, each handler has `[OnlyInApp]`, a tool about one only gives a link; `WithoutAudit` only for a module that has no audit at all.
 - [ ] Object-level + tenant check on every access, in the handler (`CanAsync` + resource `AuthorizationHandler`), not the endpoint; 404 where existence is sensitive.
 - [ ] A use case that publishes a message or plans a job checks the user's permission first; the handler or job behind it has full rights within the tenant (ADR-0068). Work of a hosted service or webhook names its system actor (`RunAsSystem`).
 - [ ] Input validated at the edge; no raw input in errors.
@@ -16,6 +21,7 @@
 - [ ] With app users: one role source; `UseProviderManagedUsers` only when the provider restricts who gets in; a resolver matches verified claims only.
 - [ ] Roles managed in the app: each static role has only the levels it needs, own roles only when the app needs them, `RoleLevels.ThisLevelOnly` when a role may not count for the units below, a permission on a unit checked with `IUnitAccess` or `IAccessResolver` in the handler.
 - [ ] Limits and rate limiting fit the endpoint; own sign-in or password endpoints: strict per IP + user name, wide per IP.
+- [ ] Sign-in pages (`src/web/account/`): nothing of the app, no script from elsewhere. An account with a password somebody else chose has `HasOneTimePassword`; no first admin's password in code, `appsettings*.json` or logs.
 - [ ] Frontend: no tokens in JS, no unsanitised HTML, CSP/CORS/headers/cookies not weakened.
 - [ ] New package: license and maintenance checked.
 - [ ] Does this open a door (a way in, extra rights, data for someone new)? Then one visible `Add…()` line in the module or `Program.cs`, in the framework also its own package; never only a configuration switch (ADR-0063).

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The app as its own OAuth 2.1 authorization server (ADR-0066): OpenIddict, stored in schema `oauth`. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="Moderato:OpensDoor" Value="builder.AddAuthorizationServerModule(...)" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="OpenIddict.AspNetCore" />
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    <!-- The browser session a client connects from, and the sign-in page that asks the user's consent. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Bff/Moderato.AspNetCore.Bff.csproj" />
+    <!-- IAppUserStore: a blocked user loses every token. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- Which AI products may connect: a setting per platform and tenant. -->
+    <ProjectReference Include="../../../Moderato.Settings/Moderato.Settings.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer.Tests" />
+    <InternalsVisibleTo Include="Moderato.Modules.AuthorizationServer.KeyVault.Tests" />
+  </ItemGroup>
+</Project>

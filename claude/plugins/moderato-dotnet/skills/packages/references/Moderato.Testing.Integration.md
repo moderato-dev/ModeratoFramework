@@ -129,7 +129,7 @@ Schema-vs-model test (ADR-0005): [Moderato.Testing.Integration.EntityFrameworkCo
 |Validation|`AssertValidationProblemAsync("Name")` → `Errors`|
 |Business rule, conflict, 412, generic 500|`AssertProblemAsync(status, code?)`; `GetCode()`, `GetParameter<T>(name)`, `GetTraceId()`|
 |ETag|`AssertETag()`, `WithIfNoneMatch(etag)`, `WithIfMatch(etag)`|
-|Idempotency|`WithIdempotencyKey(key)`: send twice, compare|
+|Idempotency|`WithIdempotencyKey(key)` (quotes the key): send twice, compare|
 |Search, paging|`QueryAsJsonAsync(uri, query)` (HTTP `QUERY`), `ReadPageAsync<T>()`; other options: `ReadPageAsync<T>(options)` (strongly typed values need none)|
 |Outbox|`Database.ReadOutboxAsync(schema, type?, ct)` → `OutboxMessageRow(Type, Source, Headers, Body)` in publish order, plain SQL on `<schema>.OutboxMessages`; read before `RelayAsync` (the relay deletes what it sent)|
 

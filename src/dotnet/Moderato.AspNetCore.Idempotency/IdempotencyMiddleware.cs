@@ -24,7 +24,9 @@ internal sealed partial class IdempotencyMiddleware(
 {
     public static readonly object Marker = new();
 
-    private const int MaxKeyLength = 255;
+    private const string KeyInvalidDetail =
+        "Idempotency-Key must be one quoted string of 1 to 255 printable ASCII characters, "
+        + "such as \"8e03978e-40d5-43e8-bc93-6894a57f9324\".";
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -39,19 +41,19 @@ internal sealed partial class IdempotencyMiddleware(
         var headers = context.Request.Headers[IdempotencyHeaders.Key];
         if (headers.Count == 0)
         {
-            await Problems.Create(StatusCodes.Status400BadRequest, IdempotencyProblemCodes.KeyMissing,
-                "This request requires an Idempotency-Key header.").ExecuteAsync(context);
+            await Problems.WriteAsync(context, StatusCodes.Status400BadRequest, IdempotencyProblemCodes.KeyMissing,
+                "This request requires an Idempotency-Key header.");
             return;
         }
 
-        if (headers.Count != 1 || !IsValidKey(headers[0]))
+        if (headers.Count != 1 || !IdempotencyKeyHeader.TryParse(headers[0], out var sentKey))
         {
-            await Problems.Create(StatusCodes.Status400BadRequest, IdempotencyProblemCodes.KeyInvalid,
-                "Idempotency-Key must be one value of 1 to 255 visible ASCII characters.").ExecuteAsync(context);
+            await Problems.WriteAsync(context, StatusCodes.Status400BadRequest, IdempotencyProblemCodes.KeyInvalid,
+                KeyInvalidDetail);
             return;
         }
 
-        var key = new IdempotencyKey(TenantOf(context), UserOf(context), EndpointOf(context, endpoint), headers[0]!);
+        var key = new IdempotencyKey(TenantOf(context), UserOf(context), EndpointOf(context, endpoint), sentKey);
         var store = StoreOf(context, endpoint);
         var request = new IdempotencyRequest(
             key,
@@ -69,13 +71,15 @@ internal sealed partial class IdempotencyMiddleware(
             case IdempotencyClaimStatus.InFlight:
                 context.Response.Headers.RetryAfter =
                     Math.Ceiling(options.Value.InFlightRetryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
-                await Problems.Create(StatusCodes.Status409Conflict, IdempotencyProblemCodes.InFlight,
-                    "A request with this Idempotency-Key is still being processed. Retry later.").ExecuteAsync(context);
+                await Problems.WriteAsync(context, StatusCodes.Status409Conflict, IdempotencyProblemCodes.InFlight,
+                    "A request with this Idempotency-Key is still being processed. Retry later.");
                 break;
             default:
-                await Problems.Create(StatusCodes.Status422UnprocessableEntity, IdempotencyProblemCodes.KeyReused,
-                    "This Idempotency-Key was used for another request. Use a new key for a new request.").ExecuteAsync(
-                        context);
+                await Problems.WriteAsync(
+                    context,
+                    StatusCodes.Status422UnprocessableEntity,
+                    IdempotencyProblemCodes.KeyReused,
+                    "This Idempotency-Key was used for another request. Use a new key for a new request.");
                 break;
         }
     }
@@ -85,9 +89,6 @@ internal sealed partial class IdempotencyMiddleware(
     internal static bool IsStored(int status) =>
         status is (>= 200 and < 300) or StatusCodes.Status404NotFound or StatusCodes.Status410Gone
             or StatusCodes.Status422UnprocessableEntity;
-
-    private static bool IsValidKey(string? key) =>
-        key is { Length: > 0 and <= MaxKeyLength } && key.All(character => character is >= '!' and <= '~');
 
     private static Guid? TenantOf(HttpContext context) =>
         context.RequestServices.GetService<ITenantContext>()?.TenantId?.Value;

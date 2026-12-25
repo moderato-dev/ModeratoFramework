@@ -5,7 +5,7 @@
 - Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`).
 
 ## Audit scopes
-1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit)) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).
+1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit), MOD0803) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).
 2. Changes = children: the `SaveChanges` interceptor diffs registered rows (snapshot) into records.
    Child rows (`OwnsMany`) are in the record of their aggregate: "order 12 changed", scope `audit.orders.quantity-changed`, with
    `{ "field": "lines.quantity", "oldValue": 1, "newValue": 2, "row": { "id": "3", "action": "changed" } }` (values shortened). Never register a child row as an entity.
@@ -19,6 +19,7 @@
 9. An event without a changed entity (an export, a key revoked): the module's `IAuditRecorder` (`[FromKeyedServices("banking")]`): `audit.Record(key, parameters, category)` is saved with the use case, `RecordAndSaveAsync(...)` at once (no other change to save).
 10. Security events about an account: `ISecurityEventRecorder.RecordAsync(new SecurityEvent(SecurityEventKeys.KeyRevoked) { … })`. Sign-ins, sign-outs, refused sign-ins, role changes (`IAppUserStore`) and suspended tenants are recorded for you; a feature with keys or consent records its own. IDs only, never what somebody typed.
 11. App-specific data (the model of an AI call): `scopes.Current?.Extend("aiModel", model.Name)`; never a framework column, never personal data.
+12. Calls of AI clients (MCP) are recorded for you: `audit.mcp.tool-called`, `audit.mcp.tool-refused`, in the module of the tool ([Moderato.AspNetCore.Mcp](../../packages/references/Moderato.AspNetCore.Mcp.md#audit-metrics-and-traces)).
 
 A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Auditing` only; a reference to `Moderato.Modules.Audit*` fails (MOD0502, `ModulesReferenceOnlyContracts()`): the audit module can move to another process.
 
@@ -34,7 +35,7 @@ A module audits through `Moderato.Auditing` and `Moderato.EntityFrameworkCore.Au
 A role on a unit shows only the records of that unit and those below it; records without a unit need the right for the whole tenant.
 
 ## Wiring (per module)
-`modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`). Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; with the identity module also list `IdentityModule.ModuleName`, else security events are never stored; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
+`modelBuilder`: `HasAuditColumns()` per aggregate and owned child table. `AddMessaging(...).UseEntityFrameworkOutbox<TDbContext>().UseEntityFrameworkAuditing<TDbContext>(audit => audit.Entity<Account>("account", account => account.Id))` (Banking: `UseBankingDatabase()`); every aggregate, checked by `AuditingEvery<Module>Aggregate`. Host: `AddModeratoAuditing()` and `AddAuditModule(a => a.AuditedModules(BankingNames.Module).UseSqlServerConnectionString("Audit", fallbackName: "Default"))`; with the identity module also list `IdentityModule.ModuleName`, else security events are never stored; its migrations (`AuditMigrations.MigrateUp`, package `Moderato.Modules.Audit.Migrations`) run in the app's Migrator.
 
 ## Storage
 - Records go to the module's outbox in the same transaction → relay → wire contract `<module>.audit-recorded.v1` (`AuditRecordedIntegrationEvent` in `Moderato.Auditing.Primitives`) → central audit module (at least once, stored once by `RecordId`). Broker later, same outbox.

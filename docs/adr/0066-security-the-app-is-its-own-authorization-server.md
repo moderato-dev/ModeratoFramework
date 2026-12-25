@@ -19,6 +19,24 @@ Accepted · security · 2026-12-23
 - One connection = one user in one tenant, picked while connecting; the token carries the tenant id. A second tenant is a second connection. More tenants per connection is added when a client app needs it.
 - Lifetimes are chosen per app, no default (#257). The maximum is a layered setting (ADR-0058): app → platform → tenant, each level only shorter.
 
+**Applications and permissions** (#255)
+- What calls the app is an *application*: web application, MCP client or API client; each is registered as an OAuth client, in one place. Personal keys come later (#258).
+- The app declares permission groups in code; a group is an OAuth scope over the permissions of ADR-0039. One permission can be a group, so access can go down to one tool.
+- A call gets the permissions that its groups and its user share, worked out at each token check, not stored in the token.
+- An endpoint takes a token only when it says so; next to the session or instead of it.
+
+**AI products** (#256)
+- One client per MCP product, not per user. It registers itself: by the metadata document it publishes (CIMD), or by dynamic registration (DCR) for products without one. OpenIddict 7.5 has neither: own build on its application store.
+- Who may connect is a setting (ADR-0058) with four policies: all, verified only, named products, none. The host chooses, no default. Platform and tenant must both let a product in, so a tenant only narrows.
+- Verified = on the allow-list by the address of its document. A client from dynamic registration is never verified; dynamic registration is open only under "all".
+- Reading a document is a call to an address a stranger chose: `https`, public addresses only, no redirects, limits on size and time.
+
+**Consent** (#257)
+- Asked after the sign-in, so it is the same for every way of signing in. The user picks the tenant, unticks what the application may not do, or refuses. The page shows "not verified" and the hosts: a name proves nothing.
+- The answer lies on the server and counts once, for the same request, user and tenant.
+- Remembering it is a layered setting without a default: always ask, or until the permissions or the application change. A tenant can only be stricter.
+- Three maximum lifetimes, no default: access token, connection, and connection without use.
+
 **Keys**
 - Signing and encryption certificates come from Key Vault or from another certificate or secret store that the host supplies. In production the app does not start without that choice; local development uses development certificates.
 - Several certificates can be active side by side: OpenIddict uses the one that expires last for new tokens, the others still read existing ones. Rotating = add the new one on all instances, remove the old one when the longest token made with it has ended.
@@ -31,10 +49,13 @@ Accepted · security · 2026-12-23
 |The local test identity provider as authorization server|Made for tests|
 |Self-contained tokens (JWT)|Stay valid after a block until they expire|
 |A fixed time to remember a lookup|The client app weighs speed against risk|
+|One generic client for every AI product|No choice, consent or audit per product|
+|An admin registers each product by hand|The user must copy client IDs; not "connect and go"|
 |Key Vault only|Shuts out apps outside Azure|
 
 ## Consequences
 - A database lookup per call, fewer when the host allows remembering.
 - Someone who works in two tenants connects twice.
+- A host without direct access to the internet cannot read metadata documents.
 - An operator must renew certificates in time.
 - Unblocks applications (#255), registration (#256), consent (#257) and MCP hosting (#305).

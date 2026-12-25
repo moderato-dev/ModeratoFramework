@@ -27,6 +27,7 @@ pnpm workspaces · Turborepo · Vite · TypeScript strict · React 19 · TanStac
 |-|-|
 |Packages, the generated app, feature layout, new-feature steps, routes|[architecture.md](references/architecture.md)|
 |Shell: config, BFF contract, providers, errors, idle logout, testing helper|[shell.md](references/shell.md)|
+|Sign-in pages: `/account`, steps, own bundle|[sign-in-pages.md](references/sign-in-pages.md)|
 |API layer, Query, URL state, performance|[state-and-data.md](references/state-and-data.md)|
 |Forms, validation, errors|[forms-and-errors.md](references/forms-and-errors.md)|
 |Choose a UI component: one line each, then open one page (props, events, behaviour, examples)|[components.md](references/components.md)|

@@ -1,7 +1,7 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
-  "globalDependencies": ["languages.json"],
+  "globalDependencies": ["languages.json", "pnpm-lock.yaml"],
   "globalPassThroughEnv": ["MODERATO_PACKAGES_TOKEN"],
   "tasks": {
     "build": {
@@ -11,7 +11,7 @@
     },
     "typecheck": { "dependsOn": ["^build"] },
     "lint": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/*/*.Domain.Shared/**/locales/*.json"]
     },
     "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },

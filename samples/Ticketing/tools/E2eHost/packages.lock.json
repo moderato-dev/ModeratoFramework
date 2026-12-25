@@ -16,7 +16,7 @@
         "type": "Direct",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "tyj7JYRmQI/dwYUImF1PyvryJt7NOLYz2axaxoenJgRz6nEYx2O/yU8RoqON8RBImeMsUZRtaOFmDBwUP4mfhA=="
+        "contentHash": "mRW7wzwbIUPEjmS0qZ8weBXI5hXI6CYYWHZ6XVBioZxftqjSSx6VvHoEkqPFN7adFGvt0uyWEV6NL2O9bC/lzg=="
       },
       "Azure.Core": {
         "type": "Transitive",
@@ -728,7 +728,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "8kJi5Qu8NnRs82VQlDHa+h05HGA1shtJf2FqMMzLgjeTlV+VEgJfAtpQrH2HCFSdD+ULcgRjxTRuW+e3ByfbBQ==",
+        "contentHash": "JCBeTyXxyrT7KSIo5dTnE6FV6TIrz4EBEm9W+L1zJx9GyyGJUBbQ8EChiMQuiL4mvm3yQZbP1ezzlPbvBESGuA==",
         "dependencies": {
           "Moderato.Auditing": "0.0.0-dev"
         }
@@ -737,7 +737,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "ll+t6qfjoWlWGBmTgIhTsNlwksuWxqUAp3Wu809Sx7RM3n2tdAGOzvZRjLD3H0/UPJ5KDzsBE9Ztxnu2KMCh5A==",
+        "contentHash": "t6SL3VqhrBLaz0kkWh09t9iiGlW4qwb8CjlrzyReP4CuR2F1bHhtOLRxUbauEY6RTkPJq0bSdtxg0dRRaN1+XA==",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.Negotiate": "11.0.1",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "11.0.1",
@@ -751,7 +751,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "dAqB7PZjDg+OExjVaPtpK6oqahbiL89V5S2CTDSJS7MtQuUtWBkr8pi1bMEeoCWViKEe60EOB9AS2Z5je9lj1g==",
+        "contentHash": "P+hBg8ZV+zsOtswD7ONYUyc1JaMKF/QxthGDeW5GscINVJIpXKlJj/IKHPLFIm0tuYu9XO1p5a0U7jHEqxxgeg==",
         "dependencies": {
           "Moderato.Authorization": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev",
@@ -764,7 +764,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "V6/VnwS+zR9F4Igl+237PQHmHY21WVIiOs64L+vvdP9BAoTnuQaAKxh+x2JqpsMoQKlHAitGny9Drae4hYNg1g==",
+        "contentHash": "hIgdl++JnkWeemrzaDGzeFPwz7WXqNL768ITsN3qnT353QwVfzV3/By88AgCOKLHsOTQ41AJ4tZ1TYYPZe/y5w==",
         "dependencies": {
           "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
@@ -776,7 +776,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "Q5L5fN1nppyLJC77S1TQWD4AGaDLnh2hXcJjA9ZHdyAZx9y95HqfhIYC/3Cciz46DEde9QybWADn6JmYsyH52Q==",
+        "contentHash": "JPDsQ4+5nQadnxyohEaZg1hnXbWFNFajN47p4fobs/QBIglhIPW9lKlw8LGQcMPRU/CtzFYRDPOJd9R4FoXWxA==",
         "dependencies": {
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.Context": "0.0.0-dev",
@@ -789,7 +789,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "84yDDpP9+6nsJ//1hu2gxusaMNuSDvr8ooJ4Nehq5i9gm++Y4k9NG2nqWPNCjtK7XI+uI9eHJ7ncDJcBN2G9Mw==",
+        "contentHash": "KYfyZPZYAZfiKOqyld3MOhh2EwC2Jkbem5jIz6gsNBW6E/7IGKBISqZSrkf7QC2NotRvhGJtjZf3mDoGMV4wwg==",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.Negotiate": "11.0.1",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "11.0.1",
@@ -802,7 +802,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "44uaa3HJTCkvvBJi+0hwdlY+McmaQAjBbd/m1VeWlfJf2xDc3bn00e1oelwG4Fy3y8ziVB0DjZLcdmFqqlHdcQ==",
+        "contentHash": "WJsQgXb/HkUCkmmVDe4UImlFfxH6vr/IfPs+j4mwO22B36dVexeajPgklco19mKrUm9H+s74STJNWA74NsZylg==",
         "dependencies": {
           "Moderato.Context": "0.0.0-dev",
           "Moderato.Localization": "0.0.0-dev",
@@ -813,7 +813,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "SPehioV525WN2YW6ChjwAW/OKiSjzh86FPfmodjUq2oxNfDMwfglQhLNNYlA5jMkfs4WFWQYPARqpNrDrE2fWA==",
+        "contentHash": "IdYZccHSZuqePEfRCcrqU3nqP7K7aTtg6IXAN62uh7GWne8eyr3EmmliJNiFT+tjlZcjwfLQHxBgbwy9QqynEA==",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "11.0.1",
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
@@ -826,7 +826,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "QB7cNBFCWV76sAecyVfoaP0eB3XGGjLDpmXTWcav62E90hbMnsV+vPNj47kk527Pez6S3cTTbD2XKqQ93lJOYg==",
+        "contentHash": "4/ZR/rrIh2of15f32QLpJoxUyCU8BaZtZ2hWwG7p0ASEI/65YepgZD+fhirSHyIH9c273cjwez1eRCFKcys/YQ==",
         "dependencies": {
           "Moderato.Localization": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev",
@@ -837,7 +837,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "/WrwBbIckmPaRgFp+plzt1//xHWexrXr/fU6EqBzcheGifreBw6yDeY68cpO6nsksKqbixXlG8+HpV/LBzhGJA==",
+        "contentHash": "W68LuW1j4dtcmVkxBIgpNOpfqzrZho+P0clzDmzKYpBPj0mwsWQWaofgZp3qJ7iInOXJEZzPh/SpcWJQo4+xWg==",
         "dependencies": {
           "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
           "Moderato.Localization": "0.0.0-dev",
@@ -849,7 +849,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "r2z28x29SqBs5VG0ss8Xxf/9FWfdBZk+PbxtLEbYhtEtPW0mMWjg6GTht3OBDAbGv3MfALOmIrjExNpgKR2vnA==",
+        "contentHash": "FUyxpDVbwYh+hUNmvvV1Oj6K2LhtSBHQjR/CgbtjOzSJr9XChvKlvWCnS4x1oHqtK4W3RSS9zgr4oWFU8tFW7w==",
         "dependencies": {
           "Moderato.Auditing.Abstractions": "0.0.0-dev",
           "Moderato.Context": "0.0.0-dev"
@@ -859,7 +859,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "uDhGHraF8y0ptuIFxa6cB8nVdfzk5vMWDCjooZEhacDJ5qRQcvZMifRcOJmYSsLASEVo8BbY/ummbKlcy+l58w==",
+        "contentHash": "hatjEqwJJRDMX4gVp9Yk9pvD9GG5NMkrTa+Mi1Da7LKU74xAw7Qq0nMdmlnMOfAQUS3nthyz1tuDvOVfpxexFg==",
         "dependencies": {
           "Moderato.Auditing.Primitives": "0.0.0-dev"
         }
@@ -868,7 +868,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "ZnK0OE8JMkFyOnsh6tFWTLf4Vk/N2JsIzsody9z8UNKbl5udRiZ7PajUG2FvkueHSWTnQB6vfGbdpATb3eh5jg==",
+        "contentHash": "vanvhgJZ1D+9fOAYiLQf6lV8hmWLj6H417w0hjbZRQ8YNjfgKBHEvQJwGoRIQSaU9K+zHaoam6A63LCtknf0Ug==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev"
         }
@@ -877,7 +877,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "zKehK8WCyd6y/bsCGzFewHQ3VSSQi2YiXB4zNh/jrxmcqpYJyBHskanTKFGn3MGaO4q6HJOmsahO3G97qGJJ+Q==",
+        "contentHash": "4cgGVLssY15/wDvEr70u9mFOiky3FGSBuy0m+VYqcxiriyAQtD5Q4LUFeEhDH7b4e9Ui6C6SDVpkgxh8YGS9kA==",
         "dependencies": {
           "Moderato.Context": "0.0.0-dev"
         }
@@ -886,25 +886,25 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "YxYimL58RGA6A0YS5qTrDTQBCFLIgePPc5W+kGIQS8K15Z76wWfP7urTw3veskGMn6HargGeTWYV6WHbm26GEQ=="
+        "contentHash": "57FUFiweRqvoIlN3h9YYiofFreAzF4Emjjj903FF4v+zyMt1kk4zIQS20/fSPi/QNOU29owUoeEdhpfx/HKvcg=="
       },
       "Moderato.Contracts": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "3Fh7sSlwNUQzAMehboyxS953BA3nRVB5hZEQxdjaiP2/JYwp70DALq+WfbLmLwWyWl9PkXYf1TYoBN1OdkuvTw=="
+        "contentHash": "Xk1LpsR/k1x+xDWRbSc4O+ewbGstk5oNg41nEy1HFA2QCQbICDQ8z5pEPkDaYrDENjPglbySBNoRTvMrKQkiRg=="
       },
       "Moderato.Domain": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "UidVAIuwyxFkEihKaG0g6d/poVHSR/I0cNPcUorqNDKSRSIXzxuSfM9wbAO7WgLtRwktK9S5XVhKQmJSXlV5Kg=="
+        "contentHash": "PfM4437bHHXtKOju5vKAH8/YL4hsi+ajj0275PhxxcKAdKBY0i/VTiolzJx1KmXq+lOkq0UFwjuxqvPNnZoZkQ=="
       },
       "Moderato.EntityFrameworkCore.Auditing": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "cud7CYQZ4qi6mX3HzbOhFoOG3qXEK1t/bl9hgci5ad39SD04gMOIv/D/Sb7sdx7xLzQDX43hEL+fB+7QMJCXtQ==",
+        "contentHash": "n0PlHBB2hU9PiPi1Is0AW6G3pOk23kIhb1lJJWCL1dUDNR2L0CleOAbl3oxKWF0/9eX+n3EtNSgC3fqSYbIesQ==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "11.0.1",
           "Moderato.Auditing": "0.0.0-dev",
@@ -917,7 +917,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "JE4SF5gi+aVgSPj3uip/KrqM0tsIHNZfDBbS+IcPw9XSbK6rH2Hyyy/NLTnqG7xU/KhjyWB3EsV21ZBPQQEDWQ==",
+        "contentHash": "wEkZBAfsNYr475gvH1whBFUEkylHbhHhYQyTpV37wQkMz3jmz9TMI9hjSLSpyxomltiC5W5KRW67BAfHlZsRTQ==",
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
@@ -932,7 +932,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "d3ySGA3ybxJrU035U8WRXtnotQPjK4JoEFmd5mrOyazZXfh3pu2v/shGNUtDNbtfuor4bVLRYZUlqfuYI/UhxA==",
+        "contentHash": "c107a+BhdYsj/AgUtp8JW56+9p1aSMs4lz+OYRg7giNV3FNaZ7R1KmH1f/fWeJKOGU4SbMrGujGRuONX2JCjNA==",
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
@@ -947,7 +947,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "yjj+4oSMnZTSqDi91syBFABhYoFysI3P7ppDNd0JqIndsutE39MbKFi95flRv1gmJJmHPp0MHxIGfCIwqOygTQ==",
+        "contentHash": "BnIc2T+03CEav9eUgQlL4ur8/luGtQKUUBvGtPWiGMr4qirsf1oaGfwfTLjjO2ybZBiiHgXdwLIlM5oIAnZpYg==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "11.0.1",
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
@@ -957,7 +957,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "vbQvXWFyNkCAUbOfP1L6lzeABujKkh3SqRcolfoGxUMSmLFLvktEJp0kBDAuW9Zgen/hjNdiuy8/2GpTFmveog==",
+        "contentHash": "y49iVIckjtqF2ux/m6qTYUM9OpYJUDTHU1tCb/djqxst1dPUpV4SkctyqqYCcYApfk0eF1fOLy/sbc7C9ttHiQ==",
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
@@ -972,7 +972,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "1s8Ow18Q6qHehcTiYP6FuaWAaMvl/+iFBGjfRos+1R4DPDy7CLNnrmylaR/NAxPBA1MlLKqA9dTpbdnlR8D4Dg==",
+        "contentHash": "sst6/RGoz4kXmH19+wLD8PX0wzzvgkmEZHwOgYnSokkFG0tuf6qnkbGpufXb5vACpZXZKoUhpcbZMWz6J+WejA==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "11.0.1",
           "Moderato.Contracts": "0.0.0-dev"
@@ -982,7 +982,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "8NwQXkHdGLyfS2fyEGy5WGzovyXvj7SU/nubew5NJJ3UVeju2auIPXfvnhKP1MYcwudXTBaqHVwbjMNvQvm8NA==",
+        "contentHash": "AMXd3IXWbBpKZ8A7fXu60G1oz3xVgUcmqm8PCyaNwe5Utl06IOYOGmqVLTbz1rgDzsPwbxLsJ7q8W2q4L71RZw==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "11.0.1",
           "Moderato.StronglyTypedValues": "0.0.0-dev"
@@ -992,7 +992,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "NWfAnwGVVoYAkrj9OSDtvNhID0/9Qoa2KOfSQXmlbMIebACdvxLo6IliztETD/uXMz0ZJMJRKrb7anQ81xw1Qg==",
+        "contentHash": "uwS5+nMpH1+B5xvfULFPl+f0PmbE3wF9oaf5tHqFICsgNYAp66S5GvtjB5+x+jP8Kh5n+bahjQdW9O9kjfMg2g==",
         "dependencies": {
           "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "11.0.1",
@@ -1011,6 +1011,7 @@
           "Moderato.Auditing": "0.0.0-dev",
           "Moderato.Localization": "0.0.0-dev",
           "Moderato.ServiceDefaults": "0.0.0-dev",
+          "Moderato.Settings": "0.0.0-dev",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.21.0",
           "OpenTelemetry.Extensions.Hosting": "1.21.0",
           "OpenTelemetry.Instrumentation.AspNetCore": "1.21.0",
@@ -1024,7 +1025,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "OxeDrHNeEbg5bT/eJos9HzV4R6O8+pSJiMlCT1w1kuAEF/Cx7rt0XU6UAbt6WeEIdhRDm9TQCE+F6bdvwAusVA==",
+        "contentHash": "UC75d9BXOvNBUkUg10pIla+GusLLoQzfF7SekgxuO+poua3lkZGr9YbVO7ZwDlEFQcms0zwS3TfD1mf9YJqNgg==",
         "dependencies": {
           "Microsoft.Extensions.Http.Resilience": "11.1.0",
           "Microsoft.Extensions.Telemetry": "11.1.0",
@@ -1035,13 +1036,13 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "DIeZbNlwEz2oHKtYpnqd4fsAKd5kAP7k/ld/xPMobQgnU3znAjWmp9+wQLcF9DdOujBbMtx17UNlMlye4kAAhg=="
+        "contentHash": "9pHpRAWPHKmiWMo9acWeJqn/ek3/SULf+j66E6YXxizKkgMny7oybF5r7YfknXKFC+E6qxUp+PYHavwCNWSBFA=="
       },
       "Moderato.Jobs": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "11g/5u1bmBKo0DzbUWJVWmYn1kl5Q2trfH/9PxgL/5dj7wtVVkqdJgCNDqjqv9HItmuU+oSInQQ7ZYAbJA9uiA==",
+        "contentHash": "3uzIsACMaxEchqvqL9W/yJpNl9OmgjiNH7h8m6jhq/K5TMFEWbIc78cA5F+RvVcBh624/fpk7ic11HxLBGmhug==",
         "dependencies": {
           "Moderato.Context": "0.0.0-dev",
           "Moderato.Jobs.Abstractions": "0.0.0-dev",
@@ -1054,7 +1055,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "m6IRxrNzAE5rIHpVIN4JVPo9FncrFOk/92XmbfZzdyg++dDRxWvbMVzyE5yYyc+jVkYcl8YD9a83UVqNNoZ11w==",
+        "contentHash": "ItiTChV1HQLLrA3zZ1jUnl+4JL3ufhs1mqKLelx6f5fjLzWLgwS2aCEtEsXQ4+bIZUtA9ZQVXcV2r9zqqWhEGw==",
         "dependencies": {
           "Moderato.Results": "0.0.0-dev"
         }
@@ -1063,7 +1064,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "vHAEgeeLFOhCIsHwdigl7RD43L18PDgYnmP8tkdTdXFeZUWNlvWXbNEmpNNjYU7ky/ed9X4Ikt9wM6uLHmZoMQ==",
+        "contentHash": "rEISQXdxmVtIbyP8L06jUfbFijKOtbVJNDX5GTfNlvaTxxXiE23XlXLBas9GkYCnkzDou4yPavpmhzT+d6fe8A==",
         "dependencies": {
           "Hangfire.AspNetCore": "1.8.25",
           "Hangfire.Core": "1.8.25",
@@ -1078,7 +1079,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "69t1IE+9nFhwN3oAgcSFs+TgG9VmqHvIWSz9I4Sn//nu9011v+2pivd7orSKrY37+8qz//ESXYUYrVKJnnkG0A==",
+        "contentHash": "kfaUFDue3Sz+cqlmiudx37GrHeohxPd01gWd8E+kuYn/1yEWKEwjflVoCHlTBXObLJNkgLwbSfuARYtqMhbg8A==",
         "dependencies": {
           "Moderato.Jobs": "0.0.0-dev"
         }
@@ -1087,7 +1088,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "XPKw+zcuWa2xxZQHOViTTuKXOr0oNvxdbk4CPXNcIkCrwHpQKLvuh5AxmZcmB60Cog7LPQ4sknP+mHMz8xZLog==",
+        "contentHash": "KbPn8wwxgn+Zd6NdmL2klHTYCnljY8t7uJWqLHYfckzguoUEO4H8qQINWX8AGn4qboItbhZ2DlodSwywvfgBVg==",
         "dependencies": {
           "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
           "Microsoft.AspNetCore.OpenApi": "11.0.1",
@@ -1104,7 +1105,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "UoOtNq/RbV5PMMHFaHc/3P5OW5YUR6Mc30SEy4N/VCjN4x7/QAyOh7IQ3Mai0c9pFyc/AkcMFG3p6kvA+h0QCg==",
+        "contentHash": "Wl3famOWryMjy+zJQ2uFOELYseQQ8HGoHQWqfuole7nOsOWc9HPVrlPJR5+IHr5bpvCJv+hri/b5yg0YXgGp8A==",
         "dependencies": {
           "Moderato.Auditing.Abstractions": "0.0.0-dev",
           "Moderato.Authorization": "0.0.0-dev",
@@ -1120,7 +1121,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "bHRGUtoAV39WlVyaS/wbg2tcDyAs4N5B0nq0g1OvuyeEnBKx33t3L75qCSqwGPQ4X0GpC9Bjhf4U2564mmwCMQ==",
+        "contentHash": "WqilVWKoFmjlDUpYLH56wr2jMXLqMd5iAkwy6pQrIX7/H4KyjTxrOvWUH+iW+hHNEOPVAMsBjCZK+xd/PLCWgQ==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev",
@@ -1132,7 +1133,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "f2Q/NmLiAZPKO0gZ6PwZZV8byAKb02vYaQJPf/XwNVVp3DZlsYz5RmE33hsrjxLouiu/8qUwI9cZATCxj40v9A==",
+        "contentHash": "+mraSCNlC+rjZNOVacwqBeJ6fo5v8NgpIDTSfb/qK+BaCG9Gbi/RZjzNfLw5flpiLEILbPYC782SffO6ehXJmg==",
         "dependencies": {
           "Moderato.Domain": "0.0.0-dev",
           "Moderato.Layer.Domain.Shared": "0.0.0-dev"
@@ -1142,7 +1143,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "3Wtv/0etgXMvc8ebuME5BpN5sdL37S/8tBSE0ZkEaHbbL7M2iNItAwjaR/GSm0O9TEn6e9oP/pEV2Jl7V3r4bA==",
+        "contentHash": "wftS+4xA6Obg0cVlU0HdbguHqhUgIBFWMbV/b0Fn6d17vBNDkfWrfAxvpM/DTLQWLknL25/t7nRNU0Ayzwqecw==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Localization.Generators": "0.0.0-dev",
@@ -1155,7 +1156,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "oA+4lpedRo02jlwuccYJmDxWbKX0PifyrynWkg40aH4WwyQac4KS2Ajk0a56IBLFfahNztOOyiSk12J8z5f/6w==",
+        "contentHash": "0Igv4hJbeh94vHtwIF9WbPIc2ZMMm3zhSGFn0NhCItxb4yW42uVxpNaR0vQoPSSjy+ERIckEmyQhpkzelOI6PA==",
         "dependencies": {
           "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
           "Microsoft.AspNetCore.Diagnostics.Middleware": "11.1.0",
@@ -1181,7 +1182,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "2zUS8FtfHS6ty1DLiUPU4l5Kerk0FdV+pnulcPLOKL6H9YksBbnPGQGOqIgS+s/NsxJL+30e9o2ssdUWHpeqfw==",
+        "contentHash": "SV8POrsTcLm+6fQXLQpyO0hDkd+7WNUpzYrGEGQkIlS1WRxLJyaO2lp678dljV3snB44fjfnrihiZiBex4YOZw==",
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
@@ -1201,7 +1202,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "vLj8rutDnJsnRtL4/3leJq1gbxFnnALA1CQ+73se4KBMsWmWN87O08LYtk6pefoMcDo+WLZfp1mVH5nyF4/ITg==",
+        "contentHash": "OoP6HNVXGtwyK99wz/ssqdjfYAlmeCj8imjFOOdznbZXRDi62jZvNIPH2JywfkHPP1c1FSoGCTC6Pf/kzXP/vg==",
         "dependencies": {
           "Moderato.Auditing": "0.0.0-dev",
           "Moderato.Jobs": "0.0.0-dev",
@@ -1215,7 +1216,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "D38F/kw+30I9fDNvTBk/MLnxS/SZFq3ujRcN2Cg70DqBdZdIdaBi3mD6buiXqZbvlYCwpNQ87wHO5aHu79JPXA==",
+        "contentHash": "XeVVG8424hdiAgcZLBVLsRJX5ZUmaWKPEizwavWDnRBCnK/EQNsObm6Vs+cildVXwZexL+wgWMgquqCEbJQ5dQ==",
         "dependencies": {
           "Moderato.Results": "0.0.0-dev"
         }
@@ -1224,13 +1225,13 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "VJ9TcJZrsYBGO4hrTHjBmpPF0DJ/whBmFqwRYde24OAJvFwyoxRQKM2EZ62dP6wGdhKv37Yc7JSjMqsD3aJ+gQ=="
+        "contentHash": "HF69I8NBqkb9JgjmRgf41FRY02pVPAKevc/uOc7sZOQN38rrsXIhyT/n3/3FS6dt0Gq3N3ymqSHoAjX0aGdgMQ=="
       },
       "Moderato.Messaging": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "rcJZLq1Nw8084pHwlSYRm4l/fUnX0ygVRG1Xp8MTVwVB77qn1t7OSnb/iL27JhZl8RrFFoQXwyd0gKgI1MFVPQ==",
+        "contentHash": "/CQlYoUUlV0ZhcgyAbwRU2XDnJO6wjbWM/KnKPVne/5/wZyd7Dhpz8cMU62BYDilhQ8cGdbf7+MGvjbcqPsWaw==",
         "dependencies": {
           "Moderato.Context": "0.0.0-dev",
           "Moderato.Jobs.Abstractions": "0.0.0-dev",
@@ -1242,7 +1243,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "+ZjqtNvarF/XW/o3lViDaxoHgIGdJvKeP/loNXWewFr3+vvNWA7fuKrGoNrixD4R14dGGNZrDH+zr3oxTxetAw==",
+        "contentHash": "oYA440MUbSCf7AtMhIj/7DkvdYgWsQmni6eG9sVmFvVfv+XZirKCV4p22LK0eRVRnQjKUe3PP6su6sD4A28ZTg==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Domain": "0.0.0-dev",
@@ -1253,7 +1254,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "zglsevqeP1gidcaDa/E5BjSlurmdXHBvQXsCTsPL3JvQ6mwc5yqhSUXA2TeB+Hz3WS0FKQXLccFGAMrZybzbhw==",
+        "contentHash": "yXSsEmShK1U4X5Z68u2q5hAiu1W1e1zciUuJMMYXo1MYFChUV6PvZkKVfDSmh476b5uPCTF+mCKHP9YKxkFolg==",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "7.21.0",
           "Moderato.Messaging": "0.0.0-dev"
@@ -1263,7 +1264,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "BS1O1CCV9Xk1ZRCx9uuQ//XG+s1BmYWehd1Ky27QNyNIqRoiTAJAwgCmv0IXHKL4RQTsPU8xJsZjus/BpFAzsA==",
+        "contentHash": "n54+vLiiC8QkriqeL+uwIg+JAihHpsdS6yjNfDxls4LvQnJ4k4ZRupENkniOUZImsGfhqqE9JmnLJ5Kt+xHtVQ==",
         "dependencies": {
           "Moderato.Messaging": "0.0.0-dev"
         }
@@ -1272,19 +1273,19 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "eUzswX6We1KVCLlAhpeC9efTmPEM806ZsYHx3NVO9zTPw6AyMk6KBPTJ6RXaQnTY1sh2Dk3FDHJEz+47lWfrdA=="
+        "contentHash": "4+RHaIvQ5sUc+3ETdsd9Y8p6MufFt6YNdJL0cAUlIjGV6yV8bJBoYMhZAsBo2RlOFpeorOQUjInTESFAOIHpJQ=="
       },
       "Moderato.Modularity.Generators": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "saACBkn37i6qXz7Fb95Bi76SsTcOY9+Agp+TsWctqygd9/B5gOG/sFJ7iYFVQegk/2vGB1RyTC3Ei/e14ykHtg=="
+        "contentHash": "5XsKbkp7e2cWxkQpEkZaprlY9RAnPjoTSwjKx4CkXJ/dGveY80SUPugv/5w3SCYLqX5uNq86ZONIFpejAsECqg=="
       },
       "Moderato.Modules.Audit": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "ZO2Sf9nvvY7nTHjgq+szzYcJcvP4WWBN/JntrsYA4Pg7GF1eBU7yKi8wvPIKzL7TU1vkv0RLuUNJm8SrjZDgfA==",
+        "contentHash": "qsAb7SMOAqeB3nG2y/NdwqbL3d/SdHVUnaRlR0sbrJcYL4UkBeHMmb6/EX/63t/r2qhLAbUf8AvfxMXvNiVPBw==",
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "11.0.1",
           "Microsoft.Data.SqlClient": "7.1.2",
@@ -1306,7 +1307,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "Uwb+aEf6iU7jY+HBPrjlNmRJfJSK6Hrlwh4JufZFaAHKZCC7oOM2GmgjD84pDgi8nGWiGn7tetJ8ysrAa/lgKg==",
+        "contentHash": "EUsa+3GQu/8TE5N/swcKnTXu/T1ocb3XV4xXBPUHnzInvOLkYR3Q2F4dFfm6iU8myHpDAxMStz2KTfRlGPxYTQ==",
         "dependencies": {
           "Moderato.Auditing.Primitives": "0.0.0-dev",
           "Moderato.Contracts": "0.0.0-dev"
@@ -1316,7 +1317,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "70eVHeE9SR6sOoU3VkWyN0zYIMY4Vl6bgTXxGtC74uyqWBE3YHAAyQ54hjGP0KPSgi9jcpKWdQlTEcqUTdslGQ==",
+        "contentHash": "me1tUJRO8AFPesRX/vXUGkp4ZcGPlhs+8HcpjLec1L3NgPXeIe4YngYx5koZ9jnRDYPWagaoGcmoBJsWdFheeA==",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.Negotiate": "11.0.1",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "11.0.1",
@@ -1351,7 +1352,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "YHX892hyDTxaYEpMxCLchaE3uhDggj5lIzOVyByeGTJdZg8CJ+QeCtusjsTM+iaLNZxUJ7ALh5Hn8iO8u2lagg==",
+        "contentHash": "ynRe28l4KlQqMQ/j89YhpFYftt8u7u4T7nHDus4qKo5QVDYGCxfnspWNpc8XCUdnR4je32ZhIBhGVGtuuWc2Kw==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.Results": "0.0.0-dev",
@@ -1362,7 +1363,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "djQfULS9YOFJSWufg2hor+t2EIQX6WyNO0s63kf7y2fPglHDn6SqD5a9QkPSlXhsxB1K7g0ivx/0Ilo+dfCS3Q==",
+        "contentHash": "AcMeuYuLtdjqrjDqB9ZmpEbFGMn1Y3domZCgsBGEdJ14lXryreg09biAz66kSNLmaN/GIiUh3MPf0rMi8zOtlQ==",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "11.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
@@ -1385,7 +1386,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "FJW+ZsDkyQfaiZIROFZAynCOydGF1WLs8GHZE3e2hA9wfSAS4T5Vmg0/T5ClSLCyslhqSfNSdooPvhCsKIIKEA==",
+        "contentHash": "HpbS/z3Kb7oQHKyHGnCaUhNVjYSu78WZH5PzgmsFov4gWzKzCGzk21DEnC1YlQ0aFG2HgjJ2lvh3Xua9mhFHBg==",
         "dependencies": {
           "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
           "Microsoft.Bcl.Cryptography": "11.0.1",
@@ -1416,7 +1417,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "nmx8m+hBIfJ0BwtZtTojLzhR++ARtk5gJq/vl4S3HHKP6/Nwsu2GiBq0c+de7kUXiPBrou8w6tWkkctrCT98Eg==",
+        "contentHash": "c46qzDnhcm52GVTeUJkE8oqzkEpfGcmkP5Cq57ePaia7Hkc14Ny62nEhhyHRHV8WTapaBDhDdGDQNIq2s3p9tA==",
         "dependencies": {
           "Moderato.Contracts": "0.0.0-dev",
           "Moderato.MultiTenancy.Primitives": "0.0.0-dev",
@@ -1427,7 +1428,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "zEUhO85T0uSUmRVsvtL/WEh1FSL5jKrjl5uyJFIkgkI+qCgIhF6wD3wzlkunW/6OgwmKeqGEJE2LM2W6+ZYvRQ==",
+        "contentHash": "CNwJ/47moyHF1u6DGcCapPsoDaZuVrzVgWIozsZRuRAaUBHirKe0gCLCw3P8JktDQHHivmuLTyPpgd+icWv+lg==",
         "dependencies": {
           "Moderato.Context": "0.0.0-dev",
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
@@ -1437,7 +1438,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "8qJ5zaLEyw9kZgCjsjfaMYBBKqtAmbluPBPvS3UqN/29pbEEhB7nKc03cbTJuf42KaKt4G/eGC734QI9xkxdmA==",
+        "contentHash": "G6Kw3PPDsAFLQpDFDqIMQSe7fsJ/4Iq2oc5jWpgZMGPBkxgWOUoFEwaYOqKRtBrwAWERmpi5q9mFpfAYB2o8eA==",
         "dependencies": {
           "Moderato.MultiTenancy.Primitives": "0.0.0-dev"
         }
@@ -1446,7 +1447,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "uU80qndM9Cq+waxoyCkqFtNxviEs9sEt7jZCflfksKca0qGumwsjqSBL2G3SPElbikLAEasaaFfdww++t9UyFA==",
+        "contentHash": "e0qjgtyyNz9bru/+Mx81h8FzWDozVimE2mVWnxNJ/GPG0rRIvMFyTVzdLjkYG9IG6ZR0vrw153t6xyO/F1IQUw==",
         "dependencies": {
           "Moderato.Results": "0.0.0-dev",
           "Moderato.StronglyTypedValues": "0.0.0-dev"
@@ -1456,13 +1457,13 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "HUFJ+ODsTUL2ch0VuXhvyX3cFUXaTamIOzSkK1YujG1zrrdWhRhJUGYQgM0EAMqkgt+BKyrDazfdpWJmRJzqbA=="
+        "contentHash": "oNBGEd0PnVhkczNXuKzdcT8Ul2nYpTE7g/pojNVo7065JMjYBFRu8jvfQpwq1jeuqisf/qVsoxidYF2VbvOcmg=="
       },
       "Moderato.ServiceDefaults": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "ts1Ewew5LX5Sz9xfvJ2dc2+jeXky68FBnLQYA5wrPE9POYIYcKvwDgdt5TEXqpkF3Lm+SJV3uzjOUEHeSmYKXQ==",
+        "contentHash": "c75rtv30+TLm/Odv4V8GeRfhHBW6rEHQJQH7KKOgKaMKdYlSKFJ7wEVKd0OHFMFWHxUjbOp5hBnIJvZmKsX1DA==",
         "dependencies": {
           "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
           "Microsoft.AspNetCore.Diagnostics.Middleware": "11.1.0",
@@ -1482,7 +1483,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "DhZtMH8eyjcfKSE4SJbnhbxePoep7U+lOa1AnGoJ4HJtGUK5lSV7aP6hhrJBOnw27VC2GmrQLmxn0Vmi+zSWEA==",
+        "contentHash": "XfrCljZjnARawpMMwDvOT3ufu8VSfGlxtXp1i4R/Jy8XbdVXqhr/JPOqVtUt9TirHU9mTlAbhQSnr2iRGtRtAQ==",
         "dependencies": {
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev",
           "Moderato.Settings.Abstractions": "0.0.0-dev"
@@ -1492,7 +1493,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "RlWhyO/7sbV0B5sdBuQVvoghVPq3AG6WErJOuUc5/L0BedS+gx5mmZzg5OnDdakDl0bcNfwRJx7Q2lYlS7Lppg==",
+        "contentHash": "Hc6ipWgF2WfN5KFneilJpy4bqapgRbjvZ9VEk+kfstm1JcgFkBZGiCzwNQxq0L4adKACVhtfmJ+nAX08KnfrYA==",
         "dependencies": {
           "Moderato.Results": "0.0.0-dev"
         }
@@ -1501,7 +1502,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "uJVbhZ0s3GPqhTOm+qhQ6NQhUlkfFoa+FF3K/8c6Kwvou3gj7FIy8nsp1RKhXuYdHLB7ocgy8JQu4yZl9AnQ5A==",
+        "contentHash": "wyAhhm/C8zQQLxBhIx+oicntPLrb7SWQuGBuAxMK8jCxX97bnpG21jwzixSy+nWfJlIhZ2UFq+fdgmSAL56hHQ==",
         "dependencies": {
           "Moderato.Results": "0.0.0-dev"
         }
@@ -1510,13 +1511,13 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "G6i3niWj6o6S/NXP47697PJ/VcWFbKv1iPI+UaOQopAuu6VzxUCXilBJAqiIYB1Wqxdgb38TiYbk5ynK1UklLA=="
+        "contentHash": "sHQkPz0qJSDySTqOSkP93RbhfNiYLGOGXKBMZyNbzNP1WX8yd+HRyHwE052Xy5h4nQOcOzDg19+Ve/jY/hdmCQ=="
       },
       "Moderato.Units": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "Wu8ymzyQ2xnB3+2F6Wom+fZV/GAJ+7GeAdUlszDO9RHS48+zl6nlRDUu4M5amTLegCtvFZW43KYinS2gl0nK9w==",
+        "contentHash": "1Jj3NfzwosWq/3PJRLpMrQpnU0OnT0Xru7CmWsp0uiWav4IkXenBeOZQcnP7mxkKpDYMGxqOYPMFopm7eYsOaQ==",
         "dependencies": {
           "Moderato.Context": "0.0.0-dev",
           "Moderato.Units.Abstractions": "0.0.0-dev",
@@ -1527,7 +1528,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "aViOqvhoEdIL4fvbJol0xoqKLJXsWInzmVCv0art9bTYCMVWVsZ6KlGjzOdSOhONy8sScmSZyvCjFJ3s5NDIVA==",
+        "contentHash": "W6mLQUpzfGmDAwaOIPak7XQwl99WVy+/6FHp58VHktPHYuPF7IxEZh6JRYPrYQCYLNAtyiIPMkOK2lbu+oMGTA==",
         "dependencies": {
           "Moderato.Units.Primitives": "0.0.0-dev"
         }
@@ -1536,7 +1537,7 @@
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
-        "contentHash": "7AkcZXB0xmeko/rwwDwRrB97LHGFns1eEpfpF5K51YGxVEh0qN/Com6ODzH51B7N+a51ozT3VjUYPjf+ZHb2Ug==",
+        "contentHash": "ynNFRTPnNy1f1+w4sDDlBmahZVUDEupsXT5Nx3sdjlTpqwBQdO5s/Shx8GfJQjBksfsn/Ok15Flg1Zx6SPU4QA==",
         "dependencies": {
           "Moderato.Results": "0.0.0-dev",
           "Moderato.StronglyTypedValues": "0.0.0-dev"

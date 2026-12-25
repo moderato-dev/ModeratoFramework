@@ -43,7 +43,7 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // … also QueriesKeepTheIsolationFilters, MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, …
+    // … the same for the isolation filters, migrations marker, folders, booleans and enums (table below)
 
     [Fact]
     public void Permissions_are_module_area_action() => Banking.PermissionNamesFollowTheFormat(BankingNames.Module);
@@ -78,20 +78,20 @@ Assemblies must be named like the projects (`Banking.Domain`, `Banking.Applicati
 |Handlers take `CancellationToken`|`HandlersTakeCancellationToken()`|Application assembly (public methods of `*Handler` classes; not an `AuthorizationHandler<,>`)|
 |A use-case handler writes through one repository (ADR-0021)|`HandlersWriteThroughOneRepository(params exceptions)`|Application assembly: `*Handler` classes and `IIntegrationEventHandler<T>`; calls of `Save…Async`, `Add…Async`, `Update…Async`, `Delete…Async`, `Remove…Async` on a `*Repository`, in private methods and lambdas too. Two saves on one path: MOD0405|
 |Endpoints leave resource checks to the handler (ADR-0049)|`EndpointsLeaveResourceChecksToHandlers()`|Api assembly: no method, lambda, constructor, field or property takes `IAuthorizationService` or `ICurrentUser`|
+|A use case with `[OnlyInApp]` stays in the app (ADR-0067)|`OnlyInAppUseCasesStayInTheApp()`|Api assembly: a class with `[McpServerTool]` or `[McpServerResource]` methods, or an endpoint with `AcceptAccessToken()`/`RequireAccessToken()`, uses no marked handler, also not through another class of the assembly|
 |Repositories never return `IQueryable`|`RepositoriesDoNotExposeIQueryable()`|Assemblies (`*Repository`, domain ports, public contracts). Also MOD0401|
 |EF Core maps the aggregate itself (ADR-0050)|`AggregatesAreMappedDirectly(params separateModels)`|Infrastructure assemblies: no `<Aggregate>Row`, no `ToDomain` returning an aggregate outside a `*Repository`; a kept persistence model is passed. JSON columns by hand: MOD0403|
 |No query goes past the tenant and unit filter (ADR-0065)|`QueriesKeepTheIsolationFilters(params filteredByHand)`|Infrastructure assemblies: no `IgnoreQueryFilters()` without names or with `Moderato.Tenant`/`Moderato.Unit`, no `ExecuteSql*`, `SqlQuery*`, `GetDbConnection`, `new SqlConnection`; Application and Infrastructure: no `VisibleUnits.Everywhere`/`Of` (a list over units takes them from `IUnitAccess`); a type whose SQL names the tenant and the unit itself is passed|
 |Migrations assembly carries `[assembly: ModuleMigrationsAssembly]` with its own migrations type (ADR-0005)|`MigrationsAssemblyIsMarked()`|The `<M>.Database.Migrations` assembly (`module.Migrations(...)`); without the marker the Migrator skips the module|
 |Folder (= namespace) per aggregate: domain events `<Area>.Events`, errors (`DomainError`, `*Error` union) `<Area>.Errors`, event handlers `<Area>.EventHandlers`, jobs + args `<Area>.Jobs`; Application/Api no deeper than `<Area>`|`FoldersFollowTheAggregate()`|Domain, Domain.Shared, Application, Api (the configured ones)|
 |Booleans start with `Is`/`Has`/`Can`/`Was`/`Had`|`BooleansUseVerbPrefix()`|Assemblies. Also MOD0201|
+|Enums are strings on the wire|`EnumsAreStringsOnTheWire()`|Application.Contracts: every enum in a property of its types, at any depth (nullable, list, dictionary value, nested type of another assembly), has `[JsonConverter(typeof(JsonStringEnumConverter<T>))]` on the enum or the property; an ignored property and a type with its own converter are skipped|
 |Permissions are `<module>.<area>.<action>` (area optional), kebab-case|`PermissionNamesFollowTheFormat(module)`|`<Module>Permissions` in Application.Contracts (`customerCare` → `CustomerCarePermissions`, any casing; permissions start with `customer-care.`): its `public const string`s and its static `All` (ADR-0039)|
 |Every integration event in AsyncAPI|`EveryIntegrationEventIsDocumented(names)`|Event names of the AsyncAPI document (waits for the AsyncAPI generator)|
-|Every `DomainError` documented|`DomainErrorsAreDocumented(codes)`|Codes found in the error docs|
-|Every `DomainError` translated|`DomainErrorsAreTranslated(keysByLocale)`|Translation keys per locale (waits for `Moderato.Localization`)|
+|Every `DomainError` documented and translated|`DomainErrorsAreDocumented(codes)` · `DomainErrorsAreTranslated(keysByLocale)`|Codes found in the error docs · translation keys per locale (waits for `Moderato.Localization`)|
 |Every audit key (`audit.<area>.<action>`) has a text in every locale, and the action carries the values the text uses|`AuditKeysAreTranslated(textsByLocale)`|All configured assemblies + the texts by key per locale. A value counts as carried when the class that uses the key names it (`["reason"] = …`, lambdas included); `<key>.short` is checked too|
-|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|Aggregate types that are configured (waits for `Moderato.Auditing`)|
-|Every message handler is registered|`MessagingConventions.EveryHandlerIsRegistered(registry, assemblies)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`)|
-|Every subscribed integration event has a publisher in the app|`MessagingConventions.EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The registry of all modules (web + worker); event types published outside the app listed explicitly|
+|Every aggregate has audit config|`EveryAggregateHasAuditConfiguration(types)`|`EntityFrameworkAuditing.AuditedTypes<TDbContext>(host.Services)`: the types of `audit.Entity<T>(...)`|
+|Every message handler is registered; every subscribed integration event has a publisher in the app|`MessagingConventions`: `EveryHandlerIsRegistered(registry, assemblies)` · `EverySubscribedEventIsPublished(registry, publishedElsewhere)`|The app's `IMessagingRegistry` + the modules' Application assemblies (`IIntegrationEventHandler<T>`, `IDomainEventHandler<T>`) · the registry of all modules (web + worker); event types published outside the app listed explicitly|
 |List endpoints return `PagedResult<T>`|`ApiConventions.ListEndpointsReturnPagedResult(endpoints)`|`EndpointDescriptor` list: name, method, route, body type, `IsList` (below)|
 |Every contract property has an example|`ApiConventions.EveryContractPropertyHasAnExample(properties)`|`SchemaProperty` list of the generated OpenAPI (below)|
 |A response with an `ETag` has an integer `version` property (ADR-0048: clients send it as `If-Match`)|`ApiConventions.ETagResponsesCarryAVersion(responses)`|`ETagResponse` list from `OpenApiDocuments.ETagResponses(document)`; every response with an `ETag` header and an `application/json` body (a 304 has none), per status code; only the schema's own properties; items of editable lists are not checked (#183)|

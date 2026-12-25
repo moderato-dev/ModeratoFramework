@@ -24,12 +24,14 @@ public sealed class SettingDefinition
         string key,
         PropertyInfo property,
         IReadOnlyList<SettingLayer> layers,
-        SettingLimit? limit)
+        SettingLimit? limit,
+        bool isOnlyLoweredByTenants)
     {
         Key = key;
         _property = property;
         Layers = layers;
         Limit = limit;
+        IsOnlyLoweredByTenants = isOnlyLoweredByTenants;
     }
 
     /// <summary>The configuration path, also the key of stored values: <c>Reservations:Orders:MaxTickets</c>. Stable
@@ -50,6 +52,9 @@ public sealed class SettingDefinition
 
     /// <summary>What the module allows in every layer, configuration included.</summary>
     public SettingLimit? Limit { get; }
+
+    /// <summary>Whether the platform's value is the highest a tenant may use.</summary>
+    public bool IsOnlyLoweredByTenants { get; }
 
     /// <summary>The value as it is stored.</summary>
     /// <param name="value">A value of <see cref="ValueType"/>.</param>
@@ -96,7 +101,7 @@ public sealed class SettingDefinition
         ?? ValueType;
 
     // Only these have a nearest value.
-    private bool IsAmount
+    internal bool IsAmount
     {
         get
         {

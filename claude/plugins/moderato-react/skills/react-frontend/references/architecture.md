@@ -7,6 +7,7 @@
 |`@moderato-dev/ui-tailwind`|Adapter implementing every contract (native HTML + React Aria, BEM CSS modules on tokens); another adapter replaces it|
 |`@moderato-dev/ui-markdown-contracts` + `ui-markdown`|Optional UI module: `Markdown`, `Mermaid` ([ui-and-styling.md](ui-and-styling.md#ui-modules))|
 |`@moderato-dev/module-audit`|The audit log screen of the audit module ([page](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.Audit.md#screen))|
+|`@moderato-dev/account`|The [sign-in pages](sign-in-pages.md): a second bundle at `/account`, without shell or features|
 |`@moderato-dev/shell`|`startApp`, runtime config, BFF auth, providers, `rootRoute`, `defineFeature`, errors, forms glue, URL state, telemetry; `/testing`: `testApp`|
 |`@moderato-dev/api`|`createApiFetch`, `ifMatch`, `ApiProblem`, `queryScope`, `useApiMutation`, paging; CLI `moderato-api`|
 |`@moderato-dev/i18n`|ICU runtime, `defineNamespace`, typed keys; CLI `moderato-i18n`; `/vite` plugin|

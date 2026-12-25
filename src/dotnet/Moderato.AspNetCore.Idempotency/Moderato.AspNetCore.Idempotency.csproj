@@ -9,6 +9,8 @@
     <ProjectReference Include="../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
     <!-- Translations of the problem codes (locales/*.json), registered with AddModeratoIdempotency. -->
     <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <!-- The documentation of each problem type (type URI, Link rel="describedby"). -->
+    <Compile Include="../Shared/HelpLinks.cs" Link="Shared/HelpLinks.cs" />
     <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
   </ItemGroup>
 </Project>

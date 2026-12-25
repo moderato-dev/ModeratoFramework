@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,8 @@ using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.Identity.Tests;
+using Moderato.Authorization;
+using Moderato.Context;
 using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
@@ -132,6 +135,18 @@ internal sealed class RolesApp(
         }
 
         return user;
+    }
+
+    // As a call with an access token: the principal carries the limit of the application.
+    public async Task<bool> HasOnUnitWithinAsync(Guid user, string limit)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(TestTenants.Acme, null));
+        scope.ServiceProvider.GetRequiredService<CurrentUserAccessor>().Set(
+            user.ToString(),
+            new ClaimsPrincipal(new ClaimsIdentity([new Claim(ModeratoClaimTypes.PermissionLimit, limit)], "token")));
+        var access = await scope.ServiceProvider.GetRequiredService<IAccessResolver>().GetAsync(Cancel);
+        return access.Has(IdentityApp.ReadAccounts, UnitId.From(Unit));
     }
 
     public ValueTask DisposeAsync() => app.DisposeAsync();

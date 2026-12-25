@@ -75,7 +75,6 @@ internal static class Shops
             int maxCount,
             CancellationToken cancellationToken) =>
             ValueTask.FromResult<IReadOnlyList<UserName>>(
-                
                 [
                     .. Names.Where(user => user.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
                         .Take(maxCount),

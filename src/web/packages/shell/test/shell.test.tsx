@@ -406,6 +406,48 @@ describe('An app without sign-in (auth: false)', () => {
   });
 });
 
+describe('startApp for a user over the rate limit', () => {
+  it('says when to try again instead of an empty page, and opens the app on a retry', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let isLimited = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: Request | string) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (url.endsWith('/config.json')) {
+          return Promise.resolve(Response.json({ apiBaseUrl: 'https://api.example' }));
+        }
+        return Promise.resolve(
+          isLimited
+            ? Response.json(
+                { status: 429, title: 'Too Many Requests' },
+                { status: 429, headers: { 'Retry-After': '42' } },
+              )
+            : Response.json({ sub: 'u1', name: 'Ada', permissions: [], logoutUrl: '/bff/logout' }),
+        );
+      }),
+    );
+    const queryClient = createShellQueryClient();
+    const router = createAppRouter(rootRoute.addChildren(routesOf([accounts])), queryClient, {
+      history: createMemoryHistory({ initialEntries: ['/accounts'] }),
+    });
+    const container = document.createElement('div');
+    document.body.append(container);
+    await startApp({ router, queryClient, container });
+
+    expect(await screen.findByTestId('problem')).toHaveTextContent(
+      'Too many requests. Wait 42 seconds and try again.',
+    );
+    isLimited = false;
+    await userEvent.click(screen.getByTestId('problem-retry'));
+    expect(await screen.findByRole('heading', { name: 'Accounts' })).toBeInTheDocument();
+
+    container.remove();
+    vi.unstubAllGlobals();
+    vi.mocked(console.error).mockRestore();
+  });
+});
+
 describe('startApp without sign-in', () => {
   it('shows a 401 as a logged problem: no login redirect, no BFF call', async () => {
     const sendBeacon = vi.fn(() => true);
@@ -457,6 +499,7 @@ describe('The app API client', () => {
     expect(shouldRetry(1, ApiProblem.from(503, { status: 503, title: 'x' }))).toBe(true);
     expect(shouldRetry(2, ApiProblem.from(503, { status: 503, title: 'x' }))).toBe(false);
     expect(shouldRetry(0, ApiProblem.from(404, { status: 404, title: 'x' }))).toBe(false);
+    expect(shouldRetry(0, ApiProblem.from(429, undefined))).toBe(false);
     expect(shouldRetry(0, new Error('bug'))).toBe(false);
   });
 });

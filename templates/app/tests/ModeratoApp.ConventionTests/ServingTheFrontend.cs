@@ -101,7 +101,7 @@ public sealed class ServingTheFrontend : IDisposable
     [InlineData("/bff/unknown")]
     [InlineData("/health/unknown")]
     [InlineData("/openapi/unknown.json")]
-    [InlineData("/.well-known/openid-configuration")]
+    [InlineData("/.well-known/unknown")]
     public async Task The_hosts_own_paths_are_never_the_app(string path)
     {
         using var host = new AppHost();

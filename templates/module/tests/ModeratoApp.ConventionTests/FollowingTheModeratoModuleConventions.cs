@@ -40,6 +40,10 @@ public sealed class FollowingTheModeratoModuleConventions
         Conventions.EndpointsLeaveResourceChecksToHandlers();
 
     [Fact]
+    public void A_use_case_that_is_only_in_the_app_has_no_tool_and_takes_no_access_token() =>
+        Conventions.OnlyInAppUseCasesStayInTheApp();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
@@ -56,6 +60,9 @@ public sealed class FollowingTheModeratoModuleConventions
 
     [Fact]
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
+
+    [Fact]
+    public void Enums_are_strings_on_the_wire() => Conventions.EnumsAreStringsOnTheWire();
 
     [Fact]
     public void Permissions_are_module_area_action() =>

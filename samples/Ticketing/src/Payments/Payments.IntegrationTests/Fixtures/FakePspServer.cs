@@ -57,7 +57,9 @@ public sealed class FakePspServer : HttpMessageHandler
         CancellationToken cancellationToken)
     {
         var path = request.RequestUri!.AbsolutePath.TrimStart('/');
-        var key = request.Headers.TryGetValues("Idempotency-Key", out var keys) ? keys.Single() : null;
+        var key = request.Headers.TryGetValues("Idempotency-Key", out var keys)
+            ? keys.Single().Trim('"')
+            : null;
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         _calls.Enqueue(new PspCall(request.Method.Method, path, key, body));
         var segments = path.Split('/');

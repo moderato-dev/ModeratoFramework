@@ -11,7 +11,7 @@ Accepted · security · 2026-12-23
 - **No code from elsewhere.** Sign-in never loads remote code. A feature package (two-factor, consent) adds its step when the app is built; not installed = not in the bundle. Remote micro front ends are only possible in the signed-in shell; how they are isolated is decided later.
 - **Strict headers** on `/account`: a content security policy that allows only scripts whose hash is known at build time, no framing, forms only to the own address, no caching of the flow.
 - **The server owns the flow.** It decides the next step; the browser only shows it. A short-lived cookie holds only a flow id. Leaving halfway = not signed in, nothing to clean up.
-- The framework fixes the order of the steps for now. Consent for AI and API clients is one of the steps, added by the authorization server package (ADR-0066).
+- The framework fixes the order of the steps for now. Consent for AI and API clients is one of the steps, added by the authorization server package (ADR-0066). Amendment (#257): it comes after the session, not before, so it also works for who is signed in already or comes from an identity provider.
 - One set of pages: the small server-rendered form of today goes away when the bundle is there. Signing in needs JavaScript.
 
 ## Rejected
@@ -27,4 +27,4 @@ Accepted · security · 2026-12-23
 - `/account` shares its address with the app, so a script bug in the app can still call the account API. The app's own policy, the CSRF header (ADR-0026) and signing in again for sensitive actions limit that.
 - A second bundle to build and test.
 - Moving to another address later makes existing passkeys useless: choose the address once.
-- Built in preview.8 (#237).
+- Built in preview.8 (#237): the scripts are inline in the page, because not every browser accepts a hash for a script file. `/account` is no longer free for a route of the app.

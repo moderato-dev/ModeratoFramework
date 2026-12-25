@@ -16,6 +16,9 @@
   },
   "dependencies": {
     "@moderatoapp/api": "workspace:*",
+//#if (bff)
+    "@moderato-dev/account": "MODERATO_VERSION",
+//#endif
     "@moderato-dev/api": "MODERATO_VERSION",
     "@moderato-dev/i18n": "MODERATO_VERSION",
 //#if (bff)

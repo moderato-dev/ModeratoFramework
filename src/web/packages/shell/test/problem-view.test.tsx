@@ -58,6 +58,35 @@ describe('ProblemView for a business error', () => {
   });
 });
 
+describe('ProblemView for a user over the rate limit', () => {
+  const limited = (headers: HeadersInit, body?: unknown) =>
+    ApiProblem.from(429, body, new Response(null, { status: 429, headers }));
+
+  it.each([
+    ['42', 'Too many requests. Wait 42 seconds and try again.'],
+    ['1', 'Too many requests. Wait 2 seconds and try again.'],
+    ['600', 'Too many requests. Wait 10 minutes and try again.'],
+  ])('says when to try again for Retry-After %s', async (retryAfter, text) => {
+    await renderProblem(
+      limited({ 'Retry-After': retryAfter }, { status: 429, title: 'Too Many Requests' }),
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByTestId('problem-retry')).toBeInTheDocument();
+  });
+
+  it('says so for a gateway without a problem body or a time', async () => {
+    await renderProblem(limited({}));
+    expect(screen.getByText('Too many requests. Wait a moment and try again.')).toBeInTheDocument();
+  });
+
+  it('keeps the text of a limit with its own message key', async () => {
+    await renderProblem(
+      limited({}, { status: 429, messageKey: 'accounts.max-reached', parameters: { max: 5 } }),
+    );
+    expect(screen.getByText('You can have at most 5 accounts.')).toBeInTheDocument();
+  });
+});
+
 describe('ProblemView for other problems', () => {
   it('formats a validation error without field messages from its message key', async () => {
     await renderProblem(

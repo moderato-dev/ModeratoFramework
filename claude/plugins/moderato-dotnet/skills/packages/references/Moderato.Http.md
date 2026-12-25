@@ -27,7 +27,7 @@ request.WithContext(contextPropagator);
 |-|-|
 |GET, HEAD, PUT, DELETE, OPTIONS: 5xx, 408, 429, dropped connection, attempt timeout|Retried up to `MaxRetryAttempts`: exponential backoff + jitter|
 |POST, PATCH without `Idempotency-Key`|Never retried|
-|POST, PATCH with `Idempotency-Key` (`WithIdempotencyKey`, or `IsIdempotencyKeyAdded`)|Retried like an idempotent call, same key on all attempts|
+|POST, PATCH with `Idempotency-Key` (`WithIdempotencyKey`, or `IsIdempotencyKeyAdded`)|Retried like an idempotent call, same key on all attempts. `WithIdempotencyKey` sends it quoted (IETF draft). A provider that wants it bare: `request.Headers.Add("Idempotency-Key", key)`, retried the same|
 |4xx other than 408/429|Returned at once (functional answer: the adapter maps 404 to a result)|
 |Failures exceed `CircuitBreakerFailureRatio` in the sampling window|Circuit opens: `OutboundCircuitOpenException` (an `HttpRequestException`), nothing sent, probe after `BreakDuration`|
 |Total timeout exceeded|`TimeoutException`|

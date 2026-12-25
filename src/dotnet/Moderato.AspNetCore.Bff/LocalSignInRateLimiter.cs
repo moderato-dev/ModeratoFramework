@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.MultiTenancy;
 
 namespace Moderato.AspNetCore.Bff;
 
@@ -26,7 +27,7 @@ internal sealed class LocalSignInRateLimiter(
 
     public bool TryAcquire(IPAddress? client, string normalizedUserName, out TimeSpan retryAfter)
     {
-        var ip = client?.ToString() ?? "";
+        var ip = ClientAddress.LimitKeyOf(client);
 
         // Zero permits only looks: an IP over the wide limit adds no more user names to memory. The attempt counts for
         // the IP last, so one user name refused over and over does not use up the IP of the others.

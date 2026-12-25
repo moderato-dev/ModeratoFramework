@@ -32,7 +32,7 @@ internal sealed record ResolvedSetting(
                 break;
         }
 
-        var (limit, lockedBy) = LimitOf(setting, source, scope);
+        var (limit, lockedBy) = LimitOf(setting, start, source, scope);
         for (var i = values.Count - 1; i >= 0; i--)
         {
             var (layer, value) = values[i];
@@ -49,11 +49,18 @@ internal sealed record ResolvedSetting(
     // What the layers up to and including `last` allow together; below a lock nothing counts any more.
     public static (SettingLimit? Limit, SettingLayer? LockedBy) LimitOf(
         SettingDefinition setting,
+        object? start,
         ISettingValueSource? source,
         string scope,
         SettingLayer last = SettingLayer.User)
     {
         var limit = setting.Limit;
+        if (setting.IsOnlyLoweredByTenants && !string.IsNullOrEmpty(scope))
+        {
+            var platform = Of(setting, start, SettingLayer.Code, source, ISettingValueSource.PlatformScope).Value;
+            limit = limit.Narrow(new SettingLimit(minimum: null, platform, choices: null));
+        }
+
         foreach (var (layer, layerScope) in LayersOf(source, scope).Where(l => l.Layer <= last))
         {
             if (source!.FindLimit(layer, layerScope, setting.Key) is not { } stored)

@@ -166,20 +166,30 @@ export interface AuditMessages {
   'audit.security.sign-in-failed.reason.two-factor-unsupported': NoParameters;
   /** reason not known */
   'audit.security.sign-in-failed.reason.unknown': NoParameters;
+  /** Changed the password */
+  'audit.security.password-changed': NoParameters;
   /** Roles changed; added: {added}; removed: {removed} */
   'audit.security.roles-changed': { added: string | number | boolean | null; removed: string | number | boolean | null };
   /** Created a key */
   'audit.security.key-created': NoParameters;
   /** Revoked a key */
   'audit.security.key-revoked': NoParameters;
+  /** Gave {application} access to: {groups} */
+  'audit.security.consent-given': { application: string | number | boolean | null; groups: string | number | boolean | null };
   /** Gave an application access */
-  'audit.security.consent-given': NoParameters;
+  'audit.security.consent-given.short': NoParameters;
+  /** Took the access of {application} away */
+  'audit.security.consent-withdrawn': { application: string | number | boolean | null };
   /** Took the access of an application away */
-  'audit.security.consent-withdrawn': NoParameters;
+  'audit.security.consent-withdrawn.short': NoParameters;
   /** Suspended the tenant */
   'audit.security.tenant-suspended': NoParameters;
   /** Lifted the suspension of the tenant */
   'audit.security.tenant-resumed': NoParameters;
+  /** AI used {tool} */
+  'audit.mcp.tool-called': { tool: string | number | boolean | null };
+  /** AI was refused {tool} */
+  'audit.mcp.tool-refused': { tool: string | number | boolean | null };
   /** File uploaded */
   'audit.files.uploaded': NoParameters;
   /** File linked to {ownerType} {ownerId} */
@@ -290,6 +300,8 @@ export interface AuditMessages {
   'audit.field.user.phoneNumberConfirmed': NoParameters;
   /** Password */
   'audit.field.user.passwordHash': NoParameters;
+  /** Must choose another password */
+  'audit.field.user.hasOneTimePassword': NoParameters;
   /** Active */
   'audit.field.user.isEnabled': NoParameters;
   /** Sign-in in two steps */

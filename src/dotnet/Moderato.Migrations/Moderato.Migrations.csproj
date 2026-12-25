@@ -11,5 +11,6 @@
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <!-- TenantIdMigration: the storage key of an idempotency record holds the tenant. -->
     <ProjectReference Include="../Moderato.Idempotency.Abstractions/Moderato.Idempotency.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Migrations.Tests" />
   </ItemGroup>
 </Project>

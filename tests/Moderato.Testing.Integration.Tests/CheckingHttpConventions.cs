@@ -139,7 +139,7 @@ public sealed class CheckingHttpConventions(
             configure: request => request.WithIdempotencyKey("order-1"));
 
         await response.AssertStatusAsync(HttpStatusCode.OK);
-        Assert.Equal("\"order-1\"", await response.Content.ReadAsStringAsync(Cancellation));
+        Assert.Equal("\"order-1\"", await response.Content.ReadFromJsonAsync<string>(Cancellation));
     }
 
     [Fact]
