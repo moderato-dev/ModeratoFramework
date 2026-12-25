@@ -12,6 +12,8 @@ const navigationLabels = {
   '/backoffice/performances': 'nav./backoffice/performances',
   '/backoffice/discount-codes': 'nav./backoffice/discount-codes',
   '/backoffice/payments': 'nav./backoffice/payments',
+  '/applications': 'nav./applications',
+  '/platform-applications': 'nav./platform-applications',
   '/audit': 'nav./audit',
   '/admin': 'nav./admin',
   '/settings': 'nav./settings',

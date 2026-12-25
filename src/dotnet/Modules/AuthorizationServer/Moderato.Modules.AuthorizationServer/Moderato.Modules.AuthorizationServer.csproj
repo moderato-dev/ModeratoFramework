@@ -16,6 +16,18 @@
     <!-- IAppUserStore: a blocked user loses every token. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
     <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <!-- The API of the applications screen and the account page. -->
+    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <!-- The message about a new connection, stored with it. -->
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../../Moderato.Notifications.Messaging/Moderato.Notifications.Messaging.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
     <!-- Which AI products may connect: a setting per platform and tenant. -->
     <ProjectReference Include="../../../Moderato.Settings/Moderato.Settings.csproj" />
   </ItemGroup>

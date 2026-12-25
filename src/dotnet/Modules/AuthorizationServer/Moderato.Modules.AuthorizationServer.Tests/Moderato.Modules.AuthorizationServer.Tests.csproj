@@ -24,6 +24,8 @@
     <ProjectReference Include="../../../Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <!-- The app that signs in through the app users, as the identity building blocks test it. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <!-- The document the client of the module's frontend is generated from. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
     <Using Include="Xunit" />

@@ -11,6 +11,7 @@ overrides:
   '@moderato-dev/generators': file:../../.npm-local/moderato-dev-generators-0.0.0-dev.tgz
   '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
   '@moderato-dev/module-audit': file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz
+  '@moderato-dev/module-authorization-server': file:../../.npm-local/moderato-dev-module-authorization-server-0.0.0-dev.tgz
   '@moderato-dev/module-identity': file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz
   '@moderato-dev/module-tenants': file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz
   '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
@@ -79,12 +80,15 @@ importers:
       '@moderato-dev/module-audit':
         specifier: file:../../../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-module-audit-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)
+      '@moderato-dev/module-authorization-server':
+        specifier: file:../../../../.npm-local/moderato-dev-module-authorization-server-0.0.0-dev.tgz
+        version: file:../../.npm-local/moderato-dev-module-authorization-server-0.0.0-dev.tgz(qmy5asja627q35rbnpwsn2wlc4)
       '@moderato-dev/module-identity':
         specifier: file:../../../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz(qmy5asja627q35rbnpwsn2wlc4)
       '@moderato-dev/module-tenants':
         specifier: file:../../../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz
-        version: file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)
+        version: file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz(qmy5asja627q35rbnpwsn2wlc4)
       '@moderato-dev/shell':
         specifier: file:../../../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
         version: file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(42ksj67dcr3uabojvwmtamyasy)
@@ -1044,6 +1048,20 @@ packages:
       react: ^19.0.0
       zod: ^4.6.0
 
+  '@moderato-dev/module-authorization-server@file:../../.npm-local/moderato-dev-module-authorization-server-0.0.0-dev.tgz':
+    resolution: {integrity: sha512-jndbUbL+GHIkqddWZP8Stpb1ZpfdhR1ctxruW0yfUId5Pnq/RyAhWQLoWvzHbPeNgDEGSCF3Wd4ogwhIMqHl1g==, tarball: file:../../.npm-local/moderato-dev-module-authorization-server-0.0.0-dev.tgz}
+    version: 0.0.0-dev
+    peerDependencies:
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
+      '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@tanstack/react-form': ^1.33.0
+      '@tanstack/react-query': ^5.108.0
+      '@tanstack/react-router': ^1.171.0
+      react: ^19.0.0
+      zod: ^4.6.0
+
   '@moderato-dev/module-identity@file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz':
     resolution: {integrity: sha512-t9p1nwgAWVd0qzx8R1maq/BE83RmVSct1s8Z73iGKCPQY+fOVDUvj3n4Ge29zYtKhFHe9kwCvl1gPh4FfeB48g==, tarball: file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz}
     version: 0.0.0-dev
@@ -1066,6 +1084,7 @@ packages:
       '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz
       '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz
       '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz
+      '@tanstack/react-form': ^1.33.0
       '@tanstack/react-query': ^5.108.0
       '@tanstack/react-router': ^1.171.0
       react: ^19.0.0
@@ -4047,6 +4066,18 @@ snapshots:
       react: 19.3.1
       zod: 4.6.7
 
+  '@moderato-dev/module-authorization-server@file:../../.npm-local/moderato-dev-module-authorization-server-0.0.0-dev.tgz(qmy5asja627q35rbnpwsn2wlc4)':
+    dependencies:
+      '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)
+      '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(42ksj67dcr3uabojvwmtamyasy)
+      '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/react-form': 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      zod: 4.6.7
+
   '@moderato-dev/module-identity@file:../../.npm-local/moderato-dev-module-identity-0.0.0-dev.tgz(qmy5asja627q35rbnpwsn2wlc4)':
     dependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)
@@ -4059,12 +4090,13 @@ snapshots:
       react: 19.3.1
       zod: 4.6.7
 
-  '@moderato-dev/module-tenants@file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz(4goeu32d7vittv6fiqor6prilm)':
+  '@moderato-dev/module-tenants@file:../../.npm-local/moderato-dev-module-tenants-0.0.0-dev.tgz(qmy5asja627q35rbnpwsn2wlc4)':
     dependencies:
       '@moderato-dev/api': file:../../.npm-local/moderato-dev-api-0.0.0-dev.tgz(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(orval@8.54.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(msw@3.0.10(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.2)(zod@4.6.7))(react@19.3.1)
       '@moderato-dev/i18n': file:../../.npm-local/moderato-dev-i18n-0.0.0-dev.tgz(@types/react@19.3.3)(react@19.3.1)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@moderato-dev/shell': file:../../.npm-local/moderato-dev-shell-0.0.0-dev.tgz(42ksj67dcr3uabojvwmtamyasy)
       '@moderato-dev/ui-contracts': file:../../.npm-local/moderato-dev-ui-contracts-0.0.0-dev.tgz(react@19.3.1)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/react-form': 1.33.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query': 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1

@@ -27,6 +27,8 @@ public sealed class AuthorizationServerModuleBuilder
 
     internal ConsentMemory? ConsentMemory { get; private set; }
 
+    internal NewConnectionNotice? ConnectionNotice { get; private set; }
+
     internal HashSet<string> PersonalKeyGroups { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Whether the user is asked again when an application connects again: the app's own default.
@@ -36,6 +38,15 @@ public sealed class AuthorizationServerModuleBuilder
     public AuthorizationServerModuleBuilder UseConsentMemory(ConsentMemory memory)
     {
         ConsentMemory = memory;
+        return this;
+    }
+
+    /// <summary>Whether a user hears that a new application got access to their account. Required, no default.
+    /// </summary>
+    /// <param name="notice">The choice.</param>
+    public AuthorizationServerModuleBuilder UseNewConnectionNotice(NewConnectionNotice notice)
+    {
+        ConnectionNotice = notice;
         return this;
     }
 

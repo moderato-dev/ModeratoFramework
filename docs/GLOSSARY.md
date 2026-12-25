@@ -59,7 +59,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Tool list|What `tools/list` tells an AI client: names, parameters and descriptions; committed as `mcp/tools.json`, with a budget of the app|MCP `tools/list`|ADR-0067 (`McpToolList`)|
 |Critical action (only in the app)|A use case only a person does, in the app itself; an AI client gets a link; the app decides which|-|ADR-0067 (`[OnlyInApp]`, `AppLinks`)|
 |Personal key|A secret of one user for a program: bearer token with fixed groups (read, propose), expiry and tenants; hashed, shown once, revocable|API key (personal access token)|ADR-0066 (`IPersonalKeys`)|
-|Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
+|Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`, `IApplicationConnections`)|
+|New connection notice|The message to the user when an application gets access; the host chooses whether there is one|-|ADR-0066 (`NewConnectionNotice`)|
 |Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
 |Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
 |Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|

@@ -8,11 +8,9 @@ import {
   findPermissions,
   findRoles,
   findUsers,
-  getOwnAccount,
   getRole,
   getUser,
   getUserAccess,
-  listOwnSessions,
 } from './queries.js';
 
 const usersSearch = listSearch(['Name', 'LastSignIn'], {
@@ -32,17 +30,6 @@ export const usersRoute = createRoute({
       context.queryClient.query({ ...getUserAccess(), staleTime: 'static' }),
     ]),
   component: lazyPage(() => import('./pages/UsersPage/UsersPage.js'), 'UsersPage'),
-});
-
-export const accountRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: 'my-account',
-  loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.query({ ...getOwnAccount(), staleTime: 'static' }),
-      context.queryClient.query({ ...listOwnSessions(), staleTime: 'static' }),
-    ]),
-  component: lazyPage(() => import('./pages/AccountPage/AccountPage.js'), 'AccountPage'),
 });
 
 const userSearch = listSearch({ filters: { tab: z.enum(userTabs) } });

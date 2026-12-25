@@ -24,6 +24,7 @@ internal sealed class ConnectSignedInUser(
     Consents consents,
     PendingConnections pending,
     PermissionGroups groups,
+    StartConnection start,
     IServiceProvider services,
     TimeProvider time
 ) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleAuthorizationRequestContext>
@@ -90,7 +91,16 @@ internal sealed class ConnectSignedInUser(
             ? context.Request.GetScopes()
             : await AgreedScopesAsync(context, http, application, users.OwnerOf(signedIn)!);
         if (scopes is { } agreed)
-            context.SignIn(PrincipalOf(context.Request, agreed, user.User, signedIn));
+        {
+            var principal = PrincipalOf(context.Request, agreed, user.User, signedIn);
+            principal.SetAuthorizationId(await start.RunAsync(
+                clientId,
+                user.User.Id.ToString(),
+                principal.GetClaim(users.TenantClaimType),
+                agreed,
+                ct));
+            context.SignIn(principal);
+        }
     }
 
     // Null: the request is answered, with the question or a refusal.

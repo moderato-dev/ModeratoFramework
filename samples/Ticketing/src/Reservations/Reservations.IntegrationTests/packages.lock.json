@@ -59,7 +59,7 @@
         }
       },
       "Moderato.Modules.Settings": {
-        "type": "CentralTransitive",
+        "type": "Direct",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "smZiYzXGULXs58BVvqDXN+ua/pSkzlqhH421/AqSmGzxVsCGTHnS0r1loNlgUpuyCv2fWkIpD+JJPLUCxnExdQ==",
@@ -82,7 +82,7 @@
         }
       },
       "Moderato.Modules.Settings.Migrations": {
-        "type": "CentralTransitive",
+        "type": "Direct",
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "c2BqkuOSgmCy3NwbYURmteKqsaj68IL+LnDtEd/3lV9a5htLtWoaXC8Z0og96020wKDWV4H3k+xsnDqR0WTvGg==",
