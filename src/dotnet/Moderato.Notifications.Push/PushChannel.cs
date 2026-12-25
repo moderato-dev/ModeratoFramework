@@ -28,7 +28,17 @@ public sealed partial class PushChannel(
         var payload = PayloadOf(delivery).ToBytes();
         foreach (var device in await devices.ForUserAsync(delivery.UserId, cancellationToken))
         {
-            var result = await sender.SendAsync(device.Subscription, payload, cancellationToken);
+            WebPushResult result;
+            try
+            {
+                result = await sender.SendAsync(device.Subscription, payload, cancellationToken);
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                LogFailed(exception, delivery.TypeKey);
+                continue;
+            }
+
             if (result.Outcome == WebPushOutcome.SubscriptionGone)
                 await devices.RemoveAsync(device.Id, cancellationToken);
             else if (result.Outcome == WebPushOutcome.Failed)
@@ -48,4 +58,7 @@ public sealed partial class PushChannel(
 
     [LoggerMessage(1, LogLevel.Warning, "Push for {Type} was not accepted by the push service (status {Status})")]
     private partial void LogFailed(int status, string type);
+
+    [LoggerMessage(2, LogLevel.Warning, "Push for {Type} to one device threw; the other devices still get it")]
+    private partial void LogFailed(Exception exception, string type);
 }

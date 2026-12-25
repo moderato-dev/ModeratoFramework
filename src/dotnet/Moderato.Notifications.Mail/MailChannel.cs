@@ -30,11 +30,12 @@ public sealed class MailChannel(
             return;
 
         var titles = delivery.Actions.Select(a => a.Title).ToList();
-        var builder = Mail().To(recipient).InLanguage(delivery.Language);
+        var builder = Mail().To(recipient).InLanguage(delivery.Language).InTenant(delivery.TenantId);
         if (await IsRequiredAsync(delivery, cancellationToken))
             builder.UseTemplate(new RequiredNotificationMail(delivery.Id, delivery.Title, delivery.Body, titles));
         else
-            builder.UseTemplate(new NotificationMail(delivery.Id, delivery.Title, delivery.Body, titles));
+            builder.WithUnsubscribeTopic(delivery.TypeKey)
+                .UseTemplate(new NotificationMail(delivery.Id, delivery.Title, delivery.Body, titles));
 
         builder.Queue();
     }
@@ -51,8 +52,10 @@ public sealed class MailChannel(
             NotificationText.Of("notifications.mail.digest-subject", ("count", deliveries.Count.ToString(
                 System.Globalization.CultureInfo.InvariantCulture))),
             digest.Language);
-        Mail().To(recipient).InLanguage(digest.Language).UseTemplate(new NotificationDigestMail(
-            subject, [.. deliveries.Select(d => new NotificationDigestEntry(d.Id, d.Title, d.Body))])).Queue();
+        Mail().To(recipient).InLanguage(digest.Language).InTenant(digest.TenantId)
+            .UseTemplate(new NotificationDigestMail(
+                subject, [.. deliveries.Select(d => new NotificationDigestEntry(d.Id, d.Title, d.Body))]))
+            .Queue();
     }
 
     private IMail Mail() => services.GetRequiredKeyedService<IMail>(options.Value.Module);

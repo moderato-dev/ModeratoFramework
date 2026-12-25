@@ -25,7 +25,12 @@ public sealed record MailUnsubscription(
     string Template,
     MailUnsubscribeScope Scope,
     Guid? TenantId = null
-);
+)
+{
+    /// <summary>What the mail named for its unsubscribe, such as a notification type key; <see langword="null"/> when
+    /// the mail names nothing.</summary>
+    public string? Topic { get; init; }
+}
 
 /// <summary>Switches off mail for a recipient; implemented by the notification preferences of the app or module. The
 /// endpoint of <c>MapMailUnsubscribe</c> calls it: no sign-in, so it only does what the token allows.</summary>
@@ -49,20 +54,22 @@ public sealed class MailUnsubscribeTokens(
         MailRecipient Recipient,
         string Template,
         MailUnsubscribeScope Scope,
-        Guid? TenantId
+        Guid? TenantId,
+        string? Topic = null
     );
 
     /// <summary>The one-click address of a mail.</summary>
     /// <param name="recipient">The recipient of the mail.</param>
     /// <param name="template">The name of the mail type.</param>
     /// <param name="tenantId">The tenant of the mail, or <see langword="null"/> for the host scope.</param>
+    /// <param name="topic">What the click switches off, or <see langword="null"/> for the mail type.</param>
     /// <returns>The address, a POST without page, sign-in or redirect.</returns>
-    public Uri Create(MailRecipient recipient, string template, Guid? tenantId = null)
+    public Uri Create(MailRecipient recipient, string template, Guid? tenantId = null, string? topic = null)
     {
         ArgumentNullException.ThrowIfNull(recipient);
         ArgumentException.ThrowIfNullOrWhiteSpace(template);
         var settings = options.Value;
-        var payload = new Payload(recipient, template, settings.UnsubscribeScope, tenantId);
+        var payload = new Payload(recipient, template, settings.UnsubscribeScope, tenantId, topic);
         var token = vault.Protect(JsonSerializer.Serialize(payload));
         return new Uri(settings.AppUrl!, $"{settings.UnsubscribePath}?token={Uri.EscapeDataString(token)}");
     }
@@ -77,6 +84,9 @@ public sealed class MailUnsubscribeTokens(
             var payload = JsonSerializer.Deserialize<Payload>(vault.Unprotect(token));
             return payload is { Recipient: not null, Template: not null }
                 ? new MailUnsubscription(payload.Recipient, payload.Template, payload.Scope, payload.TenantId)
+                {
+                    Topic = payload.Topic,
+                }
                 : null;
         }
         catch (Exception exception) when (exception is InvalidOperationException or JsonException or FormatException)

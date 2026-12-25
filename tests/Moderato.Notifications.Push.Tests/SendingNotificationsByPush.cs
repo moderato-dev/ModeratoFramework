@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moderato.Notifications.Abstractions;
 using Moderato.WebPush;
@@ -100,6 +101,49 @@ public sealed class SendingNotificationsByPush
     }
 
     [Fact]
+    public async Task A_device_that_throws_is_logged_and_the_others_still_get_it()
+    {
+        await Register(Phone);
+        await Register(Laptop);
+        _sender.Throws.Add(Phone.Endpoint);
+
+        await _channel.SendAsync(Delivery(NotificationLockScreen.Details), CancellationToken.None);
+
+        Assert.Equal([Phone.Endpoint, Laptop.Endpoint], _sender.Endpoints);
+        Assert.Equal(2, (await _devices.ForUserAsync("u1", CancellationToken.None)).Count);
+    }
+
+    [Fact]
+    public async Task A_cancelled_caller_is_not_swallowed()
+    {
+        await Register(Phone);
+        await Register(Laptop);
+        _sender.Throws.Add(Phone.Endpoint);
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => _channel.SendAsync(Delivery(NotificationLockScreen.Details), cts.Token));
+    }
+
+    [Fact]
+    public void The_registration_resolves_the_channel()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IPushDeviceStore>(_devices);
+        services.AddSingleton<IPushSender>(_sender);
+        services.AddSingleton<INotificationTranslator>(new Translator());
+        services.AddModeratoNotificationPush();
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var channel = Assert.Single(scope.ServiceProvider.GetServices<INotificationChannel>());
+
+        Assert.IsType<PushChannel>(channel);
+    }
+
+    [Fact]
     public async Task A_long_body_is_cut_to_fit_one_push_message()
     {
         await Register(Phone);
@@ -129,12 +173,16 @@ public sealed class SendingNotificationsByPush
         public List<byte[]> Payloads { get; } = [];
         public List<string> Endpoints { get; } = [];
         public Dictionary<string, WebPushResult> Outcomes { get; } = [];
+        public HashSet<string> Throws { get; } = [];
 
         public Task<WebPushResult> SendAsync(
             WebPushSubscription subscription, byte[] payload, CancellationToken cancellationToken)
         {
             Payloads.Add(payload);
             Endpoints.Add(subscription.Endpoint);
+            if (Throws.Contains(subscription.Endpoint))
+                throw new HttpRequestException("push service unreachable");
+
             var outcome = Outcomes.GetValueOrDefault(subscription.Endpoint)
                 ?? new WebPushResult(WebPushOutcome.Delivered, 201);
             return Task.FromResult(outcome);

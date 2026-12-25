@@ -32,7 +32,7 @@ public static class NotificationMailServiceCollectionExtensions
             .AddMailTemplate<NotificationDigestMail>();
         services.TryAddScoped<IMailUnsubscribeHandler, NotificationMailUnsubscribe>();
         services.TryAddScoped<MailChannel>();
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<INotificationChannel>(
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<INotificationChannel, MailChannel>(
             provider => provider.GetRequiredService<MailChannel>()));
         services.Replace(ServiceDescriptor.Scoped<INotificationDigestSender>(
             provider => provider.GetRequiredService<MailChannel>()));

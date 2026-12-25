@@ -3,8 +3,10 @@ using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications.Mail;
 
-/// <summary>The one-click unsubscribe of a notification mail (RFC 8058): the mail names the user, not the type, so
-/// it switches off the mail of every optional type for that user and tenant.</summary>
+/// <summary>The one-click unsubscribe of a notification mail (RFC 8058). A mail of one type names that type: the
+/// click switches off that type, or all optional types when the client app chose
+/// <see cref="MailUnsubscribeScope.AllOptional"/> or the type says
+/// <see cref="NotificationUnsubscribeScope.AllOptional"/>. A summary mail names no type and holds several: its click switches off the mail of all optional types.</summary>
 public sealed class NotificationMailUnsubscribe(
     NotificationTypes types,
     INotificationPolicy policy,
@@ -17,7 +19,14 @@ public sealed class NotificationMailUnsubscribe(
         ArgumentNullException.ThrowIfNull(unsubscription);
         var userId = unsubscription.Recipient.Id;
         var tenantId = unsubscription.TenantId;
-        foreach (var type in types.All.Where(t => t.Channels.Contains(NotificationChannels.Mail)))
+        var named = unsubscription.Topic is { } topic ? types.Find(topic) : null;
+        var thisTypeOnly = named is not null
+            && unsubscription.Scope == MailUnsubscribeScope.ThisType
+            && named.Unsubscribe == NotificationUnsubscribeScope.ThisType;
+        var targets = thisTypeOnly
+            ? [named!]
+            : types.All.Where(t => t.Channels.Contains(NotificationChannels.Mail)).ToList();
+        foreach (var type in targets)
         {
             var limits = await policy.GetAsync(type.Key, tenantId, cancellationToken);
             if (limits.IsRequired ?? type.IsRequired)

@@ -23,12 +23,12 @@ public sealed class SendingNotificationsByMail
         services.AddModeratoNotifications();
         services.AddNotificationType<AssignedType>();
         services.AddNotificationType<SecurityType>();
+        services.AddNotificationType<OtherType>();
+        services.AddNotificationType<WideType>();
         services.AddSingleton<INotificationMailAddresses>(new Addresses(_addresses));
-        services.AddSingleton(Options.Create(new NotificationMailOptions { Module = "notifications" }));
         services.AddKeyedScoped<IMail>("notifications", (_, _) => new QueueingMail(_queued));
         services.AddSingleton<INotificationPreferenceStore>(_preferences);
-        services.AddScoped<MailChannel>();
-        services.AddScoped<NotificationMailUnsubscribe>();
+        services.AddModeratoNotificationMail(options => options.Module = "notifications");
         _provider = services.BuildServiceProvider();
     }
 
@@ -110,15 +110,80 @@ public sealed class SendingNotificationsByMail
     }
 
     [Fact]
-    public async Task One_click_unsubscribe_switches_off_the_mail_of_optional_types_only()
+    public void The_registration_resolves_the_channel_the_summary_sender_and_the_unsubscribe_handler()
     {
-        await _provider.GetRequiredService<NotificationMailUnsubscribe>().UnsubscribeAsync(
-            new MailUnsubscription(
-                MailRecipient.User("u1", "u1@example.com"), NotificationMail.Name, MailUnsubscribeScope.ThisType),
+        using var scope = _provider.CreateScope();
+
+        Assert.Single(scope.ServiceProvider.GetServices<INotificationChannel>(), c => c is MailChannel);
+        Assert.IsType<MailChannel>(scope.ServiceProvider.GetRequiredService<INotificationDigestSender>());
+        Assert.IsType<NotificationMailUnsubscribe>(scope.ServiceProvider.GetRequiredService<IMailUnsubscribeHandler>());
+    }
+
+    [Fact]
+    public async Task A_mail_of_a_type_names_that_type_for_its_unsubscribe()
+    {
+        await Channel.SendAsync(Delivery(AssignedType.Key), CancellationToken.None);
+
+        Assert.Equal(AssignedType.Key, Assert.Single(_queued).Mail.Topic);
+    }
+
+    private Task Unsubscribe(string? topic, MailUnsubscribeScope scope) =>
+        _provider.GetRequiredService<IMailUnsubscribeHandler>().UnsubscribeAsync(
+            new MailUnsubscription(MailRecipient.User("u1", "u1@example.com"), NotificationMail.Name, scope)
+            {
+                Topic = topic,
+            },
             CancellationToken.None);
+
+    [Fact]
+    public async Task One_click_unsubscribe_of_this_type_switches_off_only_that_type()
+    {
+        await Unsubscribe(AssignedType.Key, MailUnsubscribeScope.ThisType);
 
         Assert.Equal([AssignedType.Key], _preferences.Saved.Select(p => p.TypeKey));
         Assert.Equal(NotificationFrequency.Off, _preferences.Saved[0].MailFrequency);
+    }
+
+    [Fact]
+    public async Task One_click_unsubscribe_of_all_optional_leaves_required_types_on()
+    {
+        await Unsubscribe(AssignedType.Key, MailUnsubscribeScope.AllOptional);
+
+        Assert.Equal(
+            [AssignedType.Key, OtherType.Key, WideType.Key], _preferences.Saved.Select(p => p.TypeKey).Order());
+    }
+
+    [Fact]
+    public async Task A_type_that_says_all_optional_switches_off_all_optional_on_a_this_type_scope()
+    {
+        await Unsubscribe(WideType.Key, MailUnsubscribeScope.ThisType);
+
+        Assert.Equal(
+            [AssignedType.Key, OtherType.Key, WideType.Key], _preferences.Saved.Select(p => p.TypeKey).Order());
+    }
+
+    [Fact]
+    public async Task A_summary_mail_names_no_type_and_switches_off_all_optional_types()
+    {
+        await Unsubscribe(null, MailUnsubscribeScope.ThisType);
+
+        Assert.Equal(
+            [AssignedType.Key, OtherType.Key, WideType.Key], _preferences.Saved.Select(p => p.TypeKey).Order());
+    }
+
+    [Fact]
+    public async Task A_summary_is_queued_in_the_tenant_of_its_digest_not_the_ambient_one()
+    {
+        var (one, two) = (Guid.NewGuid(), Guid.NewGuid());
+        foreach (var tenant in new[] { one, two })
+        {
+            var groups = new[] { Delivery(AssignedType.Key) with { TenantId = tenant } }
+                .GroupBy(d => d.TypeKey).ToList();
+            await ((INotificationDigestSender)Channel).SendAsync(
+                new NotificationDigest("u1", "en", groups) { TenantId = tenant }, CancellationToken.None);
+        }
+
+        Assert.Equal([one, two], _queued.Select(q => q.Mail.TenantId));
     }
 
     [Fact]
@@ -135,6 +200,27 @@ public sealed class SendingNotificationsByMail
         public static string Description => "d";
         public static string RecipientRule => "r";
         public static IReadOnlyList<string> Channels => [NotificationChannels.Inbox, NotificationChannels.Mail];
+        public NotificationText Title => NotificationText.Of("t");
+        public NotificationText Body => NotificationText.Of("b");
+    }
+
+    private sealed record OtherType : INotificationType<OtherType>
+    {
+        public static string Key => "tickets.commented";
+        public static string Description => "d";
+        public static string RecipientRule => "r";
+        public static IReadOnlyList<string> Channels => [NotificationChannels.Inbox, NotificationChannels.Mail];
+        public NotificationText Title => NotificationText.Of("t");
+        public NotificationText Body => NotificationText.Of("b");
+    }
+
+    private sealed record WideType : INotificationType<WideType>
+    {
+        public static string Key => "tickets.wide";
+        public static string Description => "d";
+        public static string RecipientRule => "r";
+        public static IReadOnlyList<string> Channels => [NotificationChannels.Inbox, NotificationChannels.Mail];
+        public static NotificationUnsubscribeScope Unsubscribe => NotificationUnsubscribeScope.AllOptional;
         public NotificationText Title => NotificationText.Of("t");
         public NotificationText Body => NotificationText.Of("b");
     }
