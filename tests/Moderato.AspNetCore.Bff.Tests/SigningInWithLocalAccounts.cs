@@ -177,7 +177,7 @@ public sealed class SigningInWithLocalAccounts
         await using var app = await StartAsync(builder =>
         {
             builder.Services.AddSingleton<IPasswordHasher<TestAccount>>(hasher);
-            builder.Services.AddSingleton<IUserConfirmation<TestAccount>, NobodyIsConfirmed>();
+            builder.Services.AddSingleton<IUserConfirmation<TestAccount>>(new NobodyIsConfirmed());
             builder.Services.Configure<IdentityOptions>(
                 options => options.SignIn.RequireConfirmedAccount = account == "not allowed");
         });
