@@ -21,7 +21,7 @@ internal sealed class MakeRoleNotDefaultEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("MakeRoleNotDefault")
            .WithSummary("New users no longer get the role; nobody loses it.")
-           .RequireAuthorization(IdentityPermissions.RolesSetDefault)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesSetDefault)
            .Audited("audit.identity.role-made-not-default")
            .Produces<RoleResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)

@@ -174,13 +174,13 @@ public sealed class SummaryMailsAndLinks
 
     [Fact]
     public async Task A_failing_summary_does_not_stop_the_others_and_its_items_stay() =>
-        await FailingSummaryLeavesTheOthers(timeOut: false);
+        await FailingSummaryLeavesTheOthers(hasTimeout: false);
 
     [Fact]
     public async Task A_summary_that_times_out_does_not_stop_the_others_either() =>
-        await FailingSummaryLeavesTheOthers(timeOut: true);
+        await FailingSummaryLeavesTheOthers(hasTimeout: true);
 
-    private static async Task FailingSummaryLeavesTheOthers(bool timeOut)
+    private static async Task FailingSummaryLeavesTheOthers(bool hasTimeout)
     {
         var h = new Harness();
         h.Users.Known["u2"] = new("nl", "Europe/Brussels");
@@ -192,7 +192,7 @@ public sealed class SummaryMailsAndLinks
             await h.Dispatcher.DispatchAsync(queued, CancellationToken.None);
         }
 
-        var sender = new RecordingDigestSender { FailFor = "u1", TimeOut = timeOut };
+        var sender = new RecordingDigestSender { FailFor = "u1", HasTimeout = hasTimeout };
         var runner = new NotificationDigestRunner(
             h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance);
         var count = await runner.RunAsync(Harness.Now, CancellationToken.None);

@@ -27,7 +27,7 @@ internal sealed class CreateRoleEndpoint : IEndpoint
                     }))
            .WithName("CreateRole")
            .WithSummary("Creates an own role from the permissions of the app.")
-           .RequireAuthorization(IdentityPermissions.RolesCreate)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesCreate)
            .Audited("audit.identity.role-created")
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status409Conflict)

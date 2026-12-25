@@ -15,6 +15,7 @@ import {
   identityQueries,
   type UserSessionItem,
 } from '../../api/generated/identity/index.js';
+import { deviceOf } from '../../lib/deviceOf.js';
 import { listOwnSessions } from '../../queries.js';
 
 /** Where the user is signed in: end one, or sign out everywhere. */
@@ -59,7 +60,11 @@ export function SessionsSection() {
             isRowHeader: true,
             cell: (item) => t('at', { at: new Date(item.signedInAt) }),
           },
-          { id: 'device', header: t('account.device'), cell: (item) => item.userAgent ?? '' },
+          {
+            id: 'device',
+            header: t('account.device'),
+            cell: (item) => deviceOf(item.userAgent ?? ''),
+          },
           {
             id: 'status',
             header: t('column.status'),

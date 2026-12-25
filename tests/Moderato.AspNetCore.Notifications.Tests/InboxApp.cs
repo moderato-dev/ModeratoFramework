@@ -35,7 +35,8 @@ internal sealed class InboxApp : IAsyncDisposable
         builder.Services.AddModeratoTestAuthentication();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton<InMemoryNotificationInboxStore>();
-        builder.Services.AddSingleton<INotificationInboxStore>(p => p.GetRequiredService<InMemoryNotificationInboxStore>());
+        builder.Services.AddSingleton<INotificationInboxStore>(
+            p => p.GetRequiredService<InMemoryNotificationInboxStore>());
         builder.Services.AddScoped<ITenantContext, HeaderTenant>();
         builder.Services.AddModeratoNotificationInbox(o =>
         {

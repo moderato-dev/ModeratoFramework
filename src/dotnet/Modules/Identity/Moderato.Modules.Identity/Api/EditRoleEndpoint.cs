@@ -27,7 +27,7 @@ internal sealed class EditRoleEndpoint : IEndpoint
                     }))
            .WithName("EditRole")
            .WithSummary("Changes the name, description and permissions of an own role (If-Match required).")
-           .RequireAuthorization(IdentityPermissions.RolesEdit)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesEdit)
            .RequireIfMatch()
            .Audited("audit.identity.role-edited")
            .Produces<RoleResponse>()

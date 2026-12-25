@@ -105,7 +105,7 @@ public sealed class ChoosingANewPasswordByMail(
     }
 
     [Fact]
-    public async Task A_provider_account_and_a_local_account_on_one_address_still_get_the_same_answer_and_the_local_one_a_mail()
+    public async Task A_provider_and_a_local_account_on_one_address_get_the_same_answer_and_the_local_one_a_mail()
     {
         await using var app = await MailApp.StartAsync(database.Database.ConnectionString);
         await app.AddProviderAccountAsync("shared@contoso.test");
@@ -125,13 +125,17 @@ public sealed class ChoosingANewPasswordByMail(
         var (_, mail) = await AskAsync(app, "audited@contoso.test");
         using var visitor = app.Visitor();
 
-        using var reset = await MailApp.PostAsync(visitor, "/reset-password", Reset(MailLink.QueryOf(mail!), NewPassword));
+        using var reset = await MailApp.PostAsync(
+            visitor,
+            "/reset-password",
+            Reset(MailLink.QueryOf(mail!), NewPassword));
 
         await reset.AssertStatusAsync(HttpStatusCode.NoContent);
         var record = Assert.Single(
             await database.Database.ReadOutboxAsync("identity", "identity.audit-recorded.v1", Cancel),
-            message => message.Body.GetProperty("scopeKey").GetString() == SecurityEventKeys.PasswordChanged);
-        Assert.Equal(id.ToString(), record.Body.GetProperty("entityId").GetString());
+            message => message.Body.GetProperty("scopeKey").GetString() == SecurityEventKeys.PasswordChanged
+                && message.Body.GetProperty("entityId").GetString() == id.ToString());
+        Assert.Equal("user", record.Body.GetProperty("entityType").GetString());
     }
 
     [Fact]
@@ -141,7 +145,10 @@ public sealed class ChoosingANewPasswordByMail(
         await app.AddLocalAccountAsync("outbox-reset@contoso.test");
         using var visitor = app.Visitor();
 
-        using var response = await MailApp.PostAsync(visitor, "/forgot-password", new { email = "outbox-reset@contoso.test" });
+        using var response = await MailApp.PostAsync(
+            visitor,
+            "/forgot-password",
+            new { email = "outbox-reset@contoso.test" });
 
         await response.AssertStatusAsync(HttpStatusCode.NoContent);
         var row = Assert.Single(await database.Database.ReadOutboxAsync("identity", "identity.mail-queued.v1", Cancel));
@@ -159,7 +166,10 @@ public sealed class ChoosingANewPasswordByMail(
 
         Assert.Equal(
             (AccountMailTokenProvider.ProviderName, AccountMailTokenProvider.ProviderName, TimeSpan.FromHours(1)),
-            (identity.Tokens.PasswordResetTokenProvider, identity.Tokens.ChangeEmailTokenProvider, tokens.TokenLifespan));
+            (
+                identity.Tokens.PasswordResetTokenProvider,
+                identity.Tokens.ChangeEmailTokenProvider,
+                tokens.TokenLifespan));
     }
 
     [Fact]
