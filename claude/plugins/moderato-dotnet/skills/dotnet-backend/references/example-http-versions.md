@@ -16,6 +16,13 @@ public sealed class GetAccountEndpoint : IEndpoint
            .WithName("GetAccount")
            .WithSummary("Reads an account.")
            .RequireAuthorization(BankingPolicies.AccountsReadOrReadOwn)
+           // A scope only when the module's policy sets the entity to Reads; fail-closed; names the ids shown
+           .AuditedRead(
+               "audit.accounts.viewed",
+               "banking",
+               "account",
+               (AccountId accountId) => new() { ["accountId"] = accountId.ToString() },
+               (AccountResponse account) => [account.AccountId.ToString()])
            .Produces<AccountResponse>()
            .ProducesETag()
            .ProducesProblem(StatusCodes.Status404NotFound);

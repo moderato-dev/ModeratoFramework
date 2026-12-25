@@ -22,10 +22,22 @@ app.MapPost("/customers/{customerId:long}/accounts", ([FromRoute] long customerI
        ["accountName"] = call.GetArgument<OpenAccountRequest>(1).Name,
    });
 
-// Reads: a scope only when the module's policy sets the entity to Reads
-app.MapGet("/statements/{statementId:long}", ([FromRoute] long statementId, ...) => ...)
-   .AuditedRead("audit.statements.viewed", "banking", "statement", (long statementId) => new() { ["statementId"] = statementId });
+```
 
+A read (source: Banking `GetAccountEndpoint`):
+
+<!-- snippet: audited-read -->
+```csharp
+// Banking.Api/Accounts/GetAccountEndpoint.cs — A scope only when the module's policy sets the entity to Reads; fail-closed; names the ids shown
+.AuditedRead(
+    "audit.accounts.viewed",
+    "banking",
+    "account",
+    (AccountId accountId) => new() { ["accountId"] = accountId.ToString() },
+    (AccountResponse account) => [account.AccountId.ToString()])
+```
+
+```csharp
 // A list: one record for the action, with the ids that were shown (result = Ok(value) or the object)
 app.MapGet("/statements", ...)
    .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementPage page) => page.Items.Select(i => i.Id.ToString()));

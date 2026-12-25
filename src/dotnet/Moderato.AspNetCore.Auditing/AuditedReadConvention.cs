@@ -31,19 +31,29 @@ public static class AuditedReadConvention
                where endpoint.Metadata.GetMetadata<AuditedMetadata>() is not { IsRead: true }
                let returned = endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
                    .Where(metadata => metadata.StatusCode is >= 200 and < 300 && metadata.Type is not null)
-                   .SelectMany(metadata => Flatten(metadata.Type!))
+                   .SelectMany(metadata => Flatten(metadata.Type!, []))
                where returned.Any(type => entityTypes.TryGetValue(type, out var entity)
                    && policy.GetLevel(entity.Module, entity.Entity) == AuditLevel.Reads)
                select endpoint.DisplayName ?? endpoint.ToString() ?? "(endpoint)",
         ];
     }
 
-    // The type itself and every type argument or element: Page<Statement>, Statement[], IReadOnlyList<Statement>.
-    private static IEnumerable<Type> Flatten(Type type)
+    // The type itself and every type argument, element or public property type, however deep:
+    // Page<Statement>, Statement[], IReadOnlyList<Statement>, class StatementPage { List<Statement> Items }.
+    private static IEnumerable<Type> Flatten(Type type, HashSet<Type> visited)
     {
+        if (!visited.Add(type))
+            yield break;
+
         yield return type;
-        var inner = type.IsArray ? [type.GetElementType()!] : type.GenericTypeArguments;
-        foreach (var argument in inner.SelectMany(Flatten))
-            yield return argument;
+        var inner = type.IsArray
+            ? [type.GetElementType()!]
+            : type.GenericTypeArguments;
+        var members = type.Namespace?.StartsWith("System", StringComparison.Ordinal) == true
+            ? []
+            : type.GetProperties().Where(property => property.GetIndexParameters().Length == 0)
+                .Select(property => property.PropertyType);
+        foreach (var next in inner.Concat(members).SelectMany(member => Flatten(member, visited)))
+            yield return next;
     }
 }

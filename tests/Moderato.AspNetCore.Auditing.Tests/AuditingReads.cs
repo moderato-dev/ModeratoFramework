@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
@@ -102,6 +103,67 @@ public sealed class AuditingReads
             new Dictionary<Type, (string, string)> { [typeof(StatementDto)] = ("banking", "statement") });
 
         Assert.Equal(["HTTP: GET /unaudited"], offenders);
+    }
+
+    [Theory]
+    [InlineData("/problem", HttpStatusCode.NotFound)]
+    [InlineData("/not-found", HttpStatusCode.NotFound)]
+    [InlineData("/union/1", HttpStatusCode.NotFound)]
+    public async Task Returns_an_error_result_as_it_is_and_stores_no_record(string path, HttpStatusCode expected)
+    {
+        var recorder = new ReadRecorder();
+        await using var app = await TestApp.StartAsync(MapShowingResults, services => ReadsOf(services, recorder));
+
+        using var response = await app.Client.GetAsync(new Uri(path, UriKind.Relative), Token);
+
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Empty(recorder.Stored);
+    }
+
+    [Fact]
+    public async Task Lists_the_ids_shown_by_a_result_inside_a_Results_union()
+    {
+        var recorder = new ReadRecorder();
+        await using var app = await TestApp.StartAsync(MapShowingResults, services => ReadsOf(services, recorder));
+
+        using var response = await app.Client.GetAsync(new Uri("/union/9", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(("statement", "9", "audit.statements.viewed", "9"), Assert.Single(recorder.Stored));
+    }
+
+    [Fact]
+    public async Task Finds_a_read_audited_entity_held_in_a_property_of_the_response()
+    {
+        await using var app = await TestApp.StartAsync(MapShowingResults, services => ReadsOf(services, new ReadRecorder()));
+
+        var offenders = AuditedReadConvention.FindUnaudited(
+            app.Endpoints,
+            app.Policy,
+            new Dictionary<Type, (string, string)> { [typeof(StatementDto)] = ("banking", "statement") });
+
+        Assert.Equal(["HTTP: GET /page"], offenders);
+    }
+
+    private sealed record StatementPage(IReadOnlyList<StatementDto> Items);
+
+    private static void MapShowingResults(WebApplication app)
+    {
+        app.MapGet("/problem", () => TypedResults.Problem(statusCode: 404))
+            .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementDto[] _) => ["x"]);
+        app.MapGet("/not-found", () => TypedResults.NotFound())
+            .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementDto[] _) => ["x"]);
+        app.MapGet(
+            "/union/{id:long}",
+            Results<Ok<StatementDto>, NotFound> (long id) =>
+                id == 9 ? TypedResults.Ok(new StatementDto(id, 1m)) : TypedResults.NotFound())
+            .AuditedReadShowing(
+                "audit.statements.viewed",
+                "banking",
+                "statement",
+                (StatementDto item) => [item.Id.ToString(CultureInfo.InvariantCulture)]);
+        app.MapGet("/page", () => TypedResults.Ok(new StatementPage([new(1, 1m)])))
+            .Produces<StatementPage>();
     }
 
     private static void ReadsOf(IServiceCollection services, ReadRecorder recorder)
