@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Bff;
+using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.Migrations;
 
@@ -117,6 +118,24 @@ public sealed class AddingTheAuthorizationServer
     public Task A_permission_group_needs_a_scope_name_and_permissions(string name, params string[] permissions) =>
         Assert.ThrowsAsync<ArgumentException>(
             () => StartAsync("Testing", server => server.AddPermissionGroup(name, permissions)));
+
+    [Fact]
+    public void A_permission_group_says_what_its_permissions_do()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.AddAuthorizationServerModule(server => server
+            .UseSqlServer("Server=nowhere;Database=none")
+            .AddPermissionGroup("read", PermissionEffect.Reads, "shop.orders.read")
+            .AddPermissionGroup("work", PermissionEffect.Changes, "shop.orders.read", "shop.orders.change")
+            .AddPermissionGroup("other", "shop.stock.count"));
+
+        using var services = builder.Services.BuildServiceProvider();
+        var permissions = services.GetRequiredService<IOptions<PermissionOptions>>().Value;
+
+        Assert.Equal(PermissionEffect.Reads, permissions.EffectOf("shop.orders.read"));
+        Assert.Equal(PermissionEffect.Changes, permissions.EffectOf("shop.orders.change"));
+        Assert.Null(permissions.EffectOf("shop.stock.count"));
+    }
 
     [Fact]
     public void The_migrator_uses_the_modules_own_connection_string() => Assert.Equal(

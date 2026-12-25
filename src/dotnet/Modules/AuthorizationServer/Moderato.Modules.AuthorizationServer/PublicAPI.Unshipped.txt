@@ -1,5 +1,4 @@
 #nullable enable
-Moderato.Modules.AuthorizationServer.AccessTokenEndpointConventionBuilderExtensions
 Moderato.Modules.AuthorizationServer.ApplicationKind
 Moderato.Modules.AuthorizationServer.ApplicationKind.ApiClient = 2 -> Moderato.Modules.AuthorizationServer.ApplicationKind
 Moderato.Modules.AuthorizationServer.ApplicationKind.McpClient = 1 -> Moderato.Modules.AuthorizationServer.ApplicationKind
@@ -34,6 +33,7 @@ Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.get
 Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Signing.init -> void
 Moderato.Modules.AuthorizationServer.AuthorizationServerDefaults
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder
+Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.AddPermissionGroup(string! name, Moderato.AspNetCore.Endpoints.PermissionEffect effect, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.AddPermissionGroup(string! name, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseCertificates(System.Func<System.IServiceProvider!, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates!>! certificates) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
 Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.AuthorizationServer.AuthorizationServerModuleBuilder!
@@ -73,7 +73,6 @@ override Moderato.Modules.AuthorizationServer.ApplicationRegistration.ToString()
 override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.Equals(object? obj) -> bool
 override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.GetHashCode() -> int
 override Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.ToString() -> string!
-static Moderato.Modules.AuthorizationServer.AccessTokenEndpointConventionBuilderExtensions.RequireAccessToken<TBuilder>(this TBuilder endpoint) -> TBuilder
 static Moderato.Modules.AuthorizationServer.ApplicationRegistration.operator !=(Moderato.Modules.AuthorizationServer.ApplicationRegistration? left, Moderato.Modules.AuthorizationServer.ApplicationRegistration? right) -> bool
 static Moderato.Modules.AuthorizationServer.ApplicationRegistration.operator ==(Moderato.Modules.AuthorizationServer.ApplicationRegistration? left, Moderato.Modules.AuthorizationServer.ApplicationRegistration? right) -> bool
 static Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates.operator !=(Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? left, Moderato.Modules.AuthorizationServer.AuthorizationServerCertificates? right) -> bool

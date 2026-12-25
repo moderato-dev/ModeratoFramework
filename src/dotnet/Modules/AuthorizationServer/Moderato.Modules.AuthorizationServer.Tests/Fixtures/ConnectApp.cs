@@ -6,10 +6,12 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Moderato.AspNetCore.Bff;
@@ -54,7 +56,9 @@ internal sealed class ConnectApp : IAsyncDisposable
         Action<AuthorizationServerModuleBuilder>? server = null,
         bool isMultiTenant = true,
         Action<TenantResolutionBuilder>? tenants = null,
-        Action<IServiceCollection>? services = null)
+        Action<IServiceCollection>? services = null,
+        Action<IHostApplicationBuilder>? arrange = null,
+        Action<IEndpointRouteBuilder>? map = null)
     {
         var app = await IdentityApp.StartAsync(
             settings: new Dictionary<string, string?>(IdentityApp.OpenSignIn)
@@ -81,12 +85,14 @@ internal sealed class ConnectApp : IAsyncDisposable
                     server?.Invoke(module);
                 });
                 services?.Invoke(builder.Services);
+                arrange?.Invoke(builder);
             },
             map: app =>
             {
                 app.MapGet(Me, WhoAmI).RequireAccessToken();
                 app.MapPost(Accounts, WhoAmI).RequireBffCsrfHeader().RequireAuthorization(IdentityApp.OpenAccounts)
                     .AcceptAccessToken();
+                map?.Invoke(app);
             });
         var client = ((TestServer)app.Services.GetRequiredService<IServer>()).CreateClient();
         client.BaseAddress = Browser.Origin;

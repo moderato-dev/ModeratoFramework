@@ -1,0 +1,14 @@
+{
+  "mcp.argument-missing": "This argument is required.",
+  "mcp.argument-unknown": "This tool has no such argument.",
+  "mcp.value-invalid": "The value does not have the type of this argument.",
+  "mcp.solution-add-argument": "Call again with this argument.",
+  "mcp.solution-known-arguments": "{count, plural, =0 {Leave it out.} other {Leave it out, or use one of: {arguments}.}}",
+  "mcp.solution-follow-schema": "Call again with a value that follows the input schema of the tool.",
+  "mcp.solution-correct-value": "Correct the value and call again.",
+  "mcp.solution-correct-reference": "Look up what this refers to with a tool that lists or finds it, and call again.",
+  "mcp.solution-find-it": "Look up the right id with a tool that lists or finds it. It may also not be visible to this user.",
+  "mcp.solution-read-state": "Read the current state first. Do not repeat the same call: it only works in another state.",
+  "mcp.solution-follow-rule": "Change the call so it follows the rule, or tell the user why it is not possible.",
+  "mcp.solution-read-again": "Someone changed it in the meantime: read it again, then repeat the call on the new data."
+}

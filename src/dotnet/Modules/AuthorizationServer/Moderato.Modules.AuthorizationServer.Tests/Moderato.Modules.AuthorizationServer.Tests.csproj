@@ -20,6 +20,8 @@
     <ProjectReference Include="../Moderato.Modules.AuthorizationServer.Migrations/Moderato.Modules.AuthorizationServer.Migrations.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <!-- An AI client connects and uses a tool. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <!-- The app that signs in through the app users, as the identity building blocks test it. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />

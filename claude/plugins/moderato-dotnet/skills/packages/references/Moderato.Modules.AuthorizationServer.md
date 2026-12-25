@@ -15,8 +15,8 @@ builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString("AuthorizationServer", fallbackName: "Default")
     .UseKeyVaultCertificates(vault, new ManagedIdentityCredential(...), "oauth-signing", "oauth-encryption",
         newVersionMakesTokensAfter: TimeSpan.FromDays(30))
-    .AddPermissionGroup("read", CatalogPermissions.Read, ReservationsPermissions.Read)
-    .AddPermissionGroup("propose", ReservationsPermissions.OrdersPropose)
+    .AddPermissionGroup("read", PermissionEffect.Reads, CatalogPermissions.Read, ReservationsPermissions.Read)
+    .AddPermissionGroup("propose", PermissionEffect.Changes, ReservationsPermissions.OrdersPropose)
     .UseMcpClients(mcp =>   // which AI products may connect: required, no default
     {
         mcp.Policy = McpClientPolicy.VerifiedOnly;
@@ -88,14 +88,14 @@ Every application without `IsTrusted` is asked about on the sign-in page, after 
 - The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group; the user decides ([Consent](#consent)).
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
 - A group taken from an application stops at its next token. A new one needs a new connection.
-- One permission in a group = access to one use case or tool. A permission no module declares: the host does not start.
+- One permission in a group = access to one use case or tool. A permission no module declares: the host does not start. The effect (`Reads`, `Changes`, `Destroys`) is optional: AI clients show it with each tool ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md#annotations)).
 - Own code that reads the user's rights past the principal (an own `IUnitAccess`) also asks `Principal.IsWithinPermissionLimit(permission)`.
 
 ## Endpoints
 |On the endpoint|Takes|
 |-|-|
 |`.AcceptAccessToken()` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md), so modules can use it)|The session (with `X-CSRF`) or an access token, same user and permissions|
-|`.RequireAccessToken()`|An access token only|
+|`.RequireAccessToken()` (same package)|An access token only|
 |nothing|The session only; an access token is refused|
 
 An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "signed in" only, an application without any group gets in.

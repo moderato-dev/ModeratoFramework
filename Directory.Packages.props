@@ -45,6 +45,8 @@
     <PackageVersion Include="OpenIddict.AspNetCore" Version="7.5.0" />
     <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="7.5.0" />
     <PackageVersion Include="Azure.Security.KeyVault.Certificates" Version="4.10.0" />
+    <!-- Moderato.AspNetCore.Mcp: the official MCP SDK (ADR-0067). -->
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <!-- Transitive pin (via Microsoft.IdentityModel.Tokens 8.23.0): 10.0.2 has GHSA-jhxf-6qff-p2jg (NU1903). -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
