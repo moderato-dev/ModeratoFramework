@@ -62,8 +62,10 @@ public sealed class ScanningAFile(
         using var used = await client.PostAsync(EventsApp.Url($"?floorplanId={fileId}"), null, Token);
         Assert.Contains("it holds malware", await used.Content.ReadAsStringAsync(Token), StringComparison.Ordinal);
         await app.RelayAsync();
-        var record = Assert.Single(app.Audit, record => record.ScopeKey == "audit.files.infected");
-        Assert.Equal(("security", $"{fileId}"), (record.Category, record.EntityId));
+        var record = Assert.Single(
+            app.Audit,
+            record => record.ScopeKey == "audit.files.infected" && record.EntityId == $"{fileId}");
+        Assert.Equal("security", record.Category);
         var parameters = JsonSerializer.Serialize(record.ScopeParameters);
         Assert.All(
             ["Eicar", "v7", "stub", "user-1", "events.floorplan", "\"hash\""],
