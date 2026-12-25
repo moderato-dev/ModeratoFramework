@@ -30,6 +30,8 @@
   <!-- ASP.NET Core and EF Core -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
+    <!-- Moderato.Modules.Identity: Argon2id with a secret key (ADR-0036); MailKit brings it too. -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <!-- Moderato.Modules.AuthorizationServer: OAuth 2.1 (ADR-0066); its Key Vault certificates in a package of their own. -->
     <PackageVersion Include="OpenIddict.AspNetCore" Version="7.5.0" />
     <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="7.5.0" />

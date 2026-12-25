@@ -2,7 +2,7 @@
 
 Accepted · security · 2026-12-16
 
-Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants) · 2026-12-25 (#240): invitations
+Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants) · 2026-12-25 (#240): invitations · 2026-12-26 (#232, #248): stored passwords
 
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
@@ -125,6 +125,12 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 - Accepting creates the app user in the tenant of the invitation with its roles, in one transaction with the end of the link; whatever the sign-in policy says. With roles from the provider it only lets the person in. A local account is created on the page of the link.
 - Only the hash of the token is stored; the token is in the fragment of the link and in no log. Every link that does not work gives one answer.
 - Inviting gives access: the framework marks it `[OnlyInApp]` itself (an exception to ADR-0067, where the app decides).
+
+**Amended 2026-12-26 (#232, #248): stored passwords**
+- A stolen database alone must not be enough to crack passwords: Argon2id with a salt per user and one pepper per app and environment, from a secret store through a native configuration provider. PBKDF2 is the choice for FIPS. Costs: OWASP's minimum.
+- It is an `IPasswordHasher` of ASP.NET Core Identity, so every existing path and the rehash at the next sign-in stay Identity's. The hash is a PHC string; the version of the pepper is its `keyid`, so no column and no migration.
+- No default pepper: the host with local accounts does not start without one, nor with stored passwords whose pepper is unknown. Giving one up is a setting (`RetiredPeppers`), never silent.
+- Argon2id: `BouncyCastle.Cryptography` (MIT, maintained, managed code, has Argon2's secret key; MailKit already brings it). Not `Konscious` (its synchronous call starves the thread pool: 200 hashes, 100 at once, did not finish in our test; BouncyCastle needed 14 s) or `NSec` (libsodium: native binaries, no secret key).
 
 **No sign-in (2026-12-17, #163):** chosen at generation, never probed at runtime. The web app starts with `startApp({ signIn: false })`: no BFF client, no `/bff` calls, no idle sign-out, no user menu; `useAuth()` throws, client permission checks pass (the anonymous API decides). Use cases: `moderato-feature --allow-anonymous` writes `AllowAnonymous()` instead of `RequireAuthorization(<permission>)` (an item template cannot read the app's `--auth`); the app's convention test `ServingWithoutSignIn` fails on an app module endpoint that requires authorization. Not a host-wide `AllowAnonymous()` on the module group: it would open framework module endpoints (audit records) to everyone; those keep their permission and answer 401/403 as Problem Details, through `AddModeratoNoSignIn` (one scheme that never signs in; without a scheme an anonymous call fails with 500).
 

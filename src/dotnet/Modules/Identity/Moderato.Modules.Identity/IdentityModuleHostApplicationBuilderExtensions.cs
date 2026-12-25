@@ -53,6 +53,13 @@ public static class IdentityModuleHostApplicationBuilderExtensions
             .ValidateOnStart();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<IdentityModuleOptions>, IdentityModuleOptionsValidator>());
+        services.AddOptions<PasswordHashingOptions>()
+            .BindConfiguration(PasswordHashingOptions.Section)
+            .ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor
+            .Singleton<IValidateOptions<PasswordHashingOptions>, PasswordHashingOptionsValidator>());
+        services.TryAddSingleton<IPasswordHasher<IdentityModuleUser>, PepperedPasswordHasher>();
+        services.AddHostedService<PasswordPepperCheck>();
         services.AddDataProtection();   // the token providers' protector
         services.Configure<IdentityOptions>(identity =>
         {

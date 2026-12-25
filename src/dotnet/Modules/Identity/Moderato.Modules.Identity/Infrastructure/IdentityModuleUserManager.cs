@@ -30,10 +30,30 @@ internal sealed class IdentityModuleUserManager(
     logger)
 {
     private readonly IServiceProvider _services = services;
+    private IdentityModuleUser? _checked;
+    private string? _checkedStamp;
+
+    // Identity stores an outdated hash again while it checks the password, with a new security stamp. It is the same
+    // password: the sessions of the user go on.
+    public override async Task<bool> CheckPasswordAsync(IdentityModuleUser user, string password)
+    {
+        (_checked, _checkedStamp) = (user, user?.SecurityStamp);
+        try
+        {
+            return await base.CheckPasswordAsync(user!, password);
+        }
+        finally
+        {
+            _checked = null;
+        }
+    }
 
     // Every save of a blocked user, not only the one that blocks: saving again retries what failed.
     protected override async Task<IdentityResult> UpdateUserAsync(IdentityModuleUser user)
     {
+        if (_checked == user && _checkedStamp is not null)
+            user.SecurityStamp = _checkedStamp;
+
         var result = await base.UpdateUserAsync(user);
         if (result.Succeeded && !user.IsEnabled)
             await _services.EndAccessAsync(AppUserId.From(user.Id), CancellationToken);

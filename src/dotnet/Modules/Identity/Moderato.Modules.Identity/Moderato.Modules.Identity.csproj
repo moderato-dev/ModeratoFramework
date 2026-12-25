@@ -10,6 +10,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <!-- Argon2id (ADR-0036, #232). -->
+    <PackageReference Include="BouncyCastle.Cryptography" />
     <ProjectReference Include="../Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <!-- Publishes the app user events; the outbox lives in the module's own DbContext. -->
     <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />

@@ -15,6 +15,10 @@ public static class HostSettings
     public const string AuthorizationServerConnectionStringName = "AuthorizationServer";
 #endif
     public const string DefaultConnectionStringName = "Default";
+#if (authLocal)
+    public const string KeyVaultUriKey = "KeyVault:Uri";
+    public const string PasswordPepperKey = "Moderato:Identity:Passwords:Peppers:v1";
+#endif
 #if (aiClients)
     public const string McpEndpoint = "/mcp";
 #endif
