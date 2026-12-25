@@ -20,12 +20,7 @@ public static class WebPushServiceCollectionExtensions
             o => new[] { o.PublicKey, o.PrivateKey, o.Subject }.All(v => !string.IsNullOrWhiteSpace(v)),
             "Moderato:WebPush needs PublicKey, PrivateKey and Subject.").ValidateOnStart();
         services.AddHttpClient<WebPushClient>()
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                // A push service never redirects; a redirect could lead inward.
-                AllowAutoRedirect = false,
-                ConnectCallback = PushEndpoint.ConnectPublicAsync,
-            })
+            .ConfigurePrimaryHttpMessageHandler(CreateHandler)
             .AddTypedClient((http, provider) =>
             {
                 var o = provider.GetRequiredService<IOptions<WebPushOptions>>().Value;
@@ -34,4 +29,14 @@ public static class WebPushServiceCollectionExtensions
             });
         return services;
     }
+
+    // No proxy: with one, ConnectCallback would see the proxy host and not check the push host.
+    // Hosts that need an egress proxy must allow the push services at the network level.
+    internal static SocketsHttpHandler CreateHandler() => new()
+    {
+        // A push service never redirects; a redirect could lead inward.
+        AllowAutoRedirect = false,
+        UseProxy = false,
+        ConnectCallback = PushEndpoint.ConnectPublicAsync,
+    };
 }

@@ -24,7 +24,7 @@ if (result.Outcome == WebPushOutcome.SubscriptionGone)
 |`Subject`|none, required|`mailto:` or `https:` contact for the push service|
 
 ## Rules
-- The endpoint comes from the browser: only `https` on port 443, never an internal address (checked as written and again after name resolution). No redirects.
+- The endpoint comes from the browser: only `https` on port 443, never an internal address (checked as written and again after name resolution; IPv6 only global unicast, so NAT64, 6to4 and IPv4-compatible forms are out). No redirects, no proxy (`UseProxy=false`: with a proxy the check would see the proxy host; allow the push services at network level).
 - A new sender key and salt for every message. One record, at most 3993 bytes of message.
 - `404`/`410` is `SubscriptionGone`: the caller removes the subscription. `429`/`5xx` is `Failed` with `RetryAfter`.
 - The private key is not in `ToString`, logs or error texts. Do not put it in a repository.

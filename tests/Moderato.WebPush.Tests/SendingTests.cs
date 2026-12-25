@@ -109,6 +109,11 @@ public sealed class SendingTests
     [InlineData("https://[::1]/a")]
     [InlineData("https://[fd00::1]/a")]
     [InlineData("https://[::ffff:10.0.0.1]/a")]
+    [InlineData("https://[64:ff9b::a9fe:a9fe]/a")]
+    [InlineData("https://[64:ff9b:1::a00:1]/a")]
+    [InlineData("https://[2002:a00:1::]/a")]
+    [InlineData("https://[::10.0.0.1]/a")]
+    [InlineData("https://[2001:db8::1]/a")]
     [InlineData("not a url")]
     public async Task Only_public_https_addresses_are_called(string endpoint)
     {

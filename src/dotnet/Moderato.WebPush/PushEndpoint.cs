@@ -50,8 +50,22 @@ internal static class PushEndpoint
                 || b[0] >= 224);
         }
 
-        return !(address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast
-            || address.IsIPv6UniqueLocal || address.IsIPv6Teredo);
+        // Only global unicast 2000::/3, minus 6to4 (2002::/16), Teredo (2001::/32) and documentation (2001:db8::/32):
+        // NAT64 (64:ff9b::/96, 64:ff9b:1::/48) and IPv4-compatible forms embed an IPv4 address and stay out.
+        return (b[0] & 0xE0) == 0x20
+            && !(b[0] == 0x20 && b[1] == 0x02)
+            && !(b[0] == 0x20 && b[1] == 0x01 && b[2] == 0 && b[3] == 0)
+            && !(b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0D && b[3] == 0xB8);
+    }
+
+    // Resolves a name; throws when any answer is internal.
+    public static async Task<IPAddress[]> ResolvePublicAsync(string host, CancellationToken cancellationToken)
+    {
+        var addresses = await Dns.GetHostAddressesAsync(host, cancellationToken).ConfigureAwait(false);
+        if (addresses.Length == 0 || !addresses.All(IsPublic))
+            throw new HttpRequestException("The push address resolves to an internal address.");
+
+        return addresses;
     }
 
     // Connects only to public addresses, also after the name is resolved (a name can point inward).
@@ -59,11 +73,7 @@ internal static class PushEndpoint
         SocketsHttpConnectionContext context,
         CancellationToken cancellationToken)
     {
-        var host = context.DnsEndPoint.Host;
-        var addresses = await Dns.GetHostAddressesAsync(host, cancellationToken).ConfigureAwait(false);
-        var allowed = addresses.Where(IsPublic).ToArray();
-        if (allowed.Length == 0 || allowed.Length != addresses.Length)
-            throw new HttpRequestException("The push address resolves to an internal address.");
+        var allowed = await ResolvePublicAsync(context.DnsEndPoint.Host, cancellationToken).ConfigureAwait(false);
 
 #pragma warning disable CA2000 // Owned by the returned NetworkStream; disposed here when connecting fails.
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
