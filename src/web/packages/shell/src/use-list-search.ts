@@ -3,6 +3,8 @@ import type { PaginationProps, SortDirection, TableSort } from '@moderato-dev/ui
 import { useNavigate, useSearch, type AnyRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 
+const defaultDebounceMs = 300;
+
 /** The base fields every list search has. */
 export interface ListQuery {
   page: number;
@@ -61,7 +63,7 @@ export interface UseListSearchOptions {
  */
 export function useListSearch<R extends AnyRoute>(
   route: R,
-  { debounceMs = 300 }: UseListSearchOptions = {},
+  { debounceMs = defaultDebounceMs }: UseListSearchOptions = {},
 ): ListSearch<R['types']['fullSearchSchema'] & ListQuery> {
   type S = R['types']['fullSearchSchema'] & ListQuery;
   const query = useSearch({ from: route.id as never }) as S;

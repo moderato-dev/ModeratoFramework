@@ -2452,7 +2452,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       {
         "name": "headingLevel",
         "isRequired": false,
-        "type": "2 | 3 | 4",
+        "type": "CardHeadingLevel",
         "text": "Level of the heading: one below the heading above the card.",
         "defaultValue": "`2`"
       },
@@ -2479,7 +2479,9 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       }
     ],
     "events": [],
-    "types": []
+    "types": [
+      "/** Heading levels a card can use. */\nexport type CardHeadingLevel = 2 | 3 | 4;"
+    ]
   },
   "Heading": {
     "text": "Heading of a section. The title of the page: `PageHeader`; of a card: `title` of `Card`.",
@@ -2496,7 +2498,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       {
         "name": "level",
         "isRequired": true,
-        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "type": "HeadingLevel",
         "text": "Level in the page; `1` is the page title.",
         "defaultValue": ""
       },
@@ -2516,7 +2518,9 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
       }
     ],
     "events": [],
-    "types": []
+    "types": [
+      "/** Heading level: `1` is the page title. */\nexport type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;"
+    ]
   },
   "Text": {
     "text": "A paragraph. A title: `Heading`; a message that needs attention: `Alert`.",

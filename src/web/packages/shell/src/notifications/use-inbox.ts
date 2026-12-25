@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { deviceId } from './device.js';
 import { defaultInboxPath, inboxApi } from './inbox-api.js';
 
+const msPerSecond = 1000;
+
 const pageSize = 20;
 // Until the first answer says how often the client app wants the bell to ask.
 const firstIntervalSeconds = 60;
@@ -15,7 +17,7 @@ export function useInboxState(path = defaultInboxPath) {
     queryFn: api.state,
     throwOnError: false,
     refetchInterval: (query) =>
-      (query.state.data?.pollIntervalSeconds ?? firstIntervalSeconds) * 1000,
+      (query.state.data?.pollIntervalSeconds ?? firstIntervalSeconds) * msPerSecond,
   });
 }
 

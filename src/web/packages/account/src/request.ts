@@ -1,5 +1,8 @@
 import { retryAfterSeconds } from '@moderato-dev/i18n';
 
+const httpTooManyRequests = 429;
+const httpNoContent = 204;
+
 export interface SignInProblem {
   code: string;
   /** Over a rate limit (429), of the sign-in, the app or a gateway before it. */
@@ -35,7 +38,7 @@ async function problemOf(response: Response): Promise<SignInProblem> {
   return {
     code: body.code ?? unknownCode,
     ...(reasons ? { reasons } : {}),
-    ...(response.status === 429
+    ...(response.status === httpTooManyRequests
       ? { isRateLimited: true, retryAfterSeconds: retryAfterSeconds(response) }
       : {}),
   };
@@ -58,7 +61,7 @@ export async function request<T>(url: string, body?: object): Promise<Answer<T>>
     if (!response.ok) {
       return { problem: await problemOf(response) };
     }
-    return { value: (response.status === 204 ? undefined : await response.json()) as T };
+    return { value: (response.status === httpNoContent ? undefined : await response.json()) as T };
   } catch {
     return { problem: { code: unknownCode } }; // no connection, or an answer that is not the server's
   }

@@ -1,8 +1,11 @@
 import type { BffUserResponse } from '@moderato-dev/shell';
 import { http, HttpResponse } from 'msw';
 
-const items = Array.from({ length: 42 }, (_, i) => ({
-  id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
+const itemCount = 42;
+const guidTailLength = 12;
+
+const items = Array.from({ length: itemCount }, (_, i) => ({
+  id: `00000000-0000-4000-8000-${String(i + 1).padStart(guidTailLength, '0')}`,
   name: `Demo item ${String(i + 1)}`,
   version: 1,
 }));

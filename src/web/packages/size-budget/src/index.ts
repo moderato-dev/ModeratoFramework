@@ -2,6 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+const maxGzipLevel = 9;
+const bytesPerKb = 1024;
+
 /**
  * `size-budget.json`. A limit is for the sum of the matched files, with `each` for every file, with `together` for the
  * files gzipped as one (a library with one file per component), with `initial` for what an HTML page loads first:
@@ -103,7 +106,7 @@ export function checkBudget(cwd: string): BudgetResult {
           : contents;
       const sizes = measured.map(({ file, content }) => ({
         file,
-        kb: gzipSync(content, { level: 9 }).length / 1024,
+        kb: gzipSync(content, { level: maxGzipLevel }).length / bytesPerKb,
       }));
       const gzipKb = each
         ? Math.max(0, ...sizes.map((s) => s.kb))

@@ -39,6 +39,16 @@ export interface ModeratoConfigOptions {
   ignores?: string[];
 }
 
+/** Numbers allowed without a name; every other number is a named constant (`const MAX_ROWS = 50`). */
+const magicNumbers = {
+  ignore: [-1, 0, 1, 2],
+  ignoreArrayIndexes: true,
+  ignoreEnums: true,
+  ignoreNumericLiteralTypes: true,
+  ignoreReadonlyClassProperties: true,
+  ignoreTypeIndexes: true,
+};
+
 /** The Moderato flat config for one package. */
 export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
   const { tsconfigRootDir, role, typeChecked = true } = options;
@@ -77,6 +87,7 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
       files: tsFiles,
       rules: {
         '@typescript-eslint/consistent-type-imports': 'error',
+        '@typescript-eslint/no-magic-numbers': ['error', magicNumbers],
         ...(typeChecked
           ? {
               '@typescript-eslint/restrict-template-expressions': [
@@ -113,7 +124,10 @@ export function moderato(options: ModeratoConfigOptions): Linter.Config[] {
 
   configs.push({
     files: testAndStoryFiles,
-    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-magic-numbers': 'off',
+    },
   });
   configs.push(
     prettier,
