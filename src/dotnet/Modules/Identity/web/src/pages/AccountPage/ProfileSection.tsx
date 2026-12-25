@@ -7,6 +7,7 @@ import {
   bindField,
   canSave,
   schemaValidation,
+  userQueryKey,
 } from '@moderato-dev/shell';
 import {
   Alert,
@@ -47,7 +48,8 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
         },
         { ...ifMatch(account), ...init },
       ),
-    { invalidates: [identityQueries.all()] },
+    // The user of `/bff/user` (language, name) follows the save.
+    { invalidates: [identityQueries.all(), userQueryKey] },
   );
   const form = useForm({
     defaultValues: {
@@ -69,9 +71,9 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
     <Card title={t('account.profile')}>
       <UnsavedChangesGuard form={form} />
       <FormProblem error={save.error} testId="profile-problem" />
-      <form.Subscribe selector={(s) => s.isSubmitSuccessful && s.isDefaultValue}>
-        {(isSaved) =>
-          isSaved ? (
+      <form.Subscribe selector={(s) => s.isDefaultValue}>
+        {(isUnchanged) =>
+          save.isSuccess && isUnchanged ? (
             <Alert tone="success" testId="profile-saved">
               {t('account.saved')}
             </Alert>

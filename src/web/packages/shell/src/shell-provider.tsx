@@ -28,6 +28,7 @@ import {
   validationMismatchLogger,
   type TelemetrySink,
 } from './telemetry.js';
+import { UserLanguage } from './user-language.js';
 import { useLanguage } from './use-language.js';
 
 export interface ShellProviderProps {
@@ -126,6 +127,7 @@ export function ShellProvider({
     <>
       <EnvironmentBanner watch={environment} options={environmentBanner} />
       <NewVersionBanner />
+      {auth && i18n ? <UserLanguage i18n={i18n} /> : null}
       {auth ? <TenantGate noTenantPage={noTenantPage}>{page}</TenantGate> : page}
     </>
   );

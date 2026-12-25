@@ -37,7 +37,7 @@ const sessions = {
   totalPages: 1,
 };
 
-function backend() {
+function backend(refuseSave = false) {
   const calls: { method: string; path: string; ifMatch: string | null; body: unknown }[] = [];
   const fetch = async (request: Request): Promise<Response> => {
     const { pathname } = new URL(request.url);
@@ -52,6 +52,12 @@ function backend() {
       return request.method === 'GET'
         ? Response.json(sessions)
         : new Response(null, { status: 204 });
+    }
+    if (refuseSave && request.method === 'PUT') {
+      return Response.json(
+        { type: 'about:blank', title: 'Precondition Failed', status: 412 },
+        { status: 412, headers: { 'Content-Type': 'application/problem+json' } },
+      );
     }
     if (pathname.endsWith('/account/profile') || request.method === 'PUT') {
       return Response.json(account);
@@ -87,6 +93,34 @@ describe('The own account', () => {
         body: { name: 'Ada Lovelace', fields: { jobTitle: 'Engineer' } },
       });
     });
+  });
+
+  it('says it saved after a saved profile', async () => {
+    render((await renderAt('/my-account', { fetch: backend().fetch })).element);
+
+    const field = await screen.findByTestId('profile-jobTitle');
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Engineer');
+    await userEvent.click(screen.getByTestId('profile-save'));
+
+    expect(await screen.findByTestId('profile-saved')).toBeInTheDocument();
+  });
+
+  it('never says it saved after a refused save, also with the old values back', async () => {
+    const { fetch, calls } = backend(true);
+    render((await renderAt('/my-account', { fetch })).element);
+
+    const field = await screen.findByTestId('profile-jobTitle');
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Engineer');
+    await userEvent.click(screen.getByTestId('profile-save'));
+    await waitFor(() => {
+      expect(calls.some((call) => call.method === 'PUT')).toBe(true);
+    });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Analyst');
+
+    expect(screen.queryByTestId('profile-saved')).not.toBeInTheDocument();
   });
 
   it('signs out everywhere', async () => {
