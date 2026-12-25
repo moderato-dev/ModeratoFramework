@@ -1,5 +1,5 @@
 import type { SidePanelProps } from '@moderato-dev/ui-contracts';
-import { Dialog, SidePanel } from '@moderato-dev/ui-contracts/components';
+import { Dialog, SidePanel, Tree } from '@moderato-dev/ui-contracts/components';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
@@ -39,6 +39,37 @@ function PanelHarness({
   );
 }
 
+const halls = ['Main Hall', 'Studio'].map((name) => ({ id: name, label: name }));
+
+function TreePanelHarness({ isModal }: { isModal: boolean }) {
+  const [hall, setHall] = useState<string>();
+  return (
+    <SidePanel
+      isModal={isModal}
+      isOpen={hall !== undefined}
+      onOpenChange={() => {
+        setHall(undefined);
+      }}
+      title={hall ?? ''}
+      testId="panel"
+      main={
+        <Tree
+          aria-label="Halls"
+          nodes={halls}
+          selectionMode="single"
+          selectedIds={new Set(hall ? [hall] : [])}
+          onSelectionChange={(ids) => {
+            setHall([...ids][0]);
+          }}
+          testId="halls"
+        />
+      }
+    >
+      <input data-testid="field" />
+    </SidePanel>
+  );
+}
+
 const panel = () => screen.queryByTestId('panel');
 
 describe('SidePanel', () => {
@@ -56,6 +87,16 @@ describe('SidePanel', () => {
       expect(panel()).not.toBeInTheDocument();
       await waitFor(() => {
         expect(screen.getByTestId('Studio')).toHaveFocus();
+      });
+    });
+
+    it('gets the focus from a tree item clicked with the mouse, and gives it back', async () => {
+      renderUi(<TreePanelHarness isModal={isModal} />);
+      await userEvent.click(screen.getByTestId('halls-Studio'));
+      expect(panel()).toHaveFocus();
+      await userEvent.click(screen.getByTestId('panel-close'));
+      await waitFor(() => {
+        expect(screen.getByTestId('halls-Studio')).toHaveFocus();
       });
     });
 
@@ -87,6 +128,14 @@ describe('SidePanel', () => {
       expect(screen.getByRole('region', { name: 'Main Hall' })).toBe(panel());
       await userEvent.click(screen.getByTestId('Studio'));
       expect(panel()).toHaveAccessibleName('Studio');
+      expect(screen.getByTestId('Studio')).toHaveFocus();
+    });
+
+    it('gives the focus back to the record chosen last', async () => {
+      renderUi(<PanelHarness />);
+      await userEvent.click(screen.getByTestId('Main Hall'));
+      await userEvent.click(screen.getByTestId('Studio'));
+      await userEvent.click(screen.getByTestId('panel-close'));
       expect(screen.getByTestId('Studio')).toHaveFocus();
     });
 

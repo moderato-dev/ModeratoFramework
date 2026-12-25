@@ -12,6 +12,7 @@ import {
 import { cx } from '../../shared/shared.js';
 import styles from '../data.module.css';
 import { checkedRows, indexTree, selectionAfter } from './tree-selection.js';
+import { useAfterMousePress } from './useAfterMousePress.js';
 import { PartIdsContext, TreeRow } from './TreeRow.js';
 
 const nothing: ReadonlySet<string> = new Set();
@@ -42,11 +43,14 @@ export function Tree({
       isMultiple ? checkedRows(tree, selectedIds) : { checkedIds: selectedIds, partIds: nothing },
     [isMultiple, tree, selectedIds],
   );
+  const { onPointerDownCapture, afterPress } = useAfterMousePress();
   const onSelection = (keys: Selection): void => {
     const next = keys === 'all' ? keys : idsOf(keys);
-    onSelectionChange?.(
-      isMultiple || next === 'all' ? selectionAfter(tree, selectedIds, checkedIds, next) : next,
-    );
+    afterPress(() => {
+      onSelectionChange?.(
+        isMultiple || next === 'all' ? selectionAfter(tree, selectedIds, checkedIds, next) : next,
+      );
+    });
   };
   const renderItem = (node: TreeNode) => (
     <TreeItem
@@ -86,6 +90,7 @@ export function Tree({
         selectionMode={selectionMode}
         selectedKeys={checkedIds}
         onSelectionChange={onSelection}
+        onPointerDownCapture={onPointerDownCapture}
         disallowEmptySelection={selectionMode === 'single'}
         escapeKeyBehavior="none"
         disabledKeys={tree.disabledIds}

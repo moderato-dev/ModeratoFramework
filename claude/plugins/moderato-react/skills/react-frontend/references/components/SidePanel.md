@@ -40,7 +40,7 @@ import { SidePanel } from '@moderato-dev/ui-contracts/components';
 - Not modal: `main` and the panel are side by side and both stay usable; on a narrow screen the panel comes below.
 - Modal: `main` is dimmed and a click outside the panel closes it.
 - Controlled: Escape, the close button and a click outside only call `onOpenChange(false)`.
-- The focus goes into the panel when the user opens it and returns to where it was on closing. A not modal panel that is open from the start (a deep link) leaves the focus alone.
+- The focus goes into the panel when the user opens it and returns on closing to where it was, or to the record chosen last. A not modal panel that is open from the start (a deep link) leaves the focus alone.
 
 ## Props
 
