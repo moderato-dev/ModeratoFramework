@@ -73,6 +73,267 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   body: JSON.stringify(body),
 });
 
+export const getGetOwnAccountUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account`
+}
+
+/**
+ * @summary The profile and the ways to sign in of the signed-in user.
+ */
+export const getOwnAccount = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnAccountResponse> => {
+
+  return apiFetch<OwnAccountResponse>(getGetOwnAccountUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadOwnAccountUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account`
+}
+
+/**
+ * @summary The profile and the ways to sign in of the signed-in user.
+ */
+export const headOwnAccount = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnAccountResponse> => {
+
+  return apiFetch<OwnAccountResponse>(getHeadOwnAccountUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getSaveOwnProfileUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/profile`
+}
+
+/**
+ * @summary Changes the profile of the signed-in user (If-Match required).
+ */
+export const saveOwnProfile = async (saveOwnProfileRequest: SaveOwnProfileRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OwnAccountResponse> => {
+
+  return apiFetch<OwnAccountResponse>(getSaveOwnProfileUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', saveOwnProfileRequest, options?.headers)
+  }
+);}
+
+
+export const getChangeOwnPasswordUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/password`
+}
+
+/**
+ * @summary Changes the password of the signed-in user, which ends every session, also this one.
+ */
+export const changeOwnPassword = async (changeOwnPasswordRequest: ChangeOwnPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getChangeOwnPasswordUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', changeOwnPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getListOwnSessionsUrl = (params?: ListOwnSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/account/sessions?${stringifiedParams}` : `/api/moderato/identity/account/sessions`
+}
+
+/**
+ * @summary Lists the own sign-ins, the last one first, and which sessions are open.
+ */
+export const listOwnSessions = async (params?: ListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
+
+  return apiFetch<PagedResultOfUserSessionItem>(getListOwnSessionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListOwnSessionsUrl = (params?: HeadListOwnSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/account/sessions?${stringifiedParams}` : `/api/moderato/identity/account/sessions`
+}
+
+/**
+ * @summary Lists the own sign-ins, the last one first, and which sessions are open.
+ */
+export const headListOwnSessions = async (params?: HeadListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
+
+  return apiFetch<PagedResultOfUserSessionItem>(getHeadListOwnSessionsUrl(params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getEndOwnSessionsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/sessions`
+}
+
+/**
+ * @summary Signs the user out everywhere, this session included.
+ */
+export const endOwnSessions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getEndOwnSessionsUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getEndOwnSessionUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/account/sessions/${encodeURIComponent(String(sessionId))}`
+}
+
+/**
+ * @summary Ends one own session.
+ */
+export const endOwnSession = async (sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getEndOwnSessionUrl(sessionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getDownloadOwnAvatarUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/avatar`
+}
+
+/**
+ * @summary The avatar of the signed-in user.
+ */
+export const downloadOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getDownloadOwnAvatarUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getSetOwnAvatarUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/avatar`
+}
+
+/**
+ * @summary Uses an uploaded image as avatar of the signed-in user.
+ */
+export const setOwnAvatar = async (setOwnAvatarRequest: SetOwnAvatarRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getSetOwnAvatarUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', setOwnAvatarRequest, options?.headers)
+  }
+);}
+
+
+export const getRemoveOwnAvatarUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/avatar`
+}
+
+/**
+ * @summary Removes the avatar of the signed-in user.
+ */
+export const removeOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveOwnAvatarUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
 export const getSearchUsersUrl = () => {
 
 
@@ -1078,267 +1339,6 @@ export const copyRole = async (role: string,
   {
     ...options,
     ...jsonRequestOptions('POST', copyRoleRequest, options?.headers)
-  }
-);}
-
-
-export const getGetOwnAccountUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account`
-}
-
-/**
- * @summary The profile and the ways to sign in of the signed-in user.
- */
-export const getOwnAccount = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnAccountResponse> => {
-
-  return apiFetch<OwnAccountResponse>(getGetOwnAccountUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getHeadOwnAccountUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account`
-}
-
-/**
- * @summary The profile and the ways to sign in of the signed-in user.
- */
-export const headOwnAccount = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnAccountResponse> => {
-
-  return apiFetch<OwnAccountResponse>(getHeadOwnAccountUrl(),
-  {
-    ...options,
-    method: 'HEAD'
-
-
-  }
-);}
-
-
-export const getSaveOwnProfileUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account/profile`
-}
-
-/**
- * @summary Changes the profile of the signed-in user (If-Match required).
- */
-export const saveOwnProfile = async (saveOwnProfileRequest: SaveOwnProfileRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OwnAccountResponse> => {
-
-  return apiFetch<OwnAccountResponse>(getSaveOwnProfileUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', saveOwnProfileRequest, options?.headers)
-  }
-);}
-
-
-export const getChangeOwnPasswordUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account/password`
-}
-
-/**
- * @summary Changes the password of the signed-in user, which ends every session, also this one.
- */
-export const changeOwnPassword = async (changeOwnPasswordRequest: ChangeOwnPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getChangeOwnPasswordUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', changeOwnPasswordRequest, options?.headers)
-  }
-);}
-
-
-export const getListOwnSessionsUrl = (params?: ListOwnSessionsParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/moderato/identity/account/sessions?${stringifiedParams}` : `/api/moderato/identity/account/sessions`
-}
-
-/**
- * @summary Lists the own sign-ins, the last one first, and which sessions are open.
- */
-export const listOwnSessions = async (params?: ListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
-
-  return apiFetch<PagedResultOfUserSessionItem>(getListOwnSessionsUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getHeadListOwnSessionsUrl = (params?: HeadListOwnSessionsParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/moderato/identity/account/sessions?${stringifiedParams}` : `/api/moderato/identity/account/sessions`
-}
-
-/**
- * @summary Lists the own sign-ins, the last one first, and which sessions are open.
- */
-export const headListOwnSessions = async (params?: HeadListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
-
-  return apiFetch<PagedResultOfUserSessionItem>(getHeadListOwnSessionsUrl(params),
-  {
-    ...options,
-    method: 'HEAD'
-
-
-  }
-);}
-
-
-export const getEndOwnSessionsUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account/sessions`
-}
-
-/**
- * @summary Signs the user out everywhere, this session included.
- */
-export const endOwnSessions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
-
-  return apiFetch<void>(getEndOwnSessionsUrl(),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
-export const getEndOwnSessionUrl = (sessionId: string,) => {
-
-
-
-
-  return `/api/moderato/identity/account/sessions/${encodeURIComponent(String(sessionId))}`
-}
-
-/**
- * @summary Ends one own session.
- */
-export const endOwnSession = async (sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
-
-  return apiFetch<void>(getEndOwnSessionUrl(sessionId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-);}
-
-
-export const getDownloadOwnAvatarUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account/avatar`
-}
-
-/**
- * @summary The avatar of the signed-in user.
- */
-export const downloadOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
-
-  return apiFetch<Blob>(getDownloadOwnAvatarUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getSetOwnAvatarUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account/avatar`
-}
-
-/**
- * @summary Uses an uploaded image as avatar of the signed-in user.
- */
-export const setOwnAvatar = async (setOwnAvatarRequest: SetOwnAvatarRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getSetOwnAvatarUrl(),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', setOwnAvatarRequest, options?.headers)
-  }
-);}
-
-
-export const getRemoveOwnAvatarUrl = () => {
-
-
-
-
-  return `/api/moderato/identity/account/avatar`
-}
-
-/**
- * @summary Removes the avatar of the signed-in user.
- */
-export const removeOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
-
-  return apiFetch<unknown>(getRemoveOwnAvatarUrl(),
-  {
-    ...options,
-    method: 'DELETE'
-
-
   }
 );}
 

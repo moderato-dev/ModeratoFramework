@@ -70,6 +70,10 @@ export interface IdentityMessages {
   'account.name': NoParameters;
   /** Enter a name. */
   'account.nameRequired': NoParameters;
+  /** Enter “{label}”. */
+  'account.fieldRequired': { label: string | number | boolean | null };
+  /** Too long: use at most {max} characters. */
+  'account.tooLong': { max: string | number | boolean | null };
   /** Your sign-in provider manages this. */
   'account.fromProvider': NoParameters;
   /** Email */

@@ -15,7 +15,7 @@ const account = {
     { key: 'jobTitle', label: 'Job title', maxLength: 20, isRequired: true, value: 'Analyst' },
   ],
   hasAvatars: false,
-  logins: [{ scheme: 'oidc', name: 'Contoso' }],
+  logins: [{ scheme: 'Moderato.Bff.OpenIdConnect', issuer: 'https://login.contoso.test' }],
   password: { minLength: 8 },
   version: 3,
 };
@@ -28,7 +28,7 @@ const sessions = {
       signedInAt: '2026-12-01T10:00:00Z',
       lastSeenAt: '2026-12-01T10:00:00Z',
       isOpen: true,
-      userAgent: 'Firefox',
+      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0 Safari/537.36',
     },
   ],
   page: 1,
@@ -37,7 +37,7 @@ const sessions = {
   totalPages: 1,
 };
 
-function backend(refuseSave = false) {
+function backend(refuseSave = false, fieldErrors?: Record<string, string[]>) {
   const calls: { method: string; path: string; ifMatch: string | null; body: unknown }[] = [];
   const fetch = async (request: Request): Promise<Response> => {
     const { pathname } = new URL(request.url);
@@ -48,6 +48,12 @@ function backend(refuseSave = false) {
       ifMatch: request.headers.get('If-Match'),
       body: text ? (JSON.parse(text) as unknown) : null,
     });
+    if (fieldErrors && request.method !== 'GET') {
+      return Response.json(
+        { title: 'Validation', status: 400, errors: fieldErrors },
+        { status: 400, headers: { 'Content-Type': 'application/problem+json' } },
+      );
+    }
     if (pathname.endsWith('/account/sessions')) {
       return request.method === 'GET'
         ? Response.json(sessions)
@@ -74,8 +80,10 @@ describe('The own account', () => {
     expect(await screen.findByTestId('profile-name')).toHaveValue('Ada Lovelace');
     expect(screen.getByTestId('profile-jobTitle')).toHaveValue('Analyst');
     expect(screen.getByTestId('profile-email')).toHaveValue('ada@example.test');
-    expect(screen.getByTestId('logins')).toHaveTextContent('Contoso');
-    expect(await screen.findByTestId('sessions')).toHaveTextContent('Firefox');
+    expect(screen.getByTestId('logins')).toHaveTextContent(
+      'Identity providerhttps://login.contoso.test',
+    );
+    expect(await screen.findByTestId('sessions')).toHaveTextContent('Chrome, Linux');
   });
 
   it('saves a changed profile with the version it read', async () => {
@@ -121,6 +129,50 @@ describe('The own account', () => {
     await userEvent.type(field, 'Analyst');
 
     expect(screen.queryByTestId('profile-saved')).not.toBeInTheDocument();
+  });
+
+  it('says at an empty required field of the app what is wrong, without a save', async () => {
+    const { fetch, calls } = backend();
+    render((await renderAt('/my-account', { fetch })).element);
+
+    await userEvent.clear(await screen.findByTestId('profile-jobTitle'));
+    await userEvent.click(screen.getByTestId('profile-save'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-jobTitle')).toHaveAccessibleDescription(
+        'Enter “Job title”.',
+      );
+    });
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
+  });
+
+  it('shows the reason of the server at a field of the app', async () => {
+    const { fetch } = backend(false, { 'Fields.jobTitle': ['Not a known job.'] });
+    render((await renderAt('/my-account', { fetch })).element);
+
+    await userEvent.type(await screen.findByTestId('profile-jobTitle'), 's');
+    await userEvent.click(screen.getByTestId('profile-save'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('profile-jobTitle')).toHaveAccessibleDescription(
+        'Not a known job.',
+      );
+    });
+  });
+
+  it('says at the current password that it is wrong', async () => {
+    const { fetch } = backend(false, { CurrentPassword: ['This is not your current password.'] });
+    render((await renderAt('/my-account', { fetch })).element);
+
+    await userEvent.type(await screen.findByTestId('password-current'), 'wrong');
+    await userEvent.type(screen.getByTestId('password-new'), 'Battery-staple-2');
+    await userEvent.click(screen.getByTestId('password-save'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('password-current')).toHaveAccessibleDescription(
+        'This is not your current password.',
+      );
+    });
   });
 
   it('signs out everywhere', async () => {

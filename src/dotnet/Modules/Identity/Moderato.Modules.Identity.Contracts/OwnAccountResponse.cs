@@ -99,6 +99,10 @@ public sealed record OwnLogin
     /// <example>oidc</example>
     public required string Scheme { get; init; }
 
+    /// <summary>The identity provider, when the scheme knows several.</summary>
+    /// <example>https://login.example.com</example>
+    public string? Issuer { get; init; }
+
     /// <summary>The name of the provider, if it has one.</summary>
     /// <example>Contoso</example>
     public string? Name { get; init; }

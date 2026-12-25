@@ -61,7 +61,7 @@ export function PasswordSection({ rules }: { rules: OwnPasswordRules }) {
                   autoComplete="current-password"
                   isRequired
                   testId="password-current"
-                  {...bindField<string>(field)}
+                  {...bindField<string>(field, change.error)}
                 />
               )}
             </form.Field>
@@ -72,12 +72,13 @@ export function PasswordSection({ rules }: { rules: OwnPasswordRules }) {
                   type="password"
                   autoComplete="new-password"
                   isRequired
+                  testId="password-new"
                   description={t('account.passwordHint', { count: rules.minLength })}
-                  {...bindField<string>(field)}
+                  {...bindField<string>(field, change.error)}
                 />
               )}
             </form.Field>
-            <Button type="submit" isDisabled={!canSave(form)}>
+            <Button type="submit" testId="password-save" isDisabled={!canSave(form)}>
               {t('account.changePassword')}
             </Button>
           </Form>

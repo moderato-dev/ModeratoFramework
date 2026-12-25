@@ -1,4 +1,3 @@
-import { ifMatch, useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import {
   FormErrorSummary,
@@ -7,7 +6,6 @@ import {
   bindField,
   canSave,
   schemaValidation,
-  userQueryKey,
 } from '@moderato-dev/shell';
 import {
   Alert,
@@ -18,47 +16,24 @@ import {
   TextField,
 } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
-import {
-  identityQueries,
-  saveOwnProfile,
-  type OwnAccountResponse,
-} from '../../api/generated/identity/index.js';
-import { CustomFields } from './CustomFields.js';
+import type { OwnAccountResponse } from '../../api/generated/identity/index.js';
+import { languageName } from '../../lib/languageName.js';
+import { CustomField } from './CustomField.js';
 import { nameLength, profileSchema } from './profileSchema.js';
+import { useSaveProfile, type ProfileValues } from './useSaveProfile.js';
 
 /** Name, e-mail (read-only, with its verified mark), language, time zone and the fields of the app. */
 export function ProfileSection({ account }: { account: OwnAccountResponse }) {
   const { t } = useTranslation('identity');
-  const save = useApiMutation(
-    (
-      values: {
-        name: string;
-        language: string | null;
-        timeZone: string;
-        fields: Record<string, string>;
-      },
-      init,
-    ) =>
-      saveOwnProfile(
-        {
-          name: values.name,
-          language: values.language,
-          timeZone: values.timeZone || null,
-          fields: values.fields,
-        },
-        { ...ifMatch(account), ...init },
-      ),
-    // The user of `/bff/user` (language, name) follows the save.
-    { invalidates: [identityQueries.all(), userQueryKey] },
-  );
+  const save = useSaveProfile(account);
   const form = useForm({
     defaultValues: {
       name: account.name,
       language: account.language ?? null,
       timeZone: account.timeZone ?? '',
       fields: Object.fromEntries(account.fields.map((field) => [field.key, field.value ?? ''])),
-    },
-    ...schemaValidation(profileSchema(t)),
+    } satisfies ProfileValues,
+    ...schemaValidation(profileSchema(t, account.fields)),
     onSubmit: ({ value, formApi }) => {
       save.mutate(value, {
         onSuccess: () => {
@@ -96,7 +71,7 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
                   maxLength={nameLength}
                   isReadOnly={account.isNameReadOnly}
                   description={account.isNameReadOnly ? t('account.fromProvider') : undefined}
-                  {...bindField<string>(field)}
+                  {...bindField<string>(field, save.error)}
                 />
               )}
             </form.Field>
@@ -115,8 +90,11 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
               {(field) => (
                 <Select
                   label={t('account.language')}
-                  options={account.languages.map((value) => ({ value, label: value }))}
-                  {...bindField<string | null>(field)}
+                  options={account.languages.map((value) => ({
+                    value,
+                    label: languageName(value),
+                  }))}
+                  {...bindField<string | null>(field, save.error)}
                 />
               )}
             </form.Field>
@@ -125,18 +103,15 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
                 <TextField
                   label={t('account.timeZone')}
                   placeholder="Europe/Brussels"
-                  {...bindField<string>(field)}
+                  {...bindField<string>(field, save.error)}
                 />
               )}
             </form.Field>
-            <form.Field name="fields">
-              {(field) => (
-                <CustomFields
-                  fields={account.fields}
-                  {...bindField<Record<string, string>>(field)}
-                />
-              )}
-            </form.Field>
+            {account.fields.map((custom) => (
+              <form.Field key={custom.key} name={`fields.${custom.key}`}>
+                {(field) => <CustomField custom={custom} field={field} problem={save.error} />}
+              </form.Field>
+            ))}
             <Button type="submit" testId="profile-save" isDisabled={!canSave(form)}>
               {t('account.save')}
             </Button>

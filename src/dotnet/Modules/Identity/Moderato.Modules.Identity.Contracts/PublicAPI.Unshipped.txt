@@ -169,6 +169,8 @@ Moderato.Modules.Identity.Contracts.OwnAvatar.Size.init -> void
 Moderato.Modules.Identity.Contracts.OwnLogin
 Moderato.Modules.Identity.Contracts.OwnLogin.<Clone>$() -> Moderato.Modules.Identity.Contracts.OwnLogin!
 Moderato.Modules.Identity.Contracts.OwnLogin.Equals(Moderato.Modules.Identity.Contracts.OwnLogin? other) -> bool
+Moderato.Modules.Identity.Contracts.OwnLogin.Issuer.get -> string?
+Moderato.Modules.Identity.Contracts.OwnLogin.Issuer.init -> void
 Moderato.Modules.Identity.Contracts.OwnLogin.Name.get -> string?
 Moderato.Modules.Identity.Contracts.OwnLogin.Name.init -> void
 Moderato.Modules.Identity.Contracts.OwnLogin.OwnLogin() -> void

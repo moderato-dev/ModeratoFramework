@@ -2,7 +2,14 @@ import { defineFeature, type AdminPart } from '@moderato-dev/shell';
 import { getUserAccess } from './api/generated/identity/index.js';
 import { usersPermissions } from './lib/usersPermissions.js';
 import { rolesPermissions } from './lib/rolesPermissions.js';
-import { accountRoute, newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
+import {
+  accountRoute,
+  newRoleRoute,
+  roleRoute,
+  rolesRoute,
+  userRoute,
+  usersRoute,
+} from './routes.js';
 
 export { identityMessages } from './i18n.js';
 
