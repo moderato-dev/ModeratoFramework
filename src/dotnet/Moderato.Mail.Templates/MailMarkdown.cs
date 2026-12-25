@@ -27,7 +27,7 @@ internal static class MailMarkdown
         return (Styled(html, style), PlainText.Of(document));
     }
 
-    // Throws MailTextException:Nested deeper than the limit of Markdig.
+    // Throws MailTextException: nested deeper than the limit of Markdig.
     public static (MarkdownDocument Document, string Html) Render(
         string markdown,
         MarkdownPipeline pipeline,
