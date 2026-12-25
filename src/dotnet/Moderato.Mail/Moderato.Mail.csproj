@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and the mail module: sending queued mails: rendering, languages, sender profiles, throttling and the provider port (ADR-0070).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Mail.Abstractions/Moderato.Mail.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Moderato.Mail.Tests" />
+    <InternalsVisibleTo Include="Moderato.Mail.Messaging.Tests" />
+    <InternalsVisibleTo Include="Moderato.Modules.Mail.Tests" />
+  </ItemGroup>
+</Project>

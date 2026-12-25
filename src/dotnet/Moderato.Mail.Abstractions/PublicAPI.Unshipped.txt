@@ -1,0 +1,248 @@
+#nullable enable
+Moderato.Mail.Abstractions.IMail
+Moderato.Mail.Abstractions.IMail.To(Moderato.Mail.Abstractions.MailRecipient! recipient) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.IMailRecipientLanguage
+Moderato.Mail.Abstractions.IMailRecipientLanguage.GetLanguageAsync(Moderato.Mail.Abstractions.MailRecipient! recipient, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string?>!
+Moderato.Mail.Abstractions.IMailRecipientLanguage.RecipientKind.get -> string!
+Moderato.Mail.Abstractions.IMailStager
+Moderato.Mail.Abstractions.IMailStager.Stage(Moderato.Mail.Abstractions.QueuedMail! mail, Moderato.Mail.Abstractions.MailKind kind, System.Type! templateType) -> void
+Moderato.Mail.Abstractions.IMailTemplate
+Moderato.Mail.Abstractions.IMailTemplate.Language.get -> string?
+Moderato.Mail.Abstractions.IMailTemplate.Render(Moderato.Mail.Abstractions.MailContext! context) -> Moderato.Mail.Abstractions.MailContent!
+Moderato.Mail.Abstractions.IMailTemplate<TSelf>
+Moderato.Mail.Abstractions.IMailTemplate<TSelf>.Description.get -> string!
+Moderato.Mail.Abstractions.IMailTemplate<TSelf>.Kind.get -> Moderato.Mail.Abstractions.MailKind
+Moderato.Mail.Abstractions.IMailTemplate<TSelf>.LatestSendTime.get -> System.TimeSpan?
+Moderato.Mail.Abstractions.IMailTemplate<TSelf>.Name.get -> string!
+Moderato.Mail.Abstractions.IMailTenantSource
+Moderato.Mail.Abstractions.IMailTenantSource.GetAsync(System.Guid tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.MailTenant?>!
+Moderato.Mail.Abstractions.IMailTransport
+Moderato.Mail.Abstractions.IMailTransport.Provider.get -> string!
+Moderato.Mail.Abstractions.IMailTransport.SendAsync(Moderato.Mail.Abstractions.OutgoingMail! mail, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Mail.Abstractions.MailApp
+Moderato.Mail.Abstractions.MailApp.<Clone>$() -> Moderato.Mail.Abstractions.MailApp!
+Moderato.Mail.Abstractions.MailApp.Deconstruct(out string! Name, out System.Uri! Url) -> void
+Moderato.Mail.Abstractions.MailApp.Equals(Moderato.Mail.Abstractions.MailApp? other) -> bool
+Moderato.Mail.Abstractions.MailApp.MailApp(string! Name, System.Uri! Url) -> void
+Moderato.Mail.Abstractions.MailApp.Name.get -> string!
+Moderato.Mail.Abstractions.MailApp.Name.init -> void
+Moderato.Mail.Abstractions.MailApp.Url.get -> System.Uri!
+Moderato.Mail.Abstractions.MailApp.Url.init -> void
+Moderato.Mail.Abstractions.MailBuilder
+Moderato.Mail.Abstractions.MailBuilder.From(Moderato.Mail.Abstractions.MailSender! sender) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.MailBuilder.InLanguage(string! language) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.MailBuilder.MailBuilder(Moderato.Mail.Abstractions.IMailStager! queue, System.TimeProvider! time, System.Guid? tenantId, Moderato.Mail.Abstractions.MailRecipient! recipient) -> void
+Moderato.Mail.Abstractions.MailBuilder.Queue() -> void
+Moderato.Mail.Abstractions.MailBuilder.UseTemplate<TTemplate>(TTemplate! model) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.MailContent
+Moderato.Mail.Abstractions.MailContent.<Clone>$() -> Moderato.Mail.Abstractions.MailContent!
+Moderato.Mail.Abstractions.MailContent.Equals(Moderato.Mail.Abstractions.MailContent? other) -> bool
+Moderato.Mail.Abstractions.MailContent.Html.get -> string?
+Moderato.Mail.Abstractions.MailContent.MailContent(string! subject, string! text, string? html = null) -> void
+Moderato.Mail.Abstractions.MailContent.Subject.get -> string!
+Moderato.Mail.Abstractions.MailContent.Text.get -> string!
+Moderato.Mail.Abstractions.MailContext
+Moderato.Mail.Abstractions.MailContext.<Clone>$() -> Moderato.Mail.Abstractions.MailContext!
+Moderato.Mail.Abstractions.MailContext.App.get -> Moderato.Mail.Abstractions.MailApp!
+Moderato.Mail.Abstractions.MailContext.App.init -> void
+Moderato.Mail.Abstractions.MailContext.Deconstruct(out Moderato.Mail.Abstractions.MailApp! App, out Moderato.Mail.Abstractions.MailTenant? Tenant, out Moderato.Mail.Abstractions.MailRecipientContext! Recipient, out Moderato.Mail.Abstractions.MailLinks! Links, out System.DateTimeOffset SendDate, out Moderato.Mail.Abstractions.MailSenderContext! Sender) -> void
+Moderato.Mail.Abstractions.MailContext.Equals(Moderato.Mail.Abstractions.MailContext? other) -> bool
+Moderato.Mail.Abstractions.MailContext.Links.get -> Moderato.Mail.Abstractions.MailLinks!
+Moderato.Mail.Abstractions.MailContext.Links.init -> void
+Moderato.Mail.Abstractions.MailContext.MailContext(Moderato.Mail.Abstractions.MailApp! App, Moderato.Mail.Abstractions.MailTenant? Tenant, Moderato.Mail.Abstractions.MailRecipientContext! Recipient, Moderato.Mail.Abstractions.MailLinks! Links, System.DateTimeOffset SendDate, Moderato.Mail.Abstractions.MailSenderContext! Sender) -> void
+Moderato.Mail.Abstractions.MailContext.Recipient.get -> Moderato.Mail.Abstractions.MailRecipientContext!
+Moderato.Mail.Abstractions.MailContext.Recipient.init -> void
+Moderato.Mail.Abstractions.MailContext.SendDate.get -> System.DateTimeOffset
+Moderato.Mail.Abstractions.MailContext.SendDate.init -> void
+Moderato.Mail.Abstractions.MailContext.Sender.get -> Moderato.Mail.Abstractions.MailSenderContext!
+Moderato.Mail.Abstractions.MailContext.Sender.init -> void
+Moderato.Mail.Abstractions.MailContext.Tenant.get -> Moderato.Mail.Abstractions.MailTenant?
+Moderato.Mail.Abstractions.MailContext.Tenant.init -> void
+Moderato.Mail.Abstractions.MailKind
+Moderato.Mail.Abstractions.MailKind.Notification = 1 -> Moderato.Mail.Abstractions.MailKind
+Moderato.Mail.Abstractions.MailKind.Transactional = 0 -> Moderato.Mail.Abstractions.MailKind
+Moderato.Mail.Abstractions.MailLinks
+Moderato.Mail.Abstractions.MailLinks.<Clone>$() -> Moderato.Mail.Abstractions.MailLinks!
+Moderato.Mail.Abstractions.MailLinks.Account.get -> System.Uri!
+Moderato.Mail.Abstractions.MailLinks.Account.init -> void
+Moderato.Mail.Abstractions.MailLinks.Deconstruct(out System.Uri! SignIn, out System.Uri! Account, out System.Uri! NotificationPreferences) -> void
+Moderato.Mail.Abstractions.MailLinks.Equals(Moderato.Mail.Abstractions.MailLinks? other) -> bool
+Moderato.Mail.Abstractions.MailLinks.MailLinks(System.Uri! SignIn, System.Uri! Account, System.Uri! NotificationPreferences) -> void
+Moderato.Mail.Abstractions.MailLinks.NotificationPreferences.get -> System.Uri!
+Moderato.Mail.Abstractions.MailLinks.NotificationPreferences.init -> void
+Moderato.Mail.Abstractions.MailLinks.SignIn.get -> System.Uri!
+Moderato.Mail.Abstractions.MailLinks.SignIn.init -> void
+Moderato.Mail.Abstractions.MailRecipient
+Moderato.Mail.Abstractions.MailRecipient.<Clone>$() -> Moderato.Mail.Abstractions.MailRecipient!
+Moderato.Mail.Abstractions.MailRecipient.Address.get -> string!
+Moderato.Mail.Abstractions.MailRecipient.Address.init -> void
+Moderato.Mail.Abstractions.MailRecipient.Deconstruct(out string! Kind, out string! Id, out string! Address) -> void
+Moderato.Mail.Abstractions.MailRecipient.DisplayName.get -> string?
+Moderato.Mail.Abstractions.MailRecipient.DisplayName.init -> void
+Moderato.Mail.Abstractions.MailRecipient.Equals(Moderato.Mail.Abstractions.MailRecipient? other) -> bool
+Moderato.Mail.Abstractions.MailRecipient.Id.get -> string!
+Moderato.Mail.Abstractions.MailRecipient.Id.init -> void
+Moderato.Mail.Abstractions.MailRecipient.Kind.get -> string!
+Moderato.Mail.Abstractions.MailRecipient.Kind.init -> void
+Moderato.Mail.Abstractions.MailRecipient.MailRecipient(string! Kind, string! Id, string! Address) -> void
+Moderato.Mail.Abstractions.MailRecipient.TimeZone.get -> string?
+Moderato.Mail.Abstractions.MailRecipient.TimeZone.init -> void
+Moderato.Mail.Abstractions.MailRecipientContext
+Moderato.Mail.Abstractions.MailRecipientContext.<Clone>$() -> Moderato.Mail.Abstractions.MailRecipientContext!
+Moderato.Mail.Abstractions.MailRecipientContext.Deconstruct(out string! DisplayName, out string! Language, out string! TimeZone) -> void
+Moderato.Mail.Abstractions.MailRecipientContext.DisplayName.get -> string!
+Moderato.Mail.Abstractions.MailRecipientContext.DisplayName.init -> void
+Moderato.Mail.Abstractions.MailRecipientContext.Equals(Moderato.Mail.Abstractions.MailRecipientContext? other) -> bool
+Moderato.Mail.Abstractions.MailRecipientContext.Language.get -> string!
+Moderato.Mail.Abstractions.MailRecipientContext.Language.init -> void
+Moderato.Mail.Abstractions.MailRecipientContext.MailRecipientContext(string! DisplayName, string! Language, string! TimeZone) -> void
+Moderato.Mail.Abstractions.MailRecipientContext.TimeZone.get -> string!
+Moderato.Mail.Abstractions.MailRecipientContext.TimeZone.init -> void
+Moderato.Mail.Abstractions.MailSender
+Moderato.Mail.Abstractions.MailSender.<Clone>$() -> Moderato.Mail.Abstractions.MailSender!
+Moderato.Mail.Abstractions.MailSender.Equals(Moderato.Mail.Abstractions.MailSender? other) -> bool
+Moderato.Mail.Abstractions.MailSender.Profile.get -> string!
+Moderato.Mail.Abstractions.MailSender.User.get -> Moderato.Mail.Abstractions.MailRecipient?
+Moderato.Mail.Abstractions.MailSenderContext
+Moderato.Mail.Abstractions.MailSenderContext.<Clone>$() -> Moderato.Mail.Abstractions.MailSenderContext!
+Moderato.Mail.Abstractions.MailSenderContext.Address.get -> string!
+Moderato.Mail.Abstractions.MailSenderContext.Address.init -> void
+Moderato.Mail.Abstractions.MailSenderContext.Deconstruct(out string! Profile, out string? DisplayName, out string! Address) -> void
+Moderato.Mail.Abstractions.MailSenderContext.DisplayName.get -> string?
+Moderato.Mail.Abstractions.MailSenderContext.DisplayName.init -> void
+Moderato.Mail.Abstractions.MailSenderContext.Equals(Moderato.Mail.Abstractions.MailSenderContext? other) -> bool
+Moderato.Mail.Abstractions.MailSenderContext.MailSenderContext(string! Profile, string? DisplayName, string! Address) -> void
+Moderato.Mail.Abstractions.MailSenderContext.Profile.get -> string!
+Moderato.Mail.Abstractions.MailSenderContext.Profile.init -> void
+Moderato.Mail.Abstractions.MailTenant
+Moderato.Mail.Abstractions.MailTenant.<Clone>$() -> Moderato.Mail.Abstractions.MailTenant!
+Moderato.Mail.Abstractions.MailTenant.Branding.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Moderato.Mail.Abstractions.MailTenant.Branding.init -> void
+Moderato.Mail.Abstractions.MailTenant.Deconstruct(out System.Guid Id, out string! Name, out string! Slug) -> void
+Moderato.Mail.Abstractions.MailTenant.Equals(Moderato.Mail.Abstractions.MailTenant? other) -> bool
+Moderato.Mail.Abstractions.MailTenant.Id.get -> System.Guid
+Moderato.Mail.Abstractions.MailTenant.Id.init -> void
+Moderato.Mail.Abstractions.MailTenant.MailTenant(System.Guid Id, string! Name, string! Slug) -> void
+Moderato.Mail.Abstractions.MailTenant.Name.get -> string!
+Moderato.Mail.Abstractions.MailTenant.Name.init -> void
+Moderato.Mail.Abstractions.MailTenant.Slug.get -> string!
+Moderato.Mail.Abstractions.MailTenant.Slug.init -> void
+Moderato.Mail.Abstractions.OutgoingMail
+Moderato.Mail.Abstractions.OutgoingMail.<Clone>$() -> Moderato.Mail.Abstractions.OutgoingMail!
+Moderato.Mail.Abstractions.OutgoingMail.Deconstruct(out string! From, out string! To, out string! Subject, out string! Text) -> void
+Moderato.Mail.Abstractions.OutgoingMail.Equals(Moderato.Mail.Abstractions.OutgoingMail? other) -> bool
+Moderato.Mail.Abstractions.OutgoingMail.From.get -> string!
+Moderato.Mail.Abstractions.OutgoingMail.From.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.FromName.get -> string?
+Moderato.Mail.Abstractions.OutgoingMail.FromName.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.Html.get -> string?
+Moderato.Mail.Abstractions.OutgoingMail.Html.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.OutgoingMail(string! From, string! To, string! Subject, string! Text) -> void
+Moderato.Mail.Abstractions.OutgoingMail.ReplyTo.get -> string?
+Moderato.Mail.Abstractions.OutgoingMail.ReplyTo.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.ReplyToName.get -> string?
+Moderato.Mail.Abstractions.OutgoingMail.ReplyToName.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.Subject.get -> string!
+Moderato.Mail.Abstractions.OutgoingMail.Subject.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.Text.get -> string!
+Moderato.Mail.Abstractions.OutgoingMail.Text.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.To.get -> string!
+Moderato.Mail.Abstractions.OutgoingMail.To.init -> void
+Moderato.Mail.Abstractions.OutgoingMail.ToName.get -> string?
+Moderato.Mail.Abstractions.OutgoingMail.ToName.init -> void
+Moderato.Mail.Abstractions.QueuedMail
+Moderato.Mail.Abstractions.QueuedMail.<Clone>$() -> Moderato.Mail.Abstractions.QueuedMail!
+Moderato.Mail.Abstractions.QueuedMail.Deconstruct(out string! Template, out string! Model, out Moderato.Mail.Abstractions.MailRecipient! Recipient, out Moderato.Mail.Abstractions.MailSender! Sender, out System.DateTimeOffset QueuedAt) -> void
+Moderato.Mail.Abstractions.QueuedMail.Equals(Moderato.Mail.Abstractions.QueuedMail? other) -> bool
+Moderato.Mail.Abstractions.QueuedMail.Language.get -> string?
+Moderato.Mail.Abstractions.QueuedMail.Language.init -> void
+Moderato.Mail.Abstractions.QueuedMail.LatestSendAt.get -> System.DateTimeOffset?
+Moderato.Mail.Abstractions.QueuedMail.LatestSendAt.init -> void
+Moderato.Mail.Abstractions.QueuedMail.Model.get -> string!
+Moderato.Mail.Abstractions.QueuedMail.Model.init -> void
+Moderato.Mail.Abstractions.QueuedMail.QueuedAt.get -> System.DateTimeOffset
+Moderato.Mail.Abstractions.QueuedMail.QueuedAt.init -> void
+Moderato.Mail.Abstractions.QueuedMail.QueuedMail(string! Template, string! Model, Moderato.Mail.Abstractions.MailRecipient! Recipient, Moderato.Mail.Abstractions.MailSender! Sender, System.DateTimeOffset QueuedAt) -> void
+Moderato.Mail.Abstractions.QueuedMail.Recipient.get -> Moderato.Mail.Abstractions.MailRecipient!
+Moderato.Mail.Abstractions.QueuedMail.Recipient.init -> void
+Moderato.Mail.Abstractions.QueuedMail.Sender.get -> Moderato.Mail.Abstractions.MailSender!
+Moderato.Mail.Abstractions.QueuedMail.Sender.init -> void
+Moderato.Mail.Abstractions.QueuedMail.Template.get -> string!
+Moderato.Mail.Abstractions.QueuedMail.Template.init -> void
+Moderato.Mail.Abstractions.QueuedMail.TenantId.get -> System.Guid?
+Moderato.Mail.Abstractions.QueuedMail.TenantId.init -> void
+Moderato.Mail.Abstractions.SenderProfile
+Moderato.Mail.Abstractions.SenderProfile.<Clone>$() -> Moderato.Mail.Abstractions.SenderProfile!
+Moderato.Mail.Abstractions.SenderProfile.Address.get -> string!
+Moderato.Mail.Abstractions.SenderProfile.Address.init -> void
+Moderato.Mail.Abstractions.SenderProfile.Deconstruct(out string! Address) -> void
+Moderato.Mail.Abstractions.SenderProfile.DisplayName.get -> string?
+Moderato.Mail.Abstractions.SenderProfile.DisplayName.init -> void
+Moderato.Mail.Abstractions.SenderProfile.Equals(Moderato.Mail.Abstractions.SenderProfile? other) -> bool
+Moderato.Mail.Abstractions.SenderProfile.ReplyTo.get -> string?
+Moderato.Mail.Abstractions.SenderProfile.ReplyTo.init -> void
+Moderato.Mail.Abstractions.SenderProfile.SenderProfile(string! Address) -> void
+override Moderato.Mail.Abstractions.MailApp.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailApp.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailApp.ToString() -> string!
+override Moderato.Mail.Abstractions.MailContent.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailContent.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailContent.ToString() -> string!
+override Moderato.Mail.Abstractions.MailContext.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailContext.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailContext.ToString() -> string!
+override Moderato.Mail.Abstractions.MailLinks.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailLinks.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailLinks.ToString() -> string!
+override Moderato.Mail.Abstractions.MailRecipient.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailRecipient.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailRecipient.ToString() -> string!
+override Moderato.Mail.Abstractions.MailRecipientContext.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailRecipientContext.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailRecipientContext.ToString() -> string!
+override Moderato.Mail.Abstractions.MailSender.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailSender.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailSender.ToString() -> string!
+override Moderato.Mail.Abstractions.MailSenderContext.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailSenderContext.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailSenderContext.ToString() -> string!
+override Moderato.Mail.Abstractions.MailTenant.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.MailTenant.GetHashCode() -> int
+override Moderato.Mail.Abstractions.MailTenant.ToString() -> string!
+override Moderato.Mail.Abstractions.OutgoingMail.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.OutgoingMail.GetHashCode() -> int
+override Moderato.Mail.Abstractions.OutgoingMail.ToString() -> string!
+override Moderato.Mail.Abstractions.QueuedMail.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.QueuedMail.GetHashCode() -> int
+override Moderato.Mail.Abstractions.QueuedMail.ToString() -> string!
+override Moderato.Mail.Abstractions.SenderProfile.Equals(object? obj) -> bool
+override Moderato.Mail.Abstractions.SenderProfile.GetHashCode() -> int
+override Moderato.Mail.Abstractions.SenderProfile.ToString() -> string!
+static Moderato.Mail.Abstractions.MailApp.operator !=(Moderato.Mail.Abstractions.MailApp? left, Moderato.Mail.Abstractions.MailApp? right) -> bool
+static Moderato.Mail.Abstractions.MailApp.operator ==(Moderato.Mail.Abstractions.MailApp? left, Moderato.Mail.Abstractions.MailApp? right) -> bool
+static Moderato.Mail.Abstractions.MailContent.operator !=(Moderato.Mail.Abstractions.MailContent? left, Moderato.Mail.Abstractions.MailContent? right) -> bool
+static Moderato.Mail.Abstractions.MailContent.operator ==(Moderato.Mail.Abstractions.MailContent? left, Moderato.Mail.Abstractions.MailContent? right) -> bool
+static Moderato.Mail.Abstractions.MailContext.operator !=(Moderato.Mail.Abstractions.MailContext? left, Moderato.Mail.Abstractions.MailContext? right) -> bool
+static Moderato.Mail.Abstractions.MailContext.operator ==(Moderato.Mail.Abstractions.MailContext? left, Moderato.Mail.Abstractions.MailContext? right) -> bool
+static Moderato.Mail.Abstractions.MailLinks.operator !=(Moderato.Mail.Abstractions.MailLinks? left, Moderato.Mail.Abstractions.MailLinks? right) -> bool
+static Moderato.Mail.Abstractions.MailLinks.operator ==(Moderato.Mail.Abstractions.MailLinks? left, Moderato.Mail.Abstractions.MailLinks? right) -> bool
+static Moderato.Mail.Abstractions.MailRecipient.operator !=(Moderato.Mail.Abstractions.MailRecipient? left, Moderato.Mail.Abstractions.MailRecipient? right) -> bool
+static Moderato.Mail.Abstractions.MailRecipient.operator ==(Moderato.Mail.Abstractions.MailRecipient? left, Moderato.Mail.Abstractions.MailRecipient? right) -> bool
+static Moderato.Mail.Abstractions.MailRecipient.User(string! id, string! address, string? displayName = null) -> Moderato.Mail.Abstractions.MailRecipient!
+static Moderato.Mail.Abstractions.MailRecipientContext.operator !=(Moderato.Mail.Abstractions.MailRecipientContext? left, Moderato.Mail.Abstractions.MailRecipientContext? right) -> bool
+static Moderato.Mail.Abstractions.MailRecipientContext.operator ==(Moderato.Mail.Abstractions.MailRecipientContext? left, Moderato.Mail.Abstractions.MailRecipientContext? right) -> bool
+static Moderato.Mail.Abstractions.MailSender.Named(string! name) -> Moderato.Mail.Abstractions.MailSender!
+static Moderato.Mail.Abstractions.MailSender.OnBehalfOf(Moderato.Mail.Abstractions.MailRecipient! user) -> Moderato.Mail.Abstractions.MailSender!
+static Moderato.Mail.Abstractions.MailSender.operator !=(Moderato.Mail.Abstractions.MailSender? left, Moderato.Mail.Abstractions.MailSender? right) -> bool
+static Moderato.Mail.Abstractions.MailSender.operator ==(Moderato.Mail.Abstractions.MailSender? left, Moderato.Mail.Abstractions.MailSender? right) -> bool
+static Moderato.Mail.Abstractions.MailSender.System.get -> Moderato.Mail.Abstractions.MailSender!
+static Moderato.Mail.Abstractions.MailSenderContext.operator !=(Moderato.Mail.Abstractions.MailSenderContext? left, Moderato.Mail.Abstractions.MailSenderContext? right) -> bool
+static Moderato.Mail.Abstractions.MailSenderContext.operator ==(Moderato.Mail.Abstractions.MailSenderContext? left, Moderato.Mail.Abstractions.MailSenderContext? right) -> bool
+static Moderato.Mail.Abstractions.MailTenant.operator !=(Moderato.Mail.Abstractions.MailTenant? left, Moderato.Mail.Abstractions.MailTenant? right) -> bool
+static Moderato.Mail.Abstractions.MailTenant.operator ==(Moderato.Mail.Abstractions.MailTenant? left, Moderato.Mail.Abstractions.MailTenant? right) -> bool
+static Moderato.Mail.Abstractions.OutgoingMail.operator !=(Moderato.Mail.Abstractions.OutgoingMail? left, Moderato.Mail.Abstractions.OutgoingMail? right) -> bool
+static Moderato.Mail.Abstractions.OutgoingMail.operator ==(Moderato.Mail.Abstractions.OutgoingMail? left, Moderato.Mail.Abstractions.OutgoingMail? right) -> bool
+static Moderato.Mail.Abstractions.QueuedMail.operator !=(Moderato.Mail.Abstractions.QueuedMail? left, Moderato.Mail.Abstractions.QueuedMail? right) -> bool
+static Moderato.Mail.Abstractions.QueuedMail.operator ==(Moderato.Mail.Abstractions.QueuedMail? left, Moderato.Mail.Abstractions.QueuedMail? right) -> bool
+static Moderato.Mail.Abstractions.SenderProfile.operator !=(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
+static Moderato.Mail.Abstractions.SenderProfile.operator ==(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool

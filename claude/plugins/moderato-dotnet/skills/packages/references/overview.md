@@ -58,6 +58,7 @@ Handlers see only `.Abstractions`; runtime packages hold the default implementat
 |`Moderato.Files.Abstractions`|`FileUpload`, `IFiles`, `IFileUploads`, file errors: what a module's Application sees; opt-in|
 |`Moderato.Files`|`IFileStorage`: files in configured containers, kept apart per tenant; adapter ports `IBlobStore` and `IFileScanner` (malware); opt-in in the host (ADR-0059)|
 |`Moderato.Files.FileSystem`|File storage in directories (local, one server)|
+|`Moderato.Mail.Abstractions` · `Moderato.Mail`|`IMail` builder, `IMailTemplate`, `MailSender`, `IMailTransport` · sending: current text, language, sender profiles, throttling per tenant and provider; opt-in (ADR-0070)|
 
 ## Level 2: integrations that bind a technology
 Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metadata, module group) and `Moderato.Localization` (translated problems).
@@ -94,6 +95,7 @@ Edge packages that map to HTTP depend on `Moderato.AspNetCore.Endpoints` (metada
 |`Moderato.Modules.Settings` · `.Migrations`|Optional settings module (ADR-0058): platform and tenant values, audited; secrets encrypted in its database (opt-in) · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Identity.Contracts` · `Moderato.Modules.Identity` · `.Migrations`|Identity module (ADR-0062): the app users, logins and roles in ASP.NET Core Identity on EF Core, schema `identity`; users per tenant or one pool; accounts of the BFF's `local` sign-in; publishes app user events · its migrations (for the app's Migrator)|
 |`Moderato.Modules.Files` · `.Migrations`|Central files module (ADR-0059): keeps the file records of the listed modules, cleans up every night · its migrations|
+|`Moderato.Mail.Messaging` · `Moderato.Modules.Mail` · `.Migrations`|Queues mail through a module's outbox, encrypted (Data Protection) · central mail module (ADR-0070): send job with retries, list of failed mails, schema `mail` · its migrations|
 |`Moderato.Modules.Tenants.Contracts` · `Moderato.Modules.Tenants` · `.Migrations`|Tenant module (ADR-0064): `ITenants` and wire types · tenants in the database: create, rename, suspend, release a slug · its migrations (for the app's Migrator)|
 |`Moderato.Modules.AuthorizationServer` · `.KeyVault` · `.Migrations`|The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: applications (`IApplications`) connect as a user of the app, with permission groups; AI products register themselves; `RequireAccessToken()` · its certificates from Azure Key Vault · its migrations (for the app's Migrator)|
 
