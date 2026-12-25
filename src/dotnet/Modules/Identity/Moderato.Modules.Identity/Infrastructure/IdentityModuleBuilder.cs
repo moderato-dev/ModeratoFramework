@@ -24,7 +24,9 @@ public sealed class IdentityModuleBuilder
 
     internal bool HasAdministration => CanManageUsers || Roles is not null;
 
-    internal bool HasModule => HasAdministration || AccountPage is not null;
+    internal bool HasModule => HasAdministration || AccountPage is not null || Features.Count > 0;
+
+    internal List<IdentityModuleFeature> Features { get; } = [];
 
     internal TimeSpan SignInHistoryKeptFor { get; private set; } = TimeSpan.FromDays(90);
 
@@ -76,6 +78,17 @@ public sealed class IdentityModuleBuilder
     public IdentityModuleBuilder ManageUsers()
     {
         CanManageUsers = true;
+        return this;
+    }
+
+    /// <summary>Adds an opt-in feature of its own package (one package per security feature): its services, the
+    /// messaging of the module and its endpoints. Not referenced means not wired.</summary>
+    /// <param name="feature">The feature, e.g. from <c>AddAccountMails()</c>.</param>
+    /// <returns>The same builder.</returns>
+    public IdentityModuleBuilder AddFeature(IdentityModuleFeature feature)
+    {
+        ArgumentNullException.ThrowIfNull(feature);
+        Features.Add(feature);
         return this;
     }
 
