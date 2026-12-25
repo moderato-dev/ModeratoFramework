@@ -47,6 +47,12 @@ internal static class MailMarkdown
         }
     }
 
+    // The links MakeLinksSafe empties.
+    public static IEnumerable<string> RefusedLinks(MarkdownDocument document) =>
+        document.Descendants<LinkInline>().Where(link => !IsSafe(link.Url)).Select(link => link.Url ?? "")
+            .Concat(document.Descendants<AutolinkInline>()
+                .Where(link => !link.IsEmail && !IsSafe(link.Url)).Select(link => link.Url));
+
     private static void MakeLinksSafe(MarkdownDocument document)
     {
         foreach (var link in document.Descendants<LinkInline>())

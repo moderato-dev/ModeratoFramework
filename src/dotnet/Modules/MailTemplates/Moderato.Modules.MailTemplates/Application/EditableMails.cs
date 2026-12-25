@@ -41,7 +41,7 @@ internal sealed class EditableMails(
     public MailTemplateInfo? Find(string mailType, string language, MailTextEditors editor) =>
         Languages.Contains(language) ? VisibleTo(editor).FirstOrDefault(mail => mail.Name == mailType) : null;
 
-    public void Check(MailTextEditing editing, bool hasTenants)
+    public void Check(bool hasTenants)
     {
         if (choices.Editors.Keys.FirstOrDefault(name => !_mails.Value.ContainsKey(name)) is { } unknown)
         {
@@ -69,27 +69,25 @@ internal sealed class EditableMails(
 
             // Throws for a mail type whose sample cannot be made: here, not in front of an admin.
             if (EditorsOf(name) != MailTextEditors.None)
-                editing.Original(name, Languages[0]);
+                catalog.Original(name, Languages[0]);
         }
     }
 }
 
+// No scope, so no database: the build starts the host without a connection string to write the OpenAPI document.
 internal sealed class EditableMailsCheck(
-    IServiceScopeFactory scopes
+    IServiceProvider services
 ) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        using var scope = scopes.CreateScope();
-        if (scope.ServiceProvider.GetService<Moderato.Mail.MailTemplates>() is null)
+        if (services.GetService<Moderato.Mail.MailTemplates>() is null)
         {
             throw new InvalidOperationException(
                 "The mail template module needs the mail module in the same host: add builder.AddMailModule(...).");
         }
 
-        scope.ServiceProvider.GetRequiredService<EditableMails>().Check(
-            scope.ServiceProvider.GetRequiredService<MailTextEditing>(),
-            MailTextScopes.HasTenants(scope.ServiceProvider));
+        services.GetRequiredService<EditableMails>().Check(MailTextScopes.HasTenants(services));
         return Task.CompletedTask;
     }
 

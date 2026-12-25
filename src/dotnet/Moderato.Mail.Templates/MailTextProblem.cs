@@ -20,6 +20,9 @@ public enum MailTextProblemKind
 
     /// <summary>With the data of the mail the text becomes too long, or takes too many steps.</summary>
     TooLong,
+
+    /// <summary>A link that does nothing in a mail: only http, https, mailto and tel are sent.</summary>
+    Link,
 }
 
 /// <summary>One problem in the text of a mail.</summary>

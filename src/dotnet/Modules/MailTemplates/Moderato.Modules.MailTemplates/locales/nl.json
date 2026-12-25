@@ -6,6 +6,7 @@
   "mail-templates.text-unknown-field": "{name} is geen veld van deze mail. Kies er een uit de lijst.",
   "mail-templates.text-not-allowed": "{name} kan niet in de tekst van een mail.",
   "mail-templates.text-html": "Gebruik Markdown, geen HTML: {name}",
+  "mail-templates.text-link": "De link “{name}” werkt niet in een mail. Begin met https://, http://, mailto: of tel:.",
   "mail-templates.text-syntax": "Een veld of tag is niet volledig: {name}",
   "mail-templates.text-too-long": "De mail wordt te lang met deze tekst. Gebruik minder of kortere herhalingen."
 }
