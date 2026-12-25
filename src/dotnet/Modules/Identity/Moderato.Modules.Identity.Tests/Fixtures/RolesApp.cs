@@ -43,6 +43,8 @@ internal sealed class RolesApp(
         IdentityPermissions.UsersRead,
         IdentityPermissions.UsersDisable,
         IdentityPermissions.UsersEnable,
+        IdentityPermissions.UsersEdit,
+        IdentityPermissions.UsersSetOneTimePassword,
         IdentityPermissions.RoleAssignmentsRead,
         IdentityPermissions.RoleAssignmentsAssign,
         IdentityPermissions.RoleAssignmentsRemove,
@@ -283,8 +285,26 @@ internal sealed class RolesApp(
         public Task<HttpResponseMessage> SwitchUserAsync(Guid user, string action) =>
             Browser.SendJsonAsync(HttpMethod.Post, $"{Users}/{user}/{action}");
 
-        public Task<PagedResult<UserSessionItem>> SessionsAsync(Guid user) =>
-            ReadAsync<PagedResult<UserSessionItem>>(HttpMethod.Get, $"{Users}/{user}/sessions");
+        public Task<PagedResult<UserSessionItem>> SessionsAsync(Guid user, string query = "") =>
+            ReadAsync<PagedResult<UserSessionItem>>(HttpMethod.Get, $"{Users}/{user}/sessions{query}");
+
+        public Task<UserResponse> UserAsync(Guid user) =>
+            ReadAsync<UserResponse>(HttpMethod.Get, $"{Users}/{user}");
+
+        public Task<HttpResponseMessage> TryUserAsync(Guid user, string path = "") =>
+            Browser.SendJsonAsync(HttpMethod.Get, $"{Users}/{user}{path}");
+
+        public Task<UserPermissionsResponse> PermissionsAsync(Guid user) =>
+            ReadAsync<UserPermissionsResponse>(HttpMethod.Get, $"{Users}/{user}/permissions");
+
+        public Task<AssignableUnitsResponse> UnitsForAsync(string role, string search = "") =>
+            ReadAsync<AssignableUnitsResponse>(HttpMethod.Get, $"{Roles}/{role}/units?search={search}");
+
+        public Task<HttpResponseMessage> EditUserAsync(Guid user, string displayName) =>
+            Browser.SendJsonAsync(HttpMethod.Put, $"{Users}/{user}", new { displayName });
+
+        public Task<HttpResponseMessage> SetOneTimePasswordAsync(Guid user) =>
+            Browser.SendJsonAsync(HttpMethod.Post, $"{Users}/{user}/one-time-password");
 
         public Task<HttpResponseMessage> TrySessionsAsync(Guid user) =>
             Browser.SendJsonAsync(HttpMethod.Get, $"{Users}/{user}/sessions");
@@ -336,8 +356,8 @@ public sealed class DistrictAndBranch : IUnitTree
 {
     private static readonly UnitTree Tree = new(
     [
-        new UnitNode(typeof(District), UnitId.From(RolesApp.Unit), ParentId: null),
-        new UnitNode(typeof(Branch), UnitId.From(RolesApp.Branch), UnitId.From(RolesApp.Unit)),
+        new UnitNode(typeof(District), UnitId.From(RolesApp.Unit), ParentId: null) { Name = "North" },
+        new UnitNode(typeof(Branch), UnitId.From(RolesApp.Branch), UnitId.From(RolesApp.Unit)) { Name = "Antwerp" },
     ]);
 
     public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);

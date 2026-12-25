@@ -26,6 +26,11 @@ internal sealed class ReadUsers(
             CanRead = canRead,
             CanDisable = await CanAsync(IdentityPermissions.UsersDisable, cancellationToken),
             CanEnable = await CanAsync(IdentityPermissions.UsersEnable, cancellationToken),
+            CanEdit = await CanAsync(IdentityPermissions.UsersEdit, cancellationToken),
+            CanSetOneTimePassword = await CanAsync(IdentityPermissions.UsersSetOneTimePassword, cancellationToken),
+            CanReadRoles = await CanAsync(IdentityPermissions.RoleAssignmentsRead, cancellationToken),
+            CanReadSessions = catalog.IsHeld(IdentityPermissions.SessionsRead),
+            CanEndSessions = catalog.IsHeld(IdentityPermissions.SessionsEnd),
             Roles =
             [
                 .. roles.Where(role => units is null || role.Levels.HasFlag(RoleLevels.Unit))

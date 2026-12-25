@@ -58,5 +58,13 @@
   "identity.own-account": "You cannot block your own account.",
   "@identity.own-account": { "description": "OwnAccountError: a user tries to block themselves." },
   "identity.user-on-other-units": "This user also has a role outside the units you manage. Ask an administrator of the whole organisation.",
-  "@identity.user-on-other-units": { "description": "UserOnOtherUnitsError: an administrator of a unit tries to block or unblock the user." }
+  "@identity.user-on-other-units": { "description": "UserOnOtherUnitsError: an administrator of a unit tries to change the user." },
+  "identity.profile-read-only": "The identity provider of this user owns the profile. Change it there.",
+  "@identity.profile-read-only": { "description": "ProfileReadOnlyError." },
+  "identity.no-local-account": "This user signs in with an identity provider and has no password here.",
+  "@identity.no-local-account": { "description": "NoLocalAccountError: a one-time password for an external user." },
+  "identity.own-password": "You cannot give your own account a one-time password. Change your password instead.",
+  "@identity.own-password": { "description": "OwnPasswordError: an administrator asks a one-time password for themselves." },
+  "identity.roles-external": "The roles come from outside this app, such as the identity provider. Change them there.",
+  "@identity.roles-external": { "description": "ExternalRolesError: giving or taking away a role for the whole tenant or app." }
 }

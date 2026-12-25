@@ -1,6 +1,6 @@
 namespace Moderato.Modules.Identity.Contracts;
 
-/// <summary>The identity module's permissions, one per action (<c>ManageRoles</c>).</summary>
+/// <summary>The identity module's permissions, one per action (<c>ManageRoles</c>, <c>ManageUsers</c>).</summary>
 public static class IdentityPermissions
 {
     /// <summary>Read the roles and the permissions a role can have.</summary>
@@ -45,6 +45,12 @@ public static class IdentityPermissions
     /// <summary>Let a disabled user in again.</summary>
     public const string UsersEnable = "identity.users.enable";
 
+    /// <summary>Change the profile of a local account.</summary>
+    public const string UsersEdit = "identity.users.edit";
+
+    /// <summary>Give a local account a one-time password; its old password stops working.</summary>
+    public const string UsersSetOneTimePassword = "identity.users.set-one-time-password";
+
     /// <summary>Read where and when a user signed in, with device and IP address.</summary>
     public const string SessionsRead = "identity.sessions.read";
 
@@ -68,6 +74,8 @@ public static class IdentityPermissions
         UsersRead,
         UsersDisable,
         UsersEnable,
+        UsersEdit,
+        UsersSetOneTimePassword,
         SessionsRead,
         SessionsEnd,
     ];

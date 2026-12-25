@@ -1,14 +1,16 @@
 import { defineFeature } from '@moderato-dev/shell';
 import { getUserAccess } from './api/generated/identity/index.js';
 import { usersPermissions } from './lib/usersPermissions.js';
-import { usersRoute } from './routes.js';
+import { rolesPermissions } from './lib/rolesPermissions.js';
+import { newRoleRoute, roleRoute, rolesRoute, userRoute, usersRoute } from './routes.js';
 
 export { identityMessages } from './i18n.js';
 
-/** The users an administrator manages: `/users`, those of the own tenant or, for an administrator of a unit, of that unit. */
+/** The users an administrator manages, those of the own tenant or, for an administrator of a unit, of that unit:
+ * `/users`, and `/users/<id>?tab=roles` for one of them; and the roles: `/roles`, `/roles/new` and `/roles/<role>` with the permissions as a tree. */
 export const identityFeature = defineFeature({
   id: 'identity',
-  routes: [usersRoute],
+  routes: [usersRoute, userRoute, rolesRoute, newRoleRoute, roleRoute],
   navigation: [
     {
       label: 'Users',
@@ -17,6 +19,13 @@ export const identityFeature = defineFeature({
       to: '/users',
       permission: usersPermissions.read,
       isAllowed: async () => (await getUserAccess()).canRead,
+    },
+    {
+      label: 'Roles',
+      labelKey: 'roles.title',
+      namespace: 'identity',
+      to: '/roles',
+      permission: rolesPermissions.read,
     },
   ],
 });

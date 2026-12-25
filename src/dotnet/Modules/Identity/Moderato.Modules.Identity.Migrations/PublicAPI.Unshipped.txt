@@ -50,3 +50,7 @@ override Moderato.Modules.Identity.Migrations.AddUserSessions.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddUserSessions.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddUserSessionsPerTenant.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddUserSessionsPerTenant.Up() -> void
+Moderato.Modules.Identity.Migrations.AddRolesSyncedAt
+Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.AddRolesSyncedAt() -> void
+override Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.Up() -> void

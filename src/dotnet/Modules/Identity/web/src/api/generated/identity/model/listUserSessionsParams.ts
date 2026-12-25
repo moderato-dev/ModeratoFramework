@@ -6,6 +6,7 @@
  */
 
 export type ListUserSessionsParams = {
+  isOpen?: boolean;
   /**
    * The 1-based page number.
    * @minimum 1

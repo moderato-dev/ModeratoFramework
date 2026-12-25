@@ -1,8 +1,8 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { useDebounced } from '@moderato-dev/shell';
 import { Link, PageHeader, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useDebounced } from '../lib/useDebounced.js';
 import { useSeesTenantUsers } from '../lib/useSeesTenantUsers.js';
 import { suggestTenants } from '../queries.js';
 import { TenantsTable } from './TenantsTable.js';

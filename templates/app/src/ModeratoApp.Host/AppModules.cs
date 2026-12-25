@@ -86,7 +86,7 @@ public static class AppModules
 
         // The audit module records the changes of the app's modules; it refuses to run without one.
 #if (authLocal)
-        // The identity module adds the sign-ins; it is in the registry only with ManageRoles.
+        // The identity module adds the sign-ins; it is in the registry only when it manages users or roles.
         string[] audited =
         [
             .. builder.GetModuleRegistry().Modules

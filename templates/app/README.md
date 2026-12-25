@@ -87,7 +87,7 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
 - App users (`--user-scope per-tenant`): who signs in is stored per tenant (`AddIdentityModule` in `Program.cs`, connection string `Identity`, else `Default`) and gets the role `viewer`; roles are given in the app (`/api/moderato/identity`),
   not by the identity provider. Roles: `src/ModeratoApp.Host/AppRoles.cs`; their permissions: there or in `Moderato:Identity:RolePermissions`
   (replace the `example.*` placeholders). `seed` names `admin@<tenant>.example` the first admin of each tenant: run it before the first sign-in.
-  Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: search, filter, block and unblock.
+  Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: search, filter, block and unblock; one page per user: profile, sign-in methods, roles, sessions and sign-in history; with own roles, `/roles` for roles and their permissions.
 <!--#else -->
   `__Host-bff` session cookie and `X-CSRF: 1`. Settings in `Moderato:Bff`; the identity provider's roles map to permissions in
   `Moderato:Bff:RolePermissions` (replace the `example.*` placeholders with your modules' permissions).
@@ -140,6 +140,9 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   fake provider. Accounts: create them with `UserManager<IdentityModuleUser>.CreateAsync(user, password)` (your register endpoint, a seed);
   role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions` in `appsettings.json` (the same in every environment). Password reset:
   `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The password check limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
+<!--#if (localUsers) -->
+- Screen: `/users` (`@moderato-dev/module-identity`), for roles with `identity.users.read`: block and unblock an account, change its name, give it a one-time password, see its roles, sessions and sign-in history.
+<!--#endif -->
 <!--#if (tenantDb) -->
 - First admin: give the Migrator the secret settings `Moderato:Identity:FirstAdmin:Email` and `Moderato:Identity:FirstAdmin:Password` (12 characters or more; locally: environment variables with `__`) and run it: it adds one account with the role `platform` (manages the tenants at `/tenants`), only while there is none (`AddFirstAdmin` in `DatabaseMigrations.cs`). Sign in, choose an own password, then remove the password from the settings.
 <!--#else -->

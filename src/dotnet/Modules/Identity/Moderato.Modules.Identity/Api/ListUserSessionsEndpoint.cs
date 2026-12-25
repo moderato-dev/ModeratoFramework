@@ -16,11 +16,12 @@ internal sealed class ListUserSessionsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGetAndHead("/users/{userId}/sessions",
-            ([FromRoute] AppUserId userId, [AsParameters] PageRequest page, [FromServices] ManageUserSessions handler,
-             CancellationToken cancellationToken) =>
-                handler.ListAsync(userId, page, cancellationToken).ToResult(ok => TypedResults.Ok(ok)))
+            ([FromRoute] AppUserId userId, [FromQuery] bool? isOpen, [AsParameters] PageRequest page,
+             [FromServices] ManageUserSessions handler, CancellationToken cancellationToken) =>
+                handler.ListAsync(userId, isOpen, page, cancellationToken).ToResult(ok => TypedResults.Ok(ok)))
            .WithName("ListUserSessions")
-           .WithSummary("Lists the sign-ins of a user, the last one first, and which sessions are open.")
+           .WithSummary("Lists the sign-ins of a user, the last one first; isOpen=true: only where they are still "
+               + "signed in.")
            .RequireAuthorization(IdentityPermissions.SessionsRead)
            .Produces<PagedResult<UserSessionItem>>()
            .ProducesValidationProblem()

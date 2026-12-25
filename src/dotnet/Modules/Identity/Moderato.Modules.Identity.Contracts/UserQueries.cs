@@ -98,6 +98,26 @@ public sealed record UserAccessResponse
     /// <example>true</example>
     public required bool CanEnable { get; init; }
 
+    /// <summary>Whether the caller may change the profile of local accounts.</summary>
+    /// <example>true</example>
+    public required bool CanEdit { get; init; }
+
+    /// <summary>Whether the caller may give local accounts a one-time password.</summary>
+    /// <example>true</example>
+    public required bool CanSetOneTimePassword { get; init; }
+
+    /// <summary>Whether the caller may see the roles and permissions of users.</summary>
+    /// <example>true</example>
+    public required bool CanReadRoles { get; init; }
+
+    /// <summary>Whether the caller may see the sessions and sign-in history of users.</summary>
+    /// <example>true</example>
+    public required bool CanReadSessions { get; init; }
+
+    /// <summary>Whether the caller may end the sessions of users.</summary>
+    /// <example>true</example>
+    public required bool CanEndSessions { get; init; }
+
     /// <summary>The roles to filter on: for a caller with units only, the ones a unit can have.</summary>
     public required IReadOnlyList<RoleOption> Roles { get; init; }
 }

@@ -18,6 +18,10 @@ public sealed class IdentityModuleBuilder
 
     internal ManagedRolesBuilder? Roles { get; private set; }
 
+    internal bool CanManageUsers { get; private set; }
+
+    internal bool HasAdministration => CanManageUsers || Roles is not null;
+
     internal TimeSpan SignInHistoryKeptFor { get; private set; } = TimeSpan.FromDays(90);
 
     /// <summary>Every tenant has its own app users: one person in two tenants is two users, each with an own profile
@@ -47,6 +51,16 @@ public sealed class IdentityModuleBuilder
     {
         Roles ??= new ManagedRolesBuilder();
         configure?.Invoke(Roles);
+        return this;
+    }
+
+    /// <summary>Administrators see and block the users in the app, without managing roles there: for roles from an
+    /// identity provider (<c>UseProviderManagedUsers</c>), which are read-only on the page of a user, and for local
+    /// accounts, which can get a one-time password. <see cref="ManageRoles"/> includes this.</summary>
+    /// <returns>The same builder.</returns>
+    public IdentityModuleBuilder ManageUsers()
+    {
+        CanManageUsers = true;
         return this;
     }
 

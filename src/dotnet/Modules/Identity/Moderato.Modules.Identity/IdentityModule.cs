@@ -16,12 +16,14 @@ using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Domain;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.StronglyTypedValues;
 using Moderato.Units.Abstractions;
 
 namespace Moderato.Modules.Identity;
 
 /// <summary>The management of users and roles (ADR-0061): endpoints under <c>/api/moderato/identity</c> and audit
-/// records. Only in an app that calls <see cref="IdentityModuleBuilder.ManageRoles"/>; added by
+/// records. Only in an app that calls <see cref="IdentityModuleBuilder.ManageRoles"/> or
+/// <see cref="IdentityModuleBuilder.ManageUsers"/>; added by
 /// <see cref="IdentityModuleHostApplicationBuilderExtensions.AddIdentityModule"/>.</summary>
 public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 {
@@ -41,18 +43,25 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             d => d.ServiceType == typeof(IdentityModuleBuilder))?.ImplementationInstance as IdentityModuleBuilder
             ?? throw new InvalidOperationException(
                 "The identity module needs its settings: add it with builder.AddIdentityModule(identity => "
-                + "identity.ManageRoles(...)).");
+                + "identity.ManageRoles(...)) or ManageUsers().");
 
-        // A role that was taken away stops at the next request (ADR-0061); the app's configuration still wins.
-        services.Configure<ModeratoIdentityOptions>(identity => identity.RoleRefresh = RoleRefreshMode.EveryRequest);
-        services.AddSingleton<IValidateOptions<IdentityModuleOptions>, ManagedRolesValidator>();
+        if (settings.Roles is not null)
+        {
+            // A role that was taken away stops at the next request (ADR-0061); the app's configuration still wins.
+            services.Configure<ModeratoIdentityOptions>(
+                identity => identity.RoleRefresh = RoleRefreshMode.EveryRequest);
+            services.AddSingleton<IValidateOptions<IdentityModuleOptions>, ManagedRolesValidator>();
+            services.AddScoped<IRoleProvider>(provider => provider.GetRequiredService<StoredRoles>());
+            services.Replace(ServiceDescriptor.Scoped<IUnitAccess, RolesUnitAccess>());
+        }
+
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton(settings.Roles!.Settings);
+        services.AddStronglyTypedValues(IdentityStronglyTypedValues.Catalog);
+        services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null));
+        services.AddSingleton(settings.Roles?.Settings ?? new ManagedRoles());
         services.AddSingleton(provider => new StoredRolesCache(provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<StoredRoles>();
-        services.AddScoped<IRoleProvider>(provider => provider.GetRequiredService<StoredRoles>());
         services.AddScoped<IAccessResolver, AccessResolver>();
-        services.Replace(ServiceDescriptor.Scoped<IUnitAccess, RolesUnitAccess>());
         services.AddScoped<IAuthorizationHandler, PermissionOnUnitHandler>();
         services.AddScoped<IAuthorizationHandler, PermissionOnAnyLevelHandler>();
         services.AddScoped<RoleInheritance>();
@@ -60,7 +69,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<ReadUnitMembers>();
         services.AddScoped<IRoleStore, RoleStore>();
         services.AddScoped<IRoleAssignmentStore, RoleAssignmentStore>();
-        if (settings.HasUsersPerTenant)
+        if (settings is { HasUsersPerTenant: true, Roles: not null })
         {
             services.AddScoped<INamedAdminStore, NamedAdminStore>();
             services.AddScoped<TenantAdmins>();
@@ -70,7 +79,13 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
 
         services.AddScoped<RoleCatalog>();
         services.AddScoped<UserReach>();
+        services.AddScoped<UserGuard>();
         services.AddScoped<ReadUsers>();
+        services.AddScoped<ReadUser>();
+        services.AddScoped<ReadUserPermissions>();
+        services.AddScoped<RoleChoices>();
+        services.AddScoped<IOneTimePasswords, OneTimePasswords>();
+        services.AddScoped<EditUser>();
         services.AddScoped<ManageUsers>();
         services.AddScoped<IUserSessionReadStore, UserSessionReadStore>();
         services.AddScoped<ManageUserSessions>();
@@ -93,7 +108,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
                 .Ignore("sessionStamp")
                 .Ignore("concurrencyStamp")
                 .Ignore("accessFailedCount")
-                .Ignore("lastSignInAt"))
+                .Ignore("lastSignInAt")
+                .Ignore("rolesSyncedAt"))
             .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
         services.AddPermissions(IdentityPermissions.All);
     }
@@ -102,6 +118,23 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
+        app.Map<SearchUsersEndpoint>()
+            .Map<GetUserAccessEndpoint>()
+            .Map<GetUserEndpoint>()
+            .Map<EditUserEndpoint>()
+            .Map<SetOneTimePasswordEndpoint>()
+            .Map<GetUserPermissionsEndpoint>()
+            .Map<GetUserRolesEndpoint>()
+            .Map<DisableUsersEndpoint>()
+            .Map<EnableUsersEndpoint>()
+            .Map<DisableUserEndpoint>()
+            .Map<EnableUserEndpoint>()
+            .Map<ListUserSessionsEndpoint>()
+            .Map<EndUserSessionsEndpoint>()
+            .Map<EndUserSessionEndpoint>();
+        if (!app.ServiceProvider.GetRequiredService<UserAdministration>().CanManageRoles)
+            return;
+
         app.Map<ListRolesEndpoint>()
             .Map<GetRoleEndpoint>()
             .Map<ListPermissionsEndpoint>()
@@ -110,20 +143,13 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Map<PreviewDefaultRoleEndpoint>()
             .Map<MakeRoleDefaultEndpoint>()
             .Map<MakeRoleNotDefaultEndpoint>()
-            .Map<GetUserRolesEndpoint>()
             .Map<AssignRoleEndpoint>()
-            .Map<RemoveRoleEndpoint>()
-            .Map<SearchUsersEndpoint>()
-            .Map<GetUserAccessEndpoint>()
-            .Map<DisableUsersEndpoint>()
-            .Map<EnableUsersEndpoint>()
-            .Map<DisableUserEndpoint>()
-            .Map<EnableUserEndpoint>()
-            .Map<ListUserSessionsEndpoint>()
-            .Map<EndUserSessionsEndpoint>()
-            .Map<EndUserSessionEndpoint>();
+            .Map<RemoveRoleEndpoint>();
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IUnitTree)))
-            app.Map<ListUnitMembersEndpoint>();
+        {
+            app.Map<ListUnitMembersEndpoint>()
+                .Map<ListAssignableUnitsEndpoint>();
+        }
 
         if (!app.ServiceProvider.GetRequiredService<ManagedRoles>().HasOwnRoles)
             return;

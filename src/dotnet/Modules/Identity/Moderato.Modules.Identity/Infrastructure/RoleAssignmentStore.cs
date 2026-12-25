@@ -12,7 +12,8 @@ namespace Moderato.Modules.Identity.Infrastructure;
     Justification = "Created by dependency injection.")]
 internal sealed class RoleAssignmentStore(
     IdentityModuleDbContext db,
-    ManagedRoles settings
+    ManagedRoles settings,
+    KnownRoles known
 ) : IRoleAssignmentStore
 {
     private const int MaxAttempts = 20;
@@ -24,10 +25,7 @@ internal sealed class RoleAssignmentStore(
         if (!await db.Users.AnyAsync(user => user.Id == userId, cancellationToken))
             return null;
 
-        var rows = await db.AppUserRoles.AsNoTracking()
-            .Where(row => row.UserId == userId)
-            .Select(row => new { row.Role, row.UnitId })
-            .ToListAsync(cancellationToken);
+        var rows = await db.RolesGiven(known).Where(row => row.UserId == userId).ToListAsync(cancellationToken);
         return [.. rows.Select(row => (row.Role, row.UnitId))];
     }
 

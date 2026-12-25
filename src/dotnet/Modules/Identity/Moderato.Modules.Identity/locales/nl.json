@@ -29,5 +29,9 @@
   "identity.admin-email-invalid": "Vul een geldig e-mailadres in.",
   "identity.last-tenant-admin": "Dit is de laatste tenantbeheerder. Maak eerst iemand anders tenantbeheerder.",
   "identity.own-account": "Je kunt je eigen account niet blokkeren.",
-  "identity.user-on-other-units": "Deze gebruiker heeft ook een rol buiten de eenheden die je beheert. Vraag het aan een beheerder van de hele organisatie."
+  "identity.user-on-other-units": "Deze gebruiker heeft ook een rol buiten de eenheden die je beheert. Vraag het aan een beheerder van de hele organisatie.",
+  "identity.profile-read-only": "Het profiel van deze gebruiker is van de identity provider. Wijzig het daar.",
+  "identity.no-local-account": "Deze gebruiker meldt zich aan met een identity provider en heeft hier geen wachtwoord.",
+  "identity.own-password": "Je kunt je eigen account geen eenmalig wachtwoord geven. Wijzig in plaats daarvan je wachtwoord.",
+  "identity.roles-external": "De rollen komen van buiten deze app, zoals de identity provider. Wijzig ze daar."
 }
