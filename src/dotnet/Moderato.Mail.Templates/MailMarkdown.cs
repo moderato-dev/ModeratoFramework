@@ -67,13 +67,16 @@ internal static class MailMarkdown
         && (url.StartsWith('/', StringComparison.Ordinal) || url.StartsWith('#', StringComparison.Ordinal)
             || Uri.TryCreate(url, UriKind.Absolute, out var uri) && Schemes.Contains(uri.Scheme));
 
-    // Tables of the "details" block: mail programs ignore style sheets, so the styles go inline.
+    // Mail programs ignore style sheets, so the styles go inline.
     private static string Styled(string html, MailStyle style)
     {
         const string table = "<table width=\"100%\" cellpadding=\"8\" cellspacing=\"0\" "
             + "style=\"border-collapse:collapse\">";
-        var header = $"<th align=\"left\" style=\"border-bottom:2px solid {style.Brand}\">";
+        // word-break: a narrow column never splits its title in two.
+        var header = $"<th align=\"left\" style=\"word-break:normal;border-bottom:2px solid {style.Brand}\">";
         return html
+            .Replace("<img ", "<img style=\"max-width:100%;height:auto\" ", StringComparison.Ordinal)
+            .Replace("<pre>", "<pre style=\"white-space:pre-wrap\">", StringComparison.Ordinal)
             .Replace("<table>", table, StringComparison.Ordinal)
             .Replace("<th>", header, StringComparison.Ordinal)
             .Replace("<td>", "<td style=\"border-bottom:1px solid #e5e7eb\">", StringComparison.Ordinal);

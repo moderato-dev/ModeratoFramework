@@ -172,6 +172,25 @@ public sealed class WritingMarkdownMails
     }
 
     [Fact]
+    public async Task The_default_layout_is_as_wide_as_the_screen_up_to_600_pixels_without_a_media_query()
+    {
+        var mail = await RenderAsync(new Raw("Hi\n\n![Plan](https://app.test/plan.png)"));
+        var outsideOutlook = System.Text.RegularExpressions.Regex.Replace(
+            mail.Html!,
+            "<!--\\[if mso\\]>.*?<!\\[endif\\]-->",
+            "",
+            System.Text.RegularExpressions.RegexOptions.None,
+            TimeSpan.FromSeconds(1));
+
+        Assert.Contains("width:100%;max-width:600px", outsideOutlook, StringComparison.Ordinal);
+        Assert.DoesNotContain("width=\"600\"", outsideOutlook, StringComparison.Ordinal);
+        Assert.Contains("width=\"600\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("name=\"viewport\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("<img style=\"max-width:100%", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("@media", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_subject_is_one_line()
     {
         var mail = await RenderAsync(new Welcome("Tim\r\nBcc: evil@x.test", "x"));
