@@ -9,7 +9,7 @@ Moderato.Notifications.Push.InMemoryPushDeviceStore.RemoveAsync(System.Guid id, 
 Moderato.Notifications.Push.PushChannel
 Moderato.Notifications.Push.PushChannel.Key.get -> string!
 Moderato.Notifications.Push.PushChannel.NameKey.get -> string!
-Moderato.Notifications.Push.PushChannel.PushChannel(Moderato.Notifications.Abstractions.IPushDeviceStore! devices, Moderato.Notifications.Push.IPushSender! sender, Moderato.Notifications.INotificationTranslator! translator, Microsoft.Extensions.Logging.ILogger<Moderato.Notifications.Push.PushChannel!>! logger) -> void
+Moderato.Notifications.Push.PushChannel.PushChannel(Moderato.Notifications.Abstractions.IPushDeviceStore! devices, Moderato.Notifications.Push.IPushSender! sender, Moderato.Notifications.INotificationTranslator! translator, Microsoft.Extensions.Logging.ILogger<Moderato.Notifications.Push.PushChannel!>! logger, Moderato.MultiTenancy.Abstractions.ITenantLinks? tenantLinks = null) -> void
 Moderato.Notifications.Push.PushChannel.SendAsync(Moderato.Notifications.Abstractions.NotificationDelivery! delivery, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Moderato.Notifications.Push.PushServiceCollectionExtensions
 const Moderato.Notifications.Push.PushChannel.NeutralTextKey = "notifications.push.neutral" -> string!

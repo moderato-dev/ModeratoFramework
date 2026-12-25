@@ -96,3 +96,10 @@ static Moderato.Notifications.Mail.RequiredNotificationMail.Kind.get -> Moderato
 static Moderato.Notifications.Mail.RequiredNotificationMail.Name.get -> string!
 static Moderato.Notifications.Mail.RequiredNotificationMail.operator !=(Moderato.Notifications.Mail.RequiredNotificationMail? left, Moderato.Notifications.Mail.RequiredNotificationMail? right) -> bool
 static Moderato.Notifications.Mail.RequiredNotificationMail.operator ==(Moderato.Notifications.Mail.RequiredNotificationMail? left, Moderato.Notifications.Mail.RequiredNotificationMail? right) -> bool
+Moderato.Notifications.Mail.MailChannel.CommitAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Moderato.Notifications.Mail.NotificationMail.PreferencesTitle.get -> string!
+Moderato.Notifications.Mail.NotificationMail.PreferencesTitle.init -> void
+Moderato.Notifications.Mail.RequiredNotificationMail.PreferencesTitle.get -> string!
+Moderato.Notifications.Mail.RequiredNotificationMail.PreferencesTitle.init -> void
+Moderato.Notifications.Mail.NotificationDigestMail.PreferencesTitle.get -> string!
+Moderato.Notifications.Mail.NotificationDigestMail.PreferencesTitle.init -> void

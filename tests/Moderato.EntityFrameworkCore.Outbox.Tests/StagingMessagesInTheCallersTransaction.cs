@@ -43,6 +43,36 @@ public sealed class StagingMessagesInTheCallersTransaction(
     }
 
     [Fact]
+    public async Task The_unit_of_work_of_the_outbox_stores_what_was_published()
+    {
+        var (db, outbox, _) = Stores.OpenUnitOfWork();
+        var message = Envelope();
+        outbox.Append(message);
+
+        await Stores.UnitOfWorkOf(db).SaveAsync(Token);
+
+        Assert.Equal(1, await CountMessagesAsync(message.MessageId));
+    }
+
+    [Fact]
+    public async Task A_unit_of_work_that_failed_to_save_leaves_nothing_for_the_next_save()
+    {
+        await Sql.ExecuteAsync(database.ConnectionString, "INSERT orders.Orders (Id, Amount) VALUES (140, 1)", Token);
+        var (db, outbox, _) = Stores.OpenUnitOfWork();
+        var (failed, next) = (Envelope(), Envelope());
+        db.Orders.Add(new OrderRow { Id = 140, Amount = 2m });   // duplicate key: the save fails
+        outbox.Append(failed);
+        var unitOfWork = Stores.UnitOfWorkOf(db);
+        await Assert.ThrowsAsync<DbUpdateException>(() => unitOfWork.SaveAsync(Token));
+
+        outbox.Append(next);
+        await unitOfWork.SaveAsync(Token);
+
+        Assert.Equal(0, await CountMessagesAsync(failed.MessageId));
+        Assert.Equal(1, await CountMessagesAsync(next.MessageId));
+    }
+
+    [Fact]
     public async Task Persists_neither_the_aggregate_nor_the_message_when_the_save_fails()
     {
         await Sql.ExecuteAsync(database.ConnectionString, "INSERT orders.Orders (Id, Amount) VALUES (102, 1)", Token);

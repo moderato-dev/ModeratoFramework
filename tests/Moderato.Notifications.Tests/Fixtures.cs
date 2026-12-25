@@ -212,8 +212,8 @@ internal sealed class Harness
                 : definitions).Select(d => d()));
         Router = new NotificationRouter(Policy, Preferences);
         Dispatcher = new NotificationDispatcher(
-            Types, Router, Users, new DutchTranslator(), [Inbox, Mail], Digests,
-            NullLogger<NotificationDispatcher>.Instance);
+            Types, Router, Users, new DutchTranslator(), [Inbox, Mail],
+            NullLogger<NotificationDispatcher>.Instance, Digests);
         Links = new NotificationLinks(
             Types, Policy, Preferences, new PlainSigner(), Options.Create(new NotificationOptions()));
     }

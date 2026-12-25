@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.MultiTenancy;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Jobs;
 using Moderato.Jobs.Abstractions;
@@ -75,6 +77,8 @@ public sealed class MailModule : IFrameworkModule, IModuleWithEndpoints
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
+        // Outside a tenant: the failed mails that belong to none.
+        app = app.MapGroup("").AllowPlatformUser();
         app.Map<ListFailedMailsEndpoint>();
         app.Map<SendFailedMailAgainEndpoint>();
         app.Map<DeleteFailedMailEndpoint>();

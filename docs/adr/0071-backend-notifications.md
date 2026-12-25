@@ -20,7 +20,7 @@ Accepted · backend · 2026-12-23
 - One interface; a channel has connection settings, a translatable name and the code that sends. Each is its own opt-in package; the client app chooses and can write its own.
 - First: app inbox, mail, web push (PWA).
 - The client app sets which types may use which channels, and which are required. A user cannot switch a required one off.
-- Mail channel: a mail template, optionally in the master layout, filled with subject, text and actions, plus a link to the preferences.
+- Mail channel: a mail template, optionally in the master layout, filled with subject, text and actions, plus a link to the preferences when the app has that page.
 - Push: each type says whether its text may show details on a locked screen, or a neutral text. No default.
 - Encrypting and sending push is our own package `Moderato.WebPush`, on the encryption classes in .NET, without other packages. It must reproduce the worked example of RFC 8291.
 

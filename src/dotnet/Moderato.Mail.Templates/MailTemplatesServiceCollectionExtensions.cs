@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Mail.Templates;
 
@@ -35,7 +36,8 @@ public static class MailTemplatesServiceCollectionExtensions
             provider.GetRequiredService<MarkdownMailRenderer>(),
             provider.GetRequiredService<IOptions<MailOptions>>(),
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetService<IMailTenantSource>()));
+            provider.GetService<IMailTenantSource>(),
+            provider.GetService<ITenantLinks>()));
         return services;
     }
 }

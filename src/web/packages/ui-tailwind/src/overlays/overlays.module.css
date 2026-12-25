@@ -26,9 +26,19 @@
 }
 
 .popover {
-  @apply m-0 max-w-sm rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
+  /* 100% = the room between the button and the edge of the window: a long panel scrolls inside. */
+  @apply m-0 max-h-full w-max overflow-y-auto overscroll-contain rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
+  max-width: min(var(--container-lg), 100vw - --spacing(8));
   position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block;
+  /* The width is that of the content, so near an edge it flips instead of becoming a narrow column. */
+  position-try-fallbacks:
+    flip-block,
+    flip-inline,
+    flip-block flip-inline,
+    block-end span-all,
+    block-start span-all;
+  position-try-order: most-height;
+  overflow-wrap: anywhere;
 }
 
 .menu-popover {

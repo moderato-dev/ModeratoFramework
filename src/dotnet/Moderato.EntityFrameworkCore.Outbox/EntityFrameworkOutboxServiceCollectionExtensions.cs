@@ -41,6 +41,8 @@ public static class EntityFrameworkOutboxServiceCollectionExtensions
             new EntityFrameworkInboxStore(
                 provider.GetRequiredService<TDbContext>(),
                 provider.GetRequiredService<TimeProvider>()));
+        services.AddKeyedScoped<IOutboxUnitOfWork>(module, (provider, _) =>
+            new EntityFrameworkOutboxUnitOfWork(provider.GetRequiredService<TDbContext>()));
         services.ConfigureDbContext<TDbContext>((provider, options) =>
             options.AddInterceptors(new OutboxSaveChangesInterceptor(provider.GetRequiredService<IOutboxSignal>())));
         return services;

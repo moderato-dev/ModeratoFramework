@@ -15,7 +15,8 @@ public sealed record FailedMailItem(
 /// <summary>The failed mails, for the admins.</summary>
 public interface IFailedMails
 {
-    /// <summary>Lists the failed mails, newest first: those of the current tenant, all in the host scope.</summary>
+    /// <summary>Lists the failed mails, newest first: those of the current tenant; in the host scope those of
+    /// no tenant.</summary>
     /// <param name="cancellationToken">Cancels the query.</param>
     /// <returns>The failed mails.</returns>
     Task<IReadOnlyList<FailedMailItem>> ListAsync(CancellationToken cancellationToken);

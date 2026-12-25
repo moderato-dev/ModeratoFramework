@@ -84,6 +84,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddSingleton<StartConnection>();
         services.AddSingleton<TokenLifetimes>();
         services.AddSingleton<RememberedTokenChecks>();
+        services.AddScoped<LiveConnections>();
         services.AddScoped<UserConnections>();
         services.AddScoped<IUserConnections>(provider => provider.GetRequiredService<UserConnections>());
         services.AddScoped<IUserAccessEnder>(provider => provider.GetRequiredService<UserConnections>());

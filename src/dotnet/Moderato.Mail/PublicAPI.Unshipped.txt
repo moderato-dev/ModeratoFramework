@@ -12,7 +12,7 @@ Moderato.Mail.IMailVault.Protect(string! plain) -> string!
 Moderato.Mail.IMailVault.Unprotect(string! protectedText) -> string!
 Moderato.Mail.MailDelivery
 Moderato.Mail.MailDelivery.DeliverAsync(string! payload, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.MailDeliveryResult!>!
-Moderato.Mail.MailDelivery.MailDelivery(Moderato.Mail.IMailVault! vault, Moderato.Mail.MailTemplates! templates, Moderato.Mail.IMailRenderer! renderer, Moderato.Mail.Abstractions.IMailTransport! transport, Moderato.Mail.IMailThrottle! throttle, System.Collections.Generic.IEnumerable<Moderato.Mail.Abstractions.IMailRecipientLanguage!>! languages, Microsoft.Extensions.Options.IOptions<Moderato.Mail.MailOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<Moderato.Mail.MailDelivery!>! logger, Moderato.Mail.Abstractions.IMailTenantSource? tenants = null, Moderato.Mail.IMailAttachmentSource? attachments = null, Moderato.Mail.MailUnsubscribeTokens? unsubscribe = null) -> void
+Moderato.Mail.MailDelivery.MailDelivery(Moderato.Mail.IMailVault! vault, Moderato.Mail.MailTemplates! templates, Moderato.Mail.IMailRenderer! renderer, Moderato.Mail.Abstractions.IMailTransport! transport, Moderato.Mail.IMailThrottle! throttle, System.Collections.Generic.IEnumerable<Moderato.Mail.Abstractions.IMailRecipientLanguage!>! languages, Microsoft.Extensions.Options.IOptions<Moderato.Mail.MailOptions!>! options, System.TimeProvider! time, Microsoft.Extensions.Logging.ILogger<Moderato.Mail.MailDelivery!>! logger, Moderato.Mail.Abstractions.IMailTenantSource? tenants = null, Moderato.Mail.IMailAttachmentSource? attachments = null, Moderato.Mail.MailUnsubscribeTokens? unsubscribe = null, Moderato.MultiTenancy.Abstractions.ITenantLinks? tenantLinks = null) -> void
 Moderato.Mail.MailDelivery.TemplateOf(string! payload) -> string!
 Moderato.Mail.MailDelivery.TenantOf(string! payload) -> System.Guid?
 Moderato.Mail.MailDeliveryResult
@@ -46,7 +46,7 @@ Moderato.Mail.MailOptions.MaxAttempts.get -> int
 Moderato.Mail.MailOptions.MaxAttempts.set -> void
 Moderato.Mail.MailOptions.MaxMailsPerMinute.get -> int
 Moderato.Mail.MailOptions.MaxMailsPerMinute.set -> void
-Moderato.Mail.MailOptions.NotificationPreferencesPath.get -> string!
+Moderato.Mail.MailOptions.NotificationPreferencesPath.get -> string?
 Moderato.Mail.MailOptions.NotificationPreferencesPath.set -> void
 Moderato.Mail.MailOptions.Profiles.get -> System.Collections.Generic.Dictionary<string!, Moderato.Mail.Abstractions.SenderProfile!>!
 Moderato.Mail.MailOptions.Protection.get -> Moderato.Mail.MailProtection!

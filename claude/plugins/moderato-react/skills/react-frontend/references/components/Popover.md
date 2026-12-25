@@ -10,13 +10,21 @@ import { Popover } from '@moderato-dev/ui-contracts/components';
 <Popover trigger="What is an IBAN?">
   <Text>The international number of a bank account.</Text>
 </Popover>
+
+<Popover trigger="Notifications">
+  <Stack testId="popover-long">
+    {Array.from({ length: 40 }, (_, n) => (
+      <Text key={n}>{`Notification ${n + 1}`}</Text>
+    ))}
+  </Stack>
+</Popover>
 ```
 
 ## Behaviour
 
 - Keyboard: Enter or Space opens and closes it; Escape closes it.
 - Accessibility: A button that tells whether the panel is open; the panel follows it in the tab order.
-- Closes on a click outside. Keeps its own state: it cannot be opened from code.
+- Closes on a click outside and when a link inside is followed. Never higher than the room in the window: longer content scrolls inside. Keeps its own state: it cannot be opened from code.
 
 ## Props
 

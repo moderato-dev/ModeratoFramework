@@ -18,6 +18,10 @@ public sealed record NotificationDigestMail(
     IReadOnlyList<NotificationDigestEntry> Entries
 ) : IMailTemplate<NotificationDigestMail>
 {
+    /// <summary>The translated text of the link to the notification preferences; shown when the app has that
+    /// page.</summary>
+    public string PreferencesTitle { get; init; } = "";
+
     /// <summary>The name of the mail type.</summary>
     public static string Name => "notifications.digest";
 
@@ -34,7 +38,7 @@ public sealed record NotificationDigestMail(
         var html = new StringBuilder();
         foreach (var entry in Entries)
         {
-            var link = new Uri(context.App.Url, NotificationPaths.Detail(entry.NotificationId)).AbsoluteUri;
+            var link = NotificationMailText.Detail(entry.NotificationId, context).AbsoluteUri;
             text.AppendLine(entry.Title).AppendLine(entry.Body).AppendLine(link).AppendLine();
             html.Append("<h2>").Append(WebUtility.HtmlEncode(entry.Title)).Append("</h2><p>")
                 .Append(WebUtility.HtmlEncode(entry.Body)).Append("</p><p><a href=\"")
@@ -42,6 +46,7 @@ public sealed record NotificationDigestMail(
                 .Append("</a></p>");
         }
 
+        NotificationMailText.AppendPreferences(PreferencesTitle, context, text, html);
         return new MailContent(Subject, text.ToString().TrimEnd(), html.ToString());
     }
 }

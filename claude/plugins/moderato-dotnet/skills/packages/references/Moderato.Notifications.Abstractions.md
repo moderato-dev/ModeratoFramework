@@ -30,7 +30,7 @@ notifications.To(user.Id).Send(new TicketAssigned(ticket.Code, ticket.Id)).Queue
 |`NotificationBuilder`|`Send(model)`, `About(type, id)`, `InLanguage(code)`, `Queue()`|
 |`NotificationText`|Translation key + parameters; translated per recipient|
 |`NotificationFrequency`|`Now`, `Daily`, `Weekly`, `Off`, `Schedule(hour, days)`|
-|`INotificationChannel`|The port a channel package implements (inbox, mail, push); gets a `NotificationDelivery`, already translated|
+|`INotificationChannel`|The port a channel package implements (inbox, mail, push); gets a `NotificationDelivery`, already translated. One that only stages (an outbox) stores it in `CommitAsync`, called once after all channels sent|
 |`IPushDeviceStore`, `PushDevice`|The devices of a user that allowed web push; the app's persistence implements it ([Notifications.Push](Moderato.Notifications.Push.md))|
 
 ## Rules

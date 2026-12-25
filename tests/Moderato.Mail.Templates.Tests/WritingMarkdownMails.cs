@@ -172,6 +172,25 @@ public sealed class WritingMarkdownMails
     }
 
     [Fact]
+    public async Task The_default_layout_is_as_wide_as_the_screen_up_to_600_pixels_without_a_media_query()
+    {
+        var mail = await RenderAsync(new Raw("Hi\n\n![Plan](https://app.test/plan.png)"));
+        var outsideOutlook = System.Text.RegularExpressions.Regex.Replace(
+            mail.Html!,
+            "<!--\\[if mso\\]>.*?<!\\[endif\\]-->",
+            "",
+            System.Text.RegularExpressions.RegexOptions.None,
+            TimeSpan.FromSeconds(1));
+
+        Assert.Contains("width:100%;max-width:600px", outsideOutlook, StringComparison.Ordinal);
+        Assert.DoesNotContain("width=\"600\"", outsideOutlook, StringComparison.Ordinal);
+        Assert.Contains("width=\"600\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("name=\"viewport\"", mail.Html, StringComparison.Ordinal);
+        Assert.Contains("<img style=\"max-width:100%", mail.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("@media", mail.Html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_subject_is_one_line()
     {
         var mail = await RenderAsync(new Welcome("Tim\r\nBcc: evil@x.test", "x"));
@@ -252,6 +271,15 @@ public sealed class WritingMarkdownMails
     }
 
     [Fact]
+    public async Task A_notification_has_no_link_to_the_preferences_in_an_app_without_that_page()
+    {
+        var notification = await RenderAsync(new Digest(), hasPreferences: false);
+
+        Assert.DoesNotContain("references", notification.Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("references", notification.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_mail_written_in_html_in_code_keeps_its_own_content()
     {
         var mail = await RenderAsync(new CodeMail());
@@ -302,7 +330,8 @@ public sealed class WritingMarkdownMails
 
     private static async Task<MailContent> RenderAsync(IMailTemplate mail,
         MailTenant? tenant = null,
-        Action<IServiceCollection>? extra = null)
+        Action<IServiceCollection>? extra = null,
+        bool hasPreferences = true)
     {
         using var provider = Provider(extra);
         var context = new MailContext(
@@ -310,9 +339,10 @@ public sealed class WritingMarkdownMails
             tenant,
             new MailRecipientContext("Tim", "en", "UTC"),
             new MailLinks(
+                new Uri("https://app.test/"),
                 new Uri("https://app.test/sign-in"),
                 new Uri("https://app.test/account"),
-                new Uri("https://app.test/account/notifications")),
+                hasPreferences ? new Uri("https://app.test/account/notifications") : null),
             Now,
             new MailSenderContext("system", null, "noreply@app.test"))
         {

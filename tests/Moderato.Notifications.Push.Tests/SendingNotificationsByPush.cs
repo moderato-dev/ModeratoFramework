@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
+using Moderato.MultiTenancy.Primitives;
 using Moderato.Notifications.Abstractions;
 using Moderato.WebPush;
 
@@ -46,6 +48,30 @@ public sealed class SendingNotificationsByPush
         Assert.Equal("Assigned", payload.GetProperty("title").GetString());
         Assert.Equal("Ticket 7 is yours", payload.GetProperty("body").GetString());
         Assert.Equal($"/notifications/{delivery.Id}", payload.GetProperty("url").GetString());
+    }
+
+    [Fact]
+    public async Task A_push_opens_the_detail_screen_on_the_address_of_the_tenant()
+    {
+        await Register(Phone);
+        var delivery = Delivery(NotificationLockScreen.Details) with { TenantId = Guid.NewGuid() };
+        var channel = new PushChannel(
+            _devices, _sender, new Translator(), NullLogger<PushChannel>.Instance, new PathLinks());
+
+        await channel.SendAsync(delivery, CancellationToken.None);
+
+        Assert.Equal($"/t/acme/notifications/{delivery.Id}", Sent(0).GetProperty("url").GetString());
+    }
+
+    private sealed class PathLinks : ITenantLinks
+    {
+        public ValueTask<string> PathOfAsync(
+            TenantId tenant, string localPath, CancellationToken cancellationToken) =>
+            ValueTask.FromResult("/t/acme" + localPath);
+
+        public ValueTask<Uri> UriOfAsync(
+            TenantId tenant, Uri appUrl, string localPath, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     [Theory]

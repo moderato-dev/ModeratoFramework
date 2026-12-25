@@ -48,9 +48,15 @@ public interface INotificationChannel
     /// <summary>The translation key of the name shown in the preferences.</summary>
     string NameKey { get; }
 
-    /// <summary>Sends one notification.</summary>
+    /// <summary>Sends one notification. A channel that only stages it (an outbox) stores it in
+    /// <see cref="CommitAsync"/>.</summary>
     /// <param name="delivery">The notification.</param>
     /// <param name="cancellationToken">Cancels the send.</param>
     /// <returns>A task.</returns>
     Task SendAsync(NotificationDelivery delivery, CancellationToken cancellationToken);
+
+    /// <summary>Called once, after every channel of the notification has sent. By default nothing.</summary>
+    /// <param name="cancellationToken">Cancels the save.</param>
+    /// <returns>A task.</returns>
+    Task CommitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

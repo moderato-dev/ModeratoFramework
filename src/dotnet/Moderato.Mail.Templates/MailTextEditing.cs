@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
+using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Mail.Templates;
 
@@ -11,19 +12,22 @@ public sealed class MailTextEditing
     private readonly IOptions<MailOptions> _options;
     private readonly TimeProvider _time;
     private readonly IMailTenantSource? _tenants;
+    private readonly ITenantLinks? _tenantLinks;
 
     internal MailTextEditing(
         MailTemplates templates,
         MarkdownMailRenderer renderer,
         IOptions<MailOptions> options,
         TimeProvider time,
-        IMailTenantSource? tenants)
+        IMailTenantSource? tenants,
+        ITenantLinks? tenantLinks)
     {
         _templates = templates;
         _renderer = renderer;
         _options = options;
         _time = time;
         _tenants = tenants;
+        _tenantLinks = tenantLinks;
     }
 
     /// <summary>Checks a changed text: syntax, known fields, no HTML, nothing an admin may not use.</summary>
@@ -64,6 +68,7 @@ public sealed class MailTextEditing
                 _time.GetUtcNow()),
             _options.Value,
             _tenants,
+            _tenantLinks,
             cancellationToken).ConfigureAwait(false);
         return await _renderer.WriteAsync(text, MailSamples.Of(registration), context).ConfigureAwait(false);
     }

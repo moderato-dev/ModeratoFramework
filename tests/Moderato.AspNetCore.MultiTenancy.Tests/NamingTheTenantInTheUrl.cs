@@ -145,6 +145,29 @@ public sealed class NamingTheTenantInTheUrl
             await response.AssertProblemAsync(expected, TenancyProblemCodes.TenantConflict);
     }
 
+    [Theory]
+    [InlineData("path", "https://app.test/t/globex/orders?page=2")]
+    [InlineData("subdomain", "https://globex.app.test/orders?page=2")]
+    [InlineData("claim", "https://app.test/orders?page=2")]
+    public async Task A_link_in_a_mail_carries_the_address_of_the_tenant(string choice, string expected)
+    {
+        await using var app = await StartAsync(tenants => _ = choice switch
+        {
+            "path" => tenants.UsePath("/t/{tenant}"),
+            "subdomain" => tenants.UseSubdomain("app.test"),
+            _ => tenants.UseClaim(),
+        });
+        using var client = app.CreateClient(tenantId: TestTenants.Globex);
+        var address = choice switch
+        {
+            "path" => "/t/globex/api/mail-uri",
+            "subdomain" => "http://globex.app.test/api/mail-uri",
+            _ => "/api/mail-uri",
+        };
+
+        Assert.Equal(expected, await TextAsync(client, address));
+    }
+
     [Fact]
     public async Task An_app_that_does_not_choose_a_resolver_does_not_start()
     {
@@ -175,6 +198,13 @@ public sealed class NamingTheTenantInTheUrl
         app.MapGet(
             "/api/mail-link",
             (string url, TenantLinks links) => links.PathOf(TenantSlug.From("globex"), url));
+        app.MapGet(
+            "/api/mail-uri",
+            async (ITenantLinks links, CancellationToken ct) => (await links.UriOfAsync(
+                TenantId.Parse(TestTenants.Globex, null),
+                new Uri("https://app.test"),
+                "/orders?page=2",
+                ct)).AbsoluteUri);
         app.MapGet(
             "/api/return-link",
             async (string url, TenantLinks links, CancellationToken ct) =>
