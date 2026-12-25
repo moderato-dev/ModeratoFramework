@@ -8,6 +8,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
@@ -53,6 +54,9 @@ public static class AzureServiceBusMessagingExtensions
         services.TryAddSingleton(provider => ServiceBusTopology.FromRegistry(
             provider.GetRequiredService<IMessagingRegistry>(),
             provider.GetRequiredService<IOptions<AzureServiceBusOptions>>().Value.Topology));
+        services.AddSingleton<IDeadLetters>(provider => new ServiceBusDeadLetters(
+            provider.GetRequiredService<ServiceBusConnection>(),
+            provider.GetRequiredService<ServiceBusTopology>()));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, ServiceBusProcessorHost>(
             provider => new ServiceBusProcessorHost(
                 provider.GetRequiredService<ServiceBusConnection>(),

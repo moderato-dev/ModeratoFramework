@@ -66,6 +66,7 @@ public async Task<MessageOutcome> HandleAsync(PaymentSucceededIntegrationEvent i
 |`IDomainEventDispatcher`|Repository|`DispatchAsync(IReadOnlyList<IDomainEvent>, IOutbox, ct)`: in order, exact type, registration order|
 |`IIntegrationEventHandler<TEvent>`|App|`Task<MessageOutcome> HandleAsync(event, MessageContext, ct)`|
 |`MessageContext`|App|`MessageId`, `Type`, `Source`, `OccurredAt`, `DeliveryCount` (1 = first)|
+|`IDeadLetters`|Operator tooling (`IEnumerable<IDeadLetters>`, one per store/transport)|`ListAsync(take)` → `DeadLetterEntry(Id, Type, At, Error, Attempts, Source, TenantId)` without content; `GetContentAsync(id)` separately (guard it with its own permission); `ReplayAsync`/`DiscardAsync` → `bool`: true for the one caller that handled it. A replay keeps the message context, so it runs in the tenant of the message. Contract: `DeadLettersContract`|
 
 ## Rules
 - [ADR-0019 Messaging abstraction](../../../../../../docs/adr/0019-backend-messaging-abstraction.md) · [ADR-0021 Reliability](../../../../../../docs/adr/0021-backend-reliability.md)

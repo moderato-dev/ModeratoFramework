@@ -39,6 +39,7 @@ await using var host = await HangfireContractHost.StartAsync(database, services 
 |Dashboard|Job shown by its Moderato name; arguments are strings (name, args JSON, context JSON, scheduled for)|
 |`Retry(delay)`|Same background job back to `Scheduled` at now + delay (rounded up to a whole second), attempt + 1 (job parameter `Moderato.Attempt`); Hangfire's automatic retry is off|
 |`Dead(error)`|`Failed` state with the error as exception message; deduplication key freed|
+|`IDeadJobs`|The jobs in `Failed` state; replay and discard change the state under a distributed lock per job, expecting `Failed` (attempt parameter reset to 1 on replay)|
 |`Interrupted` (shutdown)|Hangfire requeues the job; runs again with the same attempt|
 |`Postponed(delay)`|Back to `Scheduled` at now + delay, same attempt|
 |Host stops|Server stops after `StopTimeout`; stopping again, concurrently or after dispose is a no-op|

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs.Hangfire;
 
@@ -40,6 +41,8 @@ public static class HangfireJobsBuilderExtensions
                     provider.GetRequiredService<TimeProvider>()));
             services.AddSingleton<IJobBackend>(provider => provider.GetRequiredService<HangfireJobBackend>());
             services.AddSingleton<IRecurringJobBackend>(provider => provider.GetRequiredService<HangfireJobBackend>());
+            services.AddSingleton<IDeadJobs>(
+                provider => new HangfireDeadJobs(provider.GetRequiredService<HangfireJobsStorage>()));
             services.AddSingleton(provider => new HangfireJobRunner(provider.GetRequiredService<IJobExecutor>()));
             services.AddSingleton(provider => new HangfireRecurringScheduler(
                 provider.GetRequiredService<HangfireJobsStorage>(),
