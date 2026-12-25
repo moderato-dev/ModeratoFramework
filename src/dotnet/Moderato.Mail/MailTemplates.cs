@@ -19,6 +19,9 @@ public sealed class MailTemplates
 
     internal MailTemplateRegistration? Find(string name) => _byName.GetValueOrDefault(name);
 
+    internal MailTemplateRegistration? Find(Type type) =>
+        _byName.Values.FirstOrDefault(registration => registration.Type == type);
+
     internal IMailTemplate Read(QueuedMail mail)
     {
         if (!_byName.TryGetValue(mail.Template, out var entry))
@@ -35,5 +38,6 @@ internal sealed record MailTemplateRegistration(
     TimeSpan? LatestSendTime,
     MailKind Kind = MailKind.Transactional,
     bool IsRequired = false,
-    string Description = ""
+    string Description = "",
+    IMailTemplate? Sample = null
 );

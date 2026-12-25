@@ -29,6 +29,7 @@ One type per mail, in code; queued through the outbox of the calling module, in 
 - Ready blocks, also for admins: `::: button`, `::: box`, `::: details`. Colours come from the master layout of the app (`MailLayoutOptions`, tenant `color`/`logo` branding).
 - A developer may write a whole mail in HTML in `Render`; the plain text version is then required (an empty one throws).
 - `MailTemplateCatalog.All()` is the model contract of every type: an editor offers the fields, `ContextVariables` are always available.
+- Admins change texts on a screen: opt-in [Modules.MailTemplates](../../packages/references/Moderato.Modules.MailTemplates.md); the app chooses per mail who may (nobody, platform, tenant, both). Tenant's text > platform's > original in code. Give a mail a `Sample` for a good preview.
 
 ## Notifications, unsubscribe, attachments
 - `Kind => MailKind.Notification` mails get `List-Unsubscribe` (one click, POST without page or sign-in): `app.MapMailUnsubscribe()` + an `IMailUnsubscribeHandler`. `IsRequired => true` = no button. Transactional mail never has one. The mail's footer links to the preferences page.

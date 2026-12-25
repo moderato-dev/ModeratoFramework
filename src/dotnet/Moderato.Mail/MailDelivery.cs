@@ -153,26 +153,18 @@ public sealed class MailDelivery(
         var language = mail.Language ?? mailType.Language ?? await LanguageOfAsync(recipient, cancellationToken)
             .ConfigureAwait(false) ?? settings.DefaultLanguage;
         var sender = SenderOf(mail.Sender, settings);
-        var baseUrl = settings.AppUrl!;
-        var tenant = mail.TenantId is { } tenantId && tenants is not null
-            ? await tenants.GetAsync(tenantId, cancellationToken).ConfigureAwait(false)
-            : null;
-        var context = new MailContext(
-            new MailApp(settings.AppName, baseUrl),
-            tenant,
-            new MailRecipientContext(
-                recipient.DisplayName ?? recipient.Address,
+        var context = await MailContexts.CreateAsync(
+            new MailContextRequest(
+                recipient,
                 language,
-                recipient.TimeZone ?? settings.DefaultTimeZone),
-            new MailLinks(
-                new Uri(baseUrl, settings.SignInPath),
-                new Uri(baseUrl, settings.AccountPath),
-                new Uri(baseUrl, settings.NotificationPreferencesPath)),
-            now,
-            new MailSenderContext(mail.Sender.Profile, sender.From.DisplayName, sender.From.Address))
-        {
-            Kind = registration?.Kind ?? MailKind.Transactional,
-        };
+                mail.Sender.Profile,
+                sender.From,
+                mail.TenantId,
+                registration?.Kind ?? MailKind.Transactional,
+                now),
+            settings,
+            tenants,
+            cancellationToken).ConfigureAwait(false);
         var content = await renderer.RenderAsync(mailType, context, cancellationToken).ConfigureAwait(false);
         var protection = settings.Protection;
         var redirect = protection.IsOn && !protection.Allows(recipient.Address);

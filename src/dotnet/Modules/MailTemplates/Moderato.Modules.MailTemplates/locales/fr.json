@@ -1,0 +1,11 @@
+{
+  "mail-templates.not-found": "Cet e-mail ou cette langue n’existe pas.",
+  "mail-templates.not-editable": "Le texte de cet e-mail ne peut pas être modifié ici.",
+  "mail-templates.no-own-address": "Votre compte n’a pas d’adresse e-mail pour recevoir l’e-mail de test.",
+  "mail-templates.text-empty": "Écrivez un texte.",
+  "mail-templates.text-unknown-field": "{name} n’est pas un champ de cet e-mail. Choisissez-en un dans la liste.",
+  "mail-templates.text-not-allowed": "{name} ne peut pas être utilisé dans le texte d’un e-mail.",
+  "mail-templates.text-html": "Utilisez Markdown, pas HTML : {name}",
+  "mail-templates.text-syntax": "Un champ ou une balise n’est pas complet : {name}",
+  "mail-templates.text-too-long": "L’e-mail devient trop long avec ce texte. Utilisez moins de répétitions ou des répétitions plus courtes."
+}

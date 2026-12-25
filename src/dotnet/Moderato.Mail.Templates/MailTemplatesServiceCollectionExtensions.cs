@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Mail.Templates;
@@ -25,7 +26,16 @@ public static class MailTemplatesServiceCollectionExtensions
         services.TryAddSingleton(provider => new MailSandbox(
             provider.GetRequiredService<MailTemplates>().Registrations.Select(r => r.Type)));
         services.TryAddSingleton(provider => new MailTemplateCatalog(provider.GetRequiredService<MailTemplates>()));
-        services.Replace(ServiceDescriptor.Singleton<IMailRenderer, MarkdownMailRenderer>());
+        // Scoped: a source of changed texts reads its database.
+        services.TryAddScoped<MarkdownMailRenderer>();
+        services.Replace(ServiceDescriptor.Scoped<IMailRenderer>(
+            provider => provider.GetRequiredService<MarkdownMailRenderer>()));
+        services.TryAddScoped(provider => new MailTextEditing(
+            provider.GetRequiredService<MailTemplates>(),
+            provider.GetRequiredService<MarkdownMailRenderer>(),
+            provider.GetRequiredService<IOptions<MailOptions>>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<IMailTenantSource>()));
         return services;
     }
 }

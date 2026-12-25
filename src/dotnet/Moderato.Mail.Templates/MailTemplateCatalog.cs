@@ -7,7 +7,11 @@ namespace Moderato.Mail.Templates;
 /// <summary>One placeholder a mail can use.</summary>
 /// <param name="Name">The name in the template (<c>{{ name }}</c>).</param>
 /// <param name="Type">The type, readable (<c>string</c>, <c>list of OrderLine</c>).</param>
-public sealed record MailModelField(string Name, string Type);
+public sealed record MailModelField(string Name, string Type)
+{
+    /// <summary>The fields of this field, or of one item when it is a list; empty for a plain value.</summary>
+    public IReadOnlyList<MailModelField> Fields { get; init; } = [];
+}
 
 /// <summary>The contract of a mail type (ML-14): what an editor may offer, check and preview.</summary>
 /// <param name="Name">The name of the mail type.</param>
@@ -19,7 +23,11 @@ public sealed record MailTemplateInfo(
     string Description,
     MailKind Kind,
     IReadOnlyList<MailModelField> Fields
-);
+)
+{
+    /// <summary>The text is Markdown, so an admin can change it; else the whole mail is written in code.</summary>
+    public bool IsMarkdown { get; init; }
+}
 
 /// <summary>The registered mail types with their model contracts, plus the variables every mail has.</summary>
 public sealed class MailTemplateCatalog
@@ -27,14 +35,32 @@ public sealed class MailTemplateCatalog
     /// <summary>The variables every mail can use, filled in when it is sent.</summary>
     public static IReadOnlyList<MailModelField> ContextVariables { get; } =
     [
-        new("app", "app (name, url)"),
-        new("tenant", "tenant (id, name, slug, branding)"),
-        new("recipient", "recipient (displayName, language, timeZone)"),
-        new("links", "links (signIn, account, notificationPreferences)"),
-        new("sender", "sender (profile, displayName, address)"),
+        new("app", "app (name, url)")
+        {
+            Fields = MembersOf(typeof(MailApp), 0),
+        },
+        new("tenant", "tenant (id, name, slug, branding)")
+        {
+            Fields = MembersOf(typeof(MailTenant), 0),
+        },
+        new("recipient", "recipient (displayName, language, timeZone)")
+        {
+            Fields = MembersOf(typeof(MailRecipientContext), 0),
+        },
+        new("links", "links (signIn, account, notificationPreferences)")
+        {
+            Fields = MembersOf(typeof(MailLinks), 0),
+        },
+        new("sender", "sender (profile, displayName, address)")
+        {
+            Fields = MembersOf(typeof(MailSenderContext), 0),
+        },
         new("date", "date and time of sending"),
         new("branding", "tenant branding values (logo, color)"),
     ];
+
+    // A model that contains itself ends here.
+    private const int MaxDepth = 4;
 
     private readonly MailTemplates _templates;
 
@@ -44,16 +70,31 @@ public sealed class MailTemplateCatalog
     /// <returns>Name, description, kind and fields of each.</returns>
     public IReadOnlyList<MailTemplateInfo> All() =>
     [
-        .. _templates.Registrations.Select(r => new MailTemplateInfo(r.Name, r.Description, r.Kind, FieldsOf(r.Type))),
+        .. _templates.Registrations.Select(r => new MailTemplateInfo(r.Name, r.Description, r.Kind, FieldsOf(r.Type))
+        {
+            IsMarkdown = typeof(IMarkdownMail).IsAssignableFrom(r.Type),
+        }),
     ];
 
     internal static IReadOnlyList<MailModelField> FieldsOf(Type model) =>
-    [
-        .. model.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod?.IsPublic == true)
-            .Where(p => p.Name != nameof(IMailTemplate.Language))
-            .Select(p => new MailModelField(MailSandbox.CamelCase(p.Name), Readable(p.PropertyType))),
-    ];
+        [.. MembersOf(model, 0).Where(field => field.Name != MailSandbox.CamelCase(nameof(IMailTemplate.Language)))];
+
+    private static IReadOnlyList<MailModelField> MembersOf(Type type, int depth)
+    {
+        var inner = MailSandbox.Unwrap(type);
+        if (depth > MaxDepth || MailSandbox.IsScalar(inner))
+            return [];
+
+        return
+        [
+            .. inner.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod?.IsPublic == true)
+                .Select(p => new MailModelField(MailSandbox.CamelCase(p.Name), Readable(p.PropertyType))
+                {
+                    Fields = MembersOf(p.PropertyType, depth + 1),
+                }),
+        ];
+    }
 
     private static string Readable(Type type)
     {

@@ -52,6 +52,7 @@ mail.To(user).UseTemplate<ResetPassword>(model).From(profile).Queue();
 |Plain text made from HTML|Poor result for complex layouts, extra converter|
 |Only a warning when the protection is missing|Easily missed; real customers get test mails|
 |Mailpit in acceptance too|The real provider would first be tested in production|
+|`MarkdownEditor` (Milkdown) for the texts of admins|It rewrites placeholders, loops and blocks, so the mail breaks (measured, #352); a text field that offers the fields keeps every character|
 |Scriban|Escaping values is not the default|
 |smtp4dev|Mailpit has an API for E2E tests and an HTML check|
 

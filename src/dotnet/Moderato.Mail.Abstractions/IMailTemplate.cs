@@ -33,6 +33,10 @@ public interface IMailTemplate<TSelf> : IMailTemplate
     /// <summary>Whether it is a transactional mail or a notification.</summary>
     static virtual MailKind Kind => MailKind.Transactional;
 
+    /// <summary>The model for previews and test mails; <see langword="null"/> = made from the types of the model.
+    /// Give one when the constructor refuses some values.</summary>
+    static virtual TSelf? Sample => default;
+
     /// <summary>A notification the user cannot switch off: it gets no one-click unsubscribe (ML-18).</summary>
     static virtual bool IsRequired => false;
 }
