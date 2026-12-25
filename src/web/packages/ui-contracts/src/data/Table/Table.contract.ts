@@ -34,6 +34,7 @@ export interface TableColumn<T> {
  * @a11y The filters are a named group before the grid; clearing them moves the focus to the first field. A grid named by `caption`; `aria-sort` on the sorted column; `aria-busy` while loading.
  * @behaviour Shows `rows` in the given order: sorting, filtering and paging happen on the server, with `Pagination` below the table.
  * @behaviour No rows while a filter is active: a "nothing matches" text instead of `emptyState`.
+ * @behaviour Wider than its place, e.g. on a phone: the table scrolls sideways, the page does not.
  * @behaviour Loading without rows shows a spinner; loading with rows keeps them visible.
  */
 export interface TableProps<T> extends BaseProps {

@@ -4,6 +4,10 @@
   @apply mb-4 flex flex-wrap items-end gap-4;
 }
 
+/* `relative`: hidden inputs in the cells scroll along instead of widening the page. */
+.table-scroll {
+  @apply relative overflow-x-auto;
+}
 .table {
   @apply w-full border-collapse text-sm;
 }

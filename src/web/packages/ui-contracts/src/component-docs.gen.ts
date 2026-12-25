@@ -2668,6 +2668,7 @@ export const componentDocs: Record<ContractName, ComponentDoc> = {
     "behaviour": [
       "Shows `rows` in the given order: sorting, filtering and paging happen on the server, with `Pagination` below the table.",
       "No rows while a filter is active: a \"nothing matches\" text instead of `emptyState`.",
+      "Wider than its place, e.g. on a phone: the table scrolls sideways, the page does not.",
       "Loading without rows shows a spinner; loading with rows keeps them visible."
     ],
     "props": [

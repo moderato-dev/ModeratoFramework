@@ -81,6 +81,13 @@ function SortableTable(props: Pick<TableProps<Account>, 'selectionMode' | 'onRow
 
 export const Sortable: Story = { render: () => <SortableTable onRowAction={fn()} /> };
 export const WithSelection: Story = { render: () => <SortableTable selectionMode="multiple" /> };
+export const Phone: Story = {
+  render: () => (
+    <div style={{ width: '20rem' }}>
+      <SortableTable selectionMode="multiple" />
+    </div>
+  ),
+};
 export const Loading: Story = {
   render: () => (
     <Table caption="Accounts" columns={columns} rows={[]} getRowId={(a) => a.id} isLoading />
