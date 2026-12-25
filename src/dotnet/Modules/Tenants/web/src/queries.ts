@@ -6,12 +6,7 @@ import {
   searchTenantUsersQuery,
   type UserSort,
 } from './api/generated/tenants/index.js';
-
-export const tenantStatuses = ['active', 'suspended'] as const;
-export type TenantStatus = (typeof tenantStatuses)[number];
-
-export const userStatuses = ['active', 'blocked'] as const;
-export type UserStatus = (typeof userStatuses)[number];
+import type { TenantStatus, UserStatus } from './lib/tenantFilters.js';
 
 /** The number of tenants in the chooser and the switcher: more are found by searching. */
 const shortListSize = 10;

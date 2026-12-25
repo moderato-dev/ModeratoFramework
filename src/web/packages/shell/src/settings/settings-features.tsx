@@ -1,12 +1,16 @@
 import { createRoute } from '@tanstack/react-router';
+import { lazyPage } from '../lazy-page.js';
 import { defineFeature, isGranted, rootRoute } from '../routing.js';
 import { shellNamespace } from '../shell-i18n.js';
-import { SettingsPage } from './settings-page.js';
 import type { SettingsPlace, SettingsSection } from './settings-section.js';
 
 export type { SettingsSection } from './settings-section.js';
 
-const pageOf = (place: SettingsPlace) => () => <SettingsPage place={place} />;
+const pageOf = (place: SettingsPlace) =>
+  lazyPage(async () => {
+    const { SettingsPage } = await import('./settings-page.js');
+    return { SettingsPage: () => <SettingsPage place={place} /> };
+  }, 'SettingsPage');
 
 const preloadIn =
   ({ sections }: SettingsPlace) =>

@@ -1,6 +1,11 @@
-import { defineFeature, lazyPage, rootRoute, type AccountSection } from '@moderato-dev/shell';
+import {
+  defineFeature,
+  lazyPage,
+  loadFile,
+  rootRoute,
+  type AccountSection,
+} from '@moderato-dev/shell';
 import { createRoute } from '@tanstack/react-router';
-import { getOwnAccount, listOwnSessions } from './queries.js';
 
 const Page = lazyPage(() => import('./pages/AccountPage/AccountPage.js'), 'AccountPage');
 
@@ -9,12 +14,15 @@ export function accountPage(sections: readonly AccountSection[]) {
   const route = createRoute({
     getParentRoute: () => rootRoute,
     path: 'my-account',
-    loader: ({ context }) =>
-      Promise.all([
-        Page.preload?.(),
+    loader: async ({ context }) => {
+      const pageFile = Page.preload?.();
+      const { getOwnAccount, listOwnSessions } = await loadFile(() => import('./queries.js'));
+      return Promise.all([
+        pageFile,
         context.queryClient.query({ ...getOwnAccount(), staleTime: 'static' }),
         context.queryClient.query({ ...listOwnSessions(), staleTime: 'static' }),
-      ]),
+      ]);
+    },
     component: () => <Page sections={sections} />,
   });
   return defineFeature({
