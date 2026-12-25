@@ -65,8 +65,8 @@ internal sealed class DefaultMailLayout(
             && Uri.TryCreate(logo, UriKind.Absolute, out var logoUrl) && logoUrl.Scheme == Uri.UriSchemeHttps
             ? $"<img src=\"{Encode(logoUrl.AbsoluteUri)}\" alt=\"{name}\" height=\"40\" style=\"border:0\">"
             : $"<strong style=\"font-size:18px\">{name}</strong>";
-        var preferences = context.Kind == MailKind.Notification
-            ? $"<p><a href=\"{Encode(context.Links.NotificationPreferences.AbsoluteUri)}\" "
+        var preferences = context is { Kind: MailKind.Notification, Links.NotificationPreferences: { } page }
+            ? $"<p><a href=\"{Encode(page.AbsoluteUri)}\" "
                 + $"style=\"color:{style.Brand}\">Notification preferences</a></p>"
             : "";
         var footerText = options.Value.FooterText;
@@ -90,8 +90,8 @@ internal sealed class DefaultMailLayout(
     {
         var name = context.Tenant?.Name ?? context.App.Name;
         var footer = options.Value.FooterText;
-        var preferences = context.Kind == MailKind.Notification
-            ? $"\nNotification preferences: {context.Links.NotificationPreferences.AbsoluteUri}"
+        var preferences = context is { Kind: MailKind.Notification, Links.NotificationPreferences: { } page }
+            ? $"\nNotification preferences: {page.AbsoluteUri}"
             : "";
         return $"{bodyText.TrimEnd()}\n\n--\n{name}{(footer.Length > 0 ? $"\n{footer}" : "")}{preferences}\n";
     }

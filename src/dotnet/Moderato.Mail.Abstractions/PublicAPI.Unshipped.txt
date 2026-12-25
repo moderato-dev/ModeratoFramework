@@ -90,10 +90,12 @@ Moderato.Mail.Abstractions.MailLinks
 Moderato.Mail.Abstractions.MailLinks.<Clone>$() -> Moderato.Mail.Abstractions.MailLinks!
 Moderato.Mail.Abstractions.MailLinks.Account.get -> System.Uri!
 Moderato.Mail.Abstractions.MailLinks.Account.init -> void
-Moderato.Mail.Abstractions.MailLinks.Deconstruct(out System.Uri! SignIn, out System.Uri! Account, out System.Uri! NotificationPreferences) -> void
+Moderato.Mail.Abstractions.MailLinks.Deconstruct(out System.Uri! Home, out System.Uri! SignIn, out System.Uri! Account, out System.Uri? NotificationPreferences) -> void
 Moderato.Mail.Abstractions.MailLinks.Equals(Moderato.Mail.Abstractions.MailLinks? other) -> bool
-Moderato.Mail.Abstractions.MailLinks.MailLinks(System.Uri! SignIn, System.Uri! Account, System.Uri! NotificationPreferences) -> void
-Moderato.Mail.Abstractions.MailLinks.NotificationPreferences.get -> System.Uri!
+Moderato.Mail.Abstractions.MailLinks.Home.get -> System.Uri!
+Moderato.Mail.Abstractions.MailLinks.Home.init -> void
+Moderato.Mail.Abstractions.MailLinks.MailLinks(System.Uri! Home, System.Uri! SignIn, System.Uri! Account, System.Uri? NotificationPreferences) -> void
+Moderato.Mail.Abstractions.MailLinks.NotificationPreferences.get -> System.Uri?
 Moderato.Mail.Abstractions.MailLinks.NotificationPreferences.init -> void
 Moderato.Mail.Abstractions.MailLinks.SignIn.get -> System.Uri!
 Moderato.Mail.Abstractions.MailLinks.SignIn.init -> void

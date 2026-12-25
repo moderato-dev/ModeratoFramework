@@ -1,14 +1,20 @@
-import { Badge, Button, Stack, Text } from '@moderato-dev/ui-contracts/components';
+import { Badge, Button, Link, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useShell } from '../context.js';
-import type { InboxItem } from './inbox-api.js';
+import { notificationDetailPath, type InboxItem } from './inbox-api.js';
+import { NotificationActions } from './notification-actions.js';
+import type { NotificationTargets } from './notification-targets.js';
 
-/** One notification: what it says, its state, and mark read and archive. */
+/** One notification: what it says and when, a link to its detail screen, its item and actions, mark read and archive. */
 export function InboxEntry({
   item,
+  targets,
+  path,
   onRead,
   onArchive,
 }: {
   item: InboxItem;
+  targets: NotificationTargets;
+  path: string;
   onRead: (id: string) => void;
   onArchive: (id: string) => void;
 }) {
@@ -19,11 +25,19 @@ export function InboxEntry({
         {item.isRead ? null : (
           <Badge testId={`inbox-unread-${item.id}`}>{notifications.unread}</Badge>
         )}
-        <Text weight={item.isRead ? 'regular' : 'bold'}>{item.title}</Text>
+        <Text weight={item.isRead ? 'regular' : 'bold'}>
+          <Link to={notificationDetailPath(item.id)} testId={`inbox-open-${item.id}`}>
+            {item.title}
+          </Link>
+        </Text>
       </Stack>
       <Text tone="muted" size="sm">
         {item.body}
       </Text>
+      <Text tone="muted" size="sm" testId={`inbox-time-${item.id}`}>
+        {new Date(item.createdAt).toLocaleString()}
+      </Text>
+      <NotificationActions item={item} targets={targets} path={path} />
       <Stack direction="row" gap="sm">
         {item.isRead ? null : (
           <Button

@@ -80,6 +80,10 @@ export const nl: Record<ShellKey, string> = {
   'notifications.pushOn': 'Pushmeldingen staan aan voor deze browser',
   'notifications.pushDenied':
     'Pushmeldingen zijn geblokkeerd; sta ze toe in de browserinstellingen',
+  'notifications.openItem': 'Open het item',
+  'notifications.confirm': 'Bevestig',
+  'notifications.cancel': 'Annuleer',
+  'notifications.confirmAction': '{action}: weet je het zeker?',
   'notifications.bell': 'Meldingen, {count} ongelezen',
   'units.tenant': 'Organisatie',
   'units.archived': 'Gearchiveerd',

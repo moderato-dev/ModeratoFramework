@@ -1,9 +1,21 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { notificationDetailPath, notificationsFeature } from '../src/index.js';
+import {
+  notificationDetailPath,
+  notificationsFeature,
+  type NotificationTargets,
+} from '../src/index.js';
 import { testApp } from '../src/testing.js';
 
-function open(id: string, { isRead = false, exists = true } = {}) {
+function open(
+  id: string,
+  {
+    isRead = false,
+    exists = true,
+    targets,
+  }: { isRead?: boolean; exists?: boolean; targets?: NotificationTargets } = {},
+) {
   const calls: { method: string; path: string }[] = [];
   const fetch = (request: Request) => {
     const url = new URL(request.url);
@@ -23,8 +35,11 @@ function open(id: string, { isRead = false, exists = true } = {}) {
         title: 'Ticket assigned',
         body: 'Ticket 7 is yours',
         createdAt: '2026-12-25T10:00:00Z',
-        about: null,
-        actions: [],
+        about: { entityType: 'ticket', entityId: '7' },
+        actions: [
+          { key: 'approve', title: 'Approve', canRunDirectly: false },
+          { key: 'snooze', title: 'Snooze', canRunDirectly: true },
+        ],
         isRead,
         readAt: null,
         readOnDevice: null,
@@ -33,7 +48,7 @@ function open(id: string, { isRead = false, exists = true } = {}) {
     );
   };
   const app = testApp({
-    features: [notificationsFeature()],
+    features: [notificationsFeature(targets)],
     fetch,
     user: { permissions: [] },
     path: notificationDetailPath(id),
@@ -58,6 +73,45 @@ describe('The notification detail screen', () => {
     const calls = open('n2', { isRead: true });
     await screen.findByTestId('notification-detail-title');
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
+  });
+
+  it('links the item it is about', async () => {
+    open('n3', { targets: { items: { ticket: (id) => `/tickets/${id}` } } });
+    const link = await screen.findByTestId('notification-item-n3');
+    expect(link.getAttribute('href')).toBe('/tickets/7');
+  });
+
+  it('runs an action only after the user confirmed it', async () => {
+    const done: string[] = [];
+    const approve = (item: { id: string }) => Promise.resolve(done.push(item.id));
+    open('n4', { targets: { actions: { 'tickets.assigned': { approve } } } });
+
+    await userEvent.click(await screen.findByTestId('notification-action-approve-n4'));
+    expect(screen.getByTestId('notification-asked-n4').textContent).toContain('Approve');
+    await userEvent.click(screen.getByTestId('notification-cancel-n4'));
+    expect(done).toEqual([]);
+
+    await userEvent.click(screen.getByTestId('notification-action-approve-n4'));
+    await userEvent.click(screen.getByTestId('notification-confirm-n4'));
+    await waitFor(() => {
+      expect(done).toEqual(['n4']);
+    });
+  });
+
+  it('runs an action that may run directly at once, and shows its error', async () => {
+    const snooze = () => Promise.reject(new Error('down'));
+    open('n5', { targets: { actions: { 'tickets.assigned': { snooze } } } });
+
+    await userEvent.click(await screen.findByTestId('notification-action-snooze-n5'));
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
+  it('shows no link and no action the app does not name', async () => {
+    open('n6');
+    await screen.findByTestId('notification-detail-title');
+    expect(screen.queryByTestId('notification-item-n6')).toBeNull();
+    expect(screen.queryByTestId('notification-action-approve-n6')).toBeNull();
   });
 
   it('shows the problem when the notification is not there', async () => {

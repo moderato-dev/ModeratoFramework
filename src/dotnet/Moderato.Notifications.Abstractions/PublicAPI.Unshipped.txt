@@ -216,3 +216,4 @@ override Moderato.Notifications.Abstractions.PushDevice.GetHashCode() -> int
 override Moderato.Notifications.Abstractions.PushDevice.ToString() -> string!
 static Moderato.Notifications.Abstractions.PushDevice.operator !=(Moderato.Notifications.Abstractions.PushDevice? left, Moderato.Notifications.Abstractions.PushDevice? right) -> bool
 static Moderato.Notifications.Abstractions.PushDevice.operator ==(Moderato.Notifications.Abstractions.PushDevice? left, Moderato.Notifications.Abstractions.PushDevice? right) -> bool
+Moderato.Notifications.Abstractions.INotificationChannel.CommitAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

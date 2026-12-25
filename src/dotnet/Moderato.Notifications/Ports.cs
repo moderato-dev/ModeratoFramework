@@ -96,7 +96,8 @@ public interface INotificationPreferenceStore
 /// <param name="Frequency">The schedule of the user when it was queued.</param>
 public sealed record DigestItem(NotificationDelivery Delivery, NotificationFrequency Frequency);
 
-/// <summary>Holds the notifications that wait for a summary mail.</summary>
+/// <summary>Holds the notifications that wait for a summary mail. Adding and removing store at once: nobody saves
+/// after the store.</summary>
 public interface INotificationDigestStore
 {
     /// <summary>Adds an item.</summary>
@@ -137,7 +138,7 @@ public interface INotificationReadState
 /// <summary>Sends one summary mail; the mail channel implements it.</summary>
 public interface INotificationDigestSender
 {
-    /// <summary>Sends the summary.</summary>
+    /// <summary>Sends the summary, or stores it to be sent: its items are removed after this.</summary>
     /// <param name="digest">The summary.</param>
     /// <param name="cancellationToken">Cancels the send.</param>
     /// <returns>A task.</returns>

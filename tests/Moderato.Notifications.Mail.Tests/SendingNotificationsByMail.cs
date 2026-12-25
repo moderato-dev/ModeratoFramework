@@ -1,7 +1,9 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
+using Moderato.Messaging;
 using Moderato.Notifications.Abstractions;
 
 namespace Moderato.Notifications.Mail.Tests;
@@ -14,10 +16,12 @@ public sealed class SendingNotificationsByMail
     private readonly Dictionary<string, MailRecipient> _addresses =
         new() { ["u1"] = MailRecipient.User("u1", "u1@example.com") };
     private readonly Preferences _preferences = new();
+    private readonly SavedMails _saved;
     private readonly ServiceProvider _provider;
 
     public SendingNotificationsByMail()
     {
+        _saved = new SavedMails(_queued);
         var services = new ServiceCollection();
         services.AddModeratoNotifications();
         services.AddNotificationType<AssignedType>();
@@ -26,6 +30,9 @@ public sealed class SendingNotificationsByMail
         services.AddNotificationType<WideType>();
         services.AddSingleton<INotificationMailAddresses>(new Addresses(_addresses));
         services.AddKeyedScoped<IMail>("notifications", (_, _) => new QueueingMail(_queued));
+        services.AddKeyedSingleton<IOutboxUnitOfWork>("notifications", _saved);
+        services.AddSingleton<INotificationUsers, Users>();
+        services.AddLogging();
         services.AddSingleton<INotificationPreferenceStore>(_preferences);
         services.AddModeratoNotificationMail(options => options.Module = "notifications");
         _provider = services.BuildServiceProvider();
@@ -39,13 +46,13 @@ public sealed class SendingNotificationsByMail
             Actions = [new NotificationDeliveryAction("approve", "Approve", false)],
         };
 
-    private static MailContext Context() =>
+    private static MailContext Context(string home = "https://app.example.com/", string? preferences = null) =>
         new(
             new MailApp("App", new Uri("https://app.example.com")), null,
             new MailRecipientContext("U", "en", "UTC"),
             new MailLinks(
-                new Uri("https://app.example.com/in"), new Uri("https://app.example.com/a"),
-                new Uri("https://app.example.com/n")),
+                new Uri(home), new Uri("https://app.example.com/in"), new Uri("https://app.example.com/a"),
+                preferences is null ? null : new Uri(preferences)),
             Now, new MailSenderContext("system", null, "noreply@example.com"));
 
     [Fact]
@@ -186,11 +193,113 @@ public sealed class SendingNotificationsByMail
     }
 
     [Fact]
-    public void Without_a_module_the_app_does_not_start()
+    public async Task A_dispatched_notification_saves_its_mail()
     {
-        var result = new NotificationMailOptionsValidator().Validate(null, new NotificationMailOptions());
+        var notification = Queued(new AssignedType());
 
-        Assert.True(result.Failed);
+        await _provider.GetRequiredService<NotificationDispatcher>()
+            .DispatchAsync(notification, CancellationToken.None);
+
+        Assert.Equal(1, _saved.Count);
+    }
+
+    [Fact]
+    public async Task A_summary_mail_is_saved_before_its_items_are_removed()
+    {
+        var groups = new[] { Delivery(AssignedType.Key) }.GroupBy(d => d.TypeKey).ToList();
+
+        await ((INotificationDigestSender)Channel).SendAsync(
+            new NotificationDigest("u1", "en", groups), CancellationToken.None);
+
+        Assert.Equal(1, _saved.Count);
+    }
+
+    [Fact]
+    public void The_mails_link_the_detail_screen_on_the_address_of_the_tenant()
+    {
+        var id = Guid.NewGuid();
+        var context = Context(home: "https://app.example.com/t/acme/");
+
+        var mail = new NotificationMail(id, "T", "B", []).Render(context);
+        var summary = new NotificationDigestMail("S", [new NotificationDigestEntry(id, "T", "B")]).Render(context);
+
+        Assert.Contains($"https://app.example.com/t/acme/notifications/{id}", mail.Text, StringComparison.Ordinal);
+        Assert.Contains($"https://app.example.com/t/acme/notifications/{id}", summary.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_mails_link_the_preferences_only_when_the_app_has_that_page()
+    {
+        const string page = "https://app.example.com/account/notifications";
+        IMailTemplate[] mails =
+        [
+            new NotificationMail(Guid.NewGuid(), "T", "B", []) { PreferencesTitle = "Preferences" },
+            new RequiredNotificationMail(Guid.NewGuid(), "T", "B", []) { PreferencesTitle = "Preferences" },
+            new NotificationDigestMail("S", [new NotificationDigestEntry(Guid.NewGuid(), "T", "B")])
+            {
+                PreferencesTitle = "Preferences",
+            },
+        ];
+
+        foreach (var mail in mails)
+        {
+            var with = mail.Render(Context(preferences: page));
+            Assert.Contains($"Preferences: {page}", with.Text, StringComparison.Ordinal);
+            Assert.Contains($"<a href=\"{page}\">Preferences</a>", with.Html, StringComparison.Ordinal);
+            Assert.DoesNotContain("Preferences", mail.Render(Context()).Html, StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [InlineData(null, "is not set")]
+    [InlineData("tickets", "UseMail")]
+    [InlineData("unsaved", nameof(IOutboxUnitOfWork))]
+    public void A_module_whose_mails_would_never_leave_stops_the_start(string? module, string expected)
+    {
+        var services = new ServiceCollection();
+        services.AddKeyedScoped<IMail>("unsaved", (_, _) => new QueueingMail(_queued));
+        services.AddModeratoNotificationMail(options => options.Module = module);
+        using var provider = services.BuildServiceProvider();
+
+        var error = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IOptions<NotificationMailOptions>>().Value);
+
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
+    }
+
+    private static QueuedNotification Queued<T>(T model)
+        where T : class, INotificationType<T>
+    {
+        var stager = new Stager();
+        new NotificationBuilder(stager, new FixedTime(), null, "u1").Send(model).Queue();
+        return stager.Staged!;
+    }
+
+    private sealed class Stager : INotificationStager
+    {
+        public QueuedNotification? Staged { get; private set; }
+
+        public void Stage(QueuedNotification notification) => Staged = notification;
+    }
+
+    private sealed class Users : INotificationUsers
+    {
+        public Task<NotificationUser?> FindAsync(string userId, CancellationToken cancellationToken) =>
+            Task.FromResult<NotificationUser?>(new("nl", "Europe/Brussels"));
+    }
+
+    // How many queued mails a save has stored.
+    private sealed class SavedMails(
+        List<(QueuedMail Mail, Type Type)> queued
+    ) : IOutboxUnitOfWork
+    {
+        public int Count { get; private set; }
+
+        public Task SaveAsync(CancellationToken cancellationToken)
+        {
+            Count = queued.Count;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed record AssignedType : INotificationType<AssignedType>

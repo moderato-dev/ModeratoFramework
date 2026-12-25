@@ -2,10 +2,20 @@ import { Spinner, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { useShell } from '../context.js';
 import { ProblemAlert } from '../problem-alert.js';
 import { defaultInboxPath } from './inbox-api.js';
+import { NotificationActions } from './notification-actions.js';
+import type { NotificationTargets } from './notification-targets.js';
 import { useNotification } from './use-notification.js';
 
 /** The detail screen of one notification (`/notifications/<id>`): where a mail or a push opens the app. */
-export function NotificationDetail({ id, path = defaultInboxPath }: { id: string; path?: string }) {
+export function NotificationDetail({
+  id,
+  path = defaultInboxPath,
+  targets = {},
+}: {
+  id: string;
+  path?: string;
+  targets?: NotificationTargets;
+}) {
   const { notifications } = useShell().messages;
   const { item, markRead } = useNotification(id, path);
   const failure = item.error ?? markRead.error;
@@ -22,6 +32,7 @@ export function NotificationDetail({ id, path = defaultInboxPath }: { id: string
           <Text tone="muted" size="sm">
             {new Date(item.data.createdAt).toLocaleString()}
           </Text>
+          <NotificationActions item={item.data} targets={targets} path={path} />
         </Stack>
       ) : null}
     </Stack>

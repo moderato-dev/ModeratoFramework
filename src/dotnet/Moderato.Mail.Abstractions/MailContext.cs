@@ -44,11 +44,18 @@ public sealed record MailTenant(Guid Id, string Name, string Slug)
 /// <param name="TimeZone">The time zone (IANA).</param>
 public sealed record MailRecipientContext(string DisplayName, string Language, string TimeZone);
 
-/// <summary>Links into the app.</summary>
+/// <summary>Links into the app, in the tenant of the mail.</summary>
+/// <param name="Home">The start of the app, ending in <c>/</c>: the base of any other link.</param>
 /// <param name="SignIn">The sign-in page.</param>
 /// <param name="Account">The account page.</param>
-/// <param name="NotificationPreferences">The notification preferences page.</param>
-public sealed record MailLinks(Uri SignIn, Uri Account, Uri NotificationPreferences);
+/// <param name="NotificationPreferences">The notification preferences page; <see langword="null"/> when the app has
+/// none.</param>
+public sealed record MailLinks(
+    Uri Home,
+    Uri SignIn,
+    Uri Account,
+    Uri? NotificationPreferences
+);
 
 /// <summary>The sender as the mail sees it.</summary>
 /// <param name="Profile">The profile name.</param>

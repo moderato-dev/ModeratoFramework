@@ -214,7 +214,9 @@ public sealed class ChangingAMailText
             new MailApp("Test App", new Uri("https://app.test")),
             Tenant: null,
             new MailRecipientContext("Tim", "nl", "UTC"),
-            new MailLinks(new("https://app.test/a"), new("https://app.test/b"), new("https://app.test/c")),
+            new MailLinks(
+                new("https://app.test/"),
+                new("https://app.test/a"), new("https://app.test/b"), new("https://app.test/c")),
             DateTimeOffset.UnixEpoch,
             new MailSenderContext("system", null, "noreply@app.test"))
         {

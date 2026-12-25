@@ -26,8 +26,8 @@ function setup({ failList = false, failState = false, pollIntervalSeconds = 60, 
     title: `Title ${item.id}`,
     body: `Body ${item.id}`,
     createdAt: '2026-12-25T10:00:00Z',
-    about: null,
-    actions: [],
+    about: { entityType: 'ticket', entityId: item.id },
+    actions: [{ key: 'approve', title: 'Approve', canRunDirectly: false }],
     isRead: item.isRead,
     readAt: null,
     readOnDevice: item.readOnDevice,
@@ -89,7 +89,12 @@ function setup({ failList = false, failState = false, pollIntervalSeconds = 60, 
 function BellLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <NotificationBell />
+      <NotificationBell
+        targets={{
+          items: { ticket: (id) => `/tickets/${id}` },
+          actions: { 'tickets.assigned': { approve: () => Promise.resolve() } },
+        }}
+      />
       {children}
     </>
   );
@@ -102,6 +107,17 @@ describe('The notification bell', () => {
     expect((await screen.findByTestId('notification-unread-count')).textContent).toBe('2');
     expect(await screen.findByTestId('inbox-item-a')).toBeTruthy();
     expect(screen.getByTestId('inbox-item-b')).toBeTruthy();
+  });
+
+  it('shows when an item came, and links its detail screen, its item and its actions', async () => {
+    setup();
+
+    expect((await screen.findByTestId('inbox-open-a')).getAttribute('href')).toBe(
+      '/notifications/a',
+    );
+    expect(screen.getByTestId('inbox-time-a').textContent).toContain('2026');
+    expect(screen.getByTestId('notification-item-a').getAttribute('href')).toBe('/tickets/a');
+    expect(screen.getByTestId('notification-action-approve-a')).toBeTruthy();
   });
 
   it('marks one item read with the device that read it, and the count drops', async () => {
