@@ -98,6 +98,16 @@ public sealed class ChangingAMailText
     public void A_text_with_a_wrong_or_forbidden_tag_does_not_parse(string body) =>
         Assert.Equal(MailTextProblemKind.Syntax, Assert.Single(Check(body)).Kind);
 
+    [Theory]
+    [InlineData(">")]
+    [InlineData("[a\n")]
+    public void A_text_that_nests_too_deep_is_a_problem_of_the_body(string part)
+    {
+        var problem = Assert.Single(Check(string.Concat(Enumerable.Repeat(part, 1_000))));
+
+        Assert.Equal((MailTextProblemKind.Syntax, false), (problem.Kind, problem.IsInSubject));
+    }
+
     [Fact]
     public async Task A_changed_text_is_sent_in_place_of_the_original_of_its_tenant_and_language()
     {
@@ -125,6 +135,15 @@ public sealed class ChangingAMailText
 
         Assert.Equal("Changed", (await SendAsync(new Texts(text), Guid.NewGuid(), lines: 2)).Subject);
         Assert.Equal("Bestelling 42", (await SendAsync(new Texts(text), Guid.NewGuid(), lines: 100)).Subject);
+    }
+
+    [Fact]
+    public async Task A_changed_text_that_nests_too_deep_with_the_real_data_gives_way_to_the_original()
+    {
+        var text = new MarkdownMailText("Changed", "{% for line in lines %}[{{ line.name }}\n{% endfor %}");
+
+        Assert.Equal("Changed", (await SendAsync(new Texts(text), Guid.NewGuid(), lines: 2)).Subject);
+        Assert.Equal("Bestelling 42", (await SendAsync(new Texts(text), Guid.NewGuid(), lines: 200)).Subject);
     }
 
     [Theory]

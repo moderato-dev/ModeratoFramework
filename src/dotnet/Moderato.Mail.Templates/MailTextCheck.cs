@@ -46,7 +46,16 @@ internal static class MailTextCheck
 
     private static IEnumerable<MailTextProblem> Html(string text)
     {
-        var document = Markdown.Parse(text, WithHtml);
+        MarkdownDocument document;
+        try
+        {
+            document = MailMarkdown.Render(text, WithHtml).Document;
+        }
+        catch (MailTextException exception)
+        {
+            return [exception.Problem];
+        }
+
         var tags = document.Descendants<HtmlInline>().Select(html => html.Tag)
             .Concat(document.Descendants<HtmlBlock>().Select(html => html.Lines.Lines[0].ToString().Trim()));
         return tags.Take(1).Select(tag => new MailTextProblem(MailTextProblemKind.Html, false, tag));

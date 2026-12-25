@@ -23,7 +23,32 @@ internal static class MailMarkdown
             .DisableHtml()
             .Use(new BlocksExtension(style))
             .Build();
-        var document = Markdown.Parse(markdown, pipeline);
+        var (document, html) = Render(markdown, pipeline, MakeLinksSafe);
+        return (Styled(html, style), PlainText.Of(document));
+    }
+
+    /// <exception cref="MailTextException">Nested deeper than the limit of Markdig.</exception>
+    public static (MarkdownDocument Document, string Html) Render(
+        string markdown,
+        MarkdownPipeline pipeline,
+        Action<MarkdownDocument>? change = null)
+    {
+        // Both steps have the limit: quotes stop the parser, unclosed brackets the renderer.
+        try
+        {
+            var document = Markdown.Parse(markdown, pipeline);
+            change?.Invoke(document);
+            return (document, Markdown.ToHtml(document, pipeline));
+        }
+        catch (ArgumentException exception)
+        {
+            throw new MailTextException(
+                new(MailTextProblemKind.Syntax, IsInSubject: false, exception.Message), exception);
+        }
+    }
+
+    private static void MakeLinksSafe(MarkdownDocument document)
+    {
         foreach (var link in document.Descendants<LinkInline>())
         {
             if (!IsSafe(link.Url))
@@ -35,8 +60,6 @@ internal static class MailMarkdown
             if (!link.IsEmail && !IsSafe(link.Url))
                 link.Url = "";
         }
-
-        return (Styled(Markdown.ToHtml(document, pipeline), style), PlainText.Of(document));
     }
 
     private static bool IsSafe(string? url) =>
