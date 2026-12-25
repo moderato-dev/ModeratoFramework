@@ -39,7 +39,7 @@ export interface ModeratoConfigOptions {
   ignores?: string[];
 }
 
-/** Numbers allowed without a name; every other number is a named constant (`const MAX_ROWS = 50`). */
+// Numbers allowed without a name; every other number is a named constant (`const MAX_ROWS = 50`).
 const magicNumbers = {
   ignore: [-1, 0, 1, 2],
   ignoreArrayIndexes: true,
