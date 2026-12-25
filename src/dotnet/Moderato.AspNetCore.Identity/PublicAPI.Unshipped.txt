@@ -35,6 +35,9 @@ Moderato.AspNetCore.Identity.ClaimsRoleSource.GetRolesAsync(Moderato.AspNetCore.
 Moderato.AspNetCore.Identity.DatabaseRoleSource
 Moderato.AspNetCore.Identity.DatabaseRoleSource.DatabaseRoleSource(Moderato.AspNetCore.Identity.IAppUserStore! store) -> void
 Moderato.AspNetCore.Identity.DatabaseRoleSource.GetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, string! scheme, System.Security.Claims.ClaimsPrincipal? signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
+Moderato.AspNetCore.Identity.IAppUserInvitations
+Moderato.AspNetCore.Identity.IAppUserInvitations.AcceptAsync(string! token, System.Security.Claims.ClaimsPrincipal! signIn, Microsoft.AspNetCore.Identity.UserLoginInfo! login, string! displayName, Moderato.AspNetCore.Identity.AppUser? user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
+Moderato.AspNetCore.Identity.IAppUserInvitations.CanAcceptAsync(string! token, System.Security.Claims.ClaimsPrincipal! signIn, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<bool>
 Moderato.AspNetCore.Identity.IAppUserPermissions
 Moderato.AspNetCore.Identity.IAppUserPermissions.GetAsync(Moderato.AspNetCore.Identity.AppUser! user, string! scheme, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
 Moderato.AspNetCore.Identity.IAppUserResolver
@@ -47,6 +50,7 @@ Moderato.AspNetCore.Identity.IAppUserStore.FindByLoginAsync(string! loginProvide
 Moderato.AspNetCore.Identity.IAppUserStore.GetLoginsAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Identity.UserLoginInfo!>!>
 Moderato.AspNetCore.Identity.IAppUserStore.HasUsersPerTenant.get -> bool
 Moderato.AspNetCore.Identity.IAppUserStore.KeepProviderProfileAsync(Moderato.AspNetCore.Identity.AppUserId user, Moderato.AspNetCore.Identity.ProviderProfile! profile, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+Moderato.AspNetCore.Identity.IAppUserStore.MarkRolesSyncedAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.IAppUserStore.SetRolesAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Collections.Generic.IReadOnlyList<string!>! roles, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.IAppUserStore.UpdateAsync(Moderato.AspNetCore.Identity.AppUser! user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
 Moderato.AspNetCore.Identity.IFirstTenantAdmin
@@ -207,4 +211,3 @@ static Moderato.AspNetCore.Identity.SignInDecision.operator ==(Moderato.AspNetCo
 static Moderato.AspNetCore.Identity.StaticRole.operator !=(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
 static Moderato.AspNetCore.Identity.StaticRole.operator ==(Moderato.AspNetCore.Identity.StaticRole? left, Moderato.AspNetCore.Identity.StaticRole? right) -> bool
 ~override Moderato.AspNetCore.Identity.AppUserId.Equals(object obj) -> bool
-Moderato.AspNetCore.Identity.IAppUserStore.MarkRolesSyncedAsync(Moderato.AspNetCore.Identity.AppUserId user, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask

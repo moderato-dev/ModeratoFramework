@@ -85,8 +85,8 @@ public sealed class RememberingAppUsers(
     public async Task A_sign_in_is_a_security_event_that_only_the_own_tenant_finds()
     {
         var userId = await api.SignInAsync(Buyer("audited"));
-        using var auditor = await api.AuditorAsync(TicketingApi.Acme, Cancellation);
-        using var globexAuditor = await api.AuditorAsync(TicketingApi.Globex, Cancellation);
+        using var auditor = await api.AdminAsync(TicketingApi.Acme, Cancellation);
+        using var globexAuditor = await api.AdminAsync(TicketingApi.Globex, Cancellation);
 
         await api.SettleAsync(async () => await SignInsAsync(auditor, userId) == 1, Cancellation);
 

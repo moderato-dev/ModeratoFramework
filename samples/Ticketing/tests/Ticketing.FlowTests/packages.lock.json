@@ -188,6 +188,15 @@
           "FluentMigrator.Abstractions": "8.0.1"
         }
       },
+      "Fluid.Core": {
+        "type": "Transitive",
+        "resolved": "2.41.2",
+        "contentHash": "Il/PoBc72gIw71o1oEGwKpRsiy6cXf19F13NqEAlAHQL8cJaOrysSRAuonOw/7HIjG84YhS/fmYvkGzIhNs5qA==",
+        "dependencies": {
+          "Parlot": "1.5.9",
+          "TimeZoneConverter": "7.2.0"
+        }
+      },
       "Hangfire.NetCore": {
         "type": "Transitive",
         "resolved": "1.8.25",
@@ -195,6 +204,19 @@
         "dependencies": {
           "Hangfire.Core": "[1.8.25]"
         }
+      },
+      "MailKit": {
+        "type": "Transitive",
+        "resolved": "4.18.2",
+        "contentHash": "ofqddpSbdrD00NqTD0ZyVfKvrl/ZZ70VFFEQ+DuR8r8CdbY3U02/sdb0CSQBNUqJifsXfVHIwRe1ToR2MvJJkw==",
+        "dependencies": {
+          "MimeKit": "4.18.2"
+        }
+      },
+      "Markdig": {
+        "type": "Transitive",
+        "resolved": "1.8.0",
+        "contentHash": "FSbvOVANd1gIM1kPUaMnAQra4kxmvy/OVj3tS7ZpijDH5rk8Hs253y7aMpmQwGy8myOXM/a6VMcACu45hzP/OQ=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
@@ -452,6 +474,14 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
+      "MimeKit": {
+        "type": "Transitive",
+        "resolved": "4.18.2",
+        "contentHash": "aYnwCCq+ZgQIsnHSJd3TMeGqf/Rz/9jYEItXpOoG3E2REOCZtLishwBSDFl2wQ/W2SB5wBsvE38DgHZ0IEyz4Q==",
+        "dependencies": {
+          "BouncyCastle.Cryptography": "2.7.0"
+        }
+      },
       "ModelContextProtocol": {
         "type": "Transitive",
         "resolved": "2.5.0",
@@ -695,6 +725,11 @@
           "OpenTelemetry.PersistentStorage.Abstractions": "1.0.3"
         }
       },
+      "Parlot": {
+        "type": "Transitive",
+        "resolved": "1.5.9",
+        "contentHash": "Vro4ZKVZLBoPdCftyMUlzhlRpegI3N6TlT0zpyn79a42mH214VDqzkAdV70vu578W6NKS84hBA9H6j81cz0dLg=="
+      },
       "Polly": {
         "type": "Transitive",
         "resolved": "7.2.4",
@@ -810,6 +845,11 @@
         "dependencies": {
           "Testcontainers": "4.17.0"
         }
+      },
+      "TimeZoneConverter": {
+        "type": "Transitive",
+        "resolved": "7.2.0",
+        "contentHash": "4Poqu79dTmacVETqUJ53g3x4U21V/cmWPSlehdsVE4Q00akavvlRq+SRjcg/CmfO9ibOCjRl6TeUV7hkC5RC4w=="
       },
       "xunit.analyzers": {
         "type": "Transitive",
@@ -1122,10 +1162,13 @@
           "Moderato.Jobs.Hangfire": "[0.0.0-dev, )",
           "Moderato.Layer.Api": "[0.0.0-dev, )",
           "Moderato.Layer.Host": "[0.0.0-dev, )",
+          "Moderato.Mail.Smtp": "[0.0.0-dev, )",
           "Moderato.Messaging.AzureServiceBus": "[0.0.0-dev, )",
           "Moderato.Modules.Audit": "[0.0.0-dev, )",
           "Moderato.Modules.AuthorizationServer": "[0.0.0-dev, )",
           "Moderato.Modules.Identity": "[0.0.0-dev, )",
+          "Moderato.Modules.Identity.AccountMail": "[0.0.0-dev, )",
+          "Moderato.Modules.Mail": "[0.0.0-dev, )",
           "Moderato.Modules.Settings": "[0.0.0-dev, )",
           "Moderato.Modules.Tenants": "[0.0.0-dev, )",
           "Moderato.MultiTenancy": "[0.0.0-dev, )",
@@ -1144,6 +1187,7 @@
           "Moderato.Modules.Audit.Migrations": "[0.0.0-dev, )",
           "Moderato.Modules.AuthorizationServer.Migrations": "[0.0.0-dev, )",
           "Moderato.Modules.Identity.Migrations": "[0.0.0-dev, )",
+          "Moderato.Modules.Mail.Migrations": "[0.0.0-dev, )",
           "Moderato.Modules.Settings.Migrations": "[0.0.0-dev, )",
           "Moderato.Modules.Tenants.Migrations": "[0.0.0-dev, )",
           "Payments.Database.Migrations": "[1.0.0, )",
@@ -1921,6 +1965,58 @@
         "resolved": "0.0.0-dev",
         "contentHash": "x4Blp8PyuZ7jsR/6XhaPTY7lmD59E2Db94UZ3Ur9LfJEfK/9Lsygwsw/jYuBqaeY329YqQSkCHOYTWB3JaHfgQ=="
       },
+      "Moderato.Mail": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "H9UekeeAKWu7B0Stjblu5Es/lDTwoIy3Ts+ZaMuExZvbfVAhJiBLOzB8XvdrywW+eKZqPXfSj3hljrFm71Antw==",
+        "dependencies": {
+          "Moderato.Context": "0.0.0-dev",
+          "Moderato.Files.Abstractions": "0.0.0-dev",
+          "Moderato.Mail.Abstractions": "0.0.0-dev",
+          "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
+        }
+      },
+      "Moderato.Mail.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "WFjiTtFrTkhE0dQHIpJk2GeZ5sr+xPx6wiJst9kIpFu3TcyQTvH6MsSTymaUJ7qefePKRwHf0yxk3z+vla8hKg=="
+      },
+      "Moderato.Mail.Messaging": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "yJDT16qwtRjYALiBBr1mNPr0gHNercCQrsX+j4MTZCnq0IePzIELE/Q0eh0Do0qysb/N/H8mQEIBtG4VfkOWGg==",
+        "dependencies": {
+          "Moderato.Auditing.Abstractions": "0.0.0-dev",
+          "Moderato.Localization": "0.0.0-dev",
+          "Moderato.Mail": "0.0.0-dev",
+          "Moderato.Messaging": "0.0.0-dev",
+          "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
+        }
+      },
+      "Moderato.Mail.Smtp": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "x1Mczr8QQfZ2nigkcXByLWQ/KsP5/Itu1pUetPGVH0Y1b8/i0jZiv/dfx/p54hSVrqCjRFPiWVjy1IIS0v5nuw==",
+        "dependencies": {
+          "MailKit": "4.18.2",
+          "Moderato.Mail": "0.0.0-dev"
+        }
+      },
+      "Moderato.Mail.Templates": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "/pHzKwfOaAtoiL4z7Bn65SzjJoGQq2Ajh1/GTNI62zykl5wbcB3geWyMkxFRg95gbFRfQ/RSTXvCtkBSpIHxew==",
+        "dependencies": {
+          "Fluid.Core": "2.41.2",
+          "Markdig": "1.8.0",
+          "Moderato.Mail": "0.0.0-dev"
+        }
+      },
       "Moderato.Messaging": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
@@ -2117,6 +2213,40 @@
           "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
         }
       },
+      "Moderato.Modules.Identity.AccountMail": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "1upemh1d90wnrwKfQ7KzaojQESZTPRfJFi2Zye9WwYLz0AdiYe6nFmP2KNpsMW6nIiK9uV9fYOVuAyQrQ12LPg==",
+        "dependencies": {
+          "Azure.Core": "1.65.1",
+          "Azure.Monitor.OpenTelemetry.AspNetCore": "1.6.0",
+          "Fluid.Core": "2.41.2",
+          "Markdig": "1.8.0",
+          "Microsoft.AspNetCore.Authentication.Negotiate": "11.0.1",
+          "Microsoft.AspNetCore.Authentication.OpenIdConnect": "11.0.1",
+          "Microsoft.AspNetCore.Diagnostics.Middleware": "11.1.0",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "11.0.1",
+          "Microsoft.AspNetCore.JsonPatch.SystemTextJson": "11.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+          "Microsoft.Extensions.Telemetry": "11.1.0",
+          "Moderato.Localization": "0.0.0-dev",
+          "Moderato.Mail.Messaging": "0.0.0-dev",
+          "Moderato.Mail.Templates": "0.0.0-dev",
+          "Moderato.Modules.Identity": "0.0.0-dev",
+          "Moderato.ServiceDefaults": "0.0.0-dev",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.21.0",
+          "OpenTelemetry.Extensions.Hosting": "1.21.0",
+          "OpenTelemetry.Instrumentation.AspNetCore": "1.21.0",
+          "OpenTelemetry.Instrumentation.Http": "1.21.0",
+          "OpenTelemetry.Instrumentation.Runtime": "1.21.0",
+          "OpenTelemetry.Instrumentation.SqlClient": "1.21.0"
+        }
+      },
       "Moderato.Modules.Identity.Contracts": {
         "type": "CentralTransitive",
         "requested": "[0.0.0-dev, )",
@@ -2133,6 +2263,41 @@
         "requested": "[0.0.0-dev, )",
         "resolved": "0.0.0-dev",
         "contentHash": "fFbSp7aWJHiEfVuJDZyHHdq2ztuIfJoD5JIjizm4sGmrb+WYeynDklsduTYnTU+oSNrgzIPKpjdFZ2cjvWMXLg==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Migrations": "0.0.0-dev"
+        }
+      },
+      "Moderato.Modules.Mail": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "YAhtFIPga7HkuWxEA+nkQopu3u9k5oYmH3NeIN4GQnAaLpvHyQ/Y/z/MfdU/R7y7E+GSOozfPelwthsX0DtzKQ==",
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Microsoft.EntityFrameworkCore": "11.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.1",
+          "Microsoft.EntityFrameworkCore.SqlServer": "11.0.1",
+          "Moderato.AspNetCore.Endpoints": "0.0.0-dev",
+          "Moderato.AspNetCore.MultiTenancy": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Outbox": "0.0.0-dev",
+          "Moderato.EntityFrameworkCore.Querying": "0.0.0-dev",
+          "Moderato.Jobs": "0.0.0-dev",
+          "Moderato.Mail.Messaging": "0.0.0-dev",
+          "Moderato.Messaging": "0.0.0-dev",
+          "Moderato.Modularity": "0.0.0-dev",
+          "Moderato.MultiTenancy.Abstractions": "0.0.0-dev"
+        }
+      },
+      "Moderato.Modules.Mail.Migrations": {
+        "type": "CentralTransitive",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "nYON/i/asZh327E7l+LRJTS8C9qNIP8jxI0WOEwzZ+smbUvV9luLrpBa9VmKTYV5T4SflbZV0y5/bDSRVi34kw==",
         "dependencies": {
           "FluentMigrator": "8.0.1",
           "FluentMigrator.Runner.SqlServer": "8.0.1",

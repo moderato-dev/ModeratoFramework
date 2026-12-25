@@ -91,6 +91,7 @@ public sealed class DescribingTheApi
             .UseUsersPerTenant()
             .AddAccountPage(account => account.AllowAvatars())
             .AddAccountMails()
+            .AddInvitations(InvitationAcceptance.OnlyInvitedAddress)
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
         builder.AddModeratoIdentity(
             identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));

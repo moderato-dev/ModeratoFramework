@@ -1,6 +1,6 @@
 # Moderato.AspNetCore.Identity
 
-Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge (#231), `windows`/`local` schemes, `/bff/login/add`, invitations, `Rule` policy, groups role source.
+Status: app users, logins, sign-in policies, role source, role providers, role refresh, persona sign-in; stored by the [identity module](Moderato.Modules.Identity.md). Not yet: merge (#231), `windows`/`local` schemes, `/bff/login/add`, `Rule` policy, groups role source.
 
 Identity building blocks on top of [`Moderato.AspNetCore.Bff`](Moderato.AspNetCore.Bff.md) (ADR-0036, ADR-0039): every sign-in becomes a *login* (`UserLoginInfo`) of an *app user*; the session's `sub` is the app user id (`AppUserId`: `[StronglyTypedId(GuidKind.V7)]`, its catalog `IdentityStronglyTypedValues` registered by `AddModeratoIdentity`); its permissions come from the one *role source* and the *role providers*. Terms: `docs/GLOSSARY.md`.
 
@@ -33,7 +33,7 @@ builder.AddModeratoIdentity(i => i
 |-|-|
 |Login|OpenID Connect: provider `<scheme>\|<iss>`, key `oid` (Entra ID) else `sub`. Persona: provider `persona`, key = persona id|
 |Known login|Its app user|
-|Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses; own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
+|Unknown login|`IAppUserResolver` (if registered) → existing enabled app user, login added (disabled: refused, no login). Else the scheme's sign-in policy: `Open` creates the app user with `DefaultRoles`; `InviteOnly` (default; `persona`: `Open`) refuses, except a sign-in from the link of an [invitation](Moderato.Modules.Identity.AccountMail.md#invitations) (`IAppUserInvitations`, implemented by the identity module); own `ISignInPolicy` via `UseSignInPolicy<T>(scheme)`|
 |Disabled app user / refused|No session. OpenID Connect: 302 to `/sign-in-refused` (of the requested tenant). Persona: 403 `identity.sign-in-refused`|
 |Roles|Role source at each sign-in; claims and an own source are copied onto the app user, stored roles are never written back; personas take the roles of `personas.json`|
 |Session|BFF claims (`name`, `email`, tenant, `bff_sid`, `bff_scheme`) + `sub` = app user id + `permission` per role provider grant (Configuration + Code + own; unmapped roles grant nothing)|

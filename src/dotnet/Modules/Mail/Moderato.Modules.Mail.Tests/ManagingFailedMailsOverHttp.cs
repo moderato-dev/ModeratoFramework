@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Mail.Abstractions;
 using Moderato.Mail.Messaging;
@@ -82,7 +83,7 @@ public sealed class ManagingFailedMailsOverHttp(
     {
         using var response = await client.GetAsync(new Uri(Failed, UriKind.Relative), Cancel);
         await response.AssertStatusAsync(HttpStatusCode.OK);
-        return (await response.Content.ReadFromJsonAsync<List<FailedMailItem>>(Cancel))!;
+        return (await response.Content.ReadFromJsonAsync<PagedResult<FailedMailItem>>(Cancel))!.Items;
     }
 
     private static async Task FailAsync(ModuleHost app, string template, Guid? tenantId)

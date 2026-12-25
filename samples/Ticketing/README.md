@@ -6,6 +6,7 @@ A [Moderato](https://github.com/YOUR-ORG/moderato) modular monolith: .NET host, 
 ```bash
 dotnet build                      # also writes src/Ticketing.Host/openapi/ (a document per module, one combined): commit it
 eval "$(bash scripts/dev/start-sql.sh)"   # SQL Server: devcontainer or Docker host; again: docker compose up -d
+docker compose up -d mailpit                      # catches the invitation mails: http://localhost:8025
 dotnet run --project src/Ticketing.Migrator
 dotnet run --project src/Ticketing.Host
 ```
@@ -69,6 +70,10 @@ curl -k https://localhost:7180/api/sign-up -H "X-CSRF: 1" -H "Content-Type: appl
   -d '{"organisationName":"Initech Events","slug":"initech-events","adminEmail":"nora@initech.example","hallName":"Main hall"}'
 ```
 Open the `signInPath` of the answer and pick `nora`: admin of `initech-events`. API only, no page.
+
+### Invite somebody
+As `alice`: `/users/invitations`, invite `nora@initech.example` as `admin`. Open the link of the mail in Mailpit in a private window and pick `nora`: she is in `acme-events` with that role at once.
+Only a sign-in with the invited, verified address is accepted (`AddInvitations(InvitationAcceptance.OnlyInvitedAddress)`): pick `bob` and the link is refused. A `venue-admin` invites for the own venue only.
 
 Client `ticketing-bff` in `tools/FakeOidc/appsettings.json`: redirect `https://localhost:7180/bff/signin-oidc`, post-logout
 `…/bff/signout-callback-oidc`. It refuses any environment but Development/Testing. It issues no bearer tokens for `JwtBearer`.

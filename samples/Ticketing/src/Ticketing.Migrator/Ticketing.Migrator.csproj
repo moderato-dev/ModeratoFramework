@@ -15,6 +15,7 @@
     <PackageReference Include="Moderato.Modules.Audit.Migrations" />
     <PackageReference Include="Moderato.Modules.AuthorizationServer.Migrations" />
     <PackageReference Include="Moderato.Modules.Identity.Migrations" />
+    <PackageReference Include="Moderato.Modules.Mail.Migrations" />
     <PackageReference Include="Moderato.Modules.Settings.Migrations" />
     <PackageReference Include="Moderato.Modules.Tenants.Migrations" />
     <!-- Hangfire's own schema, when Hangfire runs the jobs: migrator.AddHangfire() is generated when this is referenced. -->

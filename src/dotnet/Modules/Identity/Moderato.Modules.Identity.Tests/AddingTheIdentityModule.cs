@@ -47,6 +47,7 @@ public sealed class AddingTheIdentityModule
                 "AspNetUserTokens",
                 "AspNetUsers",
                 "InboxMessages",
+                "Invitations",
                 "OutboxMessages",
                 "Roles",
                 "UserProfiles",

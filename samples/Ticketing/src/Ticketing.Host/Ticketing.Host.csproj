@@ -34,8 +34,11 @@
     <PackageReference Include="Moderato.Modules.Audit" />
     <PackageReference Include="Moderato.Modules.AuthorizationServer" />
     <PackageReference Include="Moderato.Modules.Identity" />
+    <PackageReference Include="Moderato.Modules.Identity.AccountMail" />
+    <PackageReference Include="Moderato.Modules.Mail" />
     <PackageReference Include="Moderato.Modules.Settings" />
     <PackageReference Include="Moderato.Modules.Tenants" />
+    <PackageReference Include="Moderato.Mail.Smtp" />
     <PackageReference Include="Moderato.Messaging.AzureServiceBus" />
     <PackageReference Include="Moderato.Jobs.Hangfire" />
     <ProjectReference Include="../*/*.Module/*.Module.csproj" />

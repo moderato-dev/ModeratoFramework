@@ -104,6 +104,30 @@ export interface AccountMessages {
   'confirmEmail.doneTitle': NoParameters;
   /** From now on your account uses {email}. If you signed in with your old address, use the new one next time. */
   'confirmEmail.doneBody': { email: string | number | boolean | null };
+  /** Accept your invitation */
+  'invitation.title': NoParameters;
+  /** You are invited to {organisation} as {email}. */
+  'invitation.body': { organisation: string | number | boolean | null; email: string | number | boolean | null };
+  /** Sign in to accept. The link works once. */
+  'invitation.signInHelp': NoParameters;
+  /** Sign in and accept */
+  'invitation.signIn': NoParameters;
+  /** Your name */
+  'invitation.name': NoParameters;
+  /** Enter your name. */
+  'invitation.nameRequired': NoParameters;
+  /** Create account */
+  'invitation.accept': NoParameters;
+  /** This invitation does not work */
+  'invitation.invalidTitle': NoParameters;
+  /** The link is already used, expired, or replaced by a newer one. Ask who invited you to send the invitation again. */
+  'invitation.invalidBody': NoParameters;
+  /** The invitation was not accepted */
+  'invitation.refusedTitle': NoParameters;
+  /** The link may be used or expired, or you signed in with another email address than the invited one. Open the link in the mail again and sign in with the invited address, or ask for a new invitation. */
+  'invitation.refusedBody': NoParameters;
+  /** Go to the sign-in page */
+  'invitation.haveAccount': NoParameters;
   /** Give access? */
   'consent.title': NoParameters;
   /** Not verified */

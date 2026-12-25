@@ -27,6 +27,7 @@ public sealed class SharingTheSettingsWithTheMigrator
                 HostSettings.SettingsConnectionStringName,
                 HostSettings.TenantsConnectionStringName,
                 HostSettings.IdentityConnectionStringName,
+                HostSettings.MailConnectionStringName,
                 HostSettings.AuthorizationServerConnectionStringName,
                 HostSettings.JobsConnectionStringName,
             ],

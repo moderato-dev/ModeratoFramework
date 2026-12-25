@@ -665,6 +665,369 @@
         }
       }
     },
+    "/api/moderato/identity/invitations": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "Lists the open and expired invitations, the last one sent first.",
+        "operationId": "ListInvitations",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfInvitationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": ["Identity"],
+        "summary": "Lists the open and expired invitations, the last one sent first.",
+        "operationId": "HeadListInvitations",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfInvitationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Mails a person a link that works once and gives the roles.",
+        "operationId": "InviteUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations/choices": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "The roles the signed-in user can invite with.",
+        "operationId": "GetInvitationChoices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationChoicesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": ["Identity"],
+        "summary": "The roles the signed-in user can invite with.",
+        "operationId": "HeadInvitationChoices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationChoicesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations/{invitationId}/send-again": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Mails a new link, with a new expiry date; the old link stops.",
+        "operationId": "SendInvitationAgain",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations/{invitationId}": {
+      "delete": {
+        "tags": ["Identity"],
+        "summary": "Withdraws an invitation: its link stops.",
+        "operationId": "WithdrawInvitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/invitation": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "What the page of an invitation shows, and how the person goes on; same answer for any link that does not work.",
+        "operationId": "OpenInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenInvitationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/invitation/accept": {
+      "post": {
+        "tags": ["Identity"],
+        "summary": "Accepts an invitation with a new local account; with a provider the sign-in accepts it.",
+        "operationId": "AcceptInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/users": {
       "query": {
         "tags": ["Identity"],
@@ -2897,6 +3260,30 @@
   },
   "components": {
     "schemas": {
+      "AcceptInvitationRequest": {
+        "required": ["token", "displayName", "newPassword"],
+        "type": "object",
+        "properties": {
+          "token": {
+            "examples": ["tJ4mQ0b7Xo2kVd9LhRz5"],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The token of the link."
+          },
+          "displayName": {
+            "examples": ["Ada Lovelace"],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The name of the person."
+          },
+          "newPassword": {
+            "examples": ["correct horse battery 9"],
+            "type": "string",
+            "description": "The password of the new account."
+          }
+        },
+        "description": "Accepts an invitation with a new local account."
+      },
       "AssignableRoleItem": {
         "required": ["role", "name", "isAssignable", "isAssignableToUnits"],
         "type": "object",
@@ -3225,6 +3612,120 @@
           }
         }
       },
+      "InvitationChoicesResponse": {
+        "required": ["isEverywhere", "roles"],
+        "type": "object",
+        "properties": {
+          "isEverywhere": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "The caller can invite for the whole tenant (or app), not only for units."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignableRoleItem"
+            },
+            "description": "The roles the caller can give."
+          }
+        },
+        "description": "What the caller can invite with."
+      },
+      "InvitationItem": {
+        "required": [
+          "invitationId",
+          "email",
+          "roles",
+          "invitedAt",
+          "sentAt",
+          "expiresAt",
+          "isExpired"
+        ],
+        "type": "object",
+        "properties": {
+          "invitationId": {
+            "examples": ["0193f000-0000-7000-8000-000000000042"],
+            "type": "string",
+            "description": "The invitation.",
+            "format": "uuid"
+          },
+          "email": {
+            "examples": ["ada@contoso.test"],
+            "type": "string",
+            "description": "The invited address."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleOption"
+            },
+            "description": "The roles the person gets."
+          },
+          "unitId": {
+            "examples": ["0193f000-0000-7000-8000-000000000007"],
+            "type": ["null", "string"],
+            "description": "The unit the roles are for; null: the whole tenant (or app).",
+            "format": "uuid"
+          },
+          "unitName": {
+            "examples": ["Brussels"],
+            "type": ["null", "string"],
+            "description": "The name of the unit."
+          },
+          "invitedAt": {
+            "examples": ["2026-12-01T09:00:00+00:00"],
+            "type": "string",
+            "description": "When the person was invited.",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "examples": ["2026-12-02T09:00:00+00:00"],
+            "type": "string",
+            "description": "When the last mail was sent.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "examples": ["2026-12-09T09:00:00+00:00"],
+            "type": "string",
+            "description": "When the link stops.",
+            "format": "date-time"
+          },
+          "isExpired": {
+            "examples": [false],
+            "type": "boolean",
+            "description": "The link does not work any more: send it again."
+          }
+        },
+        "description": "An invitation that nobody accepted yet."
+      },
+      "InviteUserRequest": {
+        "required": ["email"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "examples": ["ada@contoso.test"],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The address that gets the mail."
+          },
+          "roles": {
+            "examples": [["viewer"]],
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The keys of the roles the person gets; none is possible without a unit."
+          },
+          "unitId": {
+            "examples": ["0193f000-0000-7000-8000-000000000007"],
+            "type": ["null", "string"],
+            "description": "The unit the roles are for; null: the whole tenant (or app).",
+            "format": "uuid"
+          }
+        },
+        "description": "Invites a person by mail."
+      },
       "LastSignIn": {
         "enum": ["In7Days", "In30Days", "NotIn90Days", "Never", null]
       },
@@ -3252,6 +3753,52 @@
           }
         },
         "description": "A new one-time password. It is shown this once: the app keeps only its hash."
+      },
+      "OpenInvitationRequest": {
+        "required": ["token"],
+        "type": "object",
+        "properties": {
+          "token": {
+            "examples": ["tJ4mQ0b7Xo2kVd9LhRz5"],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The token of the link."
+          }
+        },
+        "description": "Opens the page of an invitation."
+      },
+      "OpenInvitationResponse": {
+        "required": ["email"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "examples": ["ada@contoso.test"],
+            "type": "string",
+            "description": "The invited address."
+          },
+          "tenantName": {
+            "examples": ["Contoso"],
+            "type": ["null", "string"],
+            "description": "The name of the tenant; null: the app has none."
+          },
+          "signInPath": {
+            "examples": ["/bff/login"],
+            "type": ["null", "string"],
+            "description": "Where the sign-in that accepts starts; null: the person chooses a password on the page."
+          },
+          "passwordRules": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What a password must have; null: the person signs in with a provider.",
+                "$ref": "#/components/schemas/OwnPasswordRules"
+              }
+            ]
+          }
+        },
+        "description": "What the page of an invitation shows, and how to go on."
       },
       "OwnAccountResponse": {
         "required": [
@@ -3484,6 +4031,45 @@
           }
         },
         "description": "A field the app added to the profile, with the value of this user."
+      },
+      "PagedResultOfInvitationItem": {
+        "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [[]],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvitationItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [1],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [25],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [42],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [2],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "PagedResultOfUnitMemberItem": {
         "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
@@ -4085,6 +4671,7 @@
           "canEnable",
           "canEdit",
           "canSetOneTimePassword",
+          "canInvite",
           "canReadRoles",
           "canReadSessions",
           "canEndSessions",
@@ -4116,6 +4703,11 @@
             "examples": [true],
             "type": "boolean",
             "description": "Whether the caller may give local accounts a one-time password."
+          },
+          "canInvite": {
+            "examples": [true],
+            "type": "boolean",
+            "description": "Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations."
           },
           "canReadRoles": {
             "examples": [true],

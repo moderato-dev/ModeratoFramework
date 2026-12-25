@@ -9,6 +9,7 @@ public static class HostSettings
     public const string AuditConnectionStringName = "Audit";
     public const string AuthorizationServerConnectionStringName = "AuthorizationServer";
     public const string IdentityConnectionStringName = "Identity";
+    public const string MailConnectionStringName = "Mail";
     public const string SettingsConnectionStringName = "Settings";
     public const string JobsConnectionStringName = "Jobs";
     public const string TenantsConnectionStringName = "Tenants";

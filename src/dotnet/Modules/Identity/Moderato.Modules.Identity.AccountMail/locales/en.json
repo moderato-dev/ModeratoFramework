@@ -1,14 +1,56 @@
 {
   "identity.link-invalid": "This link is wrong, already used or expired. Ask a new mail.",
-  "@identity.link-invalid": { "description": "InvalidLinkError: the token of a reset or confirmation link is not accepted." },
+  "@identity.link-invalid": {
+    "description": "InvalidLinkError: the token of a reset or confirmation link is not accepted."
+  },
   "identity.email-not-changeable": "The email address of this account cannot be changed here.",
-  "@identity.email-not-changeable": { "description": "EmailNotChangeableError: not a local account with an own address." },
+  "@identity.email-not-changeable": {
+    "description": "EmailNotChangeableError: not a local account with an own address."
+  },
   "mail.identity.reset-password.name": "Choose a new password",
-  "@mail.identity.reset-password.name": { "description": "Shown to admins who change the text of the mail." },
+  "@mail.identity.reset-password.name": {
+    "description": "Shown to admins who change the text of the mail."
+  },
   "mail.identity.reset-password.description": "Sent to an account that asks to choose a new password.",
-  "@mail.identity.reset-password.description": { "description": "Shown to admins who change the text of the mail." },
+  "@mail.identity.reset-password.description": {
+    "description": "Shown to admins who change the text of the mail."
+  },
   "mail.identity.confirm-new-email.name": "Confirm a new email address",
-  "@mail.identity.confirm-new-email.name": { "description": "Shown to admins who change the text of the mail." },
+  "@mail.identity.confirm-new-email.name": {
+    "description": "Shown to admins who change the text of the mail."
+  },
   "mail.identity.confirm-new-email.description": "Sent to the new address when somebody changes the email address of the account.",
-  "@mail.identity.confirm-new-email.description": { "description": "Shown to admins who change the text of the mail." }
+  "@mail.identity.confirm-new-email.description": {
+    "description": "Shown to admins who change the text of the mail."
+  },
+  "identity.invitation-invalid": "This link does not work: it is wrong, already used, expired or replaced by a new one. Ask who invited you for a new invitation.",
+  "@identity.invitation-invalid": {
+    "description": "InvalidInvitationError: one text for every link that is refused; it never says whether an account exists."
+  },
+  "identity.invitation-not-found": "This invitation does not exist any more.",
+  "@identity.invitation-not-found": {
+    "description": "InvitationNotFoundError: accepted, withdrawn or never there."
+  },
+  "identity.invitation-email-invalid": "This is not one email address.",
+  "@identity.invitation-email-invalid": { "description": "InvalidInvitationEmailError." },
+  "identity.invitation-already-user": "This address is already of a user. Give the roles on the page of the user.",
+  "@identity.invitation-already-user": {
+    "description": "AlreadyUserError: shown to the administrator who invites."
+  },
+  "identity.invitation-already-sent": "This address already has an invitation. Send it again or withdraw it.",
+  "@identity.invitation-already-sent": { "description": "AlreadyInvitedError: open or expired." },
+  "identity.invitation-without-role": "Choose at least one role on the unit.",
+  "@identity.invitation-without-role": { "description": "InvitationWithoutRoleError." },
+  "identity.invitation-local-in-tenant": "People with a password of this app cannot be invited to a tenant.",
+  "@identity.invitation-local-in-tenant": {
+    "description": "LocalInvitationInTenantError: local accounts belong to no tenant."
+  },
+  "mail.identity.invitation.name": "Invitation",
+  "@mail.identity.invitation.name": {
+    "description": "Shown to admins who change the text of the mail."
+  },
+  "mail.identity.invitation.description": "Sent to a person whom an administrator invites.",
+  "@mail.identity.invitation.description": {
+    "description": "Shown to admins who change the text of the mail."
+  }
 }

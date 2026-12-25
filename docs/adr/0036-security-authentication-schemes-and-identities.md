@@ -2,7 +2,7 @@
 
 Accepted · security · 2026-12-16
 
-Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants)
+Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants) · 2026-12-25 (#240): invitations
 
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
@@ -118,6 +118,13 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 **Local sign-in (2026-12-17, #161):** the BFF serves a minimal sign-in form at `/bff/login/local` (antiforgery token, no script, never framed); its post checks the password with `SignInManager.CheckPasswordSignInAsync` (Identity's lockout and options) and signs the BFF cookie, never Identity's own cookies; every failure gives one message (no account enumeration). Amended 2026-12-23 (#191): the post enforces two attempt limits itself, not through the host's rate limiter: strict per IP + user name, wide per IP. Until the app users (#123) take it over, the session `sub` is the Identity user id, as `windows` uses the SID. Register and password reset are app endpoints on `UserManager`; no framework UI yet. The credentials live in the identity module (`Moderato.Modules.Identity`): Identity's EF Core user store (`IdentityUserContext`: accounts, claims, logins, tokens; no Identity roles) in schema `identity`, FluentMigrator migrations like every module; its logins table is where #165 puts windows logins.
 
 **Amended 2026-12-24 (#237, #182):** the form is gone; local accounts sign in on the pages of ADR-0069 and the server keeps the steps (`/bff/sign-in`). A one-time password must be replaced before there is a session. The Migrator adds the first admin of an app with local accounts from secret settings, only while there is none.
+
+**Amended 2026-12-25 (#240):** invitations exist, as an opt-in feature of the identity module (`AddInvitations`, package `Moderato.Modules.Identity.AccountMail`).
+- An administrator invites a mail address with roles, on the tenant (or app) or on a unit; the checks are those of giving a role. The link works once, for one account, and expires (7 days, the app can change it).
+- The app chooses who can accept: only a sign-in with the verified invited address (recommended), or anyone with the link. No default: the app does not start without the choice.
+- Accepting creates the app user in the tenant of the invitation with its roles, in one transaction with the end of the link; whatever the sign-in policy says. With roles from the provider it only lets the person in. A local account is created on the page of the link.
+- Only the hash of the token is stored; the token is in the fragment of the link and in no log. Every link that does not work gives one answer.
+- Inviting gives access: the framework marks it `[OnlyInApp]` itself (an exception to ADR-0067, where the app decides).
 
 **No sign-in (2026-12-17, #163):** chosen at generation, never probed at runtime. The web app starts with `startApp({ signIn: false })`: no BFF client, no `/bff` calls, no idle sign-out, no user menu; `useAuth()` throws, client permission checks pass (the anonymous API decides). Use cases: `moderato-feature --allow-anonymous` writes `AllowAnonymous()` instead of `RequireAuthorization(<permission>)` (an item template cannot read the app's `--auth`); the app's convention test `ServingWithoutSignIn` fails on an app module endpoint that requires authorization. Not a host-wide `AllowAnonymous()` on the module group: it would open framework module endpoints (audit records) to everyone; those keep their permission and answer 401/403 as Problem Details, through `AddModeratoNoSignIn` (one scheme that never signs in; without a scheme an anonymous call fails with 500).
 

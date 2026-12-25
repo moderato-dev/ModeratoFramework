@@ -2,6 +2,10 @@
 Moderato.Migrations.IdentityMigratorBuilderExtensions
 Moderato.Modules.Identity.Migrations.AddAppUserEvents
 Moderato.Modules.Identity.Migrations.AddAppUserEvents.AddAppUserEvents() -> void
+Moderato.Modules.Identity.Migrations.AddInvitations
+Moderato.Modules.Identity.Migrations.AddInvitations.AddInvitations() -> void
+Moderato.Modules.Identity.Migrations.AddInvitationsPerTenant
+Moderato.Modules.Identity.Migrations.AddInvitationsPerTenant.AddInvitationsPerTenant() -> void
 Moderato.Modules.Identity.Migrations.AddLastSignIn
 Moderato.Modules.Identity.Migrations.AddLastSignIn.AddLastSignIn() -> void
 Moderato.Modules.Identity.Migrations.AddManagedRoles
@@ -12,6 +16,8 @@ Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins
 Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.AddNamedTenantAdmins() -> void
 Moderato.Modules.Identity.Migrations.AddOneTimePasswords
 Moderato.Modules.Identity.Migrations.AddOneTimePasswords.AddOneTimePasswords() -> void
+Moderato.Modules.Identity.Migrations.AddRolesSyncedAt
+Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.AddRolesSyncedAt() -> void
 Moderato.Modules.Identity.Migrations.AddUserProfiles
 Moderato.Modules.Identity.Migrations.AddUserProfiles.AddUserProfiles() -> void
 Moderato.Modules.Identity.Migrations.AddUserSessions
@@ -29,6 +35,10 @@ const Moderato.Migrations.IdentityMigratorBuilderExtensions.ConnectionStringName
 const Moderato.Modules.Identity.Migrations.IdentityMigrations.Schema = "identity" -> string!
 override Moderato.Modules.Identity.Migrations.AddAppUserEvents.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddAppUserEvents.Up() -> void
+override Moderato.Modules.Identity.Migrations.AddInvitations.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddInvitations.Up() -> void
+override Moderato.Modules.Identity.Migrations.AddInvitationsPerTenant.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddInvitationsPerTenant.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddLastSignIn.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddLastSignIn.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddManagedRoles.Down() -> void
@@ -39,6 +49,8 @@ override Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.Down() -> voi
 override Moderato.Modules.Identity.Migrations.AddNamedTenantAdmins.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddOneTimePasswords.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddOneTimePasswords.Up() -> void
+override Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddUserProfiles.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddUserProfiles.Up() -> void
 override Moderato.Modules.Identity.Migrations.AddUserSessions.Down() -> void
@@ -54,7 +66,3 @@ override Moderato.Modules.Identity.Migrations.StoreEveryAppUser.Up() -> void
 static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddFirstAdmin(this Moderato.Migrations.MigratorBuilder! migrator, string! role, bool hasUsersPerTenant, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddIdentity(this Moderato.Migrations.MigratorBuilder! migrator, bool hasUsersPerTenant, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
 static Moderato.Modules.Identity.Migrations.IdentityMigrations.MigrateUp(string! connectionString, bool hasUsersPerTenant, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> void
-Moderato.Modules.Identity.Migrations.AddRolesSyncedAt
-Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.AddRolesSyncedAt() -> void
-override Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.Down() -> void
-override Moderato.Modules.Identity.Migrations.AddRolesSyncedAt.Up() -> void

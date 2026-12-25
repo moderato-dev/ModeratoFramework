@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Moderato.Contracts;
+using Moderato.EntityFrameworkCore.Querying;
 using Moderato.Jobs.Abstractions;
 using Moderato.Modules.Mail.Application;
 using Moderato.MultiTenancy.Abstractions;
@@ -13,11 +15,16 @@ internal sealed class FailedMails(
 ) : IFailedMails,
     IFailedMailStore
 {
-    public async Task<IReadOnlyList<FailedMailItem>> ListAsync(CancellationToken cancellationToken) =>
+    public async Task<PagedResult<FailedMailItem>> ListAsync(
+        PageRequest page,
+        CancellationToken cancellationToken) =>
         await Visible()
             .OrderByDescending(f => f.FailedAt)
-            .Select(f => new FailedMailItem(f.Id, f.Template, f.FailedAt, f.Error))
-            .ToListAsync(cancellationToken)
+            .ThenBy(f => f.Id)
+            .ToPagedResultAsync(
+                page,
+                f => new FailedMailItem { Id = f.Id, Template = f.Template, FailedAt = f.FailedAt, Error = f.Error },
+                cancellationToken)
             .ConfigureAwait(false);
 
     public async Task<bool> SendAgainAsync(Guid id, CancellationToken cancellationToken)

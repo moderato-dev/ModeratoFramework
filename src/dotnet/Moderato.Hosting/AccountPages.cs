@@ -16,6 +16,7 @@ internal sealed class AccountPages
         "/account/forgot-password",
         "/account/reset-password",
         "/account/confirm-email",
+        "/account/accept-invitation",
         "/sign-in-refused",
     ];
 

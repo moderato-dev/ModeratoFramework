@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Moderato.Contracts;
 using Moderato.EntityFrameworkCore.Outbox;
 using Moderato.Jobs.Abstractions;
 using Moderato.Mail;
@@ -88,8 +89,8 @@ public sealed class SendingMailThroughTheModuleOutbox(
             stored,
             StringComparison.Ordinal);
         var listed = await scope.ServiceProvider.GetRequiredService<IFailedMails>()
-            .ListAsync(TestContext.Current.CancellationToken);
-        Assert.Equal("app.welcome", Assert.Single(listed).Template);
+            .ListAsync(new PageRequest(), TestContext.Current.CancellationToken);
+        Assert.Equal("app.welcome", Assert.Single(listed.Items).Template);
     }
 
     private const string OutboxQuery = "SELECT CONVERT(varchar(max), Body) FROM mail.OutboxMessages";

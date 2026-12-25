@@ -2,9 +2,11 @@ using Catalog.Application.Contracts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moderato.AspNetCore.Identity;
 using Moderato.Http;
 using Moderato.Jobs.InMemory;
+using Moderato.Mail.Abstractions;
 using Moderato.Messaging;
 using Moderato.Migrations;
 using Moderato.MultiTenancy;
@@ -34,6 +36,8 @@ public class TicketingApi(
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
 
     protected override string ConnectionStringName => PaymentsNames.ConnectionStringName;
+    public CaughtMail Mail { get; } = new();
+
     public FakePspServer Psp { get; } = new();
 
     public virtual async Task SettleAsync(Func<Task<bool>> isDone, CancellationToken cancellationToken)
@@ -93,9 +97,11 @@ public class TicketingApi(
                     FakePspClient.ClientName,
                     nameof(ModeratoHttpClientOptions.AttemptTimeout)),
                 "00:00:00.200")
-            .ConfigureServices(
-                services => services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(
-                    () => Psp));
+            .ConfigureServices(services =>
+            {
+                services.Replace(ServiceDescriptor.Singleton<IMailTransport>(Mail));
+                services.AddHttpClient(FakePspClient.ClientName).ConfigurePrimaryHttpMessageHandler(() => Psp);
+            });
         ConfigureTransport(factory);
     }
 
@@ -112,19 +118,22 @@ public class TicketingApi(
     public HttpClient Programmer(string tenant = Acme) =>
         Client(tenant, $"programmer@{tenant}", [.. CatalogPermissions.All]);
 
-    // In an app with units the audit log asks the roles in the database, not the claims: the auditor is a stored user.
-    public async Task<HttpClient> AuditorAsync(string tenant, CancellationToken cancellationToken)
+    // In an app with units the audit log asks the roles in the database, not the claims: the admin is a stored user.
+    public async Task<HttpClient> AdminAsync(string tenant, CancellationToken cancellationToken)
     {
         var id = AppUserId.New(Time);
         await using var scope = Services.CreateAsyncScope();
         scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
         var users = scope.ServiceProvider.GetRequiredService<IAppUserStore>();
         await users.CreateAsync(
-            new AppUser(id, "Auditor"),
+            new AppUser(id, "Admin"),
             new UserLoginInfo("test", id.ToString(), "Test"),
             cancellationToken);
         await users.SetRolesAsync(id, [AppRoles.Admin], cancellationToken);
-        return Client(tenant, id.ToString());
+        var permissions = await scope.ServiceProvider.GetRequiredService<IRolePermissions>().GetAsync(
+            [AppRoles.Admin],
+            cancellationToken);
+        return Client(tenant, id.ToString(), [.. permissions]);
     }
 
     public HttpClient BackOffice(string tenant = Acme) =>

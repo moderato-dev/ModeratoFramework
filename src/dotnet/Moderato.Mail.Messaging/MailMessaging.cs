@@ -22,6 +22,11 @@ public static class MailMessaging
     {
         ArgumentNullException.ThrowIfNull(builder);
         var module = builder.Module;
+        // Two features of one module can both send mail.
+        if (builder.Services.Any(d => d.ServiceType == typeof(UsesMail<TModule>)))
+            return builder;
+
+        builder.Services.AddSingleton(new UsesMail<TModule>());
         builder.PublishesAs<ModuleMailQueued<TModule>>(MailQueuedIntegrationEvent.MessageTypeOf(module));
         builder.Services.AddDataProtection();
         builder.Services.Configure<ModeratoLocalizationOptions>(
@@ -41,6 +46,8 @@ public static class MailMessaging
         });
         return builder;
     }
+
+    private sealed class UsesMail<TModule>;
 
     private sealed class OutboxMail(
         IMailStager queue,
