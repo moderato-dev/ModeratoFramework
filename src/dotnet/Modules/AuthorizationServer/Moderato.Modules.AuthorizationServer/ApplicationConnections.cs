@@ -40,7 +40,7 @@ internal sealed class ApplicationConnections(
                 described.Kind,
                 described.IsVerified,
                 [.. scopes.Where(groups.Names.Contains)],
-                TenantOf(row),
+                ConnectionTenants.Of(row),
                 row.CreationDate!.Value));
         }
 
@@ -50,7 +50,7 @@ internal sealed class ApplicationConnections(
     public async Task<bool> EndAsync(ConnectionScope scope, Guid id, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        var row = (await RowsAsync(scope, ct)).FirstOrDefault(row => row.Id == id);
+        var row = (await RowsAsync(scope, ct, id)).FirstOrDefault();
         return row is not null && await EndAsync(row, ct);
     }
 
@@ -71,34 +71,31 @@ internal sealed class ApplicationConnections(
         return ended;
     }
 
-    private static string? TenantOf(OpenIddictEntityFrameworkCoreAuthorization<Guid> row) =>
-        row.Properties is null
-            ? null
-            : ConnectionTenants.In(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(row.Properties)!);
-
     // Connections have the tenant on their authorization; those from before it was kept, and the consents that
     // only remember an answer, are none.
     private async Task<List<OpenIddictEntityFrameworkCoreAuthorization<Guid>>> RowsAsync(
         ConnectionScope scope,
-        CancellationToken ct)
+        CancellationToken ct,
+        Guid? id = null)
     {
         var query = database.Set<OpenIddictEntityFrameworkCoreAuthorization<Guid>>()
             .Include(row => row.Application)
             .Where(row => row.Status == Statuses.Valid && row.Type == AuthorizationTypes.AdHoc);
+        if (id is { } one)
+            query = query.Where(row => row.Id == one);
         if (scope.User is { } user)
         {
             var subject = user.ToString();
             query = query.Where(row => row.Subject == subject);
         }
 
-        var rows = await query.ToListAsync(ct);
-        if (scope.Tenant is { } tenant)
-        {
-            var tenantId = tenant.ToString();
-            rows = [.. rows.Where(row => TenantOf(row) == tenantId)];
-        }
+        if (scope.Tenant is not { } tenant)
+            return await query.ToListAsync(ct);
 
-        return rows;
+        // The stored text narrows the query; the property decides.
+        var tenantId = tenant.ToString();
+        var rows = await query.Where(row => row.Properties!.Contains(tenantId)).ToListAsync(ct);
+        return [.. rows.Where(row => ConnectionTenants.Of(row) == tenantId)];
     }
 
     private async Task<bool> EndAsync(OpenIddictEntityFrameworkCoreAuthorization<Guid> row, CancellationToken ct)
@@ -110,12 +107,13 @@ internal sealed class ApplicationConnections(
 
         if (row.Application is { } application)
         {
-            await consents.ForgetAsync(row.Subject!, application, TenantOf(row), ct);
+            await consents.ForgetAsync(row.Subject!, application, ConnectionTenants.Of(row), ct);
             await ConsentEvents.WithdrawnAsync(
                 services,
                 row.Subject!,
                 (await DescribeAsync(application.Id, ct)).ClientId,
-                ct);
+                ct,
+                ConnectionTenants.Of(row));
         }
 
         return true;

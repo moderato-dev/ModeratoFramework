@@ -19,12 +19,12 @@ namespace Moderato.Modules.AuthorizationServer;
 [SuppressMessage("Performance", "CA1812", Justification = "Created by OpenIddict.")]
 internal sealed class ConnectSignedInUser(
     IOpenIddictApplicationManager applications,
-    IOpenIddictAuthorizationManager authorizations,
     ConnectedUsers users,
     McpClientAccess access,
     Consents consents,
     PendingConnections pending,
     PermissionGroups groups,
+    StartConnection start,
     IServiceProvider services,
     TimeProvider time
 ) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleAuthorizationRequestContext>
@@ -93,29 +93,14 @@ internal sealed class ConnectSignedInUser(
         if (scopes is { } agreed)
         {
             var principal = PrincipalOf(context.Request, agreed, user.User, signedIn);
-            principal.SetAuthorizationId(await StartConnectionAsync(application, principal, agreed, ct));
+            principal.SetAuthorizationId(await start.RunAsync(
+                clientId,
+                user.User.Id.ToString(),
+                principal.GetClaim(users.TenantClaimType),
+                agreed,
+                ct));
             context.SignIn(principal);
         }
-    }
-
-    // The tenant of the connection is on its authorization: the tokens are opaque.
-    private async Task<string> StartConnectionAsync(
-        object application,
-        ClaimsPrincipal principal,
-        ImmutableArray<string> scopes,
-        CancellationToken ct)
-    {
-        var descriptor = new OpenIddictAuthorizationDescriptor
-        {
-            ApplicationId = await applications.GetIdAsync(application, ct),
-            CreationDate = time.GetUtcNow(),
-            Status = Statuses.Valid,
-            Subject = principal.GetClaim(Claims.Subject),
-            Type = AuthorizationTypes.AdHoc,
-        };
-        descriptor.Scopes.UnionWith(scopes);
-        ConnectionTenants.Set(descriptor.Properties, principal.GetClaim(users.TenantClaimType));
-        return (await authorizations.GetIdAsync(await authorizations.CreateAsync(descriptor, ct), ct))!;
     }
 
     // Null: the request is answered, with the question or a refusal.

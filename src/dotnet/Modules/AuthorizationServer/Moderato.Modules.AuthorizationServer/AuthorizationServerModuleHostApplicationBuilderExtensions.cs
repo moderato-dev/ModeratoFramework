@@ -6,6 +6,7 @@ using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Modularity;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 using OpenIddict.Server;
@@ -24,9 +25,9 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
     private const int LastCheck = int.MaxValue - 100_000;
 
     /// <summary>Makes the app its own OAuth 2.1 authorization server (OpenIddict, ADR-0066): other programs get access
-    /// as a user of the app. Needs <c>AddModeratoBff()</c> and <c>AddModeratoIdentity()</c>; nothing to map. Options
-    /// bind from <c>Moderato:AuthorizationServer</c>.</summary>
-    /// <exception cref="InvalidOperationException">No database.</exception>
+    /// as a user of the app. Needs <c>AddModeratoBff()</c> and <c>AddModeratoIdentity()</c>; <c>MapModules()</c> maps
+    /// its screens' API. Options bind from <c>Moderato:AuthorizationServer</c>.</summary>
+    /// <exception cref="InvalidOperationException">No database, or no choice about the message to users.</exception>
     public static IHostApplicationBuilder AddAuthorizationServerModule(
         this IHostApplicationBuilder builder,
         Action<AuthorizationServerModuleBuilder> configure)
@@ -40,6 +41,13 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
             ?? throw new InvalidOperationException(
                 "The authorization server needs a database: server => server.UseSqlServer(...) or "
                 + "UseSqlServerConnectionString(...).");
+        if (settings.ConnectionNotice is null)
+        {
+            throw new InvalidOperationException(
+                "Choose whether users hear that a new application got access: server => "
+                + "server.UseNewConnectionNotice(...), one of "
+                + $"{string.Join(", ", Enum.GetNames<NewConnectionNotice>())}.");
+        }
 
         var services = builder.Services;
         var hasTestKeys = settings.Certificates is null
@@ -73,6 +81,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         AddConsent(services, settings.ConsentMemory);
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ConnectedUsers>();
+        services.AddSingleton<StartConnection>();
         services.AddSingleton<TokenLifetimes>();
         services.AddSingleton<RememberedTokenChecks>();
         services.AddScoped<UserConnections>();
@@ -89,7 +98,8 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddSingleton<TokenCleanup>();
         services.AddHostedService(provider => provider.GetRequiredService<TokenCleanup>());
         AccessTokenScheme.AddTo(services);
-        return builder;
+        services.AddSingleton(settings);
+        return builder.AddModule<AuthorizationServerModule>();
     }
 
     private static void AddMcpClients(IServiceCollection services, Action<McpClientSettings>? choose)
@@ -108,7 +118,10 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
                 s => s.Policy is { } policy && Enum.IsDefined(policy),
                 $"Choose which AI products may connect: server.UseMcpClients(mcp => mcp.Policy = ...) or "
                 + $"{McpClientSettings.Section}:{nameof(McpClientSettings.Policy)}, one of "
-                + $"{string.Join(", ", Enum.GetNames<McpClientPolicy>())}.");
+                + $"{string.Join(", ", Enum.GetNames<McpClientPolicy>())}.")
+            .Validate(
+                s => s.VerifiedClients.Concat(s.NamedClients).All(McpClientSettings.IsClientId),
+                "A client ID is 1 to 100 characters without spaces.");
         ClientMetadataDocuments.AddHttpClient(services);
         services.AddSingleton<McpClientAccess>();
         services.AddSingleton<ClientMetadataDocuments>();

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Moderato.Modules.AuthorizationServer;
 
 /// <summary>Which AI products (MCP clients) may connect: the settings of the platform and of each tenant
@@ -7,6 +9,8 @@ public sealed class McpClientSettings
 {
     /// <summary>The configuration section.</summary>
     public const string Section = $"{AuthorizationServerDefaults.SectionName}:McpClients";
+
+    internal const int ClientIdMaxLength = 100;
 
     /// <summary>Which clients may connect. Required, no default.</summary>
     public McpClientPolicy? Policy { get; set; }
@@ -18,9 +22,13 @@ public sealed class McpClientSettings
     /// <summary>The client IDs that <see cref="McpClientPolicy.NamedProducts"/> lets in. One that registers itself must
     /// be in <see cref="VerifiedClients"/> too.</summary>
     public IReadOnlyList<string> NamedClients { get; set; } = [];
+
+    internal static bool IsClientId(string clientId) =>
+        clientId.Length is > 0 and <= ClientIdMaxLength && !clientId.Any(char.IsWhiteSpace);
 }
 
 /// <summary>Which MCP clients may connect.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<McpClientPolicy>))]
 public enum McpClientPolicy
 {
     /// <summary>None.</summary>
@@ -59,6 +67,26 @@ public static class AuthorizationServerPermissions
     /// <summary>Changes the settings of the own tenant.</summary>
     public const string SettingsManageTenant = "authorization-server.settings.manage-tenant";
 
+    /// <summary>Lists the applications, connections and personal keys of the own tenant.</summary>
+    public const string ConnectionsRead = "authorization-server.connections.read";
+
+    /// <summary>Ends connections and personal keys of the own tenant.</summary>
+    public const string ConnectionsEnd = "authorization-server.connections.end";
+
+    /// <summary>Lists the applications, connections and personal keys of every tenant; only for platform operators.
+    /// </summary>
+    public const string ConnectionsReadPlatform = "authorization-server.connections.read-platform";
+
+    /// <summary>Ends connections and personal keys in every tenant; only for platform operators.</summary>
+    public const string ConnectionsEndPlatform = "authorization-server.connections.end-platform";
+
+    /// <summary>The permissions for platform roles.</summary>
+    public static IReadOnlyList<string> Platform { get; } =
+        [SettingsManagePlatform, ConnectionsReadPlatform, ConnectionsEndPlatform];
+
+    /// <summary>The permissions for the admins of a tenant.</summary>
+    public static IReadOnlyList<string> Tenant { get; } = [SettingsManageTenant, ConnectionsRead, ConnectionsEnd];
+
     /// <summary>Every permission.</summary>
-    public static IReadOnlyList<string> All { get; } = [SettingsManagePlatform, SettingsManageTenant];
+    public static IReadOnlyList<string> All { get; } = [.. Platform, .. Tenant];
 }

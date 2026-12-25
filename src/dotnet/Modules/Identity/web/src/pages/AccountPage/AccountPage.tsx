@@ -1,4 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { AccountSections, type AccountSection } from '@moderato-dev/shell';
 import { PageHeader, Stack } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
 import { getOwnAccount } from '../../queries.js';
@@ -8,8 +9,8 @@ import { PasswordSection } from './PasswordSection.js';
 import { ProfileSection } from './ProfileSection.js';
 import { SessionsSection } from './SessionsSection.js';
 
-/** The own account of the signed-in user: profile, avatar, password, logins and sign-ins. */
-export function AccountPage() {
+/** The own account of the signed-in user: profile, avatar, password, logins, sign-ins and what other modules add. */
+export function AccountPage({ sections }: { sections: readonly AccountSection[] }) {
   const { t } = useTranslation('identity');
   const { data: account } = useQuery(getOwnAccount());
   if (!account) {
@@ -23,6 +24,7 @@ export function AccountPage() {
       {account.password ? <PasswordSection rules={account.password} /> : null}
       <LoginsSection logins={account.logins} />
       <SessionsSection />
+      <AccountSections sections={sections} />
     </Stack>
   );
 }

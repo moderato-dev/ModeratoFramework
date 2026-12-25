@@ -1,0 +1,6 @@
+{
+  "authorization-server.application-connected.body": "{application} ({clientId}) can now use the app as you. Was this not you? End the connection on your account page.",
+  "@authorization-server.application-connected.body": { "description": "ApplicationConnectedNotification: a new application got access." },
+  "authorization-server.application-connected.title": "{application} is connected to your account",
+  "@authorization-server.application-connected.title": { "description": "ApplicationConnectedNotification: a new application got access." }
+}

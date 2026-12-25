@@ -54,7 +54,7 @@ public sealed record ConnectionScope
     /// <summary>Every connection of the platform.</summary>
     public static ConnectionScope Platform { get; } = new();
 
-    internal AppUserId? User { get; private init; }
+    internal AppUserId? User { get; init; }
 
     internal TenantId? Tenant { get; private init; }
 

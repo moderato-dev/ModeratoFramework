@@ -264,6 +264,14 @@ export interface AuditMessages {
   'audit.tenants.user-disabled': NoParameters;
   /** Unblocked a user of the tenant */
   'audit.tenants.user-enabled': NoParameters;
+  /** Ended the connection of an application */
+  'audit.authorization-server.connection-ended': NoParameters;
+  /** Ended every connection of an application */
+  'audit.authorization-server.connections-ended': NoParameters;
+  /** Revoked a personal key */
+  'audit.authorization-server.personal-key-revoked': NoParameters;
+  /** Changed which AI products may connect */
+  'audit.authorization-server.mcp-clients-changed': NoParameters;
   /** File */
   'audit.entity.file': NoParameters;
   /** User */

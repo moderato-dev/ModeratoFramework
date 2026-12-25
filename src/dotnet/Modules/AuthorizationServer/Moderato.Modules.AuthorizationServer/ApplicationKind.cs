@@ -1,9 +1,11 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Moderato.Context;
 
 namespace Moderato.Modules.AuthorizationServer;
 
 /// <summary>What kind of application calls the app; it decides the channel the audit records.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ApplicationKind>))]
 public enum ApplicationKind
 {
     /// <summary>A web application, the app itself included; channel <c>web</c>.</summary>

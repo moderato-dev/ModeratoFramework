@@ -82,6 +82,7 @@ internal sealed class ConnectApp : IAsyncDisposable
                         .AddPermissionGroup(Open, IdentityApp.OpenAccounts);
                     module.UseMcpClients(mcp => mcp.Policy = McpClientPolicy.All);
                     module.UseConsentMemory(ConsentMemory.AlwaysAsk);
+                    module.UseNewConnectionNotice(NewConnectionNotice.None);
                     server?.Invoke(module);
                 });
                 services?.Invoke(builder.Services);
@@ -92,6 +93,7 @@ internal sealed class ConnectApp : IAsyncDisposable
                 app.MapGet(Me, WhoAmI).RequireAccessToken();
                 app.MapPost(Accounts, WhoAmI).RequireBffCsrfHeader().RequireAuthorization(IdentityApp.OpenAccounts)
                     .AcceptAccessToken();
+                app.MapGroup("").RequireBffCsrfHeader().MapModules();
                 map?.Invoke(app);
             });
         var client = ((TestServer)app.Services.GetRequiredService<IServer>()).CreateClient();

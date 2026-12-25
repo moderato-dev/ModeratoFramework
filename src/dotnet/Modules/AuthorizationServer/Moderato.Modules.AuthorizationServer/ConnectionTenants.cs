@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OpenIddict.EntityFrameworkCore.Models;
 
 namespace Moderato.Modules.AuthorizationServer;
 
@@ -16,7 +17,8 @@ internal static class ConnectionTenants
     public static string? In(IReadOnlyDictionary<string, JsonElement> properties) =>
         properties.TryGetValue(Property, out var value) ? value.GetString() : null;
 
-    // A cheap test on the stored text, for a query; check the result with In.
-    public static bool MayBeIn(string? stored, string tenantId) =>
-        stored?.Contains(tenantId, StringComparison.Ordinal) == true;
+    public static string? Of(OpenIddictEntityFrameworkCoreAuthorization<Guid> row) =>
+        row.Properties is null
+            ? null
+            : In(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(row.Properties)!);
 }

@@ -1,0 +1,4 @@
+{
+  "authorization-server.application-connected.body": "{application} ({clientId}) kann die App jetzt in Ihrem Namen nutzen. Waren Sie das nicht? Beenden Sie die Verbindung auf Ihrer Kontoseite.",
+  "authorization-server.application-connected.title": "{application} ist mit Ihrem Konto verbunden"
+}
