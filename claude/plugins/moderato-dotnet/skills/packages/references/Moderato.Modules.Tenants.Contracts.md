@@ -30,7 +30,7 @@ var signedUp = await tenants.CreateAsync<SignUpError>(
 |`CreateTenantRequest` · `RenameTenantRequest` · `TenantResponse` · `FormerSlugItem`|Bodies of the endpoints; `FreeFrom` empty = held until released|
 |`TenantProfileResponse` · `ChangeTenantProfileRequest`|Name and contact of the own tenant (`GET`/`PUT /current`); the slug is not in it|
 |`TenantsQuery` · `TenantListItem`|The list: `Search`, `IsSuspended`, page · one tenant in it|
-|`TenantsPermissions`|`tenants.read`, `.create`, `.rename`, `.suspend`, `.resume`, `.release-slug`, `.users.read`, `.users.disable`, `.users.enable`; `.profile.read` and `.profile.edit` for a tenant admin (own tenant); `All` for a platform role|
+|`TenantsPermissions`|`tenants.read`, `.create`, `.rename`, `.suspend`, `.resume`, `.release-slug`, `.users.read`, `.users.disable`, `.users.enable`; `.profile.read` and `.profile.edit` for a tenant admin (own tenant); `Platform` for a platform role, `All` = what the module registers|
 
 ## Rules
 - [Multi-tenancy](../../dotnet-backend/references/multitenancy.md)

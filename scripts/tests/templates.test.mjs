@@ -245,3 +245,12 @@ for (const app of ['templates/app/src/web', 'samples/Ticketing/src/web', 'src/we
     assert.match(scripts.build, /vite build && tsc -p tsconfig\.json$/);
   });
 }
+
+test('app template locale files parse with the conditional blocks removed (no trailing comma, #434)', () => {
+  for (const file of ['en', 'nl']) {
+    const text = readFileSync(new URL(`../../templates/app/src/web/src/locales/${file}.json`, import.meta.url), 'utf8');
+    assert.doesNotThrow(() => JSON.parse(text.replace(/^\s*\/\/#.*$/gm, '')), `${file}.json with every condition true`);
+    const without = text.replace(/^\s*\/\/#if \(tenantDb && bff\)\n[\s\S]*?\n\s*\/\/#endif\n/m, '').replace(/^\s*\/\/#.*$/gm, '');
+    assert.doesNotThrow(() => JSON.parse(without), `${file}.json without tenantDb`);
+  }
+});

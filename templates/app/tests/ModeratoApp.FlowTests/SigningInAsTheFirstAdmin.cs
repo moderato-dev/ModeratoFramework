@@ -86,7 +86,7 @@ public sealed class SigningInAsTheFirstAdmin(
         Cancellation);
 
 //#if (tenantDb)
-    private static IEnumerable<string> Offered() => TenantsPermissions.All;
+    private static IEnumerable<string> Offered() => TenantsPermissions.Platform;
 //#else
     private IEnumerable<string> Offered() =>
         api.Services.GetRequiredService<IOptions<BffOptions>>().Value.RolePermissions.Values
