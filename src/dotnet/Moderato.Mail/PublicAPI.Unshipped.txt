@@ -77,7 +77,7 @@ Moderato.Mail.MailUnsubscribeScope
 Moderato.Mail.MailUnsubscribeScope.AllOptional = 1 -> Moderato.Mail.MailUnsubscribeScope
 Moderato.Mail.MailUnsubscribeScope.ThisType = 0 -> Moderato.Mail.MailUnsubscribeScope
 Moderato.Mail.MailUnsubscribeTokens
-Moderato.Mail.MailUnsubscribeTokens.Create(Moderato.Mail.Abstractions.MailRecipient! recipient, string! template, System.Guid? tenantId = null) -> System.Uri!
+Moderato.Mail.MailUnsubscribeTokens.Create(Moderato.Mail.Abstractions.MailRecipient! recipient, string! template, System.Guid? tenantId = null, string? topic = null) -> System.Uri!
 Moderato.Mail.MailUnsubscribeTokens.MailUnsubscribeTokens(Moderato.Mail.IMailVault! vault, Microsoft.Extensions.Options.IOptions<Moderato.Mail.MailOptions!>! options) -> void
 Moderato.Mail.MailUnsubscribeTokens.TryRead(string! token) -> Moderato.Mail.MailUnsubscription?
 Moderato.Mail.MailUnsubscription
@@ -106,3 +106,5 @@ static Moderato.Mail.MailServiceCollectionExtensions.AddMailTemplate<TTemplate>(
 static Moderato.Mail.MailServiceCollectionExtensions.AddModeratoMail(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration? configuration = null, System.Action<Moderato.Mail.MailOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Mail.MailUnsubscription.operator !=(Moderato.Mail.MailUnsubscription? left, Moderato.Mail.MailUnsubscription? right) -> bool
 static Moderato.Mail.MailUnsubscription.operator ==(Moderato.Mail.MailUnsubscription? left, Moderato.Mail.MailUnsubscription? right) -> bool
+Moderato.Mail.MailUnsubscription.Topic.get -> string?
+Moderato.Mail.MailUnsubscription.Topic.init -> void

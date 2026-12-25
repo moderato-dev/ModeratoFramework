@@ -21,6 +21,10 @@ public sealed record QueuedMail(
     /// <summary>The tenant the mail was queued in.</summary>
     public Guid? TenantId { get; init; }
 
+    /// <summary>What the one-click unsubscribe of this mail switches off, such as a notification type key; the
+    /// unsubscribe handler reads it back.</summary>
+    public string? Topic { get; init; }
+
     /// <summary>Drop the mail when it is sent later than this.</summary>
     public DateTimeOffset? LatestSendAt { get; init; }
 

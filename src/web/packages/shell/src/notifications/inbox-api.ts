@@ -28,6 +28,9 @@ export interface InboxState {
 
 export const defaultInboxPath = '/api/notifications';
 
+/** The app path of one notification: where a mail or a push opens the app. */
+export const notificationDetailPath = (id: string) => `/notifications/${id}`;
+
 const post = (url: string, device?: string) =>
   appFetch<undefined>(url, {
     method: 'POST',
@@ -36,6 +39,7 @@ const post = (url: string, device?: string) =>
 
 export const inboxApi = (path: string) => ({
   state: () => appFetch<InboxState>(`${path}/state`),
+  get: (id: string) => appFetch<InboxItem>(`${path}/${id}`),
   list: (isArchived: boolean, skip: number, take: number) =>
     appFetch<InboxPage>(`${path}?archived=${isArchived}&skip=${skip}&take=${take}`),
   markRead: (id: string, device: string) => post(`${path}/${id}/read`, device),

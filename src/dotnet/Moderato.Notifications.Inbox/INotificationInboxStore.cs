@@ -9,6 +9,13 @@ public interface INotificationInboxStore
     /// <returns>A task.</returns>
     Task AddAsync(InboxItem item, CancellationToken cancellationToken);
 
+    /// <summary>Reads one item, also an archived one; <see langword="null"/> when it is not there.</summary>
+    /// <param name="userId">The user.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <param name="id">The notification.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    Task<InboxItem?> GetAsync(string userId, Guid? tenantId, Guid id, CancellationToken cancellationToken);
+
     /// <summary>Lists the inbox or the archive, newest first.</summary>
     /// <param name="query">What to list.</param>
     /// <param name="cancellationToken">Cancels the read.</param>

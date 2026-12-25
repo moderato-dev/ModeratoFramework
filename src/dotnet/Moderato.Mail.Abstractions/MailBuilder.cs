@@ -8,7 +8,7 @@ public sealed class MailBuilder
 {
     private readonly IMailStager _queue;
     private readonly TimeProvider _time;
-    private readonly Guid? _tenantId;
+    private Guid? _tenantId;
     private readonly MailRecipient _recipient;
     private IMailTemplate? _template;
     private Func<IMailTemplate, QueuedMail>? _create;
@@ -16,6 +16,7 @@ public sealed class MailBuilder
     private MailKind _kind;
     private MailSender _sender = MailSender.System;
     private string? _language;
+    private string? _topic;
     private readonly List<MailAttachmentRef> _attachments = [];
 
     /// <summary>Creates the builder; use <see cref="IMail.To"/>.</summary>
@@ -57,6 +58,7 @@ public sealed class MailBuilder
             {
                 Language = _language,
                 TenantId = _tenantId,
+                Topic = _topic,
                 LatestSendAt = TTemplate.LatestSendTime is { } limit ? now + limit : null,
                 Attachments = [.. _attachments],
             };
@@ -81,6 +83,27 @@ public sealed class MailBuilder
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(language);
         _language = language;
+        return this;
+    }
+
+    /// <summary>Queues the mail in this tenant, over the tenant of the current scope: for senders that serve several
+    /// tenants in one run.</summary>
+    /// <param name="tenantId">The tenant, or <see langword="null"/> for the host scope.</param>
+    /// <returns>This builder.</returns>
+    public MailBuilder InTenant(Guid? tenantId)
+    {
+        _tenantId = tenantId;
+        return this;
+    }
+
+    /// <summary>Names what the one-click unsubscribe of this mail switches off, such as a notification type
+    /// key.</summary>
+    /// <param name="topic">The topic.</param>
+    /// <returns>This builder.</returns>
+    public MailBuilder WithUnsubscribeTopic(string topic)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(topic);
+        _topic = topic;
         return this;
     }
 

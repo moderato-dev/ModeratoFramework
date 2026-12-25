@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the web host and modules: the mail channel of notifications: one notification as a mail, and the summary mails, on top of the mail module (ADR-0071).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Moderato.Notifications/Moderato.Notifications.csproj" />
+    <ProjectReference Include="../Moderato.Mail/Moderato.Mail.csproj" />
+    <ProjectReference Include="../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+    <InternalsVisibleTo Include="Moderato.Notifications.Mail.Tests" />
+  </ItemGroup>
+</Project>

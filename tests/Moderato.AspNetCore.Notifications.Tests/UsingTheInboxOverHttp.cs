@@ -48,6 +48,21 @@ public sealed class UsingTheInboxOverHttp
     }
 
     [Fact]
+    public async Task One_notification_opens_by_its_ID_for_its_owner_only()
+    {
+        await using var app = await InboxApp.StartAsync();
+        var id = Guid.NewGuid();
+        await app.Send("u1", null, id);
+
+        var own = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Get, $"/api/notifications/{id}"), Ct);
+        var other = await app.Client.SendAsync(InboxApp.As("u2", HttpMethod.Get, $"/api/notifications/{id}"), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+        Assert.Equal(id, (await own.Content.ReadFromJsonAsync<ItemBody>(Ct))!.Id);
+        Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
+    }
+
+    [Fact]
     public async Task Mark_all_read_and_archive_work_and_an_unknown_notification_is_a_404_problem()
     {
         await using var app = await InboxApp.StartAsync();

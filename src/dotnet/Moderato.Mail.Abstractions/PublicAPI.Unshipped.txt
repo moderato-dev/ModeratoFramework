@@ -307,3 +307,7 @@ static Moderato.Mail.Abstractions.QueuedMail.operator !=(Moderato.Mail.Abstracti
 static Moderato.Mail.Abstractions.QueuedMail.operator ==(Moderato.Mail.Abstractions.QueuedMail? left, Moderato.Mail.Abstractions.QueuedMail? right) -> bool
 static Moderato.Mail.Abstractions.SenderProfile.operator !=(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
 static Moderato.Mail.Abstractions.SenderProfile.operator ==(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
+Moderato.Mail.Abstractions.MailBuilder.InTenant(System.Guid? tenantId) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.MailBuilder.WithUnsubscribeTopic(string! topic) -> Moderato.Mail.Abstractions.MailBuilder!
+Moderato.Mail.Abstractions.QueuedMail.Topic.get -> string?
+Moderato.Mail.Abstractions.QueuedMail.Topic.init -> void

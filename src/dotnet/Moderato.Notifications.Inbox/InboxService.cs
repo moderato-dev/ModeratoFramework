@@ -22,6 +22,10 @@ public sealed class InboxService(
             await store.UnreadCountAsync(userId, tenantId, cancellationToken),
             (int)Math.Ceiling(options.Value.PollInterval!.Value.TotalSeconds));
 
+    /// <summary>Reads one item: the detail screen.</summary>
+    public Task<InboxItem?> GetAsync(string userId, Guid? tenantId, Guid id, CancellationToken cancellationToken) =>
+        store.GetAsync(userId, tenantId, id, cancellationToken);
+
     /// <summary>Lists the inbox or the archive.</summary>
     public Task<InboxPage> ListAsync(
         string userId, Guid? tenantId, bool isArchived, int skip, int take, CancellationToken cancellationToken) =>
