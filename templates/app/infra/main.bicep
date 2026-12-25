@@ -67,6 +67,7 @@ resource web 'Microsoft.Web/sites@2024-04-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    clientAffinityEnabled: false
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|11.0'
       alwaysOn: planSku != 'F1'

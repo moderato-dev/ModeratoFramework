@@ -43,6 +43,14 @@ describe('the Bicep base for App Service', () => {
     assert.match(rule, /AZURE_BICEP_PARAMS_FILE_EXPANSION: true/);
     assert.ok(bicep.includes('auditingSettings@') && bicep.includes('SQLSecurityAuditEvents'));
   });
+  test('PSRule excludes the 0.0.0.0 rule by its real id and states the right plan reason (#404)', () => {
+    const rule = read('templates/app/ps-rule.yaml');
+    assert.match(rule, /- Azure\.SQL\.AllowAzureAccess/);
+    assert.doesNotMatch(rule, /Azure\.SQL\.FirewallIPRange/);
+    assert.doesNotMatch(rule, /acc and prd set P1v3/);
+    assert.ok(bicep.includes('clientAffinityEnabled: false'));
+    for (const m of rule.matchAll(/^\s+- (Azure\.\S+)/gm)) assert.ok(rule.split('\n').some((l, i, a) => l.includes(m[1]) && a.slice(0, i).reverse().find((x) => x.trim().startsWith('#'))?.includes('Expires')), m[1]);
+  });
   test('has a parameter file per environment', () => {
     for (const env of ['tst', 'acc', 'prd']) assert.match(read(`templates/app/infra/${env}.bicepparam`), new RegExp(`using './main\\.bicep'[\\s\\S]*param environment = '${env}'`));
   });
