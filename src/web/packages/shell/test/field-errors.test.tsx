@@ -55,6 +55,19 @@ function ZonesForm({ save }: { save: Save }) {
 
 const refusal = (status: number, body: ProblemDetailsBody) => ApiProblem.from(status, body);
 
+const taken = (...fields: string[]) => {
+  const message = {
+    messageKey: 'zones.name-taken',
+    parameters: { name: 'Balcony' },
+    detail: 'Balcony is bezet.',
+  };
+  return refusal(409, {
+    status: 409,
+    ...message,
+    fieldErrors: fields.map((field) => ({ field, ...message })),
+  });
+};
+
 async function submit(save: Save) {
   const i18n = await createI18n({ language: 'en', namespaces: [messages] });
   render(
@@ -106,5 +119,36 @@ describe('A field the server refuses', () => {
       ),
     );
     expect(screen.getByTestId('zone-0')).toHaveAccessibleDescription('Verplicht.');
+  });
+});
+
+describe('A business rule about a field', () => {
+  it('shows at the row it is about and above the form', async () => {
+    await submit(() => Promise.reject(taken('Zones[1].Name')));
+    expect(screen.getByTestId('zone-1')).toHaveAccessibleDescription('Balcony is taken.');
+    expect(screen.getByTestId('zone-0')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByTestId('problem')).toHaveTextContent('Balcony is taken.');
+  });
+
+  it('shows at both fields it names', async () => {
+    await submit(() => Promise.reject(taken('Zones[0].Name', 'Zones[1].Name')));
+    expect(screen.getByTestId('zone-0')).toHaveAccessibleDescription('Balcony is taken.');
+    expect(screen.getByTestId('zone-1')).toHaveAccessibleDescription('Balcony is taken.');
+  });
+
+  it('shows above the form when the form does not have the field', async () => {
+    await submit(() => Promise.reject(taken('Venue')));
+    expect(screen.getByTestId('problem')).toHaveTextContent('Balcony is taken.');
+  });
+
+  it('does not stop the next save, which clears it', async () => {
+    const save = vi.fn<Save>().mockRejectedValueOnce(taken('Zones[1].Name')).mockResolvedValue();
+    await submit(save);
+    await userEvent.click(screen.getByTestId('save'));
+    await vi.waitFor(() => {
+      expect(screen.queryByTestId('problem')).not.toBeInTheDocument();
+    });
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('zone-1')).not.toHaveAttribute('aria-invalid');
   });
 });

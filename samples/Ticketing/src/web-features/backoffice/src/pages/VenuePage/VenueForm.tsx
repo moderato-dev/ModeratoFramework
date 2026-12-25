@@ -8,6 +8,7 @@ import {
   FormProblem,
   schemaValidation,
   UnsavedChangesGuard,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -27,6 +28,7 @@ export function VenueForm({ venue }: { venue: CurrentVenue }) {
   const { t } = useTranslation('backoffice');
   const queryClient = useQueryClient();
   const save = useApiMutation(renameVenueMutation(venue.id));
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => venueSchema(t), [t]);
   const form = useForm({
     defaultValues: { name: venue.name },
@@ -60,7 +62,7 @@ export function VenueForm({ venue }: { venue: CurrentVenue }) {
         <form.Field name="name">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               {...fieldConstraints(schema.shape.name)}
               label={t('venue.name')}
               autoComplete="off"

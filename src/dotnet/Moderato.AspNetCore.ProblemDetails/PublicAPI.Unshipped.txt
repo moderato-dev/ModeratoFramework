@@ -7,8 +7,10 @@ const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Parameters = "parameters
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.TraceId = "traceId" -> string!
 Moderato.AspNetCore.ProblemDetails.IProblemFactory
 Moderato.AspNetCore.ProblemDetails.IProblemFactory.Create<TError>(TError domainError, int statusCode) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.Create<TError>(TError domainError, int statusCode, string! field, params string![]! otherFields) -> Microsoft.AspNetCore.Http.IResult!
 Moderato.AspNetCore.ProblemDetails.IProblemFactory.From<TError>(TError domainError) -> Microsoft.AspNetCore.Http.IResult!
-Moderato.AspNetCore.ProblemDetails.IProblemFactory.Validation<TError>(TError domainError, string! field) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.From<TError>(TError domainError, string! field, params string![]! otherFields) -> Microsoft.AspNetCore.Http.IResult!
+Moderato.AspNetCore.ProblemDetails.IProblemFactory.Validation<TError>(TError domainError, string! field, params string![]! otherFields) -> Microsoft.AspNetCore.Http.IResult!
 Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions
 Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.ErrorTypeBaseUri.get -> System.Uri?
 Moderato.AspNetCore.ProblemDetails.ModeratoProblemDetailsOptions.ErrorTypeBaseUri.set -> void
@@ -23,8 +25,10 @@ static Moderato.AspNetCore.ProblemDetails.ProblemDetailsServiceCollectionExtensi
 Moderato.AspNetCore.ProblemDetails.Problems
 Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions
 static Moderato.AspNetCore.ProblemDetails.Problems.Create<TError>(TError domainError, int statusCode) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ProblemDetails.Problems.Create<TError>(TError domainError, int statusCode, string! field, params string![]! otherFields) -> Microsoft.AspNetCore.Http.IResult!
 static Moderato.AspNetCore.ProblemDetails.Problems.From<TError>(TError domainError) -> Microsoft.AspNetCore.Http.IResult!
-static Moderato.AspNetCore.ProblemDetails.Problems.Validation<TError>(TError domainError, string! field) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ProblemDetails.Problems.From<TError>(TError domainError, string! field, params string![]! otherFields) -> Microsoft.AspNetCore.Http.IResult!
+static Moderato.AspNetCore.ProblemDetails.Problems.Validation<TError>(TError domainError, string! field, params string![]! otherFields) -> Microsoft.AspNetCore.Http.IResult!
 static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToCreated<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, string! routeName, System.Func<T, object!>! routeValues, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!
 static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToNoContent<TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<TError>>! result, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!
 static Moderato.AspNetCore.ProblemDetails.ResultHttpExtensions.ToOk<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, System.Func<TError, Microsoft.AspNetCore.Http.IResult!>? error = null) -> System.Threading.Tasks.Task<Microsoft.AspNetCore.Http.IResult!>!

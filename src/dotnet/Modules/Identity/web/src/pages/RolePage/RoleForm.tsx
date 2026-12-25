@@ -6,6 +6,7 @@ import {
   FormProblem,
   schemaValidation,
   UnsavedChangesGuard,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Form, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -30,6 +31,7 @@ export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormPr
   const resetForm = useRef<() => void>(null);
   const isReadOnly = role?.isStatic === true || !canSaveRole;
   const save = useSaveRole(role, resetForm);
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => roleSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -63,7 +65,7 @@ export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormPr
         <form.Field name="name">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               isRequired
               isReadOnly={isReadOnly}
               label={t('role.name')}
@@ -74,7 +76,7 @@ export function RoleForm({ role, permissions, canSaveRole, canCopy }: RoleFormPr
         <form.Field name="description">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               rows={3}
               isReadOnly={isReadOnly}
               label={t('role.description')}

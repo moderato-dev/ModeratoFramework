@@ -77,6 +77,22 @@ describe('The permissions of a role', () => {
 });
 
 describe('A new role', () => {
+  it('says at the name that another role has it', async () => {
+    const taken = { messageKey: 'identity.role-name-taken', detail: 'Another role has this name.' };
+    const server = rolesBackend({
+      refusal: { status: 409, ...taken, fieldErrors: [{ field: 'Name', ...taken }] },
+    });
+    const page = await renderAt('/roles/new', { fetch: server.fetch, permissions });
+    render(page.element);
+
+    await userEvent.type(await screen.findByTestId('role-name'), 'Teller');
+    await userEvent.click(within(rowOf('group:accounts')).getByRole('checkbox'));
+    await userEvent.click(screen.getByTestId('role-save'));
+
+    expect(await screen.findByTestId('role-problem')).toHaveTextContent(taken.detail);
+    expect(screen.getByTestId('role-name')).toHaveAccessibleDescription(taken.detail);
+  });
+
   it('gets a name and permissions', async () => {
     const { changes } = await open('/roles/new');
 

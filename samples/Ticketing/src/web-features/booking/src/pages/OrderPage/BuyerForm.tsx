@@ -7,6 +7,7 @@ import {
   FormProblem,
   schemaValidation,
   useAuth,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Card, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -43,6 +44,7 @@ export function BuyerForm({ orderId }: { orderId: string }) {
   const checkout = useApiMutation(requestCheckoutMutation(orderId), {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
+  const serverErrors = useFieldErrors(checkout.error);
   const schema = useMemo(() => buyerSchema(t), [t]);
   const form = useForm({
     defaultValues: { buyerName: user.name, buyerEmail: user.email ?? '' },
@@ -65,7 +67,7 @@ export function BuyerForm({ orderId }: { orderId: string }) {
           <form.Field name="buyerName">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.buyerName)}
                 label={t('buyer.name')}
                 autoComplete="name"
@@ -76,7 +78,7 @@ export function BuyerForm({ orderId }: { orderId: string }) {
           <form.Field name="buyerEmail">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.buyerEmail)}
                 label={t('buyer.email')}
                 type="email"

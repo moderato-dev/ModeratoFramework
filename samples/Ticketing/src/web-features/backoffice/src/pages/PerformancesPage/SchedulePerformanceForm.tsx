@@ -6,6 +6,7 @@ import {
   FormErrorSummary,
   FormProblem,
   schemaValidation,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import {
   Button,
@@ -32,6 +33,7 @@ export function SchedulePerformanceForm() {
   const schedule = useApiMutation(schedulePerformanceMutation(), {
     invalidates: [catalogQueries.all()],
   });
+  const serverErrors = useFieldErrors(schedule.error);
   const schema = useMemo(() => schedulePerformanceSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -64,7 +66,7 @@ export function SchedulePerformanceForm() {
           <form.Field name="hallId">
             {(field) => (
               <Select
-                {...bindField<string | null>(field)}
+                {...bindField<string | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.hallId)}
                 label={t('performance.hall')}
                 options={(halls?.items ?? []).map((h) => ({ value: h.hallId, label: h.name }))}
@@ -75,7 +77,7 @@ export function SchedulePerformanceForm() {
           <form.Field name="title">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.title)}
                 label={t('performance.title')}
                 testId="performance-title"
@@ -85,7 +87,7 @@ export function SchedulePerformanceForm() {
           <form.Field name="startsAt">
             {(field) => (
               <DateTimeField
-                {...bindField<string | null>(field)}
+                {...bindField<string | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.startsAt)}
                 label={t('performance.starts.label')}
                 testId="performance-start"
@@ -95,7 +97,7 @@ export function SchedulePerformanceForm() {
           <form.Field name="endsAt">
             {(field) => (
               <DateTimeField
-                {...bindField<string | null>(field)}
+                {...bindField<string | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.endsAt)}
                 label={t('performance.ends.label')}
                 testId="performance-end"

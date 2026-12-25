@@ -6,6 +6,7 @@ import {
   FormErrorSummary,
   FormProblem,
   schemaValidation,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import {
   Button,
@@ -27,6 +28,7 @@ export function CreateDiscountCodeForm() {
   const create = useApiMutation(createDiscountCodeMutation(), {
     invalidates: [reservationsQueries.all()],
   });
+  const serverErrors = useFieldErrors(create.error);
   const schema = useMemo(() => createCodeSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -66,7 +68,7 @@ export function CreateDiscountCodeForm() {
           <form.Field name="code">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.code)}
                 label={t('code.code')}
                 autoComplete="off"
@@ -77,7 +79,7 @@ export function CreateDiscountCodeForm() {
           <form.Field name="percentage">
             {(field) => (
               <NumberField
-                {...bindField<number | null>(field)}
+                {...bindField<number | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.percentage)}
                 label={t('code.percentage')}
                 minValue={1}
@@ -90,7 +92,7 @@ export function CreateDiscountCodeForm() {
           <form.Field name="performanceId">
             {(field) => (
               <PerformanceSelect
-                {...bindField<string | null>(field)}
+                {...bindField<string | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.performanceId)}
               />
             )}
@@ -98,7 +100,7 @@ export function CreateDiscountCodeForm() {
           <form.Field name="validFrom">
             {(field) => (
               <DateField
-                {...bindField<string | null>(field)}
+                {...bindField<string | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.validFrom)}
                 label={t('code.validFrom')}
                 testId="code-from"
@@ -108,7 +110,7 @@ export function CreateDiscountCodeForm() {
           <form.Field name="validUntil">
             {(field) => (
               <DateField
-                {...bindField<string | null>(field)}
+                {...bindField<string | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.validUntil)}
                 label={t('code.validUntil')}
                 testId="code-until"
@@ -118,7 +120,7 @@ export function CreateDiscountCodeForm() {
           <form.Field name="maxRedemptions">
             {(field) => (
               <NumberField
-                {...bindField<number | null>(field)}
+                {...bindField<number | null>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.maxRedemptions)}
                 label={t('code.maxRedemptions')}
                 minValue={1}

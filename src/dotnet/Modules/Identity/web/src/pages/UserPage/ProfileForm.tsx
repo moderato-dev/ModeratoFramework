@@ -8,6 +8,7 @@ import {
   FormProblem,
   schemaValidation,
   UnsavedChangesGuard,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -24,6 +25,7 @@ export function ProfileForm({ user }: { user: UserResponse }) {
   const save = useApiMutation(editUserMutation(user.appUserId), {
     invalidates: [identityQueries.all()],
   });
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => profileSchema(t), [t]);
   const form = useForm({
     defaultValues: { displayName: user.displayName },
@@ -52,7 +54,7 @@ export function ProfileForm({ user }: { user: UserResponse }) {
         <form.Field name="displayName">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               {...fieldConstraints(schema.shape.displayName)}
               label={t('profile.name')}
               testId="profile-name"

@@ -1,3 +1,4 @@
+import type { ProblemDetailsBody } from '@moderato-dev/api';
 import type { PermissionListResponse, RoleResponse } from '../src/api/generated/identity/index.js';
 
 const role = {
@@ -39,6 +40,8 @@ interface RolesBackendOptions {
   roles?: RoleResponse[];
   /** Users who get a role that becomes default. */
   defaultUsers?: number;
+  /** The answer to a write that the server refuses. */
+  refusal?: ProblemDetailsBody;
   /** After a write the role answers with a new version, and the list answers later than the role. */
   afterWrite?: { listDelayMs: number };
 }
@@ -49,6 +52,7 @@ export function rolesBackend({
   roles = [reader, teller],
   defaultUsers = 12,
   afterWrite,
+  refusal,
 }: RolesBackendOptions = {}) {
   const changes: string[] = [];
   let written = false;
@@ -60,6 +64,9 @@ export function rolesBackend({
       changes.push(
         `${request.method} ${path} ${await request.text()}${match ? ` if-match ${match}` : ''}`.trim(),
       );
+      if (refusal) {
+        return Response.json(refusal, { status: refusal.status ?? 400 });
+      }
       written = true;
       return new Response(null, { status: 204 });
     }

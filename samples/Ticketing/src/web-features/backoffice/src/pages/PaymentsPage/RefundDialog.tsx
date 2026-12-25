@@ -1,6 +1,12 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
-import { bindField, fieldConstraints, FormProblem, schemaValidation } from '@moderato-dev/shell';
+import {
+  bindField,
+  fieldConstraints,
+  FormProblem,
+  schemaValidation,
+  useFieldErrors,
+} from '@moderato-dev/shell';
 import { Button, Dialog, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
@@ -33,6 +39,7 @@ export function RefundDialog({ payment, onClose }: Props) {
       refundPayment(v.paymentId, v.body, init),
     { invalidates: [paymentsQueries.all()] },
   );
+  const serverErrors = useFieldErrors(refund.error);
   const schema = useMemo(() => refundSchema(t), [t]);
   const form = useForm({
     defaultValues: { reason: '' },
@@ -76,7 +83,7 @@ export function RefundDialog({ payment, onClose }: Props) {
           <form.Field name="reason">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.reason)}
                 label={t('refund.reason')}
                 testId="refund-reason"

@@ -8,6 +8,7 @@ import {
   UnsavedChangesGuard,
   useSettingChoice,
   useSettingField,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Form, RadioGroup, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -35,6 +36,7 @@ export function McpClientsForm({ reach, settings }: McpClientsFormProps) {
   const save = useApiMutation(changeSettings(), {
     invalidates: [authorizationServerQueries.all()],
   });
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => mcpClientsSchema(t), [t]);
   const form = useForm({
     defaultValues: valuesOf(settings),
@@ -69,7 +71,7 @@ export function McpClientsForm({ reach, settings }: McpClientsFormProps) {
         <form.Field name="policy">
           {(field) => (
             <RadioGroup
-              {...bindField<string | null>(field)}
+              {...bindField<string | null>(field, serverErrors)}
               {...choice(settings.policyOrigin)}
               label={t('settings.policy')}
               options={Object.values(McpClientPolicy).map((value) => ({
@@ -83,7 +85,7 @@ export function McpClientsForm({ reach, settings }: McpClientsFormProps) {
         <form.Field name="verifiedClients">
           {(field) => (
             <TextField
-              {...bindField(field)}
+              {...bindField(field, serverErrors)}
               {...setting(settings.verifiedClientsOrigin, t('settings.verifiedHelp'))}
               label={t('settings.verified')}
               rows={4}
@@ -94,7 +96,7 @@ export function McpClientsForm({ reach, settings }: McpClientsFormProps) {
         <form.Field name="namedClients">
           {(field) => (
             <TextField
-              {...bindField(field)}
+              {...bindField(field, serverErrors)}
               {...setting(settings.namedClientsOrigin, t('settings.namedHelp'))}
               label={t('settings.named')}
               rows={3}
