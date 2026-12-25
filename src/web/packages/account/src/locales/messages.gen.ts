@@ -11,9 +11,9 @@ export interface AccountMessages {
   /** Enter your user name or email address. */
   'identifier.required': NoParameters;
   /** Continue as {name} */
-  continueAs: { name: string | number | boolean | null };
+  'continueAs': { name: string | number | boolean | null };
   /** Use another account */
-  otherAccount: NoParameters;
+  'otherAccount': NoParameters;
   /** Sign in with {name} */
   'method.named': { name: string | number | boolean | null };
   /** Sign in with your Windows account */
@@ -29,9 +29,9 @@ export interface AccountMessages {
   /** Sign in */
   'password.submit': NoParameters;
   /** Account */
-  account: NoParameters;
+  'account': NoParameters;
   /** Sign in with another account */
-  startAgain: NoParameters;
+  'startAgain': NoParameters;
   /** Choose your own password */
   'changePassword.title': NoParameters;
   /** You signed in with a password that someone gave you. Choose one that only you know. */
@@ -111,11 +111,11 @@ export interface AccountMessages {
   /** Signing in does not work now. Check your connection and try again. */
   'problem.unknown': NoParameters;
   /** Try again */
-  retry: NoParameters;
+  'retry': NoParameters;
   /** Loading… */
-  loading: NoParameters;
+  'loading': NoParameters;
   /** Working… */
-  pending: NoParameters;
+  'pending': NoParameters;
   /** You cannot sign in */
   'refused.title': NoParameters;
   /** This account has no access to this app, or signing in was stopped. Ask your administrator for access, or sign in with another account. */
