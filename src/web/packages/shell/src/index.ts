@@ -78,6 +78,7 @@ export {
   type RequiredPermission,
   type ShellRouterContext,
 } from './routing.js';
+export { adminArea, type AdminPart } from './admin/admin-area.js';
 export {
   platformSettings,
   tenantSettings,
