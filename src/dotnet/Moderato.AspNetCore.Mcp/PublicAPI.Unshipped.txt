@@ -56,3 +56,5 @@ static Moderato.AspNetCore.Mcp.McpHostApplicationBuilderExtensions.AddModeratoMc
 static Moderato.AspNetCore.Mcp.McpResultExtensions.ToResource<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result) -> System.Threading.Tasks.Task<T>!
 static Moderato.AspNetCore.Mcp.McpResultExtensions.WithArgument<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, System.Func<TError, string?>! argument) -> System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>!
 static Moderato.AspNetCore.Mcp.McpResultExtensions.WithArgument<TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<TError>>! result, System.Func<TError, string?>! argument) -> System.Threading.Tasks.Task<Moderato.Results.Result<TError>>!
+Moderato.AspNetCore.Mcp.McpCatalog
+static Moderato.AspNetCore.Mcp.McpCatalog.ToolsOf(System.IServiceProvider! services, string! endpoint) -> System.Collections.Generic.IReadOnlyList<ModelContextProtocol.Protocol.Tool!>!

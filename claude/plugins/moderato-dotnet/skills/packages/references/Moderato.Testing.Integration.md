@@ -120,7 +120,7 @@ protected override Task MigrateAsync(string connectionString, CancellationToken 
 ```
 
 Configure before the first client; afterwards `InvalidOperationException`. A test needing other services: `api.Factory.WithWebHostBuilder(...)` (separate app, same database).
-Schema-vs-model test (ADR-0005): [Moderato.Testing.Integration.EntityFrameworkCore](Moderato.Testing.Integration.EntityFrameworkCore.md).
+Schema-vs-model test (ADR-0005): [Moderato.Testing.Integration.EntityFrameworkCore](Moderato.Testing.Integration.EntityFrameworkCore.md). Tools for AI clients: [Moderato.Testing.Integration.Mcp](Moderato.Testing.Integration.Mcp.md); an endpoint `Program` maps and the module does not: `ModuleHostBuilder.MapEndpoints(...)`.
 
 ## HTTP helpers
 |Scenario|Helper|
