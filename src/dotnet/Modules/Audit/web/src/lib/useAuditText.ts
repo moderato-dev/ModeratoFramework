@@ -10,7 +10,8 @@ const systemActorName = /^(?:system:)?(job|handler|integration):(.+)$/;
 
 /**
  * Audit keys as text, from the app's translations: `audit.orders.placed` for an action, `audit.entity.order` for a type
- * of record, `audit.field.order.lines.quantity` for a field, `audit.value.reason.expired` for a value that is a code.
+ * of record, `audit.field.order.lines.quantity` for a field, `audit.orders.closed.reason.expired` for a value of that
+ * action that is a code.
  * An action without a value its text needs gets `<key>.short`; without any text a general sentence, never the key.
  */
 export function useAuditText() {
@@ -19,20 +20,27 @@ export function useAuditText() {
 
   const entity = (entityType: string): string => format(`audit.entity.${entityType}`) ?? entityType;
 
-  const parameter = (name: string, { kind, value }: AuditWireValue): string | number | boolean => {
+  const parameter = (
+    scopeKey: string,
+    name: string,
+    { kind, value }: AuditWireValue,
+  ): string | number | boolean => {
     if (kind === 'wholeNumber' || kind === 'number') {
       return Number(value);
     }
     if (kind === 'flag') {
       return value === 'true';
     }
-    return value === '' ? t('value.none') : (format(`audit.value.${name}.${value}`) ?? value);
+    return value === '' ? t('value.none') : (format(`${scopeKey}.${name}.${value}`) ?? value);
   };
 
   return {
     action: ({ scopeKey, scopeParameters }: Described): string => {
       const parameters = Object.fromEntries(
-        Object.entries(scopeParameters).map(([name, value]) => [name, parameter(name, value)]),
+        Object.entries(scopeParameters).map(([name, value]) => [
+          name,
+          parameter(scopeKey, name, value),
+        ]),
       );
       return (
         format(scopeKey, parameters) ?? format(`${scopeKey}.short`, parameters) ?? t('undescribed')

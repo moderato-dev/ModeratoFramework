@@ -134,16 +134,6 @@ export interface AuditMessages {
   'audit.entity.setting': NoParameters;
   /** Value */
   'audit.field.setting.value': NoParameters;
-  /** the user is blocked */
-  'audit.value.reason.disabled': NoParameters;
-  /** no access to this app */
-  'audit.value.reason.refused': NoParameters;
-  /** the user belongs to another tenant */
-  'audit.value.reason.other-tenant': NoParameters;
-  /** the tenant is suspended */
-  'audit.value.reason.tenant-suspended': NoParameters;
-  /** unknown tenant */
-  'audit.value.reason.unknown-tenant': NoParameters;
   /** Signed in */
   'audit.security.signed-in': NoParameters;
   /** Signed out */
@@ -152,6 +142,30 @@ export interface AuditMessages {
   'audit.security.signed-out-everywhere': NoParameters;
   /** Sign-in failed: {reason} */
   'audit.security.sign-in-failed': { reason: string | number | boolean | null };
+  /** the user is blocked */
+  'audit.security.sign-in-failed.reason.disabled': NoParameters;
+  /** no access to this app */
+  'audit.security.sign-in-failed.reason.refused': NoParameters;
+  /** the user belongs to another tenant */
+  'audit.security.sign-in-failed.reason.other-tenant': NoParameters;
+  /** the tenant is suspended */
+  'audit.security.sign-in-failed.reason.tenant-suspended': NoParameters;
+  /** unknown tenant */
+  'audit.security.sign-in-failed.reason.unknown-tenant': NoParameters;
+  /** no user name or no password */
+  'audit.security.sign-in-failed.reason.empty': NoParameters;
+  /** unknown user name */
+  'audit.security.sign-in-failed.reason.unknown-user': NoParameters;
+  /** wrong password */
+  'audit.security.sign-in-failed.reason.wrong-password': NoParameters;
+  /** the account is locked after too many attempts */
+  'audit.security.sign-in-failed.reason.locked-out': NoParameters;
+  /** the account may not sign in */
+  'audit.security.sign-in-failed.reason.not-allowed': NoParameters;
+  /** the account needs a second step, which this sign-in does not have */
+  'audit.security.sign-in-failed.reason.two-factor-unsupported': NoParameters;
+  /** reason not known */
+  'audit.security.sign-in-failed.reason.unknown': NoParameters;
   /** Roles changed; added: {added}; removed: {removed} */
   'audit.security.roles-changed': { added: string | number | boolean | null; removed: string | number | boolean | null };
   /** Created a key */

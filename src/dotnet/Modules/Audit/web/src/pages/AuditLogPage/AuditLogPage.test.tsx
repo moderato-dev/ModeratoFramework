@@ -37,6 +37,15 @@ describe('The audit log', () => {
       'Sign-in failed: the tenant is suspended',
     ],
     [
+      'has a free text that is a code of another action',
+      {
+        ...placed,
+        scopeKey: 'audit.orders.refunded',
+        scopeParameters: { reason: { kind: 'text', value: 'refused' } },
+      },
+      'Refunded an order: refused',
+    ],
+    [
       'has an empty value',
       {
         ...placed,
