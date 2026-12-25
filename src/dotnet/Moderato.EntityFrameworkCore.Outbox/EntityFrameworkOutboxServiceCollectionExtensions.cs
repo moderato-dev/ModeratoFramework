@@ -11,9 +11,8 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 public static class EntityFrameworkOutboxServiceCollectionExtensions
 {
     /// <summary>Gives <paramref name="module"/> its EF Core <see cref="IOutboxStore"/>, <see cref="IInboxStore"/> and
-    /// <see cref="IDeadLetters"/> (one per module; the host resolves them all): <see cref="IOutbox"/> writes into the
-    /// caller's unit of work, and a commit wakes the relay. Map the tables with
-    /// <see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>.</summary>
+    /// <see cref="IDeadLetters"/>: <see cref="IOutbox"/> writes into the caller's unit of work, and a commit wakes the
+    /// relay. Map the tables with <see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>.</summary>
     /// <exception cref="ArgumentException">The module name is not camelCase.</exception>
     /// <exception cref="InvalidOperationException">The module already has an outbox store.</exception>
     public static IServiceCollection AddEntityFrameworkOutbox<TDbContext>(

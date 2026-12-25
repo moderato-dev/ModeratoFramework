@@ -1,10 +1,9 @@
 namespace Moderato.Messaging.Abstractions;
 
 /// <summary>
-/// The dead letters of one store or transport (EF Core outbox of a module, a Service Bus subscription, memory): list,
-/// replay, discard. Several are registered (<c>IEnumerable&lt;IDeadLetters&gt;</c>), whatever the transport. A replay
-/// runs in the tenant of the message (its captured context) and is handled once, also when two callers replay at the
-/// same moment.
+/// The dead letters of one store or transport (EF Core outbox of a module, Service Bus, memory): list, replay,
+/// discard. Several are registered (<c>IEnumerable&lt;IDeadLetters&gt;</c>). A replay runs in the tenant of the
+/// message (its captured context) and is handled once, also when two callers replay at the same moment.
 /// </summary>
 public interface IDeadLetters
 {

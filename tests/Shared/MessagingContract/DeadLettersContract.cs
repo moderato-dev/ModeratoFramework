@@ -142,6 +142,8 @@ public abstract class DeadLettersContract
         Source = "contract",
         OccurredAt = _time.GetUtcNow(),
         Body = """{"text":"hello","sequence":1}"""u8.ToArray(),
-        Headers = tenantId is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["tenant-id"] = tenantId },
+        Headers = tenantId is null
+            ? new Dictionary<string, string>()
+            : new Dictionary<string, string> { ["tenant-id"] = tenantId },
     };
 }

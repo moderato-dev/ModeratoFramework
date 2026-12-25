@@ -5,10 +5,8 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.Messaging.AzureServiceBus;
 
-// The dead letters of every subscription of the host's topology (the sub-queue $DeadLetterQueue). An ID is
-// <topic>/<subscription>/<sequence number>. Replay resends the message to its topic with the same message ID, session
-// and properties (the tenant included) and completes the dead letter; the consumers' inboxes drop what a subscription
-// has already handled. Whoever holds the lock of the dead letter handles it: the other caller finds nothing.
+// The $DeadLetterQueue of every subscription; ID = <topic>/<subscription>/<sequence number>. Replay resends the message
+// with its ID, session and properties (tenant included) and completes the dead letter; inboxes drop duplicates.
 internal sealed class ServiceBusDeadLetters(
     ServiceBusConnection connection,
     ServiceBusTopology topology

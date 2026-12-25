@@ -7,9 +7,8 @@ using Moderato.Messaging.Abstractions;
 
 namespace Moderato.EntityFrameworkCore.Outbox;
 
-// A dead letter is an outbox row without a retry time. Replay and discard are one conditional UPDATE/DELETE: the row
-// that changes is handled once, whoever else asks at the same moment. The relay then sends the replayed message with
-// its stored context, so it runs in the tenant of the message.
+// A dead letter is an outbox row without a retry time; replay and discard are one conditional UPDATE/DELETE, so the
+// row is handled once. The relay sends it with its stored context: in the tenant of the message.
 internal sealed class EntityFrameworkDeadLetters(
     DbContext db,
     TimeProvider time

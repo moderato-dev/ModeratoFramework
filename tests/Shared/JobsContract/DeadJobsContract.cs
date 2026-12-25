@@ -20,7 +20,9 @@ public abstract class DeadJobsContract : JobsContract
         var entry = Assert.Single(await DeadJobs.ListAsync(10, Cancel));
 
         Assert.Equal(jobId, entry.Id);
-        Assert.Equal(("contract.probe", "contract", TestTenants.Acme, 1), (entry.Type, entry.Source, entry.TenantId, entry.Attempts));
+        Assert.Equal(
+            ("contract.probe", "contract", TestTenants.Acme, 1),
+            (entry.Type, entry.Source, entry.TenantId, entry.Attempts));
         Assert.NotEmpty(entry.Error);
         Assert.True(entry.At > DateTimeOffset.UnixEpoch);
     }
@@ -35,7 +37,7 @@ public abstract class DeadJobsContract : JobsContract
 
         var content = await DeadJobs.GetContentAsync(jobId, Cancel);
 
-        Assert.Contains("order-42", content?.Body);
+        Assert.Contains("order-42", content?.Body, StringComparison.Ordinal);
         Assert.Null(await DeadJobs.GetContentAsync("unknown-job", Cancel));
     }
 
