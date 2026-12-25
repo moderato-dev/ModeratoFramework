@@ -1,6 +1,12 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, FormErrorSummary, FormProblem, schemaValidation } from '@moderato-dev/shell';
+import {
+  bindField,
+  FormErrorSummary,
+  FormProblem,
+  schemaValidation,
+  useFieldErrors,
+} from '@moderato-dev/shell';
 import { Button, Form, Select, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
@@ -24,6 +30,7 @@ export function GiveRoleForm({ userId, roles }: GiveRoleFormProps) {
       assignRole(userId, role, unitId ? { unitId } : undefined, init),
     { invalidates: [identityQueries.all()] },
   );
+  const serverErrors = useFieldErrors(give.error);
   const schema = useMemo(() => giveRoleSchema(t, roles), [t, roles]);
   const form = useForm({
     defaultValues: { role: null as string | null, unitId: null as string | null },
@@ -58,7 +65,7 @@ export function GiveRoleForm({ userId, roles }: GiveRoleFormProps) {
         >
           {(field) => (
             <Select
-              {...bindField<string | null>(field)}
+              {...bindField<string | null>(field, serverErrors)}
               isRequired
               label={t('roles.role')}
               description={t('give.consequence')}
@@ -72,7 +79,9 @@ export function GiveRoleForm({ userId, roles }: GiveRoleFormProps) {
             const role = roles.find((item) => item.role === chosen);
             return role?.isAssignableToUnits ? (
               <form.Field name="unitId" key={role.role}>
-                {(field) => <UnitCombobox role={role} field={bindField<string | null>(field)} />}
+                {(field) => (
+                  <UnitCombobox role={role} field={bindField<string | null>(field, serverErrors)} />
+                )}
               </form.Field>
             ) : null;
           }}

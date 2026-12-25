@@ -20,11 +20,14 @@ public sealed class WithdrawEndpoint : IEndpoint
         app.MapPost("/accounts/{accountId}/withdrawals",
             ([FromRoute] AccountId accountId, [FromBody] MoneyRequest request, [FromServices] WithdrawHandler handler,
              CancellationToken cancellationToken) =>
+                // <snippet:withdraw-errors>
                 handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
                 {
                     AccountErrors.InvalidAmount e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
+                    AccountErrors.WithdrawalLimitExceeded e => Problems.From(e, nameof(MoneyRequest.Amount)),
                     _ => Problems.From(error),
                 }))
+           // </snippet:withdraw-errors>
            .WithName("Withdraw")
            .WithSummary("Withdraws money from an account.")
            .RequireAuthorization(BankingPermissions.AccountsTransact)

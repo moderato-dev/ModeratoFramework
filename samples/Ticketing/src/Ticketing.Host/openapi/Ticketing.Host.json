@@ -9909,6 +9909,62 @@
             "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
           },
+          "fieldErrors": {
+            "examples": [
+              [
+                {
+                  "field": "Items[0].Name",
+                  "messageKey": "<area>.<kebab-code>",
+                  "parameters": {
+                    "maximum": 5
+                  },
+                  "detail": "At most 5 are allowed."
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "required": [
+                "field",
+                "detail"
+              ],
+              "type": "object",
+              "properties": {
+                "field": {
+                  "examples": [
+                    "Items[0].Name"
+                  ],
+                  "type": "string",
+                  "description": "The field of the request, as in errors."
+                },
+                "messageKey": {
+                  "examples": [
+                    "<area>.<kebab-code>"
+                  ],
+                  "type": "string",
+                  "description": "The translation key of detail."
+                },
+                "parameters": {
+                  "examples": [
+                    {
+                      "maximum": 5
+                    }
+                  ],
+                  "type": "object",
+                  "additionalProperties": { },
+                  "description": "The typed parameters by placeholder name."
+                },
+                "detail": {
+                  "examples": [
+                    "At most 5 are allowed."
+                  ],
+                  "type": "string",
+                  "description": "The message, translated to the request language."
+                }
+              }
+            },
+            "description": "The fields the problem is about, of a validation error and of a business error."
+          },
           "traceId": {
             "examples": [
               "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
@@ -12104,6 +12160,62 @@
             "type": "object",
             "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
+          },
+          "fieldErrors": {
+            "examples": [
+              [
+                {
+                  "field": "Items[0].Name",
+                  "messageKey": "<area>.<kebab-code>",
+                  "parameters": {
+                    "maximum": 5
+                  },
+                  "detail": "At most 5 are allowed."
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "required": [
+                "field",
+                "detail"
+              ],
+              "type": "object",
+              "properties": {
+                "field": {
+                  "examples": [
+                    "Items[0].Name"
+                  ],
+                  "type": "string",
+                  "description": "The field of the request, as in errors."
+                },
+                "messageKey": {
+                  "examples": [
+                    "<area>.<kebab-code>"
+                  ],
+                  "type": "string",
+                  "description": "The translation key of detail."
+                },
+                "parameters": {
+                  "examples": [
+                    {
+                      "maximum": 5
+                    }
+                  ],
+                  "type": "object",
+                  "additionalProperties": { },
+                  "description": "The typed parameters by placeholder name."
+                },
+                "detail": {
+                  "examples": [
+                    "At most 5 are allowed."
+                  ],
+                  "type": "string",
+                  "description": "The message, translated to the request language."
+                }
+              }
+            },
+            "description": "The fields the problem is about, of a validation error and of a business error."
           },
           "traceId": {
             "examples": [

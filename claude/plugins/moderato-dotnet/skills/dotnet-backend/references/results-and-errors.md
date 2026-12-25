@@ -79,8 +79,19 @@ Framework problem codes (`precondition.*`, `idempotency.*`, `tenancy.*`, `bff.*`
     _ => Problems.From(error),
 })
 ```
+- A business rule about a field names it too, and keeps its status; a form shows the message there and above the form. Two fields: `From(e, "A", "B")`; a list row: `$"{nameof(Request.Zones)}[{index}].{nameof(Zone.Name)}"`. A unique value taken, a limit on one amount: always name the field.
+<!-- snippet: withdraw-errors -->
+```csharp
+// Banking.Api/Accounts/WithdrawEndpoint.cs
+handler.HandleAsync(accountId, request, cancellationToken).ToOk(error => error switch
+{
+    AccountErrors.InvalidAmount e => Problems.Validation(e, nameof(MoneyRequest.Amount)),
+    AccountErrors.WithdrawalLimitExceeded e => Problems.From(e, nameof(MoneyRequest.Amount)),
+    _ => Problems.From(error),
+}))
+```
 - Other overrides: `Problems.Create(e, StatusCodes.Status422UnprocessableEntity)` (e.g. a PATCH value the domain refuses). Keep `.ProducesProblem(...)` in step with the kinds the union holds.
-- Business error adds `code`, `parameters`, `messageKey`, translated `detail` (`Accept-Language`), `traceId`.
+- Business error adds `code`, `parameters`, `messageKey`, translated `detail` (`Accept-Language`), `traceId`; with a named field also `fieldErrors: [{ field, messageKey, parameters, detail }]`.
 ```json
 {"type":"https://docs.example.com/errors/accounts.max-reached","status":422,
  "detail":"A customer can have at most 5 open accounts.","code":"accounts.max-reached",

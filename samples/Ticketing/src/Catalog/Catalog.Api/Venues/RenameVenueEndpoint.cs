@@ -22,6 +22,7 @@ public sealed class RenameVenueEndpoint : IEndpoint
                     error => error switch
                     {
                         InvalidUnitNameError e => Problems.Validation(e, nameof(RenameVenueRequest.Name)),
+                        UnitSlugTakenError e => Problems.From(e, nameof(RenameVenueRequest.Slug)),
                         _ => Problems.From(error),
                     }))
            .WithName("RenameVenue")

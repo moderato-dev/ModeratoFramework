@@ -24,6 +24,7 @@ public sealed class CreateVenueEndpoint : IEndpoint
                     error => error switch
                     {
                         InvalidUnitNameError e => Problems.Validation(e, nameof(CreateVenueRequest.Name)),
+                        UnitSlugTakenError e => Problems.From(e, nameof(CreateVenueRequest.Slug)),
                         _ => Problems.From(error),
                     }))
            .WithName("CreateVenue")

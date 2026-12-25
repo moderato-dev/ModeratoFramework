@@ -261,7 +261,7 @@ export const TextField = ({
       type={type}
       autoComplete={autoComplete}
       readOnly={isReadOnly}
-      aria-describedby={description ? `${name}-description` : undefined}
+      aria-describedby={error ? `${name}-error` : description ? `${name}-description` : undefined}
       data-testid={testId}
       value={value}
       required={isRequired}
@@ -273,7 +273,7 @@ export const TextField = ({
       onBlur={onBlur}
     />
     {description ? <p id={`${name}-description`}>{description}</p> : null}
-    {error ? <p>{error}</p> : null}
+    {error ? <p id={`${name}-error`}>{error}</p> : null}
   </div>
 );
 

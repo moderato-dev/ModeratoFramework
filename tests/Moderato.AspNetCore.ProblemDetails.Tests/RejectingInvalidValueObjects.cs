@@ -42,6 +42,10 @@ public sealed class RejectingInvalidValueObjects : IAsyncLifetime
         var problem = await response.AssertValidationProblemAsync("name");
         Assert.Equal(["The account name is required."], problem.Errors["name"]);
         Assert.Equal("accounts.name-invalid", problem.Extensions["code"]?.ToString());
+        Assert.Equal(
+            """[{"field":"name","messageKey":"accounts.name-invalid","parameters":"""
+            + """{"reason":"empty"},"detail":"The account name is required."}]""",
+            problem.Extensions["fieldErrors"]?.ToString());
     }
 
     [Fact]

@@ -9,6 +9,7 @@ import {
   schemaValidation,
   UnsavedChangesGuard,
   useSettingField,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Checkbox, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -40,6 +41,7 @@ export function PlatformOrderSettingsForm({ settings }: Props) {
   const save = usePlatformOrderSettings(() => {
     form.reset();
   });
+  const serverErrors = useFieldErrors(save.error);
 
   return (
     <Form
@@ -56,7 +58,7 @@ export function PlatformOrderSettingsForm({ settings }: Props) {
         <form.Field name="maxSeatsPerOrder">
           {(field) => (
             <NumberField
-              {...bindField<number | null>(field)}
+              {...bindField<number | null>(field, serverErrors)}
               {...fieldConstraints(schema.shape.maxSeatsPerOrder)}
               {...setting(origin, t('settings.orders.defaultHelp'))}
               label={t('settings.orders.seats')}
@@ -70,7 +72,7 @@ export function PlatformOrderSettingsForm({ settings }: Props) {
         <form.Field name="highestMaxSeatsPerOrder">
           {(field) => (
             <NumberField
-              {...bindField<number | null>(field)}
+              {...bindField<number | null>(field, serverErrors)}
               label={t('settings.orders.highest')}
               description={t('settings.orders.highestHelp')}
               minValue={1}

@@ -25,6 +25,7 @@ internal sealed class CreateTenantEndpoint : IEndpoint
                         InvalidTenantNameError e => Problems.Validation(e, nameof(CreateTenantRequest.Name)),
                         InvalidAdminEmailError e =>
                             Problems.Validation(e, nameof(CreateTenantRequest.FirstAdminEmail)),
+                        TenantSlugTakenError e => Problems.From(e, nameof(CreateTenantRequest.Slug)),
                         _ => Problems.From(error),
                     }))
            .WithName("CreateTenant")

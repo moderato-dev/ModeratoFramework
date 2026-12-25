@@ -43,6 +43,9 @@ public sealed class DocumentingProblems : IAsyncLifetime
         Assert.Equal(JsonSchemaType.String, problem.Property("messageKey").Type);
         Assert.Equal(JsonSchemaType.Object, problem.Property("parameters").Type);
         Assert.Equal(JsonSchemaType.String, problem.Property("traceId").Type);
+        Assert.Equal(
+            ["detail", "field", "messageKey", "parameters"],
+            problem.Property("fieldErrors").Items!.Properties!.Keys.Order(StringComparer.Ordinal));
     }
 
     [Fact]

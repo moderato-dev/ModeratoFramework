@@ -63,6 +63,7 @@ export { createSessionWatch, type SessionWatch, type SessionWatchOptions } from 
 export { sessionChannelName, type SessionChannel, type SessionMessage } from './session-channel.js';
 export { UnsavedChangesGuard, type UnsavedChangesGuardProps } from './guard.js';
 export { describeError, type FormatMessageKey } from './describe-error.js';
+export { useFieldErrors, type ServerFieldErrors } from './use-field-errors.js';
 export { defaultShellMessages, type ShellMessages } from './messages.js';
 export {
   createAppRouter,

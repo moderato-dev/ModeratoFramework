@@ -1,5 +1,11 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, fieldConstraints, FormErrorSummary, FormProblem } from '@moderato-dev/shell';
+import {
+  bindField,
+  fieldConstraints,
+  FormErrorSummary,
+  FormProblem,
+  useFieldErrors,
+} from '@moderato-dev/shell';
 import { Button, Card, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { emptyZone, useCreateHallForm } from './useCreateHallForm.js';
 import { ZoneFields } from './ZoneFields.js';
@@ -7,6 +13,7 @@ import { ZoneFields } from './ZoneFields.js';
 export function CreateHallForm() {
   const { t } = useTranslation('backoffice');
   const { form, schema, create } = useCreateHallForm();
+  const serverErrors = useFieldErrors(create.error);
   return (
     <Card title={t('hall.form')} headingLevel={2}>
       <Form
@@ -19,7 +26,7 @@ export function CreateHallForm() {
           <form.Field name="name">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 {...fieldConstraints(schema.shape.name)}
                 label={t('hall.name')}
                 testId="hall-name"
@@ -34,10 +41,12 @@ export function CreateHallForm() {
                     key={index}
                     form={form}
                     index={index}
+                    serverErrors={serverErrors}
                     onRemove={
                       zones.state.value.length > 1
                         ? () => {
                             zones.removeValue(index);
+                            create.reset(); // the server's messages are by row number
                           }
                         : undefined
                     }

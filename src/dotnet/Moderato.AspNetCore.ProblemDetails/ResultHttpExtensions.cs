@@ -5,7 +5,7 @@ namespace Moderato.AspNetCore.ProblemDetails;
 
 /// <summary>
 /// A use case's result as the endpoint's answer: success → its typed result, error → Problem Details by kind
-/// (<see cref="Problems.From{TError}"/>) or by the <c>error</c> override. Keeps an endpoint one expression.
+/// (<see cref="Problems.From{TError}(TError)"/>) or by the <c>error</c> override. Keeps an endpoint one expression.
 /// </summary>
 public static class ResultHttpExtensions
 {

@@ -114,7 +114,8 @@ public sealed class ManagingOwnRoles(
         using var first = await acme.EditAsync(role, "Unique 2");
         using var stale = await acme.EditAsync(role, "Unique 3");
 
-        await twice.AssertProblemAsync(HttpStatusCode.Conflict, "identity.role-name-taken");
+        var problem = await twice.AssertProblemAsync(HttpStatusCode.Conflict, "identity.role-name-taken");
+        Assert.Contains("\"field\":\"Name\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
         await ofStatic.AssertProblemAsync(HttpStatusCode.Conflict, "identity.role-name-taken");
         await first.AssertStatusAsync(HttpStatusCode.OK);
         await stale.AssertStatusAsync(HttpStatusCode.PreconditionFailed);

@@ -7,6 +7,7 @@ import {
   FormProblem,
   schemaValidation,
   UnsavedChangesGuard,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -37,6 +38,7 @@ export function PriceListForm({
       setData: () => getPerformanceQuery(performance.performanceId).queryKey,
     },
   );
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => priceListSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -81,7 +83,7 @@ export function PriceListForm({
               <form.Field key={`${zone}/${type}`} name={`prices[${i}]`}>
                 {(field) => (
                   <NumberField
-                    {...bindField<number | null>(field)}
+                    {...bindField<number | null>(field, serverErrors)}
                     label={t('prices.cell', { zone, type: t(`ticketType.${type}`) })}
                     minValue={0}
                     maxValue={priceMax}

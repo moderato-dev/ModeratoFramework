@@ -25,6 +25,7 @@ public sealed class SignUpEndpoint : IEndpoint
                         InvalidTenantNameError e => Problems.Validation(e, nameof(SignUpRequest.OrganisationName)),
                         InvalidAdminEmailError e => Problems.Validation(e, nameof(SignUpRequest.AdminEmail)),
                         HallErrors.InvalidName e => Problems.Validation(e, nameof(SignUpRequest.HallName)),
+                        TenantSlugTakenError e => Problems.From(e, nameof(SignUpRequest.Slug)),
                         _ => Problems.From(error),
                     }))
            .WithName("SignUp")

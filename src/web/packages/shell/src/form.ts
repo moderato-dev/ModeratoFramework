@@ -1,4 +1,3 @@
-import { isApiProblem } from '@moderato-dev/api';
 import type { ErrorSummaryItem } from '@moderato-dev/ui-contracts';
 import {
   revalidateLogic,
@@ -10,6 +9,7 @@ import {
 } from '@tanstack/react-form';
 
 import type { $ZodType } from 'zod/v4/core';
+import type { ServerFieldErrors } from './use-field-errors.js';
 
 /** When `schemaValidation` checks before the first submit: on leaving a field (default) or on submit only. */
 export interface SchemaValidationOptions {
@@ -116,11 +116,10 @@ export function fieldError(field: AnyFieldApi): string | undefined {
 }
 
 /**
- * Props for a value field contract (`TextField`, `Select`, `NumberField`, `DateField`, …). `problem` is the failed save,
- * for a field only the server can check (the current password): its reason stays at the field until the next save.
+ * Props for a value field contract (`TextField`, `Select`, `NumberField`, `DateField`, …). `serverErrors` =
+ * `useFieldErrors(save.error)`: what the server says about this field stays there until the next save.
  */
-export function bindField<T>(field: AnyFieldApi, problem?: unknown) {
-  const refused = isApiProblem(problem) ? problem.fieldErrors[field.name as string] : undefined;
+export function bindField<T>(field: AnyFieldApi, serverErrors?: ServerFieldErrors) {
   return {
     name: field.name as string,
     value: field.state.value as T,
@@ -130,13 +129,13 @@ export function bindField<T>(field: AnyFieldApi, problem?: unknown) {
     onBlur: () => {
       field.handleBlur();
     },
-    error: fieldError(field) ?? refused,
+    error: fieldError(field) ?? serverErrors?.[field.name as string],
   };
 }
 
 /** Props for `Checkbox` and `Switch`. */
-export function bindCheckbox(field: AnyFieldApi) {
-  const { value, onChange, ...rest } = bindField<boolean>(field);
+export function bindCheckbox(field: AnyFieldApi, serverErrors?: ServerFieldErrors) {
+  const { value, onChange, ...rest } = bindField<boolean>(field, serverErrors);
   return { ...rest, isSelected: value, onChange };
 }
 

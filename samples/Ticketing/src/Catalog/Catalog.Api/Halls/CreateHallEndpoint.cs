@@ -1,6 +1,7 @@
 using Catalog.Application.Contracts;
 using Catalog.Application.Contracts.Halls;
 using Catalog.Application.Halls;
+using Catalog.Domain.Shared.Halls;
 using Catalog.Domain.Shared.Halls.Errors;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -27,6 +28,8 @@ public sealed class CreateHallEndpoint : IEndpoint
                     error => error switch
                     {
                         HallErrors.InvalidName e => Problems.Validation(e, nameof(CreateHallRequest.Name)),
+                        HallErrors.InvalidLayout { Problem: HallLayoutProblem.DuplicateZoneName } e =>
+                            Problems.From(e, LastZoneNamed(e.Subject, request)),
                         _ => Problems.From(error),
                     }))
            .WithName("CreateHall")
@@ -37,4 +40,11 @@ public sealed class CreateHallEndpoint : IEndpoint
            .Produces<CreateHallResponse>(StatusCodes.Status201Created)
            .ProducesValidationProblem()
            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+    private static string LastZoneNamed(string name, CreateHallRequest request)
+    {
+        var index = request.Zones.ToList().FindLastIndex(
+            zone => string.Equals(zone.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        return $"{nameof(CreateHallRequest.Zones)}[{index}].{nameof(ZoneLayout.Name)}";
+    }
 }

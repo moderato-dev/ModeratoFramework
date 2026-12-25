@@ -6,6 +6,7 @@ import {
   bindField,
   canSave,
   schemaValidation,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Alert, Button, Card, Form, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -16,6 +17,7 @@ import { changeEmail, type ChangeEmailRequest } from '../../api/generated/identi
 export function EmailSection() {
   const { t } = useTranslation('identity');
   const change = useApiMutation((values: ChangeEmailRequest, init) => changeEmail(values, init));
+  const serverErrors = useFieldErrors(change.error);
   const schema = z.object({
     newEmail: z.string().check(z.trim(), z.regex(/^[^@\s]+@[^@\s]+$/, t('account.emailWrong'))),
     currentPassword: z.string().check(z.minLength(1, t('account.currentRequired'))),
@@ -60,7 +62,7 @@ export function EmailSection() {
                   autoComplete="email"
                   isRequired
                   testId="email-new"
-                  {...bindField<string>(field, change.error)}
+                  {...bindField<string>(field, serverErrors)}
                 />
               )}
             </form.Field>
@@ -72,7 +74,7 @@ export function EmailSection() {
                   autoComplete="current-password"
                   isRequired
                   testId="email-password"
-                  {...bindField<string>(field, change.error)}
+                  {...bindField<string>(field, serverErrors)}
                 />
               )}
             </form.Field>

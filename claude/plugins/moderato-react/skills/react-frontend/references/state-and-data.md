@@ -14,7 +14,7 @@
 - `onUploadProgress` in the init tells how many bytes of a `Blob` body are sent; for files use `FileUploadField`.
 - Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (sent quoted; `init.idempotencyKey`, without quotes, sets it on any method). `useApiMutation` chooses the key, a form does nothing for it: pressing again while the answer is unknown (network, 5xx, 401, 429) with the same request (method, URL, body) is the same attempt, same key, so the server repeats its answer; a changed request, a success or another 4xx starts a new attempt.
 - Concurrency: `ifMatch(data)` (or a version number) returns `{ headers: { 'If-Match': '"<version>"' } }` from the `version` in the body, no ETag is kept on the data: `updatePriceList(id, body, ifMatch(performance))`.
-- `ApiProblem` (`kind`: `validation | unauthorized | forbidden | business | server | network`; `status`, `detail`, `code`, `messageKey`, `parameters`, `traceId`, `fieldErrors`, `isNotFound`, `isConcurrencyConflict`: code `concurrency.*`, never the status alone, since a `StateConflictError` is also 409). `isApiProblem(e)` narrows.
+- `ApiProblem` (`kind`: `validation | unauthorized | forbidden | business | server | network`; `status`, `detail`, `code`, `messageKey`, `parameters`, `traceId`, `fieldErrors` (camelCase field name → `{ messageKey, parameters, detail }`; also of a business rule), `isNotFound`, `isConcurrencyConflict`: code `concurrency.*`, never the status alone, since a `StateConflictError` is also 409). `isApiProblem(e)` narrows.
 - Paging: `PagedResult<T>`, `PageRequest` (1-based, default 25, max 100), `normalizePageRequest`, `pageRange`, `paginationOf` (props for `Pagination`).
 
 ## Query keys and hooks

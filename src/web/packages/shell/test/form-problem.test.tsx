@@ -10,6 +10,7 @@ import {
   FormProblem,
   parseRuntimeConfig,
   ShellProvider,
+  useFieldErrors,
   type TelemetryEvent,
 } from '../src/index.js';
 
@@ -17,6 +18,7 @@ type Save = (values: { name: string }) => Promise<void>;
 
 function RenameForm({ save, isReasonAtField }: { save: Save; isReasonAtField: boolean }) {
   const rename = useApiMutation((values: { name: string }) => save(values));
+  const serverErrors = useFieldErrors(rename.error);
   const form = useForm({
     defaultValues: { name: 'Daily' },
     onSubmit: ({ value }) => {
@@ -33,7 +35,7 @@ function RenameForm({ save, isReasonAtField }: { save: Save; isReasonAtField: bo
         {(field) => (
           <TextField
             label="Name"
-            {...bindField<string>(field, isReasonAtField ? rename.error : undefined)}
+            {...bindField<string>(field, isReasonAtField ? serverErrors : undefined)}
           />
         )}
       </form.Field>

@@ -23,6 +23,7 @@ internal sealed class EditRoleEndpoint : IEndpoint
                     {
                         InvalidRoleNameError e => Problems.Validation(e, nameof(SaveRoleRequest.Name)),
                         UnknownPermissionsError e => Problems.Validation(e, nameof(SaveRoleRequest.Permissions)),
+                        RoleNameTakenError e => Problems.From(e, nameof(SaveRoleRequest.Name)),
                         _ => Problems.From(error),
                     }))
            .WithName("EditRole")
