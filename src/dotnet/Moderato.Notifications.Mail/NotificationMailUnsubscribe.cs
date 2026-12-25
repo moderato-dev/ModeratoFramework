@@ -6,7 +6,8 @@ namespace Moderato.Notifications.Mail;
 /// <summary>The one-click unsubscribe of a notification mail (RFC 8058). A mail of one type names that type: the
 /// click switches off that type, or all optional types when the client app chose
 /// <see cref="MailUnsubscribeScope.AllOptional"/> or the type says
-/// <see cref="NotificationUnsubscribeScope.AllOptional"/>. A summary mail names no type and holds several: its click switches off the mail of all optional types.</summary>
+/// <see cref="NotificationUnsubscribeScope.AllOptional"/>. A summary mail names no type and holds several:
+/// its click switches off the mail of all optional types.</summary>
 public sealed class NotificationMailUnsubscribe(
     NotificationTypes types,
     INotificationPolicy policy,

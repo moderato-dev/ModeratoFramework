@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Moderato.Mail;
 using Moderato.Mail.Abstractions;
 using Moderato.Notifications.Abstractions;
