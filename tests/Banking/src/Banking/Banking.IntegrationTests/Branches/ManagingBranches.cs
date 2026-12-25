@@ -6,6 +6,7 @@ using Banking.Domain.SafeDepositBoxes;
 using Banking.Domain.Shared.Customers;
 using Banking.Infrastructure.Database;
 using Banking.IntegrationTests.Fixtures;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
 using Moderato.Testing.Integration;
@@ -132,6 +133,7 @@ public sealed class ManagingBranches(
     }
 
     // As the jobs worker does: only the ID of the branch travels, the region is looked up.
+    // Returns how many boxes the branch has.
     private async Task<int> RentInJobAsync(UnitId branch)
     {
         var customer = Customer.Register(CustomerName.From("Jane Doe"), onlineBankingUserId: null);
@@ -150,7 +152,8 @@ public sealed class ManagingBranches(
             Assert.Equal(branch, services.GetRequiredService<IUnitContext>().Path!.Units[^1].Value);
             var db = services.GetRequiredService<BankingDbContext>();
             db.Add(SafeDepositBox.Rent(customer.Id, number: 12, api.Time));
-            return await db.SaveChangesAsync(Cancellation);
+            await db.SaveChangesAsync(Cancellation);
+            return await db.Set<SafeDepositBox>().CountAsync(Cancellation);
         });
     }
 }

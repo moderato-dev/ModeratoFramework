@@ -40,12 +40,20 @@ Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleEndpointMetadata(stri
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleName.get -> string!
 Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ModuleName.init -> void
 Moderato.AspNetCore.Endpoints.PageDefaults
+Moderato.AspNetCore.Endpoints.PermissionEffect
+Moderato.AspNetCore.Endpoints.PermissionEffect.Changes = 1 -> Moderato.AspNetCore.Endpoints.PermissionEffect
+Moderato.AspNetCore.Endpoints.PermissionEffect.Destroys = 2 -> Moderato.AspNetCore.Endpoints.PermissionEffect
+Moderato.AspNetCore.Endpoints.PermissionEffect.Reads = 0 -> Moderato.AspNetCore.Endpoints.PermissionEffect
 Moderato.AspNetCore.Endpoints.PermissionOptions
+Moderato.AspNetCore.Endpoints.PermissionOptions.AddRequest<TRequest>(System.Func<TRequest!, System.IServiceProvider?>! services) -> void
 Moderato.AspNetCore.Endpoints.PermissionOptions.ClaimType.get -> string!
 Moderato.AspNetCore.Endpoints.PermissionOptions.ClaimType.set -> void
+Moderato.AspNetCore.Endpoints.PermissionOptions.EffectOf(string! permission) -> Moderato.AspNetCore.Endpoints.PermissionEffect?
 Moderato.AspNetCore.Endpoints.PermissionOptions.PermissionOptions() -> void
 Moderato.AspNetCore.Endpoints.PermissionOptions.Permissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Endpoints.PermissionOptions.SetEffect(Moderato.AspNetCore.Endpoints.PermissionEffect effect, params System.Collections.Generic.IEnumerable<string!>! permissions) -> void
 Moderato.AspNetCore.Endpoints.PermissionServiceCollectionExtensions
+Moderato.AspNetCore.Endpoints.RequiresAccessTokenMetadata
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.<Clone>$() -> Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata!
 Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Deconstruct(out string! HeaderName, out string! Description, out System.Collections.Generic.IReadOnlyList<int>! StatusCodes) -> void
@@ -66,6 +74,7 @@ override Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.ToString() -> stri
 override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.Equals(object? obj) -> bool
 override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.GetHashCode() -> int
 override Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.ToString() -> string!
+static Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions.RequireAccessToken<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.AspNetCore.Endpoints.AnyPermissionEndpointConventionBuilderExtensions.RequireAnyPermission<TBuilder>(this TBuilder builder, params string![]! permissions) -> TBuilder
 static Moderato.AspNetCore.Endpoints.EndpointCatalog.Describe(System.IServiceProvider! services) -> System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Endpoints.EndpointInfo!>!
 static Moderato.AspNetCore.Endpoints.EndpointInfo.operator !=(Moderato.AspNetCore.Endpoints.EndpointInfo? left, Moderato.AspNetCore.Endpoints.EndpointInfo? right) -> bool
@@ -78,6 +87,7 @@ static Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.operator !=(Moderato
 static Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata.operator ==(Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? left, Moderato.AspNetCore.Endpoints.ModuleEndpointMetadata? right) -> bool
 static Moderato.AspNetCore.Endpoints.PageDefaults.WithPageDefaults<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.AspNetCore.Endpoints.PermissionServiceCollectionExtensions.AddPermissions(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, params System.Collections.Generic.IEnumerable<string!>! permissions) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Moderato.AspNetCore.Endpoints.RequiresAccessTokenMetadata.Instance.get -> Moderato.AspNetCore.Endpoints.RequiresAccessTokenMetadata!
 static Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.operator !=(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? left, Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? right) -> bool
 static Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata.operator ==(Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? left, Moderato.AspNetCore.Endpoints.ResponseHeaderMetadata? right) -> bool
 const Moderato.AspNetCore.Endpoints.ModuleRoutes.ApiPrefix = "/api" -> string!
@@ -91,3 +101,7 @@ static Moderato.AspNetCore.Endpoints.NoSignInServiceCollectionExtensions.AddMode
 Moderato.AspNetCore.Endpoints.ISignInPipeline
 Moderato.AspNetCore.Endpoints.ISignInPipeline.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.IEndpointRouteBuilder!
 Moderato.AspNetCore.Endpoints.ISignInPipeline.UseAfterAuthentication(Microsoft.AspNetCore.Builder.IApplicationBuilder! app) -> void
+Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions
+Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata
+static Moderato.AspNetCore.Endpoints.AcceptAccessTokenEndpointConventionBuilderExtensions.AcceptAccessToken<TBuilder>(this TBuilder builder) -> TBuilder
+static Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata.Instance.get -> Moderato.AspNetCore.Endpoints.AcceptsAccessTokenMetadata!

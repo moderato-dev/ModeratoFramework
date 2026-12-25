@@ -13,15 +13,27 @@ import type {
 import { useState, type ReactNode } from 'react';
 
 // Bound by vitest.config.ts. The real adapter is tested in ui-tailwind.
-export const Alert = ({ title, children, actions, tone, testId }: AlertProps) => (
-  <div role={tone === 'danger' ? 'alert' : 'status'} data-tone={tone} data-testid={testId}>
+export const Alert = ({
+  title,
+  children,
+  actions,
+  tone,
+  scrollIntoViewFor,
+  testId,
+}: AlertProps) => (
+  <div
+    role={tone === 'danger' ? 'alert' : 'status'}
+    data-tone={tone}
+    data-comes-into-view={scrollIntoViewFor !== undefined}
+    data-testid={testId}
+  >
     {title ? <strong>{title}</strong> : null}
     {children}
     {actions}
   </div>
 );
 
-// Every level is a button that opens its list; the options of the open list follow.
+// Every level is a button that opens its list; a search field and the options of the open list follow.
 export const Breadcrumb = ({
   levels,
   options = [],
@@ -52,6 +64,12 @@ export const Breadcrumb = ({
           </a>
         ),
       )}
+      {open ? (
+        <input
+          data-testid={`${testId}-${open}-search`}
+          onChange={(event) => onSearch?.(open, event.target.value)}
+        />
+      ) : null}
       {options.map((option) => (
         <button
           key={option.id}

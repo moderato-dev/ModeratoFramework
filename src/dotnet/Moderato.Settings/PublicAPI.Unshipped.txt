@@ -74,3 +74,5 @@ static Moderato.Settings.SettingsUpdate.operator !=(Moderato.Settings.SettingsUp
 static Moderato.Settings.SettingsUpdate.operator ==(Moderato.Settings.SettingsUpdate? left, Moderato.Settings.SettingsUpdate? right) -> bool
 static Moderato.Settings.StoredSettingLimit.operator !=(Moderato.Settings.StoredSettingLimit? left, Moderato.Settings.StoredSettingLimit? right) -> bool
 static Moderato.Settings.StoredSettingLimit.operator ==(Moderato.Settings.StoredSettingLimit? left, Moderato.Settings.StoredSettingLimit? right) -> bool
+Moderato.Settings.SettingDefinition.IsOnlyLoweredByTenants.get -> bool
+Moderato.Settings.SettingsBuilder<TSettings>.OnlyLoweredByTenants<TValue>(System.Linq.Expressions.Expression<System.Func<TSettings!, TValue>!>! setting) -> Moderato.Settings.SettingsBuilder<TSettings!>!

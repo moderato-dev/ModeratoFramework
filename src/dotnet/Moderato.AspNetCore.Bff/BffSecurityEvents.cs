@@ -84,6 +84,14 @@ internal static class BffSecurityEvents
             },
         });
 
+    public static Task PasswordChangedAsync(HttpContext context, string userId) =>
+        RecordAsync(context, new SecurityEvent(SecurityEventKeys.PasswordChanged)
+        {
+            AccountUserId = userId,
+            UserId = userId,
+            Channel = WorkChannels.Web,
+        });
+
     private static Task RecordAsync(HttpContext context, SecurityEvent securityEvent) =>
         context.RequestServices.GetService<ISecurityEventRecorder>() is { } recorder
             ? recorder.RecordAsync(securityEvent, context.RequestAborted)

@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 
 namespace Moderato.Testing.Architecture;
 
@@ -27,6 +28,23 @@ internal static class TypeUsage
             .Concat(type.GetConstructors(Declared))
             .SelectMany(CallsOf)
             .Concat(type.GetNestedTypes(BindingFlags.NonPublic).SelectMany(Calls));
+
+    // What one method calls, also through its lambdas, its async body and other methods of its assembly.
+    public static IEnumerable<MethodBase> CallsFrom(MethodBase start)
+    {
+        var found = new HashSet<MethodBase>();
+        var open = new Stack<MethodBase>([start]);
+        while (open.TryPop(out var method))
+        {
+            var body = method.GetCustomAttribute<StateMachineAttribute>() is { } compiled
+                ? compiled.StateMachineType.GetMethods(Declared).SelectMany(CallsOf)
+                : CallsOf(method);
+            foreach (var call in body.Where(found.Add).Where(call => call.Module == start.Module))
+                open.Push(call);
+        }
+
+        return found;
+    }
 
     // The text constants in the same bodies as Calls; a constant of another class is copied into them.
     public static IEnumerable<string> Strings(Type type) =>

@@ -23,5 +23,8 @@
   "audit.performances.price-list-set": "Prijslijst van een voorstelling ingesteld ({prices, plural, one {# prijs} other {# prijzen}})",
   "audit.performances.changed": "Voorstelling gewijzigd",
   "audit.performances.put-on-sale": "Voorstelling in verkoop gezet",
-  "audit.performances.cancelled": "Voorstelling geannuleerd"
+  "audit.performances.cancelled": "Voorstelling geannuleerd",
+  "audit.organisations.signed-up": "Organisatie aangemeld met haar eerste zaal en beheerder",
+  "permission-group.read": "Zalen en voorstellingen",
+  "permission-group.read.description": "Zalen, voorstellingen en hun prijzen bekijken"
 }

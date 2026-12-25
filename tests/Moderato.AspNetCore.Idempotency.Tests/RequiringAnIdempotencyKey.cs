@@ -76,16 +76,67 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("with space")]
-    [InlineData("café")]
-    public async Task Answers_400_for_a_key_that_is_not_1_to_255_visible_ASCII_characters(string key)
+    [InlineData("key-1")]
+    [InlineData("\"key-1")]
+    [InlineData("\"\"")]
+    [InlineData("\" \"")]
+    [InlineData("\"key\\1\"")]
+    [InlineData("\"key-1\\\"")]
+    [InlineData("\"key\"1\"")]
+    [InlineData("\"café\"")]
+    [InlineData("\"key-1\", \"key-2\"")]
+    public async Task Answers_400_for_a_key_that_is_not_one_quoted_string_of_printable_ASCII(string header)
     {
         using var client = _app.CreateClient();
 
-        using var response = await PostAsync(client, Uri, key);
+        using var response = await PostRawAsync(client, header);
 
         await response.AssertProblemAsync(HttpStatusCode.BadRequest, IdempotencyProblemCodes.KeyInvalid);
         Assert.Equal(0, _accounts.Runs);
+    }
+
+    [Fact]
+    public async Task Reads_an_escaped_quote_and_backslash_and_a_space_as_part_of_the_key()
+    {
+        using var client = _app.CreateClient();
+        using var first = await PostRawAsync(client, "\"a \\\"b\\\" \\\\ c\"");
+
+        using var second = await PostAsync(client, Uri, "a \"b\" \\ c");
+
+        await first.AssertCreatedAsync();
+        Assert.Equal(["true"], second.Headers.GetValues(IdempotencyHeaders.Replayed));
+    }
+
+    [Theory]
+    [InlineData(null, IdempotencyProblemCodes.KeyMissing)]
+    [InlineData("key-1", IdempotencyProblemCodes.KeyInvalid)]
+    public async Task Names_the_documentation_of_each_problem_in_its_type_and_a_Link(string? header, string code)
+    {
+        using var client = _app.CreateClient();
+
+        using var response = await PostRawAsync(client, header);
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.BadRequest, code);
+        Assert.EndsWith($"/Moderato.AspNetCore.Idempotency.md#{code}", problem.Type, StringComparison.Ordinal);
+        Assert.Equal([$"<{problem.Type}>; rel=\"describedby\""], response.Headers.GetValues("Link"));
+    }
+
+    [Theory]
+    [InlineData(IdempotencyProblemCodes.KeyMissing)]
+    [InlineData(IdempotencyProblemCodes.KeyInvalid)]
+    [InlineData(IdempotencyProblemCodes.KeyReused)]
+    [InlineData(IdempotencyProblemCodes.InFlight)]
+    public void Every_problem_type_has_its_place_in_the_package_doc(string code)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "Moderato.slnx")))
+            root = root.Parent!;
+
+        var doc = Path.Combine(
+            root.FullName,
+            "claude/plugins/moderato-dotnet/skills/packages/references/Moderato.AspNetCore.Idempotency.md");
+
+        Assert.Contains($"<a id=\"{code}\"></a>", File.ReadAllText(doc), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -283,6 +334,8 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
         var header = endpoint.Metadata.GetRequiredMetadata<IdempotencyKeyMetadata>();
         Assert.Equal("Idempotency-Key", header.HeaderName);
         Assert.True(header.IsRequired);
+        Assert.Contains("24 hours", header.Description, StringComparison.Ordinal);
+        Assert.Contains("fingerprint", header.Description, StringComparison.Ordinal);
         var statuses = endpoint.Metadata.OfType<IProducesResponseTypeMetadata>().Select(m => m.StatusCode).ToList();
         Assert.Contains(StatusCodes.Status409Conflict, statuses);
         Assert.Contains(StatusCodes.Status422UnprocessableEntity, statuses);
@@ -300,14 +353,23 @@ public sealed class RequiringAnIdempotencyKey : IAsyncLifetime
         string? key,
         string name = "Savings")
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, new Uri(uri, UriKind.Relative))
+        var request = Request(uri, name);
+        return SendAsync(client, key is null ? request : request.WithIdempotencyKey(key));
+    }
+
+    private static Task<HttpResponseMessage> PostRawAsync(HttpClient client, string? header)
+    {
+        var request = Request(Uri, "Savings");
+        if (header is not null)
+            request.Headers.TryAddWithoutValidation(IdempotencyHeaders.Key, header);
+        return SendAsync(client, request);
+    }
+
+    private static HttpRequestMessage Request(string uri, string name) =>
+        new(HttpMethod.Post, new Uri(uri, UriKind.Relative))
         {
             Content = JsonContent.Create(new OpenAccountRequest(name))
         };
-        if (key is not null)
-            request.Headers.TryAddWithoutValidation(IdempotencyHeaders.Key, key);
-        return SendAsync(client, request);
-    }
 
     private static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpRequestMessage request)
     {

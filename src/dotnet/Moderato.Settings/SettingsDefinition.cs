@@ -120,18 +120,19 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
                 change => change.Correction!.Value,
                 StringComparer.Ordinal));
         var updated = new UpdatedValues(current, layer, scope, update);
+        var configured = Configured(services, scope);
 
         foreach (var property in changes.All.Select(change => change.Property)
             .Union(changes.Limits.Select(change => change.Property)))
         {
             var limit = changes.Limits.FirstOrDefault(change => change.Property == property)?.Limit;
-            if (Refusal(Setting(property), limit, layer, scope, updated) is { } error)
+            if (Refusal(Setting(property), configured, limit, layer, scope, updated) is { } error)
                 return error;
         }
 
         if (changes.Limits.FirstOrDefault(change => change.Correction == SettingCorrection.Nearest
             && !Setting(change.Property).HasNearest(
-                ResolvedSetting.LimitOf(Setting(change.Property), updated, scope).Limit)) is { } unordered)
+                LimitOf(Setting(change.Property), configured, updated, scope).Limit)) is { } unordered)
         {
             return new ChangeSettingsError(new SettingsErrors.Invalid(
                 $"'{unordered.Property}' has no nearest value: only a number or duration with a range has."));
@@ -156,12 +157,13 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
 
     private static ChangeSettingsError? Refusal(
         SettingDefinition setting,
+        TSettings configured,
         SettingLimit? newLimit,
         SettingLayer layer,
         string scope,
         UpdatedValues updated)
     {
-        var (above, lockedBy) = ResolvedSetting.LimitOf(setting, updated, scope, last: layer - 1);
+        var (above, lockedBy) = LimitOf(setting, configured, updated, scope, last: layer - 1);
         if (lockedBy is { } by)
             return new SettingsErrors.Locked(setting.Property, by);
 
@@ -182,12 +184,20 @@ public sealed class SettingsDefinition<TSettings> : SettingsDefinition
         if (!setting.TryRead(json, setting.SecretNameIn(layer, scope), out var value))
             return new SettingsErrors.Invalid($"'{setting.Property}' has no valid value.");
 
-        var limit = ResolvedSetting.LimitOf(setting, updated, scope, last: layer).Limit;
+        var limit = LimitOf(setting, configured, updated, scope, last: layer).Limit;
         if (limit.Fits(value))
             return null;
 
         return new SettingsErrors.OutsideLimit(setting.Property, limit!);
     }
+
+    private static (SettingLimit? Limit, SettingLayer? LockedBy) LimitOf(
+        SettingDefinition setting,
+        TSettings configured,
+        ISettingValueSource updated,
+        string scope,
+        SettingLayer last = SettingLayer.User) =>
+        ResolvedSetting.LimitOf(setting, setting.GetValue(configured), updated, scope, last);
 
     private static StoredSettingLimit? Merge(StoredSettingLimit? current, SettingLimitChange change)
     {

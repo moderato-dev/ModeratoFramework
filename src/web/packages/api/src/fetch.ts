@@ -18,8 +18,11 @@ export interface ApiFetchOptions {
 
 /** The request init of every generated function: `RequestInit` plus the idempotency key of a retryable call. */
 export interface ApiRequestInit extends RequestInit {
-  /** Sent as `Idempotency-Key` (any method); default a new key per POST. */
-  idempotencyKey?: string;
+  /**
+   * The key without quotes, sent as `Idempotency-Key` (any method); default a new key per POST. A function gets the
+   * request (method, URL and body: what the server compares) and returns its key.
+   */
+  idempotencyKey?: string | ((request: string) => string);
 }
 
 /** The signature the generated code expects as its fetch mutator. */
@@ -35,6 +38,9 @@ export function ifMatch(data: { readonly version: number } | number): {
   const version = typeof data === 'object' ? data.version : data;
   return { headers: { 'If-Match': `"${version}"` } };
 }
+
+// An RFC 9651 string, as draft-ietf-httpapi-idempotency-key-header asks.
+const quoted = (key: string): string => `"${key.replace(/[\\"]/g, '\\$&')}"`;
 
 const isAbort = (e: unknown): boolean => (e as { name?: unknown } | null)?.name === 'AbortError';
 
@@ -70,12 +76,16 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
     if (typeof rest.body === 'string' && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
-    const key = idempotencyKey ?? (method === 'POST' ? crypto.randomUUID() : undefined);
+    const key =
+      typeof idempotencyKey === 'function'
+        ? idempotencyKey(`${method} ${url} ${typeof rest.body === 'string' ? rest.body : ''}`)
+        : (idempotencyKey ?? (method === 'POST' ? crypto.randomUUID() : undefined));
     if (key && !headers.has('Idempotency-Key')) {
-      headers.set('Idempotency-Key', key);
+      headers.set('Idempotency-Key', quoted(key));
     }
     const info = { method, path: url };
     let response: Response;
+    let body: unknown;
     try {
       response = await send(
         new Request(options.baseUrl.replace(/\/$/, '') + url, {
@@ -85,6 +95,7 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
           headers,
         }),
       );
+      body = await readBody(response);
     } catch (e) {
       if (isAbort(e)) {
         throw e;
@@ -93,7 +104,6 @@ export function createApiFetch(options: ApiFetchOptions): ApiFetch {
       options.onProblem?.(problem, info);
       throw problem;
     }
-    const body = await readBody(response);
     if (body === notJson) {
       const problem = ApiProblem.from(response.status, undefined, response);
       options.onProblem?.(problem, info);

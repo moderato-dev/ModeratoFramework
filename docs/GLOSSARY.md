@@ -30,6 +30,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Local account|An in-app account (user name + password) of the `local` sign-in scheme; its Identity user id is the login's provider key|ASP.NET Core Identity user (`IdentityModuleUser`, `UserManager`, `SignInManager.CheckPasswordSignInAsync`)|ADR-0036, `Moderato.Modules.Identity`|
 |Role refresh|Re-checking the session's roles against the role source (`Interval`, `EveryRequest`); a disabled app user loses the session|`CookieAuthenticationEvents.OnValidatePrincipal`|ADR-0036|
 |Session store|Where the BFF session lives server side; the cookie holds only its key. `Moderato.AspNetCore.Bff.SqlServer` = SQL Server cache table `bff.Sessions`|`ITicketStore` (`CookieAuthenticationOptions.SessionStore`) over `IDistributedCache`|ADR-0047|
+|Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused|-|ADR-0069 (`@moderato-dev/account`)|
+|Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
+|One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
+|First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
 |Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
 |Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
@@ -40,6 +44,20 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
 |Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
+|Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
+|Client metadata document (CIMD)|The document an AI product publishes at its client ID, an `https` address; the app registers the product from it|OAuth Client ID Metadata Document|ADR-0066 (`KnownMcpClients`)|
+|Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|
+|Verified client|An AI product on the allow-list (`VerifiedClients`), or one the app registered; the name of any other proves nothing|-|ADR-0066 (`McpClientSettings`)|
+|Permission group|Permissions the app offers to applications under one name (`read`, `propose`, `decide`); a call gets those of its groups that its user has too|OAuth scope|ADR-0066 (`AddPermissionGroup`)|
+|Consent|The user's answer to what an application may do: which permission groups, in which tenant; asked every time or remembered until something changes|OAuth consent; permanent authorization (OpenIddict)|ADR-0066 (`ConsentMemory`)|
+|Permission effect|What the use cases behind a permission do at most: read, change or destroy; an AI client shows it with each tool|MCP tool annotations (`readOnlyHint`, `destructiveHint`)|ADR-0067 (`PermissionEffect`)|
+|MCP endpoint|Address where AI clients find tools and resources of the app; the app chooses which modules are on it|MCP server|ADR-0067 (`MapModeratoMcp`)|
+|Tool (MCP)|One use case an AI client can call, with its own permission|`[McpServerTool]`|ADR-0067 (`IModuleWithMcp`)|
+|Tool list|What `tools/list` tells an AI client: names, parameters and descriptions; committed as `mcp/tools.json`, with a budget of the app|MCP `tools/list`|ADR-0067 (`McpToolList`)|
+|Critical action (only in the app)|A use case only a person does, in the app itself; an AI client gets a link; the app decides which|-|ADR-0067 (`[OnlyInApp]`, `AppLinks`)|
+|Connection|One application that has access as one user in one tenant; ends when the user is blocked, the token is revoked or the maximum lifetime is reached|OAuth authorization (OpenIddict)|ADR-0066 (`IUserConnections`)|
+|Rate limit|Calls allowed per minute: per user (apart for each application) and per application in a tenant; over it: 429|`System.Threading.RateLimiting`|ADR-0051 (`AddModeratoRateLimits`)|
+|Access token (reference token)|The meaningless text an application sends with each call; its content stays in the app's database|OpenIddict reference access token|ADR-0066|
 |Persona|Test login from `personas.json`; test environments only (integration tests: `persona` scheme; E2E: fake OIDC provider)|-|ADR-0036|
 |Shared secret|A secret two processes of one app share, declared in both with `AddModeratoSharedSecret(key)`: generated in Development, required elsewhere|User secrets (`UserSecretsId`)|ADR-0017|
 |Fake OIDC provider|Local OIDC provider for tests (`FakeOidcProvider`), real code flow, reads `personas.json`; replaces Keycloak|-|ADR-0036, #95|

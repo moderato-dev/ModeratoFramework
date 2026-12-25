@@ -6,7 +6,9 @@ import { useShell } from './context.js';
 export function RefreshAlert({
   testId = 'problem',
   ...alert
-}: Pick<AlertProps, 'tone' | 'title' | 'live' | 'children'> & { testId?: string | undefined }) {
+}: Pick<AlertProps, 'tone' | 'title' | 'live' | 'scrollIntoViewFor' | 'children'> & {
+  testId?: string | undefined;
+}) {
   const { messages, refreshApp } = useShell();
   return (
     <Alert

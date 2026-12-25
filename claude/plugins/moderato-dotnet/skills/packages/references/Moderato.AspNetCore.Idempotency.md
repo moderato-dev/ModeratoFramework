@@ -24,7 +24,7 @@ request.WithIdempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9324");
 |Case|Result|
 |-|-|
 |No `Idempotency-Key`|400 `idempotency.key-missing`; handler not run|
-|Key not 1–255 visible ASCII (`!`–`~`), or sent twice|400 `idempotency.key-invalid`|
+|Key not one RFC 9651 String (`"8e03978e-…"`, quotes included, `\"` and `\\` escaped; parameters refused) of 1–255 printable ASCII, or sent twice|400 `idempotency.key-invalid`|
 |First request|Handler runs; response buffered, stored (if storable), then sent|
 |Same key, same method + path + query + body bytes|Stored status, `Content-Type`, `Content-Language`, `Location`, `ETag`, body; `Idempotent-Replayed: true`; handler not run|
 |Same key, other request|422 `idempotency.key-reused`|
@@ -34,7 +34,18 @@ request.WithIdempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9324");
 |Expiry|`Retention` (24 h) from the first request (`TimeProvider`); then the key is new|
 |`.RequireIdempotencyKey()` without the middleware|`InvalidOperationException` when the endpoint runs|
 
+Header and answers follow [draft-ietf-httpapi-idempotency-key-header-09](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09). The clients of the framework quote the key themselves: `@moderato-dev/api`, `WithIdempotencyKey` (Moderato.Http, Moderato.Testing.Integration).
+
 Stored and replayed: 2xx (the effect happened) and the handler's final business answers 404, 410, 422 (nothing changed; a retry of the same attempt keeps its answer instead of succeeding later). Not stored, so a retry runs again and the transaction is rolled back: 400 (shape; the client may fix the body under the same key), 409/412/429 (transient conflicts), 5xx (rolled back, safe to retry), anything else.
+
+## Problem types
+Each problem has its own `type` URI and a header `Link: <type>; rel="describedby"`: the row below, or `ErrorTypeBaseUri` + code when the app sets it ([Moderato.AspNetCore.ProblemDetails](Moderato.AspNetCore.ProblemDetails.md)).
+|Code|Status|What the client does|
+|-|-|-|
+|<a id="idempotency.key-missing"></a>`idempotency.key-missing`|400|Send a new key per attempt to create (a UUID), quoted|
+|<a id="idempotency.key-invalid"></a>`idempotency.key-invalid`|400|Quote the key; at most 255 characters; one header|
+|<a id="idempotency.key-reused"></a>`idempotency.key-reused`|422|A new key for a new request; the same body for a retry|
+|<a id="idempotency.in-flight"></a>`idempotency.in-flight`|409|Retry the same request after `Retry-After`|
 
 ## Store resolution and sequence
 The port ([Moderato.Idempotency.Abstractions](Moderato.Idempotency.Abstractions.md)) is resolved per request from `RequestServices`: keyed by `WithIdempotencyStore(key)`; else, on an endpoint of `MapModules()`, keyed by the module name when the module registered one; else unkeyed, so a database store shares the module's scoped DbContext with the handler. Outside Development the start fails (`InvalidOperationException`, after the server started) when an idempotent `MapModules()` endpoint's module has no keyed store: the unkeyed fallback would not commit with the module's changes. Sequence of a database store (EF Core):
@@ -61,7 +72,7 @@ The port ([Moderato.Idempotency.Abstractions](Moderato.Idempotency.Abstractions.
 |`IdempotencyOptions.InFlightRetryAfter`|1 s|`Retry-After` of the 409 (seconds, rounded up)|
 |`IdempotencyOptions.ReplayedHeaders`|`Content-Type`, `Content-Language`, `Location`, `ETag`|Headers stored with the response|
 
-Endpoint metadata for OpenAPI: `IdempotencyKeyMetadata` (`IRequestHeaderMetadata`), response headers `Idempotent-Replayed` (2xx) and `Retry-After` (409) (`ResponseHeaderMetadata`), `ProducesProblem(409/422)`. Problem codes: `IdempotencyProblemCodes`, translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered.
+Endpoint metadata for OpenAPI: `IdempotencyKeyMetadata` (`IRequestHeaderMetadata`; describes the format, the fingerprint = SHA-256 of method, path, query and body, and the configured `Retention`), response headers `Idempotent-Replayed` (2xx, 404, 410, 422), `Retry-After` (409) and `Link` (400, 409, 422) (`ResponseHeaderMetadata`), `ProducesProblem(409/422)`. Problem codes: `IdempotencyProblemCodes`, translated (en, nl, fr, de) by Moderato.AspNetCore.ProblemDetails when registered.
 
 ## Rules
 - [ADR-0021](../../../../../../docs/adr/0021-backend-reliability.md) · [API: idempotency](../../dotnet-backend/references/api.md)

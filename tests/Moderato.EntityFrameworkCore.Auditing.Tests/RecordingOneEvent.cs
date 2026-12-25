@@ -76,6 +76,35 @@ public sealed class RecordingOneEvent(
         Assert.Equal("change", Assert.Single(await database.ReadAuditTrailAsync()).Category);
     }
 
+    // The link Moderato.AspNetCore.Mcp documents between a tool call and what it changed.
+    [Fact]
+    public async Task Is_found_from_the_changes_through_the_scope_both_are_made_in()
+    {
+        await using var scope = OpenScope();
+        var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
+        var scopes = scope.ServiceProvider.GetRequiredService<IAuditScopeFactory>();
+
+        using var call = scopes.Begin("audit.mcp.tool-called");
+        await Recorder(scope).RecordAndSaveAsync("audit.mcp.tool-called", cancellationToken: Token);
+        db.Notes.Add(new NoteRow { Id = Guid.CreateVersion7(), Text = "without a scope" });
+        await db.SaveChangesAsync(Token);
+        using (scopes.Begin("audit.notes.written"))
+        {
+            db.Notes.Add(new NoteRow { Id = Guid.CreateVersion7(), Text = "in a scope of the handler" });
+            await db.SaveChangesAsync(Token);
+        }
+
+        var trail = await database.ReadAuditTrailAsync();
+        var recorded = Assert.Single(trail, record => record.Action == "recorded");
+        var direct = Assert.Single(trail, record =>
+            record.Action != "recorded" && record.ScopeKey == "audit.mcp.tool-called");
+        var nested = Assert.Single(trail, record => record.ScopeKey == "audit.notes.written");
+        Assert.NotNull(recorded.ParentScopeId);
+        Assert.Equal(recorded.ParentScopeId, direct.ScopeId);
+        Assert.Equal(recorded.ParentScopeId, nested.ParentScopeId);
+        Assert.DoesNotContain(trail, record => record.ParentScopeId == recorded.ScopeId);
+    }
+
     private static IAuditRecorder Recorder(AsyncServiceScope scope) =>
         scope.ServiceProvider.GetRequiredKeyedService<IAuditRecorder>("banking");
 

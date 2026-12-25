@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { appFetch } from './api.js';
 
@@ -55,12 +55,13 @@ export function useUnitOptions() {
       ),
     enabled: open !== undefined,
     throwOnError: false,
-    // While typing the previous choices stay; those of another level never.
-    placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[3] === unitType ? keepPreviousData(previous) : undefined,
   });
+  // Choices of an older search are never shown: a quick Enter would open the wrong unit.
+  const isSettled = search === (open?.search.trim() ?? '');
   return {
-    ...query,
+    data: isSettled ? query.data : undefined,
+    error: isSettled ? query.error : null,
+    isLoading: !isSettled || query.isFetching,
     openUnitType: open?.unitType,
     openList: (type: string, text: string) => {
       if (text === '') {

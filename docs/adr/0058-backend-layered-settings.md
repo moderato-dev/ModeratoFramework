@@ -52,6 +52,9 @@ Accepted · backend · 2026-12-23
 - A change is checked against the newest revision; when another change came in between, it is checked again.
 - Configuration outside a limit in code: error at start.
 
+**Settled in #260**
+- For a number the module can say that tenants only lower it: the platform's value is then the upper limit of every tenant, without a limit an admin has to set.
+
 **Settled in #430**
 - A platform change that leaves tenants with a value that no longer fits is refused until it names the correction. A change that keeps the limit (a lock) is not: the choice was made before.
 - One path for both: the change, or the app's Migrator, stores a correction; a job of the settings module (every 5 minutes) does it. So a correction from code is audited too, shortly after the deploy instead of during it.

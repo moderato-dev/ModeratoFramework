@@ -27,3 +27,5 @@ Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.AllowOwnRoles(Moder
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 const Moderato.Modules.Identity.IdentityModule.ModuleName = "identity" -> string!
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.UseTenantAdminRole(string! role) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.get -> bool
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.set -> void

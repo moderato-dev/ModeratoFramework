@@ -19,6 +19,7 @@
     "@ticketing/features-backoffice": "workspace:*",
     "@ticketing/features-booking": "workspace:*",
     "@ticketing/features-catalog": "workspace:*",
+    "@moderato-dev/account": "0.0.0-dev",
     "@moderato-dev/api": "0.0.0-dev",
     "@moderato-dev/i18n": "0.0.0-dev",
     "@moderato-dev/module-tenants": "0.0.0-dev",

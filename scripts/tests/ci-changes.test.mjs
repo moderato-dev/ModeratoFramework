@@ -29,7 +29,7 @@ describe('affectedJobs picks the CI jobs a pull request needs from its changed f
   test('a JS package change runs the frontend job and E2E-fast, not the .NET job', () =>
     assert.deepEqual(affectedJobs(['src/web/packages/ui/src/Button.tsx']), only('frontend', 'e2e')));
   test('a UI package also runs the story checks in a real browser (ADR-0060)', () => {
-    for (const file of ['src/web/packages/ui-tailwind/src/styles/theme.css', 'src/web/packages/ui-contracts/src/actions/Button/Button.stories.tsx', 'src/web/packages/ui-markdown/package.json'])
+    for (const file of ['src/web/packages/ui-tailwind/src/styles/theme.css', 'src/web/packages/ui-contracts/src/actions/Button/Button.stories.tsx', 'src/web/packages/ui-markdown/package.json', 'src/web/packages/account/src/components/PasswordStep.tsx'])
       assert.deepEqual(affectedJobs([file]), only('frontend', 'e2e', 'stories'), file);
   });
   test('the script that starts the browser container runs only the story checks', () =>

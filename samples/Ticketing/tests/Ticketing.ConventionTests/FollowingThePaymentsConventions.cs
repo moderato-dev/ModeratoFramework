@@ -35,6 +35,14 @@ public sealed class FollowingThePaymentsConventions
         Conventions.EndpointsLeaveResourceChecksToHandlers();
 
     [Fact]
+    public void A_use_case_that_is_only_in_the_app_has_no_tool_and_takes_no_access_token() =>
+        Conventions.OnlyInAppUseCasesStayInTheApp();
+
+    [Fact]
+    public void A_tool_for_AI_clients_has_a_permission_one_use_case_and_a_page_for_a_list() =>
+        Conventions.ToolsAreThinAdapters();
+
+    [Fact]
     public void No_repository_port_or_contract_exposes_IQueryable() => Conventions.RepositoriesDoNotExposeIQueryable();
 
     [Fact]
@@ -51,6 +59,9 @@ public sealed class FollowingThePaymentsConventions
 
     [Fact]
     public void Booleans_read_as_questions() => Conventions.BooleansUseVerbPrefix();
+
+    [Fact]
+    public void Enums_are_strings_on_the_wire() => Conventions.EnumsAreStringsOnTheWire();
 
     [Fact]
     public void Permissions_are_module_area_action() =>

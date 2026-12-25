@@ -24,4 +24,27 @@ public static class IdentityMigratorBuilderExtensions
                 hasUsersPerTenant,
                 loggerFactory));
     }
+
+    /// <summary>For an app with local accounts: adds one administrator from the secret configuration
+    /// (<c>Moderato:Identity:FirstAdmin:Email</c> and <c>:Password</c>), only while no account has
+    /// <paramref name="role"/>; it changes no account that exists. The person chooses an own password at the first
+    /// sign-in. Call it after <see cref="AddIdentity"/>, with the same database and user scope.</summary>
+    public static MigratorBuilder AddFirstAdmin(
+        this MigratorBuilder migrator,
+        string role,
+        bool hasUsersPerTenant,
+        string connectionStringName = ConnectionStringName)
+    {
+        ArgumentNullException.ThrowIfNull(migrator);
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
+        return migrator.Add(
+            connectionStringName,
+            (connectionString, loggerFactory, ct) => FirstAdmin.SeedAsync(
+                connectionString,
+                role,
+                hasUsersPerTenant,
+                migrator.Configuration,
+                loggerFactory,
+                ct));
+    }
 }

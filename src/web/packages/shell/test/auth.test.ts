@@ -42,9 +42,20 @@ describe('The BFF auth client', () => {
     await expect(setup(Response.json({ name: 'Ada' })).auth.loadUser()).rejects.toThrow(
       BffContractError,
     );
-    await expect(setup(new Response(null, { status: 500 })).auth.loadUser()).rejects.toThrow(
-      'HTTP 500',
+  });
+
+  it('reports an answer that is no user as a problem', async () => {
+    await expect(setup(new Response(null, { status: 500 })).auth.loadUser()).rejects.toMatchObject({
+      kind: 'server',
+      status: 500,
+    });
+    const limited = Response.json(
+      { status: 429, title: 'Too Many Requests' },
+      { status: 429, headers: { 'Retry-After': '42' } },
     );
+    await expect(setup(limited).auth.loadUser()).rejects.toMatchObject({
+      isRateLimited: true,
+    });
   });
 
   it('logs in with the current location as return url', () => {

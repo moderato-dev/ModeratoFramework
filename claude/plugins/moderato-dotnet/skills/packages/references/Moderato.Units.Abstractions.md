@@ -26,7 +26,7 @@ public sealed class BoxesInRegionHandler(
 
 |Type|What|
 |-|-|
-|`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user|
+|`IUnitAccess.GetAsync(permission, ct)`|`VisibleUnits` of the current user; an own one leaves out what `Principal.IsWithinPermissionLimit(permission)` refuses|
 |`VisibleUnits`|`Contains(unit)`, `ContainsWithBelow(unit)`, `IsEverywhere`, `IsNone`, `Below<TUnit>()`. A unit that does not exist in the tenant is never visible|
 |`IUnits`|`CreateAsync`, `RenameAsync`, `ArchiveAsync`, `RestoreAsync`; errors `CreateUnitError`, `RenameUnitError`, `ChangeUnitStatusError`. Saves at once, checks no permission|
 |`UnitArchivedException`|A write in an archived unit; in a request 409 `units.archived`|

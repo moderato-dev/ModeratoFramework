@@ -74,7 +74,7 @@ public sealed class SellOrderSeats(
 - Adapters (messaging transport, jobs adapter) are chosen by configuration in the host ([messaging.md](messaging.md), [jobs.md](jobs.md)).
 
 ## Operations
-- `/health/live`, `/health/ready`; details internal only. Strict timeouts, body size, graceful shutdown, security headers, CORS, rate limits: `Moderato.ServiceDefaults`.
+- `/health/live`, `/health/ready`; details internal only. Strict timeouts, body size, graceful shutdown, security headers, CORS: `Moderato.ServiceDefaults`; rate limits per user and application: [Moderato.Hosting](../../packages/references/Moderato.Hosting.md#rate-limits).
 - BenchmarkDotNet for hot code; load tests (k6 / Azure Load Testing) on key flows before release.
 
 ## Authorization

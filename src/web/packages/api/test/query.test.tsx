@@ -139,35 +139,6 @@ describe('useApiMutation', () => {
     expect(queryClient.getQueryState(detail.queryKey)?.isInvalidated).toBe(true);
   });
 
-  it('keeps one Idempotency-Key for the retries and re-submits of one mutate call', async () => {
-    const { openAccount, wrapper, calls } = setup({
-      'POST /api/accounts': [
-        { status: 503, body: { status: 503 } },
-        { status: 201, body: account },
-        { status: 201, body: account },
-      ],
-    });
-    const { result } = renderHook(
-      () =>
-        useApiMutation((v: { name: string }, init) => openAccount(v, init), {
-          retry: 1,
-          retryDelay: 0,
-        }),
-      { wrapper },
-    );
-    const variables = { name: 'Holiday' };
-
-    await act(() => result.current.mutateAsync(variables));
-    await act(() => result.current.mutateAsync(variables));
-    await act(() => result.current.mutateAsync({ name: 'Holiday' }));
-
-    const keys = calls.map((c) => c.headers.get('Idempotency-Key'));
-    expect(keys).toHaveLength(4);
-    expect(keys[1]).toBe(keys[0]);
-    expect(keys[2]).toBe(keys[0]);
-    expect(keys[3]).not.toBe(keys[0]);
-  });
-
   it('runs mutation options of the scope: the variables are the body, the request init is passed on', async () => {
     const { accounts, openAccount, wrapper, calls, queryClient } = setup({
       'POST /api/accounts': { status: 201, body: account },

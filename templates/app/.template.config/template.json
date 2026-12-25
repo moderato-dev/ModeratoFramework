@@ -117,7 +117,7 @@
         },
         {
           "choice": "local",
-          "description": "Local accounts (ASP.NET Core Identity, identity module) at /bff/login?scheme=local, the BFF's sign-in form, ending in the BFF cookie; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
+          "description": "Local accounts (ASP.NET Core Identity, identity module) on the sign-in pages (/account), ending in the BFF cookie; the Migrator makes the first admin from its secret settings; without Moderato:Bff:Authority the only sign-in. Development and Testing also sign in through the fake provider."
         },
         {
           "choice": "none",
@@ -348,6 +348,12 @@
         }
       ]
     },
+    "mcp": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "AI clients (Claude, Codex) may use the app over MCP, as a signed-in user with that user's consent (ADR-0063, ADR-0066, ADR-0067): the endpoint /mcp with the tools of the modules, and the app's own authorization server; Production needs its certificates. Needs the users of the app: --user-scope per-tenant with --auth fake or oidc and the cookie BFF. Not with --single-tenant: add it by hand (Moderato.AspNetCore.Mcp.AddByHand page). The CLI validates that; plain dotnet new generates the app without it.",
+      "defaultValue": "false"
+    },
     "languages": {
       "type": "parameter",
       "datatype": "text",
@@ -440,6 +446,10 @@
       "type": "computed",
       "value": "(!singleTenant && userScope == \"per-tenant\" && apiAuth != \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"
     },
+    "aiClients": {
+      "type": "computed",
+      "value": "(mcp && !singleTenant && userScope == \"per-tenant\" && apiAuth != \"bearer\" && (auth == \"fake\" || auth == \"oidc\"))"
+    },
     "hasLocalJs": {
       "type": "computed",
       "value": "localJs != \"\""
@@ -486,6 +496,12 @@
           ]
         },
         {
+          "condition": "(!aiClients)",
+          "exclude": [
+            "tests/ModeratoApp.ConventionTests/ListingTheToolsForAiClients.cs"
+          ]
+        },
+        {
           "condition": "(!appUsers || !tenantDb)",
           "exclude": [
             "src/ModeratoApp.Host/Seeding/PlatformAdmin.cs"
@@ -517,6 +533,20 @@
             "src/e2e/tests/shared/personas.ts",
             "tests/ModeratoApp.ConventionTests/UsingTheFakeIdentityProvider.cs",
             "src/ModeratoApp.Host/appsettings.Testing.json"
+          ]
+        },
+        {
+          "condition": "(!bff)",
+          "exclude": [
+            "src/web/account/**",
+            "src/e2e/tests/sign-in/**"
+          ]
+        },
+        {
+          "condition": "(!authLocal)",
+          "exclude": [
+            "src/e2e/tests/sign-in/first-admin.spec.ts",
+            "tests/ModeratoApp.FlowTests/SigningInAsTheFirstAdmin.cs"
           ]
         },
         {

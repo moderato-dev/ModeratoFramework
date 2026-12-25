@@ -1,4 +1,3 @@
-using System.Net;
 using System.Security.Claims;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Identity;
@@ -43,7 +42,7 @@ public sealed class SigningInWithOpenIdConnect
 
         using var callback = await app.SignInAsync(browser, new FakeOidcUser("s-2", "Stranger"));
 
-        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Equal(BffDefaults.SignInRefusedPath, callback.Headers.Location!.OriginalString);
         Assert.Null(
             await app.Users.FindByLoginAsync(
                 IdentityApp.OidcLoginProvider(app),
@@ -76,7 +75,7 @@ public sealed class SigningInWithOpenIdConnect
 
         using var callback = await app.SignInAsync(browser, new FakeOidcUser("s-4", "Disabled"));
 
-        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Equal(BffDefaults.SignInRefusedPath, callback.Headers.Location!.OriginalString);
     }
 
     [Fact]
@@ -89,7 +88,7 @@ public sealed class SigningInWithOpenIdConnect
             browser,
             new FakeOidcUser("s-11", "Lost") { Tenant = "gone", TenantId = Guid.CreateVersion7() });
 
-        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Equal(BffDefaults.SignInRefusedPath, callback.Headers.Location!.OriginalString);
         Assert.Null(
             await app.Users.FindByLoginAsync(
                 IdentityApp.OidcLoginProvider(app),
@@ -143,7 +142,7 @@ public sealed class SigningInWithOpenIdConnect
             browser,
             new FakeOidcUser("s-9", "Disabled student") { Claims = new JsonObject { ["student_number"] = "S-43" } });
 
-        await callback.AssertProblemAsync(HttpStatusCode.Forbidden, IdentityProblemCodes.SignInRefused);
+        Assert.Equal(BffDefaults.SignInRefusedPath, callback.Headers.Location!.OriginalString);
         Assert.DoesNotContain(
             await app.Users.GetLoginsAsync(student.Id, TestContext.Current.CancellationToken),
             login => login.ProviderKey == "s-9");

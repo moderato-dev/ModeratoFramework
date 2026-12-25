@@ -14,6 +14,8 @@ public sealed class ServingTheFrontend : IDisposable
 {
     private const string Index = "<!doctype html><title>the app</title>";
 
+    private const string AccountPage = "<!doctype html><title>sign in</title>";
+
     private static readonly string PathKey = Key(nameof(ModeratoFrontendOptions.Path));
 
     private readonly string _folder = Directory.CreateTempSubdirectory("moderato-frontend-").FullName;
@@ -149,9 +151,91 @@ public sealed class ServingTheFrontend : IDisposable
 
         using var route = await GetAsync(client, "/orders/42");
         using var api = await GetAsync(client, "/api/orders/42");
+        using var connect = await GetAsync(client, "/connect/authorize");
 
         Assert.Equal(Index, await route.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(HttpStatusCode.NotFound, api.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, connect.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/account?returnUrl=%2F")]
+    [InlineData("/sign-in-refused")]
+    [InlineData("/account/connect-refused?error=invalid_request")]
+    [InlineData("/account/index.html")]
+    public async Task The_sign_in_pages_run_only_the_scripts_of_their_build_and_are_never_kept_or_framed(string path)
+    {
+        BuildAccountPages();
+        await using var app = await StartAsync();
+
+        using var response = await GetAsync(app.Client(), path);
+
+        await response.AssertStatusAsync(HttpStatusCode.OK);
+        Assert.Equal(AccountPage, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy")).Split("; ");
+        Assert.Contains("default-src 'none'", policy);
+        Assert.Contains("script-src 'sha256-one=' 'sha256-two='", policy);
+        Assert.Contains("form-action 'self'", policy);
+        Assert.Contains("frame-ancestors 'none'", policy);
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+    }
+
+    [Fact]
+    public async Task The_sign_in_pages_are_served_under_the_path_of_a_tenant_and_to_a_user_without_one()
+    {
+        BuildAccountPages();
+        await using var app = await TestHost.StartAsync(builder =>
+        {
+            builder.Services.AddModeratoTestAuthentication();
+            builder.AddModeratoMultiTenancy(tenants => tenants.UsePath("/org/{tenant}"));
+            builder.AddModeratoFrontend();
+        }, settings: new Dictionary<string, string?> { [PathKey] = _folder });
+
+        using var ofTenant = await GetAsync(app.Client(), "/org/acme/account");
+        using var withoutTenant = await GetAsync(app.Client(userId: "u-1"), "/account");
+
+        Assert.Equal(AccountPage, await ofTenant.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        await withoutTenant.AssertStatusAsync(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Without_a_sign_in_bundle_its_address_is_not_the_app()
+    {
+        await using var app = await StartAsync();
+
+        using var response = await GetAsync(app.Client(), "/account");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_user_or_address_at_the_limit_still_loads_the_web_app()
+    {
+        BuildAccountPages();
+        var perUser = ConfigurationPath.Combine(RateLimitSettings.Section, nameof(RateLimitSettings.RequestsPerUser));
+        await using var app = await StartAsync(new() { [perUser] = "1" });
+        using var ada = app.Client("ada");
+        using var visitor = app.Client();
+
+        foreach (var client in new[] { ada, visitor })
+        {
+            using var counted = await GetAsync(client, "/api/shop/culture");
+            using var refused = await GetAsync(client, "/api/shop/culture");
+            await refused.AssertStatusAsync(HttpStatusCode.TooManyRequests);
+            foreach (var path in new[] { "/", "/config.json", "/account", "/sign-in-refused" })
+            {
+                using var file = await GetAsync(client, path);
+                await file.AssertStatusAsync(HttpStatusCode.OK);
+            }
+        }
+    }
+
+    private void BuildAccountPages()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_folder, "account")).FullName;
+        File.WriteAllText(Path.Combine(folder, "index.html"), AccountPage);
+        File.WriteAllText(Path.Combine(folder, "script-hashes.json"), """["sha256-one=","sha256-two="]""");
     }
 
     [Fact]

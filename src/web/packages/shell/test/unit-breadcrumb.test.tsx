@@ -136,6 +136,17 @@ describe('UnitBreadcrumb', () => {
     });
   });
 
+  it('never offers the choices of the previous search', async () => {
+    show(answers);
+    await userEvent.click(await screen.findByTestId('units-project'));
+    await screen.findByTestId('units-project-option-p2');
+
+    await userEvent.type(screen.getByTestId('units-project-search'), 'w');
+
+    expect(screen.queryByTestId('units-project-option-p2')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('units-project-option-p2')).toBeInTheDocument();
+  });
+
   it('says in the list why it could not be loaded', async () => {
     show((path) =>
       path.endsWith('/current') ? answers(path) : new Response(null, { status: 500 }),

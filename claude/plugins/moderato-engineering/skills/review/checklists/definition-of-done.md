@@ -19,7 +19,7 @@
 |Tests select by test id, never by translated text|ESLint `moderato/test-id-query`|
 |UI component: contract with TSDoc, a story per state, axe + keyboard tests in jsdom, axe + approved screenshot in Chromium, light and dark (done bar, ADR-0060)|`stories.test.tsx`, CI job `stories`; a new image: review|
 |Every failing action shows its server error; no unhandled `mutateAsync` rejection|ESLint `moderato/shown-mutation-error`|
-|Audit / personal-data config|Convention test (exists) + review (content)|
+|Audit / personal-data config|MOD0803 (endpoint), `EveryAggregateHasAuditConfiguration` (aggregate) + review (content)|
 |Key flows in the trace|Review|
 |ADR for architectural choice|Review (architecture is outside the whitelist anyway)|
 |Docs updated in their one home, same PR (ADR-0014)|`docs-check.mjs` (links, sizes, index) + review|

@@ -10,7 +10,7 @@
 ## API layer (`@moderato-dev/api`, source `src/web/packages/api/src`)
 - Types come from the host's committed OpenAPI document: `moderato-api generate --input <doc> --output src` (in `src/web-api`, `pnpm api:generate`) writes per module (tag) one typed function per `operationId` (HTTP `QUERY` included), query and mutation options, and the shared `model/`; `moderato-api check` (same args) fails when the folder is out of date; `build` runs it. Import from `@<app>/api/<module>`, never read or edit it; `orval` is a devDependency of `src/web-api`.
 - The generated client (ADR-0048) calls `apiFetch`, the mutator of `@moderato-dev/api`: `createApiFetch({ baseUrl })`; in apps use the shell's `appFetch` (created after startup). It returns the 2xx body (`undefined` for 204) or throws `ApiProblem`; an aborted request throws its `AbortError` and is not reported.
-- Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (`init.idempotencyKey` sets it on any method; `useApiMutation` keeps one per `mutate` variables object across retries and re-submits). Pass a new variables object per intended action and never change it in place: the key belongs to the object (reuse replays the first response, in-place change gets a 422).
+- Every call sends `X-CSRF: 1`; every POST an `Idempotency-Key` (sent quoted; `init.idempotencyKey`, without quotes, sets it on any method). `useApiMutation` chooses the key, a form does nothing for it: pressing again while the answer is unknown (network, 5xx, 401, 429) with the same request (method, URL, body) is the same attempt, same key, so the server repeats its answer; a changed request, a success or another 4xx starts a new attempt.
 - Concurrency: `ifMatch(data)` (or a version number) returns `{ headers: { 'If-Match': '"<version>"' } }` from the `version` in the body, no ETag is kept on the data: `updatePriceList(id, body, ifMatch(performance))`.
 - `ApiProblem` (`kind`: `validation | unauthorized | forbidden | business | server | network`; `status`, `detail`, `code`, `messageKey`, `parameters`, `traceId`, `fieldErrors`, `isNotFound`, `isConcurrencyConflict`: code `concurrency.*`, never the status alone, since a `StateConflictError` is also 409). `isApiProblem(e)` narrows.
 - Paging: `PagedResult<T>`, `PageRequest` (1-based, default 25, max 100), `normalizePageRequest`, `pageRange`, `paginationOf` (props for `Pagination`).
@@ -36,7 +36,7 @@ const { data } = useQuery({ ...listDemo(list.query), placeholderData: keepPrevio
 const { data } = useSuspenseQuery(getDemo(id));                                            // DemoDetailPage
 ```
 - Spread to override (`{ ...listDemo(s), staleTime: 30_000 }`); route loaders prefetch with `queryClient.query({ ...opts, staleTime: 'static' })`.
-- Mutation (`src/web/packages/api/test/query.test.tsx`): invalidation of related keys, one Idempotency-Key per `mutate`:
+- Mutation (`src/web/packages/api/test/query.test.tsx`): invalidation of related keys, one Idempotency-Key per attempt (`attempts.test.tsx`):
 ```ts
 const save = useApiMutation(setPriceListMutation(performance.performanceId, ifMatch(performance)), { invalidates: [catalogQueries.all()] });
 save.mutate({ prices }, { onSuccess });   // no body: cancel.mutate({}) (ApiNoBody)

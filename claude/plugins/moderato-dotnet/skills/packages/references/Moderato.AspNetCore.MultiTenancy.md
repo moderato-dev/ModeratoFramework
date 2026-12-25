@@ -37,6 +37,7 @@ builder.AddModeratoMultiTenancy(tenants => tenants
 
 - Path: the app sees `/orders` on path base `/t/acme`; endpoints and routes stay as they are. `LinkGenerator`, `CreatedAtRoute` and `Request.PathBase` keep the tenant; the host puts the format in `/config.json` (`tenantPath`), so the shell's router and calls use it too. Outside a request of the tenant (mail, job): `TenantLinks.PathOf(slug, "/orders")`.
 - `/{tenant}`: every first segment is a tenant, except `ReservedNames`. `PathOf` adds the tenant unless the path starts with that same tenant.
+- An authentication handler whose credential is for one tenant sets `CredentialTenantFeature`: that tenant counts when no resolver names one (access tokens of [AuthorizationServer](Moderato.Modules.AuthorizationServer.md)).
 - The URL or header alone grants nothing: the user needs the tenant in the claim `ClaimType` (a token may carry several) or, with the BFF, a session in it.
 
 ## Subdomain
@@ -96,16 +97,18 @@ app.MapPost("/webhooks/payments",
 |Endpoint or group with `.WithWorkChannel(WorkChannels.Mcp)`|That channel, whoever calls|
 
 - The user lives here, not in its own package: every API host that resolves the request context references this package (`Moderato.Layer.Api`); `Moderato.Context` stays host-neutral.
+- An own limit per client address: key it with `ClientAddress.LimitKeyOf(context.Connection.RemoteIpAddress)`. An IPv6 /64 network counts as one address, as in the framework's limits.
 
 ## Configure
 |Setting|Default|Meaning|
 |-|-|-|
 |`TenantResolutionOptions.ClaimType`|`tenant_id`|Claim with the tenant ids of the user (test sign-in: `TestAuthenticationOptions.TenantIdClaimType`)|
-|`TenantResolutionOptions.ReservedNames`|`api`, `assets`, `bff`, `health`, `mcp`, `openapi`, `scalar`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
+|`TenantResolutionOptions.ReservedNames`|`.well-known`, `account`, `api`, `assets`, `bff`, `connect`, `health`, `mcp`, `openapi`, `scalar`, `sign-in-refused`, `www`|Never a tenant: as subdomain, and as first segment with `/{tenant}`. Add the app's own|
 |`CurrentUserOptions.UserIdClaimTypes`|`NameIdentifier`, `sub`|Tried in order; Entra ID object ID: put `oid` first|
 |`WorkOriginOptions.Application`|host's application name|Name of the app itself in the audit log|
 |`WorkOriginOptions.ClientIdClaimTypes`|`client_id`, `azp`, `appid`|Client ID of a token, tried in order|
 |`WorkOriginOptions.ClientChannels`|empty|`["tickets-app"] = WorkChannels.Mobile`|
+|`WorkOriginOptions.ChannelClaimType`|none; `AddAuthorizationServerModule` sets it|Channel of a token's application; `ClientChannels` goes first|
 |`WorkOriginOptions.ActingForUserIdClaimType`|`acting_for`|User the caller (an AI) acts for|
 |`WorkOriginOptions.SessionIdClaimType`|none; `AddModeratoBff` sets `bff_sid`|Session ID|
 

@@ -53,6 +53,7 @@ services.AddSettings<AccountLimitSettings>(AccountLimitSettings.Section, setting
 |The module, in code|`.Limit(s => s.X, SettingLimit.Range(1, 50))`; also `AtLeast`, `AtMost`, `OneOf(...)` (a list setting: its allowed items)|
 |An admin, in a layer|`change.Limit(s => s.X, limit)` · `RemoveLimit` · `Lock` · `Unlock`, in the same `ChangeAsync` as the values|
 
+- A tenant may only lower the platform's value (calls per minute): `.OnlyLoweredByTenants(s => s.X)` in code; no limit to set by the platform admin.
 - A limit holds for the layer itself and the ones after it; a layer can only narrow what is above it. A setting with a limit always has a value: `null` never fits.
 - `Lock`: later layers follow this layer's value. Their own values stay stored and count again after `Unlock`.
 - The value in use always fits, also when the stored one does not: a number or `TimeSpan` becomes the nearest allowed value, a choice or list the inherited one.

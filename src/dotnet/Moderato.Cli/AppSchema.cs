@@ -62,9 +62,12 @@ internal sealed class AppSchema
 
         problems.AddRange(UserScopeProblems(answers));
 
+        if (IsTrue(answers["mcp"]) && !IsTrue(answers["singleTenant"]) && !HasAppUsers(answers))
+            problems.Add("mcp: needs the app's own users: --user-scope per-tenant with --auth fake or oidc");
+
         problems.AddRange(Properties
             .Where(p => !p.AppliesTo(answers) && answers[p.Name] is { } value && !JsonNode.DeepEquals(value, p.Default))
-            .Select(p => $"{p.Name}: leave it out, {p.Unless} is true"));
+            .Select(p => $"{p.Name}: {p.UnlessReason ?? $"leave it out, {p.Unless} is true"}"));
 
         if (isComplete)
         {
@@ -75,6 +78,13 @@ internal sealed class AppSchema
 
         return problems;
     }
+
+    private static bool IsTrue(JsonNode? answer) =>
+        answer is JsonValue value && value.TryGetValue<bool>(out var isTrue) && isTrue;
+
+    private static bool HasAppUsers(JsonObject answers) =>
+        (string?)answers["userScope"] == "per-tenant" && (string?)answers["auth"] is ("fake" or "oidc")
+        && (string?)answers["apiAuth"] != "bearer";
 
     private static IEnumerable<string> UserScopeProblems(JsonObject answers)
     {
@@ -99,7 +109,8 @@ internal sealed record SchemaProperty(
     string? TemplateParameter,
     bool IsUniqueList,
     IReadOnlyList<string> Examples,
-    string? Unless
+    string? Unless,
+    string? UnlessReason
 )
 {
     public string? Flag => Name is "name" || IsSchemaKeyword ? null : $"--{Kebab(Name)}";
@@ -118,7 +129,8 @@ internal sealed record SchemaProperty(
         (string?)node["x-template-parameter"],
         (bool?)node["x-unique-list"] ?? false,
         node["examples"]?.AsArray().Select(v => (string)v!).ToArray() ?? [],
-        (string?)node["x-unless"]);
+        (string?)node["x-unless"],
+        (string?)node["x-unless-reason"]);
 
     public bool AppliesTo(JsonObject answers) =>
         Unless is null || answers[Unless] is not JsonValue value || !value.TryGetValue<bool>(out var isOff) || !isOff;

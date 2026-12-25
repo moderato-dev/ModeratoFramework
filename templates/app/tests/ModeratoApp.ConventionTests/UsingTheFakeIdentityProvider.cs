@@ -33,6 +33,13 @@ public sealed class UsingTheFakeIdentityProvider(
 
     private static JsonNode DevelopmentBff => Json("appsettings.Development.json")["Moderato"]!["Bff"]!;
 
+//#if (authLocal)
+    private static JsonNode HostRoles => Json("appsettings.json")["Moderato"]!["Bff"]!["RolePermissions"]!;
+
+//#elseif (!appUsers)
+    private static JsonNode HostRoles => DevelopmentBff["RolePermissions"]!;
+
+//#endif
 //#if (!singleTenant && !tenantDb)
     private IConfiguration Configuration => host.Services.GetRequiredService<IConfiguration>();
 
@@ -41,7 +48,7 @@ public sealed class UsingTheFakeIdentityProvider(
     [Fact]
     public void The_personas_have_the_roles_of_the_host_and_no_tenant()
     {
-        var roles = DevelopmentBff["RolePermissions"]!.AsObject().Select(role => role.Key).ToArray();
+        var roles = HostRoles.AsObject().Select(role => role.Key).ToArray();
 
         Assert.True(Personas.Count >= 2);
         Assert.All(Personas, persona => Assert.Null(persona.TenantId));
@@ -61,7 +68,7 @@ public sealed class UsingTheFakeIdentityProvider(
 //#if (appUsers)
         var roles = host.Services.GetRequiredService<IStaticRoles>().All.Select(role => role.Name).ToArray();
 //#else
-        var roles = DevelopmentBff["RolePermissions"]!.AsObject().Select(role => role.Key).ToArray();
+        var roles = HostRoles.AsObject().Select(role => role.Key).ToArray();
 //#endif
         var members = Personas.Where(persona => persona.TenantId is not null).ToArray();
 

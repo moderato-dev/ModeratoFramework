@@ -53,6 +53,10 @@
       "longName": "user-scope",
       "shortName": ""
     },
+    "mcp": {
+      "longName": "mcp",
+      "shortName": ""
+    },
     "languages": {
       "longName": "languages",
       "shortName": ""

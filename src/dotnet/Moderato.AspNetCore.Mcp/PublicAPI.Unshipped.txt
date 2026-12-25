@@ -1,0 +1,60 @@
+#nullable enable
+Moderato.AspNetCore.Mcp.AppLinks
+Moderato.AspNetCore.Mcp.AppLinks.DoInAppAsync(string! instruction, string! localPath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.AspNetCore.Mcp.InAppAction!>!
+Moderato.AspNetCore.Mcp.IModuleWithMcp
+Moderato.AspNetCore.Mcp.IModuleWithMcp.AddMcp(Moderato.AspNetCore.Mcp.McpModuleBuilder! mcp) -> void
+Moderato.AspNetCore.Mcp.InAppAction
+Moderato.AspNetCore.Mcp.InAppAction.<Clone>$() -> Moderato.AspNetCore.Mcp.InAppAction!
+Moderato.AspNetCore.Mcp.InAppAction.Equals(Moderato.AspNetCore.Mcp.InAppAction? other) -> bool
+Moderato.AspNetCore.Mcp.InAppAction.InAppAction() -> void
+Moderato.AspNetCore.Mcp.InAppAction.Instruction.get -> string!
+Moderato.AspNetCore.Mcp.InAppAction.Instruction.init -> void
+Moderato.AspNetCore.Mcp.InAppAction.IsDone.get -> bool
+Moderato.AspNetCore.Mcp.InAppAction.IsDone.init -> void
+Moderato.AspNetCore.Mcp.InAppAction.Link.get -> System.Uri!
+Moderato.AspNetCore.Mcp.InAppAction.Link.init -> void
+Moderato.AspNetCore.Mcp.InAppAction.Message.get -> string!
+Moderato.AspNetCore.Mcp.InAppAction.Message.init -> void
+Moderato.AspNetCore.Mcp.InAppAction.Tenant.get -> string?
+Moderato.AspNetCore.Mcp.InAppAction.Tenant.init -> void
+Moderato.AspNetCore.Mcp.InAppAction.Unit.get -> string?
+Moderato.AspNetCore.Mcp.InAppAction.Unit.init -> void
+Moderato.AspNetCore.Mcp.McpEndpointBuilder
+Moderato.AspNetCore.Mcp.McpEndpointBuilder.AddModule<TModule>(params System.Collections.Generic.IReadOnlyCollection<string!>! names) -> Moderato.AspNetCore.Mcp.McpEndpointBuilder!
+Moderato.AspNetCore.Mcp.McpEndpointBuilder.AddModules() -> Moderato.AspNetCore.Mcp.McpEndpointBuilder!
+Moderato.AspNetCore.Mcp.McpEndpointRouteBuilderExtensions
+Moderato.AspNetCore.Mcp.McpHostApplicationBuilderExtensions
+Moderato.AspNetCore.Mcp.McpModuleBuilder
+Moderato.AspNetCore.Mcp.McpModuleBuilder.AddResources<TResources>() -> Moderato.AspNetCore.Mcp.McpModuleBuilder!
+Moderato.AspNetCore.Mcp.McpModuleBuilder.AddTools<TTools>() -> Moderato.AspNetCore.Mcp.McpModuleBuilder!
+Moderato.AspNetCore.Mcp.McpResultExtensions
+Moderato.AspNetCore.Mcp.McpTelemetry
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions.AiModelMetaKey.get -> string!
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions.AiModelMetaKey.set -> void
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions.AppAddress.get -> string?
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions.AppAddress.set -> void
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions.ModeratoMcpOptions() -> void
+Moderato.AspNetCore.Mcp.ModeratoMcpOptions.WithoutAudit(params System.Collections.Generic.IEnumerable<string!>! modules) -> Moderato.AspNetCore.Mcp.ModeratoMcpOptions!
+const Moderato.AspNetCore.Mcp.McpTelemetry.ActivitySourceName = "Moderato.Mcp" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.AnswerSizeInstrument = "moderato.mcp.tool.answer_size" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.ApplicationTag = "mcp.application" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.CallsInstrument = "moderato.mcp.tool.calls" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.DurationInstrument = "moderato.mcp.tool.duration" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.ErrorsInstrument = "moderato.mcp.tool.errors" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.MeterName = "Moderato.Mcp" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.OutcomeTag = "mcp.outcome" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.SdkName = "Experimental.ModelContextProtocol" -> string!
+const Moderato.AspNetCore.Mcp.McpTelemetry.ToolTag = "mcp.tool" -> string!
+override Moderato.AspNetCore.Mcp.InAppAction.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Mcp.InAppAction.GetHashCode() -> int
+override Moderato.AspNetCore.Mcp.InAppAction.ToString() -> string!
+static Moderato.AspNetCore.Mcp.InAppAction.operator !=(Moderato.AspNetCore.Mcp.InAppAction? left, Moderato.AspNetCore.Mcp.InAppAction? right) -> bool
+static Moderato.AspNetCore.Mcp.InAppAction.operator ==(Moderato.AspNetCore.Mcp.InAppAction? left, Moderato.AspNetCore.Mcp.InAppAction? right) -> bool
+static Moderato.AspNetCore.Mcp.McpEndpointRouteBuilderExtensions.MapModeratoMcp(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app, string! pattern, System.Action<Moderato.AspNetCore.Mcp.McpEndpointBuilder!>! configure) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static Moderato.AspNetCore.Mcp.McpHostApplicationBuilderExtensions.AddModeratoMcp(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Mcp.ModeratoMcpOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IMcpServerBuilder!
+static Moderato.AspNetCore.Mcp.McpResultExtensions.ToResource<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result) -> System.Threading.Tasks.Task<T>!
+static Moderato.AspNetCore.Mcp.McpResultExtensions.WithArgument<T, TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>! result, System.Func<TError, string?>! argument) -> System.Threading.Tasks.Task<Moderato.Results.Result<T, TError>>!
+static Moderato.AspNetCore.Mcp.McpResultExtensions.WithArgument<TError>(this System.Threading.Tasks.Task<Moderato.Results.Result<TError>>! result, System.Func<TError, string?>! argument) -> System.Threading.Tasks.Task<Moderato.Results.Result<TError>>!
+Moderato.AspNetCore.Mcp.McpCatalog
+static Moderato.AspNetCore.Mcp.McpCatalog.ToolsOf(System.IServiceProvider! services, string! endpoint) -> System.Collections.Generic.IReadOnlyList<ModelContextProtocol.Protocol.Tool!>!

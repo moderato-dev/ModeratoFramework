@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
 using Moderato.Jobs;
@@ -24,7 +25,7 @@ using Moderato.StronglyTypedValues;
 
 namespace Catalog.Module;
 
-public sealed class CatalogModule : IModule, IModuleWithEndpoints
+public sealed class CatalogModule : IModule, IModuleWithEndpoints, IModuleWithMcp
 {
     private const string CompletePastPerformancesCron = "0 4 * * *";
     private const string TimeZone = "Europe/Brussels";
@@ -82,4 +83,6 @@ public sealed class CatalogModule : IModule, IModuleWithEndpoints
         .Map<PutPerformanceOnSaleEndpoint>()
         .Map<CancelPerformanceEndpoint>()
         .Map<FindPerformancesEndpoint>();
+
+    public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<PerformanceTools>();
 }

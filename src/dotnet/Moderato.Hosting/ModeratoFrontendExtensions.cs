@@ -24,7 +24,7 @@ public static class ModeratoFrontendExtensions
     public const string EnvironmentHeaderName = "Moderato-Environment";
 
     private static readonly string[] NotTheApp =
-        ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/.well-known"];
+        ["/api", "/assets", "/bff", "/health", "/openapi", "/scalar", "/connect/authorize", "/.well-known", "/account"];
 
     /// <summary>Registers <see cref="ModeratoFrontendOptions"/> (section <c>Moderato:Frontend</c>; the environment
     /// defaults to the host's), so <c>UseModerato()</c> serves the built web app, its <c>/config.json</c> and the
@@ -88,17 +88,23 @@ public static class ModeratoFrontendExtensions
                 json["unitPaths"] = new JsonArray([.. unitPaths.Select(format => JsonValue.Create(format))]);
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
-        }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();
+        }).AllowAnonymous().SkipTenantResolution().DisableRateLimiting().ExcludeFromDescription();
 
+        var accountPages = AccountPages.Of(folder);
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(folder),
             OnPrepareResponse = context =>
             {
-                if (context.Context.Request.Path.StartsWithSegments("/assets", StringComparison.Ordinal))
+                var path = context.Context.Request.Path;
+                if (path.StartsWithSegments("/assets", StringComparison.Ordinal)
+                    || path.StartsWithSegments("/account/assets", StringComparison.Ordinal))
                     context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+                else if (path.StartsWithSegments("/account", StringComparison.OrdinalIgnoreCase))
+                    accountPages?.Protect(context.Context.Response);
             },
         });
+        accountPages?.Map(app);
         var index = Path.Combine(folder, "index.html");
         app.Use(async (context, next) =>
         {

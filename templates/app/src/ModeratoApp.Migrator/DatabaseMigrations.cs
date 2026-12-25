@@ -13,8 +13,19 @@ public static class DatabaseMigrations
 #endif
 #if (authLocal && singleTenant)
         .AddIdentity(hasUsersPerTenant: false)
-#elseif (authLocal || appUsers)
+        .AddFirstAdmin("admin", hasUsersPerTenant: false)
+#elseif (authLocal)
         .AddIdentity(hasUsersPerTenant: true)
+#if (tenantDb)
+        .AddFirstAdmin("platform", hasUsersPerTenant: true)
+#else
+        .AddFirstAdmin("admin", hasUsersPerTenant: true)
+#endif
+#elseif (appUsers)
+        .AddIdentity(hasUsersPerTenant: true)
+#endif
+#if (aiClients)
+        .AddAuthorizationServer()
 #endif
 #if (tenantDb)
         .AddTenants()

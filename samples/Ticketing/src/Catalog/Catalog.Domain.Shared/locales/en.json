@@ -35,5 +35,8 @@
   "audit.performances.price-list-set": "Set the price list of a performance ({prices, plural, one {# price} other {# prices}})",
   "audit.performances.changed": "Changed a performance",
   "audit.performances.put-on-sale": "Put a performance on sale",
-  "audit.performances.cancelled": "Cancelled a performance"
+  "audit.performances.cancelled": "Cancelled a performance",
+  "audit.organisations.signed-up": "Signed up an organisation with its first hall and admin",
+  "permission-group.read": "Halls and performances",
+  "permission-group.read.description": "See halls, performances and their prices"
 }

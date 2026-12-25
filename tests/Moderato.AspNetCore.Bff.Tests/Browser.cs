@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.TestHost;
 using Moderato.Context;
 
@@ -68,6 +70,14 @@ internal sealed class Browser : IDisposable
         if (version is not null)
             request.Headers.IfMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue($"\"{version}\""));
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>What the sign-in page would show now.</summary>
+    public async Task<JsonElement> SignInStateAsync(string query = "", string at = "")
+    {
+        using var response = await FetchAsync($"{at}{BffDefaults.SignInStepsPath}{query}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.JsonAsync();
     }
 
     /// <summary>A form post; <paramref name="isCrossSite"/>: the identity provider's auto-submitted one back to the
@@ -181,3 +191,10 @@ internal sealed record BrowserCookie(
     DateTimeOffset? Expires,
     bool IsStrict
 );
+
+internal static class JsonResponse
+{
+    /// <summary>The body, also when an assertion read it already.</summary>
+    public static async Task<JsonElement> JsonAsync(this HttpResponseMessage response) =>
+        JsonElement.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+}

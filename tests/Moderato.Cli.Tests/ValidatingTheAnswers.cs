@@ -62,6 +62,31 @@ public sealed class ValidatingTheAnswers
     }
 
     [Theory]
+    [InlineData("fake")]
+    [InlineData("oidc")]
+    public void AI_clients_use_an_app_that_keeps_its_users(string auth) =>
+        Assert.Empty(
+            Validate($$"""{ "name": "Ticketing", "auth": "{{auth}}", "userScope": "per-tenant", "mcp": true }"""));
+
+    [Theory]
+    [InlineData("""{ "name": "Ticketing", "auth": "fake", "mcp": true }""")]
+    [InlineData("""{ "name": "Ticketing", "auth": "local", "mcp": true }""")]
+    public void AI_clients_need_the_users_of_the_app(string answers) =>
+        Assert.Equal(
+            ["mcp: needs the app's own users: --user-scope per-tenant with --auth fake or oidc"],
+            Validate(answers));
+
+    [Fact]
+    public void A_single_tenant_app_hears_why_it_cannot_have_AI_clients_yet_and_how_to_add_them() =>
+        Assert.Equal(
+            [
+                "mcp: not generated for one organisation (--single-tenant), whose app keeps no users yet. Leave it out "
+                + "and add it by hand: the page Moderato.AspNetCore.Mcp.AddByHand of the packages skill "
+                + "(moderato-dotnet plugin)",
+            ],
+            Validate("""{ "name": "Ticketing", "auth": "fake", "singleTenant": true, "mcp": true }"""));
+
+    [Theory]
     [InlineData("Contoso")]
     [InlineData("contoso,")]
     [InlineData("1contoso")]

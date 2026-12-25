@@ -49,7 +49,7 @@ const features = [
 ];
 
 const APP_TESTS = 5 + 1 + 1 + 9 + 1 + 1 + 1 + 3 + 12 + 1 + 1;   // app conventions: 5 (API 3, OpenAPI drift 1, no migrations in the host 1); locale files = languages.json: 1; ServingTheFrontend: 1 + 1 + 9 + 1; emulator config: 1; fake identity provider: 3; background work with --worker: 12 (web host 9, with the worker 3); worker tenants = host tenants: 1; module folders: 1
-const MODULE_CONVENTION_TESTS = 15;   // the convention test classes moderato-module adds to the app
+const MODULE_CONVENTION_TESTS = 19;   // the convention test classes moderato-module adds to the app
 const FRONTEND_FEATURE = 'products';
 const timer = phaseTimer();
 const step = (text) => { timer.start(text); console.log(`\n== ${text}`); };
@@ -148,12 +148,13 @@ try {
   dotnetNew(['moderato-app', '-n', 'BearerApi', '--auth', 'oidc', '--tenant-resolvers', 'claim', '--tenant-catalog', 'configuration', '--user-scope', 'provider', '--api-auth', 'bearer', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const bearerHost = readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'Program.cs'), 'utf8') + readFileSync(join(work, 'BearerApi', 'src', 'BearerApi.Host', 'BearerApi.Host.csproj'), 'utf8');
   if (!/^builder\.AddModeratoBearer\(\);/m.test(bearerHost) || /^builder\.AddModeratoBff|Include="Moderato\.AspNetCore\.Bff/m.test(bearerHost)) throw new Error('--api-auth bearer does not write AddModeratoBearer() alone');
-  // --tenant-catalog database --user-scope per-tenant (#273): the tenant and identity modules, the platform admin and its screens.
-  dotnetNew(['moderato-app', '-n', 'TenantModule', '--auth', 'oidc', '--tenant-resolvers', 'session', '--tenant-catalog', 'database', '--user-scope', 'per-tenant', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
+  // --tenant-catalog database --user-scope per-tenant (#273): the tenant and identity modules, the platform admin and its screens; --mcp (#310).
+  dotnetNew(['moderato-app', '-n', 'TenantModule', '--auth', 'oidc', '--tenant-resolvers', 'session', '--tenant-catalog', 'database', '--user-scope', 'per-tenant', '--mcp', '--worker', '--tenants', 'contoso,fabrikam', '--local-feed', toPosix(feed), '--local-js', toPosix(jsFeed)], work);
   const tenantModule = (...path) => readFileSync(join(work, 'TenantModule', ...path), 'utf8');
   for (const [file, text] of [
     ['src/TenantModule.Host/Program.cs', 'AddTenantsModule('], ['src/TenantModule.Host/Program.cs', '.UseUsersPerTenant()'], ['src/TenantModule.Worker/AppModules.cs', 'AddTenantsModule('],
     ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddTenants()'], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddIdentity(hasUsersPerTenant: true)'],
+    ['src/TenantModule.Host/Program.cs', 'app.MapModeratoMcp('], ['src/TenantModule.Migrator/DatabaseMigrations.cs', '.AddAuthorizationServer()'], ['src/web/account/main.tsx', 'steps: connectSteps'],
     ['src/TenantModule.Host/Seeding/DemoData.cs', '"fabrikam")'], ['src/web/src/home.tsx', '<TenantChooser>'], ['src/web/src/Layout.tsx', '<TenantSwitcher />'], ['src/web/src/features.ts', 'tenantsFeature,'],
   ]) if (!tenantModule(...file.split('/')).includes(text)) throw new Error(`--tenant-catalog database: ${file} lacks ${text}`);
   if (!JSON.parse(tenantModule('personas.json')).some((persona) => persona.id === 'platform' && !persona.tenantId)) throw new Error('--tenant-catalog database: personas.json has no platform admin');

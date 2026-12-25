@@ -28,6 +28,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.Mcp;
 using Moderato.Auditing;
 using Moderato.Auditing.Primitives;
 using Moderato.Jobs;
@@ -43,7 +44,7 @@ namespace Banking.Module;
 
 // <snippet:banking-module>
 // explicit; host: builder.AddModule<BankingModule>().
-public sealed class BankingModule : IModule, IModuleWithEndpoints
+public sealed class BankingModule : IModule, IModuleWithEndpoints, IModuleWithMcp
 {
     public string Name => BankingNames.Module;
 
@@ -160,6 +161,12 @@ public sealed class BankingModule : IModule, IModuleWithEndpoints
         .Map<RestoreBranchEndpoint>()
         // </snippet-hide>
         .Map<CloseAccountEndpoint>();
+
+    // <snippet-hide:banking-module> only in an app with MCP: Moderato.AspNetCore.Mcp.md
+    // <snippet:module-tools>
+    public void AddMcp(McpModuleBuilder mcp) => mcp.AddTools<AccountTools>();
+    // </snippet:module-tools>
+    // </snippet-hide:banking-module>
 
     private static void AddHandlers(IServiceCollection services) => services
         .AddScoped<RegisterCustomerHandler>()

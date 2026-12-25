@@ -10,7 +10,7 @@ public static class HttpRequestMessageExtensions
 
     /// <summary>Marks a non-idempotent call (POST, PATCH) as safe to repeat: the resilience pipeline then retries it,
     /// all attempts with this key. Only for receivers that honour the key. Pass a stable key (an ID of your own
-    /// operation) when the caller may retry too.</summary>
+    /// operation) when the caller may retry too. Sent as a quoted string (RFC 9651), as the IETF draft asks.</summary>
     /// <param name="request">The request.</param>
     /// <param name="key">The key, 1 to 255 visible ASCII characters; a new GUID when omitted.</param>
     public static HttpRequestMessage WithIdempotencyKey(this HttpRequestMessage request, string? key = null)
@@ -21,7 +21,9 @@ public static class HttpRequestMessageExtensions
             throw new ArgumentException("An idempotency key is 1 to 255 visible ASCII characters.", nameof(key));
 
         request.Headers.Remove(IdempotencyKeyHeader);
-        request.Headers.TryAddWithoutValidation(IdempotencyKeyHeader, key);
+        var escaped = key.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\"", "\\\"", StringComparison.Ordinal);
+        request.Headers.TryAddWithoutValidation(IdempotencyKeyHeader, $"\"{escaped}\"");
         return request;
     }
 

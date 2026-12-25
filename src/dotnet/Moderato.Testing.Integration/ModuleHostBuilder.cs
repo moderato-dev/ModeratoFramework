@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,6 +40,7 @@ public sealed class ModuleHostBuilder
     private readonly List<Type> _moduleTypes = [];
     private readonly List<Action<IServiceCollection>> _services = [];
     private readonly List<Action<IHostApplicationBuilder>> _hostConfigurations = [];
+    private readonly List<Action<IEndpointRouteBuilder>> _endpoints = [];
     private string[] _tenants = [];
     private string[] _cultures = ["en"];
     private bool _isMultiTenant = true;
@@ -167,6 +169,18 @@ public sealed class ModuleHostBuilder
         return this;
     }
 
+    /// <summary>Maps endpoints the app's <c>Program</c> maps and the module does not, e.g. the MCP endpoint of its
+    /// tools.</summary>
+    /// <param name="map">Maps them, after those of the modules.</param>
+    /// <returns>This builder.</returns>
+    public ModuleHostBuilder MapEndpoints(Action<IEndpointRouteBuilder> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        EnsureNotStarted();
+        _endpoints.Add(map);
+        return this;
+    }
+
     /// <summary>
     /// Builds and starts the host, so a module that cannot be composed fails here and not in the first test.
     /// </summary>
@@ -235,6 +249,8 @@ public sealed class ModuleHostBuilder
 
         try
         {
+            foreach (var map in _endpoints)
+                map(app);
             await app.StartAsync(cancellationToken).ConfigureAwait(false);
         }
         catch

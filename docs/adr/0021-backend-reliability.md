@@ -2,7 +2,7 @@
 
 Accepted · backend · 2026-12-10
 
-Amended 2026-12-24: one `SaveChanges` per use case is checked (#24)
+Amended 2026-12-24: one `SaveChanges` per use case is checked (#24); so are repeatable effects of message handlers and jobs, and the key on creates (#51)
 
 ## Context
 - Every hop can fail or repeat: HTTP clients retry, relays crash between send and mark, brokers redeliver, jobs rerun.
@@ -20,13 +20,14 @@ Amended 2026-12-24: one `SaveChanges` per use case is checked (#24)
 |Rule|Enforced by|Proven by|
 |-|-|-|
 |One `SaveChanges` per use case|MOD0405 (two saves on one path), `HandlersWriteThroughOneRepository()`; a created aggregate joins the save with `AddAggregate`|`SavingOncePerUseCase`, `HandlersAndRepositories`|
-|A repeated side effect at an external service has one effect: `MessageId` (or a key of the aggregate) as idempotency key where the provider supports it|Review|-|
+|A repeated side effect at an external service has one effect: `MessageId` (or a key of the aggregate) as idempotency key where the provider supports it|MOD0602 (a key that is new per run, a job without a deduplication key); review for keys made in an adapter|`RepeatingAnEffect`|
 |Outbox row in the caller's transaction; nothing sent before commit|`IOutbox` → `IOutboxStore.Append` (EF outbox)|`OutboxStoreContract`; EF outbox tests|
 |Marked sent only after the transport confirmed; crash ⇒ resend (at least once)|`OutboxRelay`|`RelayingTheOutbox`, `FlowingFromAggregateToSubscribers`|
 |Lease per batch: no double send in the happy path; lease expiry = takeover|`IOutboxStore.LeaseBatchAsync`|`OutboxStoreContract` (concurrent relays, takeover)|
 |Backoff per message: `min(max, base·factor^(n-1))·(1−jitter·rnd)`; dead letter after `MaxAttempts` with the last error|`OutboxRelay`, `OutboxRelayOptions` (validated on start)|`RelayingTheOutbox`, `RunningTheRelayInTheBackground`|
 |Commit nudges the relay; polling is the safety net|`IOutboxSignal` (stores call it after commit)|`RunningTheRelayInTheBackground`|
 |Consumer dedupes on `MessageId` per subscription; inbox row commits with the handler's save|`MessagePump` + `IInboxStore`|`InboxStoreContract`, `MessageTransportContract`, `PumpingAMessage`|
+|A create requires an `Idempotency-Key`|MOD0804|`WritingThroughAnEndpoint`|
 |HTTP `Idempotency-Key`: key + request hash + response stored in the same transaction; replay ⇒ same response; same key, other body ⇒ 422; in flight ⇒ 409|`Moderato.AspNetCore.Idempotency`|Its tests|
 |Outbound HTTP: `Microsoft.Extensions.Http.Resilience` (timeout, retry with backoff + jitter only for idempotent calls or with an idempotency key, circuit breaker); never Polly directly|`Moderato.Http`|Its tests|
 |Jobs are idempotent; retry policy in the abstraction|`Moderato.Jobs.Abstractions` (ADR-0020)|Jobs tests|

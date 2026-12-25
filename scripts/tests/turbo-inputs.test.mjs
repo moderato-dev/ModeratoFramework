@@ -29,3 +29,31 @@ for (const file of ['templates/app/turbo.json', 'samples/Ticketing/turbo.json'])
     assert.ok(JSON.parse(read(file.replace('turbo.json', 'src/e2e/areas.json'))).all.includes('languages.json'));
   });
 }
+
+// A package build compares its generated files (messages.gen.ts, api/generated, ui.gen.ts) with their source; a build that only runs before
+// packing finds an old file too late (#482).
+for (const file of ['turbo.json', 'templates/app/turbo.json', 'samples/Ticketing/turbo.json']) {
+  test(`${file}: lint builds the package itself, so an out-of-date generated file fails there`, () => {
+    const { tasks } = JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+    assert.deepEqual(tasks.lint.dependsOn, ['build']);
+  });
+}
+
+// Prettier reads .prettierignore only from the folder it runs in; its options apply from every folder (#482).
+for (const file of ['package.json', 'templates/app/package.json', 'samples/Ticketing/package.json']) {
+  test(`${file}: prettier leaves generated files to their generator, from every folder`, () => {
+    const text = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+    const { prettier } = JSON.parse(text.replace(/^\/\/#.*$/gm, ''));
+    assert.deepEqual(prettier.overrides, [
+      { files: ['**/*.gen.ts', '**/generated/**'], options: { requirePragma: true } },
+    ]);
+  });
+}
+
+// A repacked local package keeps its version: only the lock file shows that it changed (#482).
+for (const file of ['templates/app/turbo.json', 'samples/Ticketing/turbo.json']) {
+  test(`${file}: a new pack of a Moderato package rebuilds the frontend`, () => {
+    const { globalDependencies } = JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+    assert.ok(globalDependencies.includes('pnpm-lock.yaml'));
+  });
+}

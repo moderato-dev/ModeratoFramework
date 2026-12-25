@@ -71,6 +71,7 @@
     <Project Path="src/dotnet/Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Idempotency/Moderato.AspNetCore.Idempotency.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <Project Path="src/dotnet/Moderato.AspNetCore.Mcp/Moderato.AspNetCore.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Project Path="src/dotnet/Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
@@ -97,6 +98,7 @@
     <Project Path="tests/Moderato.AspNetCore.ETags.Tests/Moderato.AspNetCore.ETags.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Idempotency.Tests/Moderato.AspNetCore.Idempotency.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.Identity.Tests/Moderato.AspNetCore.Identity.Tests.csproj" />
+    <Project Path="tests/Moderato.AspNetCore.Mcp.Tests/Moderato.AspNetCore.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.MultiTenancy.Tests/Moderato.AspNetCore.MultiTenancy.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.OpenApi.Tests/Moderato.AspNetCore.OpenApi.Tests.csproj" />
     <Project Path="tests/Moderato.AspNetCore.ProblemDetails.Tests/Moderato.AspNetCore.ProblemDetails.Tests.csproj" />
@@ -124,6 +126,11 @@
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit.Tests/Moderato.Modules.Audit.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.KeyVault.Tests/Moderato.Modules.AuthorizationServer.KeyVault.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.KeyVault/Moderato.Modules.AuthorizationServer.KeyVault.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.Migrations/Moderato.Modules.AuthorizationServer.Migrations.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer.Tests/Moderato.Modules.AuthorizationServer.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/AuthorizationServer/Moderato.Modules.AuthorizationServer/Moderato.Modules.AuthorizationServer.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts.Tests/Moderato.Modules.Identity.Contracts.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
@@ -140,10 +147,12 @@
   <Folder Name="/Testing/">
     <Project Path="src/dotnet/Moderato.Testing.Architecture/Moderato.Testing.Architecture.csproj" />
     <Project Path="src/dotnet/Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <Project Path="src/dotnet/Moderato.Testing.Integration.Mcp/Moderato.Testing.Integration.Mcp.csproj" />
     <Project Path="src/dotnet/Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
     <Project Path="src/dotnet/Moderato.Testing/Moderato.Testing.csproj" />
     <Project Path="tests/Moderato.Testing.Architecture.Tests/Moderato.Testing.Architecture.Tests.csproj" />
     <Project Path="tests/Moderato.Testing.Integration.EntityFrameworkCore.Tests/Moderato.Testing.Integration.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="tests/Moderato.Testing.Integration.Mcp.Tests/Moderato.Testing.Integration.Mcp.Tests.csproj" />
     <Project Path="tests/Moderato.Testing.Integration.Tests/Moderato.Testing.Integration.Tests.csproj" />
     <Project Path="tests/Moderato.Testing.Tests/Moderato.Testing.Tests.csproj" />
   </Folder>

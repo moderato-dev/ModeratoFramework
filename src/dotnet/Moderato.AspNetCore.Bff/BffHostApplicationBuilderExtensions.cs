@@ -58,6 +58,11 @@ public static class BffHostApplicationBuilderExtensions
             provider.GetRequiredService<IDataProtectionProvider>(),
             provider.GetRequiredService<IOptions<BffOptions>>().Value,
             provider.GetRequiredService<TimeProvider>()));
+        services.TryAddSingleton(provider => new SignInFlowStore(
+            SessionCache(provider),
+            provider.GetRequiredService<IDataProtectionProvider>(),
+            provider.GetRequiredService<IOptions<BffOptions>>().Value,
+            provider.GetRequiredService<TimeProvider>()));
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<BffOptions>, BffSessionStoreValidator>(
                 provider => new BffSessionStoreValidator(provider, provider.GetRequiredService<IHostEnvironment>())));
@@ -69,8 +74,14 @@ public static class BffHostApplicationBuilderExtensions
                 tenancy) =>
         {
             ConfigureCookie(cookie, bff.Value);
-            cookie.Events.OnSignedIn = context =>
-                BffSecurityEvents.SignedInAsync(context.HttpContext, context.Principal!, tenancy.Value.ClaimType);
+            cookie.Events.OnSignedIn = async context =>
+            {
+                await RememberedUser.RememberAsync(context.HttpContext, context.Principal!);
+                await BffSecurityEvents.SignedInAsync(
+                    context.HttpContext,
+                    context.Principal!,
+                    tenancy.Value.ClaimType);
+            };
             cookie.SessionStore = store;
             cookie.CookieManager = new BffCookieManager();
         });
@@ -108,7 +119,7 @@ public static class BffHostApplicationBuilderExtensions
     }
 
     /// <summary>Adds the <c>local</c> sign-in scheme (ADR-0036): ASP.NET Core Identity accounts sign in at
-    /// <c>/bff/login?scheme=local</c>. Register Identity and its store first; Identity's own cookies are never used.
+    /// <c>/account</c>. Register Identity, its store and its token providers first; its own cookies are never used.
     /// Without <see cref="BffOptions.Authority"/> it is the only sign-in scheme.</summary>
     /// <typeparam name="TUser">The Identity user, e.g. the identity module's <c>IdentityModuleUser</c>.</typeparam>
     /// <param name="builder">The host builder, after <see cref="AddModeratoBff"/>.</param>
@@ -121,9 +132,9 @@ public static class BffHostApplicationBuilderExtensions
             BffDefaults.LocalScheme,
             "Local account",
             _ => { });
-        services.AddAntiforgery();
         services.TryAddSingleton<LocalSignInRateLimiter>();
         services.TryAddScoped<LocalSignIn, LocalSignIn<TUser>>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ISignInStep, ChangePasswordStep>());
         services.Configure<BffOptions>(bff =>
         {
             if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.LocalScheme))
@@ -161,14 +172,17 @@ public static class BffHostApplicationBuilderExtensions
             .Configure<IEnumerable<IConfigureOptions<BffOptions>>, IEnumerable<IPostConfigureOptions<BffOptions>>>(
             (authentication, setups, postConfigures) =>
             {
-                if (new OptionsFactory<BffOptions>(setups, postConfigures).Create(Options.DefaultName).HasOpenIdConnect)
+                var bff = new OptionsFactory<BffOptions>(setups, postConfigures).Create(Options.DefaultName);
+                if (bff.HasOpenIdConnect)
                     authentication.AddScheme<OpenIdConnectHandler>(
                         BffDefaults.OpenIdConnectScheme,
-                        OpenIdConnectDefaults.DisplayName);
+                        string.IsNullOrWhiteSpace(bff.AuthorityDisplayName)
+                            ? OpenIdConnectDefaults.DisplayName
+                            : bff.AuthorityDisplayName);
             });
     }
 
-    private static IDistributedCache SessionCache(IServiceProvider provider) =>
+    internal static IDistributedCache SessionCache(IServiceProvider provider) =>
         provider.GetKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey)
         ?? provider.GetRequiredService<InMemorySessionCache>().Cache;
 
@@ -308,6 +322,16 @@ public static class BffHostApplicationBuilderExtensions
                 context.Principal?.FindFirst(BffClaims.Subject)?.Value);
             context.Response.Redirect(
                 await SessionTenants.UrlInTenantAsync(context.HttpContext, tenant, BffDefaults.TenantSuspendedPath));
+            context.HandleResponse();
+        };
+        // The provider refused the user, or the user cancelled there.
+        oidc.Events.OnAccessDenied = async context =>
+        {
+            context.Response.Redirect(
+                await SessionTenants.UrlInTenantAsync(
+                    context.HttpContext,
+                    SessionTenants.RequestedIn(context.Properties),
+                    BffDefaults.SignInRefusedPath));
             context.HandleResponse();
         };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>

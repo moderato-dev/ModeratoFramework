@@ -12,6 +12,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Moderato.Layer.Testing" />
+    <PackageReference Include="Moderato.Testing.Integration.Mcp" />
     <ProjectReference Include="../../src/Ticketing.Host/Ticketing.Host.csproj" />
     <!-- The projects of every module, without the tests in its folder. -->
     <ProjectReference Include="../../src/*/*/*.csproj" Exclude="../../src/*/*Tests/*.csproj" />

@@ -55,6 +55,29 @@ describe('Choosing seats', () => {
     expect(post?.headers.get('Idempotency-Key')).toBeTruthy();
   });
 
+  it('sends the same attempt when Hold seats is pressed again after a lost answer', async () => {
+    const state = newState();
+    let isLost = false;
+    state.intercept = (request) => {
+      if (request.method === 'POST' && !isLost) {
+        isLost = true;
+        throw new TypeError('Failed to fetch');
+      }
+      return undefined;
+    };
+    const { backend, router } = await renderAt(path, state);
+    await userEvent.click(await seatBox('A1'));
+    await userEvent.click(screen.getByTestId('hold-seats'));
+    expect(await screen.findByTestId('hold-failed')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('hold-seats'));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/booking/orders/${orderId}`);
+    });
+    const [first, second] = backend.recorded.filter((r) => r.method === 'POST');
+    expect(first?.headers.get('Idempotency-Key')).toBeTruthy();
+    expect(second?.headers.get('Idempotency-Key')).toBe(first?.headers.get('Idempotency-Key'));
+  });
+
   it('keeps Hold seats disabled until a seat is chosen', async () => {
     await renderAt(path, newState());
     await seatBox('A1');

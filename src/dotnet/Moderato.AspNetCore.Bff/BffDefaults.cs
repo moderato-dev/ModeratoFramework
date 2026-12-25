@@ -37,16 +37,25 @@ public static class BffDefaults
     /// <summary>
     /// The local sign-in scheme (ASP.NET Core Identity accounts, ADR-0036), added by
     /// <see cref="BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn{TUser}"/>:
-    /// <c>/bff/login?scheme=local</c> redirects to the sign-in form at <see cref="LocalSignInPath"/>.
+    /// <c>/bff/login?scheme=local</c> redirects to <see cref="SignInPagePath"/>.
     /// </summary>
     public const string LocalScheme = "local";
 
     /// <summary>
-    /// The local sign-in form: <c>GET</c> serves it (with an antiforgery token), <c>POST</c> (form fields
-    /// <c>userName</c>, <c>password</c>, <c>returnUrl</c>, the token) checks the password and signs into the session
-    /// cookie.
+    /// The sign-in page of the web app (<c>@moderato-dev/account</c>, ADR-0069): <c>/bff/login</c> goes there when the
+    /// user has a choice or local accounts.
     /// </summary>
-    public const string LocalSignInPath = "/bff/login/local";
+    public const string SignInPagePath = "/account";
+
+    /// <summary>The page a refused sign-in ends on, in the same bundle as <see cref="SignInPagePath"/>.</summary>
+    public const string SignInRefusedPath = "/sign-in-refused";
+
+    /// <summary>
+    /// The steps of the sign-in page: <c>GET</c> tells the current one; every request needs <c>X-CSRF: 1</c>.
+    /// </summary>
+    public const string SignInStepsPath = "/bff" + SignInSegment;
+
+    internal const string SignInSegment = "/sign-in";
 
     /// <summary>
     /// The anti-forgery header every fetch of the shell carries, value <see cref="CsrfHeaderValue"/>.

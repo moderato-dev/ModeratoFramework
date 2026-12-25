@@ -43,7 +43,15 @@ public sealed class FollowingTheModuleConventions
     [Fact]
     public void EF_Core_maps_the_aggregates_without_row_classes() => Banking.AggregatesAreMappedDirectly();
 
-    // <snippet-hide> also QueriesKeepTheIsolationFilters, MigrationsAssemblyIsMarked, FoldersFollowTheAggregate, …
+    // <snippet-hide> the same for the isolation filters, migrations marker, folders, booleans and enums (table below)
+    [Fact]
+    public void A_use_case_that_is_only_in_the_app_has_no_tool_and_takes_no_access_token() =>
+        Banking.OnlyInAppUseCasesStayInTheApp();
+
+    [Fact]
+    public void A_tool_for_AI_clients_has_a_permission_one_use_case_and_a_page_for_a_list() =>
+        Banking.ToolsAreThinAdapters();
+
     [Fact]
     public void No_query_goes_past_the_tenant_and_unit_filter() => Banking.QueriesKeepTheIsolationFilters();
 
@@ -55,6 +63,9 @@ public sealed class FollowingTheModuleConventions
 
     [Fact]
     public void Booleans_read_as_questions() => Banking.BooleansUseVerbPrefix();
+
+    [Fact]
+    public void Enums_are_strings_on_the_wire() => Banking.EnumsAreStringsOnTheWire();
     // </snippet-hide>
 
     [Fact]

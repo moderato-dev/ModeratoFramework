@@ -75,7 +75,7 @@ public static partial class ModeratoMigrator
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(configure);
-        var migrator = new MigratorBuilder();
+        var migrator = new MigratorBuilder(configuration);
         configure(migrator);
 
         using var tenants = ConfiguredTenantIds.Use(configuration);

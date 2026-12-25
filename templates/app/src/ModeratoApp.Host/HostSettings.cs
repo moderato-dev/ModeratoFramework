@@ -11,7 +11,13 @@ public static class HostSettings
 #if (tenantDb)
     public const string TenantsConnectionStringName = "Tenants";
 #endif
+#if (aiClients)
+    public const string AuthorizationServerConnectionStringName = "AuthorizationServer";
+#endif
     public const string DefaultConnectionStringName = "Default";
+#if (aiClients)
+    public const string McpEndpoint = "/mcp";
+#endif
 
     public static string ConnectionString(IConfiguration configuration, string name)
     {

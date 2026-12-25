@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The authorization server's certificates from Azure Key Vault (ADR-0066): apart, so other apps carry no Azure SDK. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Azure.Security.KeyVault.Certificates" />
+    <ProjectReference Include="../Moderato.Modules.AuthorizationServer/Moderato.Modules.AuthorizationServer.csproj" />
+  </ItemGroup>
+</Project>

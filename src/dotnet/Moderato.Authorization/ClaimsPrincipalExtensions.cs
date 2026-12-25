@@ -27,6 +27,17 @@ public static class ClaimsPrincipalExtensions
         return user.Identities.Any(identity => identity.IsAuthenticated && identity.HasClaim(claimType, permission));
     }
 
+    /// <summary>Whether the calling application may use <paramref name="permission"/> at all
+    /// (<see cref="ModeratoClaimTypes.PermissionLimit"/>); always without a limit. For code that reads the rights of
+    /// the user from somewhere else than this principal: those rights count only within the limit.</summary>
+    public static bool IsWithinPermissionLimit(this ClaimsPrincipal user, string permission)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentException.ThrowIfNullOrWhiteSpace(permission);
+        return user.FindAll(ModeratoClaimTypes.PermissionLimit)
+            .All(limit => limit.Value.Split(' ').Contains(permission, StringComparer.Ordinal));
+    }
+
     /// <summary>The user ID of the signed-in <paramref name="user"/>: <see cref="ModeratoClaimTypes.CurrentUserId"/>
     /// (the configured user ID of <c>ICurrentUser.Principal</c>), else <see cref="ModeratoClaimTypes.UserId"/>, first
     /// match.</summary>

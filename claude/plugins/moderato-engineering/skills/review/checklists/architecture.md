@@ -18,10 +18,10 @@
 - [ ] Unique value: index in the migration and, by the same name, in the DbContext; the repository maps its violation to a domain error (`SaveErrors.OnUniqueIndex`), with a test of two creates at once.
 - [ ] Read stores: optional filters with `WhereIf` (MOD0404), stable order, `ToPagedResultAsync(query, projection, ct)`; no hand-rolled count/skip/take (MOD0402).
 - [ ] Integrations behind a domain port; adapter in its own project.
-- [ ] Tenant, trace context, audit scope handled by infrastructure.
+- [ ] Tenant, trace context, audit scope handled by infrastructure; a suppressed MOD0803 (`.Audited`) or MOD0804 (`.RequireIdempotencyKey`) has a true reason.
 - [ ] App with units: every entity `IsOwnedBy<TUnit>()` or `IsSharedAcrossUnits()` with a reason; higher units stored only when lists need them. Links, messages and rows hold the `UnitId`, never the slug; units change only through `IUnits`.
 - [ ] Events past tense; integration events versioned (`<module>.<kebab>.v<n>`) and registered in `AddMessaging`; commands imperative.
-- [ ] One `SaveChanges` per use case (MOD0405, `HandlersWriteThroughOneRepository`); a call to an external service passes an idempotency key where the provider supports it (`MessageId`, or a key of the aggregate); subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
+- [ ] One `SaveChanges` per use case (MOD0405, `HandlersWriteThroughOneRepository`); a call to an external service passes an idempotency key where the provider supports it (`MessageId`, or a key of the aggregate; a new key per run: MOD0602); subscribers and jobs idempotent; jobs scheduled from a subscriber, not from the use case.
 - [ ] Long-running process: the option fits the decision guide (`long-running-processes.md`, ADR-0041); every wait on something outside the app has a deadline; a refusal is answered with an event, not dead-lettered; a repeated or late answer changes nothing or is compensated.
 - [ ] Web host `Program.cs`: `AddModeratoDefaults` + one line per capability + `app.UseModerato()`; no hand-written pipeline, no runtime BFF/bearer switch (ejected only with a reason, from the list in `Moderato.Hosting.md`; ADR-0051)
 - [ ] Messaging transport and job adapter chosen in code in the host (`AppModules.cs`): in-process/in-memory in Development and Testing, the production adapter elsewhere; no `Host:*` adapter key; the host references only the adapter packages it uses. Every database registration passes `fallbackName: "Default"`, as the Migrator falls back (`configuration-keys.test.mjs`).

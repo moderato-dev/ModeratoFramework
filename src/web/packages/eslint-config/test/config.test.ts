@@ -76,6 +76,30 @@ describe('a feature package', () => {
   });
 });
 
+describe('the sign-in pages', () => {
+  it.each([
+    ['account', 'src/start.tsx', '@moderato-dev/shell'],
+    ['account', 'src/start.tsx', '@moderato-dev/api'],
+    ['account', 'src/start.tsx', '@acme/features-customers'],
+    ['app', 'account/main.tsx', '@moderato-dev/shell'],
+    ['app', 'account/main.tsx', '@acme/features-customers'],
+    ['app', 'account/main.tsx', '../src/router.js'],
+  ] as const)('as %s: %s may not import %s', async (role, file, source) => {
+    const rules = await lint(role, 'features-accounts', file, `import '${source}';\n`);
+    expect(rules).toContain('no-restricted-imports');
+  });
+
+  it('are the only files of an app with that rule', async () => {
+    const rules = await lint(
+      'app',
+      'features-accounts',
+      'src/main.tsx',
+      "import '@moderato-dev/shell';\n",
+    );
+    expect(rules).not.toContain('no-restricted-imports');
+  });
+});
+
 describe('a UI adapter package', () => {
   it.each([
     ['@tanstack/react-query', "export { useQuery } from '@tanstack/react-query';\n"],
