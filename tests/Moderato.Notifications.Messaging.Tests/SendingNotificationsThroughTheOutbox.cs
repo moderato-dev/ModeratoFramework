@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Messaging;
 using Moderato.Contracts;
 using Moderato.Messaging.Abstractions;
 using Moderato.Notifications.Abstractions;
@@ -13,22 +15,24 @@ public sealed class SendingNotificationsThroughTheOutbox
     [Fact]
     public async Task A_queued_notification_waits_in_the_outbox_and_reaches_the_channels_after_the_handler_ran()
     {
-        var outbox = new RecordingOutbox();
+        var store = new RecordingStore();
         var inbox = new RecordingChannel();
-        await using var provider = Build(outbox, inbox);
+        await using var provider = Build(store, inbox);
         await using var scope = provider.CreateAsyncScope();
 
         scope.ServiceProvider.GetRequiredKeyedService<INotifications>(Module)
             .To("u1").Send(new TicketAssigned("T-1")).Queue();
 
         Assert.Empty(inbox.Sent);
-        var published = Assert.IsAssignableFrom<NotificationQueuedIntegrationEvent>(Assert.Single(outbox.Published));
-        Assert.Equal("u1", outbox.PartitionKeys.Single());
+        var stored = Assert.Single(store.Appended);
+        Assert.Equal(NotificationQueuedIntegrationEvent.MessageTypeOf(Module), stored.Type);
+        Assert.Equal("u1", stored.PartitionKey);
 
-        var dispatcher = scope.ServiceProvider.GetRequiredService<NotificationDispatcher>();
-        var handler = new DispatchQueuedNotification(dispatcher);
+        var integrationEvent = JsonSerializer.Deserialize<NotificationQueuedIntegrationEvent>(
+            stored.Body.Span, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var handler = scope.ServiceProvider.GetRequiredService<DispatchQueuedNotification>();
         var outcome = await handler.HandleAsync(
-            published, new(Guid.NewGuid(), "x", "x", Now, 1), CancellationToken.None);
+            integrationEvent, new(Guid.NewGuid(), "x", "x", Now, 1), CancellationToken.None);
 
         Assert.Equal(MessageOutcome.Handled, outcome);
         Assert.Equal("tickets.assigned", Assert.Single(inbox.Sent).TypeKey);
@@ -38,7 +42,7 @@ public sealed class SendingNotificationsThroughTheOutbox
     public void The_wire_name_of_the_notifications_of_a_module_names_the_module() =>
         Assert.Equal("tickets.notification-queued.v1", NotificationQueuedIntegrationEvent.MessageTypeOf(Module));
 
-    private static ServiceProvider Build(RecordingOutbox outbox, RecordingChannel inbox)
+    private static ServiceProvider Build(RecordingStore store, RecordingChannel inbox)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -49,8 +53,10 @@ public sealed class SendingNotificationsThroughTheOutbox
         services.AddSingleton<INotificationPreferenceStore, NoPreferences>();
         services.AddSingleton<INotificationDigestStore, NoDigests>();
         services.AddSingleton<INotificationChannel>(inbox);
-        services.AddKeyedSingleton<IOutbox>(Module, outbox);
-        NotificationsMessaging.AddKeyedNotifications<SendingNotificationsThroughTheOutbox>(services, Module);
+        services.AddKeyedSingleton<IOutboxStore>(Module, store);
+        services.AddMessaging(Module, m => m.UseNotifications<SendingNotificationsThroughTheOutbox>());
+        services.AddMessaging("notifications", m => m.SubscribesAs<NotificationQueuedIntegrationEvent, DispatchQueuedNotification>(
+            NotificationQueuedIntegrationEvent.MessageTypeOf(Module)));
         return services.BuildServiceProvider();
     }
 
@@ -59,18 +65,25 @@ public sealed class SendingNotificationsThroughTheOutbox
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
-    private sealed class RecordingOutbox : IOutbox
+    private sealed class RecordingStore : IOutboxStore
     {
-        public List<IIntegrationEvent> Published { get; } = [];
+        public List<MessageEnvelope> Appended { get; } = [];
 
-        public List<string?> PartitionKeys { get; } = [];
+        public void Append(MessageEnvelope envelope) => Appended.Add(envelope);
 
-        public void Publish<TEvent>(TEvent integrationEvent, string? partitionKey)
-            where TEvent : class, IIntegrationEvent
-        {
-            Published.Add(integrationEvent);
-            PartitionKeys.Add(partitionKey);
-        }
+        public Task<IReadOnlyList<OutboxMessage>> LeaseBatchAsync(int maxCount, TimeSpan leaseDuration, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task MarkSentAsync(IReadOnlyCollection<Guid> messageIds, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task MarkFailedAsync(Guid messageId, string lastError, DateTimeOffset? retryAt, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task PostponeAsync(IReadOnlyCollection<Guid> messageIds, DateTimeOffset until, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<OutboxBacklog> GetBacklogAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class RecordingChannel : INotificationChannel

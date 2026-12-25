@@ -171,10 +171,12 @@ internal sealed class RecordingDigestSender : INotificationDigestSender
 
     public string? FailFor { get; set; }
 
+    public bool TimeOut { get; set; }
+
     public Task SendAsync(NotificationDigest digest, CancellationToken cancellationToken)
     {
         if (digest.UserId == FailFor)
-            throw new InvalidOperationException("mail server down");
+            throw TimeOut ? new TaskCanceledException("http timeout") : new InvalidOperationException("mail server down");
 
         Sent.Add(digest);
         return Task.CompletedTask;

@@ -146,12 +146,19 @@ public sealed class SummaryMailsAndLinks
             h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance);
         await runner.RunAsync(Harness.Now, CancellationToken.None);
 
-        Assert.Equal([a, b], sender.Sent.Select(d => d.TenantId).Order());
+        Assert.Equal(new Guid?[] { a, b }.Order(), sender.Sent.Select(d => d.TenantId).Order());
         Assert.All(sender.Sent, d => Assert.Single(d.Groups.Single()));
     }
 
     [Fact]
-    public async Task A_failing_summary_does_not_stop_the_others_and_its_items_stay()
+    public async Task A_failing_summary_does_not_stop_the_others_and_its_items_stay() =>
+        await FailingSummaryLeavesTheOthers(timeOut: false);
+
+    [Fact]
+    public async Task A_summary_that_times_out_does_not_stop_the_others_either() =>
+        await FailingSummaryLeavesTheOthers(timeOut: true);
+
+    private static async Task FailingSummaryLeavesTheOthers(bool timeOut)
     {
         var h = new Harness();
         h.Users.Known["u2"] = new("nl", "Europe/Brussels");
@@ -163,7 +170,7 @@ public sealed class SummaryMailsAndLinks
             await h.Dispatcher.DispatchAsync(queued, CancellationToken.None);
         }
 
-        var sender = new RecordingDigestSender { FailFor = "u1" };
+        var sender = new RecordingDigestSender { FailFor = "u1", TimeOut = timeOut };
         var runner = new NotificationDigestRunner(
             h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance);
         var count = await runner.RunAsync(Harness.Now, CancellationToken.None);
@@ -184,7 +191,7 @@ public sealed class SummaryMailsAndLinks
         Assert.True(await h.Links.UnsubscribeAsync(token!, CancellationToken.None));
 
         var saved = Assert.Single(h.Preferences.Saved);
-        Assert.Equal(("u1", tenant, "tickets.assigned"), saved.Key with { User = "u1" });
+        Assert.Equal(("auth0|123", tenant, "tickets.assigned"), saved.Key);
         Assert.Equal(NotificationFrequency.Off, saved.Value.MailFrequency);
     }
 

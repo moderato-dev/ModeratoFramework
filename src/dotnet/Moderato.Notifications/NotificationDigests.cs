@@ -60,7 +60,7 @@ public sealed partial class NotificationDigestRunner(
                         },
                         cancellationToken);
                 }
-                catch (Exception exception) when (exception is not OperationCanceledException)
+                catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
                 {
                     LogDigestFailed(exception, perUser.Key.UserId);
                     continue;
