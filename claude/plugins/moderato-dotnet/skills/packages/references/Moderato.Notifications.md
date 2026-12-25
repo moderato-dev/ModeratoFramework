@@ -5,7 +5,7 @@ Sending notifications (ADR-0071): the registry of types, the route per user, dis
 ## Install
 1. `<PackageReference Include="Moderato.Notifications" />`
 2. `services.AddModeratoNotifications()` and `services.AddNotificationType<T>()` per type (a wrong declaration fails at start, checked by a hosted service).
-3. The app adds: `INotificationChannel`s, `INotificationUsers`, `INotificationPreferenceStore`, `INotificationTranslator`, and for summaries `INotificationDigestStore` + `INotificationDigestSender`; for links `INotificationLinkSigner`.
+3. The app adds: `INotificationChannel`s, `INotificationUsers`, `INotificationPreferenceStore`, `INotificationTranslator`, for summaries `INotificationDigestStore` (the mail channel brings the `INotificationDigestSender`), for direct links `INotificationLinkSigner`. An app with only the inbox needs neither; with the mail channel the start fails without a digest store when a type has a summary choice, and without a signer when a mail type has a `CanRunDirectly` action.
 
 ## Use
 |Type|What|

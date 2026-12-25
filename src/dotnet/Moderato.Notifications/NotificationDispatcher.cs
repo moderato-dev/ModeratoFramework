@@ -10,8 +10,8 @@ public sealed partial class NotificationDispatcher(
     INotificationUsers users,
     INotificationTranslator translator,
     IEnumerable<INotificationChannel> channels,
-    INotificationDigestStore digests,
-    ILogger<NotificationDispatcher> logger
+    ILogger<NotificationDispatcher> logger,
+    INotificationDigestStore? digests = null
 )
 {
     private readonly Dictionary<string, INotificationChannel> _channels =
@@ -41,8 +41,12 @@ public sealed partial class NotificationDispatcher(
         foreach (var key in route.Channels)
         {
             var delivery = Translate(notification, type, model, key, language);
-            if (key == NotificationChannels.Mail && route.MailFrequency.IsSummary)
+            if (key == NotificationChannels.Mail && route.MailFrequency.IsSummary
+                && (digests is not null || _channels.ContainsKey(key)))
             {
+                if (digests is null)
+                    throw new InvalidOperationException(MissingNotificationPart.DigestStore(type.Key));
+
                 await digests.AddAsync(new DigestItem(delivery, route.MailFrequency), cancellationToken);
                 sent.Add(key);
                 continue;

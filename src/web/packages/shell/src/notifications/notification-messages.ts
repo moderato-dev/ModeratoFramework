@@ -15,6 +15,11 @@ export interface NotificationMessages {
   pushEnable: string;
   pushOn: string;
   pushDenied: string;
+  openItem: string;
+  confirm: string;
+  cancel: string;
+  /** Asked before an action that cannot run directly. */
+  confirmAction: (action: string) => string;
   /** The accessible name of the bell with the unread count. */
   bell: (count: number) => string;
 }
@@ -33,6 +38,9 @@ const keys = [
   'pushEnable',
   'pushOn',
   'pushDenied',
+  'openItem',
+  'confirm',
+  'cancel',
 ] as const;
 
 export function notificationMessages(
@@ -42,5 +50,9 @@ export function notificationMessages(
     (typeof keys)[number],
     string
   >;
-  return { ...texts, bell: (count) => text('notifications.bell', { count: String(count) }) };
+  return {
+    ...texts,
+    bell: (count) => text('notifications.bell', { count: String(count) }),
+    confirmAction: (action) => text('notifications.confirmAction', { action }),
+  };
 }
