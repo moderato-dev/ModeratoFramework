@@ -109,9 +109,8 @@ public sealed class RepeatedEffectAnalyzer : DiagnosticAnalyzer
                 ? ProblemOfOptions(options.Value, ImmutableHashSet.Create<ILocalSymbol>(SymbolEqualityComparer.Default))
                 : NoDeduplicationKey;
 
-        // Options from elsewhere (a parameter, a method) count as options with a key. A new key in Deduplicate(...) is
-        // reported there. A local is not followed again inside itself: code that does not compile can
-        // have a local that reads itself.
+        // Options from elsewhere (a parameter, a method) count as having a key; Deduplicate(...) reports a new one.
+        // A local is not followed inside itself: code that does not compile can have one that reads itself.
         private string? ProblemOfOptions(IOperation? options, ImmutableHashSet<ILocalSymbol> followed) => options switch
         {
             IConversionOperation conversion => ProblemOfOptions(conversion.Operand, followed),
