@@ -7,8 +7,14 @@
 
 export * from './assignRoleParams.js';
 export * from './defaultRolePreviewResponse.js';
+export * from './headListUserSessionsParams.js';
+export * from './httpValidationProblemDetails.js';
+export * from './httpValidationProblemDetailsErrors.js';
+export * from './httpValidationProblemDetailsParameters.js';
+export * from './listUserSessionsParams.js';
 export * from './makeRoleDefaultRequest.js';
 export * from './pagedResultOfUserListItem.js';
+export * from './pagedResultOfUserSessionItem.js';
 export * from './permissionItem.js';
 export * from './permissionListResponse.js';
 export * from './problemDetails.js';
@@ -19,4 +25,5 @@ export * from './roleResponse.js';
 export * from './userListItem.js';
 export * from './userRoleItem.js';
 export * from './userRolesResponse.js';
+export * from './userSessionItem.js';
 export * from './usersQuery.js';
