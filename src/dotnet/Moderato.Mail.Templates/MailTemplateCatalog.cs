@@ -76,6 +76,14 @@ public sealed class MailTemplateCatalog
         }),
     ];
 
+    /// <summary>The text of a Markdown mail as the app wrote it.</summary>
+    /// <param name="mailType">The name of the mail type.</param>
+    /// <param name="language">The language.</param>
+    /// <exception cref="InvalidOperationException">Not a registered Markdown mail, or it needs a
+    /// <see cref="IMailTemplate{TSelf}.Sample"/>.</exception>
+    public MarkdownMailText Original(string mailType, string language) =>
+        ((IMarkdownMail)MailSamples.Of(_templates.Markdown(mailType))).Text(language);
+
     internal static IReadOnlyList<MailModelField> FieldsOf(Type model) =>
         [.. MembersOf(model, 0).Where(field => field.Name != MailSandbox.CamelCase(nameof(IMailTemplate.Language)))];
 
@@ -114,4 +122,12 @@ public sealed class MailTemplateCatalog
             _ => type.Name,
         };
     }
+}
+
+internal static class MarkdownMails
+{
+    public static MailTemplateRegistration Markdown(this MailTemplates templates, string mailType) =>
+        templates.Find(mailType) is { } registration && typeof(IMarkdownMail).IsAssignableFrom(registration.Type)
+            ? registration
+            : throw new InvalidOperationException($"'{mailType}' is not a registered Markdown mail.");
 }

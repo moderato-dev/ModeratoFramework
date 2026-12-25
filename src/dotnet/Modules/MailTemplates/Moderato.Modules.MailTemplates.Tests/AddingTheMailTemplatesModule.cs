@@ -39,6 +39,17 @@ public sealed class AddingTheMailTemplatesModule
         Assert.Contains("shop.invoice, shop.security-notice", refused, StringComparison.Ordinal);
     }
 
+    // The build starts the host without settings to write the OpenAPI document (ADR-0030).
+    [Fact]
+    public async Task The_app_starts_without_the_connection_string_of_the_module()
+    {
+        await using var app = await ShopApp.StartAsync(
+            "Server=none",
+            texts => texts.UseSqlServerConnectionString("Nowhere").OthersEditableBy(MailTextEditors.PlatformAdmin));
+
+        Assert.NotNull(app.Services);
+    }
+
     [Fact]
     public async Task An_app_without_tenants_has_no_tenant_admin_who_changes_a_mail()
     {

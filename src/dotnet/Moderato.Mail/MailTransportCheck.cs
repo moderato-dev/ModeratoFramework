@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,10 @@ internal sealed class MailTransportCheck(
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        // The build starts the host only to write the OpenAPI document: a provider reads settings that are not there.
+        if (Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+            return Task.CompletedTask;
+
         var transport = services.GetService<IMailTransport>();
         if (transport is null)
         {

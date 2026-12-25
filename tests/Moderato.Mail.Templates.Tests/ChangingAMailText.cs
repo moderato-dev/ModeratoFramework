@@ -17,11 +17,10 @@ public sealed class ChangingAMailText
     public void The_original_text_is_the_one_in_code_in_the_asked_language()
     {
         using var provider = Provider();
-        using var scope = provider.CreateScope();
-        var editing = scope.ServiceProvider.GetRequiredService<MailTextEditing>();
+        var catalog = provider.GetRequiredService<MailTemplateCatalog>();
 
-        Assert.Equal("Bestelling {{ number }}", editing.Original(Order, "nl").Subject);
-        Assert.Equal("Order {{ number }}", editing.Original(Order, "en").Subject);
+        Assert.Equal("Bestelling {{ number }}", catalog.Original(Order, "nl").Subject);
+        Assert.Equal("Order {{ number }}", catalog.Original(Order, "en").Subject);
     }
 
     [Fact]
@@ -61,8 +60,10 @@ public sealed class ChangingAMailText
         using var scope = provider.CreateScope();
         var editing = scope.ServiceProvider.GetRequiredService<MailTextEditing>();
 
+        var original = provider.GetRequiredService<MailTemplateCatalog>().Original("sales.strict", "en");
+
         var mail = await editing.PreviewAsync(
-            "sales.strict", editing.Original("sales.strict", "en"), "en", new("user", "1", "a@app.test"), null, Token);
+            "sales.strict", original, "en", new("user", "1", "a@app.test"), null, Token);
 
         Assert.Equal("Code AB-12", mail.Subject);
     }
@@ -72,6 +73,10 @@ public sealed class ChangingAMailText
     [InlineData("{% for line in lines %}{{ forloop.index }} {{ line.name | upcase }}{% endfor %}")]
     [InlineData("{% if lines.size > 1 %}{{ lines.first.name }}{% else %}{{ lines[0].name }}{% endif %}")]
     [InlineData("See <https://example.com> and 1 < 2")]
+    [InlineData("[a]({{ links.account }}) [b]({{links.account}}) [c]({{ app.url }}/orders)")]
+    [InlineData("[d](https://a.test/{{number}}?x=1) [e](/account)")]
+    [InlineData("[a](mailto:{{number}}@a.test) [b](tel:+3212345678)")]
+    [InlineData("[a]({% if number %}https://a.test{% endif %})")]
     public void A_text_with_the_fields_of_the_mail_has_no_problems(string body) => Assert.Empty(Check(body));
 
     [Theory]
@@ -85,6 +90,11 @@ public sealed class ChangingAMailText
     [InlineData(FourLoops, MailTextProblemKind.NotAllowed, "for (4x)")]
     [InlineData("Hello <b>you</b>", MailTextProblemKind.Html, "<b>")]
     [InlineData("<div>\nHello\n</div>", MailTextProblemKind.Html, "<div>")]
+    [InlineData("[x](javascript:alert(1))", MailTextProblemKind.Link, "javascript:alert(1)")]
+    [InlineData("[x](javascript:{{ number }})", MailTextProblemKind.Link, "javascript:{{ }}")]
+    [InlineData("[x][1]\n\n[1]: data:text/html,hi", MailTextProblemKind.Link, "data:text/html,hi")]
+    [InlineData("<file:///etc/hosts>", MailTextProblemKind.Link, "file:///etc/hosts")]
+    [InlineData("::: button\n[x](shop.test/orders)\n:::", MailTextProblemKind.Link, "shop.test/orders")]
     [InlineData(" ", MailTextProblemKind.Empty, "")]
     public void A_text_that_cannot_be_used_says_why(string body, MailTextProblemKind kind, string name) =>
         Assert.Equal([new MailTextProblem(kind, IsInSubject: false, name)], Check(body));

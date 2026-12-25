@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Fluid;
 using Fluid.Ast;
 using Markdig;
@@ -31,6 +32,13 @@ internal static class MailTextCheck
         .UseCustomContainers()
         .Build();
 
+    // Stands for a value in an address. An address that starts with one is checked when the mail is sent.
+    private const string Value = "mail-field";
+
+    private static readonly Regex Outputs = new(@"\{\{.*?\}\}", RegexOptions.NonBacktracking | RegexOptions.Singleline);
+
+    private static readonly Regex TagParts = new(@"\{%.*?%\}", RegexOptions.NonBacktracking | RegexOptions.Singleline);
+
     public static IEnumerable<MailTextProblem> Of(string text, bool isSubject, IReadOnlyList<MailModelField> fields)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -41,7 +49,7 @@ internal static class MailTextCheck
 
         var visitor = new Visitor(isSubject, fields);
         visitor.VisitTemplate(template);
-        return visitor.Problems.Concat(isSubject ? [] : Html(text)).Distinct();
+        return visitor.Problems.Concat(isSubject ? [] : Html(text).Concat(Links(text))).Distinct();
     }
 
     private static IEnumerable<MailTextProblem> Html(string text)
@@ -59,6 +67,23 @@ internal static class MailTextCheck
         var tags = document.Descendants<HtmlInline>().Select(html => html.Tag)
             .Concat(document.Descendants<HtmlBlock>().Select(html => html.Lines.Lines[0].ToString().Trim()));
         return tags.Take(1).Select(tag => new MailTextProblem(MailTextProblemKind.Html, false, tag));
+    }
+
+    private static IEnumerable<MailTextProblem> Links(string text)
+    {
+        var written = TagParts.Replace(Outputs.Replace(text, Value), "");
+        try
+        {
+            return MailMarkdown.RefusedLinks(MailMarkdown.Render(written, WithHtml).Document)
+                .Where(url => !url.StartsWith(Value, StringComparison.Ordinal))
+                .Take(1)
+                .Select(url => new MailTextProblem(
+                    MailTextProblemKind.Link, false, url.Replace(Value, "{{ }}", StringComparison.Ordinal)));
+        }
+        catch (MailTextException exception)
+        {
+            return [exception.Problem];
+        }
     }
 
     private static FluidParser CreateParser()

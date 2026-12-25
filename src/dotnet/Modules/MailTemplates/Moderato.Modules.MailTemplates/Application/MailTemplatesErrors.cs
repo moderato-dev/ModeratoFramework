@@ -19,6 +19,7 @@ internal sealed record InvalidMailTextError(MailTextProblem Problem) : InvalidEr
         MailTextProblemKind.NotAllowed => "mail-templates.text-not-allowed",
         MailTextProblemKind.Html => "mail-templates.text-html",
         MailTextProblemKind.TooLong => "mail-templates.text-too-long",
+        MailTextProblemKind.Link => "mail-templates.text-link",
         _ => "mail-templates.text-syntax",
     };
 }

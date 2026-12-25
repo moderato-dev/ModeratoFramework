@@ -4,8 +4,7 @@ using Moderato.MultiTenancy.Abstractions;
 
 namespace Moderato.Mail.Templates;
 
-/// <summary>For an editor of mail texts: the original text, the check of a changed one and its preview with sample
-/// data.</summary>
+/// <summary>For an editor of mail texts: the check of a changed text and its preview with sample data.</summary>
 public sealed class MailTextEditing
 {
     private readonly MailTemplates _templates;
@@ -31,14 +30,6 @@ public sealed class MailTextEditing
         _tenantLinks = tenantLinks;
     }
 
-    /// <summary>The text of a Markdown mail as the app wrote it.</summary>
-    /// <param name="mailType">The name of the mail type.</param>
-    /// <param name="language">The language.</param>
-    /// <exception cref="InvalidOperationException">Not a registered Markdown mail, or it needs a
-    /// <see cref="IMailTemplate{TSelf}.Sample"/>.</exception>
-    public MarkdownMailText Original(string mailType, string language) =>
-        ((IMarkdownMail)MailSamples.Of(Markdown(mailType))).Text(language);
-
     /// <summary>Checks a changed text: syntax, known fields, no HTML, nothing an admin may not use.</summary>
     /// <param name="mailType">The name of the mail type.</param>
     /// <param name="text">The changed text.</param>
@@ -47,7 +38,7 @@ public sealed class MailTextEditing
     public IReadOnlyList<MailTextProblem> Check(string mailType, MarkdownMailText text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return Check(Markdown(mailType).Type, text);
+        return Check(_templates.Markdown(mailType).Type, text);
     }
 
     /// <summary>Writes the mail with sample data, as it would be sent, without sending it. The text has no problems
@@ -65,7 +56,7 @@ public sealed class MailTextEditing
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(recipient);
-        var registration = Markdown(mailType);
+        var registration = _templates.Markdown(mailType);
         var context = await MailContexts.CreateAsync(
             new MailContextRequest(
                 recipient,
@@ -92,9 +83,4 @@ public sealed class MailTextEditing
             .. MailTextCheck.Of(text.Body, isSubject: false, fields),
         ];
     }
-
-    private MailTemplateRegistration Markdown(string mailType) =>
-        _templates.Find(mailType) is { } registration && typeof(IMarkdownMail).IsAssignableFrom(registration.Type)
-            ? registration
-            : throw new InvalidOperationException($"'{mailType}' is not a registered Markdown mail.");
 }

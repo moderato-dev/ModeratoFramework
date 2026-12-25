@@ -12,6 +12,7 @@ internal sealed class ReadMailTexts(
     EditableMails mails,
     IMailTextStore store,
     IMailTextSource source,
+    MailTemplateCatalog catalog,
     MailTextEditing editing,
     IStringLocalizerFactory localizers,
     IServiceProvider services
@@ -50,7 +51,7 @@ internal sealed class ReadMailTexts(
             return new MailTextNotFoundError(mailType, language);
 
         var stored = await store.CurrentAsync(scope.TenantId, mailType, language, ct);
-        var original = editing.Original(mailType, language);
+        var original = catalog.Original(mailType, language);
         var inUse = ((ChangedMailTexts)source).InUse(stored, mailType);
         var text = inUse?.ToText() ?? original;
         return new MailTextResponse

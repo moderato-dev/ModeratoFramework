@@ -13,6 +13,8 @@
   "@mail-templates.text-not-allowed": { "description": "InvalidMailTextError; name: a filter or range." },
   "mail-templates.text-html": "Use Markdown, not HTML: {name}",
   "@mail-templates.text-html": { "description": "InvalidMailTextError; name: the HTML tag." },
+  "mail-templates.text-link": "The link “{name}” does not work in a mail. Start it with https://, http://, mailto: or tel:.",
+  "@mail-templates.text-link": { "description": "InvalidMailTextError; name: the address as written." },
   "mail-templates.text-syntax": "A placeholder or tag is not complete: {name}",
   "@mail-templates.text-syntax": { "description": "InvalidMailTextError; name: the message of the template parser, English." },
   "mail-templates.text-too-long": "The mail becomes too long with this text. Use fewer or shorter repeated parts.",
