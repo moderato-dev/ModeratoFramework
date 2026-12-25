@@ -21,6 +21,7 @@
   "audit.accounts.settings-changed": "Instellingen van een rekening gewijzigd",
   "audit.accounts.deposited": "{amount, number} EUR gestort",
   "audit.accounts.withdrawn": "{amount, number} EUR opgenomen",
+  "audit.accounts.viewed": "Rekening bekeken",
   "audit.accounts.closed": "Rekening afgesloten",
   "audit.accounts.welcome-bonus-paid": "Welkomstbonus uitbetaald",
   "audit.account-limits.changed": "Rekeninglimieten gewijzigd",

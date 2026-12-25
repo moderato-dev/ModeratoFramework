@@ -25,6 +25,8 @@ internal sealed class TestApp : IAsyncDisposable
 
     public HttpClient Client { get; }
 
+    public IAuditPolicy Policy => _app.Services.GetRequiredService<IAuditPolicy>();
+
     public RecordingScopes Scopes { get; }
 
     public IEnumerable<Endpoint> Endpoints =>

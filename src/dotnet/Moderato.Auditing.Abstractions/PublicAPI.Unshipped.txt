@@ -54,3 +54,4 @@ const Moderato.Auditing.Abstractions.SecurityEventKeys.SignedOutEverywhere = "au
 const Moderato.Auditing.Abstractions.SecurityEventKeys.TenantResumed = "audit.security.tenant-resumed" -> string!
 const Moderato.Auditing.Abstractions.SecurityEventKeys.PasswordChanged = "audit.security.password-changed" -> string!
 const Moderato.Auditing.Abstractions.SecurityEventKeys.SessionsEnded = "audit.security.sessions-ended" -> string!
+Moderato.Auditing.Abstractions.IAuditRecorder.RecordCurrentScopeAndSaveAsync(string! entityType, string? entityId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

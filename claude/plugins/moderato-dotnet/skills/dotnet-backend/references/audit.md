@@ -2,7 +2,7 @@
 
 ## Scope
 - Always: created/changed by and when, per aggregate (`HasAuditColumns()`).
-- Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`).
+- Full field history only where the domain needs it. Reads of sensitive data: configurable (`AuditedRead`), fail-closed: one record per action (ids shown, who, application, channel) is stored before the data is returned; if that fails, the read fails. A convention test finds endpoints that return such an entity without it (`AuditedReadConvention`).
 
 ## Audit scopes
 1. Scope = business action: key + typed parameters (`audit.accounts.opened`, `{accountName}`); declarative `.Audited(key, lambda)` on the endpoint ([api.md](api.md#audit), MOD0803) or `IAuditScopeFactory.Begin(...)` in a handler; ambient (AsyncLocal).

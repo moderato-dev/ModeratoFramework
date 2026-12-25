@@ -53,7 +53,7 @@ using var action = scopes.Begin("audit.customers.registered", new Dictionary<str
 |Case|Result|
 |-|-|
 |Registered row added / changed / deleted|One record: `created` (non-null values) / `changed` (changed fields, old → new) / `deleted` (last non-null values)|
-|Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: add them with `IAuditRecorder.RecordAndSaveAsync(..., AuditCategory.Read)`|
+|Level `Off` · `Basic` · `Full`/`Reads`|Nothing · who/when/what, no fields · with field changes. Reads are not seen by EF: `.AuditedRead(...)` on the endpoint stores one fail-closed record per action ([audit](../../dotnet-backend/references/audit.md)); elsewhere `IAuditRecorder.RecordCurrentScopeAndSaveAsync(...)`|
 |Field `ValueExcluded` · `Ignored`|Field name only, never a value · not recorded; a save changing only ignored fields records nothing|
 |Never fields|Keys (they are the entity ID), concurrency tokens, computed columns, discriminator, audit columns, the tenant column of a tenant-owned row|
 |Values|Enums by name; converted values (strongly typed IDs) by stored value; field key = camelCase property name; an owned value (`OwnsOne`) is part of its owner's record: `<navigation><Property>` (`Buyer.Email` → `buyerEmail`), also when replaced by a new instance.|

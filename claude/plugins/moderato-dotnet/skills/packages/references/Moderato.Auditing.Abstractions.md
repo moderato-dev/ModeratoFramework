@@ -25,7 +25,7 @@ audit.Record("audit.statements.exported", new Dictionary<string, AuditValue> { [
 |-|-|
 |`IAuditScopeFactory`|`Begin(key, parameters?, category = Change)`: current until disposed; child of the current scope. `Current`: the innermost open scope|
 |`IAuditScope : IDisposable`|`Id`, `ParentId`, `Key`, `Category`, `Parameters`, `TraceId` (OTel trace at begin), `Extensions` + `Extend(name, value)`: app-specific data, below|
-|`IAuditRecorder` (keyed per module)|`Record(key, parameters?, category = Custom, subject?)`: with the module's next save. `RecordAndSaveAsync(...)`: at once, in a scope of its own; other pending changes stay pending|
+|`IAuditRecorder` (keyed per module)|`Record(key, parameters?, category = Custom, subject?)`: with the module's next save. `RecordAndSaveAsync(...)`: at once, in a scope of its own; other pending changes stay pending. `RecordCurrentScopeAndSaveAsync(entityType, entityId?)`: one read record of the current scope at once, own small transaction, throws when it cannot be stored (used by `.AuditedRead`)|
 |`ISecurityEventRecorder`|`RecordAsync(SecurityEvent, ct)`: at once, also when the request fails. Implemented by [Moderato.Modules.Identity](Moderato.Modules.Identity.md); without it nothing is recorded (`GetService`)|
 |`SecurityEvent(Key)`|`AccountUserId` (whose account), `UserId` (who did it), `TenantId`, `SessionId`, `Channel`, `Parameters`. IDs only, never what somebody typed|
 |`SecurityEventKeys`|`SignedIn`, `SignInFailed`, `SignedOut`, `SignedOutEverywhere`, `RolesChanged`, `TenantSuspended`, `TenantResumed` (recorded by the framework); `KeyCreated`, `KeyRevoked`, `ConsentGiven`, `ConsentWithdrawn` (for the feature that has them)|
