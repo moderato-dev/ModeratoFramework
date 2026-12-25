@@ -176,7 +176,8 @@ public sealed class KeepingFailedMails(
             JsonSerializer.Serialize(new Welcome(Secret)),
             MailRecipient.User("u1", Address, "Tim"),
             MailSender.System,
-            _time.GetUtcNow()) { TenantId = tenantId };
+            _time.GetUtcNow())
+        { TenantId = tenantId };
         return new Vault().Protect(JsonSerializer.Serialize(mail));
     }
 

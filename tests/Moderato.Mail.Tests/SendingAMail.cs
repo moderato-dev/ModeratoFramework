@@ -9,7 +9,8 @@ public sealed class SendingAMail
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 25, 10, 0, 0, TimeSpan.Zero);
     private static readonly MailRecipient Tim = MailRecipient.User("u1", "tim@example.com", "Tim")
-        with { TimeZone = "Europe/Brussels" };
+        with
+    { TimeZone = "Europe/Brussels" };
 
     [Fact]
     public async Task It_sends_the_mail_written_at_send_time_from_the_system_profile()
