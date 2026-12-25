@@ -80,7 +80,9 @@ describe('apiFetch', () => {
     );
     const error = await apiFetch('/a', { method: 'POST', body: '{}' }).catch((e: unknown) => e);
     expect(isApiProblem(error) && error.kind).toBe('validation');
-    expect(isApiProblem(error) && error.fieldErrors).toEqual({ name: 'Required' });
+    expect(isApiProblem(error) && error.fieldErrors).toEqual({
+      name: { detail: 'Required' },
+    });
     expect(onProblem).toHaveBeenCalledOnce();
   });
 

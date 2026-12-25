@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { HttpValidationProblemDetailsErrors } from './httpValidationProblemDetailsErrors.js';
+import type { HttpValidationProblemDetailsFieldErrorsItem } from './httpValidationProblemDetailsFieldErrorsItem.js';
 import type { HttpValidationProblemDetailsParameters } from './httpValidationProblemDetailsParameters.js';
 
 export interface HttpValidationProblemDetails {
@@ -41,6 +42,8 @@ export interface HttpValidationProblemDetails {
   messageKey?: string;
   /** The typed parameters of the error by placeholder name. */
   parameters?: HttpValidationProblemDetailsParameters;
+  /** The fields the problem is about, of a validation error and of a business error. */
+  fieldErrors?: HttpValidationProblemDetailsFieldErrorsItem[];
   /** The trace id of the request; quote it when reporting a problem. */
   traceId?: string;
 }

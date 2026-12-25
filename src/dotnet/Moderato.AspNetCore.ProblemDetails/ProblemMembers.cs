@@ -12,6 +12,10 @@ public static class ProblemMembers
     /// <summary>The typed parameters of the error by camelCase placeholder name.</summary>
     public const string Parameters = "parameters";
 
+    /// <summary>The fields the problem is about, each with <c>field</c> (as in <c>errors</c>), <c>messageKey</c>,
+    /// <c>parameters</c> and the translated <c>detail</c>: for a failed validation and a business rule alike.</summary>
+    public const string FieldErrors = "fieldErrors";
+
     /// <summary>
     /// The trace id (W3C <c>traceparent</c> of the request); on every problem, the only extension of a 500.
     /// </summary>

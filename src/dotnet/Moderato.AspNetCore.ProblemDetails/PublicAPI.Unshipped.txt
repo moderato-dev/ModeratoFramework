@@ -1,6 +1,7 @@
 #nullable enable
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Code = "code" -> string!
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Exception = "exception" -> string!
+const Moderato.AspNetCore.ProblemDetails.ProblemMembers.FieldErrors = "fieldErrors" -> string!
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.MessageKey = "messageKey" -> string!
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.Parameters = "parameters" -> string!
 const Moderato.AspNetCore.ProblemDetails.ProblemMembers.TraceId = "traceId" -> string!

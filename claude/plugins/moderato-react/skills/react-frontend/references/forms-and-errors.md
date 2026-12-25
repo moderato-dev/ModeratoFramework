@@ -13,7 +13,8 @@ Source: `src/web/packages/shell/src/form.ts`, `form-problem.tsx`; working exampl
   - `useForm({ defaultValues, ...schemaValidation(schema), onSubmit })`: a field is checked on leaving it, every field on submit, then on every change. A submit always checks the values of now: Enter in the last field saves and keeps the focus there; refused, the focus goes to the summary. `canSubmit` is therefore always true: use `canSave`. A field that is optional for the page (discount code: checked on apply only): `schemaValidation(schema, { mode: 'submit' })`.
   - In `onSubmit`, `schema.parse(value)` gives the trimmed, typed values (no `?? ''`, no `.trim()`).
   - Field props from the schema: `{...fieldConstraints(schema.shape.name)}` → `isRequired` (accepts no empty value) and `maxLength` (from `z.maxLength`).
-- **A failed save is one message above the form**: `summary={<FormProblem error={save.error} />}` (with a `FormErrorSummary`: both in the `summary`). Submit with `save.mutate(schema.parse(value), { onSuccess })`: no `try`/`catch`, no `useState` for a message, no fallback key per form; the next `mutate` clears it. `FormProblem` text: business → `messageKey` text, else `detail`; concurrency conflict (`concurrency.*`) → "changed meanwhile: reload"; 5xx/network → generic + `traceId`; a validation problem the schema missed → generic "not accepted" and the shell logs a `validation-mismatch` telemetry event (field names, no values): fix the schema. Only what the server alone can check (the current password, a rule of the app) goes to its field: `bindField(field, save.error)`. A non-form action (a button, row action, confirm dialog) shows `<FormProblem error={action.error} />` the same way (lint `moderato/shown-mutation-error`: every mutation's `error` is read; `mutateAsync` only with `.catch` or `await` in `try`/`catch`).
+- **A failed save is one message above the form**: `summary={<FormProblem error={save.error} />}` (with a `FormErrorSummary`: both in the `summary`). Submit with `save.mutate(schema.parse(value), { onSuccess })`: no `try`/`catch`, no `useState` for a message, no fallback key per form; the next `mutate` clears it. `FormProblem` text: business → `messageKey` text, else `detail`; concurrency conflict (`concurrency.*`) → "changed meanwhile: reload"; 5xx/network → generic + `traceId`; a validation problem the schema missed → generic "not accepted" and the shell logs a `validation-mismatch` telemetry event (field names, no values): fix the schema. A non-form action (a button, row action, confirm dialog) shows `<FormProblem error={action.error} />` the same way (lint `moderato/shown-mutation-error`: every mutation's `error` is read; `mutateAsync` only with `.catch` or `await` in `try`/`catch`).
+- **What the server says about a field also stands at that field** (name taken, current password wrong): `const serverErrors = useFieldErrors(save.error)` once per form, `bindField(field, serverErrors)` on every field (rows: pass `serverErrors` on). Works for a field check and a business rule (`fieldErrors`, ADR-0055); clears on the next save. The form's names are the request's in camelCase (`zones[1].name`); another name → only the message above the form. Removing a row also calls `save.reset()`: messages are by row number.
 - Save is disabled while the form equals its original values or is submitting (`canSave`). Every edit form renders `<UnsavedChangesGuard form={form} />` (same test as `canSave`: differs from its original values, not submitting): leaving asks for confirmation (dialog for in-app navigation, the browser's prompt on tab close or reload); a search change on the same page is not leaving. With a guard, `mutate(value, { onSuccess })` runs after the submit ended: call `formApi.reset(value)` in `onSuccess` before navigating (also makes the saved values the new originals when the page stays).
 - `canSave(form)` is not reactive in a component: wrap the button in `<form.Subscribe selector={(state) => state}>{() => <Button type="submit" isDisabled={!canSave(form)}>Save</Button>}</form.Subscribe>`. A form whose defaults are already valid and prefilled (checkout with the user's name) is never "dirty": disable on `isPending` of the mutation only.
 - A page-specific reaction to one problem (seats taken: refresh the map) goes in the mutation's `onError` and a check on `save.error` (`error.status === 409`), still no message state.
@@ -26,6 +27,7 @@ const renameSchema = z.object({ // in a feature: (t) => z.object(…) with t('�
   name: z.string().check(z.trim(), z.minLength(1, 'Enter a name.'), z.maxLength(nameMaxLength, 'Too long.')),
   iban: z.string().check(z.regex(/^BE\d{2}/, 'Enter a Belgian IBAN.')),
 });
+const serverErrors = useFieldErrors(rename.error);
 const form = useForm({
   defaultValues: { name: 'Daily', iban: 'BE68' },
   ...schemaValidation(renameSchema),
@@ -33,15 +35,16 @@ const form = useForm({
 });
 <Form aria-label="Rename" onSubmit={() => void form.handleSubmit()} summary={<><FormProblem error={rename.error} /><FormErrorSummary form={form} title="There is a problem" /></>}>
   <form.Field name="name">
-    {(field) => <TextField label="Name" {...fieldConstraints(renameSchema.shape.name)} {...bindField<string>(field)} />}
+    {(field) => <TextField label="Name" {...fieldConstraints(renameSchema.shape.name)} {...bindField<string>(field, serverErrors)} />}
   </form.Field>
   <Button type="submit" isDisabled={!canSave(form)}>Save</Button>
 </Form>
 ```
 |Helper|Does|
 |-|-|
-|`bindField<T>(field, problem?)`|`name`, `value`, `onChange`, `onBlur`, `error` (after blur or a submit attempt) for a field contract; `problem` = `save.error`: also the server's reason for this field, until the next save|
-|`bindCheckbox(field)`|The same for `Checkbox` / `Switch` (`isSelected`)|
+|`useFieldErrors(save.error)`|Field name → the server's message for it, in the user's language (`messageKey`, else `detail`); empty without a failed save|
+|`bindField<T>(field, serverErrors?)`|`name`, `value`, `onChange`, `onBlur`, `error` (after blur or a submit attempt) for a field contract; with `serverErrors` also what the server says about it|
+|`bindCheckbox(field, serverErrors?)`|The same for `Checkbox` / `Switch` (`isSelected`)|
 |`schemaValidation(schema, { mode? })`|`useForm` options: the schema as Standard Schema validator (`onDynamic`, `revalidateLogic`): on leaving a field (`mode: 'submit'`: on submit), then on every change|
 |`fieldConstraints(schema.shape.x)`|`isRequired`, `maxLength` for the field contract|
 |`<FormErrorSummary form={form} title={…} />`|Every wrong field of the last submit, in field order (test id `error-summary`); nothing before a submit|

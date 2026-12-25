@@ -5,6 +5,7 @@ import {
   FormProblem,
   schemaValidation,
   UnsavedChangesGuard,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Form, Stack } from '@moderato-dev/ui-contracts/components';
 import { TemplateField } from '@moderato-dev/ui-markdown-contracts/components';
@@ -57,7 +58,7 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
     form.setFieldValue('subject', subject);
     form.setFieldValue('body', body);
   };
-  const problem = change.error ?? tries.preview.error ?? tries.test.error;
+  const serverErrors = useFieldErrors(change.error ?? tries.preview.error ?? tries.test.error);
   const common = { isRequired: true, isReadOnly: !text.canEdit };
   const blocks = useMemo(() => mailBlocks(t), [t]);
   const onUse = text.canEdit ? use : undefined;
@@ -77,7 +78,7 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
           <form.Field name="subject">
             {(field) => (
               <TemplateField
-                {...bindField<string>(field, problem)}
+                {...bindField<string>(field, serverErrors)}
                 {...common}
                 label={t('subject')}
                 fields={fieldOptions(text.fields, field.state.value)}
@@ -89,7 +90,7 @@ export function MailTextEditor({ reach, text }: MailTextEditorProps) {
           <form.Field name="body">
             {(field) => (
               <TemplateField
-                {...bindField<string>(field, problem)}
+                {...bindField<string>(field, serverErrors)}
                 {...common}
                 label={t('body')}
                 description={t('body.help')}

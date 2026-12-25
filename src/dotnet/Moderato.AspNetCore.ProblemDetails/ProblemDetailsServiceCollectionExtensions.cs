@@ -42,6 +42,7 @@ public static class ProblemDetailsServiceCollectionExtensions
                 provider.GetRequiredService<DomainErrorLocalizer>()));
         services.AddSingleton<IConfigureOptions<ExceptionHandlerOptions>>(_ => new ExceptionStatusCodes());
 
+        services.AddScoped(_ => new AnnotationMessages());
         // Before AddValidation: the resolvers of a source generator are inserted in front, this one comes next.
         services.AddSingleton<IConfigureOptions<ValidationOptions>>(
             provider => new DataAnnotationsValidation(provider.GetService<IServiceProviderIsService>()));

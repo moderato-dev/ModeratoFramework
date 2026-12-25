@@ -6,5 +6,13 @@
   "settings.limit-widened": "Cette limite autorise plus qu'un niveau supérieur.",
   "settings.locked": "Ce paramètre est verrouillé à un niveau supérieur, comme la plateforme.",
   "settings.not-changeable": "Ces paramètres ne peuvent pas être modifiés dans cette application.",
-  "settings.outside-limit": "Cette valeur est en dehors des limites de ce paramètre."
+  "settings.outside-limit": "Cette valeur est en dehors des limites de ce paramètre.",
+  "validation.email": "Saisissez une adresse e-mail, par exemple nom@example.com.",
+  "validation.invalid": "Cette valeur n'est pas valide.",
+  "validation.out-of-range": "Saisissez un nombre de {minimum, number} à {maximum, number}.",
+  "validation.required": "Ce champ est obligatoire.",
+  "validation.too-few": "Choisissez-en au moins {minimum, number}.",
+  "validation.too-long": "Utilisez au maximum {maximum, plural, one {# caractère} other {# caractères}}.",
+  "validation.too-many": "Choisissez-en au maximum {maximum, number}.",
+  "validation.too-short": "Utilisez au moins {minimum, plural, one {# caractère} other {# caractères}}."
 }

@@ -6,6 +6,7 @@ import {
   bindField,
   canSave,
   schemaValidation,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Card, Form, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -24,6 +25,7 @@ export function PasswordSection({ rules }: { rules: OwnPasswordRules }) {
       },
     },
   );
+  const serverErrors = useFieldErrors(change.error);
   const schema = z.object({
     currentPassword: z.string().check(z.minLength(1, t('account.currentRequired'))),
     newPassword: z
@@ -61,7 +63,7 @@ export function PasswordSection({ rules }: { rules: OwnPasswordRules }) {
                   autoComplete="current-password"
                   isRequired
                   testId="password-current"
-                  {...bindField<string>(field, change.error)}
+                  {...bindField<string>(field, serverErrors)}
                 />
               )}
             </form.Field>
@@ -74,7 +76,7 @@ export function PasswordSection({ rules }: { rules: OwnPasswordRules }) {
                   isRequired
                   testId="password-new"
                   description={t('account.passwordHint', { count: rules.minLength })}
-                  {...bindField<string>(field, change.error)}
+                  {...bindField<string>(field, serverErrors)}
                 />
               )}
             </form.Field>

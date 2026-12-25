@@ -12,6 +12,7 @@ export {
   isApiProblem,
   toFieldName,
   type ApiProblemKind,
+  type FieldProblem,
   type ProblemDetailsBody,
 } from './problem.js';
 export {

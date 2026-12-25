@@ -40,11 +40,13 @@ internal sealed class ProblemFactory(
 
         var error = DomainError.From(domainError);
         var localized = localizer.Localize(error);
+        var extensions = Extensions(localized);
+        extensions[ProblemMembers.FieldErrors] = FieldError.Of([field], localized);
         return TypedResults.ValidationProblem(
             new Dictionary<string, string[]>(StringComparer.Ordinal) { [field] = [localized.Detail] },
             detail: localized.Detail,
             type: TypeOf(error),
-            extensions: Extensions(localized));
+            extensions: extensions);
     }
 
     private static int StatusOf(DomainError error) => error switch
