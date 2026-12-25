@@ -73,7 +73,13 @@ describe('The language of the user', () => {
     const i18n = await i18nIn('en');
     const fetch = () =>
       Promise.resolve(
-        Response.json({ sub: 'u1', name: 'Ada', permissions: [], logoutUrl: '/bff/logout', language: 'nl' }),
+        Response.json({
+          sub: 'u1',
+          name: 'Ada',
+          permissions: [],
+          logoutUrl: '/bff/logout',
+          language: 'nl',
+        }),
       );
     render(
       <ShellProvider
