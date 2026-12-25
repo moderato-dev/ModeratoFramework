@@ -33,6 +33,39 @@ describe('Table', () => {
     ).toEqual(['Daily', 'Savings']);
   });
 
+  it('shows a column and checkboxes that come after the rows, once a right is known', async () => {
+    function Accounts() {
+      const [canClose, setCanClose] = useState(false);
+      return (
+        <>
+          <button
+            data-testid="right"
+            onClick={() => {
+              setCanClose(true);
+            }}
+          />
+          <Table
+            caption="Accounts"
+            columns={
+              canClose
+                ? [...columns, { id: 'action', header: 'Action', cell: () => 'Close' }]
+                : columns
+            }
+            rows={rows}
+            getRowId={(a) => a.id}
+            selectionMode={canClose ? 'multiple' : 'none'}
+          />
+        </>
+      );
+    }
+    renderUi(<Accounts />);
+
+    await userEvent.click(screen.getByTestId('right'));
+
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('Daily10Close');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
   it('renders a row whose id is the same as the id of a column', () => {
     renderUi(
       <Table

@@ -1,10 +1,13 @@
 import { lazyPage, listDefaults, listSearch, rootRoute } from '@moderato-dev/shell';
 import { createRoute, stripSearchParams } from '@tanstack/react-router';
 import { z } from 'zod/mini';
-import { findTenants, getTenant, tenantStatuses } from './queries.js';
+import { findTenants, getTenant, tenantStatuses, userStatuses } from './queries.js';
 
 const tenantsSearch = listSearch({ filters: { status: z.enum(tenantStatuses) } });
-const usersSearch = listSearch();
+const usersSearch = listSearch(['Name', 'LastSignIn'], {
+  sort: 'Name',
+  filters: { status: z.enum(userStatuses) },
+});
 
 export const tenantsRoute = createRoute({
   getParentRoute: () => rootRoute,

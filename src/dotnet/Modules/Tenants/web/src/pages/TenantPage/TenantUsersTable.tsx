@@ -1,7 +1,7 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, usePermission } from '@moderato-dev/shell';
-import type { TableColumn } from '@moderato-dev/ui-contracts';
+import type { TableColumn, TableProps } from '@moderato-dev/ui-contracts';
 import {
   Button,
   EmptyState,
@@ -17,15 +17,15 @@ import {
 } from '../../api/generated/tenants/index.js';
 import { tenantsPermissions } from '../../lib/tenantsPermissions.js';
 
-export function TenantUsersTable({
-  tenantId,
-  users,
-  isLoading,
-}: {
+interface TenantUsersTableProps extends Pick<
+  TableProps<UserListItem>,
+  'filters' | 'isLoading' | 'onClearFilters' | 'onSortChange' | 'sort'
+> {
   tenantId: string;
   users: readonly UserListItem[];
-  isLoading: boolean;
-}) {
+}
+
+export function TenantUsersTable({ tenantId, users, ...table }: TenantUsersTableProps) {
   const { t } = useTranslation('tenants');
   const canDisable = usePermission(tenantsPermissions.usersDisable);
   const canEnable = usePermission(tenantsPermissions.usersEnable);
@@ -36,9 +36,10 @@ export function TenantUsersTable({
   );
   const columns: TableColumn<UserListItem>[] = [
     {
-      id: 'name',
+      id: 'Name',
       header: t('users.column.name'),
       isRowHeader: true,
+      isSortable: true,
       cell: (user) => user.displayName,
     },
     {
@@ -46,9 +47,16 @@ export function TenantUsersTable({
       header: t('users.column.status'),
       cell: (user) => (
         <StatusBadge kind={user.isEnabled ? 'active' : 'inactive'}>
-          {user.isEnabled ? t('users.enabled') : t('users.disabled')}
+          {user.isEnabled ? t('users.active') : t('users.blocked')}
         </StatusBadge>
       ),
+    },
+    {
+      id: 'LastSignIn',
+      header: t('users.column.lastSignIn'),
+      isSortable: true,
+      cell: (user) =>
+        user.lastSignInAt ? t('users.at', { at: new Date(user.lastSignInAt) }) : t('users.never'),
     },
     {
       id: 'action',
@@ -75,12 +83,12 @@ export function TenantUsersTable({
     <Stack>
       <FormProblem error={change.error} testId="user-problem" />
       <Table
+        {...table}
         testId="users"
         caption={t('users.title')}
         columns={columns}
         rows={users}
         getRowId={(user) => user.appUserId}
-        isLoading={isLoading}
         emptyState={<EmptyState title={t('users.empty')} />}
       />
     </Stack>

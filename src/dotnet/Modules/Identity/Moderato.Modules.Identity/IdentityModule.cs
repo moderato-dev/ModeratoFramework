@@ -54,6 +54,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<IAccessResolver, AccessResolver>();
         services.Replace(ServiceDescriptor.Scoped<IUnitAccess, RolesUnitAccess>());
         services.AddScoped<IAuthorizationHandler, PermissionOnUnitHandler>();
+        services.AddScoped<IAuthorizationHandler, PermissionOnAnyLevelHandler>();
         services.AddScoped<RoleInheritance>();
         services.AddScoped<IUnitMemberReadStore, UnitMemberReadStore>();
         services.AddScoped<ReadUnitMembers>();
@@ -68,6 +69,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         }
 
         services.AddScoped<RoleCatalog>();
+        services.AddScoped<UserReach>();
+        services.AddScoped<ReadUsers>();
         services.AddScoped<ManageUsers>();
         services.AddScoped<ReadRoles>();
         services.AddScoped<ChangeOwnRole>();
@@ -86,7 +89,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
                 .Ignore("normalizedEmail")
                 .Ignore("securityStamp")
                 .Ignore("concurrencyStamp")
-                .Ignore("accessFailedCount"))
+                .Ignore("accessFailedCount")
+                .Ignore("lastSignInAt"))
             .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
         services.AddPermissions(IdentityPermissions.All);
     }
@@ -107,6 +111,9 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Map<AssignRoleEndpoint>()
             .Map<RemoveRoleEndpoint>()
             .Map<SearchUsersEndpoint>()
+            .Map<GetUserAccessEndpoint>()
+            .Map<DisableUsersEndpoint>()
+            .Map<EnableUsersEndpoint>()
             .Map<DisableUserEndpoint>()
             .Map<EnableUserEndpoint>();
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IUnitTree)))

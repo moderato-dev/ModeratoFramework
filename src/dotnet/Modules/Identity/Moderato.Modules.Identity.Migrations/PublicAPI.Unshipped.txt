@@ -38,3 +38,7 @@ Moderato.Modules.Identity.Migrations.AddOneTimePasswords.AddOneTimePasswords() -
 override Moderato.Modules.Identity.Migrations.AddOneTimePasswords.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddOneTimePasswords.Up() -> void
 static Moderato.Migrations.IdentityMigratorBuilderExtensions.AddFirstAdmin(this Moderato.Migrations.MigratorBuilder! migrator, string! role, bool hasUsersPerTenant, string! connectionStringName = "Identity") -> Moderato.Migrations.MigratorBuilder!
+Moderato.Modules.Identity.Migrations.AddLastSignIn
+Moderato.Modules.Identity.Migrations.AddLastSignIn.AddLastSignIn() -> void
+override Moderato.Modules.Identity.Migrations.AddLastSignIn.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddLastSignIn.Up() -> void

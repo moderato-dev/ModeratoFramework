@@ -22,6 +22,8 @@ internal union SaveUserError(
 
 internal union SwitchUserError(
     UserNotFoundError,
+    OwnAccountError,
+    UserOnOtherUnitsError,
     PermissionsNotHeldError,
     LastTenantAdminError,
     ConcurrencyConflictError)

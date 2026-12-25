@@ -12,15 +12,45 @@ namespace Moderato.Modules.Identity.Infrastructure;
     "CA1812",
     Justification = "Created by dependency injection.")]
 internal sealed class UserStore(
-    IdentityModuleDbContext db
+    IdentityModuleDbContext db,
+    TimeProvider time
 ) : IUserStore
 {
-    public Task<PagedResult<UserListItem>> SearchAsync(UsersQuery query, CancellationToken cancellationToken) =>
-        db.Users.AsNoTracking()
-            .WhereIf(!string.IsNullOrWhiteSpace(query.Search), user => user.DisplayName.Contains(query.Search!.Trim()))
-            .WhereIf(query.IsEnabled is not null, user => user.IsEnabled == query.IsEnabled)
-            .OrderBy(user => user.DisplayName)
-            .ThenBy(user => user.Id)
+    public Task<PagedResult<UserListItem>> SearchAsync(
+        UsersQuery query,
+        IReadOnlyCollection<Guid>? units,
+        CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var search = query.Search?.Trim();
+        var users = db.Users.AsNoTracking()
+            .WhereIf(!string.IsNullOrEmpty(search), user => user.DisplayName.Contains(search!))
+            .WhereIf(query.IsEnabled is not null, user => user.IsEnabled == query.IsEnabled);
+        if (units is not null || query.Role is not null)
+        {
+            var given = db.AppUserRoles.AsNoTracking()
+                .WhereIf(
+                    units is not null,
+                    row => row.UnitId != null && EF.Parameter(units!).Contains(row.UnitId.Value))
+                .WhereIf(query.Role is not null, row => row.Role == query.Role);
+            users = users.Where(user => given.Any(row => row.UserId == user.Id));
+        }
+
+        users = query.LastSignIn switch
+        {
+            LastSignIn.In7Days => users.Where(user => user.LastSignInAt >= now.AddDays(-7)),
+            LastSignIn.In30Days => users.Where(user => user.LastSignInAt >= now.AddDays(-30)),
+            LastSignIn.NotIn90Days => users.Where(
+                user => user.LastSignInAt == null || user.LastSignInAt < now.AddDays(-90)),
+            LastSignIn.Never => users.Where(user => user.LastSignInAt == null),
+            _ => users,
+        };
+        var sorted = query.Sort switch
+        {
+            UserSort.LastSignIn => users.OrderBy(user => user.LastSignInAt, query.Direction),
+            _ => users.OrderBy(user => user.DisplayName, query.Direction),
+        };
+        return sorted.ThenBy(user => user.Id)
             .ToPagedResultAsync(
                 query,
                 user => new UserListItem
@@ -28,8 +58,10 @@ internal sealed class UserStore(
                     AppUserId = user.Id,
                     DisplayName = user.DisplayName,
                     IsEnabled = user.IsEnabled,
+                    LastSignInAt = user.LastSignInAt,
                 },
                 cancellationToken);
+    }
 
     public Task<bool?> IsEnabledAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users.Where(user => user.Id == userId)

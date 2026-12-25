@@ -19,7 +19,7 @@ internal sealed class EnableUserEndpoint : IEndpoint
                 handler.EnableAsync(userId, cancellationToken).ToNoContent())
            .WithName("EnableUser")
            .WithSummary("Lets a disabled user in again.")
-           .RequireAuthorization(IdentityPermissions.UsersEnable)
+           .RequirePermissionOnAnyLevel(IdentityPermissions.UsersEnable)
            .Audited("audit.identity.user-enabled")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

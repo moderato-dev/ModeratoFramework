@@ -28,6 +28,8 @@
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Identity.Tests/IdentityApp.cs" Link="Fixtures/IdentityApp.cs" />
     <Compile Include="../../../../../tests/Moderato.AspNetCore.Bff.Tests/Browser.cs" Link="Fixtures/Browser.cs" />
     <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <!-- The API description the frontend of the module is generated from. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
     <Using Include="Xunit" />
     <Using Include="Moderato.Testing.Integration" />
     <Using Include="Moderato.AspNetCore.Bff.Tests" />

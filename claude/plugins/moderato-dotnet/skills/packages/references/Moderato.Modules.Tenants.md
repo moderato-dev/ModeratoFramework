@@ -40,7 +40,7 @@ No endpoint lists the users of all tenants, and the rest of a tenant's data stay
 
 |Export|Where|
 |-|-|
-|`tenantsFeature`, `tenantsMessages`|`features` and `featureMessages`: `/tenants` (list, search, status) and `/tenants/<id>` (its users, block and unblock), menu entry included|
+|`tenantsFeature`, `tenantsMessages`|`features` and `featureMessages`: `/tenants` (list, search, status) and `/tenants/<id>` (its users: search, status, last sign-in, block and unblock), menu entry included|
 |`<TenantChooser>{start page}</TenantChooser>`|The route `/`: the platform administrator chooses a tenant, everybody else sees the start page|
 |`<TenantSwitcher />`|The layout: to another tenant without signing out; nothing for others|
 |`useIsPlatformAdmin()`|Own screens|

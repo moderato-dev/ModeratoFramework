@@ -13,7 +13,7 @@ internal sealed class TenantUsers(
     public Task<PagedResult<UserListItem>> SearchAsync(UsersQuery query, CancellationToken cancellationToken)
     {
         _ = tenant.RequiredTenantId;
-        return users.SearchAsync(query, cancellationToken);
+        return users.SearchAsync(query, units: null, cancellationToken);
     }
 
     public Task<Result<SwitchTenantUserError>> DisableAsync(Guid appUserId, CancellationToken cancellationToken) =>

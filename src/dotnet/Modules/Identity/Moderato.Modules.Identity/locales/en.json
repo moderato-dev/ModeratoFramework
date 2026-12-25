@@ -41,8 +41,8 @@
   "@identity.role-disabled": { "description": "RoleDisabledError." },
   "identity.role-level": "This role cannot be given here.",
   "@identity.role-level": { "description": "RoleLevelError: the role does not fit this level (app, tenant or unit)." },
-  "identity.permissions-not-held": "You cannot give permissions that you do not have yourself.",
-  "@identity.permissions-not-held": { "description": "PermissionsNotHeldError." },
+  "identity.permissions-not-held": "You need permissions here that you do not have yourself.",
+  "@identity.permissions-not-held": { "description": "PermissionsNotHeldError: giving a role, or blocking a user who may do more than the caller." },
   "identity.default-role-users-changed": "The number of users has changed. Look again and confirm.",
   "@identity.default-role-users-changed": { "description": "DefaultRoleUsersChangedError: the confirmed number is no longer right." },
   "identity.too-many-roles": "This user has the maximum number of roles here. Give one role on a higher level instead.",
@@ -52,5 +52,9 @@
   "identity.admin-email-invalid": "Enter a valid e-mail address.",
   "@identity.admin-email-invalid": { "description": "InvalidAdminEmailError." },
   "identity.last-tenant-admin": "This is the last tenant admin. Make somebody else tenant admin first.",
-  "@identity.last-tenant-admin": { "description": "LastTenantAdminError: a tenant always keeps one." }
+  "@identity.last-tenant-admin": { "description": "LastTenantAdminError: a tenant always keeps one." },
+  "identity.own-account": "You cannot block your own account.",
+  "@identity.own-account": { "description": "OwnAccountError: a user tries to block themselves." },
+  "identity.user-on-other-units": "This user also has a role outside the units you manage. Ask an administrator of the whole organisation.",
+  "@identity.user-on-other-units": { "description": "UserOnOtherUnitsError: an administrator of a unit tries to block or unblock the user." }
 }

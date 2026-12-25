@@ -31,6 +31,9 @@ public class IdentityModuleUser : IdentityUser<Guid>, IOneTimePasswordAccount
     /// <summary>A disabled user cannot sign in, and loses the session at the next role refresh.</summary>
     public bool IsEnabled { get; set; } = true;
 
+    /// <summary>The last sign-in with any scheme; <see langword="null"/>: never. Kept by the module.</summary>
+    public DateTimeOffset? LastSignInAt { get; set; }
+
     /// <summary>The password is a one-time password: the sign-in asks for an own one before there is a session. Set it
     /// for a user the app adds with a password it chose.</summary>
     public bool HasOneTimePassword { get; set; }

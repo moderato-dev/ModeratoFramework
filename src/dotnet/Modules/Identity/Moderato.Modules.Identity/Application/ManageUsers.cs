@@ -1,4 +1,5 @@
 using Moderato.AspNetCore.Identity;
+using Moderato.Context;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Results;
 using Moderato.Units.Primitives;
@@ -10,7 +11,9 @@ internal sealed class ManageUsers(
     IRoleAssignmentStore assignments,
     IRolePermissions permissions,
     RoleInheritance inheritance,
-    RoleCatalog catalog
+    RoleCatalog catalog,
+    UserReach reach,
+    ICurrentUser currentUser
 )
 {
     public Task<Result<SwitchUserError>> DisableAsync(AppUserId userId, CancellationToken cancellationToken) =>
@@ -18,6 +21,23 @@ internal sealed class ManageUsers(
 
     public Task<Result<SwitchUserError>> EnableAsync(AppUserId userId, CancellationToken cancellationToken) =>
         SwitchAsync(userId.Value, isEnabled: true, cancellationToken);
+
+    // One by one: a user that is refused does not stop the others.
+    public async Task<IReadOnlyList<(Guid UserId, SwitchUserError Error)>> SwitchAsync(
+        IReadOnlyList<Guid> userIds,
+        bool isEnabled,
+        CancellationToken cancellationToken)
+    {
+        var refused = new List<(Guid, SwitchUserError)>();
+        foreach (var userId in userIds.Distinct())
+        {
+            var switched = await SwitchAsync(userId, isEnabled, cancellationToken);
+            if (switched.IsFailure)
+                refused.Add((userId, switched.Error));
+        }
+
+        return refused;
+    }
 
     // As with roles: nobody decides over permissions that they do not have themselves.
     private async Task<Result<SwitchUserError>> SwitchAsync(
@@ -30,6 +50,22 @@ internal sealed class ManageUsers(
         {
             return (SwitchUserError)new UserNotFoundError(userId);
         }
+
+        var units = await reach.GetAsync(
+            isEnabled ? IdentityPermissions.UsersEnable : IdentityPermissions.UsersDisable,
+            cancellationToken);
+        if (units is not null)
+        {
+            var given = roles.Where(role => role.UnitId is not null).Select(role => role.UnitId!.Value).ToList();
+            if (!given.Exists(units.Contains))
+                return (SwitchUserError)new UserNotFoundError(userId);
+
+            if (!given.TrueForAll(units.Contains))
+                return (SwitchUserError)new UserOnOtherUnitsError(userId);
+        }
+
+        if (!isEnabled && currentUser.UserId == userId.ToString())
+            return (SwitchUserError)new OwnAccountError();
 
         if (await NotHeldAsync(roles, cancellationToken) is { Count: > 0 } missing)
             return (SwitchUserError)new PermissionsNotHeldError(missing);

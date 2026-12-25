@@ -112,6 +112,39 @@ public sealed class UsingRolesOnUnits(
     }
 
     [Fact]
+    public async Task An_admin_of_a_unit_sees_and_disables_the_users_of_that_unit_and_below_only()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("own-unit-admin", roles: "admin");
+        using var branchAdmin = await app.SignInAsync("own-unit-branch-admin");
+        using var here = await app.SignInAsync("own-unit-here");
+        using var both = await app.SignInAsync("own-unit-both");
+        using var above = await app.SignInAsync("own-unit-above");
+        using var nowhere = await app.SignInAsync("own-unit-nowhere", roles: "teller");
+        using var a = await admin.AssignAsync(branchAdmin.Id, "unit-admin", RolesApp.Branch);
+        using var b = await admin.AssignAsync(here.Id, "guest", RolesApp.Branch);
+        using var c = await admin.AssignAsync(both.Id, "guest", RolesApp.Branch);
+        using var d = await admin.AssignAsync(both.Id, "guest", RolesApp.Unit);
+        using var e = await admin.AssignAsync(above.Id, "guest", RolesApp.Unit);
+
+        var seen = await branchAdmin.UsersAsync("own-unit-");
+        var access = await branchAdmin.UserAccessAsync();
+        var refused = await branchAdmin.SwitchUsersAsync("disable", here.Id, both.Id, above.Id, nowhere.Id);
+
+        Assert.Equal(["own-unit-both", "own-unit-branch-admin", "own-unit-here"], seen);
+        Assert.Equal((true, true), (access.CanRead, access.CanDisable));
+        Assert.DoesNotContain(access.Roles, role => role.Role == "teller");
+        Assert.Equal(
+            [
+                (both.Id, "identity.user-on-other-units"),
+                (above.Id, "identity.user-not-found"),
+                (nowhere.Id, "identity.user-not-found"),
+            ],
+            refused);
+        Assert.Equal(["own-unit-here"], await admin.UsersAsync("own-unit-", isEnabled: false));
+    }
+
+    [Fact]
     public async Task A_role_for_the_tenant_level_only_does_not_show_the_members_of_a_unit()
     {
         await using var app = await StartAsync();
