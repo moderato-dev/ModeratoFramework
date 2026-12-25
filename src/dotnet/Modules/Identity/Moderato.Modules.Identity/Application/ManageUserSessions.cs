@@ -7,7 +7,8 @@ namespace Moderato.Modules.Identity.Application;
 
 internal sealed class ManageUserSessions(
     IUserStore users,
-    IUserSessionReadStore sessions
+    IUserSessionReadStore sessions,
+    UserReach reach
 )
 {
     public async Task<Result<PagedResult<UserSessionItem>, UserNotFoundError>> ListAsync(
@@ -15,9 +16,9 @@ internal sealed class ManageUserSessions(
         bool? isOpen,
         PageRequest page,
         CancellationToken cancellationToken) =>
-        await users.IsEnabledAsync(userId.Value, cancellationToken) is null
-            ? new UserNotFoundError(userId.Value)
-            : await sessions.ListAsync(userId.Value, isOpen, page, cancellationToken);
+        await ExistsAsync(userId.Value, IdentityPermissions.SessionsRead, cancellationToken)
+            ? await sessions.ListAsync(userId.Value, isOpen, page, cancellationToken)
+            : new UserNotFoundError(userId.Value);
 
     // One session, or null: all of them. One that has ended already is no error.
     public async Task<Result<UserNotFoundError>> EndAsync(
@@ -25,10 +26,14 @@ internal sealed class ManageUserSessions(
         Guid? sessionId,
         CancellationToken cancellationToken)
     {
-        if (await users.IsEnabledAsync(userId.Value, cancellationToken) is null)
+        if (!await ExistsAsync(userId.Value, IdentityPermissions.SessionsEnd, cancellationToken))
             return new UserNotFoundError(userId.Value);
 
         await sessions.EndAsync(userId.Value, sessionId, cancellationToken);
         return new Success();
     }
+
+    private async Task<bool> ExistsAsync(Guid userId, string permission, CancellationToken cancellationToken) =>
+        await users.IsEnabledAsync(userId, cancellationToken) is not null
+        && await reach.ContainsAsync(userId, permission, cancellationToken);
 }

@@ -11,6 +11,7 @@ internal sealed class AssignRole(
     RoleCatalog catalog,
     IRoleAssignmentStore assignments,
     KnownRoles known,
+    UserReach reach,
     IServiceProvider services
 )
 {
@@ -18,8 +19,11 @@ internal sealed class AssignRole(
         AppUserId userId,
         CancellationToken cancellationToken)
     {
-        if (await assignments.GetAsync(userId.Value, cancellationToken) is not { } roles)
+        if (await assignments.GetAsync(userId.Value, cancellationToken) is not { } roles
+            || !await reach.ContainsAsync(userId.Value, IdentityPermissions.RoleAssignmentsRead, cancellationToken))
+        {
             return new UserNotFoundError(userId.Value);
+        }
 
         var names = (await catalog.GetAllAsync(cancellationToken)).ToDictionary(role => role.Key, role => role.Name);
         return roles.ToResponse(names);

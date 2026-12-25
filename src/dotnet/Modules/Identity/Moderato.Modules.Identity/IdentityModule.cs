@@ -67,6 +67,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<StoredRoles>();
         services.AddScoped<IAccessResolver, AccessResolver>();
         services.AddScoped<IAuthorizationHandler, PermissionOnUnitHandler>();
+        services.AddSingleton<IAuthorizationHandler, PermissionOnTenantHandler>();
         services.AddScoped<IAuthorizationHandler, PermissionOnAnyLevelHandler>();
         services.AddScoped<RoleInheritance>();
         services.AddScoped<IUnitMemberReadStore, UnitMemberReadStore>();

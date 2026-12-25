@@ -22,7 +22,7 @@ internal sealed class MakeRoleDefaultEndpoint : IEndpoint
                     ok => TypedResults.Ok(ok).WithETag(ok.Version, context)))
            .WithName("MakeRoleDefault")
            .WithSummary("Gives a role to every user, existing and new, after confirmation of their number.")
-           .RequireAuthorization(IdentityPermissions.RolesSetDefault)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesSetDefault)
            .Audited("audit.identity.role-made-default")
            .Produces<RoleResponse>()
            .ProducesProblem(StatusCodes.Status404NotFound)

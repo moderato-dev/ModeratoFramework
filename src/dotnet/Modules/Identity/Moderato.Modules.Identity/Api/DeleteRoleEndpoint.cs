@@ -18,7 +18,7 @@ internal sealed class DeleteRoleEndpoint : IEndpoint
                 handler.DeleteAsync(role, cancellationToken).ToNoContent())
            .WithName("DeleteRole")
            .WithSummary("Deletes an own role; its users lose it.")
-           .RequireAuthorization(IdentityPermissions.RolesDelete)
+           .RequirePermissionOnTenant(IdentityPermissions.RolesDelete)
            .Audited("audit.identity.role-deleted")
            .ProducesProblem(StatusCodes.Status404NotFound)
            .ProducesProblem(StatusCodes.Status409Conflict)

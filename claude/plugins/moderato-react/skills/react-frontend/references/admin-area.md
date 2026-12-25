@@ -4,7 +4,8 @@ One place per level where an admin finds what they manage. It builds no screen: 
 |Level|Address|Who|
 |-|-|-|
 |Organisation (tenant)|`/admin`|Admin of the organisation|
-|Unit|`/admin` behind the unit (`/w/core/p/studio/admin`)|Admin of that unit; same screens, the data is that of the unit (ADR-0061)|
+|Platform|`/admin` without an organisation|Platform admin: the accounts that belong to no organisation; those of an organisation after opening it|
+|Unit|`/admin` behind the unit (`/w/core/p/studio/admin`)|Admin of that unit; same screens, the users of that unit and the units below it (ADR-0061)|
 
 The address behind a tenant or unit is the same, so one `adminArea` serves every level; what the admin sees follows their permissions there. The app decides which parts it lists and in what order.
 
