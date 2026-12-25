@@ -208,6 +208,28 @@ public sealed class ServingTheFrontend : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task A_user_or_address_at_the_limit_still_loads_the_web_app()
+    {
+        BuildAccountPages();
+        var perUser = ConfigurationPath.Combine(RateLimitSettings.Section, nameof(RateLimitSettings.RequestsPerUser));
+        await using var app = await StartAsync(new() { [perUser] = "1" });
+        using var ada = app.Client("ada");
+        using var visitor = app.Client();
+
+        foreach (var client in new[] { ada, visitor })
+        {
+            using var counted = await GetAsync(client, "/api/shop/culture");
+            using var refused = await GetAsync(client, "/api/shop/culture");
+            await refused.AssertStatusAsync(HttpStatusCode.TooManyRequests);
+            foreach (var path in new[] { "/", "/config.json", "/account", "/sign-in-refused" })
+            {
+                using var file = await GetAsync(client, path);
+                await file.AssertStatusAsync(HttpStatusCode.OK);
+            }
+        }
+    }
+
     private void BuildAccountPages()
     {
         var folder = Directory.CreateDirectory(Path.Combine(_folder, "account")).FullName;

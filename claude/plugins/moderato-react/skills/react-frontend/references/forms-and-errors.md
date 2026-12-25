@@ -53,4 +53,5 @@ const form = useForm({
 - A query that fails without data goes to that boundary too, `useQuery` included (default of `createShellQueryClient`): never an empty list for a failed one. A query the page can do without: `throwOnError: false` (Ticketing `PaymentStatus`). A 401 waits for the session-expired dialog.
 - 4xx business errors: one message above the form (`FormProblem`), formatted in the frontend from `messageKey` + `parameters` (ADR-0009, ADR-0045); the backend's `detail` is only the fallback.
 - 5xx and network: generic message + `traceId` (`Reference: …`), retry offered.
+- 429: "Too many requests. Wait 42 seconds and try again." from `Retry-After`, in `FormProblem` and `ProblemView`; no automatic retry.
 - 401: the shell navigates to login. 4xx from our own frontend are logged (they may reveal missing frontend checks).

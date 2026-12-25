@@ -35,7 +35,7 @@ internal sealed class AccountPages
             {
                 Protect(context.Response);
                 return TypedResults.PhysicalFile(_page, "text/html; charset=utf-8");
-            }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();
+            }).AllowAnonymous().SkipTenantResolution().DisableRateLimiting().ExcludeFromDescription();
         }
     }
 
