@@ -127,9 +127,13 @@ The API takes the BFF's session cookie (`builder.AddModeratoBff()` in `Program.c
   The sign-in pages (`src/web/account/`, at `/account`) sign the account into the same session cookie (`sub` = its Identity user id). Production:
   `appsettings.json` has no `Moderato:Bff:Authority`, so local accounts are the only sign-in; Development and Testing also have the
   fake provider. Accounts: create them with `UserManager<IdentityModuleUser>.CreateAsync(user, password)` (your register endpoint, a seed);
-  role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions`. Password reset:
+  role claims (`ClaimTypes.Role`) map to permissions through `Moderato:Bff:RolePermissions` in `appsettings.json` (the same in every environment). Password reset:
   `GeneratePasswordResetTokenAsync` + `ResetPasswordAsync` behind your endpoints. The password check limits attempts itself: 10 per minute per IP and user name, 100 per minute per IP (`Moderato:Bff:LocalSignInRateLimit`); behind a proxy, forward the client IP (`UseForwardedHeaders`) so the limits are per client.
+<!--#if (tenantDb) -->
+- First admin: give the Migrator the secret settings `Moderato:Identity:FirstAdmin:Email` and `Moderato:Identity:FirstAdmin:Password` (12 characters or more; locally: environment variables with `__`) and run it: it adds one account with the role `platform` (manages the tenants at `/tenants`), only while there is none (`AddFirstAdmin` in `DatabaseMigrations.cs`). Sign in, choose an own password, then remove the password from the settings.
+<!--#else -->
 - First admin: give the Migrator the secret settings `Moderato:Identity:FirstAdmin:Email` and `Moderato:Identity:FirstAdmin:Password` (12 characters or more; locally: environment variables with `__`) and run it: it adds one account with the role `admin`, only while there is none (`AddFirstAdmin` in `DatabaseMigrations.cs`). Sign in, choose an own password, then remove the password from the settings.
+<!--#endif -->
 <!--#endif -->
 
 |OpenID Connect provider|`Moderato:Bff:Authority`|`RoleClaimType`|Notes|

@@ -529,7 +529,8 @@
         {
           "condition": "(!authLocal)",
           "exclude": [
-            "src/e2e/tests/sign-in/first-admin.spec.ts"
+            "src/e2e/tests/sign-in/first-admin.spec.ts",
+            "tests/ModeratoApp.FlowTests/SigningInAsTheFirstAdmin.cs"
           ]
         },
         {

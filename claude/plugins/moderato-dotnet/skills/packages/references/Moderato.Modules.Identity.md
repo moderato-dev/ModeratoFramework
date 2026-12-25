@@ -46,7 +46,7 @@ An e-mail never links a login: an unknown login with a known e-mail is a new app
 Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in pages know no tenant of a local account: create local accounts outside a tenant.
 
 ### First admin (local accounts only)
-The Migrator adds one: `.AddIdentity(hasUsersPerTenant: false).AddFirstAdmin("admin", hasUsersPerTenant: false)` (the role: a key of `Moderato:Bff:RolePermissions`).
+The Migrator adds one: `.AddIdentity(hasUsersPerTenant: false).AddFirstAdmin("admin", hasUsersPerTenant: false)` (`true` with `UseUsersPerTenant()`). The role is a key of the host's `Moderato:Bff:RolePermissions` and may do everything the installation offers: with the [tenants module](Moderato.Modules.Tenants.md) the platform role (`tenants.*`), else the app's admin role. Map it in `appsettings.json`, not only for Development.
 1. Secret configuration of the Migrator: `Moderato:Identity:FirstAdmin:Email` and `:Password` (12 characters or more; never logged).
 2. Run it. Only while no account has the role, and never a change to an account that exists; every next run does nothing.
 3. Sign in: the password works once, then the admin chooses an own one.
