@@ -4,6 +4,7 @@ export * from './actions/Button/Button.contract.js';
 export * from './actions/Link/Link.contract.js';
 export * from './actions/ToggleButton/ToggleButton.contract.js';
 export * from './actions/ToggleButtonGroup/ToggleButtonGroup.contract.js';
+export * from './data/Board/Board.contract.js';
 export * from './data/DescriptionList/DescriptionList.contract.js';
 export * from './data/FileList/FileList.contract.js';
 export * from './data/Table/Table.contract.js';

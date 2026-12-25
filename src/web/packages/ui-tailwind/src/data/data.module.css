@@ -140,3 +140,101 @@
 .tree__detail {
   @apply ml-auto shrink-0 text-text-muted;
 }
+
+.board-frame {
+  @apply flex min-w-0 flex-col gap-3;
+}
+/* Scrolls in both directions itself: only then the names of the columns can stay on top. */
+.board {
+  @apply relative grid content-start overflow-auto rounded-lg border border-border-subtle bg-surface-muted text-sm;
+  grid-template-columns: repeat(var(--board-columns), minmax(--spacing(60), 1fr));
+  max-height: 85dvh;
+  scroll-padding-block-start: --spacing(24);
+}
+.board__column {
+  @apply sticky top-0 z-20 flex h-12 min-w-0 items-center gap-2 border-b border-border-subtle bg-surface-muted px-3;
+}
+.board__row {
+  @apply sticky top-12 z-10 flex h-10 items-center border-y border-border-subtle bg-surface-muted;
+  grid-column: 1 / -1;
+}
+.board__column + .board__row {
+  @apply border-t-0;
+}
+/* As wide as its text: it stays in view while the board scrolls sideways. */
+.board__row-name {
+  @apply sticky left-0 flex max-w-full items-center gap-2 px-2;
+}
+.board__fold {
+  @apply flex min-h-8 min-w-0 cursor-pointer items-center gap-2 rounded-sm px-1;
+}
+.board__fold:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+.board__label {
+  @apply min-w-0 truncate font-medium;
+}
+.board__detail {
+  @apply shrink-0 text-text-muted;
+}
+.board__cell {
+  @apply flex min-h-16 min-w-0 flex-col gap-2 border-border-subtle p-2 outline-none;
+}
+.board__cell--line {
+  @apply border-r;
+}
+.board__cell[data-drop-target] {
+  @apply bg-primary-subtle;
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.board__cell[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.board__empty {
+  @apply p-2 text-text-muted;
+}
+.board__card {
+  @apply flex items-start gap-1 rounded-md border border-border-subtle bg-surface p-2 outline-none;
+}
+.board__card--movable {
+  @apply cursor-grab;
+}
+.board__card--opens {
+  @apply cursor-pointer;
+}
+.board__card[data-hovered] {
+  @apply border-border;
+}
+.board__card[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+.board__card[data-dragging] {
+  @apply opacity-50;
+}
+.board__card-text {
+  @apply flex min-w-0 flex-1 flex-col items-start gap-1 py-1 wrap-anywhere;
+}
+.board__card-detail {
+  @apply text-text-muted;
+}
+.board__card-actions {
+  @apply flex shrink-0;
+}
+.board__button {
+  @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-text-muted outline-none;
+}
+.board__button[data-hovered] {
+  @apply bg-surface-muted;
+}
+.board__button[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+}
+/* Takes no room, so the cards stay where they are while dragging. */
+.board__drop {
+  @apply -my-1 rounded-full;
+}
+.board__drop[data-drop-target] {
+  outline: 2px solid var(--color-primary);
+}

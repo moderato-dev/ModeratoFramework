@@ -1,3 +1,5 @@
+import { defaultBoardMessages, type BoardMessages } from './board-messages.js';
+
 /** Texts the adapter's components render themselves. The shell supplies translations; English is the default. */
 export interface UiMessages {
   appFrame: { skipToContent: string };
@@ -12,6 +14,7 @@ export interface UiMessages {
     pageSize: string;
   };
   table: { loading: string; filters: string; clearFilters: string; noMatches: string };
+  board: BoardMessages;
   combobox: { showSuggestions: string; loading: string };
   date: { pickDate: string };
   file: {
@@ -84,6 +87,7 @@ export const defaultUiMessages: UiMessages = {
     clearFilters: 'Clear filters',
     noMatches: 'Nothing matches these filters.',
   },
+  board: defaultBoardMessages,
   combobox: { showSuggestions: 'Show suggestions', loading: 'Loading…' },
   date: { pickDate: 'Pick a date' },
   file: {

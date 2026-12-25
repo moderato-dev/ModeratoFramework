@@ -20,7 +20,7 @@ Accepted · frontend · 2026-12-23
 **Library per component**
 |Component|Library|
 |-|-|
-|Tree, side panel, board (later)|react-aria|
+|Tree, side panel, board|react-aria|
 |Table|TanStack Table inside our `Table` contract, list state in the URL (ADR-0056)|
 |Markdown rendering|react-markdown + remark-gfm, raw HTML off; shiki, loaded lazily|
 |Mermaid|`mermaid`, loaded only when shown, `securityLevel: strict`|
@@ -38,6 +38,15 @@ Accepted · frontend · 2026-12-23
 |Not virtualised: 200 / 500 / 2,000 rows|0.7 / 0.9 / 6.4 s|107 / 287 / 1,222 ms|105 / 204 / 1,112 ms|74–173 / 193–299 / 616–1,356 ms|
 
 - So: virtualise from about 200 visible rows. The open react-aria bug (adobe/react-spectrum#11175: cost grows with the siblings of a row) is not felt at these sizes; more than 10,000 siblings was not measured.
+
+- `Board` (#345): one React Aria `GridList` per cell in one CSS grid, so mouse, touch, keyboard and screen reader share one drag and drop. One menu for all cards, and only a cell with a changed card is drawn again. Not virtualised: a cell seldom has more than 200 cards.
+
+|Measured 2026-12-25: `Board` with 500 cards in 12 cells, Chromium, production build, busy 4-core machine|Time|
+|-|-|
+|First draw (page included)|1.0 s|
+|Arrow key (median)|45 ms|
+|Open the menu / move through it|0.5 s / 0.3-0.5 s|
+|Pick up by keyboard / next place / drop|1.2-2.1 s / 0.06 s / 0.4-0.6 s|
 
 - Markdown and Mermaid are one UI module (`ui-markdown-contracts` + `ui-markdown`): a diagram is mostly a code block in a text. Mermaid 13 draws without the DOM and reads its colours from CSS variables, which take the design tokens; links in a diagram are off, on top of `strict`.
 

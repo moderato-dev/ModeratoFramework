@@ -6,7 +6,7 @@
 - `@moderato-dev/ui-tailwind` implements every contract (a test fails when one is missing). Another adapter (client design system) implements the same contracts; a new component starts as a contract + story (in `ui-contracts`) + adapter implementation: [write-a-ui-adapter.md](write-a-ui-adapter.md).
 - The contract is the spec (ADR-0060): TSDoc on every component, prop, event and type, defaults in `@defaultValue`; behaviour on the component in `@keyboard`, `@a11y`, `@behaviour` (nothing to say: "None: not interactive."). First sentence = what it is for and which component to take instead. In this repo `node scripts/component-docs.mjs` checks them and writes the catalogue, the pages and the Storybook docs (`Docs/<Name>`).
 - Folder rule: family folders, no atomic levels (no atoms/molecules/organisms: no debates about a component's level; ADR-0040). One folder per component, grouped by family (`actions`, `fields`, `form`, `overlays`, `navigation`, `data`, `feedback`, `layout`). `ui-contracts`: `src/<family>/<Name>/<Name>.contract.ts` + `<Name>.stories.tsx`; a family root holds only shared contract types. Adapter: `src/<family>/<Name>/<Name>.tsx` + `<Name>.test.tsx`; a family root holds only its CSS module `<family>.module.css`; a helper used by two components sits in the folder of the one it belongs to. Enforced by `ui-contracts/test/layout.test.ts` and `ui-tailwind/src/conformance.test.tsx`.
-- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, tree, modal side panel, toast.
+- Native HTML first: `<dialog>` (modal), the popover API, `details`, native inputs and radios. React Aria Components only where HTML has no equivalent: date field and calendar, number field, combobox/select, menu, tabs, table, tree, board, modal side panel, toast.
 
 ## Binding at build time (ADR-0040)
 ```ts
@@ -65,10 +65,22 @@ className={cx(styles.button, styles[`button--${variant}`], size === 'sm' && styl
 ## Accessibility
 - WCAG 2.2 AA is built into the components: labels, `aria-invalid` / `aria-describedby`, focus management (error summary, dialogs), keyboard operation, visible focus.
 - Every UI component has stories for every state (loading, error, disabled, long text); the contract stories live in `ui-contracts` and every adapter renders them (`contractStories()`); a jsdom axe test runs over every story (`ui-tailwind/src/stories.test.tsx`), and in Chromium axe and a screenshot, light and dark (`node scripts/story-tests.mjs`); `@storybook/addon-a11y` in Storybook.
-- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 22 kB script (its files `together`), 9 kB CSS gzipped.
+- Size budget per package (`size-budget.json`, `moderato-size`): ui-tailwind 28 kB script (its files `together`), 10 kB CSS gzipped.
 
 ## Known gaps in `ui-contracts`
 None open. Still missing something: build it in the app's own set (`./src/ui`, in `combine`), never as HTML in a feature, and report it (`framework-feedback`).
+
+## Board
+```tsx
+const move = useMoveStory();   // onSuccess returns invalidateQueries: the promise ends when `cards` has the new place
+<Board aria-label={t('storyMap')} columns={activities} rows={releases} cards={cards}
+  onMove={move.mutateAsync} canMove={({ columnId }) => columnId !== 'closed'}
+  problem={<FormProblem error={move.error} />} />
+```
+- Never move the card yourself (`onMutate`): the board shows the new place at once and puts the card back when the promise is rejected.
+- `canMove` is for the user; the server checks the same rule.
+- Send `previousCardId` and `nextCardId`; the server gives the card an order between those two and changes no other card. No room left between them: renumber that one cell.
+- Memoise `cards` (`useMemo`, or `select` of the query): only cells with a changed card are drawn again. Measured up to 500 cards; more: filter first.
 
 ## Moments
 `DateTimeField` takes and gives an ISO instant (what the API sends and expects): bind it to the field, no conversion. It shows the browser's time zone, like `{when, time, short}` in a text. Two of its values compare as text (`endsAt > startsAt` in the schema). Only the day matters: `DateField`.
