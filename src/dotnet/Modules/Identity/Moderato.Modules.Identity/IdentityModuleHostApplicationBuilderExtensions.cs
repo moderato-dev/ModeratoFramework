@@ -54,6 +54,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
         services.Configure<IdentityOptions>(
             identity => identity.Stores.SchemaVersion = IdentitySchemaVersions.Version1);
         var identity = services.AddIdentityCore<IdentityModuleUser>()
+            .AddUserManager<IdentityModuleUserManager>()
             .AddSignInManager<IdentityModuleSignInManager>()
             .AddDefaultTokenProviders();
         if (settings.HasUsersPerTenant)

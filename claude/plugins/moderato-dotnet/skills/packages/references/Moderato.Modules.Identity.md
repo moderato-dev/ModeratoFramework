@@ -52,7 +52,7 @@ Every sign-in of an app user or local account is a row: time, last request (some
 
 |Change|Ends at the next request|
 |-|-|
-|User blocked (`IsEnabled = false`, any way)|Every session; also the connected applications: every `IUserAccessEnder` is called. Unblocking brings nothing back|
+|User blocked (`IsEnabled = false`: endpoint, `IAppUserStore` or `UserManager`; not `ExecuteUpdate` or SQL)|Every session; also the connected applications: every `IUserAccessEnder` is called. Unblocking brings nothing back|
 |Password (Identity's security stamp), roles of that user, role claims of a local account|Every session of the user, also the one that made the change|
 |A role itself: permissions, switched off, deleted, default for everyone|No session; it counts from the next role refresh|
 |Too many wrong passwords (lockout)|Nothing: else anybody could sign a user out|

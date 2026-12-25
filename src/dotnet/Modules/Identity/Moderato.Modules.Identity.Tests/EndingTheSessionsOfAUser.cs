@@ -71,6 +71,27 @@ public sealed class EndingTheSessionsOfAUser(
     }
 
     [Fact]
+    public async Task A_block_with_the_user_manager_ends_the_other_access_too()
+    {
+        var access = new OtherAccess();
+        await using var app = await StartAsync(access);
+        using var user = await app.SignInAsync("manager-user");
+        await using (var scope = app.InTenant(TestTenants.Acme))
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityModuleUser>>();
+            var row = (await users.FindByIdAsync(user.Id.ToString()))!;
+            row.DisplayName = "Still welcome";
+            Assert.True((await users.UpdateAsync(row)).Succeeded);
+            Assert.Empty(access.Ended);
+            row.IsEnabled = false;
+            Assert.True((await users.UpdateAsync(row)).Succeeded);
+        }
+
+        Assert.Equal([AppUserId.From(user.Id)], access.Ended);
+        Assert.Equal(HttpStatusCode.Unauthorized, await user.MeAsync());
+    }
+
+    [Fact]
     public async Task Another_password_ends_every_session()
     {
         await using var app = await StartAsync();
