@@ -90,7 +90,7 @@ public sealed class RemovingUnusedClients(
     private static async Task<IReadOnlyList<string>> LeftOfAsync(ConnectApp app, params string[] clientIds) =>
         [.. (await app.Applications.ListAsync(Cancel)).Select(client => client.ClientId).Intersect(clientIds)];
 
-    // As a user who says yes (#257).
+    // As the token endpoint does: a remembered consent (Permanent) is no connection.
     private static async Task ConnectAsync(ConnectApp app, string clientId)
     {
         await using var scope = app.App.Services.CreateAsyncScope();
@@ -101,7 +101,7 @@ public sealed class RemovingUnusedClients(
                 CreationDate = app.App.Time.GetUtcNow(),
                 Status = Statuses.Valid,
                 Subject = "ada",
-                Type = AuthorizationTypes.Permanent,
+                Type = AuthorizationTypes.AdHoc,
             },
             Cancel);
     }

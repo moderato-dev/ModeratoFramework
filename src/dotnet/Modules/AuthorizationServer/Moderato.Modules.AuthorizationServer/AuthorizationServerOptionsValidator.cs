@@ -65,6 +65,9 @@ internal sealed class AuthorizationServerOptionsValidator(
         if (options.MaximumLifetimes.RefreshToken is null)
             yield return $"{app}:{nameof(MaximumTokenLifetimes.RefreshToken)} is required.";
 
+        if (options.MaximumLifetimes.UnusedRefreshToken is null)
+            yield return $"{app}:{nameof(MaximumTokenLifetimes.UnusedRefreshToken)} is required.";
+
         foreach (var tenant in options.TenantMaximumLifetimes.Keys.Where(tenant => !IsTenantId(tenant)))
             yield return $"{Section}:{nameof(options.TenantMaximumLifetimes)}: '{tenant}' is not a tenant ID.";
 
@@ -74,7 +77,9 @@ internal sealed class AuthorizationServerOptionsValidator(
             .Prepend((nameof(options.MaximumLifetimes), options.MaximumLifetimes));
         foreach (var (level, lifetimes) in levels)
         {
-            if (lifetimes.AccessToken <= TimeSpan.Zero || lifetimes.RefreshToken <= TimeSpan.Zero)
+            if (lifetimes.AccessToken <= TimeSpan.Zero
+                || lifetimes.RefreshToken <= TimeSpan.Zero
+                || lifetimes.UnusedRefreshToken <= TimeSpan.Zero)
                 yield return $"{Section}:{level}: a maximum lifetime must be positive.";
         }
     }

@@ -1,6 +1,8 @@
 import { createI18n, defineNamespace } from '@moderato-dev/i18n';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AccountProviders } from '../components/AccountProviders.js';
+import { connectSteps } from '../connect/index.js';
+import type { ConsentQuestion } from '../connect/questions.js';
 import type { SignInAnswer, SignInFlow, SignInProblem, SignInState } from '../flow.js';
 import english from '../locales/en.json' with { type: 'json' };
 import dutch from '../locales/nl.json' with { type: 'json' };
@@ -34,7 +36,7 @@ const refusing = (flow: SignInFlow, problem: SignInProblem): SignInFlow => ({
 
 const page = (flow: SignInFlow, language = inEnglish) => (
   <AccountProviders i18n={language} goTo={() => undefined}>
-    <SignInPage appName="Contoso Orders" flow={flow} goTo={() => undefined} />
+    <SignInPage appName="Contoso Orders" flow={flow} goTo={() => undefined} steps={connectSteps} />
   </AccountProviders>
 );
 
@@ -107,4 +109,60 @@ export const Refused: StoryObj = {
       <RefusedPage appName="Contoso Orders" onStartAgain={() => undefined} />
     </AccountProviders>
   ),
+};
+
+const consent: ConsentQuestion = {
+  application: {
+    name: 'Claude Code',
+    publishedBy: 'claude.ai',
+    redirectHost: 'localhost',
+    isVerified: true,
+  },
+  userName: 'Ann Peeters',
+  tenant: 'Contoso',
+  canChooseTenant: true,
+  groups: [
+    { name: 'read', title: 'Look at orders', description: 'Orders, customers and prices.' },
+    { name: 'propose', title: 'Prepare orders', description: 'You still approve them yourself.' },
+  ],
+};
+
+export const Consent: StoryObj = { render: () => page(at('consent', { data: consent })) };
+
+export const ConsentNotVerified: StoryObj = {
+  render: () =>
+    page(
+      at('consent', {
+        data: {
+          ...consent,
+          application: {
+            name: 'Claude Code',
+            publishedBy: null,
+            redirectHost: 'tools.example',
+            isVerified: false,
+          },
+          tenant: null,
+          canChooseTenant: false,
+        } satisfies ConsentQuestion,
+      }),
+      inDutch,
+    ),
+};
+
+const tenants = [
+  { id: '0193f000-0000-7000-8000-00000000000a', name: 'Contoso' },
+  { id: '0193f000-0000-7000-8000-00000000000b', name: 'Fabrikam' },
+];
+
+export const ChooseTenant: StoryObj = {
+  render: () => page(at('choose-tenant', { data: { tenants } })),
+};
+
+export const ChooseUnknownTenant: StoryObj = {
+  render: () =>
+    page(
+      refusing(at('choose-tenant', { data: { tenants: [] } }), {
+        code: 'authorization-server.tenant-not-found',
+      }),
+    ),
 };

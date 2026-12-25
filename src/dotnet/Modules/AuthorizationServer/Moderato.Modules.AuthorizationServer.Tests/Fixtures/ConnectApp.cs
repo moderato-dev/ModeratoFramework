@@ -66,6 +66,7 @@ internal sealed class ConnectApp : IAsyncDisposable
                 ["Moderato:AuthorizationServer:RememberTokenCheckFor"] = "00:00:00",
                 ["Moderato:AuthorizationServer:MaximumLifetimes:AccessToken"] = "01:00:00",
                 ["Moderato:AuthorizationServer:MaximumLifetimes:RefreshToken"] = "30.00:00:00",
+                ["Moderato:AuthorizationServer:MaximumLifetimes:UnusedRefreshToken"] = "30.00:00:00",
             },
             store: builder => builder.Services.AddSingleton(users ?? new InMemoryAppUserStore()),
             isMultiTenant: isMultiTenant,
@@ -80,6 +81,7 @@ internal sealed class ConnectApp : IAsyncDisposable
                         .AddPermissionGroup(Read, IdentityApp.ReadAccounts)
                         .AddPermissionGroup(Open, IdentityApp.OpenAccounts);
                     module.UseMcpClients(mcp => mcp.Policy = McpClientPolicy.All);
+                    module.UseConsentMemory(ConsentMemory.AlwaysAsk);
                     server?.Invoke(module);
                 });
                 services?.Invoke(builder.Services);
@@ -182,7 +184,53 @@ internal sealed class ConnectApp : IAsyncDisposable
         using var browser = await SignInAsync(user, tenant);
         using var response = await browser.NavigateAsync(
             AuthorizeUrl(("client_id", clientId), ("scope", scope)));
-        return await TradeAsync(AnswerIn(response)["code"], clientId);
+        if (!IsAskingTheUser(response))
+            return await TradeAsync(AnswerIn(response)["code"], clientId);
+
+        using var allowed = await AnswerAsync(
+            browser,
+            response,
+            new { groups = scope.Split(' ') });
+        return await TradeAsync(AnswerIn(allowed)["code"], clientId);
+    }
+
+    public static bool IsAskingTheUser(HttpResponseMessage response) =>
+        response.Headers.Location?.OriginalString.Contains("/account?", StringComparison.Ordinal) == true;
+
+    // What the sign-in page shows after the redirect to it.
+    public static async Task<JsonElement> QuestionInAsync(Browser browser, HttpResponseMessage response)
+    {
+        var (steps, query) = StepsOf(response);
+        using var question = await browser.FetchAsync($"{steps}{query}");
+        return await question.JsonAsync();
+    }
+
+    public static async Task<HttpResponseMessage> CompleteAsync(
+        Browser browser,
+        HttpResponseMessage response,
+        string step,
+        object input)
+    {
+        var (steps, query) = StepsOf(response);
+        return await browser.SendJsonAsync(HttpMethod.Post, $"{steps}/steps/{step}{query}", input);
+    }
+
+    // Answers the consent step and goes where the page goes.
+    public static async Task<HttpResponseMessage> AnswerAsync(
+        Browser browser,
+        HttpResponseMessage response,
+        object answer)
+    {
+        using var done = await CompleteAsync(browser, response, "consent", answer);
+        return await browser.NavigateAsync((await done.JsonAsync()).GetProperty("url").GetString()!);
+    }
+
+    private static (string Steps, string Query) StepsOf(HttpResponseMessage response)
+    {
+        var address = response.Headers.Location!.OriginalString;
+        var at = address.IndexOf("/account?", StringComparison.Ordinal);
+        Assert.True(at >= 0, address);
+        return ($"{address[..at]}{BffDefaults.SignInStepsPath}", address[(at + "/account".Length)..]);
     }
 
     public async Task<Tokens> TradeAsync(string code, string clientId = ClientId)

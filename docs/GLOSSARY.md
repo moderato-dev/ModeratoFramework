@@ -49,6 +49,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|
 |Verified client|An AI product on the allow-list (`VerifiedClients`), or one the app registered; the name of any other proves nothing|-|ADR-0066 (`McpClientSettings`)|
 |Permission group|Permissions the app offers to applications under one name (`read`, `propose`, `decide`); a call gets those of its groups that its user has too|OAuth scope|ADR-0066 (`AddPermissionGroup`)|
+|Consent|The user's answer to what an application may do: which permission groups, in which tenant; asked every time or remembered until something changes|OAuth consent; permanent authorization (OpenIddict)|ADR-0066 (`ConsentMemory`)|
 |Permission effect|What the use cases behind a permission do at most: read, change or destroy; an AI client shows it with each tool|MCP tool annotations (`readOnlyHint`, `destructiveHint`)|ADR-0067 (`PermissionEffect`)|
 |MCP endpoint|Address where AI clients find tools and resources of the app; the app chooses which modules are on it|MCP server|ADR-0067 (`MapModeratoMcp`)|
 |Tool (MCP)|One use case an AI client can call, with its own permission|`[McpServerTool]`|ADR-0067 (`IModuleWithMcp`)|

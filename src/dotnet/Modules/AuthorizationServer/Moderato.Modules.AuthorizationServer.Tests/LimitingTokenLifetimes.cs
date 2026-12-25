@@ -72,6 +72,27 @@ public sealed class LimitingTokenLifetimes(
     }
 
     [Fact]
+    public async Task A_client_that_does_not_refresh_for_a_while_is_no_longer_connected()
+    {
+        await using var app = await ConnectApp.StartAsync(database, new Dictionary<string, string?>
+        {
+            [$"{Section}:MaximumLifetimes:UnusedRefreshToken"] = "7.00:00:00",
+            [$"{Section}:TenantMaximumLifetimes:{TestTenants.Acme}:UnusedRefreshToken"] = "2.00:00:00",
+        });
+        var tokens = await app.ConnectAsync("alice");
+
+        app.App.Time.Advance(TimeSpan.FromDays(1.5));
+        using var first = await app.RefreshAsync(tokens);
+        app.App.Time.Advance(TimeSpan.FromDays(1.5));
+        using var second = await app.RefreshAsync(await ConnectApp.TokensInAsync(first));
+        var last = await ConnectApp.TokensInAsync(second);
+        app.App.Time.Advance(TimeSpan.FromDays(2.1));
+        using var tooLate = await app.RefreshAsync(last);
+
+        Assert.Equal(Errors.InvalidGrant, await ConnectApp.ErrorInAsync(tooLate));
+    }
+
+    [Fact]
     public async Task A_shorter_maximum_also_ends_a_connection_that_exists()
     {
         var users = new InMemoryAppUserStore();

@@ -14,6 +14,10 @@ export interface SignInPageProps {
   steps?: Readonly<Record<string, SignInStep>> | undefined;
 }
 
+const shownAtField = ['bff.password-refused', 'authorization-server.tenant-not-found'];
+// Nothing to start again: no one is known yet, or an application waits for an answer.
+const notSigningIn = ['identifier', 'choose-tenant', 'consent'];
+
 /** `/account`: shows the step the server is at. */
 export function SignInPage({ appName, flow, goTo, steps = {} }: SignInPageProps) {
   const { t } = useTranslation('account');
@@ -22,12 +26,15 @@ export function SignInPage({ appName, flow, goTo, steps = {} }: SignInPageProps)
   const titles: Partial<Record<string, string>> = {
     password: t('password.title'),
     'change-password': t('changePassword.title'),
+    'choose-tenant': t('chooseTenant.title'),
+    consent: t('consent.title'),
   };
-  const isFirst = !state || state.step === 'identifier';
+  const isSigningIn = state !== undefined && !notSigningIn.includes(state.step);
+  const isShownAtField = problem !== undefined && shownAtField.includes(problem.code);
   return (
     <AccountLayout appName={appName} title={titles[state?.step ?? ''] ?? t('identifier.title')}>
       <Stack gap="lg">
-        {problem?.code !== 'bff.password-refused' && <ProblemAlert problem={problem} />}
+        {!isShownAtField && <ProblemAlert problem={problem} />}
         {!state && isPending && <Spinner label={t('loading')} />}
         {!state && !isPending && (
           <Button
@@ -40,7 +47,7 @@ export function SignInPage({ appName, flow, goTo, steps = {} }: SignInPageProps)
           </Button>
         )}
         {state && <StepScreen {...signIn} state={state} steps={steps} onLeave={goTo} />}
-        {!isFirst && (
+        {isSigningIn && (
           <Button
             variant="ghost"
             testId="start-again"

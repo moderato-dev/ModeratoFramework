@@ -254,7 +254,7 @@ public sealed class GoingThroughTheSignInSteps
         Justification = "Created by dependency injection.")]
     private sealed class TermsStep : ISignInStep
     {
-        public SignInStepOrder Order => SignInStepOrder.Consent;
+        public SignInStepOrder Order => (SignInStepOrder)400;
 
         public string Name => "terms";
 

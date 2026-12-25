@@ -25,6 +25,18 @@ public sealed class AuthorizationServerModuleBuilder
 
     internal Action<McpClientSettings>? McpClients { get; private set; }
 
+    internal ConsentMemory? ConsentMemory { get; private set; }
+
+    /// <summary>Whether the user is asked again when an application connects again: the app's own default.
+    /// Configuration (<see cref="ConsentSettings.Section"/>) and the platform admin can change it, a tenant can only be
+    /// stricter. The host does not start without a choice from one of them.</summary>
+    /// <param name="memory">The choice.</param>
+    public AuthorizationServerModuleBuilder UseConsentMemory(ConsentMemory memory)
+    {
+        ConsentMemory = memory;
+        return this;
+    }
+
     /// <summary>Which AI products may connect: the app's own default. Configuration
     /// (<see cref="McpClientSettings.Section"/>) and the platform admin can change it, a tenant can only narrow it. The
     /// host does not start without a <see cref="McpClientSettings.Policy"/> from one of them.</summary>
@@ -36,9 +48,9 @@ public sealed class AuthorizationServerModuleBuilder
         return this;
     }
 
-    /// <summary>Declares a permission group of the app (<c>read</c>, <c>propose</c>, <c>decide</c>): what an
-    /// application may ask for, an OAuth scope of that name. A call never gets more than its user may do. A group of
-    /// one permission gives access to one use case or tool; the same name again adds to the group.</summary>
+    /// <summary>Declares a permission group (<c>read</c>, <c>propose</c>, <c>decide</c>): an OAuth scope an
+    /// application may ask for; a call never gets more than its user may do. The same name again adds to the group.
+    /// The user reads the translation <c>permission-group.&lt;name&gt;</c>.</summary>
     /// <param name="name">The name; stored with every connection, so renaming ends the access it gave.</param>
     /// <param name="permissions">Permissions the modules declare.</param>
     public AuthorizationServerModuleBuilder AddPermissionGroup(string name, params IEnumerable<string> permissions)

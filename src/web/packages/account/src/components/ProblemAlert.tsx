@@ -22,6 +22,8 @@ export function ProblemAlert({ problem }: ProblemAlertProps) {
         return seconds > 90
           ? t('problem.tooManyAttemptsMinutes', { count: Math.ceil(seconds / 60) })
           : t('problem.tooManyAttemptsSeconds', { count: seconds });
+      case 'authorization-server.permission-group-required':
+        return t('consent.groupRequired');
       case 'bff.sign-in-step-mismatch':
         return t('problem.expired');
       default:

@@ -79,6 +79,6 @@ export function createSignInFlow(base: string, search: string): SignInFlow {
     restart: () => send(`/restart${search}`, {}),
     identify: (userName) => send('/identifier', { userName, ...target }),
     checkPassword: (password) => send('/password', { password }),
-    complete: (step, input) => send(`/steps/${encodeURIComponent(step)}`, input),
+    complete: (step, input) => send(`/steps/${encodeURIComponent(step)}${search}`, input),
   };
 }

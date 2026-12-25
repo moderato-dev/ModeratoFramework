@@ -15,6 +15,7 @@
 |First page|A choice of ways to sign in, or local accounts: user name, a button per provider, "Continue as <user>". One provider only: never shown, `/bff/login` goes straight there|
 |Password|After the user name|
 |Choose your own password|The password was a one-time one: first admin, invited user|
+|Choose the organisation, give access|An application connects ([authorization server](../../../../moderato-dotnet/skills/packages/references/Moderato.Modules.AuthorizationServer.md#consent)); only with `connectSteps`|
 |Refused (`/sign-in-refused`)|The provider or the sign-in policy let the user not in|
 
 Too many attempts: the page stays and says how long to wait.
@@ -23,5 +24,5 @@ Too many attempts: the page stays and says how long to wait.
 - `account/` imports no shell, no feature, no API client and nothing of the app's `src/` (lint: `no-restricted-imports`). No analytics, no tag manager, no code from another address.
 - Sending the user to sign in: `/bff/login?returnUrl=…` (the shell does it), never `/account` itself.
 - An app route never starts with `/account`.
-- A step of a Moderato package: `startAccount({ steps: { '<name>': Step } })`; a step missing in the build stops the sign-in. Own steps of an app: not yet, the server has no place for them.
+- A step of a Moderato package: `startAccount({ steps })`, for the authorization server `connectSteps` from `@moderato-dev/account/connect`; a step missing in the build stops the sign-in. Own steps of an app: not yet, the server has no place for them.
 - Tests: the flow in E2E ([frontend-testing](../../frontend-testing/SKILL.md)); a persona needs `sign-in-<scheme>` first when there is a choice.

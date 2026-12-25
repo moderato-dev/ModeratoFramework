@@ -79,14 +79,15 @@ public sealed class StayingInOneTenant(
     }
 
     [Fact]
-    public async Task A_user_in_no_tenant_connects_nothing()
+    public async Task A_user_in_no_tenant_must_choose_one_first()
     {
         await using var app = await ConnectApp.StartAsync(database);
         using var browser = await app.SignInAsync("operator", tenant: null);
 
         using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl());
 
-        Assert.Equal(Errors.AccessDenied, ConnectApp.AnswerIn(response)["error"]);
+        var question = await ConnectApp.QuestionInAsync(browser, response);
+        Assert.Equal("choose-tenant", question.GetProperty("step").GetString());
     }
 
     private Task<ConnectApp> StartWithTenantInPathAsync() =>

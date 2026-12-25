@@ -105,8 +105,7 @@ internal sealed class SelfRegisteredClients(
             || SelfRegistration.In(await manager.GetPropertiesAsync(stored, ct)) is not { } registration)
             return;
 
-        var authorizations = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
-        var isConnected = await authorizations.FindByApplicationIdAsync(id, ct).AnyAsync(ct);
+        var isConnected = await IsConnectedAsync(id, registration.Source, ct);
         var now = time.GetUtcNow();
         DateTimeOffset? unusedSince = isConnected ? null : registration.UnusedSince ?? now;
         if (now - unusedSince > options.Value.SelfRegistration.RemoveUnusedAfter)
@@ -122,6 +121,19 @@ internal sealed class SelfRegisteredClients(
         await manager.PopulateAsync(descriptor, stored, ct);
         (registration with { UnusedSince = unusedSince }).AddTo(descriptor.Properties);
         await manager.UpdateAsync(stored, descriptor, ct);
+    }
+
+    // Own scope: a consent the DbContext has read would make deleting the client fail.
+    private async Task<bool> IsConnectedAsync(string id, ClientSource source, CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var authorizations = scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
+        // A product comes back under the same client ID, so a remembered consent keeps it; one that posted its
+        // registration gets a new ID each time.
+        return await authorizations.FindByApplicationIdAsync(id, ct).AnyAsync(
+            async (authorization, token) => source == ClientSource.MetadataDocument
+                || !await authorizations.HasTypeAsync(authorization, AuthorizationTypes.Permanent, token),
+            ct);
     }
 
     private Task SaveAsync(

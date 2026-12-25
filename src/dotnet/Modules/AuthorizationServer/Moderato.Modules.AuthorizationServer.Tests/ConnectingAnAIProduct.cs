@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
-using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
@@ -16,6 +15,8 @@ public sealed class ConnectingAnAIProduct(
 ) : IClassFixture<AuthorizationServerDatabase>,
     IDisposable
 {
+    private const string AsksTheUser = "the consent step";
+
     private readonly ProductDocuments _documents = new();
     private readonly AdminChoices _admin = new();
 
@@ -29,8 +30,7 @@ public sealed class ConnectingAnAIProduct(
     {
         await using var app = await StartAsync(McpClientPolicy.VerifiedOnly);
 
-        // No question to the user yet (#257), so this is as far as a product gets: known, and back at its own address.
-        Assert.Equal(Errors.ConsentRequired, await AnswerAsync(app, clientId, goBack));
+        Assert.Equal(AsksTheUser, await AnswerAsync(app, clientId, goBack));
 
         var product = await FindAsync(app, clientId);
         Assert.Equal(
@@ -70,7 +70,7 @@ public sealed class ConnectingAnAIProduct(
         Assert.Empty(_documents.Reads);
 
         _admin.Set(SettingLayer.Platform, ISettingValueSource.PlatformScope, "Policy", "\"All\"");
-        Assert.Equal(Errors.ConsentRequired, await AnswerAsync(strict, ProductDocuments.Unknown));
+        Assert.Equal(AsksTheUser, await AnswerAsync(strict, ProductDocuments.Unknown));
 
         var product = await FindAsync(strict, ProductDocuments.Unknown);
         Assert.Equal(("Claude Code", false), (product!.DisplayName, product.IsVerified));
@@ -85,7 +85,7 @@ public sealed class ConnectingAnAIProduct(
             ProductDocuments.Unknown);
 
         Assert.Equal(
-            Errors.ConsentRequired,
+            AsksTheUser,
             await AnswerAsync(app, KnownMcpClients.Codex, "http://127.0.0.1/callback"));
         Assert.Equal(Errors.UnauthorizedClient, await AnswerAsync(app, KnownMcpClients.ClaudeCode));
         Assert.Equal(Errors.UnauthorizedClient, await AnswerAsync(app, ProductDocuments.Unknown));
@@ -105,8 +105,7 @@ public sealed class ConnectingAnAIProduct(
         Assert.Equal(Errors.AccessDenied, await AnswerAsync(app, KnownMcpClients.ClaudeCode));
         using var refresh = await app.RefreshAsync(tokens, KnownMcpClients.ClaudeCode);
         Assert.Equal(Errors.InvalidGrant, await ConnectApp.ErrorInAsync(refresh));
-        // The application was changed to connect without a question: it gets a code.
-        Assert.Null(await AnswerAsync(app, KnownMcpClients.ClaudeCode, tenant: TestTenants.Globex));
+        Assert.Equal(AsksTheUser, await AnswerAsync(app, KnownMcpClients.ClaudeCode, tenant: TestTenants.Globex));
     }
 
     [Fact]
@@ -165,7 +164,7 @@ public sealed class ConnectingAnAIProduct(
         Assert.Equal(
             ("Claude Code", true, false),
             (client!.DisplayName, client.IsSelfRegistered, client.IsVerified));
-        Assert.Equal(Errors.ConsentRequired, await AnswerAsync(app, clientId));
+        Assert.Equal(AsksTheUser, await AnswerAsync(app, clientId));
     }
 
     [Theory]
@@ -229,7 +228,7 @@ public sealed class ConnectingAnAIProduct(
         Assert.NotNull(second.Headers.RetryAfter);
         Assert.Equal(Errors.TemporarilyUnavailable, await AnswerAsync(app, ProductDocuments.Unknown));
         // A product on the allow-list does not count: an office shares one address.
-        Assert.Equal(Errors.ConsentRequired, await AnswerAsync(app, KnownMcpClients.ClaudeCode));
+        Assert.Equal(AsksTheUser, await AnswerAsync(app, KnownMcpClients.ClaudeCode));
     }
 
     [Fact]
@@ -251,6 +250,35 @@ public sealed class ConnectingAnAIProduct(
         Assert.Null(await FindAsync(app, unused));
         Assert.NotNull(await FindAsync(app, KnownMcpClients.ClaudeCode));
         Assert.NotNull(await FindAsync(app, ConnectApp.ClientId));
+    }
+
+    [Fact]
+    public async Task A_remembered_consent_keeps_a_product_but_not_a_client_that_gets_a_new_ID_each_time()
+    {
+        // Ended on the system clock too: OpenIddict's clean-up reads that one.
+        await using var app = await StartAsync(McpClientPolicy.All, ("MaximumLifetimes:RefreshToken", "00:30:00"));
+        _admin.SetKey(
+            SettingLayer.Platform,
+            ISettingValueSource.PlatformScope,
+            $"{ConsentSettings.Section}:{nameof(ConsentSettings.Memory)}",
+            "\"RememberUntilChanged\"");
+        using var response = await RegisterAsync(app, $$"""{"redirect_uris":["{{ConnectApp.RedirectUri}}"]}""");
+        var registered = (await JsonInAsync(response)).GetProperty("client_id").GetString()!;
+        await ConnectAsync(app, registered);
+        await ConnectAsync(app, KnownMcpClients.ClaudeCode);
+
+        var cleanup = app.App.Services.GetRequiredService<TokenCleanup>();
+        // The clock below would start a second one next to it.
+        await cleanup.StopAsync(Cancel);
+
+        app.App.Time.Advance(TimeSpan.FromDays(60));   // both connections have ended
+        await cleanup.RunAsync(Cancel);
+        Assert.NotNull(await FindAsync(app, registered));   // its day without a connection starts now
+        app.App.Time.Advance(TimeSpan.FromHours(25));
+        await cleanup.RunAsync(Cancel);
+
+        Assert.Null(await FindAsync(app, registered));
+        Assert.NotNull(await FindAsync(app, KnownMcpClients.ClaudeCode));
     }
 
     public void Dispose() => _documents.Dispose();
@@ -289,7 +317,7 @@ public sealed class ConnectingAnAIProduct(
         return app;
     }
 
-    // The error the product or the browser gets; null: a code.
+    // The error the product or the browser gets, or that the user is asked for consent.
     private static async Task<string?> AnswerAsync(
         ConnectApp app,
         string clientId,
@@ -303,6 +331,9 @@ public sealed class ConnectingAnAIProduct(
             ("scope", "offline_access read")));
         if (response.StatusCode == HttpStatusCode.Redirect)
         {
+            if (ConnectApp.IsAskingTheUser(response))
+                return AsksTheUser;
+
             Assert.StartsWith(redirectUri, response.Headers.Location!.AbsoluteUri, StringComparison.Ordinal);
             return Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(response.Headers.Location.Query)
                 .TryGetValue("error", out var error)
@@ -315,22 +346,8 @@ public sealed class ConnectingAnAIProduct(
         return text.Split('\n').Single(line => line.StartsWith("error:", StringComparison.Ordinal))[6..].Trim();
     }
 
-    // Registers, then connects as if the user had said yes (#257).
-    private static async Task<Tokens> ConnectAsync(ConnectApp app, string clientId)
-    {
-        Assert.Equal(Errors.ConsentRequired, await AnswerAsync(app, clientId));
-        await using (var scope = app.App.Services.CreateAsyncScope())
-        {
-            var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-            var stored = (await manager.FindByClientIdAsync(clientId, Cancel))!;
-            var descriptor = new OpenIddictApplicationDescriptor();
-            await manager.PopulateAsync(descriptor, stored, Cancel);
-            descriptor.ConsentType = ConsentTypes.Implicit;
-            await manager.UpdateAsync(stored, descriptor, Cancel);
-        }
-
-        return await app.ConnectAsync("ada", clientId: clientId, scope: "offline_access read");
-    }
+    private static Task<Tokens> ConnectAsync(ConnectApp app, string clientId) =>
+        app.ConnectAsync("ada", clientId: clientId, scope: "offline_access read");
 
     private static async Task<ApplicationRegistration?> FindAsync(ConnectApp app, string clientId) =>
         (await app.Applications.ListAsync(Cancel)).SingleOrDefault(application => application.ClientId == clientId);

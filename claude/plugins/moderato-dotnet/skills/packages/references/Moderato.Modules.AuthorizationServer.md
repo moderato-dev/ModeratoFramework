@@ -1,12 +1,13 @@
 # Moderato.Modules.AuthorizationServer
 
-Status: connect, refresh, revoke, metadata, one tenant per connection, maximum lifetimes, applications with permission groups, AI products (MCP clients) that register themselves. Not yet: the consent step (#257): until then only an application with `IsTrusted` connects, so a product that registers itself is answered `consent_required`.
+Status: connect with the user's consent, refresh, revoke, metadata, one tenant per connection, maximum lifetimes, applications with permission groups, AI products (MCP clients) that register themselves. Not yet: screens for applications and connections (#261).
 
 The app as its own OAuth 2.1 authorization server (ADR-0066), on OpenIddict: other programs (API and MCP clients) get access as a user of the app. Opt-in (ADR-0063). The tables come from [`.Migrations`](Moderato.Modules.AuthorizationServer.Migrations.md), certificates from Key Vault with [`.KeyVault`](Moderato.Modules.AuthorizationServer.KeyVault.md). Terms: `docs/GLOSSARY.md`.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.AuthorizationServer" />` in the host; `Moderato.Modules.AuthorizationServer.Migrations` in the Migrator.
 2. In the host, next to `AddModeratoBff()` and `AddModeratoIdentity()` (without them the host does not start): the line below. Nothing to map.
+3. In `src/web/account/main.tsx`: `startAccount({ …, steps: connectSteps })` from `@moderato-dev/account/connect` ([sign-in pages](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)). Without it the user stops at the consent step.
 
 ## Use
 ```csharp
@@ -20,12 +21,13 @@ builder.AddAuthorizationServerModule(server => server
     {
         mcp.Policy = McpClientPolicy.VerifiedOnly;
         mcp.VerifiedClients = [KnownMcpClients.ClaudeCode, KnownMcpClients.Claude, KnownMcpClients.Codex];
-    }));
+    })
+    .UseConsentMemory(ConsentMemory.AlwaysAsk));   // or RememberUntilChanged: required, no default
 ```
 ```json
 "Moderato": { "AuthorizationServer": {
   "RememberTokenCheckFor": "00:00:30",
-  "MaximumLifetimes": { "AccessToken": "01:00:00", "RefreshToken": "30.00:00:00" },
+  "MaximumLifetimes": { "AccessToken": "01:00:00", "RefreshToken": "30.00:00:00", "UnusedRefreshToken": "7.00:00:00" },
   "PlatformMaximumLifetimes": { "RefreshToken": "14.00:00:00" },
   "TenantMaximumLifetimes": { "<tenant id>": { "RefreshToken": "1.00:00:00" } } } }
 ```
@@ -64,17 +66,29 @@ One client per product, not per user: the product registers itself when a user f
 - The server reads a document only over `https`, from a public address (checked at connecting), without redirects or proxy, 10 KB and 5 s at most. A host without direct access to the internet can only use the other two ways.
 - A document is used again for as long as it says (15 minutes to 1 day); one that cannot be used is read again after a minute, per instance. Redirect addresses match exactly; on `localhost` any port, as RFC 8252 asks.
 - Refused: a client ID or redirect address with a host outside ASCII (look-alike letters; punycode is fine), a redirect address with an `iss` parameter, a `client_name` that is not valid text.
-- They may ask for every permission group; the user decides (#257).
 - One IP address (IPv6: one /64) can add 20 unknown clients per hour (`SelfRegistration`). Behind a proxy without forwarded headers (`X-Forwarded-For`) everyone shares that one quota.
-- A client that registered itself is removed after a day without a connection. The day starts when the cleanup (every 6 hours) first finds none; an ended connection counts until its rows are deleted (Tokens).
+- A client that registered itself is removed after a day without a connection. The day starts when the cleanup (every 6 hours) first finds none; an ended connection counts until its rows are deleted (Tokens). A remembered consent keeps a product with a metadata document, not one that posted its registration.
 - Claude on the web and desktop calls from Anthropic's servers: the app needs a public address.
 
+## Consent
+Every application without `IsTrusted` is asked about on the sign-in page, after the sign-in, whatever way that was. The user sees its name, "not verified" when nobody checked it, the host that publishes it and the host the answer goes to, and unticks the groups it may not have.
+|`ConsentMemory`|Asked|
+|-|-|
+|`AlwaysAsk`|At every connect|
+|`RememberUntilChanged`|Again only when it asks for another group, a group gets other permissions, or its name, redirect addresses or verified state change; per user, application and tenant|
+
+- A layered setting (`ConsentSettings`, `Moderato:AuthorizationServer:Consent:Memory`), as the one for AI products: a tenant can only be stricter. `prompt=consent` always asks.
+- `RememberUntilChanged` trusts the client ID. A program on the user's computer can use that of another (`localhost`) and connects without a question: choose `AlwaysAsk` when that matters.
+- An unticked group stays out of the token, also after a refresh, and is remembered as unticked. Refused: `access_denied` to the client. Nothing ticked is no answer.
+- **Tenant**: one per connection. A request that names none (`UsePath`, no tenant in the address) goes on in the one tenant the browser is signed in to; else it asks which: those it is signed in to, or another by its slug. From the consent the user can still go to another one. An application with `IsTrusted` takes the tenant of the session. With only `UseHeader` a browser names no tenant: add `UseSessionChoice()` or `UsePath`.
+- Texts of a group: `permission-group.<name>` and `permission-group.<name>.description` in the `locales/*.json` of a module or the overlay; without them the name.
+- Take access away: `IUserConnections.EndAsync(user, clientId, ct)` ends the connections and forgets the consent. Both are security events (`ConsentGiven`, `ConsentWithdrawn`).
+
 ## Permission groups
-- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions.
+- The app declares them in code; each is an OAuth scope. An application asks for those it may have (`scope=read offline_access`); without one its calls have no permissions. An AI product that registers itself may ask for every group; the user decides ([Consent](#consent)).
 - A call has the permissions of its groups that its user has **now**: roles are asked again at each check (`RememberTokenCheckFor`), roles on units too. So never more than the user, also after losing a role.
-- The effect (`Reads`, `Changes`, `Destroys`) is optional: AI clients show it with each tool ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md#annotations)).
 - A group taken from an application stops at its next token. A new one needs a new connection.
-- One permission in a group = access to one use case or tool. A permission no module declares: the host does not start.
+- One permission in a group = access to one use case or tool. A permission no module declares: the host does not start. The effect (`Reads`, `Changes`, `Destroys`) is optional: AI clients show it with each tool ([Moderato.AspNetCore.Mcp](Moderato.AspNetCore.Mcp.md#annotations)).
 - Own code that reads the user's rights past the principal (an own `IUnitAccess`) also asks `Principal.IsWithinPermissionLimit(permission)`.
 
 ## Endpoints
@@ -89,13 +103,13 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 ## What it answers
 |Path|What|
 |-|-|
-|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, then goes back to the client. Authorization code with PKCE (`S256`) only|
+|`/connect/authorize`|The user's browser: signs in on the app's own sign-in when needed, gives consent, then goes back to the client. Authorization code with PKCE (`S256`) only|
 |`/connect/register`|A client registers itself (JSON); 403 unless the policy is `All`|
 |`/connect/token` · `/connect/revoke`|Tokens, refresh tokens (scope `offline_access`) · ends a token|
 |`/.well-known/oauth-authorization-server` · `/.well-known/openid-configuration`|Server metadata|
 |`/.well-known/oauth-protected-resource[/path]`|Protected resource metadata (RFC 9728); a 401 on a `RequireAccessToken()` endpoint names it in `WWW-Authenticate`|
 
-- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer. A browser that is signed in to one tenant goes on there, without signing in again; signed in to several, it goes to the sign-in.
+- One server for every tenant path: `/t/acme/connect/authorize` = `/connect/authorize`, same issuer. A browser that is signed in to one tenant goes on there, without signing in again; signed in to several, the user chooses ([Consent](#consent)).
 - Production needs HTTPS; behind a proxy the host must see the public address (forwarded headers).
 
 ## Tokens
@@ -122,9 +136,10 @@ An endpoint that takes tokens needs `RequireAuthorization(<permission>)`: with "
 |Setting|Default|Meaning|
 |-|-|-|
 |`RememberTokenCheckFor`|required|`00:00:00` = check every call|
-|`MaximumLifetimes:AccessToken` · `:RefreshToken`|required|The app's maximum. `RefreshToken` counts from connecting; refreshing does not extend it|
+|`MaximumLifetimes:AccessToken` · `:RefreshToken` · `:UnusedRefreshToken`|required|The app's maximum. `RefreshToken` counts from connecting: refreshing does not extend it. `UnusedRefreshToken` counts from the last refresh|
 |`PlatformMaximumLifetimes` · `TenantMaximumLifetimes:<tenant id>`|—|Can only shorten the level above. Read for every new token; a connection that is over a shorter maximum ends at its next refresh|
 |`McpClients:Policy` · `:VerifiedClients` · `:NamedClients`|required · empty · empty|See AI products; goes over the choice in code|
+|`Consent:Memory`|required|See Consent; goes over the choice in code|
 |`SelfRegistration:PermitLimit` · `:Window` · `:RemoveUnusedAfter`|20 · 1 hour · 1 day|New clients per IP address (IPv6: per /64), per instance · how long one without a connection is kept|
 
 The lifetimes are native options (ADR-0058): any options source can fill them. A client's own lifetime (`descriptor.SetAccessTokenLifetime(…)`) counts when it is shorter.

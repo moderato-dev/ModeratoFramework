@@ -34,8 +34,8 @@ public sealed record ApplicationRegistration(string ClientId, ApplicationKind Ki
     /// for.</summary>
     public IReadOnlyList<string> PermissionGroups { get; init; } = [];
 
-    /// <summary>It connects without asking the user, so only for an application of your own. There is no question to
-    /// the user yet: until then no other application can connect.</summary>
+    /// <summary>It connects without asking the user, so only for an application of your own. For any other
+    /// one the user chooses its permission groups first.</summary>
     public bool IsTrusted { get; init; }
 
     /// <summary>An MCP client that registered itself. Read only: <c>RegisterAsync</c> never sets it.</summary>
