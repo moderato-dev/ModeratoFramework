@@ -25,7 +25,13 @@ app.MapPost("/customers/{customerId:long}/accounts", ([FromRoute] long customerI
 // Reads: a scope only when the module's policy sets the entity to Reads
 app.MapGet("/statements/{statementId:long}", ([FromRoute] long statementId, ...) => ...)
    .AuditedRead("audit.statements.viewed", "banking", "statement", (long statementId) => new() { ["statementId"] = statementId });
+
+// A list: one record for the action, with the ids that were shown (result = Ok(value) or the object)
+app.MapGet("/statements", ...)
+   .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementPage page) => page.Items.Select(i => i.Id.ToString()));
 ```
+
+Fail-closed: the record is stored in the module's outbox, in its own small transaction, before the response is returned; if that fails the call fails (error, no data; also for an export or an AI client). One record per action, never per row: scope key, who, application, channel and `shownIds`. Convention test: `AuditedReadConvention.FindUnaudited(endpoints, policy, new Dictionary<Type, (string, string)> { [typeof(StatementDto)] = ("banking", "statement") })` must be empty.
 
 Category: `Change`, `AuditedRead` = `Read`; an app event that is neither: `.Audited(key, AuditCategory.Custom, ...)`.
 
@@ -38,6 +44,7 @@ Category: `Change`, `AuditedRead` = `Read`; an app event that is neither: `.Audi
 |Key not `audit.<something>`|`ArgumentException` when mapping|
 |`TArgument` not exactly once among the arguments|`InvalidOperationException` naming the type; use the `call =>` overload|
 |`AuditedRead`, entity level below `Reads`|No filter at all (decided when the endpoint is built)|
+|`AuditedRead`, level `Reads`|Handler runs, then `IAuditRecorder` (keyed by module) `.RecordCurrentScopeAndSaveAsync` before the result is returned; failure = failed call, no data|
 |Idempotent replay|No scope: the handler does not run|
 
 Why a lambda, not route-value names or reflection: the author decides what is audited (personal data stays out unless chosen), values stay typed (`AuditValue`: long ≠ text), renames are compile errors, nothing is reflected per request.

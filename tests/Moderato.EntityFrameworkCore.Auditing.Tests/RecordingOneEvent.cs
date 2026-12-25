@@ -63,6 +63,34 @@ public sealed class RecordingOneEvent(
     }
 
     [Fact]
+    public async Task Stores_a_read_as_one_record_of_the_current_scope_in_its_own_transaction()
+    {
+        await using var scope = OpenScope();
+        var db = scope.ServiceProvider.GetRequiredService<BankingDbContext>();
+        db.Notes.Add(new NoteRow { Id = Guid.CreateVersion7(), Text = "pending" });
+        using var audit = scope.ServiceProvider.GetRequiredService<IAuditScopeFactory>()
+            .Begin("audit.notes.viewed", category: AuditCategory.Read);
+        audit.Extend("shownIds", "7");
+
+        await Recorder(scope).RecordCurrentScopeAndSaveAsync("note", "7", Token);
+
+        var record = Assert.Single(await database.ReadAuditTrailAsync());
+        Assert.Equal(
+            ("audit.notes.viewed", "read", "read", "note", "7", "user-1"),
+            (record.ScopeKey, record.Category, record.Action, record.EntityType, record.EntityId, record.UserId));
+        Assert.True(db.ChangeTracker.HasChanges());
+    }
+
+    [Fact]
+    public async Task Refuses_to_store_a_read_outside_a_scope()
+    {
+        await using var scope = OpenScope();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => Recorder(scope).RecordCurrentScopeAndSaveAsync("note", null, Token));
+    }
+
+    [Fact]
     public async Task A_change_made_while_reading_is_a_change()
     {
         await using var scope = OpenScope();
