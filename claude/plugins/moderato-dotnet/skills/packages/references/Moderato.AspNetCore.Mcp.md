@@ -10,6 +10,7 @@ Lets AI clients (Claude, Codex) use the app over MCP, on the official C# SDK (AD
 
 ## Use
 ```csharp
+// using Moderato.AspNetCore.Mcp;   also for WithArgument and ToResource below
 // Module: a tool is a thin adapter to one use case; attributes of the SDK
 [McpServerToolType]
 public sealed class AccountTools(
@@ -42,7 +43,7 @@ app.MapModeratoMcp("/mcp/support", mcp => mcp
 |A host of its own|`MapModeratoMcp("/", …).RequireHost("mcp.example.com")`; the host also serves sign-in and `/connect`: register its redirect address at the identity provider|From the token|
 |One address for the whole app|`"/mcp"`|From the token|
 
-No default: the app chooses the address and the tools. Without sessions each call brings everything it needs: ids are parameters.
+No default: the app chooses the address and the tools. With a host of its own `/` stays the start page of the app on every other host. Without sessions each call brings everything it needs: ids are parameters.
 
 ## Permissions
 - `[Authorize(Policy = <permission>)]` on the method (or class). A caller without the permission does not see the tool, and its call is refused. Resources the same.
