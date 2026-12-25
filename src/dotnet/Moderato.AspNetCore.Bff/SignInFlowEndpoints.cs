@@ -261,7 +261,8 @@ internal static class SignInFlowEndpoints
         string target)
     {
         var user = context.User;
-        if (user.Identity?.IsAuthenticated == true
+        if (!ScreenLock.IsUnlock(target)
+            && user.Identity?.IsAuthenticated == true
             && (requested is null || SessionTenants.NameOf(context, user) == SessionTenants.NameOf(requested)))
             return new ContinueAs(
                 user.FindFirst(BffClaims.Name)?.Value ?? user.Identity.Name ?? "",

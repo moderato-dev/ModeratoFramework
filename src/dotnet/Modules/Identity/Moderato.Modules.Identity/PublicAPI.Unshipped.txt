@@ -31,3 +31,4 @@ Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.g
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.HasOneTimePassword.set -> void
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.get -> System.DateTimeOffset?
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.KeepSignInHistoryFor(System.TimeSpan time) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!

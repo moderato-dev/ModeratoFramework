@@ -140,6 +140,8 @@ export interface AuditMessages {
   'audit.security.signed-out': NoParameters;
   /** Signed out everywhere */
   'audit.security.signed-out-everywhere': NoParameters;
+  /** Ended {count, plural, one {# own session} other {# own sessions}} */
+  'audit.security.sessions-ended': { count: number };
   /** Sign-in failed: {reason} */
   'audit.security.sign-in-failed': { reason: string | number | boolean | null };
   /** the user is blocked */
@@ -226,6 +228,10 @@ export interface AuditMessages {
   'audit.identity.user-disabled': NoParameters;
   /** Unblocked a user */
   'audit.identity.user-enabled': NoParameters;
+  /** Signed a user out everywhere */
+  'audit.identity.user-sessions-ended': NoParameters;
+  /** Ended a session of a user */
+  'audit.identity.user-session-ended': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
   /** Renamed a tenant */

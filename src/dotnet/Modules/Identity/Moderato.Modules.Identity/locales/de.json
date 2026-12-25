@@ -2,6 +2,7 @@
   "audit.security.signed-in": "Angemeldet",
   "audit.security.signed-out": "Abgemeldet",
   "audit.security.signed-out-everywhere": "Überall abgemeldet",
+  "audit.security.sessions-ended": "{count, plural, one {# eigene Sitzung} other {# eigene Sitzungen}} beendet",
   "audit.security.sign-in-failed": "Anmeldung fehlgeschlagen: {reason}",
   "audit.security.password-changed": "Passwort geändert",
   "audit.security.roles-changed": "Rollen geändert; hinzugefügt: {added}; entfernt: {removed}",

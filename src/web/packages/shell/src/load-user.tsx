@@ -7,12 +7,10 @@ import { SignedIn } from './signed-in.js';
 
 export function LoadUser({
   auth,
-  idleTimeoutMs,
   loading,
   children,
 }: {
   auth: BffAuth;
-  idleTimeoutMs: number;
   loading: ReactNode;
   children: ReactNode;
 }) {
@@ -47,7 +45,8 @@ export function LoadUser({
     return loading;
   }
   return (
-    <SignedIn auth={auth} user={user} idleTimeoutMs={idleTimeoutMs}>
+    // Someone else, or another tenant, does not see the forms of the previous user.
+    <SignedIn key={`${user.id} ${user.tenantId ?? ''}`} auth={auth} user={user}>
       {children}
     </SignedIn>
   );

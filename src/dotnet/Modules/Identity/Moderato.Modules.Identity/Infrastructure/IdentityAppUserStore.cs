@@ -8,7 +8,8 @@ namespace Moderato.Modules.Identity.Infrastructure;
 
 // On the DbContext, not UserManager: a user and its first login are one transaction, which UserManager has no call for.
 internal sealed class IdentityAppUserStore(
-    IdentityModuleDbContext db
+    IdentityModuleDbContext db,
+    IServiceProvider services
 ) : IAppUserStore
 {
     private const int MaxAttempts = 20;
@@ -51,11 +52,16 @@ internal sealed class IdentityAppUserStore(
         return await TrySaveAsync(ct);
     }
 
-    public ValueTask UpdateAsync(AppUser user, CancellationToken ct) => ChangeAsync(user.Id, user.Roles, row =>
+    public async ValueTask UpdateAsync(AppUser user, CancellationToken ct)
     {
-        row.DisplayName = Shortened(user.DisplayName);
-        row.IsEnabled = user.IsEnabled;
-    }, ct);
+        await ChangeAsync(user.Id, user.Roles, row =>
+        {
+            row.DisplayName = Shortened(user.DisplayName);
+            row.IsEnabled = user.IsEnabled;
+        }, ct);
+        if (!user.IsEnabled)
+            await services.EndAccessAsync(user.Id, ct);
+    }
 
     public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
         ChangeAsync(user, roles, _ => { }, ct);

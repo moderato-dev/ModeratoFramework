@@ -32,7 +32,8 @@ internal sealed class TenantUsers(
         if (current is null)
             return (SwitchTenantUserError)new UserNotFoundError(appUserId);
 
-        if (current == isEnabled)
+        // Blocking again is a retry: ending the tokens of the user may have failed.
+        if (isEnabled && current.Value)
             return new Success();
 
         var saved = await users.SetEnabledAsync(appUserId, isEnabled, cancellationToken);

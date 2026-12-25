@@ -601,3 +601,28 @@ static Moderato.Modules.Identity.Contracts.UserAccessResponse.operator !=(Modera
 static Moderato.Modules.Identity.Contracts.UserAccessResponse.operator ==(Moderato.Modules.Identity.Contracts.UserAccessResponse? left, Moderato.Modules.Identity.Contracts.UserAccessResponse? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.operator !=(Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? left, Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? right) -> bool
 static Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError.operator ==(Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? left, Moderato.Modules.Identity.Contracts.UserOnOtherUnitsError? right) -> bool
+Moderato.Modules.Identity.Contracts.UserSessionItem
+Moderato.Modules.Identity.Contracts.UserSessionItem.<Clone>$() -> Moderato.Modules.Identity.Contracts.UserSessionItem!
+Moderato.Modules.Identity.Contracts.UserSessionItem.Equals(Moderato.Modules.Identity.Contracts.UserSessionItem? other) -> bool
+Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.get -> string?
+Moderato.Modules.Identity.Contracts.UserSessionItem.IpAddress.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.get -> bool
+Moderato.Modules.Identity.Contracts.UserSessionItem.IsOpen.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.Contracts.UserSessionItem.LastSeenAt.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.get -> string!
+Moderato.Modules.Identity.Contracts.UserSessionItem.Scheme.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.SignedInAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.Contracts.UserSessionItem.SignedInAt.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserAgent.get -> string?
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserAgent.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionId.get -> System.Guid
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionId.init -> void
+Moderato.Modules.Identity.Contracts.UserSessionItem.UserSessionItem() -> void
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsEnd = "identity.sessions.end" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsRead = "identity.sessions.read" -> string!
+override Moderato.Modules.Identity.Contracts.UserSessionItem.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.Contracts.UserSessionItem.GetHashCode() -> int
+override Moderato.Modules.Identity.Contracts.UserSessionItem.ToString() -> string!
+static Moderato.Modules.Identity.Contracts.UserSessionItem.operator !=(Moderato.Modules.Identity.Contracts.UserSessionItem? left, Moderato.Modules.Identity.Contracts.UserSessionItem? right) -> bool
+static Moderato.Modules.Identity.Contracts.UserSessionItem.operator ==(Moderato.Modules.Identity.Contracts.UserSessionItem? left, Moderato.Modules.Identity.Contracts.UserSessionItem? right) -> bool

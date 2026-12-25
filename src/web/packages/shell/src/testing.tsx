@@ -71,7 +71,7 @@ export function testApp({
   };
   const element: ReactElement = (
     <ShellProvider
-      config={parseRuntimeConfig({ apiBaseUrl: 'http://localhost', idleTimeoutMinutes: 0 })}
+      config={parseRuntimeConfig({ apiBaseUrl: 'http://localhost' })}
       auth={auth}
       queryClient={queryClient}
       navigate={(to) => void router.navigate({ to })}

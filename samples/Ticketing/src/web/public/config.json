@@ -1,5 +1,4 @@
 {
   "apiBaseUrl": "/",
-  "bffBaseUrl": "",
-  "idleTimeoutMinutes": 0
+  "bffBaseUrl": ""
 }

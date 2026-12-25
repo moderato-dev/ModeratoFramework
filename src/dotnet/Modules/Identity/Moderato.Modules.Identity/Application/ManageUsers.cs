@@ -70,7 +70,8 @@ internal sealed class ManageUsers(
         if (await NotHeldAsync(roles, cancellationToken) is { Count: > 0 } missing)
             return (SwitchUserError)new PermissionsNotHeldError(missing);
 
-        if (current == isEnabled)
+        // Blocking again is a retry: ending the tokens of the user may have failed.
+        if (isEnabled && current)
             return new Success();
 
         var saved = await users.SetEnabledAsync(userId, isEnabled, cancellationToken);

@@ -21,6 +21,7 @@ public sealed class UsingRolesOnUnits(
         using var user = await app.SignInAsync($"below-user-{role}");
 
         using var assigned = await admin.AssignAsync(user.Id, role, RolesApp.Unit);
+        await app.SignInAgainAsync(user);
 
         await assigned.AssertStatusAsync(HttpStatusCode.NoContent);
         Assert.True((await user.AccessAsync(RolesApp.Unit)).IsOnUnit);
@@ -53,6 +54,7 @@ public sealed class UsingRolesOnUnits(
         using var branchAdmin = await app.SignInAsync("give-branch-admin");
         using var user = await app.SignInAsync("give-user");
         using var _ = await admin.AssignAsync(branchAdmin.Id, "unit-admin", RolesApp.Branch);
+        await app.SignInAgainAsync(branchAdmin);
 
         using var here = await branchAdmin.AssignAsync(user.Id, "guest", RolesApp.Branch);
         using var above = await branchAdmin.AssignAsync(user.Id, "guest", RolesApp.Unit);
@@ -74,6 +76,7 @@ public sealed class UsingRolesOnUnits(
         using var localAdmin = await app.SignInAsync("local-admin");
         using var user = await app.SignInAsync("local-user");
         using var _ = await admin.AssignAsync(localAdmin.Id, "local-admin", RolesApp.Unit);
+        await app.SignInAgainAsync(localAdmin);
 
         using var guest = await localAdmin.AssignAsync(user.Id, "guest", RolesApp.Unit);
         using var counting = await localAdmin.AssignAsync(user.Id, "auditor", RolesApp.Unit);
@@ -93,6 +96,7 @@ public sealed class UsingRolesOnUnits(
         using var a = await admin.AssignAsync(onDistrict.Id, "auditor", RolesApp.Unit);
         using var b = await admin.AssignAsync(onDistrictOnly.Id, "guest", RolesApp.Unit);
         using var c = await admin.AssignAsync(onBranch.Id, "unit-admin", RolesApp.Branch);
+        await app.SignInAgainAsync(onBranch);
         Guid[] users = [admin.Id, onDistrict.Id, onDistrictOnly.Id, onBranch.Id];
 
         var district = await admin.MembersAsync(RolesApp.Unit);
@@ -154,6 +158,7 @@ public sealed class UsingRolesOnUnits(
         using var members = await user.TryMembersAsync(RolesApp.Unit);
         var ownRoles = await user.RolesOfAsync(user.Id);
         using var _ = await admin.AssignAsync(user.Id, "unit-admin", RolesApp.Branch);
+        await app.SignInAgainAsync(user);
         using var onUnit = await user.TryMembersAsync(RolesApp.Branch);
 
         await members.AssertStatusAsync(HttpStatusCode.Forbidden);
@@ -172,6 +177,7 @@ public sealed class UsingRolesOnUnits(
         var own = await admin.CreateAsync("Desk", IdentityApp.ReadAccounts);
 
         using var assigned = await admin.AssignAsync(user.Id, own.Role, RolesApp.Unit);
+        await app.SignInAgainAsync(user);
 
         Assert.False(own.IsInherited);
         Assert.Equal([RolesApp.Unit], await user.VisibleUnitsAsync());
@@ -186,10 +192,12 @@ public sealed class UsingRolesOnUnits(
         using var user = await app.SignInAsync("disable-user");
         var own = await admin.CreateAsync("Support", IdentityPermissions.UsersDisable);
         using var a = await admin.AssignAsync(support.Id, own.Role);
+        await app.SignInAgainAsync(support);
         using var b = await admin.AssignAsync(user.Id, "guest", RolesApp.Unit);
 
         using var refused = await support.SwitchUserAsync(user.Id, "disable");
         using var c = await admin.AssignAsync(support.Id, "guest", RolesApp.Unit);
+        await app.SignInAgainAsync(support);
         using var disabled = await support.SwitchUserAsync(user.Id, "disable");
 
         await refused.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "identity.permissions-not-held");

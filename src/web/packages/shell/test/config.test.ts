@@ -6,7 +6,6 @@ describe('Runtime config', () => {
     expect(parseRuntimeConfig({ apiBaseUrl: '/api' })).toEqual({
       apiBaseUrl: '/api',
       bffBaseUrl: '',
-      idleTimeoutMinutes: 0,
     });
   });
 
@@ -20,8 +19,8 @@ describe('Runtime config', () => {
   });
 
   it('names every problem at once', () => {
-    expect(() => parseRuntimeConfig({ idleTimeoutMinutes: -1, bffBaseUrl: 3 })).toThrow(
-      'Invalid config.json: apiBaseUrl must be a non-empty string; bffBaseUrl must be a string; idleTimeoutMinutes must be a number ≥ 0.',
+    expect(() => parseRuntimeConfig({ bffBaseUrl: 3 })).toThrow(
+      'Invalid config.json: apiBaseUrl must be a non-empty string; bffBaseUrl must be a string.',
     );
   });
 

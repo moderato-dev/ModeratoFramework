@@ -20,9 +20,11 @@ public sealed class AssigningRoles(
         using var user = await app.SignInAsync("unit-user");
 
         using var assigned = await admin.AssignAsync(user.Id, "auditor", RolesApp.Unit);
+        await app.SignInAgainAsync(user);
         var here = await user.AccessAsync(RolesApp.Unit);
         var elsewhere = await user.AccessAsync(Guid.NewGuid());
         using var removed = await admin.RemoveAsync(user.Id, "auditor", RolesApp.Unit);
+        await app.SignInAgainAsync(user);
         var after = await user.AccessAsync(RolesApp.Unit);
 
         await assigned.AssertStatusAsync(HttpStatusCode.NoContent);
@@ -118,6 +120,7 @@ public sealed class AssigningRoles(
             new (string?, string?, string?)[]
             {
                 (SecurityEventKeys.SignedIn, "user", admin.Id.ToString()),
+                (SecurityEventKeys.SignedIn, "user", admin.Id.ToString()),   // again with the role
                 ("audit.identity.role-created", "role", role.Role),
                 ("audit.identity.role-edited", "role", role.Role),
                 ("audit.identity.role-assigned", "role-assignment", user.Id.ToString()),

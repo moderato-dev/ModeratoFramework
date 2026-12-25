@@ -7,8 +7,11 @@
 import type {
   AssignRoleParams,
   DefaultRolePreviewResponse,
+  HeadListUserSessionsParams,
+  ListUserSessionsParams,
   MakeRoleDefaultRequest,
   PagedResultOfUserListItem,
+  PagedResultOfUserSessionItem,
   PermissionListResponse,
   RemoveRoleParams,
   RoleListResponse,
@@ -555,7 +558,7 @@ export const getDisableUserUrl = (userId: string,) => {
 }
 
 /**
- * @summary Disables a user: no sign-in, and the session ends.
+ * @summary Disables a user: no sign-in, and every session and connected application ends.
  */
 export const disableUser = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
 
@@ -586,6 +589,118 @@ export const enableUser = async (userId: string, options?: Parameters<typeof api
   {
     ...options,
     method: 'POST'
+
+
+  }
+);}
+
+
+export const getListUserSessionsUrl = (userId: string,
+    params?: ListUserSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions?${stringifiedParams}` : `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
+}
+
+/**
+ * @summary Lists the sign-ins of a user, the last one first, and which sessions are open.
+ */
+export const listUserSessions = async (userId: string,
+    params?: ListUserSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
+
+  return apiFetch<PagedResultOfUserSessionItem>(getListUserSessionsUrl(userId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListUserSessionsUrl = (userId: string,
+    params?: HeadListUserSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions?${stringifiedParams}` : `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
+}
+
+/**
+ * @summary Lists the sign-ins of a user, the last one first, and which sessions are open.
+ */
+export const headListUserSessions = async (userId: string,
+    params?: HeadListUserSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
+
+  return apiFetch<PagedResultOfUserSessionItem>(getHeadListUserSessionsUrl(userId,params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getEndUserSessionsUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions`
+}
+
+/**
+ * @summary Signs a user out everywhere.
+ */
+export const endUserSessions = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEndUserSessionsUrl(userId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getEndUserSessionUrl = (userId: string,
+    sessionId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/sessions/${encodeURIComponent(String(sessionId))}`
+}
+
+/**
+ * @summary Ends one session of a user.
+ */
+export const endUserSession = async (userId: string,
+    sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getEndUserSessionUrl(userId,sessionId),
+  {
+    ...options,
+    method: 'DELETE'
 
 
   }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
@@ -8,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Options;
 
 namespace Moderato.AspNetCore.Bff;
 
@@ -16,7 +16,7 @@ namespace Moderato.AspNetCore.Bff;
 internal sealed class BffTicketStore(
     IDistributedCache cache,
     IDataProtectionProvider dataProtection,
-    BffOptions options,
+    IOptionsMonitor<BffSessionSettings> settings,
     TimeProvider time
 ) : ITicketStore
 {
@@ -29,6 +29,9 @@ internal sealed class BffTicketStore(
     internal const string KeyItem = ".moderato.bff.key";
     internal const string SignInItem = ".moderato.bff.sign-in";
 
+    // On the request: the sessions that this sign-in took the place of.
+    internal const string ReplacedSessionsItem = "Moderato.Bff.ReplacedSessions";
+
     private readonly IDataProtector _protector = dataProtection.CreateProtector(Purpose);
 
     public async Task<string> StoreAsync(AuthenticationTicket ticket, HttpContext httpContext, CancellationToken ct)
@@ -37,6 +40,7 @@ internal sealed class BffTicketStore(
         items.Remove(SignInItem, out var signIn);
         items.Remove(BrowserItem, out var browserId);
         items.Remove(KeyItem, out var previousKey);
+        var isUnlock = items.Remove(ScreenLock.UnlockItem);
         var isKeyValid = false;
         if (httpContext.Features.Get<BffBrowserSession>() is { } current)
         {
@@ -56,10 +60,21 @@ internal sealed class BffTicketStore(
             browser = new BrowserEntry([]);
         }
 
+        var session = SessionTenants.NameOf(httpContext, ticket.Principal);
+        var previous = await ReadTicketAsync(SessionKey(browserId!, session), ct);
+        IReadOnlyList<string> replaced = previous is null ? [] : IdsOf(previous);
+        // Somebody else signed in at a locked screen: also the sessions in other tenants are not theirs.
+        if (isUnlock && SubjectOf(previous) != SubjectOf(ticket))
+        {
+            replaced = await EndBrowserAsync(browserId!, browser, ct);
+            browserId = NewKey();
+            browser = new BrowserEntry([]);
+        }
+
+        httpContext.Items[ReplacedSessionsItem] = replaced;
         if (signIn is not null && !browser.SignIns.Contains(signIn))
             browser = browser with { SignIns = [.. browser.SignIns, signIn] };
 
-        var session = SessionTenants.NameOf(httpContext, ticket.Principal);
         if (browser.Sessions?.Contains(session) != true)
             browser = browser with { Sessions = [.. browser.Sessions ?? [], session] };
 
@@ -80,7 +95,7 @@ internal sealed class BffTicketStore(
 
         var session = await SessionTenants.NameOfRequestAsync(httpContext, entry.Session, ct);
         var browser = ReadAsync<BrowserEntry>(BrowserKey(entry.Browser), ct);
-        var ticket = ReadAsync(SessionKey(entry.Browser, session), TicketSerializer.Default.Deserialize, ct);
+        var ticket = ReadTicketAsync(SessionKey(entry.Browser, session), ct);
         if (await browser is null)
         {
             await ticket;
@@ -112,20 +127,24 @@ internal sealed class BffTicketStore(
     public Task RemoveAsync(string key, HttpContext httpContext, CancellationToken ct) =>
         EndSessionAsync(httpContext, ct);
 
-    public Task EndSessionAsync(HttpContext httpContext, CancellationToken ct) =>
+    // Returns the ID of the session that ended, none when there was none.
+    public async Task<IReadOnlyList<string>> EndSessionAsync(HttpContext httpContext, CancellationToken ct) =>
         httpContext.Features.Get<BffBrowserSession>() is { } current
-            ? cache.RemoveAsync(KeyPrefix + SessionKey(current.BrowserId, current.Session), ct)
-            : Task.CompletedTask;
+            ? await EndSessionAsync(current.BrowserId, current.Session, ct)
+            : [];
 
-    // Without the browser entry no key and no pending sign-in reaches the sessions of the other tenants any more.
-    public async Task EndBrowserAsync(HttpContext httpContext, CancellationToken ct)
+    // Returns the IDs of the sessions that ended.
+    public async Task<IReadOnlyList<string>> EndBrowserAsync(HttpContext httpContext, CancellationToken ct)
     {
         if (httpContext.Features.Get<BffBrowserSession>() is not { } current)
-            return;
+            return [];
 
-        await cache.RemoveAsync(KeyPrefix + BrowserKey(current.BrowserId), ct);
+        var browser = await ReadAsync<BrowserEntry>(BrowserKey(current.BrowserId), ct) ?? new BrowserEntry([]);
         await cache.RemoveAsync(KeyPrefix + current.Key, ct);
-        await EndSessionAsync(httpContext, ct);
+        return await EndBrowserAsync(
+            current.BrowserId,
+            browser with { Sessions = [.. (browser.Sessions ?? []).Union([current.Session])] },
+            ct);
     }
 
     public async Task<bool> HasSessionAsync(HttpContext httpContext, string session, CancellationToken ct) =>
@@ -164,6 +183,35 @@ internal sealed class BffTicketStore(
 
     Task ITicketStore.RemoveAsync(string key) => throw NeedsRequest();
 
+    // Without the browser entry no key and no pending sign-in reaches a session any more, also one stored just now.
+    private async Task<IReadOnlyList<string>> EndBrowserAsync(
+        string browserId,
+        BrowserEntry browser,
+        CancellationToken ct)
+    {
+        await cache.RemoveAsync(KeyPrefix + BrowserKey(browserId), ct);
+        var ended = new List<string>();
+        foreach (var session in browser.Sessions ?? [])
+            ended.AddRange(await EndSessionAsync(browserId, session, ct));
+        return ended;
+    }
+
+    private async Task<IReadOnlyList<string>> EndSessionAsync(string browserId, string session, CancellationToken ct)
+    {
+        var key = SessionKey(browserId, session);
+        if (await ReadTicketAsync(key, ct) is not { } ticket)
+            return [];
+
+        await cache.RemoveAsync(KeyPrefix + key, ct);
+        return IdsOf(ticket);
+    }
+
+    private static string[] IdsOf(AuthenticationTicket ticket) =>
+        KeptSessions.SessionIdOf(ticket.Principal) is { } id ? [id] : [];
+
+    private static string? SubjectOf(AuthenticationTicket? ticket) =>
+        ticket?.Principal.FindFirst(BffClaims.Subject)?.Value;
+
     private static NotSupportedException NeedsRequest() =>
         new("The tenant of the request picks the session: use the overload with the HttpContext.");
 
@@ -178,22 +226,26 @@ internal sealed class BffTicketStore(
         _protector.Protect(JsonSerializer.SerializeToUtf8Bytes(entry)),
         new DistributedCacheEntryOptions
         {
-            SlidingExpiration = options.IdleTimeout,
-            AbsoluteExpiration = time.GetUtcNow() + options.AbsoluteLifetime,
+            // Of the platform: no tenant has a longer session.
+            SlidingExpiration = settings.CurrentValue.IdleTimeout,
+            AbsoluteExpiration = time.GetUtcNow() + settings.CurrentValue.AbsoluteLifetime,
         },
         ct);
 
     private Task WriteAsync(string key, AuthenticationTicket ticket, CancellationToken ct)
     {
-        var entry = new DistributedCacheEntryOptions { SlidingExpiration = options.IdleTimeout };
-        if (AbsoluteExpiry(ticket) is { } absolute)
+        var idleTimeout = ticket.Properties is { IssuedUtc: { } issued, ExpiresUtc: { } expires } && expires > issued
+            ? expires - issued
+            : settings.CurrentValue.IdleTimeout;
+        var entry = new DistributedCacheEntryOptions { SlidingExpiration = idleTimeout };
+        if (SessionLifetime.Read(ticket.Properties, AbsoluteExpiryItem) is { } absolute)
         {
             var remaining = absolute - time.GetUtcNow();
             if (remaining <= TimeSpan.Zero)
                 return cache.RemoveAsync(KeyPrefix + key, ct);   // a past AbsoluteExpiration would throw
 
             entry.AbsoluteExpiration = absolute;
-            if (remaining < options.IdleTimeout)
+            if (remaining < idleTimeout)
                 entry.SlidingExpiration = remaining;
         }
 
@@ -203,6 +255,9 @@ internal sealed class BffTicketStore(
             entry,
             ct);
     }
+
+    private Task<AuthenticationTicket?> ReadTicketAsync(string key, CancellationToken ct) =>
+        ReadAsync(key, TicketSerializer.Default.Deserialize, ct);
 
     private Task<T?> ReadAsync<T>(string key, CancellationToken ct)
         where T : class =>
@@ -223,12 +278,6 @@ internal sealed class BffTicketStore(
             return null;   // another key ring, a damaged entry, or one of an older version: no session
         }
     }
-
-    private static DateTimeOffset? AbsoluteExpiry(AuthenticationTicket ticket) =>
-        ticket.Properties.Items.TryGetValue(AbsoluteExpiryItem, out var value)
-        && DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var expiry)
-            ? expiry
-            : null;
 
     private sealed record KeyEntry(string Browser, string Session);
 

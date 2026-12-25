@@ -5,6 +5,8 @@
   "@audit.security.signed-out": { "description": "SecurityEventKeys.SignedOut: a user signed out." },
   "audit.security.signed-out-everywhere": "Signed out everywhere",
   "@audit.security.signed-out-everywhere": { "description": "SecurityEventKeys.SignedOutEverywhere: out of every tenant in this browser." },
+  "audit.security.sessions-ended": "Ended {count, plural, one {# own session} other {# own sessions}}",
+  "@audit.security.sessions-ended": { "description": "SecurityEventKeys.SessionsEnded: a user ended own sessions, on this device or others." },
   "audit.security.sign-in-failed": "Sign-in failed: {reason}",
   "@audit.security.sign-in-failed": { "description": "SecurityEventKeys.SignInFailed: a sign-in failed; reason is a code." },
   "audit.security.password-changed": "Changed the password",

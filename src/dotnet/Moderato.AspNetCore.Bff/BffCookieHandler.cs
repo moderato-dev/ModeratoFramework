@@ -50,13 +50,13 @@ internal sealed class BffCookieHandler(
         var isByUser = properties?.Items.Remove(SignedOutByUserItem) == true;
         if (isEverywhere || !SessionTenants.IsMultiTenant(Context))
         {
-            await store.EndBrowserAsync(Context, Context.RequestAborted);
+            await KeptSessions.EndAsync(Context, await store.EndBrowserAsync(Context, Context.RequestAborted));
             await base.HandleSignOutAsync(properties);
             await RecordAsync(isByUser, isEverywhere);
             return;
         }
 
-        await store.EndSessionAsync(Context, Context.RequestAborted);
+        await KeptSessions.EndAsync(Context, await store.EndSessionAsync(Context, Context.RequestAborted));
         await RecordAsync(isByUser, isEverywhere: false);
         if (!string.IsNullOrEmpty(properties?.RedirectUri))
             Response.Redirect(properties.RedirectUri);
@@ -82,7 +82,10 @@ internal sealed class BffCookieHandler(
 }
 
 // A slow response must not put back a key that a sign-in in another tab replaced in the meantime.
-internal sealed class BffCookieManager : ICookieManager
+internal sealed class BffCookieManager(
+    IOptionsMonitor<BffSessionSettings> settings,
+    TimeProvider time
+) : ICookieManager
 {
     public const string KeyGoneItem = "Moderato.Bff.KeyGone";
 
@@ -92,8 +95,14 @@ internal sealed class BffCookieManager : ICookieManager
 
     public void AppendResponseCookie(HttpContext context, string key, string? value, CookieOptions options)
     {
-        if (!context.Items.ContainsKey(KeyGoneItem))
-            _inner.AppendResponseCookie(context, key, value, options);
+        if (context.Items.ContainsKey(KeyGoneItem))
+            return;
+
+        // One cookie for the sessions of every tenant: a tenant with a shorter session does not shorten the cookie.
+        var latest = time.GetUtcNow() + settings.CurrentValue.IdleTimeout;
+        if (options.Expires < latest)
+            options.Expires = latest;
+        _inner.AppendResponseCookie(context, key, value, options);
     }
 
     public void DeleteCookie(HttpContext context, string key, CookieOptions options) =>

@@ -32,7 +32,7 @@ import { useLanguage } from './use-language.js';
 
 export interface ShellProviderProps {
   config: RuntimeConfig;
-  /** The BFF client, or `false`: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no idle sign-out, no user. Required, so a forgotten client does not compile. */
+  /** The BFF client, or `false`: the app has no sign-in (ADR-0036 `none`): no `/bff` calls, no screen lock, no user. Required, so a forgotten client does not compile. */
   auth: BffAuth | false;
   queryClient: QueryClient;
   navigate: (to: string) => void;

@@ -38,7 +38,7 @@ public sealed class ReadingTheUser
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var user = json.RootElement;
         Assert.Equal(
-            ["sub", "name", "email", "tenantId", "tenantSlug", "permissions", "logoutUrl"],
+            ["sub", "name", "email", "tenantId", "tenantSlug", "permissions", "logoutUrl", "signedInSecondsAgo"],
             user.EnumerateObject().Select(property => property.Name));
         Assert.Equal("u-1", user.GetProperty("sub").GetString());
         Assert.Equal("Jan Janssens", user.GetProperty("name").GetString());
@@ -62,7 +62,7 @@ public sealed class ReadingTheUser
         using var json = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(
-            ["sub", "name", "permissions", "logoutUrl", "isTenantMissing"],
+            ["sub", "name", "permissions", "logoutUrl", "isTenantMissing", "signedInSecondsAgo"],
             json.RootElement.EnumerateObject().Select(property => property.Name));
         Assert.Empty(json.RootElement.GetProperty("permissions").EnumerateArray());
     }

@@ -11,11 +11,13 @@ import {
   ProblemView,
   rootRoute,
   UnsavedChangesGuard,
+  type User,
 } from '../src/index.js';
-import { ShellContext, type ShellContextValue } from '../src/context.js';
+import { AuthContext, ShellContext, type ShellContextValue } from '../src/context.js';
 import { EnvironmentBanner } from '../src/environment-banner.js';
 import { createEnvironmentWatch } from '../src/environment.js';
 import { defaultShellMessages } from '../src/messages.js';
+import { LockScreen } from '../src/lock-screen.js';
 import { OutOfDateProblem } from '../src/out-of-date-problem.js';
 import { PageNotFound } from '../src/page-not-found.js';
 import { SessionExpiredDialog } from '../src/session-expired-dialog.js';
@@ -27,7 +29,12 @@ version.observe(new Response(null, { headers: { [appVersionHeader]: '2026.3.1' }
 
 const shell = {
   messages: defaultShellMessages,
-  session: { subscribe: () => () => undefined, isExpired: () => true, signIn: vi.fn() },
+  session: {
+    subscribe: () => () => undefined,
+    isExpired: () => true,
+    signIn: vi.fn(),
+    unlock: vi.fn(),
+  },
   version,
   refreshApp: vi.fn(),
 } as unknown as ShellContextValue;
@@ -56,6 +63,13 @@ describe('What the shell renders itself has fixed test ids, so an app test needs
       ['environment-banner'],
     ],
     ['session expired', <SessionExpiredDialog />, ['session-expired', 'session-expired-sign-in']],
+    [
+      'screen lock',
+      <AuthContext value={{ user: {} as User, logout: vi.fn() }}>
+        <LockScreen />
+      </AuthContext>,
+      ['screen-lock', 'screen-lock-sign-in', 'screen-lock-sign-out'],
+    ],
   ])('%s', (_, element, ids) => {
     show(element);
     for (const id of ids) {

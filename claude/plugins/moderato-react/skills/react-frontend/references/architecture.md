@@ -42,7 +42,7 @@ src/web-api/src/
   fetch.ts               the shell's appFetch
 ```
 - Dev: `pnpm --filter @<app>/web dev`; Vite proxies `/api` and `/bff` to `https://localhost:7180`. Production: the host serves `src/web/dist` (`Moderato:Frontend:Path`).
-- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`, `idleTimeoutMinutes`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0054).
+- Runtime config: `public/config.json` (`apiBaseUrl`, `bffBaseUrl`): one build, any environment; the host adds `environment` (`AddModeratoFrontend`, ADR-0054).
 
 ## New feature
 ```bash

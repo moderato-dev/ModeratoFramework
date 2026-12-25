@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.ETags;
 using Moderato.AspNetCore.Endpoints;
@@ -52,12 +53,15 @@ internal sealed class RolesApp(
 
     public IServiceProvider Services => app.Services;
 
+    public FakeTimeProvider Time => app.Time;
+
     public static async Task<RolesApp> StartAsync(
         string connectionString,
         bool hasTenants = true,
         bool hasOwnRoles = true,
         Action<ManagedRolesBuilder>? roles = null,
-        Action<DbContextOptionsBuilder>? database = null)
+        Action<DbContextOptionsBuilder>? database = null,
+        Action<IServiceCollection>? services = null)
     {
         var level = hasTenants ? RoleLevels.Tenant : RoleLevels.App;
         return new RolesApp(await IdentityApp.StartAsync(
@@ -94,6 +98,7 @@ internal sealed class RolesApp(
                     if (hasTenants)
                         identity.UseUsersPerTenant();
                 });
+                services?.Invoke(builder.Services);
                 if (database is not null)
                     builder.Services.ConfigureDbContext<PerTenantIdentityModuleDbContext>(database);
             },
@@ -120,24 +125,40 @@ internal sealed class RolesApp(
 
     public async Task<RolesUser> SignInAsync(string subject, string? tenant = TestTenants.Acme, params string[] roles)
     {
-        var browser = await app.SignedInBrowserAsync(tenant is null
-            ? new FakeOidcUser(subject, subject)
-            : new FakeOidcUser(subject, subject) { Tenant = "a-tenant", TenantId = Guid.Parse(tenant) });
-        using var response = await browser.FetchAsync("/me");
-        var me = (await response.Content.ReadFromJsonAsync<IdentityApp.MeResponse>(Cancel))!;
-        var user = new RolesUser(browser, Guid.Parse(me.UserId!));
-        if (roles.Length > 0)
+        var user = new RolesUser(subject, tenant);
+        await SignInAgainAsync(user);
+        if (roles.Length == 0)
+            return user;
+
+        await using (var scope = InTenant(tenant))
         {
-            await using var scope = Services.CreateAsyncScope();
-            if (tenant is not null)
-                scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
             await scope.ServiceProvider.GetRequiredService<IAppUserStore>().SetRolesAsync(
                 AppUserId.From(user.Id),
                 roles,
                 Cancel);
         }
 
+        await SignInAgainAsync(user);
         return user;
+    }
+
+    // Other roles end the session.
+    public async Task SignInAgainAsync(RolesUser user)
+    {
+        var browser = await app.SignedInBrowserAsync(user.Tenant is null
+            ? new FakeOidcUser(user.Subject, user.Subject)
+            : new FakeOidcUser(user.Subject, user.Subject) { Tenant = "a-tenant", TenantId = Guid.Parse(user.Tenant) });
+        using var response = await browser.FetchAsync("/me");
+        var me = (await response.Content.ReadFromJsonAsync<IdentityApp.MeResponse>(Cancel))!;
+        user.Use(browser, Guid.Parse(me.UserId!));
+    }
+
+    public AsyncServiceScope InTenant(string? tenant)
+    {
+        var scope = Services.CreateAsyncScope();
+        if (tenant is not null)
+            scope.ServiceProvider.GetRequiredService<TenantContextAccessor>().Set(TenantId.Parse(tenant, null));
+        return scope;
     }
 
     // As a call with an access token: the principal carries the limit of the application.
@@ -161,13 +182,28 @@ internal sealed class RolesApp(
     );
 
     public sealed class RolesUser(
-        Browser browser,
-        Guid id
+        string subject,
+        string? tenant
     ) : IDisposable
     {
-        public Guid Id { get; } = id;
+        private Browser? _browser;
 
-        public void Dispose() => browser.Dispose();
+        public Guid Id { get; private set; }
+
+        public string Subject => subject;
+
+        public string? Tenant => tenant;
+
+        private Browser Browser => _browser!;
+
+        public void Use(Browser browser, Guid id)
+        {
+            Dispose();
+            _browser = browser;
+            Id = id;
+        }
+
+        public void Dispose() => _browser?.Dispose();
 
         public Task<RoleListResponse> ListAsync() => ReadAsync<RoleListResponse>(HttpMethod.Get, Roles);
 
@@ -177,34 +213,34 @@ internal sealed class RolesApp(
             ReadAsync<RoleResponse>(HttpMethod.Post, Roles, new { name, permissions }, HttpStatusCode.Created);
 
         public Task<HttpResponseMessage> TryCreateAsync(string name, params string[] permissions) =>
-            browser.SendJsonAsync(HttpMethod.Post, Roles, new { name, permissions });
+            Browser.SendJsonAsync(HttpMethod.Post, Roles, new { name, permissions });
 
         public Task<RoleResponse> CopyAsync(string role, string name) =>
             ReadAsync<RoleResponse>(HttpMethod.Post, $"{Roles}/{role}/copy", new { name }, HttpStatusCode.Created);
 
         public Task<HttpResponseMessage> TryCopyAsync(string role, string name) =>
-            browser.SendJsonAsync(HttpMethod.Post, $"{Roles}/{role}/copy", new { name });
+            Browser.SendJsonAsync(HttpMethod.Post, $"{Roles}/{role}/copy", new { name });
 
         public Task<HttpResponseMessage> EditAsync(RoleResponse role, string name, params string[] permissions) =>
-            browser.SendJsonAsync(HttpMethod.Put, $"{Roles}/{role.Role}", new { name, permissions }, role.Version);
+            Browser.SendJsonAsync(HttpMethod.Put, $"{Roles}/{role.Role}", new { name, permissions }, role.Version);
 
         public Task<HttpResponseMessage> DeleteAsync(string role) =>
-            browser.SendJsonAsync(HttpMethod.Delete, $"{Roles}/{role}");
+            Browser.SendJsonAsync(HttpMethod.Delete, $"{Roles}/{role}");
 
         public Task<HttpResponseMessage> PostAsync(string role, string action, object? body = null) =>
-            browser.SendJsonAsync(HttpMethod.Post, $"{Roles}/{role}/{action}", body);
+            Browser.SendJsonAsync(HttpMethod.Post, $"{Roles}/{role}/{action}", body);
 
         public Task<HttpResponseMessage> MakeNotDefaultAsync(string role) =>
-            browser.SendJsonAsync(HttpMethod.Delete, $"{Roles}/{role}/default");
+            Browser.SendJsonAsync(HttpMethod.Delete, $"{Roles}/{role}/default");
 
         public async Task<int> PreviewDefaultAsync(string role) =>
             (await ReadAsync<DefaultRolePreviewResponse>(HttpMethod.Get, $"{Roles}/{role}/default")).Users;
 
         public Task<HttpResponseMessage> AssignAsync(Guid user, string role, Guid? unit = null) =>
-            browser.SendJsonAsync(HttpMethod.Put, AssignmentUrl(user, role, unit));
+            Browser.SendJsonAsync(HttpMethod.Put, AssignmentUrl(user, role, unit));
 
         public Task<HttpResponseMessage> RemoveAsync(Guid user, string role, Guid? unit = null) =>
-            browser.SendJsonAsync(HttpMethod.Delete, AssignmentUrl(user, role, unit));
+            Browser.SendJsonAsync(HttpMethod.Delete, AssignmentUrl(user, role, unit));
 
         public async Task<string[]> RolesOfAsync(Guid user) =>
         [
@@ -216,7 +252,7 @@ internal sealed class RolesApp(
             ReadAsync<PagedResult<UnitMemberItem>>(HttpMethod.Get, $"{Units}/{unit}/members");
 
         public Task<HttpResponseMessage> TryMembersAsync(Guid unit) =>
-            browser.SendJsonAsync(HttpMethod.Get, $"{Units}/{unit}/members");
+            Browser.SendJsonAsync(HttpMethod.Get, $"{Units}/{unit}/members");
 
         public Task<Guid[]> VisibleUnitsAsync() => ReadAsync<Guid[]>(HttpMethod.Get, "/visible");
 
@@ -245,11 +281,25 @@ internal sealed class RolesApp(
         ];
 
         public Task<HttpResponseMessage> SwitchUserAsync(Guid user, string action) =>
-            browser.SendJsonAsync(HttpMethod.Post, $"{Users}/{user}/{action}");
+            Browser.SendJsonAsync(HttpMethod.Post, $"{Users}/{user}/{action}");
+
+        public Task<PagedResult<UserSessionItem>> SessionsAsync(Guid user) =>
+            ReadAsync<PagedResult<UserSessionItem>>(HttpMethod.Get, $"{Users}/{user}/sessions");
+
+        public Task<HttpResponseMessage> TrySessionsAsync(Guid user) =>
+            Browser.SendJsonAsync(HttpMethod.Get, $"{Users}/{user}/sessions");
+
+        public Task<HttpResponseMessage> EndSessionsAsync(Guid user, Guid? session = null) =>
+            Browser.SendJsonAsync(
+                HttpMethod.Delete,
+                session is null ? $"{Users}/{user}/sessions" : $"{Users}/{user}/sessions/{session}");
+
+        public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path) =>
+            Browser.SendJsonAsync(method, path);
 
         public async Task<HttpStatusCode> MeAsync()
         {
-            using var response = await browser.FetchAsync("/me");
+            using var response = await Browser.FetchAsync("/me");
             return response.StatusCode;
         }
 
@@ -257,7 +307,7 @@ internal sealed class RolesApp(
 
         public async Task<bool> MayOpenAccountsAsync()
         {
-            using var response = await browser.SendJsonAsync(HttpMethod.Post, "/accounts");
+            using var response = await Browser.SendJsonAsync(HttpMethod.Post, "/accounts");
             return response.StatusCode == HttpStatusCode.NoContent;
         }
 
@@ -271,7 +321,7 @@ internal sealed class RolesApp(
             object? body = null,
             HttpStatusCode expected = HttpStatusCode.OK)
         {
-            using var response = await browser.SendJsonAsync(method, path, body);
+            using var response = await Browser.SendJsonAsync(method, path, body);
             await response.AssertStatusAsync(expected);
             return (await response.Content.ReadFromJsonAsync<T>(Cancel))!;
         }

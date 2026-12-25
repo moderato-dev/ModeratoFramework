@@ -161,7 +161,7 @@ Generated with `--auth none` (ADR-0036): no user sign-in. The host registers onl
 fake provider), so every endpoint of the app's modules allows anonymous access: generate use cases with
 `dotnet new moderato-feature ... --allow-anonymous` (`AllowAnonymous()`, no permission); the convention test `ServingWithoutSignIn`
 fails on one that requires authorization. Framework module endpoints (audit) keep their permission: anonymous callers get 401 (a signed-in user cannot exist). The web
-app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no idle sign-out, no user menu; permission checks in the
+app starts with `startApp({ ..., signIn: false })`: no `/bff` calls, no screen lock, no user menu; permission checks in the
 client let everything through. Adding sign-in later: regenerate with `--auth oidc` and copy `Program.cs`, `appsettings*.json`,
 `tools/FakeOidc`, `personas.json`, `main.tsx` and `Layout.tsx`; replace `AllowAnonymous()` with `RequireAuthorization(<permission>)`.
 <!--#endif -->

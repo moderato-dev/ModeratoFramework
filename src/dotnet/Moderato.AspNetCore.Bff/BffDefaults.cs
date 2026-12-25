@@ -96,6 +96,21 @@ public static class BffDefaults
     /// </summary>
     public const string SignedInPath = "/bff/signed-in";
 
+    /// <summary>
+    /// The return address of a sign-in that uncovers a locked screen
+    /// (<c>/bff/login?returnUrl=/bff/signed-in?unlock=true</c>): the user signs in again although there is a session.
+    /// With <c>&amp;to=&lt;local path&gt;</c> it goes on to that page instead of closing the tab.
+    /// </summary>
+    public const string UnlockedPath = SignedInPath + "?unlock=true";
+
+    /// <summary>
+    /// The user's own sessions (<see cref="IUserSessions"/>), with <c>X-CSRF: 1</c>: <c>GET</c> lists them,
+    /// <c>DELETE /bff/sessions/{id}</c> ends one, <c>DELETE</c> all (<c>?keepCurrent=true</c>: all others).
+    /// </summary>
+    public const string SessionsPath = "/bff" + SessionsSegment;
+
+    internal const string SessionsSegment = "/sessions";
+
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";
 

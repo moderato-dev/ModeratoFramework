@@ -16,8 +16,6 @@ Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNamePermitLimit.set -
 Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNameWindow.get -> System.TimeSpan
 Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions.UserNameWindow.set -> void
 Moderato.AspNetCore.Bff.BffOptions
-Moderato.AspNetCore.Bff.BffOptions.AbsoluteLifetime.get -> System.TimeSpan
-Moderato.AspNetCore.Bff.BffOptions.AbsoluteLifetime.set -> void
 Moderato.AspNetCore.Bff.BffOptions.AdditionalScopes.get -> System.Collections.Generic.IList<string!>!
 Moderato.AspNetCore.Bff.BffOptions.AdditionalSignInSchemes.get -> System.Collections.Generic.IList<string!>!
 Moderato.AspNetCore.Bff.BffOptions.Authority.get -> string!
@@ -29,8 +27,6 @@ Moderato.AspNetCore.Bff.BffOptions.ClientSecret.get -> string?
 Moderato.AspNetCore.Bff.BffOptions.ClientSecret.set -> void
 Moderato.AspNetCore.Bff.BffOptions.CookieName.get -> string!
 Moderato.AspNetCore.Bff.BffOptions.CookieName.set -> void
-Moderato.AspNetCore.Bff.BffOptions.IdleTimeout.get -> System.TimeSpan
-Moderato.AspNetCore.Bff.BffOptions.IdleTimeout.set -> void
 Moderato.AspNetCore.Bff.BffOptions.LocalSignInRateLimit.get -> Moderato.AspNetCore.Bff.BffLocalSignInRateLimitOptions!
 Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.get -> string!
 Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.set -> void
@@ -112,7 +108,6 @@ static Moderato.AspNetCore.Bff.BffApplicationBuilderExtensions.UseModeratoBff(th
 static Moderato.AspNetCore.Bff.BffCsrfHeaderMetadata.Instance.get -> Moderato.AspNetCore.Bff.BffCsrfHeaderMetadata!
 static Moderato.AspNetCore.Bff.BffEndpointConventionBuilderExtensions.RequireBffCsrfHeader<TBuilder>(this TBuilder builder) -> TBuilder
 static Moderato.AspNetCore.Bff.BffEndpointRouteBuilderExtensions.MapModeratoBff(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> Microsoft.AspNetCore.Routing.RouteGroupBuilder!
-static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBff(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Bff.BffOptions!>? configure = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffLocalSignIn<TUser>(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBffWindowsSignIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.AspNetCore.Bff.BffSchemesResponse.operator !=(Moderato.AspNetCore.Bff.BffSchemesResponse? left, Moderato.AspNetCore.Bff.BffSchemesResponse? right) -> bool
@@ -137,3 +132,78 @@ const Moderato.AspNetCore.Bff.BffProblemCodes.CredentialsRefused = "bff.credenti
 const Moderato.AspNetCore.Bff.BffProblemCodes.PasswordRefused = "bff.password-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInStepMismatch = "bff.sign-in-step-mismatch" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInUserNameRequired = "bff.sign-in-user-name-required" -> string!
+Moderato.AspNetCore.Bff.BffPermissions
+Moderato.AspNetCore.Bff.BffSessionSettings
+Moderato.AspNetCore.Bff.BffSessionSettings.AbsoluteLifetime.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffSessionSettings.AbsoluteLifetime.set -> void
+Moderato.AspNetCore.Bff.BffSessionSettings.BffSessionSettings() -> void
+Moderato.AspNetCore.Bff.BffSessionSettings.IdleTimeout.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffSessionSettings.IdleTimeout.set -> void
+Moderato.AspNetCore.Bff.BffSessionSettings.LockAfter.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffSessionSettings.LockAfter.set -> void
+Moderato.AspNetCore.Bff.BffUserResponse.LockAfterSeconds.get -> long?
+Moderato.AspNetCore.Bff.BffUserResponse.LockAfterSeconds.init -> void
+Moderato.AspNetCore.Bff.BffUserResponse.SignedInSecondsAgo.get -> long?
+Moderato.AspNetCore.Bff.BffUserResponse.SignedInSecondsAgo.init -> void
+Moderato.AspNetCore.Bff.IUserSessions
+Moderato.AspNetCore.Bff.IUserSessions.ContinueAsync(string! sessionId, System.DateTimeOffset expiresAt, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.AspNetCore.Bff.IUserSessions.EndAsync(System.Collections.Generic.IReadOnlyCollection<string!>! sessionIds, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+Moderato.AspNetCore.Bff.IUserSessions.ListAsync(string! userId, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.AspNetCore.Bff.UserSession!>!>!
+Moderato.AspNetCore.Bff.IUserSessions.StartAsync(Moderato.AspNetCore.Bff.NewUserSession! session, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<bool>!
+Moderato.AspNetCore.Bff.NewUserSession
+Moderato.AspNetCore.Bff.NewUserSession.<Clone>$() -> Moderato.AspNetCore.Bff.NewUserSession!
+Moderato.AspNetCore.Bff.NewUserSession.Deconstruct(out string! SessionId, out string! UserId, out string! Scheme, out System.DateTimeOffset ExpiresAt) -> void
+Moderato.AspNetCore.Bff.NewUserSession.Equals(Moderato.AspNetCore.Bff.NewUserSession? other) -> bool
+Moderato.AspNetCore.Bff.NewUserSession.ExpiresAt.get -> System.DateTimeOffset
+Moderato.AspNetCore.Bff.NewUserSession.ExpiresAt.init -> void
+Moderato.AspNetCore.Bff.NewUserSession.IpAddress.get -> string?
+Moderato.AspNetCore.Bff.NewUserSession.IpAddress.init -> void
+Moderato.AspNetCore.Bff.NewUserSession.NewUserSession(string! SessionId, string! UserId, string! Scheme, System.DateTimeOffset ExpiresAt) -> void
+Moderato.AspNetCore.Bff.NewUserSession.Scheme.get -> string!
+Moderato.AspNetCore.Bff.NewUserSession.Scheme.init -> void
+Moderato.AspNetCore.Bff.NewUserSession.SessionId.get -> string!
+Moderato.AspNetCore.Bff.NewUserSession.SessionId.init -> void
+Moderato.AspNetCore.Bff.NewUserSession.TenantId.get -> Moderato.MultiTenancy.Primitives.TenantId?
+Moderato.AspNetCore.Bff.NewUserSession.TenantId.init -> void
+Moderato.AspNetCore.Bff.NewUserSession.UserAgent.get -> string?
+Moderato.AspNetCore.Bff.NewUserSession.UserAgent.init -> void
+Moderato.AspNetCore.Bff.NewUserSession.UserId.get -> string!
+Moderato.AspNetCore.Bff.NewUserSession.UserId.init -> void
+Moderato.AspNetCore.Bff.UserSession
+Moderato.AspNetCore.Bff.UserSession.<Clone>$() -> Moderato.AspNetCore.Bff.UserSession!
+Moderato.AspNetCore.Bff.UserSession.Deconstruct(out System.Guid Id, out string! SessionId, out string! Scheme, out System.DateTimeOffset SignedInAt, out System.DateTimeOffset LastSeenAt, out bool IsOpen) -> void
+Moderato.AspNetCore.Bff.UserSession.Equals(Moderato.AspNetCore.Bff.UserSession? other) -> bool
+Moderato.AspNetCore.Bff.UserSession.Id.get -> System.Guid
+Moderato.AspNetCore.Bff.UserSession.Id.init -> void
+Moderato.AspNetCore.Bff.UserSession.IpAddress.get -> string?
+Moderato.AspNetCore.Bff.UserSession.IpAddress.init -> void
+Moderato.AspNetCore.Bff.UserSession.IsOpen.get -> bool
+Moderato.AspNetCore.Bff.UserSession.IsOpen.init -> void
+Moderato.AspNetCore.Bff.UserSession.LastSeenAt.get -> System.DateTimeOffset
+Moderato.AspNetCore.Bff.UserSession.LastSeenAt.init -> void
+Moderato.AspNetCore.Bff.UserSession.Scheme.get -> string!
+Moderato.AspNetCore.Bff.UserSession.Scheme.init -> void
+Moderato.AspNetCore.Bff.UserSession.SessionId.get -> string!
+Moderato.AspNetCore.Bff.UserSession.SessionId.init -> void
+Moderato.AspNetCore.Bff.UserSession.SignedInAt.get -> System.DateTimeOffset
+Moderato.AspNetCore.Bff.UserSession.SignedInAt.init -> void
+Moderato.AspNetCore.Bff.UserSession.UserAgent.get -> string?
+Moderato.AspNetCore.Bff.UserSession.UserAgent.init -> void
+Moderato.AspNetCore.Bff.UserSession.UserSession(System.Guid Id, string! SessionId, string! Scheme, System.DateTimeOffset SignedInAt, System.DateTimeOffset LastSeenAt, bool IsOpen) -> void
+const Moderato.AspNetCore.Bff.BffDefaults.SessionsPath = "/bff/sessions" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.UnlockedPath = "/bff/signed-in?unlock=true" -> string!
+const Moderato.AspNetCore.Bff.BffPermissions.SettingsManagePlatform = "bff.settings.manage-platform" -> string!
+const Moderato.AspNetCore.Bff.BffPermissions.SettingsManageTenant = "bff.settings.manage-tenant" -> string!
+const Moderato.AspNetCore.Bff.BffSessionSettings.Section = "Moderato:Bff:Session" -> string!
+override Moderato.AspNetCore.Bff.NewUserSession.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.NewUserSession.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.NewUserSession.ToString() -> string!
+override Moderato.AspNetCore.Bff.UserSession.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.UserSession.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.UserSession.ToString() -> string!
+static Moderato.AspNetCore.Bff.BffHostApplicationBuilderExtensions.AddModeratoBff(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Bff.BffOptions!>? configure = null, System.Action<Moderato.AspNetCore.Bff.BffSessionSettings!>? session = null) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.AspNetCore.Bff.BffPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Moderato.AspNetCore.Bff.NewUserSession.operator !=(Moderato.AspNetCore.Bff.NewUserSession? left, Moderato.AspNetCore.Bff.NewUserSession? right) -> bool
+static Moderato.AspNetCore.Bff.NewUserSession.operator ==(Moderato.AspNetCore.Bff.NewUserSession? left, Moderato.AspNetCore.Bff.NewUserSession? right) -> bool
+static Moderato.AspNetCore.Bff.UserSession.operator !=(Moderato.AspNetCore.Bff.UserSession? left, Moderato.AspNetCore.Bff.UserSession? right) -> bool
+static Moderato.AspNetCore.Bff.UserSession.operator ==(Moderato.AspNetCore.Bff.UserSession? left, Moderato.AspNetCore.Bff.UserSession? right) -> bool

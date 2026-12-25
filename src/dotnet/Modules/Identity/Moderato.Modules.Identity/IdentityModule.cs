@@ -72,6 +72,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<UserReach>();
         services.AddScoped<ReadUsers>();
         services.AddScoped<ManageUsers>();
+        services.AddScoped<IUserSessionReadStore, UserSessionReadStore>();
+        services.AddScoped<ManageUserSessions>();
         services.AddScoped<ReadRoles>();
         services.AddScoped<ChangeOwnRole>();
         services.AddScoped<SwitchRole>();
@@ -88,6 +90,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
                 .Ignore("normalizedUserName")
                 .Ignore("normalizedEmail")
                 .Ignore("securityStamp")
+                .Ignore("sessionStamp")
                 .Ignore("concurrencyStamp")
                 .Ignore("accessFailedCount")
                 .Ignore("lastSignInAt"))
@@ -115,7 +118,10 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
             .Map<DisableUsersEndpoint>()
             .Map<EnableUsersEndpoint>()
             .Map<DisableUserEndpoint>()
-            .Map<EnableUserEndpoint>();
+            .Map<EnableUserEndpoint>()
+            .Map<ListUserSessionsEndpoint>()
+            .Map<EndUserSessionsEndpoint>()
+            .Map<EndUserSessionEndpoint>();
         if (app.ServiceProvider.GetRequiredService<IServiceProviderIsService>().IsService(typeof(IUnitTree)))
             app.Map<ListUnitMembersEndpoint>();
 

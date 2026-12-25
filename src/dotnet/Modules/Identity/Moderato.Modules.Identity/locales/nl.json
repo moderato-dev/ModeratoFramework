@@ -2,6 +2,7 @@
   "audit.security.signed-in": "Aangemeld",
   "audit.security.signed-out": "Afgemeld",
   "audit.security.signed-out-everywhere": "Overal afgemeld",
+  "audit.security.sessions-ended": "{count, plural, one {# eigen sessie} other {# eigen sessies}} beëindigd",
   "audit.security.sign-in-failed": "Aanmelden mislukt: {reason}",
   "audit.security.password-changed": "Wachtwoord gewijzigd",
   "audit.security.roles-changed": "Rollen gewijzigd; toegevoegd: {added}; verwijderd: {removed}",

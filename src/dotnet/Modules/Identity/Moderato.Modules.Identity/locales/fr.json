@@ -2,6 +2,7 @@
   "audit.security.signed-in": "Connexion",
   "audit.security.signed-out": "Déconnexion",
   "audit.security.signed-out-everywhere": "Déconnexion partout",
+  "audit.security.sessions-ended": "{count, plural, one {# session personnelle terminée} other {# sessions personnelles terminées}}",
   "audit.security.sign-in-failed": "Échec de la connexion : {reason}",
   "audit.security.password-changed": "Mot de passe modifié",
   "audit.security.roles-changed": "Rôles modifiés ; ajoutés : {added} ; retirés : {removed}",

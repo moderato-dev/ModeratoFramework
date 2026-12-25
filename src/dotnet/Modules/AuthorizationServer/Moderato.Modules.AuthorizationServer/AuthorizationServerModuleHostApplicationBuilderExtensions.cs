@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.AspNetCore.Identity;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
@@ -74,7 +75,9 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddSingleton<ConnectedUsers>();
         services.AddSingleton<TokenLifetimes>();
         services.AddSingleton<RememberedTokenChecks>();
-        services.AddScoped<IUserConnections, UserConnections>();
+        services.AddScoped<UserConnections>();
+        services.AddScoped<IUserConnections>(provider => provider.GetRequiredService<UserConnections>());
+        services.AddScoped<IUserAccessEnder>(provider => provider.GetRequiredService<UserConnections>());
         services.AddSingleton<Applications>();
         services.AddSingleton<IApplications>(provider => provider.GetRequiredService<Applications>());
         services.AddSingleton<TokenCleanup>();

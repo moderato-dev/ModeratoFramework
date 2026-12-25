@@ -42,3 +42,11 @@ Moderato.Modules.Identity.Migrations.AddLastSignIn
 Moderato.Modules.Identity.Migrations.AddLastSignIn.AddLastSignIn() -> void
 override Moderato.Modules.Identity.Migrations.AddLastSignIn.Down() -> void
 override Moderato.Modules.Identity.Migrations.AddLastSignIn.Up() -> void
+Moderato.Modules.Identity.Migrations.AddUserSessions
+Moderato.Modules.Identity.Migrations.AddUserSessions.AddUserSessions() -> void
+Moderato.Modules.Identity.Migrations.AddUserSessionsPerTenant
+Moderato.Modules.Identity.Migrations.AddUserSessionsPerTenant.AddUserSessionsPerTenant() -> void
+override Moderato.Modules.Identity.Migrations.AddUserSessions.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddUserSessions.Up() -> void
+override Moderato.Modules.Identity.Migrations.AddUserSessionsPerTenant.Down() -> void
+override Moderato.Modules.Identity.Migrations.AddUserSessionsPerTenant.Up() -> void
