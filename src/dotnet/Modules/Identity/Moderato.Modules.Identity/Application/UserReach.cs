@@ -46,18 +46,6 @@ internal sealed class UserReach(
                 .ToHashSet();
     }
 
-    // For the screens: at the address of a unit, the permission must count for that unit; elsewhere, for any level.
-    public async Task<bool> HasAsync(string permission, CancellationToken cancellationToken)
-    {
-        var reach = await GetAsync(permission, cancellationToken);
-        if (reach is null)
-            return true;
-
-        return services.GetService<IUnitContext>()?.Path is { } path
-            ? reach.Contains(path.Units[^1].Value.Value)
-            : reach.Count > 0;
-    }
-
     // As in the list of users: for an administrator of a unit the others do not exist.
     public async Task<bool> ContainsAsync(Guid userId, string permission, CancellationToken cancellationToken) =>
         await GetAsync(permission, cancellationToken) is not { } units

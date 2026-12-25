@@ -280,7 +280,7 @@ export interface BackofficeMessages {
   'venue.name': NoParameters;
   /** Enter a name. */
   'venue.nameRequired': NoParameters;
-  /** Open a venue first: pick one in the header. */
+  /** Open a venue first: pick one below. */
   'venue.none': NoParameters;
   /** Saved. */
   'venue.saved': NoParameters;

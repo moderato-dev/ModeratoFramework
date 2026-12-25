@@ -36,7 +36,6 @@ internal sealed class RolesApp(
     public static readonly Guid Branch = Guid.Parse("0193a6f2-7c41-7d2e-9b10-5f3c2a1e8d48");
 
     private const string Roles = "/api/moderato/identity/roles";
-    private const string AtUnit = "atUnit";
     private const string Users = "/api/moderato/identity/users";
     private const string Units = "/api/moderato/identity/units";
 
@@ -117,9 +116,6 @@ internal sealed class RolesApp(
                     if (hasTenants)
                         identity.UseUsersPerTenant();
                 });
-                builder.Services.AddHttpContextAccessor();
-                builder.Services.AddScoped<IUnitContext>(provider => new QueryUnitContext(
-                    provider.GetRequiredService<IHttpContextAccessor>()));
                 services?.Invoke(builder.Services);
                 if (database is not null)
                     builder.Services.ConfigureDbContext<PerTenantIdentityModuleDbContext>(database);
@@ -296,10 +292,6 @@ internal sealed class RolesApp(
         public Task<UserAccessResponse> UserAccessAsync() =>
             ReadAsync<UserAccessResponse>(HttpMethod.Get, $"{Users}/access");
 
-        // As asked at the address of a unit (the test host puts the scope in the unit of the query).
-        public Task<UserAccessResponse> UserAccessAtAsync(Guid unit) =>
-            ReadAsync<UserAccessResponse>(HttpMethod.Get, $"{Users}/access?{AtUnit}={unit}");
-
         public async Task<(Guid UserId, string Code)[]> SwitchUsersAsync(string action, params Guid[] users) =>
         [
             .. (await ReadAsync<SwitchUsersResponse>(HttpMethod.Post, $"{Users}/{action}", new { appUserIds = users }))
@@ -370,17 +362,6 @@ internal sealed class RolesApp(
             return (await response.Content.ReadFromJsonAsync<T>(Cancel))!;
         }
     }
-}
-
-// The unit of the address, for a test: `?atUnit=<id>` of the request.
-internal sealed class QueryUnitContext(IHttpContextAccessor http) : IUnitContext
-{
-    public UnitPath? Path =>
-        Guid.TryParse(http.HttpContext?.Request.Query["atUnit"], out var unit)
-            ? unit == RolesApp.Branch
-                ? UnitPath.Of<District>(UnitId.From(RolesApp.Unit)).Then<Branch>(UnitId.From(unit))
-                : UnitPath.Of<District>(UnitId.From(unit))
-            : null;
 }
 
 public sealed class District : Unit;

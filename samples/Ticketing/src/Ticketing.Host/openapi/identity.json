@@ -2787,6 +2787,16 @@
             "type": "string",
             "description": "The sign-in scheme."
           },
+          "issuer": {
+            "examples": [
+              "https://login.example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The identity provider, when the scheme knows several."
+          },
           "name": {
             "examples": [
               "Contoso"

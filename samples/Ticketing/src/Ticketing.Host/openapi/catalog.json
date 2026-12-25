@@ -2327,6 +2327,9 @@
         "type": "object",
         "properties": {
           "canManage": {
+            "examples": [
+              true
+            ],
             "type": "boolean",
             "description": "Whether the caller manages this venue: by a role on it or on the whole organisation."
           }
