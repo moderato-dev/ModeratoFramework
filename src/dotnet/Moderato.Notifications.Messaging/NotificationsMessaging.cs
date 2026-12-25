@@ -11,8 +11,7 @@ namespace Moderato.Notifications.Messaging;
 public static class NotificationsMessaging
 {
     /// <summary>The module queues notifications: its keyed <see cref="INotifications"/> stages them in its outbox.
-    /// The notifications module lists it in <c>UsedBy</c> and subscribes <see cref="DispatchQueuedNotification"/>.
-    /// </summary>
+    /// The notifications module lists it in <c>UsedBy</c> and subscribes <see cref="DispatchQueuedNotification"/>.</summary>
     /// <typeparam name="TModule">The module class: tells the module's event type from that of others.</typeparam>
     /// <param name="builder">The module's messaging.</param>
     /// <returns>The builder.</returns>

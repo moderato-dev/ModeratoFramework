@@ -74,12 +74,11 @@ public sealed record NotificationPreference(
 /// <summary>Stores the choices of users.</summary>
 public interface INotificationPreferenceStore
 {
-    /// <summary>Reads the choice of a user for a type.</summary>
+    /// <summary>Reads the choice of a user for a type; null when none.</summary>
     /// <param name="userId">The user.</param>
     /// <param name="tenantId">The tenant: choices are per open tenant.</param>
     /// <param name="typeKey">The key of the type.</param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>The choice, or <see langword="null"/> when none.</returns>
     Task<NotificationPreference?> GetAsync(
         string userId, Guid? tenantId, string typeKey, CancellationToken cancellationToken);
 
@@ -88,7 +87,6 @@ public interface INotificationPreferenceStore
     /// <param name="tenantId">The tenant.</param>
     /// <param name="preference">The choice.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
-    /// <returns>A task.</returns>
     Task SaveAsync(
         string userId, Guid? tenantId, NotificationPreference preference, CancellationToken cancellationToken);
 }

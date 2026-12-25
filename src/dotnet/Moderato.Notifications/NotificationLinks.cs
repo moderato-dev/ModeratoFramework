@@ -58,8 +58,7 @@ public sealed class NotificationLinks(
     /// <summary>The unsubscribe token of a mail (POSTed without page or sign-in); null for a required type.</summary>
     /// <param name="typeKey">The type of the mail.</param>
     /// <param name="userId">The recipient.</param>
-    /// <param name="tenantId">The tenant: read for the policy and kept in the token, so the click switches off the
-    /// choice of that tenant.</param>
+    /// <param name="tenantId">The tenant: kept in the token, so the click switches off that tenant's choice.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>
     public async Task<string?> UnsubscribeTokenAsync(
         string typeKey, string userId, Guid? tenantId, CancellationToken cancellationToken)
