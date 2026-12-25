@@ -434,6 +434,8 @@ Moderato.Modules.Identity.Contracts.UserAccessResponse.CanDisable.get -> bool
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanDisable.init -> void
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanEnable.get -> bool
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanEnable.init -> void
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanInvite.get -> bool
+Moderato.Modules.Identity.Contracts.UserAccessResponse.CanInvite.init -> void
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.get -> bool
 Moderato.Modules.Identity.Contracts.UserAccessResponse.CanRead.init -> void
 Moderato.Modules.Identity.Contracts.UserAccessResponse.Equals(Moderato.Modules.Identity.Contracts.UserAccessResponse? other) -> bool
@@ -552,6 +554,7 @@ const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsEnd = "ide
 const Moderato.Modules.Identity.Contracts.IdentityPermissions.SessionsRead = "identity.sessions.read" -> string!
 const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersDisable = "identity.users.disable" -> string!
 const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersEnable = "identity.users.enable" -> string!
+const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersInvite = "identity.users.invite" -> string!
 const Moderato.Modules.Identity.Contracts.IdentityPermissions.UsersRead = "identity.users.read" -> string!
 override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.Contracts.AppUserCreatedIntegrationEvent.GetHashCode() -> int

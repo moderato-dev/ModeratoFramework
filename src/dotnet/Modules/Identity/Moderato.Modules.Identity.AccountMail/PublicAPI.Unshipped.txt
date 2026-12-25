@@ -1,4 +1,14 @@
 #nullable enable
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest!
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.AcceptInvitationRequest() -> void
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.DisplayName.get -> string!
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.DisplayName.init -> void
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.Equals(Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.NewPassword.get -> string!
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.NewPassword.init -> void
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.Token.get -> string!
+Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.Token.init -> void
 Moderato.Modules.Identity.AccountMail.AccountMailOptions
 Moderato.Modules.Identity.AccountMail.AccountMailOptions.AccountMailOptions() -> void
 Moderato.Modules.Identity.AccountMail.AccountMailOptions.ConfirmEmailPath.get -> string!
@@ -6,6 +16,12 @@ Moderato.Modules.Identity.AccountMail.AccountMailOptions.ConfirmEmailPath.set ->
 Moderato.Modules.Identity.AccountMail.AccountMailOptions.ResetPasswordPath.get -> string!
 Moderato.Modules.Identity.AccountMail.AccountMailOptions.ResetPasswordPath.set -> void
 Moderato.Modules.Identity.AccountMail.AccountMailsExtensions
+Moderato.Modules.Identity.AccountMail.AlreadyInvitedError
+Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.AlreadyInvitedError() -> void
+Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.Equals(Moderato.Modules.Identity.AccountMail.AlreadyInvitedError? other) -> bool
+Moderato.Modules.Identity.AccountMail.AlreadyUserError
+Moderato.Modules.Identity.AccountMail.AlreadyUserError.AlreadyUserError() -> void
+Moderato.Modules.Identity.AccountMail.AlreadyUserError.Equals(Moderato.Modules.Identity.AccountMail.AlreadyUserError? other) -> bool
 Moderato.Modules.Identity.AccountMail.ChangeEmailRequest
 Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ChangeEmailRequest!
 Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.ChangeEmailRequest() -> void
@@ -42,9 +58,106 @@ Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Email.get -> string!
 Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Email.init -> void
 Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Equals(Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? other) -> bool
 Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.ForgotPasswordRequest() -> void
+Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError
+Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.Equals(Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.InvalidInvitationEmailError() -> void
+Moderato.Modules.Identity.AccountMail.InvalidInvitationError
+Moderato.Modules.Identity.AccountMail.InvalidInvitationError.Equals(Moderato.Modules.Identity.AccountMail.InvalidInvitationError? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvalidInvitationError.InvalidInvitationError() -> void
 Moderato.Modules.Identity.AccountMail.InvalidLinkError
 Moderato.Modules.Identity.AccountMail.InvalidLinkError.Equals(Moderato.Modules.Identity.AccountMail.InvalidLinkError? other) -> bool
 Moderato.Modules.Identity.AccountMail.InvalidLinkError.InvalidLinkError() -> void
+Moderato.Modules.Identity.AccountMail.InvitationAcceptance
+Moderato.Modules.Identity.AccountMail.InvitationAcceptance.AnyoneWithLink = 2 -> Moderato.Modules.Identity.AccountMail.InvitationAcceptance
+Moderato.Modules.Identity.AccountMail.InvitationAcceptance.OnlyInvitedAddress = 1 -> Moderato.Modules.Identity.AccountMail.InvitationAcceptance
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse!
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Equals(Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.InvitationChoicesResponse() -> void
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.IsEverywhere.get -> bool
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.IsEverywhere.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.AssignableRoleItem!>!
+Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Roles.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem
+Moderato.Modules.Identity.AccountMail.InvitationItem.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvitationItem!
+Moderato.Modules.Identity.AccountMail.InvitationItem.Email.get -> string!
+Moderato.Modules.Identity.AccountMail.InvitationItem.Email.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.Equals(Moderato.Modules.Identity.AccountMail.InvitationItem? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvitationItem.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.AccountMail.InvitationItem.ExpiresAt.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.InvitationId.get -> System.Guid
+Moderato.Modules.Identity.AccountMail.InvitationItem.InvitationId.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.InvitationItem() -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.InvitedAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.AccountMail.InvitationItem.InvitedAt.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.IsExpired.get -> bool
+Moderato.Modules.Identity.AccountMail.InvitationItem.IsExpired.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.Roles.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.Identity.Contracts.RoleOption!>!
+Moderato.Modules.Identity.AccountMail.InvitationItem.Roles.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.SentAt.get -> System.DateTimeOffset
+Moderato.Modules.Identity.AccountMail.InvitationItem.SentAt.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.UnitId.get -> System.Guid?
+Moderato.Modules.Identity.AccountMail.InvitationItem.UnitId.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationItem.UnitName.get -> string?
+Moderato.Modules.Identity.AccountMail.InvitationItem.UnitName.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationMail
+Moderato.Modules.Identity.AccountMail.InvitationMail.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvitationMail!
+Moderato.Modules.Identity.AccountMail.InvitationMail.Deconstruct(out string! InvitedBy, out string! Organisation, out string! Link, out string! ExpiresAt) -> void
+Moderato.Modules.Identity.AccountMail.InvitationMail.Equals(Moderato.Modules.Identity.AccountMail.InvitationMail? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvitationMail.ExpiresAt.get -> string!
+Moderato.Modules.Identity.AccountMail.InvitationMail.ExpiresAt.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationMail.InvitationMail(string! InvitedBy, string! Organisation, string! Link, string! ExpiresAt) -> void
+Moderato.Modules.Identity.AccountMail.InvitationMail.InvitedBy.get -> string!
+Moderato.Modules.Identity.AccountMail.InvitationMail.InvitedBy.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationMail.Link.get -> string!
+Moderato.Modules.Identity.AccountMail.InvitationMail.Link.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationMail.Organisation.get -> string!
+Moderato.Modules.Identity.AccountMail.InvitationMail.Organisation.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationNotFoundError
+Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.Deconstruct(out System.Guid InvitationId) -> void
+Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.Equals(Moderato.Modules.Identity.AccountMail.InvitationNotFoundError? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.InvitationId.get -> System.Guid
+Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.InvitationId.init -> void
+Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.InvitationNotFoundError(System.Guid InvitationId) -> void
+Moderato.Modules.Identity.AccountMail.InvitationOptions
+Moderato.Modules.Identity.AccountMail.InvitationOptions.InvitationOptions() -> void
+Moderato.Modules.Identity.AccountMail.InvitationOptions.LinksExpireAfter.get -> System.TimeSpan
+Moderato.Modules.Identity.AccountMail.InvitationOptions.LinksExpireAfter.set -> void
+Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError
+Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.Equals(Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError? other) -> bool
+Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.InvitationWithoutRoleError() -> void
+Moderato.Modules.Identity.AccountMail.InvitationsExtensions
+Moderato.Modules.Identity.AccountMail.InviteUserRequest
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InviteUserRequest!
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.Email.get -> string!
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.Email.init -> void
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.Equals(Moderato.Modules.Identity.AccountMail.InviteUserRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.InviteUserRequest() -> void
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.Roles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.Roles.init -> void
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.UnitId.get -> System.Guid?
+Moderato.Modules.Identity.AccountMail.InviteUserRequest.UnitId.init -> void
+Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError
+Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.Equals(Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? other) -> bool
+Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.LocalInvitationInTenantError() -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationRequest
+Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.<Clone>$() -> Moderato.Modules.Identity.AccountMail.OpenInvitationRequest!
+Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.Equals(Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? other) -> bool
+Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.OpenInvitationRequest() -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.Token.get -> string!
+Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.Token.init -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.<Clone>$() -> Moderato.Modules.Identity.AccountMail.OpenInvitationResponse!
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Email.get -> string!
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Email.init -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Equals(Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? other) -> bool
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.OpenInvitationResponse() -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.PasswordRules.get -> Moderato.Modules.Identity.Contracts.OwnPasswordRules?
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.PasswordRules.init -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.SignInPath.get -> string?
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.SignInPath.init -> void
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.TenantName.get -> string?
+Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.TenantName.init -> void
 Moderato.Modules.Identity.AccountMail.ResetPasswordMail
 Moderato.Modules.Identity.AccountMail.ResetPasswordMail.<Clone>$() -> Moderato.Modules.Identity.AccountMail.ResetPasswordMail!
 Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Deconstruct(out string! Name, out string! Link) -> void
@@ -64,6 +177,17 @@ Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Token.get -> string!
 Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Token.init -> void
 Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.UserId.get -> System.Guid
 Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.UserId.init -> void
+override Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.AlreadyInvitedError!
+override Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.AlreadyUserError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.AlreadyUserError!
+override Moderato.Modules.Identity.AccountMail.AlreadyUserError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.AlreadyUserError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.AlreadyUserError.ToString() -> string!
 override Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.ToString() -> string!
@@ -80,19 +204,70 @@ override Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.ToString(
 override Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError!
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvalidInvitationError!
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvalidInvitationError.ToString() -> string!
 override Moderato.Modules.Identity.AccountMail.InvalidLinkError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvalidLinkError!
 override Moderato.Modules.Identity.AccountMail.InvalidLinkError.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.InvalidLinkError.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.InvalidLinkError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvitationItem.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvitationItem.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvitationItem.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvitationMail.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvitationMail.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvitationMail.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvitationNotFoundError!
+override Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError!
+override Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.InviteUserRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.InviteUserRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.InviteUserRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.<Clone>$() -> Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError!
+override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.ToString() -> string!
+override Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.Equals(object? obj) -> bool
+override Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.GetHashCode() -> int
+override Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.ToString() -> string!
 override Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.ResetPasswordMail.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.ResetPasswordMail.ToString() -> string!
 override Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.Equals(object? obj) -> bool
 override Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.GetHashCode() -> int
 override Moderato.Modules.Identity.AccountMail.ResetPasswordRequest.ToString() -> string!
+override sealed Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.Equals(Moderato.Results.StateConflictError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.AlreadyUserError.Equals(Moderato.Results.StateConflictError? other) -> bool
 override sealed Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.InvalidInvitationError.Equals(Moderato.Results.InvalidError? other) -> bool
 override sealed Moderato.Modules.Identity.AccountMail.InvalidLinkError.Equals(Moderato.Results.InvalidError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.Equals(Moderato.Results.NotFoundError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+override sealed Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.Equals(Moderato.Results.RuleViolationError? other) -> bool
+static Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.operator !=(Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest? left, Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest.operator ==(Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest? left, Moderato.Modules.Identity.AccountMail.AcceptInvitationRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.AccountMailsExtensions.AddAccountMails(this Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder! identity, System.Action<Moderato.Modules.Identity.AccountMail.AccountMailOptions!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+static Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.operator !=(Moderato.Modules.Identity.AccountMail.AlreadyInvitedError? left, Moderato.Modules.Identity.AccountMail.AlreadyInvitedError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.AlreadyInvitedError.operator ==(Moderato.Modules.Identity.AccountMail.AlreadyInvitedError? left, Moderato.Modules.Identity.AccountMail.AlreadyInvitedError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.AlreadyUserError.operator !=(Moderato.Modules.Identity.AccountMail.AlreadyUserError? left, Moderato.Modules.Identity.AccountMail.AlreadyUserError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.AlreadyUserError.operator ==(Moderato.Modules.Identity.AccountMail.AlreadyUserError? left, Moderato.Modules.Identity.AccountMail.AlreadyUserError? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.operator !=(Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? left, Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ChangeEmailRequest.operator ==(Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? left, Moderato.Modules.Identity.AccountMail.ChangeEmailRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest.operator !=(Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? left, Moderato.Modules.Identity.AccountMail.ConfirmEmailChangeRequest? right) -> bool
@@ -104,8 +279,32 @@ static Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.operator !=
 static Moderato.Modules.Identity.AccountMail.EmailNotChangeableError.operator ==(Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? left, Moderato.Modules.Identity.AccountMail.EmailNotChangeableError? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.operator !=(Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? left, Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest.operator ==(Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? left, Moderato.Modules.Identity.AccountMail.ForgotPasswordRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.operator !=(Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError? left, Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError.operator ==(Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError? left, Moderato.Modules.Identity.AccountMail.InvalidInvitationEmailError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvalidInvitationError.operator !=(Moderato.Modules.Identity.AccountMail.InvalidInvitationError? left, Moderato.Modules.Identity.AccountMail.InvalidInvitationError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvalidInvitationError.operator ==(Moderato.Modules.Identity.AccountMail.InvalidInvitationError? left, Moderato.Modules.Identity.AccountMail.InvalidInvitationError? right) -> bool
 static Moderato.Modules.Identity.AccountMail.InvalidLinkError.operator !=(Moderato.Modules.Identity.AccountMail.InvalidLinkError? left, Moderato.Modules.Identity.AccountMail.InvalidLinkError? right) -> bool
 static Moderato.Modules.Identity.AccountMail.InvalidLinkError.operator ==(Moderato.Modules.Identity.AccountMail.InvalidLinkError? left, Moderato.Modules.Identity.AccountMail.InvalidLinkError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.operator !=(Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse? left, Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse.operator ==(Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse? left, Moderato.Modules.Identity.AccountMail.InvitationChoicesResponse? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationItem.operator !=(Moderato.Modules.Identity.AccountMail.InvitationItem? left, Moderato.Modules.Identity.AccountMail.InvitationItem? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationItem.operator ==(Moderato.Modules.Identity.AccountMail.InvitationItem? left, Moderato.Modules.Identity.AccountMail.InvitationItem? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationMail.Description.get -> string!
+static Moderato.Modules.Identity.AccountMail.InvitationMail.operator !=(Moderato.Modules.Identity.AccountMail.InvitationMail? left, Moderato.Modules.Identity.AccountMail.InvitationMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationMail.operator ==(Moderato.Modules.Identity.AccountMail.InvitationMail? left, Moderato.Modules.Identity.AccountMail.InvitationMail? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.operator !=(Moderato.Modules.Identity.AccountMail.InvitationNotFoundError? left, Moderato.Modules.Identity.AccountMail.InvitationNotFoundError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationNotFoundError.operator ==(Moderato.Modules.Identity.AccountMail.InvitationNotFoundError? left, Moderato.Modules.Identity.AccountMail.InvitationNotFoundError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.operator !=(Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError? left, Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError.operator ==(Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError? left, Moderato.Modules.Identity.AccountMail.InvitationWithoutRoleError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InvitationsExtensions.AddInvitations(this Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder! identity, Moderato.Modules.Identity.AccountMail.InvitationAcceptance acceptedBy, System.Action<Moderato.Modules.Identity.AccountMail.InvitationOptions!>? configure = null) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+static Moderato.Modules.Identity.AccountMail.InviteUserRequest.operator !=(Moderato.Modules.Identity.AccountMail.InviteUserRequest? left, Moderato.Modules.Identity.AccountMail.InviteUserRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.InviteUserRequest.operator ==(Moderato.Modules.Identity.AccountMail.InviteUserRequest? left, Moderato.Modules.Identity.AccountMail.InviteUserRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.operator !=(Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? left, Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError.operator ==(Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? left, Moderato.Modules.Identity.AccountMail.LocalInvitationInTenantError? right) -> bool
+static Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.operator !=(Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? left, Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.OpenInvitationRequest.operator ==(Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? left, Moderato.Modules.Identity.AccountMail.OpenInvitationRequest? right) -> bool
+static Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.operator !=(Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? left, Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? right) -> bool
+static Moderato.Modules.Identity.AccountMail.OpenInvitationResponse.operator ==(Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? left, Moderato.Modules.Identity.AccountMail.OpenInvitationResponse? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ResetPasswordMail.Description.get -> string!
 static Moderato.Modules.Identity.AccountMail.ResetPasswordMail.operator !=(Moderato.Modules.Identity.AccountMail.ResetPasswordMail? left, Moderato.Modules.Identity.AccountMail.ResetPasswordMail? right) -> bool
 static Moderato.Modules.Identity.AccountMail.ResetPasswordMail.operator ==(Moderato.Modules.Identity.AccountMail.ResetPasswordMail? left, Moderato.Modules.Identity.AccountMail.ResetPasswordMail? right) -> bool

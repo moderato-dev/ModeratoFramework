@@ -28,6 +28,24 @@ export const usersRoute = createRoute({
   component: lazyPage(() => import('./pages/UsersPage/UsersPage.js'), 'UsersPage'),
 });
 
+const invitationsSearch = listSearch({});
+
+export const invitationsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'users/invitations',
+  validateSearch: invitationsSearch,
+  search: { middlewares: [stripSearchParams(listDefaults(invitationsSearch))] },
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context, deps }) => {
+    const { findInvitations } = await loadQueries();
+    return context.queryClient.query({ ...findInvitations(deps), staleTime: 'static' });
+  },
+  component: lazyPage(
+    () => import('./pages/InvitationsPage/InvitationsPage.js'),
+    'InvitationsPage',
+  ),
+});
+
 const userSearch = listSearch({ filters: { tab: z.enum(userTabs) } });
 
 export const userRoute = createRoute({

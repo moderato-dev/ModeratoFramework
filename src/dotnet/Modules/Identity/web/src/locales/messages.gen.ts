@@ -350,6 +350,48 @@ export interface IdentityMessages {
   'default.confirm': NoParameters;
   /** {count, plural, =0 {No existing user gets {name}.} one {# existing user gets {name}, now and for every new user.} other {# existing users get {name}, now and for every new user.}} */
   'default.consequence': { count: number; name: string | number | boolean | null };
+  /** Invitations */
+  'invitations.title': NoParameters;
+  /** The people you invited who have not accepted yet. */
+  'invitations.description': NoParameters;
+  /** Email address */
+  'invitations.email': NoParameters;
+  /** Roles */
+  'invitations.roles': NoParameters;
+  /** {roles} on {unit} */
+  'invitations.rolesOnUnit': { roles: string | number | boolean | null; unit: string | number | boolean | null };
+  /** None */
+  'invitations.noRoles': NoParameters;
+  /** Sent */
+  'invitations.sentAt': NoParameters;
+  /** Valid until */
+  'invitations.expiresAt': NoParameters;
+  /** Open */
+  'invitations.open': NoParameters;
+  /** Expired */
+  'invitations.expired': NoParameters;
+  /** No open invitations */
+  'invitations.empty': NoParameters;
+  /** Send again */
+  'invitations.sendAgain': NoParameters;
+  /** Send the invitation to {email} again */
+  'invitations.sendAgainNamed': { email: string | number | boolean | null };
+  /** Withdraw */
+  'invitations.withdraw': NoParameters;
+  /** Withdraw the invitation to {email} */
+  'invitations.withdrawNamed': { email: string | number | boolean | null };
+  /** Invite somebody */
+  'invite.title': NoParameters;
+  /** The person gets a mail with a link that works once. */
+  'invite.help': NoParameters;
+  /** Enter an email address. */
+  'invite.emailRequired': NoParameters;
+  /** Choose at least one role. */
+  'invite.roleRequired': NoParameters;
+  /** These roles cannot be given in one place. Invite with one of them and give the other later. */
+  'invite.rolesConflict': NoParameters;
+  /** Send the invitation */
+  'invite.submit': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

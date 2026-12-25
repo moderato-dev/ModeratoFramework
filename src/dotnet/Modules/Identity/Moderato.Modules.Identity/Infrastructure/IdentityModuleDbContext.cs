@@ -33,6 +33,8 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
 
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
 
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var joining = Joining();
@@ -138,6 +140,19 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             profile.Ignore(p => p.Fields);
             profile.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<UserProfile>(p => p.UserId);
             profile.HasVersion();
+        });
+        builder.Entity<Invitation>(invitation =>
+        {
+            invitation.ToTable(IdentityModuleTables.InvitationsTableName);
+            invitation.Property(i => i.Id).ValueGeneratedNever();
+            invitation.Property(i => i.TokenHash)
+                .HasMaxLength(64)
+                .UseCollation(IdentityModuleTables.KeyCollation)
+                .IsConcurrencyToken();
+            invitation.Property(i => i.RoleList).HasColumnType(Unbounded);
+            invitation.Ignore(i => i.Roles);
+            invitation.HasIndex(i => i.TokenHash).IsUnique();
+            invitation.HasIndex(i => i.Email, IdentityModuleTables.InvitationEmailIndex).IsUnique();
         });
         builder.Entity<Role>(role =>
         {

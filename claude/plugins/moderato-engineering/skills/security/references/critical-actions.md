@@ -1,5 +1,5 @@
 # Critical actions stay in the app (ADR-0067)
-An AI client may do much for a user, but a critical action is done by a person, in the app. The app decides which ones; the framework marks nothing. In doubt: ask the owner of the app.
+An AI client may do much for a user, but a critical action is done by a person, in the app. The app decides which ones; of its own use cases the framework marks only inviting people. In doubt: ask the owner of the app.
 
 ## Recognise one
 Ask for every use case that changes something. One yes is enough to propose it to the owner.

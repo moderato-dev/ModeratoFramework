@@ -45,7 +45,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
 |App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
-|Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
+|Invitation|A mailed link that works once and lets one person in as an app user, with the roles it carries|-|ADR-0036 (`AddInvitations`)|
 |Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
 |Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
 |Client metadata document (CIMD)|The document an AI product publishes at its client ID, an `https` address; the app registers the product from it|OAuth Client ID Metadata Document|ADR-0066 (`KnownMcpClients`)|

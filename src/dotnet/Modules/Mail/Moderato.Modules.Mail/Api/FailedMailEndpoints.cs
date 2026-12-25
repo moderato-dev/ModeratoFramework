@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Moderato.AspNetCore.Endpoints;
+using Moderato.Contracts;
 using Moderato.Modules.Mail.Application;
 
 namespace Moderato.Modules.Mail.Api;
@@ -11,11 +12,13 @@ internal sealed class ListFailedMailsEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapGet("/failed",
-            async ([FromServices] IFailedMails failed, CancellationToken cancellationToken) =>
-                TypedResults.Ok(await failed.ListAsync(cancellationToken).ConfigureAwait(false)))
+            async ([AsParameters] PageRequest page, [FromServices] IFailedMails failed,
+             CancellationToken cancellationToken) =>
+                TypedResults.Ok(await failed.ListAsync(page, cancellationToken).ConfigureAwait(false)))
            .WithName("ListFailedMails")
            .WithSummary("Lists the mails that failed after all attempts: type, time and error, never the content.")
-           .RequireAuthorization(MailPermissions.ManageFailed);
+           .RequireAuthorization(MailPermissions.ManageFailed)
+           .ProducesValidationProblem();
 }
 
 internal sealed class SendFailedMailAgainEndpoint : IEndpoint

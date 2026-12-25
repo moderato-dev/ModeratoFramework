@@ -35,6 +35,9 @@ internal sealed class AppUserTenantMembership(
 
         return await store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct) is not null
             || (services.GetService<IFirstTenantAdmin>() is { } firstAdmin
-                && await firstAdmin.IsNamedAsync(signIn, ct));
+                && await firstAdmin.IsNamedAsync(signIn, ct))
+            || (InvitationClaim.Of(signIn) is { } invitation
+                && services.GetService<IAppUserInvitations>() is { } invitations
+                && await invitations.CanAcceptAsync(invitation, signIn, ct));
     }
 }

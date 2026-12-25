@@ -16,7 +16,7 @@ import {
   type AssignableRoleItem,
 } from '../../api/generated/identity/index.js';
 import { giveRoleSchema } from './giveRoleSchema.js';
-import { UnitCombobox } from './UnitCombobox.js';
+import { UnitCombobox } from '../../components/UnitCombobox.js';
 
 interface GiveRoleFormProps {
   userId: string;

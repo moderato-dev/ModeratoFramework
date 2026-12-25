@@ -106,6 +106,11 @@ public sealed record UserAccessResponse
     /// <example>true</example>
     public required bool CanSetOneTimePassword { get; init; }
 
+    /// <summary>Whether the caller may invite people, to the tenant or to a unit; false in an app without
+    /// invitations.</summary>
+    /// <example>true</example>
+    public required bool CanInvite { get; init; }
+
     /// <summary>Whether the caller may see the roles and permissions of users.</summary>
     /// <example>true</example>
     public required bool CanReadRoles { get; init; }

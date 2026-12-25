@@ -1,6 +1,6 @@
 # Moderato.Modules.Identity.AccountMail
 
-Opt-in package of the identity module (ID-D10, ADR-0070): forgot password and email change with re-verification for local accounts. Not referenced = no endpoints, no mail types.
+Opt-in package of the identity module (ID-D10, ADR-0070), two features, each with its own line: `AddAccountMails()` (forgot password and email change with re-verification, local accounts) and [`AddInvitations(…)`](#invitations) (every way to sign in). Not referenced = no endpoints, no mail types.
 
 ## Install
 1. `<PackageReference Include="Moderato.Modules.Identity.AccountMail" />`
@@ -34,3 +34,31 @@ Opt-in package of the identity module (ID-D10, ADR-0070): forgot password and em
 - Texts: `ResetPasswordMail`, `ConfirmNewEmailMail` (en, nl, fr, de); admins rewrite them with [Moderato.Modules.MailTemplates](Moderato.Modules.MailTemplates.md).
 - An email change is confirmed with a button, not by opening the link: mail scanners open links.
 - Not yet: two-factor and passkeys (#167).
+
+## Invitations
+An administrator invites an address with roles; the person accepts with one link and is in at once (ADR-0036, `InviteOnly`).
+```csharp
+builder.AddIdentityModule(identity => identity
+    .UseSqlServerConnectionString("Default").ManageRoles()
+    .AddInvitations(InvitationAcceptance.OnlyInvitedAddress, o => o.LinksExpireAfter = TimeSpan.FromDays(7)));   // 7 days is the default
+```
+1. Choose who can accept; there is no default. `OnlyInvitedAddress` (recommended): a sign-in with that address, verified by the provider (`email_verified`, Entra ID: optional claim `xms_edov`). `AnyoneWithLink`: any account, for people whose sign-in has another address than their mail.
+2. Needs `ManageRoles()` or `ManageUsers()`, the mail module for `"identity"` with a provider and `Moderato:Mail:AppUrl` (as above), and rate limits.
+3. Give `identity.users.invite` to a role, for the tenant or on a unit; to give roles also `identity.role-assignments.assign`.
+4. Screens: `/users/invitations` in `identityFeature`, `/account/accept-invitation` in the sign-in bundle.
+
+|Endpoint (`/api/moderato/identity`)|Result|
+|-|-|
+|`POST /invitations {email, roles, unitId}`|204 and `InvitationMail`. Roles as for giving a role: nobody invites with more than they may give (422 `identity.permissions-not-held`). 409 `identity.invitation-already-user` (a user of the tenant) or `identity.invitation-already-sent`|
+|`GET /invitations` · `/invitations/choices`|Open and expired ones, paged; behind a unit address, or for an administrator of a unit, only of those units · the roles the caller can invite with|
+|`POST /invitations/{id}/send-again` · `DELETE /invitations/{id}`|New link and new expiry date, the old link stops · withdraw|
+|`POST /account/invitation {token}`, anonymous|The address, the tenant, and `signInPath` (provider) or `passwordRules` (local account). A link that is wrong, used, expired, withdrawn or replaced: always 400 `identity.invitation-invalid`|
+|`POST /account/invitation/accept {token, displayName, newPassword}`, anonymous|Local accounts only: makes the account, user name = the invited address|
+
+- Provider: the sign-in that starts on the page accepts, whatever the sign-in policy says; a refused one ends at `/account/accept-invitation?refused=true`. An existing user gets the missing roles.
+- One link = one account: user, roles and the end of the link are one transaction, also when two people accept at the same moment.
+- The token is after the `#` of the link, so in no request log; the database has only its hash.
+- Roles from the provider (`IRoleSource`): invite without roles; the invitation only lets the person in.
+- Tenants: the invitation is of the tenant of the administrator. Local accounts belong to no tenant: 422 `identity.invitation-local-in-tenant`. Roles on units need `AddUnitTree` and app users.
+- Critical action: `[OnlyInApp]`, no access token, no tool for AI clients. Audit: `audit.identity.invitation-sent`, `-sent-again`, `-withdrawn`, `-accepted`.
+- Not yet: copying a link by hand; a tenant by invitation (#276); self-registration (#234).

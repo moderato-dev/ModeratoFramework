@@ -22,7 +22,7 @@ One type per mail, in code; queued through the outbox of the calling module, in 
 - Development and tests: Mailpit catches every mail (`eval "$(bash scripts/dev/start-mailpit.sh)"`, compose service `mailpit`); E2E tests read it through its API (`/api/v1/messages`). Never send real mail from development.
 - Acceptance: the real provider with `Moderato:Mail:Protection` (listed addresses and domains get the mail, all others the test mailbox with the original recipient in the subject). Outside production a real provider does not start without that or `IsSendingToEveryone = true`.
 
-- First consumer: [Identity.AccountMail](../../packages/references/Moderato.Modules.Identity.AccountMail.md) (reset password, new email): mail queued next to the user save, so it leaves with that transaction.
+- First consumer: [Identity.AccountMail](../../packages/references/Moderato.Modules.Identity.AccountMail.md) (reset password, new email, invitation): mail queued next to the user save, so it leaves with that transaction.
 
 ## Text and building blocks
 - A mail is a type in code with its own model, `Name` and `Description`. Write the text as Markdown with Fluid placeholders: `IMarkdownMail.Text(language)` ([Mail.Templates](../../packages/references/Moderato.Mail.Templates.md)). Never HTML for admins; values are escaped.

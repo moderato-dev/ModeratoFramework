@@ -75,9 +75,16 @@ public static class IdentityHostApplicationBuilderExtensions
         oidc.Events.OnTokenValidated = async context =>
         {
             var idToken = context.Principal!;
+            var invitation = InvitationSignIn.TakeFrom(context.Properties);
+            InvitationClaim.Set(idToken, invitation);
             await bffMapping(context);
             if (context.Result is not null || context.Principal is null)
+            {
+                // Not a member of the tenant: the page of the invitation says why.
+                if (invitation is not null && context.Result is { Handled: true })
+                    context.Response.Redirect(await InTenantAsync(context, InvitationSignIn.RefusedPath));
                 return;
+            }
 
             var scheme = context.Scheme.Name;
             var login = OpenIdConnectLogin.Of(idToken, scheme, context.Scheme.DisplayName)!;
@@ -93,7 +100,10 @@ public static class IdentityHostApplicationBuilderExtensions
                 null,
                 context.HttpContext.RequestAborted) is not { } session)
             {
-                context.Response.Redirect(await RefusedUrlAsync(context));
+                context.Response.Redirect(
+                    await InTenantAsync(
+                        context,
+                        invitation is null ? BffDefaults.SignInRefusedPath : InvitationSignIn.RefusedPath));
                 context.HandleResponse();
                 return;
             }
@@ -104,14 +114,14 @@ public static class IdentityHostApplicationBuilderExtensions
     }
 
     // The page of the tenant the user asked for: "try again" stays there.
-    private static ValueTask<string> RefusedUrlAsync(TokenValidatedContext context)
+    private static ValueTask<string> InTenantAsync(TokenValidatedContext context, string page)
     {
         string? requested = null;
         return context.Properties?.Items.TryGetValue(BffDefaults.RequestedTenantItem, out requested) == true
             && TenantId.TryParse(requested, null, out var tenant)
             && context.HttpContext.RequestServices.GetService<TenantLinks>() is { } links
-                ? links.PathOfAsync(tenant, BffDefaults.SignInRefusedPath, context.HttpContext.RequestAborted)
-                : ValueTask.FromResult(BffDefaults.SignInRefusedPath);
+                ? links.PathOfAsync(tenant, page, context.HttpContext.RequestAborted)
+                : ValueTask.FromResult(page);
     }
 
     // After the BFF's absolute-lifetime check.

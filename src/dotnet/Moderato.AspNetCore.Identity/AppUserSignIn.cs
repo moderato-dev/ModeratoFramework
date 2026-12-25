@@ -40,8 +40,27 @@ internal sealed class AppUserSignIn(
     {
         var firstAdmin = fixedRoles is null ? services.GetService<IFirstTenantAdmin>() : null;
         var isFirstAdmin = firstAdmin is not null && await firstAdmin.IsNamedAsync(signIn, ct);
-        var user = await FindByLoginAsync(login, ct)
-            ?? await ResolveOrCreateAsync(scheme, login, displayName, signIn, isFirstAdmin, ct);
+        var user = await FindByLoginAsync(login, ct) ?? await ResolveAsync(login, signIn, ct);
+        if (InvitationClaim.Of(signIn) is { } invitation)
+        {
+            // Refused whatever the sign-in policy says: who opens a used link must not get in without its roles.
+            if (services.GetService<IAppUserInvitations>() is not { } invitations
+                || !await invitations.AcceptAsync(invitation, signIn, login, displayName, user, ct))
+            {
+                await IdentitySecurityEvents.SignInFailedAsync(
+                    services,
+                    scheme,
+                    "invitation-refused",
+                    tenant,
+                    user?.Id,
+                    ct);
+                return null;
+            }
+
+            user = await FindByLoginAsync(login, ct);
+        }
+
+        user ??= await CreateAsync(scheme, login, displayName, signIn, isFirstAdmin, ct);
         if (user is not { IsEnabled: true })
         {
             await IdentitySecurityEvents.SignInFailedAsync(
@@ -92,7 +111,20 @@ internal sealed class AppUserSignIn(
         return await rolePermissions.GetAsync(current.Roles, ct);
     }
 
-    private async Task<AppUser?> ResolveOrCreateAsync(
+    private async Task<AppUser?> ResolveAsync(UserLoginInfo login, ClaimsPrincipal signIn, CancellationToken ct)
+    {
+        if (services.GetService<IAppUserResolver>() is not { } resolver
+            || await resolver.ResolveAsync(login, signIn, ct) is not { } resolved
+            || await store.FindByIdAsync(resolved, ct) is not { } existing)
+            return null;
+
+        if (!existing.IsEnabled)
+            return existing;
+
+        return await store.AddLoginAsync(existing.Id, login, ct) ? existing : await FindByLoginAsync(login, ct);
+    }
+
+    private async Task<AppUser?> CreateAsync(
         string scheme,
         UserLoginInfo login,
         string displayName,
@@ -100,16 +132,6 @@ internal sealed class AppUserSignIn(
         bool isFirstAdmin,
         CancellationToken ct)
     {
-        if (services.GetService<IAppUserResolver>() is { } resolver
-            && await resolver.ResolveAsync(login, signIn, ct) is { } resolved
-            && await store.FindByIdAsync(resolved, ct) is { } existing)
-        {
-            if (!existing.IsEnabled)
-                return existing;
-
-            return await store.AddLoginAsync(existing.Id, login, ct) ? existing : await FindByLoginAsync(login, ct);
-        }
-
         var policy = services.GetKeyedService<ISignInPolicy>(scheme) ?? new ConfiguredSignInPolicy(
             options.CurrentValue.SchemeOptions(scheme));
         var decision = await policy.DecideAsync(login, signIn, ct);

@@ -35,6 +35,20 @@ internal sealed class AssignRole(
         Guid? unitId,
         CancellationToken cancellationToken)
     {
+        var allowed = await CheckAsync(key, unitId, cancellationToken);
+        if (allowed.IsFailure)
+            return allowed;
+
+        var saved = await assignments.AssignAsync(userId.Value, key, unitId, cancellationToken);
+        return saved.IsFailure ? (AssignRoleError)saved.Error : new Success();
+    }
+
+    // Whether the caller may give the role there. For the whole tenant the permission to assign is the endpoint's.
+    public async Task<Result<AssignRoleError>> CheckAsync(
+        string key,
+        Guid? unitId,
+        CancellationToken cancellationToken)
+    {
         if (unitId is null && known.HasExternalRoles)
             return (AssignRoleError)new ExternalRolesError();
 
@@ -63,8 +77,7 @@ internal sealed class AssignRole(
             return (AssignRoleError)new UnitNotFoundError(UnitId.From(unit));
         }
 
-        var saved = await assignments.AssignAsync(userId.Value, key, unitId, cancellationToken);
-        return saved.IsFailure ? (AssignRoleError)saved.Error : new Success();
+        return new Success();
     }
 
     // Also for a role that no longer exists in code: its row can still go.

@@ -5,7 +5,9 @@ import { pageOf } from './address.js';
 import { AccountProviders } from './components/AccountProviders.js';
 import { createSignInFlow } from './flow.js';
 import { accountMessages } from './i18n.js';
+import { createInvitation } from './invitation.js';
 import { ConnectRefusedPage } from './pages/ConnectRefusedPage.js';
+import { InvitationPage } from './pages/InvitationPage.js';
 import { MailPages } from './pages/MailPages.js';
 import { RefusedPage } from './pages/RefusedPage.js';
 import { SignInPage } from './pages/SignInPage.js';
@@ -45,6 +47,7 @@ export async function startAccount(options: StartAccountOptions): Promise<void> 
   document.documentElement.lang = i18n.language;
   const { page, base } = pageOf(window.location.pathname);
   const flow = createSignInFlow(base, window.location.search);
+  const invitation = createInvitation(base, window.location.hash, flow);
   createRoot(root).render(
     <StrictMode>
       <AccountProviders i18n={i18n} goTo={goTo}>
@@ -75,6 +78,17 @@ export async function startAccount(options: StartAccountOptions): Promise<void> 
             base={base}
             search={window.location.search}
             goTo={goTo}
+          />
+        )}
+        {page === 'acceptInvitation' && (
+          <InvitationPage
+            appName={appName}
+            invitation={invitation}
+            isRefused={new URLSearchParams(window.location.search).has('refused')}
+            goTo={goTo}
+            onSignIn={() => {
+              goTo(`${base}/account`);
+            }}
           />
         )}
       </AccountProviders>
