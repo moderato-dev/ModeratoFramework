@@ -33,5 +33,15 @@
   "users.disable": "Sperren",
   "users.disableNamed": "{name} sperren",
   "users.enable": "Entsperren",
-  "users.enableNamed": "{name} entsperren"
+  "users.enableNamed": "{name} entsperren",
+  "settings.title": "Organisation",
+  "settings.description": "Name und Kontakt",
+  "settings.name": "Name",
+  "settings.nameRequired": "Geben Sie einen Namen ein.",
+  "settings.nameTooLong": "Geben Sie höchstens {max} Zeichen ein.",
+  "settings.contactName": "Ansprechperson",
+  "settings.contactEmail": "E-Mail-Adresse des Kontakts",
+  "settings.emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+  "settings.save": "Speichern",
+  "settings.loading": "Die Organisation wird geladen"
 }

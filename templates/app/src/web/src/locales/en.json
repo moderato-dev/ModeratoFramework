@@ -4,6 +4,10 @@
   //#if (signIn)
   "signOut": "Sign out",
   //#endif
+  //#if (tenantDb && bff)
+  "admin.settings.title": "Settings",
+  "admin.settings.description": "Name and contact of the organisation.",
+  //#endif
   "home.title": "Welcome",
   "home.body": "This is the start page of the app."
 }

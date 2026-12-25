@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './changeTenantProfileRequest.js';
 export * from './createTenantRequest.js';
 export * from './formerSlugItem.js';
 export * from './httpValidationProblemDetails.js';
@@ -18,6 +19,7 @@ export * from './problemDetailsParameters.js';
 export * from './renameTenantRequest.js';
 export * from './sortDirection.js';
 export * from './tenantListItem.js';
+export * from './tenantProfileResponse.js';
 export * from './tenantResponse.js';
 export * from './tenantsQuery.js';
 export * from './userListItem.js';

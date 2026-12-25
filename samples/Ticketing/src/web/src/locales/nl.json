@@ -12,6 +12,9 @@
   "nav./backoffice/discount-codes": "Kortingscodes",
   "nav./backoffice/payments": "Betalingen",
   "nav./audit": "Auditlog",
+  "nav./admin": "Beheer",
   "nav./settings": "Instellingen",
-  "nav./platform-settings": "Platforminstellingen"
+  "nav./platform-settings": "Platforminstellingen",
+  "admin.settings.title": "Instellingen",
+  "admin.settings.description": "Naam, contact en bestellingen van de organisatie."
 }

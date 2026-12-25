@@ -250,6 +250,8 @@ export interface AuditMessages {
   'audit.identity.one-time-password-set': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
+  /** Changed the profile of the tenant */
+  'audit.tenants.profile-changed': NoParameters;
   /** Renamed a tenant */
   'audit.tenants.renamed': NoParameters;
   /** Suspended the tenant */

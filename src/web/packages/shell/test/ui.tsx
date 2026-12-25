@@ -2,11 +2,14 @@ import type {
   AlertProps,
   BreadcrumbProps,
   ButtonProps,
+  CardProps,
   DialogProps,
   EmptyStateProps,
   ErrorSummaryProps,
   FileFieldProps,
   FormProps,
+  GridProps,
+  LinkProps,
   PageHeaderProps,
   SectionLayoutProps,
   SelectProps,
@@ -111,6 +114,21 @@ export const EmptyState = ({ title, action, testId }: EmptyStateProps) => (
 );
 
 export const Text = ({ children, testId }: TextProps) => <p data-testid={testId}>{children}</p>;
+
+export const Grid = ({ children, testId }: GridProps) => <div data-testid={testId}>{children}</div>;
+
+export const Card = ({ title, children, testId }: CardProps) => (
+  <section data-testid={testId}>
+    <h2>{title}</h2>
+    {children}
+  </section>
+);
+
+export const Link = ({ to, children, testId }: LinkProps) => (
+  <a href={to} data-testid={testId}>
+    {children}
+  </a>
+);
 
 export const Stack = ({ children }: StackProps) => <div>{children}</div>;
 

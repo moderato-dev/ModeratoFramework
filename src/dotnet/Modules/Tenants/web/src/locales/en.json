@@ -37,5 +37,16 @@
   "users.disable": "Block",
   "users.disableNamed": "Block {name}",
   "users.enable": "Unblock",
-  "users.enableNamed": "Unblock {name}"
+  "users.enableNamed": "Unblock {name}",
+  "settings.title": "Organisation",
+  "settings.description": "Name and contact",
+  "settings.name": "Name",
+  "settings.nameRequired": "Enter a name.",
+  "settings.nameTooLong": "Enter at most {max} characters.",
+  "settings.contactName": "Contact person",
+  "settings.contactEmail": "Contact email",
+  "settings.emailInvalid": "Enter a valid email address.",
+  "settings.save": "Save",
+  "settings.loading": "Loading the organisation",
+  "@settings.title": "Name of the section in the settings of an organisation (the tenant), and its card title."
 }

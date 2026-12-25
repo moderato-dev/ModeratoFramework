@@ -39,6 +39,8 @@ export interface ShellMessages {
   screenLock: { title: string; body: string; signIn: string; signOut: string };
   /** The page of a signed-in user without a tenant. */
   noTenant: { title: string; body: string; signOut: string };
+  /** The admin area (`adminArea`). */
+  admin: { title: string; empty: string; open: string };
   /** The settings places (`tenantSettings`, `platformSettings`) and where a value comes from (`useSettingField`). */
   settings: {
     title: string;
@@ -113,6 +115,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
     screenLock: group('screenLock', ['title', 'body', 'signIn', 'signOut']),
     noTenant: group('noTenant', ['title', 'body', 'signOut']),
+    admin: group('admin', ['title', 'empty', 'open']),
     settings: group('settings', [
       'title',
       'platformTitle',
@@ -154,6 +157,7 @@ export const mergeShellMessages = (
   pageNotFound: { ...base.pageNotFound, ...overrides?.pageNotFound },
   colorScheme: { ...base.colorScheme, ...overrides?.colorScheme },
   noTenant: { ...base.noTenant, ...overrides?.noTenant },
+  admin: { ...base.admin, ...overrides?.admin },
   settings: { ...base.settings, ...overrides?.settings },
   units: { ...base.units, ...overrides?.units },
   newVersion: { ...base.newVersion, ...overrides?.newVersion },

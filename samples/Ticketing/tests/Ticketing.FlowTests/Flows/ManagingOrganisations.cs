@@ -25,7 +25,7 @@ public sealed class ManagingOrganisations(
 
         Assert.False(session!.Value.TryGetProperty("tenantId", out _));
         Assert.Equal(
-            TenantsPermissions.All.Append(ReservationsPermissions.SettingsManagePlatform).Order(),
+            TenantsPermissions.Platform.Append(ReservationsPermissions.SettingsManagePlatform).Order(),
             PermissionsOf(session.Value));
     }
 

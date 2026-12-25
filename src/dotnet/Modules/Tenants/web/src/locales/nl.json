@@ -33,5 +33,15 @@
   "users.disable": "Blokkeren",
   "users.disableNamed": "{name} blokkeren",
   "users.enable": "Deblokkeren",
-  "users.enableNamed": "{name} deblokkeren"
+  "users.enableNamed": "{name} deblokkeren",
+  "settings.title": "Organisatie",
+  "settings.description": "Naam en contact",
+  "settings.name": "Naam",
+  "settings.nameRequired": "Vul een naam in.",
+  "settings.nameTooLong": "Vul hoogstens {max} tekens in.",
+  "settings.contactName": "Contactpersoon",
+  "settings.contactEmail": "E-mailadres van het contact",
+  "settings.emailInvalid": "Vul een geldig e-mailadres in.",
+  "settings.save": "Opslaan",
+  "settings.loading": "De organisatie wordt geladen"
 }

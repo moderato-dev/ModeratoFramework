@@ -124,6 +124,7 @@
   "audit.identity.user-edited": "Changed the profile of a user",
   "audit.identity.one-time-password-set": "Gave a user a one-time password",
   "audit.tenants.created": "Created a tenant",
+  "audit.tenants.profile-changed": "Changed the profile of the tenant",
   "audit.tenants.renamed": "Renamed a tenant",
   "audit.tenants.suspended": "Suspended the tenant",
   "audit.tenants.resumed": "Lifted the suspension of the tenant",

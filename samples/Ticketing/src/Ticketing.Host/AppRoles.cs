@@ -36,6 +36,8 @@ public static class AppRoles
                     ReservationsPermissions.SettingsManageTenant,
                     .. PaymentsPermissions.All,
                     .. IdentityPermissions.All,
+                    TenantsPermissions.ProfileRead,
+                    TenantsPermissions.ProfileEdit,
                     .. AuditedModules.SelectMany(
                         module => new[] { $"{module}.audit.read-changes", $"{module}.audit.read-views" }),
                     $"{SettingsModule.ModuleName}.audit.read-changes",
@@ -45,6 +47,6 @@ public static class AppRoles
             .AddRole(
                 Platform,
                 RoleLevels.App,
-                [.. TenantsPermissions.All, ReservationsPermissions.SettingsManagePlatform]);
+                [.. TenantsPermissions.Platform, ReservationsPermissions.SettingsManagePlatform]);
     }
 }

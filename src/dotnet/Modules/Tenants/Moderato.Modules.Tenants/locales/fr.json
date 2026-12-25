@@ -2,6 +2,8 @@
   "tenants.not-found": "Ce tenant n'existe pas.",
   "tenants.exists": "Un tenant avec cet identifiant existe déjà.",
   "tenants.name-invalid": "Saisissez un nom de 128 caractères au maximum.",
+  "tenants.no-own-tenant": "Votre requête n'a pas d'organisation propre.",
+  "tenants.contact-invalid": "Saisissez une adresse e-mail valide.",
   "tenants.slug-taken": "Ce nom court est déjà pris. Choisissez-en un autre.",
   "tenants.slug-not-found": "Aucun tenant ne détient ce nom court.",
   "tenants.slug-in-use": "Ce nom court est utilisé. Seul un ancien nom peut être libéré.",

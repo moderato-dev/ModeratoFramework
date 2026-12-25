@@ -28,10 +28,16 @@ export interface AppMessages {
   'nav./backoffice/payments': NoParameters;
   /** Audit log */
   'nav./audit': NoParameters;
+  /** Administration */
+  'nav./admin': NoParameters;
   /** Settings */
   'nav./settings': NoParameters;
   /** Platform settings */
   'nav./platform-settings': NoParameters;
+  /** Settings */
+  'admin.settings.title': NoParameters;
+  /** Name, contact and orders of the organisation. */
+  'admin.settings.description': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

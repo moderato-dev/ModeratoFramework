@@ -45,6 +45,9 @@ export const en = {
     'Ask the administrator of your organisation to add you, or open the address of your organisation.',
   'noTenant.signOut': 'Sign out',
   /** The settings places. A platform admin reads the `setIn` and `lockedBy` texts too. */
+  'admin.title': 'Administration',
+  'admin.empty': 'There is nothing here that you may manage.',
+  'admin.open': 'Open',
   'settings.title': 'Settings',
   'settings.platformTitle': 'Platform settings',
   'settings.choose': 'Choose a section to see its settings.',

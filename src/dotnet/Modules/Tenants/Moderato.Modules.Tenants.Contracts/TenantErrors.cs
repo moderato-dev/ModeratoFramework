@@ -11,6 +11,9 @@ public sealed record TenantNotFoundError(TenantId TenantId) : NotFoundError("ten
 /// <param name="TenantId">The ID.</param>
 public sealed record TenantExistsError(TenantId TenantId) : StateConflictError("tenants.exists");
 
+/// <summary>The request has no tenant of its own (a platform request): there is no own profile to read or change.</summary>
+public sealed record NoOwnTenantError() : NotFoundError("tenants.no-own-tenant");
+
 /// <summary>The name is empty or too long.</summary>
 public sealed record InvalidTenantNameError() : InvalidError("tenants.name-invalid");
 
@@ -32,3 +35,6 @@ public sealed record TenantSlugNotFoundError(TenantSlug Slug) : NotFoundError("t
 /// <summary>The slug is the current one of a tenant: only a former slug can be released.</summary>
 /// <param name="Slug">The slug.</param>
 public sealed record TenantSlugInUseError(TenantSlug Slug) : RuleViolationError("tenants.slug-in-use");
+
+/// <summary>The contact address is not an email address.</summary>
+public sealed record InvalidTenantContactError() : InvalidError("tenants.contact-invalid");

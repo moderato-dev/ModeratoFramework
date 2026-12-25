@@ -72,6 +72,26 @@ export interface TenantsMessages {
   'users.enable': NoParameters;
   /** Unblock {name} */
   'users.enableNamed': { name: string | number | boolean | null };
+  /** Organisation */
+  'settings.title': NoParameters;
+  /** Name and contact */
+  'settings.description': NoParameters;
+  /** Name */
+  'settings.name': NoParameters;
+  /** Enter a name. */
+  'settings.nameRequired': NoParameters;
+  /** Enter at most {max} characters. */
+  'settings.nameTooLong': { max: string | number | boolean | null };
+  /** Contact person */
+  'settings.contactName': NoParameters;
+  /** Contact email */
+  'settings.contactEmail': NoParameters;
+  /** Enter a valid email address. */
+  'settings.emailInvalid': NoParameters;
+  /** Save */
+  'settings.save': NoParameters;
+  /** Loading the organisation */
+  'settings.loading': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

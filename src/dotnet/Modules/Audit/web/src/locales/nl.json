@@ -123,6 +123,7 @@
   "audit.identity.user-edited": "Profiel van een gebruiker gewijzigd",
   "audit.identity.one-time-password-set": "Gebruiker een eenmalig wachtwoord gegeven",
   "audit.tenants.created": "Tenant aangemaakt",
+  "audit.tenants.profile-changed": "Profiel van de tenant gewijzigd",
   "audit.tenants.renamed": "Tenant hernoemd",
   "audit.tenants.suspended": "Tenant geschorst",
   "audit.tenants.resumed": "Schorsing van de tenant opgeheven",

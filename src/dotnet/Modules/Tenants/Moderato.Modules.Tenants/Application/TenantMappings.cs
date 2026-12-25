@@ -21,4 +21,13 @@ internal static class TenantMappings
             ],
             Version = tenant.Version,
         };
+
+    public static TenantProfileResponse ToProfile(this Tenant tenant) =>
+        new()
+        {
+            Name = tenant.Name,
+            ContactName = tenant.ContactName,
+            ContactEmail = tenant.ContactEmail,
+            Version = tenant.Version,
+        };
 }

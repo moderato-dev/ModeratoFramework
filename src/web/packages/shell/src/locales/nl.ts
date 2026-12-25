@@ -47,6 +47,9 @@ export const nl: Record<ShellKey, string> = {
   'noTenant.body':
     'Vraag de beheerder van je organisatie om je toe te voegen, of open het adres van je organisatie.',
   'noTenant.signOut': 'Afmelden',
+  'admin.title': 'Beheer',
+  'admin.empty': 'Hier valt niets te beheren voor jou.',
+  'admin.open': 'Openen',
   'settings.title': 'Instellingen',
   'settings.platformTitle': 'Platforminstellingen',
   'settings.choose': 'Kies een onderdeel om de instellingen te zien.',

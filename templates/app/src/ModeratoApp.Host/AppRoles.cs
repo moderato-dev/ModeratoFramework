@@ -27,12 +27,17 @@ public static class AppRoles
                 RoleLevels.Tenant,
                 [
                     .. IdentityPermissions.All,
+#if (tenantDb)
+                    // The name and contact of the own organisation; not the platform role, which has no tenant of its own.
+                    TenantsPermissions.ProfileRead,
+                    TenantsPermissions.ProfileEdit,
+#endif
                     // The audit log: per module of the app also "<module>.audit.read-changes" and ".read-views".
                     $"{IdentityModule.ModuleName}.audit.read-changes",
                     AuditPermissions.SecurityRead,
                 ])
 #if (tenantDb)
-            .AddRole(Platform, RoleLevels.App, [.. TenantsPermissions.All])
+            .AddRole(Platform, RoleLevels.App, [.. TenantsPermissions.Platform])
 #endif
             .AddRole(Viewer, RoleLevels.Tenant);
     }

@@ -38,6 +38,8 @@ internal sealed class TenantsDbContext(
             tenant.Property(t => t.Slug).HasMaxLength(SlugMaxLength).IsUnicode(false);
             tenant.HasIndex(t => t.Slug, $"UX_{TenantsTables.TenantsTableName}_Slug").IsUnique();
             tenant.Property(t => t.Name).HasMaxLength(StringLengths.Name);
+            tenant.Property(t => t.ContactName).HasMaxLength(StringLengths.Name);
+            tenant.Property(t => t.ContactEmail).HasMaxLength(StringLengths.Email);
             tenant.Property(t => t.Status).HasConversion<string>().HasMaxLength(16).IsUnicode(false);
             tenant.HasVersion();
             tenant.HasAuditColumns();
