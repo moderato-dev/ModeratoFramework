@@ -26,7 +26,8 @@
 }
 
 .popover {
-  @apply m-0 w-max max-w-[min(24rem,calc(100vw-2rem))] rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
+  @apply m-0 w-max rounded-md border border-border-subtle bg-surface-raised p-4 text-text shadow-overlay;
+  max-width: min(var(--container-lg), 100vw - --spacing(8));
   position-area: block-end span-inline-end;
   /* The width is that of the content, so near an edge it flips instead of becoming a narrow column. */
   position-try-fallbacks:
