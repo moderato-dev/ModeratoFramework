@@ -13,14 +13,7 @@ public interface IAppUserInvitations
     /// <param name="ct">The cancellation token.</param>
     ValueTask<bool> CanAcceptAsync(string token, ClaimsPrincipal signIn, CancellationToken ct);
 
-    /// <summary>Uses the invitation: its roles go to the app user, who is created when there is none yet, all in one
-    /// transaction. False: refused, and nothing is stored.</summary>
-    /// <param name="token">The token of the link.</param>
-    /// <param name="signIn">The sign-in scheme's principal.</param>
-    /// <param name="login">The login of the sign-in.</param>
-    /// <param name="displayName">The name of a new app user.</param>
-    /// <param name="user">The app user the login has already.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <summary>Uses the invitation in one transaction. False: refused, nothing stored.</summary>
     ValueTask<bool> AcceptAsync(
         string token,
         ClaimsPrincipal signIn,

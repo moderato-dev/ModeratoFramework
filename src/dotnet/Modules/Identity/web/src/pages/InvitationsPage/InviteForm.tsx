@@ -1,6 +1,6 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation } from '@moderato-dev/shell';
+import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
 import { Button, Form, Stack, Text, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
@@ -21,6 +21,7 @@ interface InviteFormProps {
 export function InviteForm({ choices, onDone }: InviteFormProps) {
   const { t } = useTranslation('identity');
   const invite = useApiMutation(inviteUserMutation(), { invalidates: [identityQueries.all()] });
+  const serverErrors = useFieldErrors(invite.error);
   const schema = useMemo(() => inviteSchema(t, choices), [t, choices]);
   const form = useForm({
     defaultValues: { email: '', roles: [] as string[], unitId: null as string | null },
@@ -40,7 +41,7 @@ export function InviteForm({ choices, onDone }: InviteFormProps) {
         <form.Field name="email">
           {(field) => (
             <TextField
-              {...bindField<string>(field, invite.error)}
+              {...bindField<string>(field, serverErrors)}
               isRequired
               type="email"
               label={t('invitations.email')}
