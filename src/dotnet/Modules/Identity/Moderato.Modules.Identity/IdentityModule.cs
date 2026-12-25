@@ -124,6 +124,12 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddPermissions(IdentityPermissions.All);
         if (settings.AccountPage is { } page)
             AddAccountPage(services, page.Build());
+
+        foreach (var feature in settings.Features)
+        {
+            services.AddSingleton(feature);
+            feature.Install(services, configuration);
+        }
     }
 
     private static void AddAccountPage(IServiceCollection services, AccountPage page)
@@ -149,6 +155,9 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         ArgumentNullException.ThrowIfNull(app);
         if (app.ServiceProvider.GetService<AccountPage>() is { } page)
             MapAccountPage(app, page);
+
+        foreach (var feature in app.ServiceProvider.GetServices<IdentityModuleFeature>())
+            feature.MapEndpoints(app);
 
         if (app.ServiceProvider.GetService<UserAdministration>() is null)
             return;

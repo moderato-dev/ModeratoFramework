@@ -1,0 +1,31 @@
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.Messaging;
+
+namespace Moderato.Modules.Identity.Infrastructure;
+
+/// <summary>An opt-in feature of the identity module that lives in its own package (ID-D10), such as the account
+/// mails. Added with <see cref="IdentityModuleBuilder.AddFeature"/>; a package that is not referenced is not in
+/// the app.</summary>
+public abstract class IdentityModuleFeature
+{
+    /// <summary>Registers the services of the feature.</summary>
+    /// <param name="services">The services of the host.</param>
+    /// <param name="configuration">The configuration of the host.</param>
+    public virtual void Install(IServiceCollection services, IConfiguration configuration)
+    {
+    }
+
+    /// <summary>Adds to the messaging of the module (its outbox), e.g. to queue mail.</summary>
+    /// <param name="messaging">The messaging of the identity module.</param>
+    public virtual void UseMessaging(ModuleMessagingBuilder messaging)
+    {
+    }
+
+    /// <summary>Maps the endpoints of the feature, under the route group of the module.</summary>
+    /// <param name="app">The route group of the identity module.</param>
+    public virtual void MapEndpoints(IEndpointRouteBuilder app)
+    {
+    }
+}

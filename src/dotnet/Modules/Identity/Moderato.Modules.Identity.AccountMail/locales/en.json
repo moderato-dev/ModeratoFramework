@@ -1,0 +1,6 @@
+{
+  "identity.link-invalid": "This link is wrong, already used or expired. Ask a new mail.",
+  "@identity.link-invalid": { "description": "InvalidLinkError: the token of a reset or confirmation link is not accepted." },
+  "identity.email-not-changeable": "The email address of this account cannot be changed here.",
+  "@identity.email-not-changeable": { "description": "EmailNotChangeableError: not a local account with an own address." }
+}

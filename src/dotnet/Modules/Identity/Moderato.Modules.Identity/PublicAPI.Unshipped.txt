@@ -41,3 +41,9 @@ static Moderato.Modules.Identity.IdentityModuleHostApplicationBuilderExtensions.
 Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.ManageUsers() -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.get -> System.DateTimeOffset?
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.RolesSyncedAt.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder.AddFeature(Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature! feature) -> Moderato.Modules.Identity.Infrastructure.IdentityModuleBuilder!
+Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature
+Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.IdentityModuleFeature() -> void
+virtual Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+virtual Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+virtual Moderato.Modules.Identity.Infrastructure.IdentityModuleFeature.UseMessaging(Moderato.Messaging.ModuleMessagingBuilder! messaging) -> void

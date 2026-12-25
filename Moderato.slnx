@@ -172,6 +172,8 @@
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Migrations/Moderato.Modules.Files.Migrations.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files.Tests/Moderato.Modules.Files.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Files/Moderato.Modules.Files/Moderato.Modules.Files.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.AccountMail.Tests/Moderato.Modules.Identity.AccountMail.Tests.csproj" />
+    <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.AccountMail/Moderato.Modules.Identity.AccountMail.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts.Tests/Moderato.Modules.Identity.Contracts.Tests.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Contracts/Moderato.Modules.Identity.Contracts.csproj" />
     <Project Path="src/dotnet/Modules/Identity/Moderato.Modules.Identity.Migrations/Moderato.Modules.Identity.Migrations.csproj" />
