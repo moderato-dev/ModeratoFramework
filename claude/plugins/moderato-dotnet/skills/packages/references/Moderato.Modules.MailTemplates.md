@@ -43,7 +43,7 @@ Text in use: the tenant's, else the platform's, else the original in code; each 
 |`mailTemplatesAdminPart`|[`adminArea([...])`](../../../../moderato-react/skills/react-frontend/references/admin-area.md)|`…manage-tenant`|
 
 ## Rules
-- Admins write Markdown with the fields and [blocks](Moderato.Mail.Templates.md) of a mail in code. Saving checks the text: HTML, an unknown field, a filter or tag that is not allowed is refused at its field.
+- Admins write Markdown with the fields and [blocks](Moderato.Mail.Templates.md) of a mail in code. Saving checks the text: HTML, an unknown field, a filter or tag that is not allowed, more than 3 nested loops or a mail that becomes too long is refused at its field.
 - A mail with a secret link (reset password): think before a tenant admin may change it; the text around the link is then theirs.
 - A text that no longer fits the mail in code (a field was removed) is not sent: the original goes out, with a warning in the log and on the screen.
 - Name and description on the screen: translation keys `mail.<mail type>.name` and `mail.<mail type>.description` in the locales of the module; without them the type name and `Description`.

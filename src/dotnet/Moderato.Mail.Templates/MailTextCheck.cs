@@ -10,6 +10,9 @@ namespace Moderato.Mail.Templates;
 // (ranges, assign and capture, filters that repeat text).
 internal static class MailTextCheck
 {
+    // A list in a list in a list; every deeper loop multiplies the mail.
+    private const int MaxLoopDepth = 3;
+
     private static readonly HashSet<string> Tags =
         new(["if", "unless", "case", "for", "break", "continue", "comment", "raw"], StringComparer.Ordinal);
 
@@ -66,10 +69,15 @@ internal static class MailTextCheck
         // The variables of the loops around the current place, the innermost last.
         private readonly List<MailModelField> _items = [];
 
+        private int _loopDepth;
+
         public List<MailTextProblem> Problems { get; } = [];
 
         protected override Statement VisitForStatement(ForStatement forStatement)
         {
+            if (++_loopDepth > MaxLoopDepth)
+                Report(MailTextProblemKind.NotAllowed, $"for ({MaxLoopDepth + 1}x)");
+
             Visit(forStatement.Source);
             var source = forStatement.Source is MemberExpression member ? Resolve(member, isReporting: false) : null;
             _items.Add(new MailModelField("forloop", "loop"));
@@ -77,6 +85,7 @@ internal static class MailTextCheck
             foreach (var statement in forStatement.Statements)
                 Visit(statement);
 
+            _loopDepth--;
             _items.RemoveRange(_items.Count - 2, 2);
             foreach (var expression in new[] { forStatement.Limit, forStatement.Offset }.OfType<Expression>())
                 Visit(expression);

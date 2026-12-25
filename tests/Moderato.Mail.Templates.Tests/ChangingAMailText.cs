@@ -7,6 +7,10 @@ public sealed class ChangingAMailText
 {
     private const string Order = "sales.order-placed";
 
+    private const string FourLoops =
+        "{% for a in lines %}{% for b in lines %}{% for c in lines %}{% for d in lines %}x"
+        + "{% endfor %}{% endfor %}{% endfor %}{% endfor %}";
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -78,6 +82,7 @@ public sealed class ChangingAMailText
     [InlineData("{% for line in lines %}{% endfor %}{{ line.name }}", MailTextProblemKind.UnknownField, "line")]
     [InlineData("{% for i in (1..900000000) %}x{% endfor %}", MailTextProblemKind.NotAllowed, "..")]
     [InlineData("{{ number | replace: 'a', 'aaaaaaaa' }}", MailTextProblemKind.NotAllowed, "replace")]
+    [InlineData(FourLoops, MailTextProblemKind.NotAllowed, "for (4x)")]
     [InlineData("Hello <b>you</b>", MailTextProblemKind.Html, "<b>")]
     [InlineData("<div>\nHello\n</div>", MailTextProblemKind.Html, "<div>")]
     [InlineData(" ", MailTextProblemKind.Empty, "")]
@@ -114,6 +119,45 @@ public sealed class ChangingAMailText
     }
 
     [Fact]
+    public async Task A_changed_text_that_becomes_too_long_with_the_real_data_gives_way_to_the_original()
+    {
+        var text = new MarkdownMailText("Changed", $"{{% for line in lines %}}{new string('x', 19_000)}{{% endfor %}}");
+
+        Assert.Equal("Changed", (await SendAsync(new Texts(text), Guid.NewGuid(), lines: 2)).Subject);
+        Assert.Equal("Bestelling 42", (await SendAsync(new Texts(text), Guid.NewGuid(), lines: 100)).Subject);
+    }
+
+    [Theory]
+    [InlineData("{{ total | format_number: 'D900000000' }}", MailTextProblemKind.TooLong)]
+    [InlineData("{{ total | format_number: 'F900000000' }}", MailTextProblemKind.TooLong)]
+    [InlineData("{{ placedAt | date: '%900000000Y' }}", MailTextProblemKind.TooLong)]
+    [InlineData("{{ total | round: 99 }}", MailTextProblemKind.Syntax)]
+    [InlineData("{{ total | format_number: 'Q' }}", MailTextProblemKind.Syntax)]
+    [InlineData("{{ total | times: 79228162514264337593543950335 }}", MailTextProblemKind.Syntax)]
+    public async Task A_text_that_cannot_be_written_with_the_sample_says_why(string body, MailTextProblemKind kind)
+    {
+        var exception = await Assert.ThrowsAsync<MailTextException>(() => PreviewAsync(body));
+
+        Assert.Equal((kind, false), (exception.Problem.Kind, exception.Problem.IsInSubject));
+    }
+
+    // By length, by steps and by levels.
+    [Theory]
+    [InlineData(11, 18_000)]
+    [InlineData(16, 0)]
+    [InlineData(22, 0)]
+    public async Task Loops_in_loops_stop_at_the_limits_of_a_mail(int depth, int length)
+    {
+        var loops = string.Concat(Enumerable.Repeat("{% for a in lines %}", depth));
+        var ends = string.Concat(Enumerable.Repeat("{% endfor %}", depth));
+
+        var exception = await Assert.ThrowsAsync<MailTextException>(
+            () => PreviewAsync($"{loops}{new string('x', length)}{ends}"));
+
+        Assert.Equal(MailTextProblemKind.TooLong, exception.Problem.Kind);
+    }
+
+    [Fact]
     public void The_contract_tells_the_fields_of_a_field_and_which_mails_have_a_text()
     {
         using var provider = Provider();
@@ -135,7 +179,15 @@ public sealed class ChangingAMailText
         return scope.ServiceProvider.GetRequiredService<MailTextEditing>().Check(Order, new("Subject", body));
     }
 
-    private static async Task<MailContent> SendAsync(IMailTextSource texts, Guid tenantId)
+    private static async Task<MailContent> PreviewAsync(string body)
+    {
+        using var provider = Provider();
+        using var scope = provider.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<MailTextEditing>().PreviewAsync(
+            Order, new("Subject", body), "en", MailRecipient.User("1", "ada@app.test", "Ada"), tenantId: null, Token);
+    }
+
+    private static async Task<MailContent> SendAsync(IMailTextSource texts, Guid tenantId, int lines = 0)
     {
         using var provider = Provider(services => services.AddSingleton(texts));
         using var scope = provider.CreateScope();
@@ -149,8 +201,10 @@ public sealed class ChangingAMailText
         {
             TenantId = tenantId,
         };
+        var orderLines = Enumerable.Repeat(new OrderLine("A"), lines).ToList();
+        var order = new OrderPlaced("42", 10, DateTimeOffset.UnixEpoch, orderLines, "https://app.test");
         return await scope.ServiceProvider.GetRequiredService<IMailRenderer>().RenderAsync(
-            new OrderPlaced("42", 10, DateTimeOffset.UnixEpoch, [], "https://app.test"), context, Token);
+            order, context, Token);
     }
 
     private static ServiceProvider Provider(Action<IServiceCollection>? extra = null)

@@ -14,5 +14,7 @@
   "mail-templates.text-html": "Use Markdown, not HTML: {name}",
   "@mail-templates.text-html": { "description": "InvalidMailTextError; name: the HTML tag." },
   "mail-templates.text-syntax": "A placeholder or tag is not complete: {name}",
-  "@mail-templates.text-syntax": { "description": "InvalidMailTextError; name: the message of the template parser, English." }
+  "@mail-templates.text-syntax": { "description": "InvalidMailTextError; name: the message of the template parser, English." },
+  "mail-templates.text-too-long": "The mail becomes too long with this text. Use fewer or shorter repeated parts.",
+  "@mail-templates.text-too-long": { "description": "InvalidMailTextError; no parameters." }
 }

@@ -62,6 +62,8 @@ Moderato.Mail.Templates.MailTextEditing
 Moderato.Mail.Templates.MailTextEditing.Check(string! mailType, Moderato.Mail.Abstractions.MarkdownMailText! text) -> System.Collections.Generic.IReadOnlyList<Moderato.Mail.Templates.MailTextProblem!>!
 Moderato.Mail.Templates.MailTextEditing.Original(string! mailType, string! language) -> Moderato.Mail.Abstractions.MarkdownMailText!
 Moderato.Mail.Templates.MailTextEditing.PreviewAsync(string! mailType, Moderato.Mail.Abstractions.MarkdownMailText! text, string! language, Moderato.Mail.Abstractions.MailRecipient! recipient, System.Guid? tenantId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Mail.Abstractions.MailContent!>!
+Moderato.Mail.Templates.MailTextException
+Moderato.Mail.Templates.MailTextException.Problem.get -> Moderato.Mail.Templates.MailTextProblem!
 Moderato.Mail.Templates.MailTextProblem
 Moderato.Mail.Templates.MailTextProblem.<Clone>$() -> Moderato.Mail.Templates.MailTextProblem!
 Moderato.Mail.Templates.MailTextProblem.Deconstruct(out Moderato.Mail.Templates.MailTextProblemKind Kind, out bool IsInSubject, out string! Name) -> void
@@ -78,6 +80,7 @@ Moderato.Mail.Templates.MailTextProblemKind.Empty = 0 -> Moderato.Mail.Templates
 Moderato.Mail.Templates.MailTextProblemKind.Html = 4 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.NotAllowed = 3 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.Syntax = 1 -> Moderato.Mail.Templates.MailTextProblemKind
+Moderato.Mail.Templates.MailTextProblemKind.TooLong = 5 -> Moderato.Mail.Templates.MailTextProblemKind
 Moderato.Mail.Templates.MailTextProblemKind.UnknownField = 2 -> Moderato.Mail.Templates.MailTextProblemKind
 override Moderato.Mail.Templates.MailModelField.Equals(object? obj) -> bool
 override Moderato.Mail.Templates.MailModelField.GetHashCode() -> int

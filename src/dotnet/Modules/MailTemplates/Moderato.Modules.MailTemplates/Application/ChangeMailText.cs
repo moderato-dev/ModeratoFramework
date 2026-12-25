@@ -1,6 +1,5 @@
 using Moderato.Context;
 using Moderato.Mail.Abstractions;
-using Moderato.Mail.Templates;
 using Moderato.Modules.MailTemplates.Domain;
 using Moderato.Results;
 
@@ -9,7 +8,7 @@ namespace Moderato.Modules.MailTemplates.Application;
 internal sealed class ChangeMailText(
     EditableMails mails,
     IMailTextStore store,
-    MailTextEditing editing,
+    TryMailText trial,
     ICurrentUser user,
     TimeProvider time
 )
@@ -22,11 +21,10 @@ internal sealed class ChangeMailText(
         long expectedVersion,
         CancellationToken ct)
     {
-        if (mails.Find(mailType, language, scope.Editor) is null)
-            return (ChangeMailTextError)new MailTextNotFoundError(mailType, language);
-
-        if (editing.Check(mailType, text) is [var problem, ..])
-            return (ChangeMailTextError)new InvalidMailTextError(problem);
+        // What the preview cannot write is not saved either.
+        var preview = await trial.PreviewAsync(scope, mailType, language, text, ct);
+        if (preview.IsFailure)
+            return (ChangeMailTextError)preview.Error;
 
         return await AddAsync(scope, mailType, language, text, expectedVersion, ct);
     }

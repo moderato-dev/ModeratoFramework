@@ -49,6 +49,8 @@ public sealed class MailTextEditing
     /// <summary>Writes the mail with sample data, as it would be sent, without sending it. The text has no problems
     /// (<see cref="Check(string, MarkdownMailText)"/>), the recipient is who looks at it, and no tenant is the host
     /// scope.</summary>
+    /// <exception cref="MailTextException">The text cannot be written with the sample data, such as one that becomes
+    /// too long.</exception>
     public async Task<MailContent> PreviewAsync(
         string mailType,
         MarkdownMailText text,

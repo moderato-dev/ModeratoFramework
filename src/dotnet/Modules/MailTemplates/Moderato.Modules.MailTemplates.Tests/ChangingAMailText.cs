@@ -103,6 +103,7 @@ public sealed class ChangingAMailText(
     [InlineData("{{ nummer }}", "ok", "subject", "mail-templates.text-unknown-field")]
     [InlineData("ok", "<b>Hi</b>", "body", "mail-templates.text-html")]
     [InlineData("ok", "{{ number", "body", "mail-templates.text-syntax")]
+    [InlineData("ok", "{{ 1 | format_number: 'D900000000' }}", "body", "mail-templates.text-too-long")]
     public async Task A_text_that_cannot_be_used_is_refused_at_its_field(
         string subject,
         string body,

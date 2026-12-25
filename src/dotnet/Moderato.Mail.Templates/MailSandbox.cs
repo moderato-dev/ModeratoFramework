@@ -17,6 +17,9 @@ internal sealed class MailSandbox
     // Far more than a mail needs; stops a text whose loops do not end in time.
     private const int MaxSteps = 50_000;
 
+    // Steps do not limit the length: 50,000 long steps are gigabytes.
+    private const int MaxLength = 500_000;
+
     private static readonly FluidParser Parser = CreateParser();
     private readonly TemplateOptions _markdown = Options();
     private readonly TemplateOptions _plain = Options();
@@ -38,18 +41,17 @@ internal sealed class MailSandbox
     }
 
     public async Task<string> RenderMarkdownAsync(string source, MailContext context, IMailTemplate model) =>
-        await RenderAsync(_markdown, MarkdownEncoder.Instance, source, context, model).ConfigureAwait(false);
+        await RenderAsync(isSubject: false, source, context, model).ConfigureAwait(false);
 
     // The subject: plain text, one line.
     public async Task<string> RenderSubjectAsync(string source, MailContext context, IMailTemplate model)
     {
-        var subject = await RenderAsync(_plain, NullEncoder.Default, source, context, model).ConfigureAwait(false);
+        var subject = await RenderAsync(isSubject: true, source, context, model).ConfigureAwait(false);
         return string.Join(' ', subject.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)).Trim();
     }
 
-    private static async Task<string> RenderAsync(
-        TemplateOptions options,
-        TextEncoder encoder,
+    private async Task<string> RenderAsync(
+        bool isSubject,
         string source,
         MailContext context,
         IMailTemplate model)
@@ -58,7 +60,7 @@ internal sealed class MailSandbox
             throw new InvalidOperationException($"A mail text does not parse: {error}");
 
         var escaped = new EscapeEveryOutput().VisitTemplate(template);
-        var fluid = new TemplateContext(options);
+        var fluid = new TemplateContext(isSubject ? _plain : _markdown);
         foreach (var property in model.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             if (property.GetIndexParameters().Length == 0 && property.GetMethod?.IsPublic == true)
@@ -72,8 +74,34 @@ internal sealed class MailSandbox
         fluid.SetValue("sender", context.Sender);
         fluid.SetValue("date", context.SendDate);
         fluid.SetValue("branding", context.Tenant?.Branding ?? new Dictionary<string, string>());
-        return await escaped.RenderAsync(fluid, encoder).ConfigureAwait(false);
+        return await WriteAsync(escaped, fluid, isSubject).ConfigureAwait(false);
     }
+
+    private static async Task<string> WriteAsync(IFluidTemplate template, TemplateContext fluid, bool isSubject)
+    {
+        TextEncoder encoder = isSubject ? NullEncoder.Default : MarkdownEncoder.Instance;
+        using var writer = new CappedWriter(MaxLength);
+        try
+        {
+            await template.RenderAsync(writer, fluid, encoder).ConfigureAwait(false);
+            return writer.ToString();
+        }
+        catch (Exception exception) when (IsLimit(exception))
+        {
+            throw new MailTextException(new(MailTextProblemKind.TooLong, isSubject, ""), exception);
+        }
+        // A filter with a format or number it cannot use.
+        catch (Exception exception) when (exception is FormatException or ArithmeticException or ArgumentException)
+        {
+            throw new MailTextException(
+                new(MailTextProblemKind.Syntax, isSubject, exception.Message), exception);
+        }
+    }
+
+    // Of Fluid (statements, levels; it has no type of its own for them) or the length.
+    private static bool IsLimit(Exception exception) =>
+        exception is InvalidOperationException
+        && exception.Message.StartsWith("The maximum ", StringComparison.Ordinal);
 
     // include and render read other templates; cycle writes values outside an output, so it would skip the escaping;
     // Fluid renders nothing for liquid.
@@ -93,9 +121,44 @@ internal sealed class MailSandbox
         options.FileProvider = null;
         options.MaxSteps = MaxSteps;
 
+        // One value can be gigabytes: a width is refused before the filter makes the text.
+        RefuseWide(options, "format_number", IsWideNumberFormat);
+        RefuseWide(options, "date", IsWideDateFormat);
+
         options.Captured = static (_, value, _) =>
             ValueTask.FromResult(EscapeEveryOutput.MarkCaptured(value));
         return options;
+    }
+
+    private static void RefuseWide(TemplateOptions options, string name, Func<string, bool> isWide)
+    {
+        if (!options.Filters.TryGetValue(name, out var filter))
+            throw new InvalidOperationException($"Fluid has no filter '{name}'.");
+
+        options.Filters.AddFilter(name, (input, arguments, context) =>
+            isWide(arguments.At(0).ToStringValue())
+                ? throw CappedWriter.TooLong()
+                : filter(input, arguments, context));
+    }
+
+    // "D900000000": a letter and its number of digits.
+    private static bool IsWideNumberFormat(string format) =>
+        format.Length > 3 && char.IsAsciiLetter(format[0]) && !format.AsSpan(1).ContainsAnyExceptInRange('0', '9');
+
+    // "%900000000Y": a width between the percent sign and its letter.
+    private static bool IsWideDateFormat(string format)
+    {
+        var digits = 0;
+        var isDirective = false;
+        foreach (var character in format)
+        {
+            if (character == '%' || char.IsAsciiLetter(character))
+                (isDirective, digits) = (character == '%', 0);
+            else if (isDirective && char.IsAsciiDigit(character) && ++digits > 3)
+                return true;
+        }
+
+        return false;
     }
 
     // The type and, recursively, the types of its properties (lists and nullables unwrapped).
@@ -131,6 +194,44 @@ internal sealed class MailSandbox
 
     internal static string CamelCase(string name) =>
         string.Create(CultureInfo.InvariantCulture, $"{char.ToLowerInvariant(name[0])}{name[1..]}");
+}
+
+// Stops while the text is written: afterwards the memory is already used.
+internal sealed class CappedWriter(
+    int maxLength
+) : StringWriter(CultureInfo.InvariantCulture)
+{
+    public override void Write(char value)
+    {
+        Reserve(1);
+        base.Write(value);
+    }
+
+    public override void Write(char[] buffer, int index, int count)
+    {
+        Reserve(count);
+        base.Write(buffer, index, count);
+    }
+
+    public override void Write(ReadOnlySpan<char> buffer)
+    {
+        Reserve(buffer.Length);
+        GetStringBuilder().Append(buffer);
+    }
+
+    public override void Write(string? value)
+    {
+        Reserve(value?.Length ?? 0);
+        base.Write(value);
+    }
+
+    public static InvalidOperationException TooLong() => new("The maximum length of a mail text has been reached.");
+
+    private void Reserve(int count)
+    {
+        if (count > maxLength - GetStringBuilder().Length)
+            throw TooLong();
+    }
 }
 
 // Backslash-escapes every ASCII punctuation character: valid Markdown for all of them, and the plain text version

@@ -44,6 +44,23 @@ public sealed class TryingAMailText(
         Assert.Contains("Draft", mail.Html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("/preview")]
+    [InlineData("/test-mail")]
+    public async Task A_text_that_becomes_too_long_is_a_problem_of_its_field(string action)
+    {
+        await using var app = await ShopApp.StartAsync(database.ConnectionString);
+
+        using var response = await app.PlatformAdmin().TryAsync(
+            Order + action, "Order", "{{ 1 | format_number: 'D900000000' }}");
+
+        await response.AssertStatusAsync(HttpStatusCode.BadRequest);
+        Assert.Contains(
+            "becomes too long",
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+            StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Without_an_own_address_there_is_no_test_mail()
     {

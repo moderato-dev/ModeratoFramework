@@ -29,7 +29,14 @@ internal sealed class TryMailText(
 
         // Without an address of its own the preview still has a name in "Hello ...".
         var reader = await ownAddress.FindAsync(ct) ?? new MailRecipient("user", "", "you@example.com");
-        return await editing.PreviewAsync(mailType, text, language, reader, scope.TenantId, ct);
+        try
+        {
+            return await editing.PreviewAsync(mailType, text, language, reader, scope.TenantId, ct);
+        }
+        catch (MailTextException exception)
+        {
+            return (TryMailTextError)new InvalidMailTextError(exception.Problem);
+        }
     }
 
     // Only ever to the admin: the request has no address.

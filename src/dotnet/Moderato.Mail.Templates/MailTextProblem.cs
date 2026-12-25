@@ -17,6 +17,9 @@ public enum MailTextProblemKind
 
     /// <summary>HTML: a mail is written in Markdown.</summary>
     Html,
+
+    /// <summary>With the data of the mail the text becomes too long, or takes too many steps.</summary>
+    TooLong,
 }
 
 /// <summary>One problem in the text of a mail.</summary>

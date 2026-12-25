@@ -18,6 +18,7 @@ internal sealed record InvalidMailTextError(MailTextProblem Problem) : InvalidEr
         MailTextProblemKind.UnknownField => "mail-templates.text-unknown-field",
         MailTextProblemKind.NotAllowed => "mail-templates.text-not-allowed",
         MailTextProblemKind.Html => "mail-templates.text-html",
+        MailTextProblemKind.TooLong => "mail-templates.text-too-long",
         _ => "mail-templates.text-syntax",
     };
 }
@@ -43,7 +44,14 @@ internal union ChangeMailTextError(
     MailTextNotEditableError,
     InvalidMailTextError,
     StaleVersionError,
-    ConcurrencyConflictError);
+    ConcurrencyConflictError)
+{
+    public static implicit operator ChangeMailTextError(TryMailTextError error) => error switch
+    {
+        MailTextNotFoundError e => e,
+        InvalidMailTextError e => e,
+    };
+}
 
 // The parameters of the texts in locales/*.json.
 internal static class MailTemplatesErrorMessages
