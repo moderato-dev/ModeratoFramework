@@ -829,6 +829,15 @@
           }
         }
       },
+      "LastSignIn": {
+        "enum": [
+          "In7Days",
+          "In30Days",
+          "NotIn90Days",
+          "Never",
+          null
+        ]
+      },
       "PagedResultOfTenantListItem": {
         "required": [
           "items",
@@ -1052,6 +1061,13 @@
         },
         "description": "Changes the name and the slug of a tenant (`PUT` with `If-Match`)."
       },
+      "SortDirection": {
+        "enum": [
+          "Ascending",
+          "Descending"
+        ],
+        "description": "The order of a sorted list. Beside it a list request has its own enum with the columns it sorts on."
+      },
       "TenantListItem": {
         "required": [
           "tenantId",
@@ -1227,9 +1243,27 @@
             ],
             "type": "boolean",
             "description": "Whether the user can sign in."
+          },
+          "lastSignInAt": {
+            "examples": [
+              "2026-12-24T09:30:00+00:00"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The last sign-in; empty: never.",
+            "format": "date-time"
           }
         },
         "description": "A user in a list."
+      },
+      "UserSort": {
+        "enum": [
+          "Name",
+          "LastSignIn"
+        ],
+        "description": "The columns the users can be sorted on; the first is the default."
       },
       "UsersQuery": {
         "type": "object",
@@ -1255,6 +1289,45 @@
             ],
             "description": "Only users who can sign in, or only disabled ones; empty: both."
           },
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "maxLength": 256,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only users with this role (its key), on any level the caller sees."
+          },
+          "lastSignIn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Only users who last signed in then; empty: all.",
+                "examples": [
+                  "NotIn90Days"
+                ],
+                "$ref": "#/components/schemas/LastSignIn"
+              }
+            ]
+          },
+          "sort": {
+            "description": "The column to sort on.",
+            "examples": [
+              "LastSignIn"
+            ],
+            "$ref": "#/components/schemas/UserSort"
+          },
+          "direction": {
+            "description": "The order of that column.",
+            "examples": [
+              "Descending"
+            ],
+            "$ref": "#/components/schemas/SortDirection"
+          },
           "page": {
             "examples": [
               1
@@ -1276,7 +1349,7 @@
             "format": "int32"
           }
         },
-        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name."
+        "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there."
       }
     }
   },

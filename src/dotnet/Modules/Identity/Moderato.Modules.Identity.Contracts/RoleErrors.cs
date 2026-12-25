@@ -52,3 +52,9 @@ public sealed record TooManyRolesError(int Maximum) : RuleViolationError("identi
 /// <param name="AppUserId">The ID.</param>
 public sealed record UserNotFoundError(Guid AppUserId) : NotFoundError("identity.user-not-found");
 
+/// <summary>Nobody disables their own account.</summary>
+public sealed record OwnAccountError() : RuleViolationError("identity.own-account");
+
+/// <summary>The user also has a role on a unit where the signed-in user may not manage users.</summary>
+/// <param name="AppUserId">The user.</param>
+public sealed record UserOnOtherUnitsError(Guid AppUserId) : RuleViolationError("identity.user-on-other-units");

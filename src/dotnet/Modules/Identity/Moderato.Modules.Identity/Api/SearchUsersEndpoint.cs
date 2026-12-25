@@ -12,9 +12,10 @@ internal sealed class SearchUsersEndpoint : IEndpoint
 {
     public static void Map(IEndpointRouteBuilder app) =>
         app.MapQuery("/users",
-            async ([FromBody] UsersQuery query, [FromServices] IUserStore users, CancellationToken cancellationToken) =>
+            async ([FromBody] UsersQuery query, [FromServices] ReadUsers users, CancellationToken cancellationToken) =>
                 TypedResults.Ok(await users.SearchAsync(query, cancellationToken)))
            .WithName("SearchUsers")
-           .WithSummary("Lists the users of the tenant.")
-           .RequireAuthorization(IdentityPermissions.UsersRead);
+           .WithSummary("Lists the users of the tenant, or of the units the caller manages.")
+           .RequirePermissionOnAnyLevel(IdentityPermissions.UsersRead)
+           .ProducesValidationProblem();
 }

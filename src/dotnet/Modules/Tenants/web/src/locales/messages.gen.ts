@@ -48,6 +48,12 @@ export interface TenantsMessages {
   'users.column.name': NoParameters;
   /** Status */
   'users.column.status': NoParameters;
+  /** Last sign-in */
+  'users.column.lastSignIn': NoParameters;
+  /** {at, date, medium} {at, time, short} */
+  'users.at': { at: number | Date | null };
+  /** Never */
+  'users.never': NoParameters;
   /** Action */
   'users.column.action': NoParameters;
   /** {count, plural, =0 {No users} one {# user} other {# users}} */
@@ -55,9 +61,9 @@ export interface TenantsMessages {
   /** No user found */
   'users.empty': NoParameters;
   /** Active */
-  'users.enabled': NoParameters;
+  'users.active': NoParameters;
   /** Blocked */
-  'users.disabled': NoParameters;
+  'users.blocked': NoParameters;
   /** Block */
   'users.disable': NoParameters;
   /** Block {name} */

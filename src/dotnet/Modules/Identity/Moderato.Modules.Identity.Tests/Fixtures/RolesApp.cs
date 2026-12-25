@@ -39,6 +39,9 @@ internal sealed class RolesApp(
 
     private static readonly string[] UnitAdminPermissions =
     [
+        IdentityPermissions.UsersRead,
+        IdentityPermissions.UsersDisable,
+        IdentityPermissions.UsersEnable,
         IdentityPermissions.RoleAssignmentsRead,
         IdentityPermissions.RoleAssignmentsAssign,
         IdentityPermissions.RoleAssignmentsRemove,
@@ -221,6 +224,24 @@ internal sealed class RolesApp(
         [
             .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, new { search, isEnabled }))
                 .Items.Select(user => user.DisplayName),
+        ];
+
+        public async Task<string[]> FindUsersAsync(object query) =>
+        [
+            .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, query))
+                .Items.Select(user => user.DisplayName),
+        ];
+
+        public Task<HttpResponseMessage> TryFindUsersAsync() =>
+            browser.SendJsonAsync(new HttpMethod("QUERY"), Users, new { });
+
+        public Task<UserAccessResponse> UserAccessAsync() =>
+            ReadAsync<UserAccessResponse>(HttpMethod.Get, $"{Users}/access");
+
+        public async Task<(Guid UserId, string Code)[]> SwitchUsersAsync(string action, params Guid[] users) =>
+        [
+            .. (await ReadAsync<SwitchUsersResponse>(HttpMethod.Post, $"{Users}/{action}", new { appUserIds = users }))
+                .Refused.Select(user => (user.AppUserId, user.Code)),
         ];
 
         public Task<HttpResponseMessage> SwitchUserAsync(Guid user, string action) =>

@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
 using Moderato.MultiTenancy;
@@ -78,6 +79,92 @@ public sealed class ManagingUsers(
     }
 
     [Fact]
+    public async Task The_users_are_filtered_on_role_and_last_sign_in()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("filter-admin", TestTenants.Acme, "admin");
+        using var teller = await app.SignInAsync("filter-teller", TestTenants.Acme, "teller");
+        using var old = await app.SignInAsync("filter-old");
+        using var never = await app.SignInAsync("filter-never");
+        var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow();
+        await SetLastSignInAsync(old.Id, now.AddDays(-91));
+        await SetLastSignInAsync(never.Id, null);
+
+        Assert.Equal(["filter-teller"], await FindAsync(new { search = "filter-", role = "teller" }));
+        Assert.Equal(
+            ["filter-admin", "filter-teller"],
+            await FindAsync(new { search = "filter-", lastSignIn = "In7Days" }));
+        Assert.Equal(
+            ["filter-never", "filter-old"],
+            await FindAsync(new { search = "filter-", lastSignIn = "NotIn90Days" }));
+        Assert.Equal(["filter-never"], await FindAsync(new { search = "filter-", lastSignIn = "Never" }));
+
+        Task<string[]> FindAsync(object query) => admin.FindUsersAsync(query);
+    }
+
+    [Fact]
+    public async Task The_users_are_sorted_and_paged_on_the_server()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("sort-a", TestTenants.Acme, "admin");
+        using var b = await app.SignInAsync("sort-b");
+        using var c = await app.SignInAsync("sort-c");
+        var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow();
+        await SetLastSignInAsync(admin.Id, now.AddDays(-2));
+        await SetLastSignInAsync(b.Id, now.AddDays(-1));
+        await SetLastSignInAsync(c.Id, null);
+
+        Assert.Equal(
+            ["sort-c", "sort-b", "sort-a"],
+            await admin.FindUsersAsync(new { search = "sort-", direction = "Descending" }));
+        Assert.Equal(
+            ["sort-b", "sort-a", "sort-c"],
+            await admin.FindUsersAsync(new { search = "sort-", sort = "LastSignIn", direction = "Descending" }));
+        Assert.Equal(
+            ["sort-c"],
+            await admin.FindUsersAsync(new { search = "sort-", page = 2, pageSize = 2 }));
+    }
+
+    [Fact]
+    public async Task Several_users_are_disabled_at_once_and_a_refused_one_does_not_stop_the_others()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("bulk-admin", TestTenants.Acme, "admin");
+        using var one = await app.SignInAsync("bulk-one");
+        using var two = await app.SignInAsync("bulk-two");
+        using var stranger = await app.SignInAsync("bulk-stranger", TestTenants.Globex);
+
+        var refused = await admin.SwitchUsersAsync("disable", admin.Id, one.Id, stranger.Id, two.Id);
+        var disabled = await admin.UsersAsync("bulk-", isEnabled: false);
+        var enabled = await admin.SwitchUsersAsync("enable", one.Id, two.Id);
+
+        Assert.Equal(
+            [(admin.Id, "identity.own-account"), (stranger.Id, "identity.user-not-found")],
+            refused);
+        Assert.Equal(["bulk-one", "bulk-two"], disabled);
+        Assert.Empty(enabled);
+        Assert.Empty(await admin.UsersAsync("bulk-", isEnabled: false));
+    }
+
+    [Fact]
+    public async Task Who_may_not_see_users_hears_so_without_an_error()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("access-admin", TestTenants.Acme, "admin");
+        using var user = await app.SignInAsync("access-user");
+
+        var all = await admin.UserAccessAsync();
+        var none = await user.UserAccessAsync();
+        using var refused = await user.TryFindUsersAsync();
+
+        Assert.Equal((true, true, true), (all.CanRead, all.CanDisable, all.CanEnable));
+        Assert.Contains(all.Roles, role => role.Role == "teller");
+        Assert.Equal((false, false, false), (none.CanRead, none.CanDisable, none.CanEnable));
+        Assert.Empty(none.Roles);
+        await refused.AssertStatusAsync(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Disabling_is_recorded_without_personal_data()
     {
         await using var app = await StartAsync();
@@ -110,6 +197,18 @@ public sealed class ManagingUsers(
         using var response = await admin.PostAsync("admin", "disable");
 
         await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "identity.last-tenant-admin");
+    }
+
+    private async Task SetLastSignInAsync(Guid user, DateTimeOffset? at)
+    {
+        await using var connection = new SqlConnection(database.Database.ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new SqlCommand(
+            "UPDATE [identity].[AspNetUsers] SET [LastSignInAt] = @at WHERE [Id] = @id",
+            connection);
+        command.Parameters.AddWithValue("@id", user);
+        command.Parameters.AddWithValue("@at", at is { } moment ? moment : DBNull.Value);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private Task<RolesApp> StartAsync() => RolesApp.StartAsync(database.Database.ConnectionString);

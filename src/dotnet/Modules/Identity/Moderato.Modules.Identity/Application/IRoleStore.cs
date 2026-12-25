@@ -29,7 +29,11 @@ internal interface IRoleStore
 
 internal interface IUserStore
 {
-    Task<PagedResult<UserListItem>> SearchAsync(UsersQuery query, CancellationToken cancellationToken);
+    // Units: only the users with a role on one of them; null: all users.
+    Task<PagedResult<UserListItem>> SearchAsync(
+        UsersQuery query,
+        IReadOnlyCollection<Guid>? units,
+        CancellationToken cancellationToken);
 
     // Null: no such user.
     Task<bool?> IsEnabledAsync(Guid userId, CancellationToken cancellationToken);

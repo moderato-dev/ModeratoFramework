@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Moderato.Auditing;
@@ -31,8 +32,18 @@ internal sealed class SecurityEventRecorder(
             AuditCategory.Security);
         services.GetRequiredKeyedService<IAuditRecordSink>(IdentityModuleTables.Schema).Add(
             ToRecord(securityEvent, action));
-        await services.GetRequiredService<IdentityModuleDbContext>().SaveChangesAsync(cancellationToken)
-            .ConfigureAwait(false);
+        var db = services.GetRequiredService<IdentityModuleDbContext>();
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (securityEvent.Key == SecurityEventKeys.SignedIn && Guid.TryParse(securityEvent.AccountUserId, out var id))
+        {
+            // This scope has no tenant. Not a change of the user: no audit record, no new concurrency stamp.
+            await db.Users.IgnoreQueryFilters()
+                .Where(user => user.Id == id)
+                .ExecuteUpdateAsync(
+                    user => user.SetProperty(u => u.LastSignInAt, time.GetUtcNow()),
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
     }
 
     private AuditRecord ToRecord(SecurityEvent securityEvent, IAuditScope action)
