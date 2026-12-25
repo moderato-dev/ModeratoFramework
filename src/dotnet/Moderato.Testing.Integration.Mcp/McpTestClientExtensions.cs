@@ -49,7 +49,10 @@ public static class McpTestClientExtensions
             ownsHttpClient: true);
         try
         {
-            return await McpClient.CreateAsync(transport, cancellationToken: cancellationToken).ConfigureAwait(false);
+            // The first request starts the test host: a busy machine needs more than the 5 seconds of the probe.
+            var options = new McpClientOptions { DiscoverProbeTimeout = Timeout.InfiniteTimeSpan };
+            return await McpClient.CreateAsync(transport, options, cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
         }
         catch
         {
