@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: sends mail over SMTP with MailKit (AddModeratoMailSmtp; ADR-0070). Also the connection to Mailpit in development.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MailKit" />
+    <ProjectReference Include="../Moderato.Mail/Moderato.Mail.csproj" />
+    <InternalsVisibleTo Include="Moderato.Mail.Smtp.Tests" />
+  </ItemGroup>
+</Project>

@@ -25,12 +25,26 @@ internal static class MailOptionsBinding
         if (Profile(section.GetSection("System")) is { } system)
             options.System = system;
 
+        var protection = section.GetSection("Protection");
+        options.Protection.TestMailbox = protection["TestMailbox"] ?? options.Protection.TestMailbox;
+        if (bool.TryParse(protection["IsSendingToEveryone"], out var everyone))
+            options.Protection.IsSendingToEveryone = everyone;
+
+        foreach (var address in Values(protection.GetSection("AllowedAddresses")))
+            options.Protection.AllowedAddresses.Add(address);
+
+        foreach (var domain in Values(protection.GetSection("AllowedDomains")))
+            options.Protection.AllowedDomains.Add(domain);
+
         foreach (var named in section.GetSection("Profiles").GetChildren())
         {
             if (Profile(named) is { } profile)
                 options.Profiles[named.Key] = profile;
         }
     }
+
+    private static IEnumerable<string> Values(IConfigurationSection section) =>
+        section.GetChildren().Select(c => c.Value).OfType<string>();
 
     private static int Int(string? value, int fallback) =>
         int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : fallback;

@@ -168,10 +168,16 @@ public sealed class MailDelivery(
             now,
             new MailSenderContext(mail.Sender.Profile, sender.From.DisplayName, sender.From.Address));
         var content = await renderer.RenderAsync(mailType, context, cancellationToken).ConfigureAwait(false);
-        return new OutgoingMail(sender.From.Address, recipient.Address, content.Subject, content.Text)
+        var protection = settings.Protection;
+        var redirect = protection.IsOn && !protection.Allows(recipient.Address);
+        return new OutgoingMail(
+            sender.From.Address,
+            redirect ? protection.TestMailbox! : recipient.Address,
+            redirect ? $"[to: {recipient.Address}] {content.Subject}" : content.Subject,
+            content.Text)
         {
             FromName = sender.From.DisplayName,
-            ToName = recipient.DisplayName,
+            ToName = redirect ? null : recipient.DisplayName,
             ReplyTo = sender.ReplyTo?.Address,
             ReplyToName = sender.ReplyTo?.DisplayName,
             Html = content.Html,

@@ -64,3 +64,12 @@ static Moderato.Mail.MailDeliveryResult.operator !=(Moderato.Mail.MailDeliveryRe
 static Moderato.Mail.MailDeliveryResult.operator ==(Moderato.Mail.MailDeliveryResult? left, Moderato.Mail.MailDeliveryResult? right) -> bool
 static Moderato.Mail.MailServiceCollectionExtensions.AddMailTemplate<TTemplate>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
 static Moderato.Mail.MailServiceCollectionExtensions.AddModeratoMail(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration? configuration = null, System.Action<Moderato.Mail.MailOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Moderato.Mail.MailOptions.Protection.get -> Moderato.Mail.MailProtection!
+Moderato.Mail.MailProtection
+Moderato.Mail.MailProtection.AllowedAddresses.get -> System.Collections.ObjectModel.Collection<string!>!
+Moderato.Mail.MailProtection.AllowedDomains.get -> System.Collections.ObjectModel.Collection<string!>!
+Moderato.Mail.MailProtection.MailProtection() -> void
+Moderato.Mail.MailProtection.IsSendingToEveryone.get -> bool
+Moderato.Mail.MailProtection.IsSendingToEveryone.set -> void
+Moderato.Mail.MailProtection.TestMailbox.get -> string?
+Moderato.Mail.MailProtection.TestMailbox.set -> void

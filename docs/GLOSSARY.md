@@ -122,6 +122,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
 |Mail type|One mail in code: a record with its data, name, description and text; queued with `mail.To(..).UseTemplate(..).Queue()`|-|ADR-0070|
 |Sender profile|Who a mail is from: the system, a named profile (own From and Reply-To) or on behalf of a user (the user only as Reply-To)|`MailAddress` (From, ReplyTo)|ADR-0070|
+|Mail catcher|A server that catches every mail for a developer to read and delivers none (Mailpit); its provider sets `IsDevCatcher`|-|ADR-0070|
+|Recipient protection|Acceptance: listed addresses and domains get the mail, all others go to one test mailbox with the original recipient in the subject (`Moderato:Mail:Protection`)|-|ADR-0070|
 |Failed mail|A mail that failed after all attempts: kept encrypted, listed for admins by type, time and error, never content|Dead letter|ADR-0070|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
 |Subscription|A module's reaction to one integration event: `m.On<TEvent>().HandleWith<THandler>()` or a timeout subscription, named `<module>.<message type>`|-|ADR-0019|

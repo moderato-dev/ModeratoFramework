@@ -1,6 +1,6 @@
 # Mail (ADR-0070)
 
-One type per mail, in code; queued through the outbox of the calling module, in the transaction of the business change; sent by a job. Opt-in packages: [Mail.Abstractions](../../packages/references/Moderato.Mail.Abstractions.md) (Application), [Mail.Messaging](../../packages/references/Moderato.Mail.Messaging.md) (Infrastructure), [Modules.Mail](../../packages/references/Moderato.Modules.Mail.md) + one provider (host).
+One type per mail, in code; queued through the outbox of the calling module, in the transaction of the business change; sent by a job. Opt-in packages: [Mail.Abstractions](../../packages/references/Moderato.Mail.Abstractions.md) (Application), [Mail.Messaging](../../packages/references/Moderato.Mail.Messaging.md) (Infrastructure), [Modules.Mail](../../packages/references/Moderato.Modules.Mail.md) + one provider (host): [Mail.Smtp](../../packages/references/Moderato.Mail.Smtp.md) or [Mail.AzureCommunication](../../packages/references/Moderato.Mail.AzureCommunication.md), chosen explicitly.
 
 ## Flow
 |Step|Who|What|
@@ -19,3 +19,5 @@ One type per mail, in code; queued through the outbox of the calling module, in 
 - Language: builder `InLanguage` > template `Language` > `IMailRecipientLanguage` of the recipient kind > default.
 - Logs and errors of a mail hold no mail data: log the type, never the address or the model.
 - Register every mail type with `services.AddMailTemplate<T>()`; an unregistered type fails when queueing.
+- Development and tests: Mailpit catches every mail (`eval "$(bash scripts/dev/start-mailpit.sh)"`, compose service `mailpit`); E2E tests read it through its API (`/api/v1/messages`). Never send real mail from development.
+- Acceptance: the real provider with `Moderato:Mail:Protection` (listed addresses and domains get the mail, all others the test mailbox with the original recipient in the subject). Outside production a real provider does not start without that or `IsSendingToEveryone = true`.

@@ -6,6 +6,10 @@ public interface IMailTransport
     /// <summary>The provider name (<c>smtp</c>, <c>azure</c>), also the key of the throttling.</summary>
     string Provider { get; }
 
+    /// <summary>Whether the provider only catches mails for a developer to read (Mailpit) and never delivers them. A
+    /// catcher needs no recipient protection outside production.</summary>
+    bool IsDevCatcher => false;
+
     /// <summary>Sends one mail. An exception means: not sent, try again later.</summary>
     /// <param name="mail">The mail.</param>
     /// <param name="cancellationToken">Cancels the send.</param>

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Moderato.Mail.Abstractions;
 
 namespace Moderato.Mail;
@@ -44,4 +45,49 @@ public sealed class MailOptions
 
     /// <summary>How long a failed mail stays in the list; the client app sets it.</summary>
     public TimeSpan FailedRetention { get; set; } = TimeSpan.FromDays(30);
+
+    /// <summary>Which recipients get a mail outside production when the provider delivers for real.</summary>
+    public MailProtection Protection { get; } = new();
+}
+
+/// <summary>Recipient protection for acceptance (ADR-0070): listed addresses and domains get the mail, all others
+/// go to <see cref="TestMailbox"/> with the original recipient in the subject. Outside production a real provider
+/// does not start until <see cref="TestMailbox"/> is set or <see cref="IsSendingToEveryone"/> is chosen.</summary>
+public sealed class MailProtection
+{
+    /// <summary>Addresses that get the mail normally.</summary>
+    public Collection<string> AllowedAddresses { get; } = [];
+
+    /// <summary>Domains (<c>example.com</c>) whose addresses get the mail normally.</summary>
+    public Collection<string> AllowedDomains { get; } = [];
+
+    /// <summary>The one mailbox that gets every other mail; <see langword="null"/> = no protection.</summary>
+    public string? TestMailbox { get; set; }
+
+    /// <summary>Outside production: explicitly choose to send to every recipient, without protection.</summary>
+    public bool IsSendingToEveryone { get; set; }
+
+    internal bool IsOn => !string.IsNullOrWhiteSpace(TestMailbox);
+
+    internal bool Allows(string address)
+    {
+        foreach (var allowed in AllowedAddresses)
+        {
+            if (string.Equals(allowed, address, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        var at = address.LastIndexOf('@', StringComparison.Ordinal);
+        if (at < 0)
+            return false;
+
+        var domain = address[(at + 1)..];
+        foreach (var allowed in AllowedDomains)
+        {
+            if (string.Equals(allowed, domain, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
 }

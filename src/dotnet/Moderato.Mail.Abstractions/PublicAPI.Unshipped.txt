@@ -246,3 +246,4 @@ static Moderato.Mail.Abstractions.QueuedMail.operator !=(Moderato.Mail.Abstracti
 static Moderato.Mail.Abstractions.QueuedMail.operator ==(Moderato.Mail.Abstractions.QueuedMail? left, Moderato.Mail.Abstractions.QueuedMail? right) -> bool
 static Moderato.Mail.Abstractions.SenderProfile.operator !=(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
 static Moderato.Mail.Abstractions.SenderProfile.operator ==(Moderato.Mail.Abstractions.SenderProfile? left, Moderato.Mail.Abstractions.SenderProfile? right) -> bool
+Moderato.Mail.Abstractions.IMailTransport.IsDevCatcher.get -> bool
