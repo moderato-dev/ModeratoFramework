@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenIddict.Abstractions;
 using OpenIddict.EntityFrameworkCore.Models;
-using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
 
@@ -98,7 +97,7 @@ public sealed class RegisteringApplications(
 
         using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("client_id", "unknown")));
 
-        Assert.Equal(Errors.ConsentRequired, ConnectApp.AnswerIn(response)["error"]);
+        Assert.True(ConnectApp.IsAskingTheUser(response));
     }
 
     [Fact]

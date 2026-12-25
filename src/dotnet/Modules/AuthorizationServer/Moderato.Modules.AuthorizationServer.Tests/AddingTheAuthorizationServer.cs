@@ -53,6 +53,7 @@ public sealed class AddingTheAuthorizationServer
     [InlineData("RememberTokenCheckFor", "-00:00:01")]
     [InlineData("MaximumLifetimes:AccessToken", null)]
     [InlineData("MaximumLifetimes:RefreshToken", null)]
+    [InlineData("MaximumLifetimes:UnusedRefreshToken", null)]
     [InlineData("MaximumLifetimes:RefreshToken", "00:00:00")]
     [InlineData("PlatformMaximumLifetimes:AccessToken", "00:00:00")]
     [InlineData("TenantMaximumLifetimes:acme:AccessToken", "00:10:00")]
@@ -77,6 +78,15 @@ public sealed class AddingTheAuthorizationServer
     [Fact]
     public Task Which_AI_products_may_connect_can_come_from_the_configuration() =>
         StartAsync("Testing", mcpClients: null, setting: ("McpClients:Policy", "VerifiedOnly"));
+
+    [Fact]
+    public async Task An_app_that_does_not_choose_whether_consent_is_remembered_does_not_start()
+    {
+        var exception = await Assert.ThrowsAsync<OptionsValidationException>(
+            () => StartAsync("Testing", setting: ("Consent:Memory", null)));
+
+        Assert.Contains("UseConsentMemory", exception.Message, StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task An_app_without_app_users_does_not_start()
@@ -146,6 +156,8 @@ public sealed class AddingTheAuthorizationServer
             [$"{Section}:RememberTokenCheckFor"] = "00:00:30",
             [$"{Section}:MaximumLifetimes:AccessToken"] = "01:00:00",
             [$"{Section}:MaximumLifetimes:RefreshToken"] = "30.00:00:00",
+            [$"{Section}:MaximumLifetimes:UnusedRefreshToken"] = "14.00:00:00",
+            [$"{Section}:Consent:Memory"] = "AlwaysAsk",
             ["Moderato:Bff:Authority"] = "https://idp.test/",
             ["Moderato:Bff:ClientId"] = "app",
         };

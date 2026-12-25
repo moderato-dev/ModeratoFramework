@@ -88,7 +88,7 @@ public static class ModeratoFrontendExtensions
                 json["unitPaths"] = new JsonArray([.. unitPaths.Select(format => JsonValue.Create(format))]);
             context.Response.Headers.CacheControl = "no-cache";
             return TypedResults.Text(json.ToJsonString(), "application/json");
-        }).AllowAnonymous().SkipTenantResolution().ExcludeFromDescription();
+        }).AllowAnonymous().SkipTenantResolution().DisableRateLimiting().ExcludeFromDescription();
 
         var accountPages = AccountPages.Of(folder);
         app.UseStaticFiles(new StaticFileOptions

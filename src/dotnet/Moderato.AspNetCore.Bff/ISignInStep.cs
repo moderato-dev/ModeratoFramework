@@ -7,7 +7,6 @@ namespace Moderato.AspNetCore.Bff;
 internal enum SignInStepOrder
 {
     ChangePassword = 200,
-    Consent = 400,
 }
 
 // A step between the sign-in method and the session. A feature package registers its own (scoped); the page with the

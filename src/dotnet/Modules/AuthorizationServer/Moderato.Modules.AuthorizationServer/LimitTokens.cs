@@ -63,7 +63,10 @@ internal sealed class LimitTokens(
         principal.SetAccessTokenLifetime(
             Shortest(maximum.AccessToken, remaining, LifetimeIn(settings, ClientSettings.AccessToken)));
         principal.SetRefreshTokenLifetime(
-            Shortest(remaining, LifetimeIn(settings, ClientSettings.RefreshToken)));
+            Shortest(
+                remaining,
+                maximum.UnusedRefreshToken,
+                LifetimeIn(settings, ClientSettings.RefreshToken)));
     }
 
     private static TimeSpan? Shortest(params TimeSpan?[] lifetimes) => lifetimes.Min();

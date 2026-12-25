@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
 using Moderato.Settings;
@@ -68,6 +69,7 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.PostConfigure<OpenIddictServerOptions>(CertificateCredentials.PutOnlyReadingLast);
 
         AddMcpClients(services, settings.McpClients);
+        AddConsent(services, settings.ConsentMemory);
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ConnectedUsers>();
         services.AddSingleton<TokenLifetimes>();
@@ -104,6 +106,26 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
         services.AddSingleton<SelfRegistrationLimiter>();
         services.AddSingleton<SelfRegisteredClients>();
         services.AddSingleton<ClientRegistrationEndpoint>();
+    }
+
+    private static void AddConsent(IServiceCollection services, ConsentMemory? memory)
+    {
+        // As in AddMcpClients: before AddSettings, for every tenant.
+        if (memory is not null)
+            services.ConfigureAll<ConsentSettings>(consent => consent.Memory = memory);
+        services.AddSettings<ConsentSettings>(ConsentSettings.Section, consent => consent
+            .Setting(s => s.Memory, SettingLayer.Platform, SettingLayer.Tenant)
+            .ChangedWith(SettingLayer.Platform, AuthorizationServerPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, AuthorizationServerPermissions.SettingsManageTenant))
+            .Validate(
+                s => s.Memory is { } chosen && Enum.IsDefined(chosen),
+                $"Choose whether a user's consent is remembered: server.UseConsentMemory(...) or "
+                + $"{ConsentSettings.Section}:{nameof(ConsentSettings.Memory)}, one of "
+                + $"{string.Join(", ", Enum.GetNames<ConsentMemory>())}.");
+        services.AddSingleton<PendingConnections>();
+        services.AddScoped<Consents>();
+        services.AddScoped<ConsentQuestions>();
+        services.AddScoped<IReturnStep, ConnectStep>();
     }
 
     // Read at start, after the module's own choices are validated: that message says what to do.

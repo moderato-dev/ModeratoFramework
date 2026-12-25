@@ -9,7 +9,7 @@ Accepted · frontend · 2026-12-21
 - A form-level error in TanStack Form's error map counts as invalid: the form refuses the next submit until it is cleared, so a retry after a network error would need extra clearing code per form.
 
 ## Decision
-- **Message**: `<FormProblem error={save.error} />` from `@moderato-dev/shell`, in the `Form` `summary` (above the fields) or in a `Dialog`; renders nothing without an error. Text = `describeError`: business problem → `messageKey` text, else `detail`; concurrency conflict (`concurrency.*`) → shell `error.conflict` (reload); validation → `messageKey` text, else the generic shell `error.invalid`; 5xx/network → generic + `traceId`.
+- **Message**: `<FormProblem error={save.error} />` from `@moderato-dev/shell`, in the `Form` `summary` (above the fields) or in a `Dialog`; renders nothing without an error; each new failure scrolls it into view, the focus stays on the button (#481). Text = `describeError`: business problem → `messageKey` text, else `detail`; concurrency conflict (`concurrency.*`) → shell `error.conflict` (reload); validation → `messageKey` text, else the generic shell `error.invalid`; 5xx/network → generic + `traceId`.
 - **Submit**: `onSubmit: ({ value, formApi }) => save.mutate(schema.parse(value), { onSuccess: … })`. No `try`/`catch`, no message state; the next `mutate` clears the error. TanStack Form keeps field errors (schema) only.
 - **No field mapping** of server validation for now.
 - **Telemetry**: `ShellProvider` subscribes to the query client's mutation cache; a failed mutation with a validation problem → `validation-mismatch` event (field names and `traceId`, never values) on the shell's telemetry sink.

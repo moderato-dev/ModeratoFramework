@@ -14,7 +14,12 @@ internal sealed class AdminChoices : ISettingValueSource
 
     public void Set(SettingLayer layer, string scope, string setting, string json)
     {
-        _values[(layer, scope, $"{McpClientSettings.Section}:{setting}")] = json;
+        SetKey(layer, scope, $"{McpClientSettings.Section}:{setting}", json);
+    }
+
+    public void SetKey(SettingLayer layer, string scope, string key, string json)
+    {
+        _values[(layer, scope, key)] = json;
         Interlocked.Exchange(ref _changed, new ConfigurationReloadToken()).OnReload();
     }
 

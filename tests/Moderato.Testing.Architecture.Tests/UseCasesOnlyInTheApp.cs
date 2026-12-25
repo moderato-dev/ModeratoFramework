@@ -56,14 +56,34 @@ public sealed class UseCasesOnlyInTheApp : IDisposable
         """))).OnlyInAppUseCasesStayInTheApp();
 
     [Theory]
-    [InlineData("public sealed class PaymentTools(RefundHandler refund) { [McpServerTool] public string Refund() => refund.Handle(); }")]
-    [InlineData("public sealed class PaymentTools { [McpServerTool] public static string Refund(RefundHandler refund) => refund.Handle(); }")]
-    [InlineData("public sealed class PaymentTools { [McpServerResource] public static string Refund(IServiceProvider services) => ((RefundHandler)services.GetService(typeof(RefundHandler))!).Handle(); }")]
+    [InlineData("""
+        public sealed class PaymentTools(RefundHandler refund)
+        {
+            [McpServerTool] public string Refund() => refund.Handle();
+        }
+        """)]
+    [InlineData("""
+        public sealed class PaymentTools
+        {
+            [McpServerTool] public static string Refund(RefundHandler refund) => refund.Handle();
+        }
+        """)]
+    [InlineData("""
+        public sealed class PaymentTools
+        {
+            [McpServerResource] public static string Refund(IServiceProvider services) => ((RefundHandler)services.GetService(typeof(RefundHandler))!).Handle();
+        }
+        """)]
     [InlineData("""
         public sealed class PaymentTools(Helper helper) { [McpServerTool] public string Refund() => helper.Refund(); }
         public sealed class Helper(RefundHandler refund) { public string Refund() => refund.Handle(); }
         """)]
-    [InlineData("public sealed class PaymentTools { public static object Map() => new Func<RefundHandler, string>(handler => handler.Handle()).AcceptAccessToken(); }")]
+    [InlineData("""
+        public sealed class PaymentTools
+        {
+            public static object Map() => new Func<RefundHandler, string>(handler => handler.Handle()).AcceptAccessToken();
+        }
+        """)]
     public void A_tool_or_an_endpoint_for_access_tokens_that_uses_it_is_listed(string source)
     {
         var api = Api(source);

@@ -104,18 +104,6 @@ public sealed class ConnectingAClient(
     }
 
     [Fact]
-    public async Task A_client_that_needs_the_users_consent_is_refused()
-    {
-        var app = fixture.App;
-        await app.RegisterClientAsync("stranger", ConsentTypes.Explicit);
-        using var browser = await app.SignInAsync("alice");
-
-        using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("client_id", "stranger")));
-
-        Assert.Equal(Errors.ConsentRequired, ConnectApp.AnswerIn(response)["error"]);
-    }
-
-    [Fact]
     public async Task A_token_is_for_this_app_or_a_part_of_it_only()
     {
         var app = fixture.App;

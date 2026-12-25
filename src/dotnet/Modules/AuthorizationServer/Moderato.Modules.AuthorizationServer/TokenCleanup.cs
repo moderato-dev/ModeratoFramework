@@ -20,7 +20,29 @@ internal sealed partial class TokenCleanup(
 
     private static readonly TimeSpan Interval = TimeSpan.FromHours(6);
 
+    // Two runs at once can be each other's deadlock.
+    private readonly SemaphoreSlim _running = new(1, 1);
+
     public async Task RunAsync(CancellationToken ct)
+    {
+        await _running.WaitAsync(ct);
+        try
+        {
+            await DeleteAsync(ct);
+        }
+        finally
+        {
+            _running.Release();
+        }
+    }
+
+    public override void Dispose()
+    {
+        _running.Dispose();
+        base.Dispose();
+    }
+
+    private async Task DeleteAsync(CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var threshold = time.GetUtcNow() - KeptFor;

@@ -26,6 +26,12 @@ internal sealed class ConnectedUsers(
 
     public string TenantClaimType => tenancy.Value.ClaimType;
 
+    // Null: nobody is signed in.
+    public ConsentOwner? OwnerOf(ClaimsPrincipal session) =>
+        session.FindFirst(OpenIddictConstants.Claims.Subject)?.Value is { } user
+            ? new ConsentOwner(user, session.FindFirst(TenantClaimType)?.Value)
+            : null;
+
     // Null: the user or the tenant may not use the app (any more). A blocked user also loses every connection.
     public async Task<ConnectedUser?> FindAsync(ClaimsPrincipal token, CancellationToken ct)
     {

@@ -13,8 +13,20 @@ import type {
 import { useState, type ReactNode } from 'react';
 
 // Bound by vitest.config.ts. The real adapter is tested in ui-tailwind.
-export const Alert = ({ title, children, actions, tone, testId }: AlertProps) => (
-  <div role={tone === 'danger' ? 'alert' : 'status'} data-tone={tone} data-testid={testId}>
+export const Alert = ({
+  title,
+  children,
+  actions,
+  tone,
+  scrollIntoViewFor,
+  testId,
+}: AlertProps) => (
+  <div
+    role={tone === 'danger' ? 'alert' : 'status'}
+    data-tone={tone}
+    data-comes-into-view={scrollIntoViewFor !== undefined}
+    data-testid={testId}
+  >
     {title ? <strong>{title}</strong> : null}
     {children}
     {actions}

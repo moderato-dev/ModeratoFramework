@@ -11,9 +11,9 @@ export interface AccountMessages {
   /** Enter your user name or email address. */
   'identifier.required': NoParameters;
   /** Continue as {name} */
-  'continueAs': { name: string | number | boolean | null };
+  continueAs: { name: string | number | boolean | null };
   /** Use another account */
-  'otherAccount': NoParameters;
+  otherAccount: NoParameters;
   /** Sign in with {name} */
   'method.named': { name: string | number | boolean | null };
   /** Sign in with your Windows account */
@@ -29,9 +29,9 @@ export interface AccountMessages {
   /** Sign in */
   'password.submit': NoParameters;
   /** Account */
-  'account': NoParameters;
+  account: NoParameters;
   /** Sign in with another account */
-  'startAgain': NoParameters;
+  startAgain: NoParameters;
   /** Choose your own password */
   'changePassword.title': NoParameters;
   /** You signed in with a password that someone gave you. Choose one that only you know. */
@@ -58,6 +58,48 @@ export interface AccountMessages {
   'rule.symbol': NoParameters;
   /** Choose another password than the one you were given. */
   'rule.unchanged': NoParameters;
+  /** Give access? */
+  'consent.title': NoParameters;
+  /** Not verified */
+  'consent.notVerified': NoParameters;
+  /** Nobody checked who made this application. The name can be false. Only go on if you started this yourself. */
+  'consent.notVerifiedHelp': NoParameters;
+  /** Published by */
+  'consent.publishedBy': NoParameters;
+  /** Sends you back to */
+  'consent.goesTo': NoParameters;
+  /** This computer ({host}) */
+  'consent.thisComputer': { host: string | number | boolean | null };
+  /** Organisation */
+  'consent.tenant': NoParameters;
+  /** This application wants to use the app for you. Choose what it may do: */
+  'consent.choose': NoParameters;
+  /** This application wants to know who you are. It gets no other access. */
+  'consent.nothing': NoParameters;
+  /** It can never do more than you can. */
+  'consent.limit': NoParameters;
+  /** Allow */
+  'consent.allow': NoParameters;
+  /** Do not allow */
+  'consent.refuse': NoParameters;
+  /** Use another organisation */
+  'consent.otherTenant': NoParameters;
+  /** Choose at least one thing the application may do, or do not allow it. */
+  'consent.groupRequired': NoParameters;
+  /** Choose the organisation */
+  'chooseTenant.title': NoParameters;
+  /** An application gets access to one organisation. Which one? */
+  'chooseTenant.body': NoParameters;
+  /** Name of the organisation */
+  'chooseTenant.name': NoParameters;
+  /** Another organisation */
+  'chooseTenant.other': NoParameters;
+  /** The short name, as in the address of the app. */
+  'chooseTenant.nameHelp': NoParameters;
+  /** Enter the name of the organisation. */
+  'chooseTenant.required': NoParameters;
+  /** This organisation is not known. Check the name. */
+  'chooseTenant.unknown': NoParameters;
   /** This user name or password is not right. After several wrong passwords the account is locked for a while. */
   'problem.credentials': NoParameters;
   /** Too many attempts to sign in. Wait {count, plural, one {# second} other {# seconds}} and try again. */
@@ -69,11 +111,11 @@ export interface AccountMessages {
   /** Signing in does not work now. Check your connection and try again. */
   'problem.unknown': NoParameters;
   /** Try again */
-  'retry': NoParameters;
+  retry: NoParameters;
   /** Loading… */
-  'loading': NoParameters;
+  loading: NoParameters;
   /** Working… */
-  'pending': NoParameters;
+  pending: NoParameters;
   /** You cannot sign in */
   'refused.title': NoParameters;
   /** This account has no access to this app, or signing in was stopped. Ask your administrator for access, or sign in with another account. */

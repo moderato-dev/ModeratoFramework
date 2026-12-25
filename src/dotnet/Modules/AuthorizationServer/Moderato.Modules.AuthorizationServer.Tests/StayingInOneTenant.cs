@@ -44,15 +44,50 @@ public sealed class StayingInOneTenant(
             refused.Headers.WwwAuthenticate.ToString());
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData(PromptValues.None)]
+    public async Task A_user_who_is_signed_in_to_one_tenant_connects_there_without_signing_in_again(string? prompt)
+    {
+        await using var app = await StartWithTenantInPathAsync();
+        using var browser = await app.SignInAsync("alice");
+
+        using var inTenant = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("prompt", prompt)));
+
+        Assert.Equal(HttpStatusCode.Redirect, inTenant.StatusCode);
+        Assert.Equal(
+            $"/t/acme{ConnectApp.AuthorizeUrl(("prompt", prompt))}",
+            inTenant.Headers.Location!.OriginalString);
+        using var response = await browser.NavigateAsync(inTenant.Headers.Location.OriginalString);
+        var tokens = await app.TradeAsync(ConnectApp.AnswerIn(response)["code"]);
+        Assert.Equal(TestTenants.Acme, (await app.WhoAmIAsync(tokens)).TenantId);
+    }
+
     [Fact]
-    public async Task A_user_in_no_tenant_connects_nothing()
+    public async Task A_user_who_is_signed_in_to_two_tenants_is_never_connected_to_one_of_them_unasked()
+    {
+        await using var app = await StartWithTenantInPathAsync();
+        using var browser = await app.SignInAsync("alice");
+        using var second = await app.App.SignInAsync(
+            browser,
+            new FakeOidcUser("alice", "alice") { Tenant = "globex", TenantId = Guid.Parse(TestTenants.Globex) },
+            TestTenants.Globex);
+
+        using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl(("prompt", PromptValues.None)));
+
+        Assert.Equal(Errors.LoginRequired, ConnectApp.AnswerIn(response)["error"]);
+    }
+
+    [Fact]
+    public async Task A_user_in_no_tenant_must_choose_one_first()
     {
         await using var app = await ConnectApp.StartAsync(database);
         using var browser = await app.SignInAsync("operator", tenant: null);
 
         using var response = await browser.NavigateAsync(ConnectApp.AuthorizeUrl());
 
-        Assert.Equal(Errors.AccessDenied, ConnectApp.AnswerIn(response)["error"]);
+        var question = await ConnectApp.QuestionInAsync(browser, response);
+        Assert.Equal("choose-tenant", question.GetProperty("step").GetString());
     }
 
     private Task<ConnectApp> StartWithTenantInPathAsync() =>

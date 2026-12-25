@@ -63,6 +63,9 @@ public sealed class RepeatedEffectAnalyzer : DiagnosticAnalyzer
         Compilation compilation
     )
     {
+        private const string NoDeduplicationKey = "schedules a job without a deduplication key";
+        private const string NewDeduplicationKey = "makes a new deduplication key on every run";
+
         private readonly INamedTypeSymbol? _scheduler = compilation.GetTypeByMetadataName(Jobs + "IJobScheduler");
 
         private readonly INamedTypeSymbol? _schedulerExtensions = compilation.GetTypeByMetadataName(
@@ -80,12 +83,10 @@ public sealed class RepeatedEffectAnalyzer : DiagnosticAnalyzer
             var method = call.TargetMethod;
             if (method.Name is "ScheduleAsync" or "EnqueueAsync"
                 && (Is(method.ContainingType, _scheduler) || Is(method.ContainingType, _schedulerExtensions)))
-                return HasDeduplicationKey(call) ? null : "schedules a job without a deduplication key";
+                return ProblemOfOptions(call);
 
             if (method.Name == "Deduplicate" && Is(method.ContainingType, _jobOptions))
-                return call.Arguments.Any(argument => IsNew(argument.Value))
-                    ? "makes a new deduplication key on every run"
-                    : null;
+                return call.Arguments.Any(argument => IsNew(argument.Value)) ? NewDeduplicationKey : null;
 
             var isOutbound = method.Name == "WithIdempotencyKey" && Is(method.ContainingType, _outbound);
             return call.Arguments.Any(argument =>
@@ -103,9 +104,53 @@ public sealed class RepeatedEffectAnalyzer : DiagnosticAnalyzer
             argument.ArgumentKind == ArgumentKind.DefaultValue
             || argument.Value.ConstantValue is { HasValue: true, Value: null };
 
-        private bool HasDeduplicationKey(IInvocationOperation call) =>
-            call.Arguments.Any(argument => Is(argument.Parameter?.Type, _jobOptions)
-                && argument.Value is not IPropertyReferenceOperation { Property.Name: "Default" });
+        private string? ProblemOfOptions(IInvocationOperation call) =>
+            call.Arguments.FirstOrDefault(argument => Is(argument.Parameter?.Type, _jobOptions)) is { } options
+                ? ProblemOfOptions(options.Value, ImmutableHashSet.Create<ILocalSymbol>(SymbolEqualityComparer.Default))
+                : NoDeduplicationKey;
+
+        // Options from elsewhere (a parameter, a method) count as having a key; Deduplicate(...) reports a new one.
+        // A local is not followed inside itself: code that does not compile can have one that reads itself.
+        private string? ProblemOfOptions(IOperation? options, ImmutableHashSet<ILocalSymbol> followed) => options switch
+        {
+            IConversionOperation conversion => ProblemOfOptions(conversion.Operand, followed),
+            IPropertyReferenceOperation { Property: { Name: "Default" } property }
+                when Is(property.ContainingType, _jobOptions) => NoDeduplicationKey,
+            IObjectCreationOperation creation => ProblemOfKey(creation.Initializer, NoDeduplicationKey),
+            IWithOperation copy => ProblemOfKey(copy.Initializer, ProblemOfOptions(copy.Operand, followed)),
+            IConditionalOperation choice =>
+                ProblemOfOptions(choice.WhenTrue, followed) ?? ProblemOfOptions(choice.WhenFalse, followed),
+            ILocalReferenceOperation local when !followed.Contains(local.Local) && !IsAssignedAgain(local) =>
+                ProblemOfOptions(InitializerOf(local), followed.Add(local.Local)),
+            _ => null,
+        };
+
+        private string? ProblemOfKey(IObjectOrCollectionInitializerOperation? initializer, string? withoutKey)
+        {
+            var key = initializer?.Initializers.OfType<ISimpleAssignmentOperation>().FirstOrDefault(
+                assignment => assignment.Target is IPropertyReferenceOperation
+                {
+                    Property.Name: "DeduplicationKey"
+                })?.Value;
+            if (key is null)
+                return withoutKey;
+
+            if (key.ConstantValue is { HasValue: true, Value: null })
+                return NoDeduplicationKey;
+
+            return IsNew(key) ? NewDeduplicationKey : null;
+        }
+
+        private static bool IsAssignedAgain(ILocalReferenceOperation local)
+        {
+            IOperation root = local;
+            while (root.Parent is { } parent)
+                root = parent;
+
+            return root.Descendants().OfType<IAssignmentOperation>().Any(
+                assignment => assignment.Target is ILocalReferenceOperation target
+                    && SymbolEqualityComparer.Default.Equals(target.Local, local.Local));
+        }
 
         // A Guid.NewGuid() or <Id>.New() in the value, or in the initializer of a local it reads.
         private bool IsNew(IOperation value) =>
