@@ -154,7 +154,7 @@ public sealed class SummaryMailsAndLinks
     public async Task A_summary_skips_what_another_place_such_as_the_inbox_reports_as_read()
     {
         var (h, sender, _) = await Waiting(2);
-        var readInInbox = h.Digests.PendingAsync(CancellationToken.None).Result[0].Delivery.Id;
+        var readInInbox = (await h.Digests.PendingAsync(CancellationToken.None))[0].Delivery.Id;
         var runner = new NotificationDigestRunner(
             h.Digests, sender, h.Users, NullLogger<NotificationDigestRunner>.Instance,
             [new ReadElsewhere(readInInbox)]);
@@ -164,7 +164,9 @@ public sealed class SummaryMailsAndLinks
         Assert.Single(sender.Sent.Single().Groups.Single());
     }
 
-    private sealed class ReadElsewhere(Guid id) : INotificationReadState
+    private sealed class ReadElsewhere(
+        Guid id
+    ) : INotificationReadState
     {
         public Task<bool> IsReadAsync(Guid notificationId, CancellationToken cancellationToken) =>
             Task.FromResult(notificationId == id);

@@ -23,31 +23,14 @@ public interface IInboxStore
     Task<int> UnreadCountAsync(string userId, Guid? tenantId, CancellationToken cancellationToken);
 
     /// <summary>Marks one item read; an item that was read keeps its first time and device.</summary>
-    /// <param name="userId">The user.</param>
-    /// <param name="tenantId">The tenant.</param>
-    /// <param name="id">The notification.</param>
-    /// <param name="read">When and where.</param>
-    /// <param name="cancellationToken">Cancels the change.</param>
-    /// <returns><see langword="false"/> when the user has no such item.</returns>
     Task<bool> MarkReadAsync(
         string userId, Guid? tenantId, Guid id, InboxRead read, CancellationToken cancellationToken);
 
     /// <summary>Marks every unread item of the inbox read.</summary>
-    /// <param name="userId">The user.</param>
-    /// <param name="tenantId">The tenant.</param>
-    /// <param name="read">When and where.</param>
-    /// <param name="cancellationToken">Cancels the change.</param>
-    /// <returns>How many items changed.</returns>
     Task<int> MarkAllReadAsync(
         string userId, Guid? tenantId, InboxRead read, CancellationToken cancellationToken);
 
     /// <summary>Moves one item to the archive.</summary>
-    /// <param name="userId">The user.</param>
-    /// <param name="tenantId">The tenant.</param>
-    /// <param name="id">The notification.</param>
-    /// <param name="at">When.</param>
-    /// <param name="cancellationToken">Cancels the change.</param>
-    /// <returns><see langword="false"/> when the user has no such item.</returns>
     Task<bool> ArchiveAsync(
         string userId, Guid? tenantId, Guid id, DateTimeOffset at, CancellationToken cancellationToken);
 

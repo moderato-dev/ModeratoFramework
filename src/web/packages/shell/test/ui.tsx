@@ -130,9 +130,30 @@ export const Link = ({ to, children, testId }: LinkProps) => (
   </a>
 );
 
-export const Stack = ({ children }: StackProps) => <div>{children}</div>;
+export const Stack = ({ children, testId }: StackProps) => (
+  <div data-testid={testId}>{children}</div>
+);
 
 export const PageHeader = ({ title }: PageHeaderProps) => <h1>{title}</h1>;
+
+export const Badge = ({ children, testId }: { children: ReactNode; testId?: string }) => (
+  <span data-testid={testId}>{children}</span>
+);
+
+export const Popover = ({
+  trigger,
+  children,
+  testId,
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+  testId?: string;
+}) => (
+  <div data-testid={testId}>
+    <div data-testid="bell-trigger">{trigger}</div>
+    {children}
+  </div>
+);
 
 export const Spinner = () => <p data-testid="loading" />;
 

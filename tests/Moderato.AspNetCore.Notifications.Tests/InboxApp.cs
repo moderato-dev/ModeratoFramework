@@ -55,7 +55,8 @@ internal sealed class InboxApp : IAsyncDisposable
         new InboxChannel(Store).SendAsync(
             new NotificationDelivery(
                 id ?? Guid.NewGuid(), "tickets.assigned", user, NotificationChannels.Inbox, "en", "Title", "Body",
-                new DateTimeOffset(2026, 12, 25, 10, 0, 0, TimeSpan.Zero)) { TenantId = tenant },
+                new DateTimeOffset(2026, 12, 25, 10, 0, 0, TimeSpan.Zero))
+            { TenantId = tenant },
             CancellationToken.None);
 
     public static HttpRequestMessage As(

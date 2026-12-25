@@ -19,8 +19,9 @@ public sealed class UsingTheInboxOverHttp
         await app.Send("u1", tenant);
         await app.Send("u1", Guid.NewGuid());
 
-        var state = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Get, "/notifications/state", tenant), Ct);
-        var list = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Get, "/notifications", tenant), Ct);
+        var state = await app.Client.SendAsync(
+            InboxApp.As("u1", HttpMethod.Get, "/api/notifications/state", tenant), Ct);
+        var list = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Get, "/api/notifications", tenant), Ct);
 
         var (count, seconds) = (await state.Content.ReadFromJsonAsync<StateBody>(Ct))!;
         Assert.Equal(2, count);
@@ -36,8 +37,8 @@ public sealed class UsingTheInboxOverHttp
         await app.Send("u1", null, id);
 
         var read = await app.Client.SendAsync(
-            InboxApp.As("u1", HttpMethod.Post, $"/notifications/{id}/read", body: new { device = "phone" }), Ct);
-        var list = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Get, "/notifications"), Ct);
+            InboxApp.As("u1", HttpMethod.Post, $"/api/notifications/{id}/read", body: new { device = "phone" }), Ct);
+        var list = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Get, "/api/notifications"), Ct);
 
         Assert.Equal(HttpStatusCode.NoContent, read.StatusCode);
         var item = (await list.Content.ReadFromJsonAsync<ListBody>(Ct))!.Items.Single();
@@ -54,13 +55,13 @@ public sealed class UsingTheInboxOverHttp
         await app.Send("u1", null, id);
         await app.Send("u1", null);
 
-        var all = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Post, "/notifications/read-all"), Ct);
+        var all = await app.Client.SendAsync(InboxApp.As("u1", HttpMethod.Post, "/api/notifications/read-all"), Ct);
         var archive = await app.Client.SendAsync(
-            InboxApp.As("u1", HttpMethod.Post, $"/notifications/{id}/archive"), Ct);
+            InboxApp.As("u1", HttpMethod.Post, $"/api/notifications/{id}/archive"), Ct);
         var archived = await app.Client.SendAsync(
-            InboxApp.As("u1", HttpMethod.Get, "/notifications?archived=true"), Ct);
+            InboxApp.As("u1", HttpMethod.Get, "/api/notifications?archived=true"), Ct);
         var missing = await app.Client.SendAsync(
-            InboxApp.As("u1", HttpMethod.Post, $"/notifications/{Guid.NewGuid()}/archive"), Ct);
+            InboxApp.As("u1", HttpMethod.Post, $"/api/notifications/{Guid.NewGuid()}/archive"), Ct);
 
         Assert.Equal(2, await all.Content.ReadFromJsonAsync<int>(Ct));
         Assert.Equal(HttpStatusCode.NoContent, archive.StatusCode);
@@ -76,8 +77,8 @@ public sealed class UsingTheInboxOverHttp
         var id = Guid.NewGuid();
         await app.Send("u1", null, id);
 
-        var other = await app.Client.SendAsync(InboxApp.As("u2", HttpMethod.Post, $"/notifications/{id}/read"), Ct);
-        var anonymous = await app.Client.GetAsync(new Uri("/notifications/state", UriKind.Relative), Ct);
+        var other = await app.Client.SendAsync(InboxApp.As("u2", HttpMethod.Post, $"/api/notifications/{id}/read"), Ct);
+        var anonymous = await app.Client.GetAsync(new Uri("/api/notifications/state", UriKind.Relative), Ct);
 
         Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);

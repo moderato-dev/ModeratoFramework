@@ -17,7 +17,8 @@ public sealed class ReadingTheInbox
             _store,
             Options.Create(new InboxOptions
             {
-                PollInterval = TimeSpan.FromSeconds(30), Retention = TimeSpan.FromDays(90),
+                PollInterval = TimeSpan.FromSeconds(30),
+                Retention = TimeSpan.FromDays(90),
             }),
             new FixedTime(Now));
 
@@ -25,7 +26,8 @@ public sealed class ReadingTheInbox
         new InboxChannel(_store).SendAsync(
             new NotificationDelivery(
                 id ?? Guid.NewGuid(), "tickets.assigned", user, NotificationChannels.Inbox, "en", "Title", "Body",
-                Now.AddMinutes(-ageMinutes)) { TenantId = tenant },
+                Now.AddMinutes(-ageMinutes))
+            { TenantId = tenant },
             CancellationToken.None);
 
     [Theory]
@@ -144,7 +146,8 @@ public sealed class ReadingTheInbox
             _store,
             Options.Create(new InboxOptions
             {
-                PollInterval = TimeSpan.FromSeconds(30), Retention = TimeSpan.FromDays(90),
+                PollInterval = TimeSpan.FromSeconds(30),
+                Retention = TimeSpan.FromDays(90),
             }));
 
         Assert.Equal(1, await retention.RunAsync(Now, CancellationToken.None));

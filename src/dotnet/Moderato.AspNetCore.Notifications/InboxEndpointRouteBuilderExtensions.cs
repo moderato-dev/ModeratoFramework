@@ -19,7 +19,7 @@ public static class InboxEndpointRouteBuilderExtensions
     /// <param name="pattern">The route of the group.</param>
     /// <returns>The group, for more conventions.</returns>
     public static RouteGroupBuilder MapNotificationInbox(
-        this IEndpointRouteBuilder app, [StringSyntax("Route")] string pattern = "/notifications")
+        this IEndpointRouteBuilder app, [StringSyntax("Route")] string pattern = "/api/notifications")
     {
         ArgumentNullException.ThrowIfNull(app);
         var group = app.MapGroup(pattern);
