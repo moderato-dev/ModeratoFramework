@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
@@ -195,7 +196,9 @@ public static class AuditedEndpointConventionBuilderExtensions
                 var unwrapped = Unwrap(result);
 
                 // An error or empty answer (404, 403, 409, a ProblemDetails) shows nothing: pass it through.
-                if (unwrapped is IStatusCodeHttpResult { StatusCode: < 200 or >= 300 })
+                if (unwrapped is IStatusCodeHttpResult { StatusCode: < 200 or >= 300 }
+                    or ForbidHttpResult or ChallengeHttpResult or RedirectHttpResult
+                    or RedirectToRouteHttpResult)
                     return result;
 
                 var shown = audit.Shown(unwrapped is IValueHttpResult { Value: { } value } ? value : unwrapped).ToList();

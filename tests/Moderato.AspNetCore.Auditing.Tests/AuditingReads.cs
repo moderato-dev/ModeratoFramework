@@ -1,9 +1,14 @@
 using System.Globalization;
 using System.Net;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Text.Encodings.Web;
+using Moderato.AspNetCore.ETags;
 using Moderato.Auditing;
 using Moderato.Auditing.Abstractions;
 using Moderato.Auditing.Primitives;
@@ -109,15 +114,56 @@ public sealed class AuditingReads
     [InlineData("/problem", HttpStatusCode.NotFound)]
     [InlineData("/not-found", HttpStatusCode.NotFound)]
     [InlineData("/union/1", HttpStatusCode.NotFound)]
+    [InlineData("/forbid", HttpStatusCode.Forbidden)]
+    [InlineData("/union-forbid", HttpStatusCode.Forbidden)]
+    [InlineData("/redirect", HttpStatusCode.Redirect)]
     public async Task Returns_an_error_result_as_it_is_and_stores_no_record(string path, HttpStatusCode expected)
     {
         var recorder = new ReadRecorder();
-        await using var app = await TestApp.StartAsync(MapShowingResults, services => ReadsOf(services, recorder));
+        await using var app = await TestApp.StartAsync(
+            MapShowingResults,
+            services =>
+            {
+                ReadsOf(services, recorder);
+                services.AddAuthentication("test").AddScheme<AuthenticationSchemeOptions, NoUserHandler>("test", null);
+            });
 
         using var response = await app.Client.GetAsync(new Uri(path, UriKind.Relative), Token);
 
         Assert.Equal(expected, response.StatusCode);
         Assert.Empty(recorder.Stored);
+    }
+
+    [Theory]
+    [InlineData("GET", null, HttpStatusCode.OK, 1)]
+    [InlineData("HEAD", null, HttpStatusCode.OK, 1)]
+    [InlineData("GET", "\"4\"", HttpStatusCode.NotModified, 0)]
+    public async Task Audits_a_read_returned_through_WithETag(
+        string method,
+        string? ifNoneMatch,
+        HttpStatusCode expected,
+        int records)
+    {
+        var recorder = new ReadRecorder();
+        await using var app = await TestApp.StartAsync(
+            web => web.MapGetAndHead(
+                "/etag/{id:long}",
+                (long id, HttpContext context) =>
+                    TypedResults.Ok(new StatementDto(id, 1m)).WithETag(4, context))
+                .AuditedReadShowing(
+                    "audit.statements.viewed",
+                    "banking",
+                    "statement",
+                    (StatementDto item) => [item.Id.ToString(CultureInfo.InvariantCulture)]),
+            services => ReadsOf(services, recorder));
+        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri("/etag/9", UriKind.Relative));
+        if (ifNoneMatch is not null)
+            request.Headers.TryAddWithoutValidation("If-None-Match", ifNoneMatch);
+
+        using var response = await app.Client.SendAsync(request, Token);
+
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal(records, recorder.Stored.Count);
     }
 
     [Fact]
@@ -145,6 +191,16 @@ public sealed class AuditingReads
         Assert.Equal(["HTTP: GET /page"], offenders);
     }
 
+    private sealed class NoUserHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder
+    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    {
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
+            Task.FromResult(AuthenticateResult.NoResult());
+    }
+
     private sealed record StatementPage(IReadOnlyList<StatementDto> Items);
 
     private static void MapShowingResults(WebApplication app)
@@ -153,6 +209,18 @@ public sealed class AuditingReads
             .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementDto[] _) => ["x"]);
         app.MapGet("/not-found", () => TypedResults.NotFound())
             .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementDto[] _) => ["x"]);
+        app.MapGet("/forbid", () => TypedResults.Forbid())
+            .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementDto[] _) => ["x"]);
+        app.MapGet("/redirect", () => TypedResults.Redirect("/elsewhere"))
+            .AuditedReadShowing("audit.statements.listed", "banking", "statement", (StatementDto[] _) => ["x"]);
+        app.MapGet(
+            "/union-forbid",
+            Results<Ok<StatementDto>, ForbidHttpResult> () => TypedResults.Forbid())
+            .AuditedReadShowing(
+                "audit.statements.viewed",
+                "banking",
+                "statement",
+                (StatementDto item) => [item.Id.ToString(CultureInfo.InvariantCulture)]);
         app.MapGet(
             "/union/{id:long}",
             Results<Ok<StatementDto>, NotFound> (long id) =>
