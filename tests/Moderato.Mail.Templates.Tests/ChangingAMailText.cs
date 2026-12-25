@@ -73,8 +73,10 @@ public sealed class ChangingAMailText
     [InlineData("{% for line in lines %}{{ forloop.index }} {{ line.name | upcase }}{% endfor %}")]
     [InlineData("{% if lines.size > 1 %}{{ lines.first.name }}{% else %}{{ lines[0].name }}{% endif %}")]
     [InlineData("See <https://example.com> and 1 < 2")]
-    [InlineData("[a]({{ links.account }}) [b]({{links.account}}) [c]({{ app.url }}/orders) [d](https://a.test/{{number}}?x=1)")]
-    [InlineData("[a](mailto:{{number}}@a.test) [b](tel:+3212345678) [c](/account) [d]({% if number %}https://a.test{% endif %})")]
+    [InlineData("[a]({{ links.account }}) [b]({{links.account}}) [c]({{ app.url }}/orders)")]
+    [InlineData("[d](https://a.test/{{number}}?x=1) [e](/account)")]
+    [InlineData("[a](mailto:{{number}}@a.test) [b](tel:+3212345678)")]
+    [InlineData("[a]({% if number %}https://a.test{% endif %})")]
     public void A_text_with_the_fields_of_the_mail_has_no_problems(string body) => Assert.Empty(Check(body));
 
     [Theory]
