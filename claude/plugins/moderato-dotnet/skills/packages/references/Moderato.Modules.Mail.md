@@ -17,8 +17,8 @@ The central mail module (ADR-0070): subscribes to the mails of the listed module
 |`GET /api/moderato/mail/failed`|Failed mails: type, time, error; never the content or the recipient|
 |`POST /api/moderato/mail/failed/{id}/send-again`|Sends with the current text; leaves the list|
 |`DELETE /api/moderato/mail/failed/{id}`|Deletes it|
-|`MailPermissions.ManageFailed`|`mail.failed.manage`: needed for the three endpoints|
-|`IFailedMails`|The same, for code. A tenant sees its own failed mails, the host scope all|
+|`MailPermissions.ManageFailed`|`mail.failed.manage`: needed for the three endpoints. In a role of a tenant: its failed mails. In a role of the platform (`RoleLevels.App`), for a user without a tenant: those of no tenant, such as a mail to a platform admin. No list over all tenants|
+|`IFailedMails`|The same, for code. A tenant sees its own failed mails, the host scope those of no tenant|
 
 A failed mail stays encrypted in its row. Retries: the job runtime (`MaxAttempts` of the options).
 
