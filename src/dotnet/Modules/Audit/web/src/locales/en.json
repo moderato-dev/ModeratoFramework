@@ -117,6 +117,8 @@
   "audit.identity.user-session-ended": "Ended a session of a user",
   "audit.identity.own-profile-changed": "Changed the own profile",
   "audit.identity.own-password-changed": "Changed the own password",
+  "audit.identity.own-sessions-ended": "Signed out everywhere",
+  "audit.identity.own-session-ended": "Ended an own session",
   "audit.identity.own-avatar-changed": "Changed the own avatar",
   "audit.identity.own-avatar-removed": "Removed the own avatar",
   "audit.tenants.created": "Created a tenant",

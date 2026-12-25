@@ -60,6 +60,76 @@ export interface IdentityMessages {
   'refused.title': { count: number };
   /** {name}: {reason} */
   'refused.user': { name: string | number | boolean | null; reason: string | number | boolean | null };
+  /** Account */
+  'account.title': NoParameters;
+  /** Your profile, password and sign-ins. */
+  'account.description': NoParameters;
+  /** Profile */
+  'account.profile': NoParameters;
+  /** Name */
+  'account.name': NoParameters;
+  /** Enter a name. */
+  'account.nameRequired': NoParameters;
+  /** Your sign-in provider manages this. */
+  'account.fromProvider': NoParameters;
+  /** Email */
+  'account.email': NoParameters;
+  /** Verified */
+  'account.verified': NoParameters;
+  /** Not verified */
+  'account.notVerified': NoParameters;
+  /** Language */
+  'account.language': NoParameters;
+  /** Time zone */
+  'account.timeZone': NoParameters;
+  /** Save */
+  'account.save': NoParameters;
+  /** Saved. */
+  'account.saved': NoParameters;
+  /** There is a problem */
+  'account.problem': NoParameters;
+  /** Picture */
+  'account.avatar': NoParameters;
+  /** Your picture */
+  'account.avatarAlt': NoParameters;
+  /** Upload a picture */
+  'account.avatarUpload': NoParameters;
+  /** Remove picture */
+  'account.avatarRemove': NoParameters;
+  /** Password */
+  'account.password': NoParameters;
+  /** Current password */
+  'account.currentPassword': NoParameters;
+  /** New password */
+  'account.newPassword': NoParameters;
+  /** Enter your current password. */
+  'account.currentRequired': NoParameters;
+  /** {count, plural, one {Use at least # character.} other {Use at least # characters.}} */
+  'account.passwordShort': { count: number };
+  /** {count, plural, one {At least # character.} other {At least # characters.}} */
+  'account.passwordHint': { count: number };
+  /** Change password */
+  'account.changePassword': NoParameters;
+  /** Linked accounts */
+  'account.logins': NoParameters;
+  /** No linked accounts. */
+  'account.noLogins': NoParameters;
+  /** Sign-ins */
+  'account.sessions': NoParameters;
+  /** Sign out everywhere */
+  'account.signOutEverywhere': NoParameters;
+  /** Signed in */
+  'account.signedInAt': NoParameters;
+  /** Device */
+  'account.device': NoParameters;
+  /** Open */
+  'account.open': NoParameters;
+  /** Ended */
+  'account.ended': NoParameters;
+  /** Sign out */
+  'account.end': NoParameters;
+  /** No sign-ins yet */
+  'account.noSessions': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

@@ -116,6 +116,8 @@
   "audit.identity.user-session-ended": "Session d’un utilisateur terminée",
   "audit.identity.own-profile-changed": "A modifié son profil",
   "audit.identity.own-password-changed": "A modifié son mot de passe",
+  "audit.identity.own-sessions-ended": "S'est déconnecté partout",
+  "audit.identity.own-session-ended": "A terminé une session",
   "audit.identity.own-avatar-changed": "A modifié son avatar",
   "audit.identity.own-avatar-removed": "A supprimé son avatar",
   "audit.tenants.created": "Locataire créé",

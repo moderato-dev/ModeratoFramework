@@ -119,8 +119,8 @@ A static role grants nothing outside its levels: a user without a tenant who hol
 
 - `identityFeature` in `features`, `identityMessages` in `featureMessages`: `/users`, menu entry included: search, filters, sort and page in the URL; block and unblock one or several users.
 - A tenant admin sees the own tenant, an admin of a unit the users of that unit. A platform admin opens a tenant first ([tenant module](Moderato.Modules.Tenants.md#screens)); no list over all tenants.
-- `LastSignInAt` is kept with the security event of a sign-in (`ISecurityEventRecorder`): an own recorder does not fill it.
-- Not yet: the page of one user (#441), roles (#442).
+- `LastSignInAt` is kept with the security event of a sign-in (`ISecurityEventRecorder`): an own recorder does not fill it. Not yet: the page of one user (#441), roles (#442), personal keys (#258), logins (#231), connected applications (#261).
+- Account page: `AddAccountPage(a => a.AllowAvatars().AddProfileField("jobTitle", "Job title", maxLength: 40, isRequired: true))`, `accountFeature` at `/my-account` (`/account` is the sign-in bundle); API `/api/moderato/identity/account`, no permission, always the session user. Profile (name, email with verified flag, language, time zone, own fields) saved with `If-Match` (`version`), seen at once in `/bff/user` and `IUserProfiles`; what the provider sends (name, email) is read-only and follows it (`KeepProviderProfileAsync`). Password (local): ends every session. Avatar: files module `UsedBy("identity")`. Own sign-ins: `/account/sessions` (list, end one, end all).
 
 ## Events
 Published through the module's outbox, in the transaction of the change, also for a change with `UserManager`; a change that fails or rolls back publishes nothing. The host needs messaging (`AddModeratoMessaging`), else it does not start. Contracts: [`.Contracts`](Moderato.Modules.Identity.Contracts.md).

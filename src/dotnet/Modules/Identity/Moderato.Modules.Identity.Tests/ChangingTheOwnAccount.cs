@@ -124,6 +124,31 @@ public sealed class ChangingTheOwnAccount(
         using var again = await app.SignInAsync(userName, OtherPassword);
     }
 
+    [Fact]
+    public async Task The_own_sign_ins_are_listed_and_one_ends_alone_or_all_end_together()
+    {
+        const string userName = "sessions@contoso.test";
+        await using var app = await StartAsync();
+        using var browser = await SignInAsync(app, userName);
+        using var phone = await app.SignInAsync(userName);
+
+        using var listed = await browser.FetchAsync("/api/moderato/identity/account/sessions");
+        await listed.AssertStatusAsync(HttpStatusCode.OK);
+        var items = (await listed.JsonAsync()).GetProperty("items");
+        var phoneSession = items.EnumerateArray().Select(item => item.GetProperty("userSessionId").GetGuid()).First();
+        Assert.True(items.GetArrayLength() >= 2);
+
+        using var ended = await browser.FetchAsync(
+            $"/api/moderato/identity/account/sessions/{phoneSession}", HttpMethod.Delete);
+        await ended.AssertStatusAsync(HttpStatusCode.NoContent);
+        using var everywhere = await browser.FetchAsync("/api/moderato/identity/account/sessions", HttpMethod.Delete);
+
+        await everywhere.AssertStatusAsync(HttpStatusCode.NoContent);
+        using var here = await browser.FetchAsync(BffDefaults.UserPath);
+        using var there = await phone.FetchAsync(BffDefaults.UserPath);
+        Assert.Equal((HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized), (here.StatusCode, there.StatusCode));
+    }
+
     [Theory]
     [InlineData("Not-the-password-9", OtherPassword, "identity.password-wrong")]
     [InlineData(AccountApp.Password, AccountApp.Password, "identity.password-unchanged")]

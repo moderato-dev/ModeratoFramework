@@ -2,7 +2,7 @@ import { createI18n } from '@moderato-dev/i18n';
 import { testApp } from '@moderato-dev/shell/testing';
 import { useNavigation } from '@moderato-dev/shell';
 import type { ReactNode } from 'react';
-import { identityFeature, identityMessages } from '../src/index.js';
+import { accountFeature, identityFeature, identityMessages } from '../src/index.js';
 
 export const ada = {
   appUserId: '0193f000-0000-7000-8000-00000000000a',
@@ -80,7 +80,7 @@ export async function renderAt(
 ) {
   const i18n = await createI18n({ language: 'en', namespaces: [identityMessages] });
   return testApp({
-    features: [identityFeature],
+    features: [identityFeature, accountFeature],
     fetch,
     path,
     i18n,

@@ -124,6 +124,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<ReadOwnAccount>();
         services.AddScoped<SaveOwnProfile>();
         services.AddScoped<ChangeOwnPassword>();
+        services.TryAddScoped<IUserSessionReadStore, UserSessionReadStore>();
+        services.AddScoped<ManageOwnSessions>();
         if (page.HasAvatars)
             services.AddScoped<ManageOwnAvatar>();
     }
@@ -155,7 +157,10 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
     {
         app.Map<GetOwnAccountEndpoint>()
             .Map<SaveOwnProfileEndpoint>()
-            .Map<ChangeOwnPasswordEndpoint>();
+            .Map<ChangeOwnPasswordEndpoint>()
+            .Map<ListOwnSessionsEndpoint>()
+            .Map<EndOwnSessionsEndpoint>()
+            .Map<EndOwnSessionEndpoint>();
         if (page.HasAvatars)
             app.Map<OwnAvatarEndpoints>();
     }
