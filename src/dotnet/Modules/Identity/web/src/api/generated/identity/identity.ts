@@ -347,6 +347,29 @@ export const removeOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1])
 );}
 
 
+export const getDownloadOwnAvatarThumbnailUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/avatar/thumbnail`
+}
+
+/**
+ * @summary The small avatar of the signed-in user; 404 until it is made.
+ */
+export const downloadOwnAvatarThumbnail = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getDownloadOwnAvatarThumbnailUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 export const getForgotPasswordUrl = () => {
 
 

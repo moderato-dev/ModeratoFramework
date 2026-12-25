@@ -92,6 +92,31 @@ internal sealed partial class ModuleFiles<TDbContext>(
         return new DeliveredFile(file.ToStoredFile(), download);
     }
 
+    public async Task<DeliveredFile?> DownloadVariantAsync(
+        FileOwner owner,
+        Guid fileId,
+        string variant,
+        CancellationToken cancellationToken)
+    {
+        if (await FindRowAsync(owner, fileId, cancellationToken).ConfigureAwait(false) is not
+            { State: FileState.Clean } file
+            || FileVariants.UploadOf([use], file)?.Variants.FirstOrDefault(other => other.Name == variant)
+                is not { } size)
+        {
+            return null;
+        }
+
+        var name = $"{Path.GetFileNameWithoutExtension(file.Name)}-{size.Name}.webp";
+        var download = await storage.DownloadAsync(
+            file.Container,
+            FileVariants.PathOf(storage, file, size),
+            new FileDownloadHeaders(name, FileVariant.ContentType),
+            cancellationToken).ConfigureAwait(false);
+        // Not made yet, or never (not an image): no error, the caller shows a placeholder.
+        var stored = file.ToStoredFile() with { Name = name, ContentType = FileVariant.ContentType };
+        return download is FileMissing ? null : new DeliveredFile(stored, download);
+    }
+
     // One partition per owner: a removal never overtakes the pick-up before it.
     internal static void Publish(IOutbox outbox, FileOwner owner, Guid? fileId) =>
         outbox.Publish(

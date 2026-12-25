@@ -206,6 +206,30 @@ public sealed class ChangingTheOwnAccount(
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
     }
 
+    [Fact]
+    public async Task The_avatar_has_a_small_copy_once_the_file_is_in()
+    {
+        await using var app = await StartAsync();
+        using var browser = await SignInAsync(app, "thumbnail@contoso.test");
+        using var bitmap = new SkiaSharp.SKBitmap(300, 200);
+        bitmap.Erase(SkiaSharp.SKColors.Green);
+        using var picture = SkiaSharp.SKImage.FromBitmap(bitmap);
+        var fileId = await AccountApp.UploadAvatarAsync(browser, picture.Encode().ToArray());
+        using var set = await AccountApp.SendAsync(browser, HttpMethod.Put, "/avatar", new { fileId });
+        await set.AssertStatusAsync(HttpStatusCode.NoContent);
+
+        using var placeholder = await AccountApp.SendAsync(browser, HttpMethod.Get, "/avatar/thumbnail");
+        await app.RelayAsync();
+        using var thumbnail = await AccountApp.SendAsync(browser, HttpMethod.Get, "/avatar/thumbnail");
+
+        Assert.Equal(HttpStatusCode.NotFound, placeholder.StatusCode);
+        await thumbnail.AssertStatusAsync(HttpStatusCode.OK);
+        Assert.Equal("image/webp", thumbnail.Content.Headers.ContentType?.MediaType);
+        using var codec = SkiaSharp.SKCodec.Create(
+            new MemoryStream(await thumbnail.Content.ReadAsByteArrayAsync(Cancel)));
+        Assert.Equal((96, 64), (codec.Info.Width, codec.Info.Height));
+    }
+
     private Task<AccountApp> StartAsync() => AccountApp.StartAsync(database.Database.ConnectionString);
 
     private static async Task<Browser> SignInAsync(AccountApp app, string userName)

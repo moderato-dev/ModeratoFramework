@@ -516,6 +516,35 @@
         }
       }
     },
+    "/api/moderato/identity/account/avatar/thumbnail": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "The small avatar of the signed-in user; 404 until it is made.",
+        "operationId": "DownloadOwnAvatarThumbnail",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/account/forgot-password": {
       "post": {
         "tags": ["Identity"],

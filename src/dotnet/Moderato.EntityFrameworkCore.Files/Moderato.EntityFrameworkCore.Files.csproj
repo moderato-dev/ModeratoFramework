@@ -3,6 +3,9 @@
     <Description>For infrastructure projects and hosts: keeps file records in a module's DbContext, with the upload zone, pick-up through the outbox, audited downloads and cleanup (ADR-0059).</Description>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Image variants: decodes, resizes and re-encodes (no metadata survives). -->
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <ProjectReference Include="../Moderato.Files/Moderato.Files.csproj" />
     <ProjectReference Include="../Moderato.Files.Abstractions/Moderato.Files.Abstractions.csproj" />
     <ProjectReference Include="../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />

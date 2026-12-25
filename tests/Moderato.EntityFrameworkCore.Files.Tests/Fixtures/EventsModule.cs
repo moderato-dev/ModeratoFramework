@@ -63,6 +63,15 @@ public static class EventFiles
         Types = [FileType.Pdf, FileType.Png],
     };
 
+    public static readonly FileUpload Photo = new("events.photo")
+    {
+        Container = "documents",
+        Folder = "photos",
+        MaxSize = 100.Kilobytes,
+        Types = [FileType.Webp],
+        Variants = [new FileVariant("thumbnail", 8, 8), new FileVariant("card", 24, 24)],
+    };
+
     public static readonly FileUpload Recording = new("events.recording")
     {
         Container = "documents",
@@ -104,6 +113,7 @@ public sealed class EventsModule : IModule, IModuleWithEndpoints
                 .UseEntityFrameworkFiles<EventsDbContext>(files => files
                     .StoredIn(isCentral ? FilesModule.ModuleName : ModuleName)
                     .Upload(EventFiles.Floorplan)
+                    .Upload(EventFiles.Photo)
                     .Upload(EventFiles.Recording)
                     .Owner<EventRow>("event", row => row.Id, onDelete));
             if (!isCentral)
@@ -116,6 +126,9 @@ public sealed class EventsModule : IModule, IModuleWithEndpoints
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapFileUpload("/floorplan/upload", EventFiles.Floorplan).RequireAuthorization();
+        app.MapFileUpload("/photo/upload", EventFiles.Photo).RequireAuthorization();
+        app.MapPost("/photo", CreateWithPhotoAsync).RequireAuthorization();
+        app.MapGet("/{id:long}/photo/{variant}", DownloadPhotoAsync).RequireAuthorization();
         app.MapFileUpload("/recording/upload", EventFiles.Recording).RequireAuthorization();
         app.MapPost("/", CreateAsync).RequireAuthorization();
         app.MapDelete("/{id:long}", DeleteAsync).RequireAuthorization();
@@ -145,6 +158,37 @@ public sealed class EventsModule : IModule, IModuleWithEndpoints
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok(row.Id);
     }
+
+    private static async Task<IResult> CreateWithPhotoAsync(
+        [FromQuery] Guid photoId,
+        [FromServices] EventsDbContext db,
+        [FromKeyedServices(ModuleName)] IFiles files,
+        CancellationToken cancellationToken)
+    {
+        var row = new EventRow { Name = "Jazz" };
+        db.Events.Add(row);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        var pickedUp = await files.PickUpAsync(
+            EventFiles.Photo,
+            photoId,
+            EventFiles.OwnerOf(row.Id),
+            cancellationToken);
+        if (pickedUp.IsFailure)
+            return Problems.From(pickedUp.Error);
+
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok(row.Id);
+    }
+
+    private static async Task<FileDownloadResult> DownloadPhotoAsync(
+        long id,
+        string variant,
+        [FromQuery] Guid fileId,
+        [FromKeyedServices(ModuleName)] IFiles files,
+        CancellationToken cancellationToken) =>
+        await files.DownloadVariantAsync(EventFiles.OwnerOf(id), fileId, variant, cancellationToken).ToFileResult();
 
     private static async Task DeleteAsync(
         long id,
