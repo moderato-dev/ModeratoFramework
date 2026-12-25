@@ -9,6 +9,7 @@ describe('My orders', () => {
       {
         orderId,
         performanceId,
+        performanceTitle: 'Swan Lake',
         customerId: 'buyer-1',
         state: 'Paid',
         tickets: 2,
@@ -21,6 +22,7 @@ describe('My orders', () => {
     const order = await screen.findByTestId(`order-${orderId}`);
     expect(order).toHaveTextContent('€90.00');
     expect(order).toHaveAttribute('href', `/booking/orders/${orderId}`);
+    expect(screen.getByRole('gridcell', { name: 'Swan Lake' })).toBeInTheDocument();
     expect(backend.recorded.find((r) => r.method === 'QUERY')?.body).toMatchObject({
       customerId: 'buyer-1',
     });

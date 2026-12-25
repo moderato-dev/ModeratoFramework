@@ -44,6 +44,20 @@ public sealed class FindOrdersOverHttp(
     }
 
     [Fact]
+    public async Task Each_order_names_its_performance()
+    {
+        var performanceId = await api.OnSaleAsync();
+        using var customer = api.Customer();
+        await customer.PlaceAsync(performanceId, "S1");
+
+        using var response = await customer.QueryAsync(Route, new FindOrdersQuery { PerformanceId = performanceId });
+
+        Assert.Equal(
+            "Swan Lake",
+            Assert.Single((await response.ReadAsync<PagedResult<OrderListItem>>()).Items).PerformanceTitle);
+    }
+
+    [Fact]
     public async Task Readers_find_orders_but_never_another_tenants()
     {
         var globexShow = await api.OnSaleAsync(tenant: ReservationsApi.Globex);

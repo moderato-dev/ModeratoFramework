@@ -10,9 +10,9 @@ export class HallsPage {
 
   constructor(page: Page) {
     this.name = page.getByTestId('hall-name');
-    this.zone = page.getByTestId('hall-zone');
-    this.rows = page.getByTestId('hall-rows');
-    this.seatsPerRow = page.getByTestId('hall-seats');
+    this.zone = page.getByTestId('hall-zone-0');
+    this.rows = page.getByTestId('hall-rows-0');
+    this.seatsPerRow = page.getByTestId('hall-seats-0');
     this.create = page.getByTestId('create-hall');
     this.halls = page.getByRole('grid');
   }

@@ -65,6 +65,7 @@ public sealed class ReservationsModule : IModule, IModuleWithEndpoints
         services.AddReservationsDatabase(configuration);
 
         services.AddScoped<CatalogPriceLists>();
+        services.AddScoped<CatalogTitles>();
         services.AddScoped<GetSeatMapHandler>();
         services.AddScoped<PlaceOrderHandler>();
         services.AddScoped<GetOrderHandler>();

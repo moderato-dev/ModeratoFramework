@@ -96,6 +96,21 @@ public sealed class ChangePerformanceOverHttp(
         await refused.AssertProblemAsync(HttpStatusCode.Conflict, "performances.not-draft");
     }
 
+    [Fact]
+    public async Task A_move_onto_a_performance_scheduled_at_the_same_moment_is_a_conflict_and_moves_nothing()
+    {
+        using var manager = api.Manager();
+        var hallId = await manager.CreateHallAsync();
+        var draft = await manager.GetPerformanceAsync(
+            await manager.ScheduleAsync(hallId, api.Time.GetUtcNow().AddDays(4)));
+        api.ConcurrentWrites.BeforeSchedulingIn(hallId);
+
+        using var response = await PatchAsync(manager, draft.PerformanceId, Move(draft));
+
+        await response.AssertProblemAsync(HttpStatusCode.Conflict, "concurrency.conflict");
+        Assert.Equal(draft.StartsAt, (await manager.GetPerformanceAsync(draft.PerformanceId)).StartsAt);
+    }
+
     // The test values are the JSON the client read, as it read it.
     private static string Move(PerformanceResponse current) =>
         $$"""

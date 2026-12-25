@@ -62,6 +62,9 @@ public sealed class PaymentsApi(
             ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.WebhookSecret)),
             WebhookSecret)
         .WithSetting(
+            ConfigurationPath.Combine(FakePspOptions.Section, nameof(FakePspOptions.ReturnUrl)),
+            "https://ticketing.test/booking/orders/{orderId}")
+        .WithSetting(
             ConfigurationPath.Combine(
                 ModeratoHttpClientOptions.SectionName,
                 FakePspClient.ClientName,

@@ -56,6 +56,9 @@ public sealed class StartingAPaymentAtCheckout(
             call => call.Body!.Contains(payment.Id.ToString(), StringComparison.Ordinal));
         Assert.Equal(payment.Id.ToString(), opened.IdempotencyKey);
         Assert.Equal(PaymentsApi.Acme, JsonElement.Parse(opened.Body!).GetProperty("merchantAccount").GetString());
+        Assert.Equal(
+            $"https://ticketing.test/booking/orders/{orderId}",
+            JsonElement.Parse(opened.Body!).GetProperty("returnUrl").GetString());
         Assert.Equal(api.Psp.SessionOf(payment.Id.Value).Id, payment.ProviderReference);
         Assert.Equal(new Uri($"https://psp.test/sessions/{payment.ProviderReference}"), payment.RedirectUrl);
     }

@@ -20,6 +20,7 @@ Every hop can fail or repeat. Effects must be exactly-once; deliveries are at le
 |-|-|
 |Save|Version guard: `SaveAggregateAsync` → `ConcurrencyConflictError` (409)|
 |Unique value taken at the same moment|`SaveErrors.OnUniqueIndex` → the module's `StateConflictError` (409)|
+|Hard rule over several aggregates (no two performances overlap in a hall)|The aggregate that owns the rule guards it (the hall): load it first, then read the others, and raise its version in the save of the changed one: `db.Entry(hall).Property(h => h.Version).CurrentValue = hall.Version + 1` (Ticketing: `IPerformanceRepository.SaveScheduledAsync`). Of two saves at once the second is a `ConcurrencyConflictError` (409)|
 |`If-Match` stale|Handler compares first → `StaleVersionError` (412)|
 |Subscriber|`saved.Match(success: () => MessageOutcome.Handled, failure: MessageOutcome.From)` (`ConcurrencyError` → retry)|
 |Job|Conflict → throw; the retry reloads|

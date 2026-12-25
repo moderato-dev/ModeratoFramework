@@ -1,19 +1,25 @@
 using Moderato.Context;
 using Moderato.Contracts;
 using Reservations.Application.Contracts.Orders;
+using Reservations.Application.Seatings;
 
 namespace Reservations.Application.Orders;
 
 public sealed class FindOrdersHandler(
     IOrderReadStore readStore,
+    CatalogTitles catalogTitles,
     ICurrentUser user
 )
 {
-    public Task<PagedResult<OrderListItem>> HandleAsync(FindOrdersQuery query, CancellationToken cancellationToken)
+    public async Task<PagedResult<OrderListItem>> HandleAsync(
+        FindOrdersQuery query,
+        CancellationToken cancellationToken)
     {
         var allowed = OrderAuthorizationHandler.CanReadEveryOrder(user.Principal)
             ? query
             : query with { CustomerId = user.UserId };
-        return readStore.FindAsync(allowed, cancellationToken);
+        var page = await readStore.FindAsync(allowed, cancellationToken);
+        var titles = await catalogTitles.GetAsync(page.Items.Select(o => o.PerformanceId), cancellationToken);
+        return page.WithTitles(titles);
     }
 }

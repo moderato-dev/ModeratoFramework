@@ -28,6 +28,18 @@ export interface BackofficeMessages {
   'hall.zone': NoParameters;
   /** Enter a name for the zone. */
   'hall.zoneRequired': NoParameters;
+  /** Zone {number} */
+  'hall.zone.title': { number: string | number | boolean | null };
+  /** Add a zone */
+  'hall.zone.add': NoParameters;
+  /** Remove zone {number} */
+  'hall.zone.remove': { number: string | number | boolean | null };
+  /** Remove zone */
+  'hall.zone.removeShort': NoParameters;
+  /** Give every zone its own name. */
+  'hall.zone.duplicate': NoParameters;
+  /** A hall has at most 26 rows in all its zones. */
+  'hall.tooManyRows': NoParameters;
   /** Number of rows */
   'hall.rows': NoParameters;
   /** Enter how many rows (1 to 26). */
@@ -126,6 +138,8 @@ export interface BackofficeMessages {
   'codes.column.code': NoParameters;
   /** Discount */
   'codes.column.percentage': NoParameters;
+  /** Performance */
+  'codes.column.performance': NoParameters;
   /** Used */
   'codes.column.redemptions': NoParameters;
   /** Valid until */
@@ -142,6 +156,8 @@ export interface BackofficeMessages {
   'codes.active': NoParameters;
   /** Inactive */
   'codes.inactive': NoParameters;
+  /** Every performance */
+  'codes.everyPerformance': NoParameters;
   /** Deactivate {code} */
   'codes.deactivate': { code: string | number | boolean | null };
   /** Deactivate */
@@ -160,6 +176,10 @@ export interface BackofficeMessages {
   'code.percentage': NoParameters;
   /** Enter a percentage from 1 to 100. */
   'code.percentageRequired': NoParameters;
+  /** Performance */
+  'code.performance': NoParameters;
+  /** {title}, {when, date, long} */
+  'code.performance.option': { title: string | number | boolean | null; when: number | Date | null };
   /** Valid from */
   'code.validFrom': NoParameters;
   /** Valid until */

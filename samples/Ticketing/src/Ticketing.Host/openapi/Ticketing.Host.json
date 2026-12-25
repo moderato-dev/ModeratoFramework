@@ -7888,6 +7888,16 @@
             "description": "The only performance it applies to, if any.",
             "format": "uuid"
           },
+          "performanceTitle": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The performance's title now; `null` without a performance or when it no longer exists."
+          },
           "isActive": {
             "examples": [
               true
@@ -8321,6 +8331,16 @@
             "type": "string",
             "description": "The performance.",
             "format": "uuid"
+          },
+          "performanceTitle": {
+            "examples": [
+              "Swan Lake"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The performance's title now; `null` without a performance or when it no longer exists."
           },
           "customerId": {
             "examples": [

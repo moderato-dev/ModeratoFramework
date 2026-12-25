@@ -943,6 +943,12 @@
           "Moderato.Layer.Module": "[0.0.0-dev, )"
         }
       },
+      "fakepsp": {
+        "type": "Project",
+        "dependencies": {
+          "Moderato.ServiceDefaults": "[0.0.0-dev, )"
+        }
+      },
       "payments.api": {
         "type": "Project",
         "dependencies": {

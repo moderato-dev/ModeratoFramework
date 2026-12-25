@@ -34,6 +34,8 @@
     <!-- The fixture migrates each test database with the Migrator's own code. -->
     <ProjectReference Include="../../src/Ticketing.Migrator/Ticketing.Migrator.csproj" />
     <ProjectReference Include="../../src/Payments/Payments.Infrastructure.FakePsp/Payments.Infrastructure.FakePsp.csproj" />
+    <!-- Its Program next to the host's. -->
+    <ProjectReference Include="../../tools/FakePsp/FakePsp.csproj" Aliases="fakePsp" />
     <Compile Include="../../src/Payments/Payments.IntegrationTests/Fixtures/FakePspServer.cs" Link="Fixtures/FakePspServer.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
