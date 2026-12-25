@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
+using Moderato.Settings;
+using Moderato.Settings.Abstractions;
 
 namespace Moderato.AspNetCore.Bff.Tests;
 
@@ -217,6 +221,20 @@ public sealed class AskingTheProviderAgain
         Assert.Null(await acme.PermissionsAsync());
     }
 
+    [Theory]
+    [InlineData(nameof(BffSessionSettings.RecheckInterval))]
+    [InlineData(nameof(BffSessionSettings.IdleTimeout))]
+    [InlineData(nameof(BffSessionSettings.AbsoluteLifetime))]
+    public async Task A_tenant_cannot_set_a_longer_time_than_the_app(string setting)
+    {
+        await using var app = await BffApp.StartAsync(
+            arrange: builder => builder.Services.AddSingleton<ISettingValueSource>(new LongerTimesOfAcme()));
+        var settings = app.Services.GetRequiredService<IOptionsMonitor<BffSessionSettings>>();
+        var property = typeof(BffSessionSettings).GetProperty(setting)!;
+
+        Assert.Equal(property.GetValue(settings.CurrentValue), property.GetValue(settings.Get(TestTenants.Acme)));
+    }
+
     private static FakeOidcUser User(string tenant, string role) =>
         new("u-1", "Jan") { TenantId = Guid.Parse(tenant), Roles = [role] };
 
@@ -229,6 +247,21 @@ public sealed class AskingTheProviderAgain
     {
         builder.Services.AddKeyedSingleton(BffDefaults.SessionStoreKey, store);
         Through(builder, provider);
+    }
+
+    private sealed class LongerTimesOfAcme : ISettingValueSource
+    {
+        public string? Find(SettingLayer layer, string scope, string key) =>
+            layer == SettingLayer.Tenant
+            && scope == TestTenants.Acme
+            && key.StartsWith(BffSessionSettings.Section, StringComparison.Ordinal)
+            && !key.EndsWith(nameof(BffSessionSettings.LockAfter), StringComparison.Ordinal)
+                ? "\"300.00:00:00\""
+                : null;
+
+        public StoredSettingLimit? FindLimit(SettingLayer layer, string scope, string key) => null;
+
+        public IChangeToken GetReloadToken() => new CancellationChangeToken(CancellationToken.None);
     }
 
     // The way to the provider, which can be down.
