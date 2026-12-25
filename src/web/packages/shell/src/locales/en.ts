@@ -1,3 +1,5 @@
+import { tooManyRequestsTexts } from '@moderato-dev/i18n';
+
 /** The shell's own texts (i18n namespace `shell`, ICU), English. `nl.ts` translates every key; an app overrides one with `messages.shell`. */
 export const en = {
   loading: 'Loading…',
@@ -11,9 +13,9 @@ export const en = {
   'error.unexpected': 'An unexpected error occurred.',
   'error.invalid': 'Some of the data was not accepted. Check the form and try again.',
   'error.conflict': 'This changed since you opened it. Reload the page and try again.',
-  'error.tooManyRequests': 'Too many requests. Wait a moment and try again.',
-  'error.tooManyRequestsSeconds': 'Too many requests. Wait {count} seconds and try again.',
-  'error.tooManyRequestsMinutes': 'Too many requests. Wait {count} minutes and try again.',
+  'error.tooManyRequests': tooManyRequestsTexts.en.unknown,
+  'error.tooManyRequestsSeconds': tooManyRequestsTexts.en.seconds,
+  'error.tooManyRequestsMinutes': tooManyRequestsTexts.en.minutes,
   'unsavedChanges.title': 'Leave without saving?',
   'unsavedChanges.body': 'Your changes will be lost.',
   'unsavedChanges.stay': 'Stay',

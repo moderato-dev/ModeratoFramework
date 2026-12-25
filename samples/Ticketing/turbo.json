@@ -1,12 +1,12 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
-  "globalDependencies": ["languages.json"],
+  "globalDependencies": ["languages.json", "pnpm-lock.yaml"],
   "globalPassThroughEnv": ["MODERATO_PACKAGES_TOKEN"],
   "tasks": {
     "build": { "dependsOn": ["^build"], "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/src/*.Host/openapi/*.json"], "outputs": ["dist/**"] },
     "typecheck": { "dependsOn": ["^build"] },
-    "lint": { "dependsOn": ["^build"] },
+    "lint": { "dependsOn": ["build"] },
     "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "size": { "dependsOn": ["build"] }
   }

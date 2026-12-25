@@ -29,7 +29,10 @@
   },
   "prettier": {
     "printWidth": 100,
-    "singleQuote": true
+    "singleQuote": true,
+    "overrides": [
+      { "files": ["**/*.gen.ts", "**/generated/**"], "options": { "requirePragma": true } }
+    ]
   },
   "pnpm": {
     "overrides": {

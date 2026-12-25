@@ -17,7 +17,8 @@ async function answerOf(flow: SignInFlow, request: Promise<SignInAnswer>) {
     return answer;
   }
   // Over time, or another tab went on: show where the server is.
-  return { ...(await flow.show()), problem: answer.problem };
+  const shown = await flow.show();
+  return 'state' in shown ? { ...shown, problem: answer.problem } : shown;
 }
 
 /** The sign-in as the server sees it; `goTo` leaves the page when it is done. */

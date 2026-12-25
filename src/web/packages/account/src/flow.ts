@@ -1,3 +1,5 @@
+import { retryAfterSeconds } from '@moderato-dev/i18n';
+
 /** A way to sign in outside this page; `displayName` is null when the app gave the provider no name. */
 export interface SignInMethod {
   name: string;
@@ -21,7 +23,10 @@ export interface SignInState {
 
 export interface SignInProblem {
   code: string;
-  retryAfterSeconds?: number;
+  /** Over a rate limit (429), of the sign-in, the app or a gateway before it. */
+  isRateLimited?: boolean;
+  /** With `isRateLimited`: when to try again, if the server said so. */
+  retryAfterSeconds?: number | undefined;
   reasons?: { code: string; description: string }[];
 }
 
@@ -38,12 +43,16 @@ export interface SignInFlow {
 const unknownProblem: SignInProblem = { code: 'unknown' };
 
 async function problemOf(response: Response): Promise<SignInProblem> {
-  const body = (await response.json()) as Partial<SignInProblem>;
-  const seconds = Number(response.headers.get('Retry-After'));
+  const body = await response.json().then(
+    (json) => (json ?? {}) as Partial<SignInProblem>,
+    (): Partial<SignInProblem> => ({}), // a gateway answers without JSON
+  );
   return {
     code: body.code ?? unknownProblem.code,
     ...(body.reasons ? { reasons: body.reasons } : {}),
-    ...(response.status === 429 ? { retryAfterSeconds: seconds > 0 ? seconds : 60 } : {}),
+    ...(response.status === 429
+      ? { isRateLimited: true, retryAfterSeconds: retryAfterSeconds(response) }
+      : {}),
   };
 }
 

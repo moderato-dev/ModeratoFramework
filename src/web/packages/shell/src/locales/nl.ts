@@ -1,3 +1,4 @@
+import { tooManyRequestsTexts } from '@moderato-dev/i18n';
 import type { ShellKey } from './en.js';
 
 export const nl: Record<ShellKey, string> = {
@@ -14,11 +15,9 @@ export const nl: Record<ShellKey, string> = {
     'Een deel van de gegevens werd niet aanvaard. Controleer het formulier en probeer opnieuw.',
   'error.conflict':
     'Dit is gewijzigd sinds je het opende. Laad de pagina opnieuw en probeer het nog eens.',
-  'error.tooManyRequests': 'Te veel aanvragen. Wacht even en probeer het opnieuw.',
-  'error.tooManyRequestsSeconds':
-    'Te veel aanvragen. Wacht {count} seconden en probeer het opnieuw.',
-  'error.tooManyRequestsMinutes':
-    'Te veel aanvragen. Wacht {count} minuten en probeer het opnieuw.',
+  'error.tooManyRequests': tooManyRequestsTexts.nl.unknown,
+  'error.tooManyRequestsSeconds': tooManyRequestsTexts.nl.seconds,
+  'error.tooManyRequestsMinutes': tooManyRequestsTexts.nl.minutes,
   'unsavedChanges.title': 'Weggaan zonder te bewaren?',
   'unsavedChanges.body': 'Je wijzigingen gaan verloren.',
   'unsavedChanges.stay': 'Blijven',

@@ -71,6 +71,58 @@ describe('the first page', () => {
   });
 });
 
+describe('too many requests', () => {
+  const tooMany = (headers = {}) => refused('rate-limited', 429, {}, headers);
+  const gateway = () => new Response('<html>Slow down</html>', { status: 429 });
+
+  it.each([
+    ['en', '42', 'Too many requests. Wait 42 seconds and try again.'],
+    ['nl', '300', 'Te veel aanvragen. Wacht 5 minuten en probeer het opnieuw.'],
+  ])('says in %s when the page can be tried again (%s s)', async (language, seconds, text) => {
+    const { user } = await renderSignIn(
+      [tooMany({ 'Retry-After': seconds }), ok(state('identifier'))],
+      { language },
+    );
+    expect(screen.getByTestId('sign-in-problem')).toHaveTextContent(text);
+
+    await user.click(screen.getByTestId('retry'));
+
+    expect(await screen.findByTestId('user-name')).toBeInTheDocument();
+  });
+
+  it('says so for a gateway that sends no JSON and no time', async () => {
+    await renderSignIn([gateway()]);
+
+    expect(screen.getByTestId('sign-in-problem')).toHaveTextContent(
+      'Too many requests. Wait a moment and try again.',
+    );
+  });
+
+  it('keeps the step where the user was', async () => {
+    const { user } = await renderSignIn([
+      ok(state('password', { userName: 'ann' })),
+      tooMany({ 'Retry-After': '42' }),
+    ]);
+
+    await user.type(screen.getByTestId('password'), 'secret{Enter}');
+
+    expect(await screen.findByTestId('sign-in-problem')).toHaveTextContent('Wait 42 seconds');
+    expect(screen.getByTestId('password')).toBeInTheDocument();
+  });
+
+  it('says so when the sign-in was over and the next step cannot be read', async () => {
+    const { user } = await renderSignIn([
+      ok(state('password', { userName: 'ann' })),
+      refused('bff.sign-in-step-mismatch', 409),
+      tooMany({ 'Retry-After': '42' }),
+    ]);
+
+    await user.type(screen.getByTestId('password'), 'secret{Enter}');
+
+    expect(await screen.findByTestId('sign-in-problem')).toHaveTextContent('Wait 42 seconds');
+  });
+});
+
 describe('the password', () => {
   it('stays on the page after a refusal', async () => {
     const { user } = await renderSignIn([
