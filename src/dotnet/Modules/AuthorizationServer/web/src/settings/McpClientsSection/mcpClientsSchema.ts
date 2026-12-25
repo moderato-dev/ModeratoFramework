@@ -6,6 +6,8 @@ import {
   type McpClientSettingsResponse,
 } from '../../api/generated/authorization-server/index.js';
 
+const maxLineLength = 100;
+
 const linesOf = (text: string) =>
   text
     .split('\n')
@@ -13,7 +15,7 @@ const linesOf = (text: string) =>
     .filter(Boolean);
 
 const areClientIds = (text: string) =>
-  linesOf(text).every((line) => line.length <= 100 && !/\s/.test(line));
+  linesOf(text).every((line) => line.length <= maxLineLength && !/\s/.test(line));
 
 export const mcpClientsSchema = (t: Translation<'authorization-server'>['t']) => {
   const clientIds = z.string().check(z.refine(areClientIds, t('settings.clientId')));

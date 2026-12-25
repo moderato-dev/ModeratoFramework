@@ -13,6 +13,8 @@ import {
   type TypedTranslate,
 } from './runtime.js';
 
+const centsPerUnit = 100;
+
 export function I18nProvider({ i18n, children }: { i18n: I18n; children: ReactNode }) {
   return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }
@@ -72,7 +74,7 @@ export function useFormat(): Format {
           format = new Intl.NumberFormat(language, { style: 'currency', currency });
           money.set(currency, format);
         }
-        return format.format(cents / 100);
+        return format.format(cents / centsPerUnit);
       },
     };
   }, [language]);

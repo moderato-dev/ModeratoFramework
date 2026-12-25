@@ -9,6 +9,7 @@ Findings reviewers raised more than once. Self-check before every push. Reviewer
 - Comments: none by default; only a constraint, invariant or workaround, ≤ 2 lines; XML docs only on `*.Application.Contracts` (MOD0904, MOD0905); packages: docs on public API only, ≤ 5 lines (`comments.test.mjs`). Found: #288, #397, #394.
 - `ThrowIfNull` only at the edge (endpoints, message/job input, external clients), never in application or domain code (MOD0505). Found: #218, #397.
 - Mapping in one `<Aggregate>Mappings.cs`, not in handlers or endpoints (MOD0506). Found: #397.
+- Frontend numbers have a name (`const MAX_ROWS = 50`); only -1, 0, 1, 2 and array indexes stand bare, tests and stories are exempt (lint `@typescript-eslint/no-magic-numbers`). Found: #380.
 - `if` → statement on its own line. Found: #216, #207.
 - Blank line after a guard block. Found: #207.
 - Primary constructor (record: from 4 parameters): one parameter per line, `)` on its own line. Found: #208, #211.

@@ -18,6 +18,7 @@ interface Performance {
   status: StatusKind;
 }
 
+/* eslint-disable @typescript-eslint/no-magic-numbers -- sample rows for the style test */
 const performances: Performance[] = [
   ['Hamlet', 'Main hall', '3 May, 20:00', 412, 'active'],
   ['The Magic Flute', 'Main hall', '5 May, 19:30', 688, 'done'],
@@ -33,6 +34,7 @@ const performances: Performance[] = [
   sold,
   status,
 })) as Performance[];
+/* eslint-enable @typescript-eslint/no-magic-numbers */
 
 const columns: TableColumn<Performance>[] = [
   { id: 'title', header: 'Title', cell: (row) => row.title, isRowHeader: true, isSortable: true },

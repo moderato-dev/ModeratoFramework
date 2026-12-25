@@ -1,5 +1,8 @@
 import { ApiProblem, isApiProblem, type ApiFetch, type ApiTransport } from '@moderato-dev/api';
 
+const percentDone = 100;
+const backoffFactor = 1.5;
+
 /** What `GET <path>/{fileId}` of `MapFileUpload` answers, as far as the browser needs it. */
 export interface UploadStatus {
   fileId: string;
@@ -56,7 +59,11 @@ export async function sendFile(
   { path, file, signal, onProgress, onSent }: SendFileOptions,
 ): Promise<UploadStatus> {
   const showProgress = (sent: number) => {
-    onProgress(file.size === 0 ? 100 : Math.min(100, Math.round((sent / file.size) * 100)));
+    onProgress(
+      file.size === 0
+        ? percentDone
+        : Math.min(percentDone, Math.round((sent / file.size) * percentDone)),
+    );
   };
   const started = await fetch<StartedUpload>(path, {
     method: 'POST',
@@ -81,7 +88,7 @@ export async function sendFile(
   for (
     let pause = firstWait;
     status.state === 'Pending' || status.state === 'Scanning';
-    pause = Math.min(pause * 1.5, longestWait)
+    pause = Math.min(pause * backoffFactor, longestWait)
   ) {
     await wait(pause, signal);
     try {

@@ -1,3 +1,10 @@
+const httpBadRequest = 400;
+const httpUnauthorized = 401;
+const httpForbidden = 403;
+const httpNotFound = 404;
+const httpTooManyRequests = 429;
+const httpServerError = 500;
+
 /**
  * `validation`: 400 with field `errors`; `unauthorized` / `forbidden`: 401 / 403; `business`: any other 4xx, with a
  * translated `detail`; `server`: 5xx or a body that is not Problem Details; `network`: no response.
@@ -76,18 +83,18 @@ export class ApiProblem extends Error {
     body: ProblemDetailsBody | undefined,
     options?: { cause?: unknown; response?: Response | undefined },
   ) {
-    const isServer = status === 0 ? false : status >= 500 || !body;
+    const isServer = status === 0 ? false : status >= httpServerError || !body;
     const fieldErrors = isServer ? {} : fieldErrorsOf(body);
     const kind: ApiProblemKind =
       status === 0
         ? 'network'
         : isServer
           ? 'server'
-          : status === 400 && Object.keys(fieldErrors).length > 0
+          : status === httpBadRequest && Object.keys(fieldErrors).length > 0
             ? 'validation'
-            : status === 401
+            : status === httpUnauthorized
               ? 'unauthorized'
-              : status === 403
+              : status === httpForbidden
                 ? 'forbidden'
                 : 'business';
     const detail = isServer ? undefined : (body?.detail ?? undefined);
@@ -111,7 +118,7 @@ export class ApiProblem extends Error {
       isObject(body) && ('status' in body || 'title' in body || 'errors' in body || 'code' in body);
     return new ApiProblem(
       status,
-      problem ? body : status < 500 && isObject(body) ? {} : undefined,
+      problem ? body : status < httpServerError && isObject(body) ? {} : undefined,
       { response },
     );
   }
@@ -131,11 +138,11 @@ export class ApiProblem extends Error {
 
   /** Over a rate limit (429), of the app or of a gateway before it. */
   get isRateLimited(): boolean {
-    return this.status === 429;
+    return this.status === httpTooManyRequests;
   }
 
   get isNotFound(): boolean {
-    return this.status === 404;
+    return this.status === httpNotFound;
   }
 }
 
