@@ -12,6 +12,7 @@ export * from './assignRoleParams.js';
 export * from './changeOwnPasswordRequest.js';
 export * from './defaultRolePreviewResponse.js';
 export * from './editUserRequest.js';
+export * from './endOwnSessionsParams.js';
 export * from './givenRoleItem.js';
 export * from './headListAssignableUnitsParams.js';
 export * from './headListOwnSessionsParams.js';

@@ -107,6 +107,7 @@ export {
   type ListSearch,
   type UseListSearchOptions,
 } from './use-list-search.js';
+export { usePage } from './use-page.js';
 export {
   appVersionHeader,
   createAppVersionWatch,

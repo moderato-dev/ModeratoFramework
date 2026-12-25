@@ -47,7 +47,7 @@ The tenant is a column (`TenantId`) next to the user, its logins and its roles, 
 - Local accounts, hooks (the app's endpoints, no framework UI yet): register = `UserManager.CreateAsync(user, password)`; password reset = `GeneratePasswordResetTokenAsync` → a link through an `IEmailSender<IdentityModuleUser>` → `ResetPasswordAsync`; roles = `AddClaimAsync(user, new(ClaimTypes.Role, "teller"))`, mapped to permissions by `Moderato:Bff:RolePermissions`. Answer register and reset the same way for known and unknown addresses (no account enumeration). The sign-in pages know no tenant of a local account: create local accounts outside a tenant.
 
 ### Sessions and sign-in history
-Every sign-in of an app user or local account is a row (and sets `LastSignInAt`; an own `ISecurityEventRecorder` does not): time, last request (some minutes exact), scheme, device (user agent), IP address. The user sees and ends the own ones at `/bff/sessions` ([BFF](Moderato.AspNetCore.Bff.md)), an administrator those of a user (below).
+Every sign-in of an app user or local account is a row (and sets `LastSignInAt`; an own `ISecurityEventRecorder` does not): time, last request (some minutes exact), scheme, device (user agent), IP address. The user sees and ends the own ones on the account page (`/account/sessions?isOpen=`, `isCurrent` = this device; `DELETE ?keepCurrent=true` = the other devices) or at `/bff/sessions` ([BFF](Moderato.AspNetCore.Bff.md)), an administrator those of a user (below). Ending sessions is an audit record about the user: who did it, how many.
 
 |Change|Ends at the next request|
 |-|-|

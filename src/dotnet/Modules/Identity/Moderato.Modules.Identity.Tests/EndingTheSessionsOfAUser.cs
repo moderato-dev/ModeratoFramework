@@ -1,8 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.Identity;
+using Moderato.Auditing.Primitives;
 using Moderato.Modules.Identity.Infrastructure;
 
 namespace Moderato.Modules.Identity.Tests;
@@ -171,6 +173,32 @@ public sealed class EndingTheSessionsOfAUser(
             (HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.OK),
             (await second.MeAsync(), await third.MeAsync(), await admin.MeAsync()));
         Assert.All((await admin.SessionsAsync(first.Id)).Items, session => Assert.False(session.IsOpen));
+    }
+
+    [Fact]
+    public async Task Ending_sessions_is_in_the_audit_log_with_who_did_it_and_for_whom()
+    {
+        await using var app = await StartAsync();
+        using var admin = await app.SignInAsync("log-admin", TestTenants.Acme, "admin");
+        using var user = await app.SignInAsync("log-user");
+        using var phone = await app.SignInAsync("log-user");
+
+        using var ended = await admin.EndSessionsAsync(user.Id);
+        using var again = await admin.EndSessionsAsync(user.Id);
+
+        await again.AssertStatusAsync(HttpStatusCode.NoContent);
+        await using var scope = app.InTenant(TestTenants.Acme);
+        var bodies = await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database
+            .SqlQuery<byte[]>(
+                $"SELECT Body AS [Value] FROM [identity].OutboxMessages WHERE Type = 'identity.audit-recorded.v1'")
+            .ToListAsync(Cancel);
+        var record = Assert.Single(
+            bodies.Select(
+                body => JsonSerializer.Deserialize<AuditRecordedIntegrationEvent>(body, JsonSerializerOptions.Web)!),
+            record => record.ScopeKey == "audit.identity.user-sessions-ended"
+                && record.EntityId == user.Id.ToString());
+        Assert.Equal((admin.Id.ToString(), "security"), (record.UserId, record.Category));
+        Assert.Equal("2", record.ScopeParameters["count"].Value);
     }
 
     [Fact]

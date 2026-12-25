@@ -15,6 +15,7 @@ export * from './confirmEmailChangeRequest.js';
 export * from './copyRoleRequest.js';
 export * from './defaultRolePreviewResponse.js';
 export * from './editUserRequest.js';
+export * from './endOwnSessionsParams.js';
 export * from './fileState.js';
 export * from './fileUploadResponse.js';
 export * from './forgotPasswordRequest.js';

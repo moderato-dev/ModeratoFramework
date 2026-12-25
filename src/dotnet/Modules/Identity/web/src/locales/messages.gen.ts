@@ -130,22 +130,14 @@ export interface IdentityMessages {
   'account.logins': NoParameters;
   /** No linked accounts. */
   'account.noLogins': NoParameters;
-  /** Sign-ins */
+  /** Signed in on */
   'account.sessions': NoParameters;
   /** Sign out everywhere */
   'account.signOutEverywhere': NoParameters;
-  /** Signed in */
-  'account.signedInAt': NoParameters;
-  /** Device */
-  'account.device': NoParameters;
-  /** Open */
-  'account.open': NoParameters;
-  /** Ended */
-  'account.ended': NoParameters;
-  /** Sign out */
-  'account.end': NoParameters;
-  /** No sign-ins yet */
-  'account.noSessions': NoParameters;
+  /** Sign out other devices */
+  'account.signOutOthers': NoParameters;
+  /** Ended sign-ins */
+  'account.endedSessions': NoParameters;
   /** Save */
   'save': NoParameters;
   /** Cancel */
@@ -266,6 +258,8 @@ export interface IdentityMessages {
   'sessions.lastSeenAt': NoParameters;
   /** Device */
   'sessions.device': NoParameters;
+  /** This device */
+  'sessions.thisDevice': NoParameters;
   /** IP address */
   'sessions.ipAddress': NoParameters;
   /** Unknown */

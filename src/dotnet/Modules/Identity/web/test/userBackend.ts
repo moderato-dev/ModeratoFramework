@@ -76,6 +76,7 @@ export const openSession: UserSessionItem = {
   signedInAt: '2026-12-24T09:30:00+00:00',
   lastSeenAt: '2026-12-24T10:00:00+00:00',
   isOpen: true,
+  isCurrent: false,
   userAgent:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
   ipAddress: '203.0.113.7',

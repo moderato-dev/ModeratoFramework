@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 type PageOf = Pick<PagedResult<unknown>, 'page' | 'totalPages'>;
 
-/** The page of a list that is not in the URL; it goes to the last page when the shown one no longer exists. */
+/** The page of a list in a card: not in the URL. It goes to the last page when the shown one no longer exists. */
 export function usePage() {
   const [page, setPage] = useState(1);
   /** The data to show; `undefined` while loading or on the way to the last page. */

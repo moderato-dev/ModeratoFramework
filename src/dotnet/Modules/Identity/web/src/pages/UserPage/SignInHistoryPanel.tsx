@@ -4,7 +4,7 @@ import { Pagination, Stack } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { findUserSessions } from '../../queries.js';
 import { userRoute } from '../../routes.js';
-import { SessionsTable } from './SessionsTable.js';
+import { SessionsTable } from '../../components/SessionsTable.js';
 
 export function SignInHistoryPanel({ userId }: { userId: string }) {
   const { t } = useTranslation('identity');
