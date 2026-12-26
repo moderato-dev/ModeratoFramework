@@ -3,8 +3,7 @@
 # counts as passed, so the gate aggregates them: it fails when a job failed or was cancelled, also when the change detection did.
 name: CI
 
-# Actions minutes (Free plan, 2,000/month; #133, estimate in docs/MAINTAINING.md): ready (non-draft) pull requests and on
-# demand only, never on push.
+# Ready (non-draft) pull requests and on demand only, never on push (#133).
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]   # no `edited`: a body edit would rerun every job; after renaming a PR, re-run the "PR title" job by hand
