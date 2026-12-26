@@ -24,7 +24,7 @@ public sealed class CheckingTheWorkerDatabase
     [Fact]
     public async Task The_worker_registers_the_database_check_as_a_ready_check()
     {
-        using var host = Program.CreateBuilder([
+        using var host = ModeratoApp.Worker.Program.CreateBuilder([
             "--Worker:HealthPort=0",
             "--ConnectionStrings:Default=Server=127.0.0.1,1;Database=none;Connect Timeout=2;Encrypt=false",
         ]).Build();
