@@ -60,6 +60,8 @@ export interface AccountMessages {
   'rule.symbol': NoParameters;
   /** Choose another password than the one you were given. */
   'rule.unchanged': NoParameters;
+  /** This password is known from a data leak. Choose another one. */
+  'rule.breached': NoParameters;
   /** Forgot your password? */
   'forgotPassword.link': NoParameters;
   /** Forgot your password? */
