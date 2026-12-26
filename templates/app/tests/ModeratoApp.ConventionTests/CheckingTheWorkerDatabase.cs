@@ -19,7 +19,8 @@ public sealed class CheckingTheWorkerDatabase
             [ConfigurationPath.Combine(Section, "Default")] = Unreachable,
         }).Build();
 
-        var result = await new WorkerDatabaseCheck(configuration).CheckHealthAsync(new HealthCheckContext());
+        var result = await new WorkerDatabaseCheck(configuration).CheckHealthAsync(
+            new HealthCheckContext(), TestContext.Current.CancellationToken);
 
         Assert.Equal(HealthStatus.Unhealthy, result.Status);
     }
@@ -33,7 +34,9 @@ public sealed class CheckingTheWorkerDatabase
         ]).Build();
 
         var report = await host.Services.GetRequiredService<HealthCheckService>()
-            .CheckHealthAsync(registration => registration.Tags.Contains(ModeratoHealth.ReadyTag));
+            .CheckHealthAsync(
+                registration => registration.Tags.Contains(ModeratoHealth.ReadyTag),
+                TestContext.Current.CancellationToken);
 
         Assert.Equal(HealthStatus.Unhealthy, report.Status);
     }

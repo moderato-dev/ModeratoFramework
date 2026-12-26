@@ -209,7 +209,7 @@
                     }
                   ],
                   "type": "object",
-                  "additionalProperties": { },
+                  "additionalProperties": {},
                   "description": "The typed parameters by placeholder name."
                 },
                 "detail": {
