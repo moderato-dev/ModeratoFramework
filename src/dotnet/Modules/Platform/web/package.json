@@ -2,7 +2,7 @@
   "name": "@moderato-dev/module-platform",
   "version": "0.0.0-dev",
   "description": "Screens of the platform module for platform administrators: the dead letters of messages and jobs.",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "sideEffects": false,
   "exports": {

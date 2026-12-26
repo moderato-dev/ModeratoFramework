@@ -5,6 +5,8 @@
   <PropertyGroup>
     <Description>dotnet new templates for a Moderato app, module and feature, derived from the compiled Banking reference.</Description>
     <PackageType>Template</PackageType>
+    <!-- The code goes into the app of its maker, without conditions (ADR-0013). -->
+    <PackageLicenseExpression>MIT-0</PackageLicenseExpression>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NoDefaultExcludes>true</NoDefaultExcludes>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>

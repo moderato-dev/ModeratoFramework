@@ -56,3 +56,8 @@ claude plugin install moderato@moderato     # bundle: all plugins
 claude --plugin-dir ./claude/plugins        # local development
 ```
 New projects enable them via `templates/project/.claude/settings.json`.
+
+## Licence
+- Moderato is free to use, also for closed commercial apps: [FSL-1.1-ALv2](LICENSE). Not allowed: offering it, or something much like it, as a competing product. Each version becomes Apache 2.0 after two years.
+- An app you build with Moderato is yours. The code that the templates, generators and skill examples put in it has no conditions: [MIT-0](templates/LICENSE).
+- [Contributing](CONTRIBUTING.md) · [Report a security problem](SECURITY.md)

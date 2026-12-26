@@ -2,7 +2,7 @@
   "name": "@moderato-dev/generators",
   "version": "0.0.0-dev",
   "description": "turbo gen generators: `moderato-feature` scaffolds a feature package (routes, queries from the app's API client, locales, tests).",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "files": [
     "dist",

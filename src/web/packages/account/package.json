@@ -2,7 +2,7 @@
   "name": "@moderato-dev/account",
   "version": "0.0.0-dev",
   "description": "The sign-in pages at /account: their own small bundle, next to the app (ADR-0069).",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "sideEffects": false,
   "files": [

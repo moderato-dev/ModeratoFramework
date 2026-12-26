@@ -2,7 +2,7 @@
   "name": "@moderato-dev/ui-tailwind",
   "version": "0.0.0-dev",
   "description": "Reference UI adapter: implements every @moderato-dev/ui-contracts component with native HTML and React Aria; BEM + CSS modules on Tailwind v4 tokens.",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "sideEffects": [
     "**/*.css"
