@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moderato.Context;
+using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs.InMemory;
 
@@ -7,7 +9,9 @@ namespace Moderato.Jobs.InMemory;
 /// Pending jobs, dead jobs and recurring state live in this process only and are lost on restart. For tests ("flow
 /// tests" without infrastructure, with <c>FakeTimeProvider</c>) and local runs; never for production.
 /// </summary>
-public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
+public sealed class InMemoryJobs : IJobBackend,
+    IRecurringJobBackend,
+    IDeadJobs
 {
     private readonly Lock _gate = new();
     private readonly TimeProvider _time;
@@ -157,6 +161,68 @@ public sealed class InMemoryJobs : IJobBackend, IRecurringJobBackend
             }
 
             return Task.FromResult(id);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<DeadJobEntry>> ListAsync(int take, CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(take, 1);
+        lock (_gate)
+        {
+            return Task.FromResult<IReadOnlyList<DeadJobEntry>>(
+                [
+                    .. _dead
+                        .OrderBy(job => job.DiedAt)
+                        .Take(take)
+                        .Select(
+                            job => new DeadJobEntry(
+                                job.Id,
+                                job.Name,
+                                job.DiedAt,
+                                job.Error,
+                                job.Attempts,
+                                job.Name.Split('.', 2)[0],
+                                job.Envelope.Context.GetValueOrDefault(ContextHeaders.TenantId)))
+                ]);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<DeadJobContent?> GetContentAsync(string id, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            return Task.FromResult(
+                _dead.Find(job => job.Id == id) is { } dead ? new DeadJobContent(id, dead.Envelope.ArgsJson) : null);
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The job is queued again with its stored context, so it runs in its own tenant.</remarks>
+    public Task<bool> ReplayAsync(string id, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            if (_dead.Find(job => job.Id == id) is not { } dead)
+            {
+                return Task.FromResult(false);
+            }
+
+            _dead.Remove(dead);
+            var sequence = ++_lastId;
+            var newId = $"job-{sequence}";
+            _pending[newId] = new PendingJob(newId, dead.Envelope, _time.GetUtcNow(), null, sequence);
+            return Task.FromResult(true);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> DiscardAsync(string id, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            return Task.FromResult(_dead.RemoveAll(job => job.Id == id) > 0);
         }
     }
 

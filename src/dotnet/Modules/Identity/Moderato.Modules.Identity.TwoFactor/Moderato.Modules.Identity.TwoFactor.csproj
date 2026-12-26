@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: a second step at the sign-in of local accounts with an authenticator app, and the ways back after a lost phone.</Description>
+  </PropertyGroup>
+  <!-- Opt-in security feature of the identity module (ID-D10, ADR-0063): not referenced means not wired. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="Moderato:OpensDoor" Value="identity.AddTwoFactor(...)" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Moderato.Modules.Identity/Moderato.Modules.Identity.csproj" />
+    <ProjectReference Include="../../../Moderato.Mail.Templates/Moderato.Mail.Templates.csproj" />
+    <ProjectReference Include="../../../Moderato.Mail.Messaging/Moderato.Mail.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.ServiceDefaults/Moderato.ServiceDefaults.csproj" />
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.Passkeys.Tests" />
+    <InternalsVisibleTo Include="Moderato.Modules.Identity.TwoFactor.Tests" />
+  </ItemGroup>
+</Project>

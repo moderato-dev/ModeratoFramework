@@ -74,6 +74,14 @@ public sealed record UserListItem
     /// <example>Ada Lovelace</example>
     public required string DisplayName { get; init; }
 
+    /// <summary>The email address: two users can have one name.</summary>
+    /// <example>ada@example.com</example>
+    public string? Email { get; init; }
+
+    /// <summary>The user name: the last name to show when there is no display name or email address.</summary>
+    /// <example>ada</example>
+    public string? UserName { get; init; }
+
     /// <summary>Whether the user can sign in.</summary>
     /// <example>true</example>
     public required bool IsEnabled { get; init; }
@@ -105,6 +113,24 @@ public sealed record UserAccessResponse
     /// <summary>Whether the caller may give local accounts a one-time password.</summary>
     /// <example>true</example>
     public required bool CanSetOneTimePassword { get; init; }
+
+    /// <summary>Whether the caller may invite people, to the tenant or to a unit; false in an app without
+    /// invitations.</summary>
+    /// <example>true</example>
+    public required bool CanInvite { get; init; }
+
+    /// <summary>Whether the caller may reset the second step of local accounts; false in an app without that way
+    /// back.</summary>
+    /// <example>true</example>
+    public required bool CanResetTwoFactor { get; init; }
+
+    /// <summary>Whether the caller may take logins from users; false in an app without <c>AddLoginLinks</c>.</summary>
+    /// <example>true</example>
+    public required bool CanRemoveLogins { get; init; }
+
+    /// <summary>Whether the caller may make one user of two; false in an app that does not allow it.</summary>
+    /// <example>true</example>
+    public required bool CanMerge { get; init; }
 
     /// <summary>Whether the caller may see the roles and permissions of users.</summary>
     /// <example>true</example>

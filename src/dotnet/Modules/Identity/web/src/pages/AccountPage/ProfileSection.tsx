@@ -6,6 +6,7 @@ import {
   bindField,
   canSave,
   schemaValidation,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import {
   Alert,
@@ -26,6 +27,7 @@ import { useSaveProfile, type ProfileValues } from './useSaveProfile.js';
 export function ProfileSection({ account }: { account: OwnAccountResponse }) {
   const { t } = useTranslation('identity');
   const save = useSaveProfile(account);
+  const serverErrors = useFieldErrors(save.error);
   const form = useForm({
     defaultValues: {
       name: account.name,
@@ -71,7 +73,7 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
                   maxLength={nameLength}
                   isReadOnly={account.isNameReadOnly}
                   description={account.isNameReadOnly ? t('account.fromProvider') : undefined}
-                  {...bindField<string>(field, save.error)}
+                  {...bindField<string>(field, serverErrors)}
                 />
               )}
             </form.Field>
@@ -94,7 +96,7 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
                     value,
                     label: languageName(value),
                   }))}
-                  {...bindField<string | null>(field, save.error)}
+                  {...bindField<string | null>(field, serverErrors)}
                 />
               )}
             </form.Field>
@@ -103,13 +105,15 @@ export function ProfileSection({ account }: { account: OwnAccountResponse }) {
                 <TextField
                   label={t('account.timeZone')}
                   placeholder="Europe/Brussels"
-                  {...bindField<string>(field, save.error)}
+                  {...bindField<string>(field, serverErrors)}
                 />
               )}
             </form.Field>
             {account.fields.map((custom) => (
               <form.Field key={custom.key} name={`fields.${custom.key}`}>
-                {(field) => <CustomField custom={custom} field={field} problem={save.error} />}
+                {(field) => (
+                  <CustomField custom={custom} field={field} serverErrors={serverErrors} />
+                )}
               </form.Field>
             ))}
             <Button type="submit" testId="profile-save" isDisabled={!canSave(form)}>

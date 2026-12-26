@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Moderato.Modules.Identity.Application;
 using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
 
@@ -38,7 +39,31 @@ internal sealed class IdentityAppUserStore(
         return user is null ? null : await ToAppUserAsync(user, ct);
     }
 
+    public async ValueTask<IReadOnlyList<AppUserEmail>> FindByEmailAsync(string email, CancellationToken ct)
+    {
+        var normalized = email.ToUpperInvariant();
+        var rows = await db.Users.AsNoTracking()
+            .Where(user => user.NormalizedEmail == normalized && user.MergedIntoId == null)
+            .ToListAsync(ct);
+        var users = new List<AppUserEmail>();
+        foreach (var row in rows)
+        {
+            // A new login would go around the second step: only its owner adds one, from the account page.
+            var canLink = row.EmailConfirmed && !row.TwoFactorEnabled;
+            users.Add(new AppUserEmail(await ToAppUserAsync(row, ct), canLink));
+        }
+
+        return users;
+    }
+
     public async ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct)
+    {
+        Add(db, user, login);
+        return await TrySaveAsync(ct);
+    }
+
+    // The caller saves.
+    public static void Add(IdentityModuleDbContext db, AppUser user, UserLoginInfo login)
     {
         // Identity wants a unique user name; without a password nobody can sign in with it.
         var name = user.Id.ToString();
@@ -53,7 +78,6 @@ internal sealed class IdentityAppUserStore(
         db.Users.Add(row);
         db.UserLogins.Add(ToRow(user.Id, login));
         db.AppUserRoles.AddRange(user.Roles.Select(role => ToRow(user.Id, role)));
-        return await TrySaveAsync(ct);
     }
 
     public async ValueTask UpdateAsync(AppUser user, CancellationToken ct)
@@ -69,6 +93,19 @@ internal sealed class IdentityAppUserStore(
 
     public ValueTask SetRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct) =>
         ChangeAsync(user, roles, _ => { }, ct);
+
+    public async ValueTask RefreshRolesAsync(AppUserId user, IReadOnlyList<string> roles, CancellationToken ct)
+    {
+        db.IsRoleRefresh = true;
+        try
+        {
+            await SetRolesAsync(user, roles, ct);
+        }
+        finally
+        {
+            db.IsRoleRefresh = false;
+        }
+    }
 
     public ValueTask KeepProviderProfileAsync(AppUserId user, ProviderProfile profile, CancellationToken ct) =>
         ChangeAsync(user, roles: null, row =>
@@ -87,6 +124,7 @@ internal sealed class IdentityAppUserStore(
                 row.IsEmailFromProvider = true;
             }
         }, ct);
+
     // Not a change of the user: no audit record, no new concurrency stamp.
     public async ValueTask MarkRolesSyncedAsync(AppUserId user, CancellationToken ct)
     {
@@ -102,7 +140,13 @@ internal sealed class IdentityAppUserStore(
         if (await OwnerAsync(login, ct) is { } owner)
             return owner == user.Value;
 
+        if (await db.Users.AsNoTracking().SingleOrDefaultAsync(
+            row => row.Id == user.Value && row.MergedIntoId == null,
+            ct) is not { } row)
+            return false;
+
         db.UserLogins.Add(ToRow(user, login));
+        await services.StageLoginNoticeAsync(row, login);
         return await TrySaveAsync(ct) || await OwnerAsync(login, ct) == user.Value;
     }
 
@@ -184,23 +228,25 @@ internal sealed class IdentityAppUserStore(
         }
     }
 
-    private static bool IsDuplicate(DbUpdateException exception) =>
+    public static bool IsDuplicate(DbUpdateException exception) =>
         exception.InnerException is SqlException { Number: 2601 or 2627 };
 
     private async Task<AppUser> ToAppUserAsync(IdentityModuleUser user, CancellationToken ct)
     {
         var roles = await db.AppUserRoles.AsNoTracking()
-            .Where(role => role.UserId == user.Id && role.UnitId == null)
-            .Select(role => role.Role)
+            .Where(role => role.UserId == user.Id)
+            .Select(role => new { role.Role, IsOnUnit = role.UnitId != null })
+            .Distinct()
             .ToListAsync(ct);
         return new AppUser(AppUserId.From(user.Id), user.DisplayName)
         {
             IsEnabled = user.IsEnabled,
-            Roles = [.. roles.Order(StringComparer.Ordinal)],
+            Roles = [.. roles.Where(role => !role.IsOnUnit).Select(role => role.Role).Order(StringComparer.Ordinal)],
+            UnitRoles = [.. roles.Where(role => role.IsOnUnit).Select(role => role.Role).Order(StringComparer.Ordinal)],
         };
     }
 
-    private static IdentityUserLogin<Guid> ToRow(AppUserId user, UserLoginInfo login) => new()
+    public static IdentityUserLogin<Guid> ToRow(AppUserId user, UserLoginInfo login) => new()
     {
         UserId = user.Value,
         LoginProvider = login.LoginProvider,

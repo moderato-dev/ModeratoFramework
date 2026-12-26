@@ -20,6 +20,14 @@ export interface UserAccessResponse {
   canEdit: boolean;
   /** Whether the caller may give local accounts a one-time password. */
   canSetOneTimePassword: boolean;
+  /** Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations. */
+  canInvite: boolean;
+  /** Whether the caller may reset the second step of local accounts; false in an app without that way back. */
+  canResetTwoFactor: boolean;
+  /** Whether the caller may take logins from users; false in an app without `AddLoginLinks`. */
+  canRemoveLogins: boolean;
+  /** Whether the caller may make one user of two; false in an app that does not allow it. */
+  canMerge: boolean;
   /** Whether the caller may see the roles and permissions of users. */
   canReadRoles: boolean;
   /** Whether the caller may see the sessions and sign-in history of users. */

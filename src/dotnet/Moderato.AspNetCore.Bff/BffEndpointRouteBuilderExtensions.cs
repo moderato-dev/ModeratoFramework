@@ -18,7 +18,8 @@ namespace Moderato.AspNetCore.Bff;
 
 /// <summary>
 /// Maps <c>/bff/login</c>, <c>/bff/logout</c>, <c>/bff/user</c>, <c>/bff/schemes</c>, <c>/bff/signed-in</c>,
-/// <c>/bff/sign-in</c> (the steps of the sign-in page) and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
+/// <c>/bff/sign-in</c> (the steps of the sign-in page), <c>/bff/backchannel-logout</c>,
+/// <c>/bff/frontchannel-logout</c> and, with <see cref="IUserSessions"/>, <c>/bff/sessions</c>.
 /// </summary>
 public static class BffEndpointRouteBuilderExtensions
 {
@@ -41,9 +42,13 @@ public static class BffEndpointRouteBuilderExtensions
         var known = app.ServiceProvider.GetRequiredService<IServiceProviderIsService>();
         SignInFlowEndpoints.Map(
             group,
-            hasLocalAccounts: known.IsService(typeof(LocalSignIn)));
+            hasLocalAccounts: known.IsService(typeof(LocalSignIn)),
+            hasPasskeys: known.IsService(typeof(IPasskeySignIn)));
+        ProviderLogoutEndpoints.Map(group);
         if (known.IsService(typeof(IUserSessions)))
             UserSessionEndpoints.Map(group);
+        foreach (var endpoints in app.ServiceProvider.GetServices<IBffEndpoints>())
+            endpoints.Map(group);
         return group;
     }
 
@@ -99,9 +104,9 @@ public static class BffEndpointRouteBuilderExtensions
                 "The URL or a header names another tenant than the tenant parameter.");
 
         var requested = named ?? (SessionTenants.IsMultiTenant(context) ? tenant : null);
-        if (ScreenLock.IsUnlock(target))
+        if (ScreenLock.IsUnlock(target) || StepUp.Of(target) is not null)
             requested ??= SessionTenants.IsMultiTenant(context) ? SessionTenants.TenantOf(context, context.User) : null;
-        else if (await IsSignedInToAsync(context, store, requested))
+        else if (!InvitationSignIn.IsKept(context, bff.Value) && await IsSignedInToAsync(context, store, requested))
             return TypedResults.LocalRedirect(
                 await SessionTenants.UrlInTenantAsync(
                     context,
@@ -134,11 +139,14 @@ public static class BffEndpointRouteBuilderExtensions
         }
 
         ReturnToTheRegisteredUrl(context);
-        return TypedResults.Challenge(SignInState(context, requested, target), [signInScheme]);
+        var state = SignInState(context, requested, target);
+        if (signInScheme == BffDefaults.OpenIdConnectScheme)
+            InvitationSignIn.MoveTo(state, context, bff.Value);
+        return TypedResults.Challenge(state, [signInScheme]);
     }
 
     // One redirect URI at the identity provider for every tenant path: /bff/signin-oidc, not /t/acme/bff/signin-oidc.
-    private static void ReturnToTheRegisteredUrl(HttpContext context)
+    internal static void ReturnToTheRegisteredUrl(HttpContext context)
     {
         if (context.Features.Get<TenantPathFeature>() is { } path
             && context.Features.Get<IAuthenticationFeature>() is { } authentication)
@@ -162,7 +170,7 @@ public static class BffEndpointRouteBuilderExtensions
         return true;
     }
 
-    private static AuthenticationProperties SignInState(HttpContext context, TenantId? requested, string target)
+    internal static AuthenticationProperties SignInState(HttpContext context, TenantId? requested, string target)
     {
         var state = new AuthenticationProperties { RedirectUri = target };
         if (requested is { } tenant)
@@ -173,7 +181,7 @@ public static class BffEndpointRouteBuilderExtensions
             state.Items[BffTicketStore.KeyItem] = browser.Key;
         }
 
-        return ScreenLock.Mark(state, target);
+        return StepUp.Mark(ScreenLock.Mark(state, target), target);
     }
 
     private static async Task<IResult> Schemes(

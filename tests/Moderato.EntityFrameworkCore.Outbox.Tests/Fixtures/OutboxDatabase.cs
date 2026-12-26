@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Messaging;
+using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.Contract;
 using Moderato.Testing.Integration;
 
@@ -36,7 +37,7 @@ public sealed class CountingOutboxSignal : IOutboxSignal
 /// DI for the orders module with only the EF Core stores registered: every <c>OpenStore</c> is a new scope (a new
 /// DbContext), like a request or a relay pass.
 /// </summary>
-public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
+public sealed class OrdersStores : IDeadLettersFixture, IInboxStoreFixture
 {
     public const string Module = "orders";
 
@@ -58,6 +59,14 @@ public sealed class OrdersStores : IOutboxStoreFixture, IInboxStoreFixture
     public IOutboxSignal Signal { get; }
 
     public IOutboxStore OpenStore() => Open<IOutboxStore>();
+
+    public IDeadLetters OpenDeadLetters()
+    {
+        var scope = _services.CreateAsyncScope();
+        var letters = scope.ServiceProvider.GetServices<IDeadLetters>().Single();
+        _scopes[letters] = scope;
+        return letters;
+    }
 
     IInboxStore IInboxStoreFixture.OpenStore() => Open<IInboxStore>();
 

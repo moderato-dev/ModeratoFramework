@@ -7,8 +7,12 @@ import {
   type UserListItem,
 } from '../api/generated/identity/index.js';
 import { getUserAccess } from '../queries.js';
+import { userLabel } from './userLabel.js';
 
-export type SwitchableUser = Pick<UserListItem, 'appUserId' | 'displayName' | 'isEnabled'>;
+export type SwitchableUser = Pick<
+  UserListItem,
+  'appUserId' | 'displayName' | 'email' | 'userName' | 'isEnabled'
+>;
 
 interface SwitchUsers {
   users: readonly SwitchableUser[];
@@ -44,7 +48,7 @@ export function useSwitchUsers(onDone?: () => void): SwitchUsersState {
     { invalidates: [identityQueries.all()], ...(onDone ? { onSuccess: onDone } : {}) },
   );
   const nameOf = (id: string) =>
-    change.variables?.users.find((user) => user.appUserId === id)?.displayName ?? id;
+    userLabel(change.variables?.users.find((user) => user.appUserId === id) ?? {}) || id;
 
   return {
     canBlock: access?.canDisable === true,

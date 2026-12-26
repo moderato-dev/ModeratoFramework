@@ -76,6 +76,27 @@ public sealed class CreateHallOverHttp(
     }
 
     [Fact]
+    public async Task A_zone_name_used_twice_names_the_row_to_correct()
+    {
+        using var manager = api.Manager();
+        var zones = new List<ZoneLayout>
+        {
+            new() { Name = "Stalls", Rows = [new() { Label = "A", Seats = ["A1"] }] },
+            new() { Name = "stalls", Rows = [new() { Label = "B", Seats = ["B1"] }] },
+        };
+
+        using var response = await manager.PostWithKeyAsync(
+            Route,
+            new CreateHallRequest { Name = "Twice", Zones = zones });
+
+        var problem = await response.AssertProblemAsync(HttpStatusCode.UnprocessableEntity, "halls.layout-invalid");
+        Assert.Contains(
+            "\"field\":\"Zones[1].Name\"",
+            problem.Extensions["fieldErrors"]?.ToString(),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_same_create_sent_twice_with_one_idempotency_key_creates_one_hall()
     {
         using var manager = api.Manager();

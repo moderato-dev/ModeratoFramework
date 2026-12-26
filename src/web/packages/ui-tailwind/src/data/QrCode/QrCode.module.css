@@ -1,0 +1,7 @@
+@reference '../../styles/theme.css';
+
+.qr-code {
+  @apply w-sm max-w-full;
+
+  shape-rendering: crispEdges;
+}

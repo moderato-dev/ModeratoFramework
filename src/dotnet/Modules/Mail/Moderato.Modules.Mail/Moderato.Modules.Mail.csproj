@@ -12,6 +12,7 @@
     <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
     <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
     <!-- The send job and the clean-up job. -->
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
     <ProjectReference Include="../../../Moderato.Jobs/Moderato.Jobs.csproj" />
     <!-- IModuleWithEndpoints, permissions. -->
     <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />

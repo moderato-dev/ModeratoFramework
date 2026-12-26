@@ -33,6 +33,13 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
 
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
 
+    public DbSet<SecondStepRow> SecondSteps => Set<SecondStepRow>();
+
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+
+    // The roles of now, not a decision about the user: their sessions follow them.
+    internal bool IsRoleRefresh { get; set; }
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var joining = Joining();
@@ -127,6 +134,15 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             session.HasIndex(s => s.SignedInAt);
             session.HasOne<IdentityModuleUser>().WithMany().HasForeignKey(s => s.UserId);
         });
+        builder.Entity<SecondStepRow>(step =>
+        {
+            step.ToTable(IdentityModuleTables.SecondStepsTableName);
+            step.HasKey(s => s.UserId);
+            step.Property(s => s.UserId).ValueGeneratedNever();
+            step.Property(s => s.AuthenticatorKey).HasColumnType(Unbounded);
+            step.Property(s => s.RecoveryCodeHashes).HasColumnType(Unbounded);
+            step.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<SecondStepRow>(s => s.UserId);
+        });
         builder.Entity<UserProfile>(profile =>
         {
             profile.ToTable(IdentityModuleTables.UserProfilesTableName);
@@ -138,6 +154,19 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             profile.Ignore(p => p.Fields);
             profile.HasOne<IdentityModuleUser>().WithOne().HasForeignKey<UserProfile>(p => p.UserId);
             profile.HasVersion();
+        });
+        builder.Entity<Invitation>(invitation =>
+        {
+            invitation.ToTable(IdentityModuleTables.InvitationsTableName);
+            invitation.Property(i => i.Id).ValueGeneratedNever();
+            invitation.Property(i => i.TokenHash)
+                .HasMaxLength(64)
+                .UseCollation(IdentityModuleTables.KeyCollation)
+                .IsConcurrencyToken();
+            invitation.Property(i => i.RoleList).HasColumnType(Unbounded);
+            invitation.Ignore(i => i.Roles);
+            invitation.HasIndex(i => i.TokenHash).IsUnique();
+            invitation.HasIndex(i => i.Email, IdentityModuleTables.InvitationEmailIndex).IsUnique();
         });
         builder.Entity<Role>(role =>
         {
@@ -164,7 +193,7 @@ internal class IdentityModuleDbContext : IdentityUserContext<IdentityModuleUser,
             .Where(entry => entry.State is EntityState.Added or EntityState.Deleted)
             .Select(entry => entry.Entity switch
             {
-                AppUserRoleRow role when !isRoleItself => role.UserId,
+                AppUserRoleRow role when !isRoleItself && !IsRoleRefresh => role.UserId,
                 IdentityUserClaim<Guid> { ClaimType: ClaimTypes.Role } claim => claim.UserId,
                 _ => (Guid?)null,
             })

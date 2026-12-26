@@ -62,7 +62,13 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.TryAddSingleton(TimeProvider.System);
         services.AddStronglyTypedValues(IdentityStronglyTypedValues.Catalog);
         if (settings.HasAdministration)
-            services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null));
+            services.AddSingleton(new UserAdministration(CanManageRoles: settings.Roles is not null)
+            {
+                CanInvite = settings.Features.Any(feature => feature.CanInvite),
+                CanResetTwoFactor = settings.Features.Any(feature => feature.CanResetTwoFactor),
+                CanRemoveLogins = settings.Features.Any(feature => feature.CanChangeLogins),
+                CanMerge = settings.Features.Any(feature => feature.CanMerge),
+            });
 
         services.AddSingleton(settings.Roles?.Settings ?? new ManagedRoles());
         services.AddSingleton(provider => new StoredRolesCache(provider.GetRequiredService<TimeProvider>()));
@@ -85,6 +91,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         }
 
         services.AddScoped<RoleCatalog>();
+        services.AddScoped<ManageSignInRequirements>();
         services.AddScoped<UserReach>();
         services.AddScoped<UserGuard>();
         services.AddScoped<ReadUsers>();
@@ -92,6 +99,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         services.AddScoped<ReadUserPermissions>();
         services.AddScoped<RoleChoices>();
         services.AddScoped<IOneTimePasswords, OneTimePasswords>();
+        services.AddScoped<OwnPasswordCheck>();
         services.AddScoped<EditUser>();
         services.AddScoped<ManageUsers>();
         services.AddScoped<IUserSessionReadStore, UserSessionReadStore>();
@@ -123,13 +131,20 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
                 .ExcludeValue("language")
                 .ExcludeValue("timeZone")
                 .ExcludeValue("fieldValues"))
+            .Entity("invitation", AuditLevel.Full, invitation => invitation
+                .ExcludeValue("email")
+                .Ignore("tokenHash"))
             .Entity("named-tenant-admin", AuditLevel.Full, named => named.ExcludeValue("email")));
         services.AddPermissions(IdentityPermissions.All);
         if (settings.AccountPage is { } page)
         {
             AddAccountPage(
                 services,
-                page.Build() with { CanChangeEmail = settings.Features.Any(feature => feature.CanChangeEmail) });
+                page.Build() with
+                {
+                    CanChangeEmail = settings.Features.Any(feature => feature.CanChangeEmail),
+                    CanChangeLogins = settings.Features.Any(feature => feature.CanChangeLogins),
+                });
         }
 
 
@@ -172,6 +187,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         if (app.ServiceProvider.GetService<UserAdministration>() is null)
             return;
 
+        if (app.ServiceProvider.GetService<SignInRequirements>() is { CanTenantsRequireMore: true })
+            app.Map<SignInRequirementEndpoints>();
         app.Map<SearchUsersEndpoint>()
             .Map<GetUserAccessEndpoint>()
             .Map<GetUserEndpoint>()
@@ -219,7 +236,11 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         .Entity<AppUserRoleRow>("role-assignment", row => row.UserId)
         .Entity<IdentityModuleUser>("user", user => user.Id)
         .Entity<UserProfile>("user-profile", profile => profile.UserId)
-        .Entity<NamedTenantAdmin>("named-tenant-admin", named => named.Id);
+        .Entity<NamedTenantAdmin>("named-tenant-admin", named => named.Id)
+        .Entity<Invitation>(
+            "invitation",
+            invitation => invitation.Id,
+            invitation => invitation.Field(nameof(Invitation.RoleList), "roles"));
 
     private static void MapAccountPage(IEndpointRouteBuilder app, AccountPage page)
     {

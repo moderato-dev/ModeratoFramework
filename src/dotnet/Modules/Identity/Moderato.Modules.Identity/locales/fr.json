@@ -5,6 +5,13 @@
   "audit.security.sessions-ended": "{count, plural, one {# session personnelle terminée} other {# sessions personnelles terminées}}",
   "audit.security.sign-in-failed": "Échec de la connexion : {reason}",
   "audit.security.password-changed": "Mot de passe modifié",
+  "audit.security.two-factor-turned-on": "Deuxième étape activée",
+  "audit.security.two-factor-turned-off": "Deuxième étape désactivée",
+  "audit.security.two-factor-reset": "La deuxième étape a été réinitialisée : {way}",
+  "audit.security.recovery-codes-created": "Nouveaux codes de récupération créés",
+  "audit.security.recovery-code-used": "Code de récupération utilisé ; il en reste {left}",
+  "audit.security.passkey-added": "Clé d’accès ajoutée",
+  "audit.security.passkey-removed": "Clé d’accès supprimée",
   "audit.security.roles-changed": "Rôles modifiés ; ajoutés : {added} ; retirés : {removed}",
   "audit.security.key-created": "Clé créée",
   "audit.security.key-revoked": "Clé révoquée",
@@ -43,5 +50,13 @@
   "identity.profile-read-only": "Le profil de cet utilisateur appartient au fournisseur d'identité. Modifiez-le là-bas.",
   "identity.no-local-account": "Cet utilisateur se connecte avec un fournisseur d'identité et n'a pas de mot de passe ici.",
   "identity.own-password": "Vous ne pouvez pas donner un mot de passe à usage unique à votre propre compte. Modifiez plutôt votre mot de passe.",
-  "identity.roles-external": "Les rôles viennent de l'extérieur de cette application, par exemple du fournisseur d'identité. Modifiez-les là-bas."
+  "identity.roles-external": "Les rôles viennent de l'extérieur de cette application, par exemple du fournisseur d'identité. Modifiez-les là-bas.",
+  "identity.login-not-found": "Cette méthode de connexion n’existe plus.",
+  "identity.last-login": "C’est la dernière méthode de connexion. Ajoutez-en d’abord une autre.",
+  "identity.merge-with-itself": "Choisissez un autre utilisateur.",
+  "identity.merge-own-account": "Vous ne pouvez pas fusionner votre propre compte ici. Ajoutez la connexion sur la page de votre compte.",
+  "identity.merge-blocked-user": "L’un des deux utilisateurs est bloqué. Débloquez-le d’abord.",
+  "identity.merge-local-account": "L’autre utilisateur a un mot de passe de cette application, qui ne peut pas être transféré. Fusionnez dans l’autre sens.",
+  "identity.roles-unknown": "L'application n'a pas ce rôle.",
+  "identity.sign-in-requirement-fixed": "L'application demande toujours une deuxième étape pour ce rôle. Vous pouvez la demander pour plus de rôles, pas pour moins."
 }

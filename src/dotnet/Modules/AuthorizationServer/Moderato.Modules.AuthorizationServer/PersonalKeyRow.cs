@@ -1,6 +1,9 @@
+using Moderato.Units.Primitives;
+
 namespace Moderato.Modules.AuthorizationServer;
 
-// One personal key. Only the hash of the secret is kept. Tenants and Groups: names separated by spaces.
+// One personal key. Only the hash of the secret is kept.
+// Tenants, Units and Groups: names (unit IDs in form D) separated by spaces.
 internal sealed class PersonalKeyRow
 {
     public const int NameMaxLength = 100;
@@ -25,6 +28,8 @@ internal sealed class PersonalKeyRow
 
     public string Tenants { get; set; } = "";
 
+    public string Units { get; set; } = "";
+
     public byte[] SecretHash { get; set; } = [];
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -37,6 +42,10 @@ internal sealed class PersonalKeyRow
     public DateTimeOffset? LastUsedAt { get; set; }
 
     public string[] GroupNames => Groups.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    public UnitId[] UnitIds =>
+        [.. Units.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(unit => UnitId.From(Guid.ParseExact(unit, "D")))];
 
     public string[] TenantIds => Tenants.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 }

@@ -1,0 +1,4 @@
+{
+  "platform.dead-letter-not-found": "Deze dead letter bestaat niet meer: hij is al opnieuw aangeboden of verwijderd.",
+  "@platform.dead-letter-not-found": { "description": "DeadLetterNotFoundError." }
+}

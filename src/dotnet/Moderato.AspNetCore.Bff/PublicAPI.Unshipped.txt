@@ -1,4 +1,12 @@
 #nullable enable
+const Moderato.AspNetCore.Bff.BffDefaults.RoleClaimType = "bff_role" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.StepUpPath = "/bff/signed-in?step-up=" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.OtherSignInRequired = "bff.other-sign-in-required" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.RecentSignInRequired = "bff.recent-sign-in-required" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SecondStepRequired = "bff.second-step-required" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInInAppRequired = "bff.sign-in-in-app-required" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.SignInNotReported = "bff.sign-in-not-reported" -> string!
+const Moderato.AspNetCore.Bff.SignInRequirementSettings.Section = "Moderato:Bff:SignInRequirements" -> string!
 Moderato.AspNetCore.Bff.BffApplicationBuilderExtensions
 Moderato.AspNetCore.Bff.BffCsrfHeaderMetadata
 Moderato.AspNetCore.Bff.BffDefaults
@@ -35,6 +43,7 @@ Moderato.AspNetCore.Bff.BffOptions.LocalSignInRateLimit.get -> Moderato.AspNetCo
 Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.get -> string!
 Moderato.AspNetCore.Bff.BffOptions.RoleClaimType.set -> void
 Moderato.AspNetCore.Bff.BffOptions.RolePermissions.get -> System.Collections.Generic.IDictionary<string!, System.Collections.Generic.IList<string!>!>!
+Moderato.AspNetCore.Bff.BffOptions.SecondStepAcrValues.get -> System.Collections.Generic.IList<string!>!
 Moderato.AspNetCore.Bff.BffOptions.TenantClaimType.get -> string!
 Moderato.AspNetCore.Bff.BffOptions.TenantClaimType.set -> void
 Moderato.AspNetCore.Bff.BffPermissions
@@ -133,6 +142,15 @@ Moderato.AspNetCore.Bff.NewUserSession.UserAgent.get -> string?
 Moderato.AspNetCore.Bff.NewUserSession.UserAgent.init -> void
 Moderato.AspNetCore.Bff.NewUserSession.UserId.get -> string!
 Moderato.AspNetCore.Bff.NewUserSession.UserId.init -> void
+Moderato.AspNetCore.Bff.SignInRequirementsBuilder
+Moderato.AspNetCore.Bff.SignInRequirementsBuilder.ForPermission(string! permission, Moderato.AspNetCore.Endpoints.SignInRequirement! requirement) -> Moderato.AspNetCore.Bff.SignInRequirementsBuilder!
+Moderato.AspNetCore.Bff.SignInRequirementsBuilder.ForRole(string! role, Moderato.AspNetCore.Endpoints.SignInRequirement! requirement) -> Moderato.AspNetCore.Bff.SignInRequirementsBuilder!
+Moderato.AspNetCore.Bff.SignInRequirementsBuilder.LetTenantsRequireMore() -> Moderato.AspNetCore.Bff.SignInRequirementsBuilder!
+Moderato.AspNetCore.Bff.SignInRequirementSettings
+Moderato.AspNetCore.Bff.SignInRequirementSettings.SecondStepRoles.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Bff.SignInRequirementSettings.SecondStepRoles.set -> void
+Moderato.AspNetCore.Bff.SignInRequirementSettings.SignInRequirementSettings() -> void
+Moderato.AspNetCore.Bff.SignInRequirementsHostApplicationBuilderExtensions
 Moderato.AspNetCore.Bff.UserSession
 Moderato.AspNetCore.Bff.UserSession.<Clone>$() -> Moderato.AspNetCore.Bff.UserSession!
 Moderato.AspNetCore.Bff.UserSession.Deconstruct(out System.Guid Id, out string! SessionId, out string! Scheme, out System.DateTimeOffset SignedInAt, out System.DateTimeOffset LastSeenAt, out bool IsOpen) -> void
@@ -184,6 +202,7 @@ const Moderato.AspNetCore.Bff.BffPermissions.SettingsManageTenant = "bff.setting
 const Moderato.AspNetCore.Bff.BffProblemCodes.CredentialsRefused = "bff.credentials-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.CsrfHeaderRequired = "bff.csrf-header-required" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.LogoutSessionMismatch = "bff.logout-session-mismatch" -> string!
+const Moderato.AspNetCore.Bff.BffProblemCodes.PasskeyRefused = "bff.passkey-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.PasswordRefused = "bff.password-refused" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInRateLimited = "bff.sign-in-rate-limited" -> string!
 const Moderato.AspNetCore.Bff.BffProblemCodes.SignInStepMismatch = "bff.sign-in-step-mismatch" -> string!
@@ -227,5 +246,38 @@ static Moderato.AspNetCore.Bff.BffUserResponse.operator !=(Moderato.AspNetCore.B
 static Moderato.AspNetCore.Bff.BffUserResponse.operator ==(Moderato.AspNetCore.Bff.BffUserResponse? left, Moderato.AspNetCore.Bff.BffUserResponse? right) -> bool
 static Moderato.AspNetCore.Bff.NewUserSession.operator !=(Moderato.AspNetCore.Bff.NewUserSession? left, Moderato.AspNetCore.Bff.NewUserSession? right) -> bool
 static Moderato.AspNetCore.Bff.NewUserSession.operator ==(Moderato.AspNetCore.Bff.NewUserSession? left, Moderato.AspNetCore.Bff.NewUserSession? right) -> bool
+static Moderato.AspNetCore.Bff.SignInRequirementsHostApplicationBuilderExtensions.AddModeratoSignInRequirements(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.AspNetCore.Bff.SignInRequirementsBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
 static Moderato.AspNetCore.Bff.UserSession.operator !=(Moderato.AspNetCore.Bff.UserSession? left, Moderato.AspNetCore.Bff.UserSession? right) -> bool
 static Moderato.AspNetCore.Bff.UserSession.operator ==(Moderato.AspNetCore.Bff.UserSession? left, Moderato.AspNetCore.Bff.UserSession? right) -> bool
+Moderato.AspNetCore.Bff.BffSessionSettings.RecheckInterval.get -> System.TimeSpan
+Moderato.AspNetCore.Bff.BffSessionSettings.RecheckInterval.set -> void
+Moderato.AspNetCore.Bff.IWindowsDirectory
+Moderato.AspNetCore.Bff.IWindowsDirectory.FindAsync(string! sid, string! accountName, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Moderato.AspNetCore.Bff.WindowsAccount?>!
+Moderato.AspNetCore.Bff.RecheckedSignIn
+Moderato.AspNetCore.Bff.RecheckedSignIn.<Clone>$() -> Moderato.AspNetCore.Bff.RecheckedSignIn!
+Moderato.AspNetCore.Bff.RecheckedSignIn.Deconstruct(out System.Security.Claims.ClaimsPrincipal! SignIn) -> void
+Moderato.AspNetCore.Bff.RecheckedSignIn.Equals(Moderato.AspNetCore.Bff.RecheckedSignIn? other) -> bool
+Moderato.AspNetCore.Bff.RecheckedSignIn.RecheckedSignIn(System.Security.Claims.ClaimsPrincipal! SignIn) -> void
+Moderato.AspNetCore.Bff.RecheckedSignIn.SignIn.get -> System.Security.Claims.ClaimsPrincipal!
+Moderato.AspNetCore.Bff.RecheckedSignIn.SignIn.init -> void
+Moderato.AspNetCore.Bff.WindowsAccount
+Moderato.AspNetCore.Bff.WindowsAccount.<Clone>$() -> Moderato.AspNetCore.Bff.WindowsAccount!
+Moderato.AspNetCore.Bff.WindowsAccount.Deconstruct(out bool IsEnabled, out System.Collections.Generic.IReadOnlyList<string!>! GroupSids) -> void
+Moderato.AspNetCore.Bff.WindowsAccount.Equals(Moderato.AspNetCore.Bff.WindowsAccount? other) -> bool
+Moderato.AspNetCore.Bff.WindowsAccount.GroupSids.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.AspNetCore.Bff.WindowsAccount.GroupSids.init -> void
+Moderato.AspNetCore.Bff.WindowsAccount.IsEnabled.get -> bool
+Moderato.AspNetCore.Bff.WindowsAccount.IsEnabled.init -> void
+Moderato.AspNetCore.Bff.WindowsAccount.WindowsAccount(bool IsEnabled, System.Collections.Generic.IReadOnlyList<string!>! GroupSids) -> void
+const Moderato.AspNetCore.Bff.BffDefaults.BackChannelLogoutPath = "/bff/backchannel-logout" -> string!
+const Moderato.AspNetCore.Bff.BffDefaults.FrontChannelLogoutPath = "/bff/frontchannel-logout" -> string!
+override Moderato.AspNetCore.Bff.RecheckedSignIn.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.RecheckedSignIn.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.RecheckedSignIn.ToString() -> string!
+override Moderato.AspNetCore.Bff.WindowsAccount.Equals(object? obj) -> bool
+override Moderato.AspNetCore.Bff.WindowsAccount.GetHashCode() -> int
+override Moderato.AspNetCore.Bff.WindowsAccount.ToString() -> string!
+static Moderato.AspNetCore.Bff.RecheckedSignIn.operator !=(Moderato.AspNetCore.Bff.RecheckedSignIn? left, Moderato.AspNetCore.Bff.RecheckedSignIn? right) -> bool
+static Moderato.AspNetCore.Bff.RecheckedSignIn.operator ==(Moderato.AspNetCore.Bff.RecheckedSignIn? left, Moderato.AspNetCore.Bff.RecheckedSignIn? right) -> bool
+static Moderato.AspNetCore.Bff.WindowsAccount.operator !=(Moderato.AspNetCore.Bff.WindowsAccount? left, Moderato.AspNetCore.Bff.WindowsAccount? right) -> bool
+static Moderato.AspNetCore.Bff.WindowsAccount.operator ==(Moderato.AspNetCore.Bff.WindowsAccount? left, Moderato.AspNetCore.Bff.WindowsAccount? right) -> bool

@@ -65,3 +65,7 @@ static Moderato.Jobs.InMemory.DeadJob.operator ==(Moderato.Jobs.InMemory.DeadJob
 static Moderato.Jobs.InMemory.InMemoryJobsBuilderExtensions.UseInMemory(this Moderato.Jobs.ModeratoJobsBuilder! jobs, System.Action<Moderato.Jobs.InMemory.InMemoryJobsOptions!>? configure = null) -> Moderato.Jobs.ModeratoJobsBuilder!
 static Moderato.Jobs.InMemory.ScheduledJob.operator !=(Moderato.Jobs.InMemory.ScheduledJob? left, Moderato.Jobs.InMemory.ScheduledJob? right) -> bool
 static Moderato.Jobs.InMemory.ScheduledJob.operator ==(Moderato.Jobs.InMemory.ScheduledJob? left, Moderato.Jobs.InMemory.ScheduledJob? right) -> bool
+Moderato.Jobs.InMemory.InMemoryJobs.DiscardAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Jobs.InMemory.InMemoryJobs.GetContentAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Jobs.Abstractions.DeadJobContent?>!
+Moderato.Jobs.InMemory.InMemoryJobs.ListAsync(int take, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Jobs.Abstractions.DeadJobEntry!>!>!
+Moderato.Jobs.InMemory.InMemoryJobs.ReplayAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!

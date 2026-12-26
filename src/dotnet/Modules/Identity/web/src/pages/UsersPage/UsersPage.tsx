@@ -1,9 +1,9 @@
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem, useListSearch } from '@moderato-dev/shell';
-import { PageHeader, Pagination, Stack, Text } from '@moderato-dev/ui-contracts/components';
+import { Link, PageHeader, Pagination, Stack, Text } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { findUsers } from '../../queries.js';
+import { findUsers, getUserAccess } from '../../queries.js';
 import { usersRoute as route } from '../../routes.js';
 import { RefusedUsersAlert } from '../../components/RefusedUsersAlert.js';
 import { SelectedUsersActions } from './SelectedUsersActions.js';
@@ -15,6 +15,7 @@ export function UsersPage() {
   const { t } = useTranslation('identity');
   const list = useListSearch(route);
   const { data } = useQuery({ ...findUsers(list.query), placeholderData: keepPreviousData });
+  const { data: access } = useQuery(getUserAccess());
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const change = useSwitchUsers(() => {
     setSelectedIds(new Set());
@@ -27,7 +28,17 @@ export function UsersPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          access?.canInvite ? (
+            <Link to="/users/invitations" testId="invitations">
+              {t('invitations.title')}
+            </Link>
+          ) : null
+        }
+      />
       <FormProblem error={change.error} testId="user-problem" />
       <RefusedUsersAlert refused={change.refused} />
       {data ? (

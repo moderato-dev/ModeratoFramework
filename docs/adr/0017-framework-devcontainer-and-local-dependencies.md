@@ -2,7 +2,7 @@
 
 Accepted · framework · 2026-12-10
 
-Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtime: see [ModeratoFactory ADR-0001](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0001-factory-job-runtime.md); no Keycloak: fake OIDC provider as a process, see ADR-0036 (#100)
+Amendment decided 2026-12-16: base image on GHCR + caching (#13); Factory runtime: see ModeratoFactory ADR-0001; no Keycloak: fake OIDC provider as a process, see ADR-0036 (#100)
 
 Amendment decided 2026-12-15 (#72, #84): no development secrets in git, see Dev secrets
 
@@ -31,7 +31,7 @@ Amendment decided 2026-12-15 (#72, #84): no development secrets in git, see Dev 
 |`mssql/server:2025-latest` (sidecar image)|478 MB compressed|
 
 ### Cost
-- Measured 2026-12-10 for the devcontainer-as-job option; current factory costs: [ModeratoFactory ADR-0002](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0002-factory-pricing-and-scaling.md).
+- Measured 2026-12-10 for the devcontainer-as-job option; current factory costs: ModeratoFactory ADR-0002.
 - ACA Consumption, West Europe, Azure retail price API on 2026-12-10 (USD): $0.000034 per vCPU-s, $0.000004 per GiB-s; jobs bill the active rate from start to completion. Free grant per subscription per month: 180,000 vCPU-s, 360,000 GiB-s.
 - Azure SQL Database serverless General Purpose Gen5, same source: $0.5739 per vCore-hour, at least 0.5 vCore billed while online, auto-pause after ≥ 15 min idle.
 
@@ -97,7 +97,7 @@ Amendment decided 2026-12-15 (#72, #84): no development secrets in git, see Dev 
 |`devcontainers/dotnet:2-11.0` image or features|Ships SDK 11.0.100 and PowerShell (2.05 GB); its Ubuntu 26.04 has no SQL Server packages; features need the devcontainer CLI|
 
 ## Consequences
-- Factory runtime: see [ModeratoFactory ADR-0001](https://github.com/moderato-dev/ModeratoFactory/blob/main/docs/adr/0001-factory-job-runtime.md) (ACA Jobs no longer assumed).
+- Factory runtime: see ModeratoFactory ADR-0001 (ACA Jobs no longer assumed).
 - Most agent runs need no SQL: 2 vCPU / 4 GiB, $0.151 per 30 minutes, 50 runs in the free grant.
 - Integration runs add ~8 s and ≤ 0.8 GiB; no extra cost while 2 / 4 suffices. The image is 2.43 GB (≈ 924 MB pull): keep it in an in-region ACR.
 - In-image SQL Server is amd64 only; arm64 hosts use Testcontainers or `MODERATO_TEST_SQL`.

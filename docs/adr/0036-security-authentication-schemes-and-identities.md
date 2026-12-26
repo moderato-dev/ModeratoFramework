@@ -2,7 +2,7 @@
 
 Accepted · security · 2026-12-16
 
-Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants)
+Amended by ADR-0062 (#229): ASP.NET Core Identity stores the app users of every scheme; the client app chooses the user scope (per tenant or across tenants) · 2026-12-25 (#240): invitations · 2026-12-26 (#232, #248): stored passwords · 2026-12-26 (#231): a known address, merging
 
 ## In short
 - Several ASP.NET Core **sign-in schemes** per app: `oidc` (Entra ID, External ID, Google), `windows` (Negotiate), `local` (Identity), `persona` (test environments only) or none.
@@ -119,6 +119,29 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 
 **Amended 2026-12-24 (#237, #182):** the form is gone; local accounts sign in on the pages of ADR-0069 and the server keeps the steps (`/bff/sign-in`). A one-time password must be replaced before there is a session. The Migrator adds the first admin of an app with local accounts from secret settings, only while there is none.
 
+**Amended 2026-12-25 (#240):** invitations exist, as an opt-in feature of the identity module (`AddInvitations`, package `Moderato.Modules.Identity.AccountMail`).
+
+**Amended 2026-12-26 (#167):** `local` accounts can have a second step (`AddTwoFactor`) and passkeys (`AddPasskeys`), two opt-in packages (ADR-0063). The app chooses, without defaults: how a passkey counts (the whole sign-in, or the second step) and the ways back after a lost phone (recovery codes, reset by an administrator, by mail, by phone with an own sender). A way that is not chosen does not exist in the API. After a reset all sessions end and the user sets up a new second step before the next session. Password and second step both by mail: allowed, with a warning at start, because that is the choice of the app.
+- An administrator invites a mail address with roles, on the tenant (or app) or on a unit; the checks are those of giving a role. The link works once, for one account, and expires (7 days, the app can change it).
+- The app chooses who can accept: only a sign-in with the verified invited address (recommended), or anyone with the link. No default: the app does not start without the choice.
+- Accepting creates the app user in the tenant of the invitation with its roles, in one transaction with the end of the link; whatever the sign-in policy says. With roles from the provider it only lets the person in. A local account is created on the page of the link.
+- Only the hash of the token is stored; the token is in the fragment of the link and in no log. Every link that does not work gives one answer.
+- Inviting gives access: the framework marks it `[OnlyInApp]` itself (an exception to ADR-0067, where the app decides).
+
+**Amended 2026-12-26 (#232, #248): stored passwords**
+- A stolen database alone must not be enough to crack passwords: Argon2id with a salt per user and one pepper per app and environment, from a secret store through a native configuration provider. PBKDF2 is the choice for FIPS. Costs: OWASP's minimum.
+- It is an `IPasswordHasher` of ASP.NET Core Identity, so every existing path and the rehash at the next sign-in stay Identity's. The hash is a PHC string; the version of the pepper is its `keyid`, so no column and no migration.
+- No default pepper: the host with local accounts does not start without one, nor with stored passwords whose pepper is unknown. Giving one up is a setting (`RetiredPeppers`), never silent.
+- Argon2id: `BouncyCastle.Cryptography` (MIT, maintained, managed code, has Argon2's secret key; MailKit already brings it). Not `Konscious` (its synchronous call starves the thread pool: 200 hashes, 100 at once, did not finish in our test; BouncyCastle needed 14 s) or `NSec` (libsodium: native binaries, no secret key).
+- Breached passwords: off until the app chooses the list inside the package, Have I Been Pwned (5 characters of a SHA-1 hash) or both. A service that does not answer never stops a password change.
+
+**Amended 2026-12-26 (#231):** more logins per user, and merging. Replaces "never add a login on matching email" and `Moderato:Identity:Match` and `:Merge`.
+- A new login with the address of a user of the tenant: the app chooses per provider, no default (`WhenEmailIsKnown`): refuse, a code to the known address, a sign-in with the old login, both of these, or automatic.
+- Every way needs an address that is verified on both sides and one enabled user with it; else it is refused, without a second user. Automatic only per provider: who controls the address at that provider gets the account.
+- Adding, removing and merging are the opt-in feature `AddLoginLinks()`, merging with `AllowMerging()` (package `Moderato.Modules.Identity.AccountMail`): every added login gives the person a mail.
+- A merge stays within one tenant (ID-D12). Logins, roles and sign-in history move; sessions, connected applications and personal keys of the merged user end. Its row stays, blocked, with the id of the surviving user. No alias at sign-in is needed: the logins themselves moved.
+- An administrator never merges the own account, and needs the permissions of both users. Critical actions: `[OnlyInApp]`.
+
 **No sign-in (2026-12-17, #163):** chosen at generation, never probed at runtime. The web app starts with `startApp({ signIn: false })`: no BFF client, no `/bff` calls, no idle sign-out, no user menu; `useAuth()` throws, client permission checks pass (the anonymous API decides). Use cases: `moderato-feature --allow-anonymous` writes `AllowAnonymous()` instead of `RequireAuthorization(<permission>)` (an item template cannot read the app's `--auth`); the app's convention test `ServingWithoutSignIn` fails on an app module endpoint that requires authorization. Not a host-wide `AllowAnonymous()` on the module group: it would open framework module endpoints (audit records) to everyone; those keep their permission and answer 401/403 as Problem Details, through `AddModeratoNoSignIn` (one scheme that never signs in; without a scheme an anonymous call fails with 500).
 
 ## Rejected
@@ -130,7 +153,7 @@ builder.AddModeratoIdentity(i => i.UseRoleSource<DatabaseRoleSource>());   // or
 |Keycloak in every app|Heavy (ADR-0017); the fake provider tests the same flow|
 |Keep the IdP's refresh token to re-check claim roles|More server-side state and secrets (ADR-0026 keeps none); next sign-in, directory sync or a database source cover it|
 |Duende IdentityServer/BFF|Paid (ADR-0006)|
-|Add a login or merge app users automatically on email/username|Account takeover through an unverified or reused email|
+|Add a login or merge app users automatically on email/username for every provider (2026-12-26: per provider the app may choose it)|Account takeover through an unverified or reused email|
 |Modules read the identity module's users|Couples modules to its tables (ADR-0001); events keep them independent|
 |ASP.NET Core Identity as the user store for every scheme|Password stack and tables in apps that only use Entra ID or Windows|
 

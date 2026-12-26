@@ -1,0 +1,4 @@
+{
+  "identity.passkey-not-added": "La clé d’accès n’a pas été ajoutée. Recommencez et confirmez avec votre visage, votre empreinte ou votre code PIN.",
+  "identity.passkey-not-found": "Cette clé d’accès n’existe plus."
+}

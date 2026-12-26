@@ -51,8 +51,14 @@ public sealed class BffOptions
     public string RoleClaimType { get; set; } = "roles";
 
     /// <summary>
+    /// The <c>acr</c> values that mean a second step at this identity provider: asked with <c>acr_values</c> and
+    /// accepted from the ID token. <c>mfa</c> in <c>amr</c> always counts. Default none.
+    /// </summary>
+    public IList<string> SecondStepAcrValues { get; } = [];
+
+    /// <summary>
     /// Identity provider role → Moderato permissions (<c>"teller": ["accounts.read", "accounts.open"]</c>). Explicit:
-    /// an unmapped role grants nothing, and the roles themselves do not reach the session.
+    /// an unmapped role grants nothing and does not reach the session.
     /// </summary>
     public IDictionary<string, IList<string>> RolePermissions { get; } = new Dictionary<string, IList<string>>(
         StringComparer.Ordinal);

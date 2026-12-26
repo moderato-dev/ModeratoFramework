@@ -424,6 +424,8 @@ Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Prefix.get -> st
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.Prefix.init -> void
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.TenantNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.TenantNames.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UnitNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UnitNames.init -> void
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserId.get -> string!
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserId.init -> void
 Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.UserName.get -> string?
@@ -463,3 +465,87 @@ static Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse
 static Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse.operator ==(Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? left, Moderato.Modules.AuthorizationServer.Management.McpClientSettingsResponse? right) -> bool
 static Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.operator !=(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? right) -> bool
 static Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem.operator ==(Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyItem? right) -> bool
+Moderato.Modules.AuthorizationServer.ConnectionSettings
+Moderato.Modules.AuthorizationServer.ConnectionSettings.ConnectionSettings() -> void
+Moderato.Modules.AuthorizationServer.ConnectionSettings.IsEndedByPasswordChange.get -> bool
+Moderato.Modules.AuthorizationServer.ConnectionSettings.IsEndedByPasswordChange.set -> void
+const Moderato.Modules.AuthorizationServer.ConnectionSettings.Section = "Moderato:AuthorizationServer:Connections" -> string!
+Moderato.Modules.AuthorizationServer.NewPersonalKey.Units.get -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Primitives.UnitId>!
+Moderato.Modules.AuthorizationServer.NewPersonalKey.Units.init -> void
+Moderato.Modules.AuthorizationServer.PersonalKeyFilter.Unit.get -> Moderato.Units.Primitives.UnitId?
+Moderato.Modules.AuthorizationServer.PersonalKeyFilter.Unit.init -> void
+Moderato.Modules.AuthorizationServer.PersonalKeyInfo.Units.get -> System.Collections.Generic.IReadOnlyList<Moderato.Units.Primitives.UnitId>!
+Moderato.Modules.AuthorizationServer.PersonalKeyInfo.Units.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest!
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.Equals(Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.CreatePersonalKeyRequest() -> void
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.ExpiresAt.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.Name.get -> string!
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.Name.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.PermissionGroups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.PermissionGroups.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.UnitIds.get -> System.Collections.Generic.IReadOnlyList<System.Guid>?
+Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.UnitIds.init -> void
+override Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.operator !=(Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest? left, Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest.operator ==(Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest? left, Moderato.Modules.AuthorizationServer.Management.CreatePersonalKeyRequest? right) -> bool
+Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest
+Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest!
+Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.Equals(Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.DuplicatePersonalKeyRequest() -> void
+Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.ExpiresAt.init -> void
+override Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.operator !=(Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest? left, Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest.operator ==(Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest? left, Moderato.Modules.AuthorizationServer.Management.DuplicatePersonalKeyRequest? right) -> bool
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse!
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.Equals(Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.CreatedPersonalKeyResponse() -> void
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.ExpiresAt.get -> System.DateTimeOffset
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.ExpiresAt.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.Name.get -> string!
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.Name.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.PersonalKeyId.get -> System.Guid
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.PersonalKeyId.init -> void
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.Secret.get -> string!
+Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.Secret.init -> void
+override Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.operator !=(Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse? left, Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse.operator ==(Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse? left, Moderato.Modules.AuthorizationServer.Management.CreatedPersonalKeyResponse? right) -> bool
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.Equals(Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.PersonalKeyOptionsResponse() -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.MaximumLifetimeDays.get -> int
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.MaximumLifetimeDays.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.PermissionGroups.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.PermissionGroups.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.Units.get -> System.Collections.Generic.IReadOnlyList<Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption!>!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.Units.init -> void
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.operator !=(Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse.operator ==(Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyOptionsResponse? right) -> bool
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.<Clone>$() -> Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.Equals(Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption? other) -> bool
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.PersonalKeyUnitOption() -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.Name.get -> string!
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.Name.init -> void
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.UnitId.get -> System.Guid
+Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.UnitId.init -> void
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.Equals(object? obj) -> bool
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.GetHashCode() -> int
+override Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.ToString() -> string!
+static Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.operator !=(Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption? right) -> bool
+static Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption.operator ==(Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption? left, Moderato.Modules.AuthorizationServer.Management.PersonalKeyUnitOption? right) -> bool

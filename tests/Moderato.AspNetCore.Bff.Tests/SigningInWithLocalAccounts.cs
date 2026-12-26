@@ -193,12 +193,12 @@ public sealed class SigningInWithLocalAccounts
             await users.RemovePasswordAsync(alice);
 
         using var browser = app.CreateBrowser();
-        var before = hasher.Verifications;
+        var before = hasher.Hashes;
 
         using var signIn = await SignInAsync(browser, account == "unknown" ? Stranger : UserName, WrongPassword);
 
         await AssertRefusedAsync(browser, signIn);
-        Assert.Equal(before + 1, hasher.Verifications);
+        Assert.Equal(before + 1, hasher.Hashes);
         Assert.Equal(account is "locks now" or "locked", await users.IsLockedOutAsync(alice));
     }
 
@@ -243,7 +243,15 @@ public sealed class SigningInWithLocalAccounts
         var ticket = await app.StoredTicketAsync(browser);
 
         Assert.Equal(
-            [BffDefaults.SignInSchemeClaimType, BffDefaults.SessionIdClaimType, "email", "name", "permission", "sub"],
+            [
+                BffDefaults.RoleClaimType,
+                BffDefaults.SignInSchemeClaimType,
+                BffDefaults.SessionIdClaimType,
+                "email",
+                "name",
+                "permission",
+                "sub",
+            ],
             ticket.Principal.Claims.Select(claim => claim.Type).Distinct(StringComparer.Ordinal).Order(
                 StringComparer.Ordinal));
     }
@@ -517,18 +525,22 @@ public sealed class SigningInWithLocalAccounts
     private sealed class CountingPasswordHasher : IPasswordHasher<TestAccount>
     {
         private readonly PasswordHasher<TestAccount> _inner = new();
-        private int _verifications;
+        private int _hashes;
 
-        public int Verifications => Volatile.Read(ref _verifications);
+        public int Hashes => Volatile.Read(ref _hashes);
 
-        public string HashPassword(TestAccount user, string password) => _inner.HashPassword(user, password);
+        public string HashPassword(TestAccount user, string password)
+        {
+            Interlocked.Increment(ref _hashes);
+            return _inner.HashPassword(user, password);
+        }
 
         public PasswordVerificationResult VerifyHashedPassword(
             TestAccount user,
             string hashedPassword,
             string providedPassword)
         {
-            Interlocked.Increment(ref _verifications);
+            Interlocked.Increment(ref _hashes);
             return _inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
         }
     }

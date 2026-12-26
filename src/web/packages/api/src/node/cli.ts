@@ -5,6 +5,8 @@ import { generateClient } from './generate.js';
 import { changedFiles, writeClient } from './generated-files.js';
 import { moduleDocuments } from './module-documents.js';
 
+const maxChangedShown = 5;
+
 const usage = `Usage: moderato-api <generate|check> --input <openapi dir> --output <dir> [--fetch <module>] [--cwd <dir>]
 
   generate   Write the app's API client from the committed OpenAPI documents (written by the .NET host build): a folder per module
@@ -66,7 +68,7 @@ export async function main(argv: string[]): Promise<number> {
         return 0;
       }
       console.error(
-        `${shown} is out of date with ${relative(cwd, input)} (${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ', ...' : ''}). Run: moderato-api generate`,
+        `${shown} is out of date with ${relative(cwd, input)} (${changed.slice(0, maxChangedShown).join(', ')}${changed.length > maxChangedShown ? ', ...' : ''}). Run: moderato-api generate`,
       );
       return 1;
     }

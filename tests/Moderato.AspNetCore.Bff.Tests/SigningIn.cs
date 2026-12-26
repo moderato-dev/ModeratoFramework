@@ -35,7 +35,23 @@ public sealed class SigningIn
         Assert.NotEmpty(query["state"].ToString());
         Assert.NotEmpty(query["nonce"].ToString());
         Assert.Equal("https://app.test/bff/signin-oidc", query["redirect_uri"].ToString());
-        Assert.Equal(["openid", "profile", "email"], query["scope"].ToString().Split(' '));
+        Assert.Equal(["openid", "profile", "email", "offline_access"], query["scope"].ToString().Split(' '));
+    }
+
+    [Fact]
+    public async Task An_answer_of_the_provider_that_cannot_be_used_ends_on_a_page_to_start_again()
+    {
+        await using var app = await BffApp.StartAsync();
+        using var browser = app.CreateBrowser();
+
+        using var response = await browser.PostFormAsync(
+            new Uri("https://app.test/bff/signin-oidc"),
+            new Dictionary<string, string> { ["code"] = "old", ["state"] = "unknown" },
+            isCrossSite: true);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/sign-in-refused?reason=failed", response.Headers.Location!.OriginalString);
+        Assert.DoesNotContain(browser.Cookies, cookie => cookie.Name == "__Host-bff");
     }
 
     [Fact]
@@ -102,7 +118,7 @@ public sealed class SigningIn
         var ticket = await app.StoredTicketAsync(browser);
         Assert.Equal(["id_token"], ticket.Properties.GetTokens().Select(token => token.Name));
         Assert.Equal(
-            ["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission"],
+            ["sub", "name", "bff_sid", "bff_scheme", "email", "tenant_id", "permission", "permission", "bff_role"],
             ticket.Principal.Claims.Select(claim => claim.Type));
     }
 

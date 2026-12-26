@@ -6,7 +6,8 @@ namespace ModeratoModule.Infrastructure.Database;
 
 public static class ModeratoModuleMessagingBuilderExtensions
 {
-    public static ModuleMessagingBuilder UseModeratoModuleDatabase(this ModuleMessagingBuilder messaging) => messaging
-        .UseEntityFrameworkOutbox<ModeratoModuleDbContext>()
-        .UseEntityFrameworkAuditing<ModeratoModuleDbContext>(_ => { });
+    public static ModuleMessagingBuilder UseModeratoModuleDatabase(this ModuleMessagingBuilder messaging) =>
+        messaging
+            .UseEntityFrameworkOutbox<ModeratoModuleDbContext>()
+            .UseEntityFrameworkAuditing<ModeratoModuleDbContext>(_ => { });
 }

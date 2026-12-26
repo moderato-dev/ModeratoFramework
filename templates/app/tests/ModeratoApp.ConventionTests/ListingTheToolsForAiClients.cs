@@ -13,7 +13,8 @@ public sealed class ListingTheToolsForAiClients(
 
     [Fact]
     public void The_committed_tool_list_is_the_one_the_host_offers() =>
-        Tools.AssertSnapshot(Path.Combine(AppRootLocation.AppRoot(), "src", "ModeratoApp.Host", "mcp", "tools.json"));
+        Tools.AssertSnapshot(
+            Path.Combine(AppRootLocation.AppRoot(), "src", "ModeratoApp.Host", "mcp", "tools.json"));
 
     // An AI reads them in every conversation, about four characters per token. The first tool fails here: choose what
     // the app may spend.

@@ -11,7 +11,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [TextField](components/TextField.md): Text on one line, or on more lines with `rows`. A number: `NumberField`; a date: `DateField`.
 - [NumberField](components/NumberField.md): A number or an amount, written the way the user's language does (`1.234,5`). Digits that are no quantity (IBAN, postal code): `TextField`.
 - [Select](components/Select.md): Choose one of about five to fifteen options from a list that opens. Fewer: `RadioGroup`; a long list to search: `Combobox`.
-- [Checkbox](components/Checkbox.md): Yes or no that is saved with the form, or one of several choices. Applies immediately: `Switch`; one of a few: `RadioGroup`.
+- [Checkbox](components/Checkbox.md): Yes or no that is saved with the form, or one of several choices. Applies immediately: `Switch`; one of a few: `RadioGroup`. Several choices of one field: one `Checkbox` per choice, all with the `name` of the field; its error on the last one.
 - [Switch](components/Switch.md): Turns a setting on or off, immediately and without a save button. Saved with a form: `Checkbox`.
 - [RadioGroup](components/RadioGroup.md): Choose one of two to five options that are all visible. More options: `Select`.
 - [DateField](components/DateField.md): A calendar date without a time, typed or picked from a calendar. With a time: `DateTimeField`.
@@ -29,6 +29,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [Pagination](components/Pagination.md): Walks through the pages of a list that the server returns in parts, below its `Table`.
 - [DescriptionList](components/DescriptionList.md): Facts about one thing as term and value: the read-only details of a record. Many records: `Table`.
 - [FileList](components/FileList.md): Files that are saved, with name, size, small image and download. To add files: `FileField`; nothing yet: `EmptyState`.
+- [QrCode](components/QrCode.md): A QR code for another device to scan, e.g. to set up an authenticator app. Show the same value as text beside it: not everybody can scan.
 - [Spinner](components/Spinner.md): A short wait of unknown length: content that loads. A task with known progress: `Progress`; a running action: `Button` with `isPending`.
 - [Progress](components/Progress.md): How far a longer task is: an upload, an export. A short wait of unknown length: `Spinner`.
 - [Alert](components/Alert.md): A message inside the page that stays: a failure, a warning, a notice. A short confirmation after an action: a toast (`ToastProvider`).
@@ -45,6 +46,7 @@ Choose here, then open the page of that component only: props, events, behaviour
 - [PageHeader](components/PageHeader.md): Top of every page: its title, the way back and the actions for the whole page.
 - [SectionLayout](components/SectionLayout.md): A list of sections with the open one beside it, each section a page with its own address: settings. Parts of one page: `Tabs`; details of a record: `SidePanel`.
 - [Table](components/Table.md): Many records of one kind in rows and columns, with filters, sorting, selection and a row action. One record: `DescriptionList`.
+- [Board](components/Board.md): Cards in columns, and in rows when given, that move by dragging, by keyboard or through a menu: work by state, a story map. Cards that never move: `Table`, or a `Grid` of `Card`s.
 - [Tree](components/Tree.md): Things inside things that open and close: folders, a knowledge base, permissions per module. One level: `Table`, or a `Checkbox` per choice.
 - [SidePanel](components/SidePanel.md): Details of one thing beside the list or page it comes from. A decision: `Dialog`; details that need the whole page: a page.
 - [HtmlPreview](components/HtmlPreview.md): Shows a whole HTML document as its reader gets it, as a mail before it is sent. Text of the app itself: `Markdown`. (UI module: `@moderato-dev/ui-markdown-contracts`)

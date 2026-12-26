@@ -1,6 +1,7 @@
 {
   "units.unknown": "Dit onderdeel van de organisatie bestaat niet.",
   "units.required": "Deze pagina bestaat alleen binnen een onderdeel van de organisatie.",
+  "units.credential-not-allowed": "Deze sleutel is niet voor dit onderdeel van de organisatie.",
   "units.conflict": "Dit verzoek noemt twee verschillende onderdelen van de organisatie.",
   "units.archived": "Dit onderdeel van de organisatie is gearchiveerd. Je kunt de gegevens lezen, niet wijzigen.",
   "units.not-found": "Dit onderdeel van de organisatie bestaat niet.",

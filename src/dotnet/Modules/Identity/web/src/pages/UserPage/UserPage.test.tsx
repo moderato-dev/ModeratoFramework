@@ -8,6 +8,7 @@ import {
   externalRoles,
   localAda,
   openSession,
+  otherUser,
   userBackend,
 } from '../../../test/userBackend.js';
 
@@ -102,6 +103,104 @@ describe('A one-time password', () => {
 
     expect(screen.getByTestId('sign-in-methods')).toHaveTextContent('Company account');
     expect(screen.queryByTestId('set-one-time-password')).not.toBeInTheDocument();
+  });
+});
+
+describe('The second step of a user', () => {
+  const withSecondStep = { ...localAda, hasTwoFactor: true };
+
+  it('is reset after a confirmation', async () => {
+    const { changes } = await open('sign-in-methods', { user: withSecondStep });
+
+    expect(screen.getByTestId('sign-in-methods')).toHaveTextContent('Second step');
+    await userEvent.click(screen.getByTestId('reset-two-factor'));
+    expect(changes).toEqual([]);
+    await userEvent.click(await screen.findByTestId('reset-two-factor-confirm'));
+
+    await waitFor(() => {
+      expect(changes).toEqual(['POST /users/ada/two-factor/reset']);
+    });
+  });
+
+  it('names a user without a name by the e-mail address, in the title and the dialog', async () => {
+    await open('sign-in-methods', { user: { ...withSecondStep, displayName: '' } });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ada@example.com');
+    await userEvent.click(screen.getByTestId('reset-two-factor'));
+    expect(await screen.findByTestId('reset-two-factor-dialog')).toHaveTextContent(
+      'Reset the second step of ada@example.com',
+    );
+  });
+
+  it.each([
+    ['without the permission', { access: { ...fullAccess, canResetTwoFactor: false } }],
+    ['on the own account', { user: { ...withSecondStep, isOwnAccount: true } }],
+    ['when it is off', { user: localAda }],
+  ])('is not reset %s', async (_, options) => {
+    await open('sign-in-methods', { user: withSecondStep, ...options });
+
+    expect(screen.queryByTestId('reset-two-factor')).not.toBeInTheDocument();
+  });
+});
+
+describe('The logins of a user', () => {
+  const twoLogins = {
+    ...externalAda,
+    logins: [...externalAda.logins, { loginId: 'l2', scheme: 'oidc', displayName: 'Private' }],
+  };
+
+  it('are removed after a confirmation', async () => {
+    const { changes } = await open('sign-in-methods', { user: twoLogins });
+
+    await userEvent.click(screen.getByTestId('remove-login-l2'));
+    await userEvent.click(await screen.findByTestId('remove-login-confirm'));
+
+    await waitFor(() => {
+      expect(changes).toEqual(['DELETE /users/ada/logins/l2']);
+    });
+  });
+
+  it('keep the last one', async () => {
+    await open('sign-in-methods', { user: externalAda });
+
+    expect(screen.queryByTestId('remove-login-l1')).not.toBeInTheDocument();
+  });
+
+  it('names a user without a name by the e-mail address in the merge dialog', async () => {
+    await open('sign-in-methods', { user: { ...externalAda, displayName: '' } });
+
+    await userEvent.click(screen.getByTestId('merge-users'));
+    expect(await screen.findByTestId('merge-users-dialog')).toHaveTextContent('ada@example.com');
+  });
+
+  it('move to this user when another one is merged into it', async () => {
+    const { changes } = await open('sign-in-methods', { user: externalAda });
+
+    await userEvent.click(screen.getByTestId('merge-users'));
+    await userEvent.click(await screen.findByTestId('merge-users-confirm'));
+    expect(changes).toEqual([]);
+    await userEvent.type(screen.getByTestId('merge-user'), 'Ada');
+    await waitFor(() => {
+      expect(screen.getByRole('listbox')).toHaveTextContent('Ada L.');
+    });
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await userEvent.click(screen.getByTestId('merge-users-confirm'));
+
+    await waitFor(() => {
+      expect(changes).toEqual([
+        `POST /users/ada/merge {"mergedAppUserId":"${otherUser.appUserId}"}`,
+      ]);
+    });
+  });
+
+  it('are only shown to who may not change them', async () => {
+    await open('sign-in-methods', {
+      user: twoLogins,
+      access: { ...fullAccess, canRemoveLogins: false, canMerge: false },
+    });
+
+    expect(screen.queryByTestId('remove-login-l2')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('merge-users')).not.toBeInTheDocument();
   });
 });
 

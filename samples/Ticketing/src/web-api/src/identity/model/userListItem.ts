@@ -13,6 +13,16 @@ export interface UserListItem {
   appUserId: string;
   /** The name shown in the app. */
   displayName: string;
+  /**
+     * The email address: two users can have one name.
+     * @nullable
+     */
+  email?: string | null;
+  /**
+     * The user name: the last name to show when there is no display name or email address.
+     * @nullable
+     */
+  userName?: string | null;
   /** Whether the user can sign in. */
   isEnabled: boolean;
   /**

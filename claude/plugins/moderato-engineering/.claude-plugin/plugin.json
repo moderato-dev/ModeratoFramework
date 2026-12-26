@@ -2,7 +2,7 @@
   "name": "moderato-engineering",
   "version": "0.0.0-dev",
   "description": "Moderato cross-cutting engineering: git workflow, pull requests, security, observability, localization, reviews with checklists, Definition of Done, ADRs and framework feedback.",
-  "license": "LicenseRef-Moderato-Proprietary",
+  "license": "FSL-1.1-ALv2",
   "author": {
     "name": "Moderato"
   }

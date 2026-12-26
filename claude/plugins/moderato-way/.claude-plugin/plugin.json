@@ -2,7 +2,7 @@
   "name": "moderato-way",
   "version": "0.0.0-dev",
   "description": "Temporary way of working for the Moderato repositories (deliver, decide, review feedback, triage) until the factory and the analysis tool take over.",
-  "license": "LicenseRef-Moderato-Proprietary",
+  "license": "FSL-1.1-ALv2",
   "author": {
     "name": "Moderato"
   }

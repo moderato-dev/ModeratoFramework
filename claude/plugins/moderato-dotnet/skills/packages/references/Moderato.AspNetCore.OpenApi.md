@@ -50,7 +50,7 @@ ApiConventions.EveryContractPropertyHasAnExample(
     OpenApiDocuments.SchemaProperties(document).Select(p => new SchemaProperty(p.Schema, p.Property, p.HasExample)));
 ```
 
-`OpenApiDocuments.ETagResponses(document)` feeds `ApiConventions.ETagResponsesCarryAVersion(...Select(r => new ETagResponse(r.Operation, r.HasVersion)))`: every response with an `ETag` header has an integer `version` in its body.
+`OpenApiDocuments.ETagResponses(document)` feeds `ApiConventions.ETagResponsesCarryAVersion(...Select(r => new ETagResponse(r.Operation, r.HasVersion)))`: every response with an `ETag` header has an integer `version` in its body, and so has each item of an operation with the extension `x-moderato-editable-items` (`ProducesEditableItems()` of ETags; the array, or `items` of a paged result; listed as `<operation> <status> items`).
 
 ## Drift check (CI)
 Host `.csproj`:

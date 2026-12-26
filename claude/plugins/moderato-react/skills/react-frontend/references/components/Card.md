@@ -30,7 +30,14 @@ import { Card } from '@moderato-dev/ui-contracts/components';
 |Name|Type|Default|What|
 |-|-|-|-|
 |`title`|`string`||Heading of the card.|
-|`headingLevel`|`2 \| 3 \| 4`|`2`|Level of the heading: one below the heading above the card.|
+|`headingLevel`|`CardHeadingLevel`|`2`|Level of the heading: one below the heading above the card.|
 |`children` (required)|`ReactNode`||The content.|
 |`actions`|`ReactNode`||Buttons or links next to the title.|
 |`testId`|`string`||Forwarded to `data-testid` for Playwright (`getByTestId`).|
+
+## Types
+
+```ts
+/** Heading levels a card can use. */
+export type CardHeadingLevel = 2 | 3 | 4;
+```

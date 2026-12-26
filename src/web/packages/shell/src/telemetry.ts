@@ -1,6 +1,11 @@
 import { isApiProblem, type ApiProblem, type ApiTransport } from '@moderato-dev/api';
 import type { Metric } from 'web-vitals';
 
+const httpUnauthorized = 401;
+const hexRadix = 16;
+const traceIdBytes = 16;
+const spanIdBytes = 8;
+
 export type TelemetryEvent =
   | {
       kind: 'web-vital';
@@ -60,7 +65,7 @@ export function problemLogger(
   { sessionEnds = true } = {},
 ): (problem: ApiProblem) => void {
   return (problem) => {
-    if (problem.kind === 'network' || (sessionEnds && problem.status === 401)) {
+    if (problem.kind === 'network' || (sessionEnds && problem.status === httpUnauthorized)) {
       return;
     }
     sink({
@@ -133,11 +138,11 @@ export function reportWebVitals(sink: TelemetrySink): void {
 
 const hex = (bytes: number) => {
   const values = crypto.getRandomValues(new Uint8Array(bytes));
-  return Array.from(values, (b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(values, (b) => b.toString(hexRadix).padStart(2, '0')).join('');
 };
 
 /** A W3C `traceparent` for one browser → backend call, so the server trace starts in the browser. */
-export const newTraceparent = (): string => `00-${hex(16)}-${hex(8)}-01`;
+export const newTraceparent = (): string => `00-${hex(traceIdBytes)}-${hex(spanIdBytes)}-01`;
 
 /** Wraps fetch to send a `traceparent` with every request that does not carry one. */
 export function withTraceparent(fetch: ApiTransport): ApiTransport {

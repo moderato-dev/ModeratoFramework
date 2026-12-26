@@ -62,6 +62,7 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
             isValidation
                 ? new JsonObject { ["reason"] = "invalid" }
                 : new JsonObject { ["actual"] = 6, ["maximum"] = 5 });
+        FieldErrors(properties);
         Member(
             properties,
             "traceId",
@@ -75,6 +76,43 @@ internal sealed class ProblemSchemaTransformer : IOpenApiSchemaTransformer
         }
 
         return Task.CompletedTask;
+    }
+
+    private static void FieldErrors(IDictionary<string, IOpenApiSchema> properties)
+    {
+        var item = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal);
+        Member(item, "field", JsonSchemaType.String, "The field of the request, as in errors.", "Items[0].Name");
+        Member(item, "messageKey", JsonSchemaType.String, "The translation key of detail.", "<area>.<kebab-code>");
+        Member(
+            item,
+            "parameters",
+            JsonSchemaType.Object,
+            "The typed parameters by placeholder name.",
+            new JsonObject { ["maximum"] = 5 });
+        Member(item, "detail", JsonSchemaType.String, "The message, translated to the request language.",
+            "At most 5 are allowed.");
+        properties["fieldErrors"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Array,
+            Description = "The fields the problem is about, of a validation error and of a business error.",
+            Items = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Object,
+                Properties = item,
+                Required = new HashSet<string>(StringComparer.Ordinal) { "field", "detail" },
+            },
+            Examples =
+            [
+                new JsonArray(
+                    new JsonObject
+                    {
+                        ["field"] = "Items[0].Name",
+                        ["messageKey"] = "<area>.<kebab-code>",
+                        ["parameters"] = new JsonObject { ["maximum"] = 5 },
+                        ["detail"] = "At most 5 are allowed.",
+                    }),
+            ],
+        };
     }
 
     private static void Member(

@@ -3,7 +3,7 @@
   "version": "0.0.0-dev",
   "private": true,
   "description": "Runs every story of a UI package in Chromium, light and dark: axe and a comparison with the approved screenshot.",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "exports": {
     ".": {

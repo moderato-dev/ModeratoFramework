@@ -5,6 +5,13 @@
   "audit.security.sessions-ended": "{count, plural, one {# eigen sessie} other {# eigen sessies}} beëindigd",
   "audit.security.sign-in-failed": "Aanmelden mislukt: {reason}",
   "audit.security.password-changed": "Wachtwoord gewijzigd",
+  "audit.security.two-factor-turned-on": "Tweede stap ingeschakeld",
+  "audit.security.two-factor-turned-off": "Tweede stap uitgeschakeld",
+  "audit.security.two-factor-reset": "De tweede stap is gereset: {way}",
+  "audit.security.recovery-codes-created": "Nieuwe herstelcodes gemaakt",
+  "audit.security.recovery-code-used": "Herstelcode gebruikt; nog {left} over",
+  "audit.security.passkey-added": "Passkey toegevoegd",
+  "audit.security.passkey-removed": "Passkey verwijderd",
   "audit.security.roles-changed": "Rollen gewijzigd; toegevoegd: {added}; verwijderd: {removed}",
   "audit.security.key-created": "Sleutel aangemaakt",
   "audit.security.key-revoked": "Sleutel ingetrokken",
@@ -43,5 +50,13 @@
   "identity.profile-read-only": "Het profiel van deze gebruiker is van de identity provider. Wijzig het daar.",
   "identity.no-local-account": "Deze gebruiker meldt zich aan met een identity provider en heeft hier geen wachtwoord.",
   "identity.own-password": "Je kunt je eigen account geen eenmalig wachtwoord geven. Wijzig in plaats daarvan je wachtwoord.",
-  "identity.roles-external": "De rollen komen van buiten deze app, zoals de identity provider. Wijzig ze daar."
+  "identity.roles-external": "De rollen komen van buiten deze app, zoals de identity provider. Wijzig ze daar.",
+  "identity.login-not-found": "Deze manier van aanmelden is er niet meer.",
+  "identity.last-login": "Dit is de laatste manier om aan te melden. Voeg eerst een andere toe.",
+  "identity.merge-with-itself": "Kies een andere gebruiker.",
+  "identity.merge-own-account": "Je kunt je eigen account hier niet samenvoegen. Voeg de login toe op je accountpagina.",
+  "identity.merge-blocked-user": "Een van de twee gebruikers is geblokkeerd. Deblokkeer die eerst.",
+  "identity.merge-local-account": "De andere gebruiker heeft een wachtwoord van deze app; dat kan niet mee. Voeg andersom samen.",
+  "identity.roles-unknown": "De app heeft deze rol niet.",
+  "identity.sign-in-requirement-fixed": "De app vraagt voor deze rol altijd een tweede stap. U kunt dit voor meer rollen vragen, niet voor minder."
 }

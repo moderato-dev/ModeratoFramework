@@ -4,6 +4,7 @@ import { AuthContext, useShell, type AuthContextValue } from './context.js';
 import { LockScreen } from './lock-screen.js';
 import { useScreenLock } from './screen-lock.js';
 import { SessionExpiredDialog } from './session-expired-dialog.js';
+import { StepUpDialog } from './step-up-dialog.js';
 
 export function SignedIn({
   auth,
@@ -25,7 +26,14 @@ export function SignedIn({
     <AuthContext value={value}>
       {children}
       {/* The lock asks for the sign-in too, when the session ended behind it. */}
-      {isLocked ? <LockScreen /> : <SessionExpiredDialog />}
+      {isLocked ? (
+        <LockScreen />
+      ) : (
+        <>
+          <StepUpDialog />
+          <SessionExpiredDialog />
+        </>
+      )}
     </AuthContext>
   );
 }

@@ -12,5 +12,11 @@
     <ProjectReference Include="../Moderato.Units.Abstractions/Moderato.Units.Abstractions.csproj" />
     <!-- The unit of the request: a permission policy asks the roles on it. -->
     <ProjectReference Include="../Moderato.Units/Moderato.Units.csproj" />
+    <!-- The check of RequireSignIn, and the test host that passes it. -->
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Bff" />
+    <InternalsVisibleTo Include="Moderato.AspNetCore.Mcp" />
+    <InternalsVisibleTo Include="Moderato.Testing.Integration" />
+    <!-- Its own permission requirements (on a unit, on the tenant). -->
+    <InternalsVisibleTo Include="Moderato.Modules.Identity" />
   </ItemGroup>
 </Project>

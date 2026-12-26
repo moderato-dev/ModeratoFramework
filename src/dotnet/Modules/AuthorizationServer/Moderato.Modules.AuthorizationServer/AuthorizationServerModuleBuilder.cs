@@ -62,7 +62,7 @@ public sealed class AuthorizationServerModuleBuilder
     }
 
     /// <summary>Lets users make personal keys (<see cref="IPersonalKeys"/>) and says which permission groups a key may
-    /// have: Studio's factory key gets <c>read</c> and <c>propose</c>, never <c>decide</c>. Without this call no key
+    /// have: a key for an AI agent gets <c>read</c> and <c>propose</c>, never <c>decide</c>. Without this call no key
     /// can be made. A key never does more than its user may.</summary>
     /// <param name="groups">Groups declared with <c>AddPermissionGroup</c>.</param>
     public AuthorizationServerModuleBuilder AllowPersonalKeys(params IEnumerable<string> groups)

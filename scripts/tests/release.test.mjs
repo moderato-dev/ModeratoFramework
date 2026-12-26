@@ -37,6 +37,8 @@ describe('nextVersion computes the version a dispatched release gets', () => {
     assert.equal(nextVersion({ tags: ['v0.3.1'], messages: ['feat!: a'], channel: 'release' }), '0.4.0'));
   test('a preview continues the numbering of its X.Y.0', () => assert.equal(nextVersion({ tags, messages: ['feat: a'], channel: 'preview' }), '1.4.0-preview.3'));
   test('a preview after only fixes still previews the next minor', () => assert.equal(nextVersion({ tags, messages: ['fix: a'], channel: 'preview' }), '1.4.0-preview.3'));
+  test('the numbers of the previews from before the public repository are never used again', () =>
+    assert.equal(nextVersion({ tags: [], messages: ['feat: a'], channel: 'preview' }), '0.1.0-preview.10'));
   test('a preview of the next major starts at preview.1', () => assert.equal(nextVersion({ tags, messages: ['feat!: a'], channel: 'preview' }), '2.0.0-preview.1'));
   test('refuses when nothing releasable merged', () =>
     assert.throws(() => nextVersion({ tags, messages: ['chore: a'], channel: 'release' }), /Nothing to release since v1\.3\.1/));

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>For the host: the optional notification template module; admins change the texts of the notifications per channel, with versions and preview (ADR-0071).</Description>
+  </PropertyGroup>
+  <!-- One package, a namespace per layer (ADR-0012), like Moderato.Modules.Tenants. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <!-- The notification types, the rules of a text and the source the dispatcher asks. -->
+    <ProjectReference Include="../../../Moderato.Notifications/Moderato.Notifications.csproj" />
+    <!-- IAppUserStore: who changed a text. -->
+    <ProjectReference Include="../../../Moderato.AspNetCore.Identity/Moderato.AspNetCore.Identity.csproj" />
+    <ProjectReference Include="../../../Moderato.Modularity/Moderato.Modularity.csproj" />
+    <ProjectReference Include="../../../Moderato.Localization/Moderato.Localization.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging/Moderato.Messaging.csproj" />
+    <ProjectReference Include="../../../Moderato.Auditing/Moderato.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Outbox/Moderato.EntityFrameworkCore.Outbox.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Auditing/Moderato.EntityFrameworkCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.EntityFrameworkCore.Querying/Moderato.EntityFrameworkCore.Querying.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Endpoints/Moderato.AspNetCore.Endpoints.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.ETags/Moderato.AspNetCore.ETags.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.ProblemDetails/Moderato.AspNetCore.ProblemDetails.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.Auditing/Moderato.AspNetCore.Auditing.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.MultiTenancy/Moderato.AspNetCore.MultiTenancy.csproj" />
+    <EmbeddedResource Include="locales/*.json" LogicalName="locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Moderato.Modules.NotificationTemplates.Tests" />
+  </ItemGroup>
+</Project>

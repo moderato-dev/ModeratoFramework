@@ -41,7 +41,7 @@ import { NumberField } from '@moderato-dev/ui-contracts/components';
 |`maxValue`|`number`||Highest number for the arrow keys; put the limit in the form schema too.|
 |`step`|`number`|`1`|How much an arrow key adds; a typed number may lie between two steps.|
 |`formatOptions`|`Intl.NumberFormatOptions`||How the number is shown, e.g. `{ style: 'currency', currency: 'EUR' }`.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

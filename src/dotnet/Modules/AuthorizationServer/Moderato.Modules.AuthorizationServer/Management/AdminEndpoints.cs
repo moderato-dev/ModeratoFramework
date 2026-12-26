@@ -107,10 +107,14 @@ internal static class AdminEndpoints
         AdminPermissions can)
     {
         app.MapGetAndHead("/personal-keys",
-            async ([AsParameters] PageRequest page, [FromServices] ManagePersonalKeys handler, CancellationToken ct) =>
-                TypedResults.Ok(await handler.ListAsync(reach, page, ct)))
+            async (
+                [AsParameters] PageRequest page,
+                [FromQuery] Guid? unit,
+                [FromServices] ManagePersonalKeys handler,
+                CancellationToken ct) =>
+                TypedResults.Ok(await handler.ListAsync(reach, page, unit, ct)))
            .WithName($"List{prefix}PersonalKeys")
-           .WithSummary("Lists the personal keys that work, newest first; never a secret.")
+           .WithSummary("Lists the personal keys that work, newest first, of one unit when asked; never a secret.")
            .RequireAuthorization(can.Read)
            .Produces<PagedResult<PersonalKeyItem>>()
            .ProducesValidationProblem();

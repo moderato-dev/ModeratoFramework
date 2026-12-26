@@ -37,3 +37,28 @@ export const CheckboxStates: Story = {
     </Stack>
   ),
 };
+
+export const CheckboxGroup: Story = {
+  render: () => (
+    <Controlled<string[]> initial={['editor']}>
+      {(roles, set) => (
+        <Stack gap="sm">
+          {['Reader', 'Editor', 'Administrator'].map((label) => {
+            const role = label.toLowerCase();
+            return (
+              <Checkbox
+                key={role}
+                name="roles"
+                label={label}
+                isSelected={roles.includes(role)}
+                onChange={(isSelected) => {
+                  set(isSelected ? [...roles, role] : roles.filter((item) => item !== role));
+                }}
+              />
+            );
+          })}
+        </Stack>
+      )}
+    </Controlled>
+  ),
+};

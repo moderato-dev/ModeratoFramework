@@ -112,6 +112,7 @@ Shared source in `tests/Shared/MessagingContract/` (namespace `Moderato.Messagin
 |`MessageTransportContract`|`StartHostAsync(configureModules, ct)` (host with your transport, relay off), `UseStores(m)`; brokers: `DeliveryTimeout`, `AssertDeadLetteredAsync`|Routing by type, every subscriber, redelivery handled once, partition order, transient retry, dead letters, system actor with the publisher's user, trace restored|
 |`OutboxStoreContract`|`CreateFixtureAsync(FakeTimeProvider)` → `IOutboxStoreFixture` (`OpenStore()` per unit of work, `CommitAsync`)|Order, batch size, leases and takeover, no double lease under concurrency, retry time, attempts, dead letter, sent stays sent, all fields stored, backlog|
 |`InboxStoreContract`|`CreateFixtureAsync()` → `IInboxStoreFixture` (`OpenStore()`)|New vs duplicate, abandoned begin forgotten, per subscription and message|
+|`DeadLettersContract`|`CreateFixtureAsync(FakeTimeProvider)` → `IDeadLettersFixture` (an `IOutboxStoreFixture` + `OpenDeadLetters()`)|List without content, content apart, replay from the start, once under concurrency, discard|
 
 ## Rules
 - [Moderato.Messaging.Abstractions](Moderato.Messaging.Abstractions.md): ports, handler outcomes, adapter contract tests.

@@ -84,6 +84,20 @@
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
+      "Moderato.Modules.Mail.Migrations": {
+        "type": "Direct",
+        "requested": "[0.0.0-dev, )",
+        "resolved": "0.0.0-dev",
+        "contentHash": "nYON/i/asZh327E7l+LRJTS8C9qNIP8jxI0WOEwzZ+smbUvV9luLrpBa9VmKTYV5T4SflbZV0y5/bDSRVi34kw==",
+        "dependencies": {
+          "FluentMigrator": "8.0.1",
+          "FluentMigrator.Runner.SqlServer": "8.0.1",
+          "Microsoft.Bcl.Cryptography": "11.0.1",
+          "Microsoft.Data.SqlClient": "7.1.2",
+          "Moderato.Migrations": "0.0.0-dev",
+          "System.Security.Cryptography.Pkcs": "11.0.1"
+        }
+      },
       "Moderato.Modules.Settings.Migrations": {
         "type": "Direct",
         "requested": "[0.0.0-dev, )",

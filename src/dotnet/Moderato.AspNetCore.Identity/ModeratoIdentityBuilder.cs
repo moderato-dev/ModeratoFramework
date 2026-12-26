@@ -95,6 +95,18 @@ public sealed class ModeratoIdentityBuilder
         return this;
     }
 
+    /// <summary>What happens when a new login of this sign-in scheme has the email address of an existing user of the
+    /// tenant. One call per identity provider; there is no default and no choice for all at once.</summary>
+    /// <param name="scheme">The sign-in scheme, e.g. <see cref="BffDefaults.OpenIdConnectScheme"/>.</param>
+    /// <param name="linking">The proof it takes to link the login. All but <see cref="KnownEmailLinking.Refuse"/> need
+    /// <c>AddLoginLinks()</c> of the identity module.</param>
+    public ModeratoIdentityBuilder WhenEmailIsKnown(string scheme, KnownEmailLinking linking)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(scheme);
+        Services.Configure<ModeratoIdentityOptions>(identity => identity.KnownEmail[scheme] = linking);
+        return this;
+    }
+
     /// <summary>A role provider next to the configuration (scoped), e.g. database roles.</summary>
     /// <typeparam name="TProvider">The provider.</typeparam>
     /// <returns>This builder.</returns>

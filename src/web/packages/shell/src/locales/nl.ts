@@ -38,6 +38,12 @@ export const nl: Record<ShellKey, string> = {
   'sessionExpired.body':
     'Meld je opnieuw aan om verder te gaan. Je pagina blijft open, dus je kunt daarna je wijzigingen bewaren.',
   'sessionExpired.signIn': 'Aanmelden',
+  'stepUp.title': 'Nog één stap',
+  'stepUp.reason': 'Hiervoor is een sterkere of recentere aanmelding nodig.',
+  'stepUp.body':
+    'Meld je opnieuw aan in het nieuwe tabblad. Je pagina blijft open: kom terug en probeer opnieuw.',
+  'stepUp.signIn': 'Opnieuw aanmelden',
+  'stepUp.cancel': 'Annuleren',
   'screenLock.title': 'Het scherm is vergrendeld',
   'screenLock.body':
     'Meld je aan om verder te gaan. Je pagina staat nog open, met je niet-bewaarde werk.',

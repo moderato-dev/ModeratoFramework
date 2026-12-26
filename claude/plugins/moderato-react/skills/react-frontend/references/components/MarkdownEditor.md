@@ -33,7 +33,7 @@ import { MarkdownEditor } from '@moderato-dev/ui-markdown-contracts/components';
 |-|-|-|-|
 |`value` (required)|`string`||The Markdown text; empty is `''`.|
 |`placeholder`|`string`||Example of the text; never the label or needed help, it goes away while typing.|
-|`name` (required)|`string`||Name in the form; also used for the `id` and the link from the `ErrorSummary`.|
+|`name` (required)|`string`||Name in the form; the `ErrorSummary` finds the field by it.|
 |`label` (required)|`string`||Text above or next to the field, always visible.|
 |`description`|`string`||Help that stays visible below the field.|
 |`error`|`string \| undefined`||Translated error below the field; sets `aria-invalid`.|

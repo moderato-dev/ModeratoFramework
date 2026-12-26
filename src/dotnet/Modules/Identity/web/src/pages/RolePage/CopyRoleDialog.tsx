@@ -1,6 +1,6 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation } from '@moderato-dev/shell';
+import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
 import { Button, Dialog, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
@@ -22,6 +22,7 @@ export function CopyRoleDialog({ role, onClose }: CopyRoleDialogProps) {
   const copy = useApiMutation(copyRoleMutation(role.role), {
     invalidates: [identityQueries.all()],
   });
+  const serverErrors = useFieldErrors(copy.error);
   const schema = useMemo(() => copySchema(t), [t]);
   const form = useForm({
     defaultValues: { name: t('copy.name', { name: role.name }) },
@@ -64,7 +65,7 @@ export function CopyRoleDialog({ role, onClose }: CopyRoleDialogProps) {
           <form.Field name="name">
             {(field) => (
               <TextField
-                {...bindField<string>(field)}
+                {...bindField<string>(field, serverErrors)}
                 isRequired
                 label={t('role.name')}
                 testId="copy-role-name"

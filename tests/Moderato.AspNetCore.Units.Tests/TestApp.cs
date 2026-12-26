@@ -23,6 +23,8 @@ internal sealed class TestApp : IAsyncDisposable
 {
     public const string Read = "board.items.read";
 
+    public const string LimitedToUnitsHeader = "x-test-credential-units";
+
     public const string Format = "/w/{workspace}/p/{project}";
 
     public static readonly UnitId Core = Id(1);
@@ -57,6 +59,22 @@ internal sealed class TestApp : IAsyncDisposable
         app.UseModeratoUnitAddress();
         app.UseAuthentication();
         app.UseModeratoCurrentUser();
+        // Stands in for an authentication handler of a credential limited to units (a personal key).
+        app.Use((context, next) =>
+        {
+            if (context.Request.Headers.TryGetValue(LimitedToUnitsHeader, out var names))
+            {
+                context.Features.Set(new CredentialUnitsFeature(
+                    [.. names.ToString().Split(',').Select(name => name switch
+                    {
+                        "core" => Core,
+                        "labs" => Labs,
+                        _ => Studio,
+                    })]));
+            }
+
+            return next(context);
+        });
         app.UseModeratoUnitResolution();
         app.UseAuthorization();
         app.MapGet("/where", (HttpContext context, IUnitContext unit) =>

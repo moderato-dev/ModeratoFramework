@@ -1,4 +1,37 @@
 #nullable enable
+Moderato.Messaging.Abstractions.DeadLetterContent
+Moderato.Messaging.Abstractions.DeadLetterContent.<Clone>$() -> Moderato.Messaging.Abstractions.DeadLetterContent!
+Moderato.Messaging.Abstractions.DeadLetterContent.Body.get -> string!
+Moderato.Messaging.Abstractions.DeadLetterContent.Body.init -> void
+Moderato.Messaging.Abstractions.DeadLetterContent.DeadLetterContent(string! Id, string! Body) -> void
+Moderato.Messaging.Abstractions.DeadLetterContent.Deconstruct(out string! Id, out string! Body) -> void
+Moderato.Messaging.Abstractions.DeadLetterContent.Equals(Moderato.Messaging.Abstractions.DeadLetterContent? other) -> bool
+Moderato.Messaging.Abstractions.DeadLetterContent.Id.get -> string!
+Moderato.Messaging.Abstractions.DeadLetterContent.Id.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry
+Moderato.Messaging.Abstractions.DeadLetterEntry.<Clone>$() -> Moderato.Messaging.Abstractions.DeadLetterEntry!
+Moderato.Messaging.Abstractions.DeadLetterEntry.At.get -> System.DateTimeOffset
+Moderato.Messaging.Abstractions.DeadLetterEntry.At.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.Attempts.get -> int
+Moderato.Messaging.Abstractions.DeadLetterEntry.Attempts.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.DeadLetterEntry(string! Id, string! Type, System.DateTimeOffset At, string! Error, int Attempts, string! Source, string? TenantId) -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.Deconstruct(out string! Id, out string! Type, out System.DateTimeOffset At, out string! Error, out int Attempts, out string! Source, out string? TenantId) -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.Equals(Moderato.Messaging.Abstractions.DeadLetterEntry? other) -> bool
+Moderato.Messaging.Abstractions.DeadLetterEntry.Error.get -> string!
+Moderato.Messaging.Abstractions.DeadLetterEntry.Error.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.Id.get -> string!
+Moderato.Messaging.Abstractions.DeadLetterEntry.Id.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.Source.get -> string!
+Moderato.Messaging.Abstractions.DeadLetterEntry.Source.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.TenantId.get -> string?
+Moderato.Messaging.Abstractions.DeadLetterEntry.TenantId.init -> void
+Moderato.Messaging.Abstractions.DeadLetterEntry.Type.get -> string!
+Moderato.Messaging.Abstractions.DeadLetterEntry.Type.init -> void
+Moderato.Messaging.Abstractions.IDeadLetters
+Moderato.Messaging.Abstractions.IDeadLetters.DiscardAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Moderato.Messaging.Abstractions.IDeadLetters.GetContentAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Moderato.Messaging.Abstractions.DeadLetterContent?>!
+Moderato.Messaging.Abstractions.IDeadLetters.ListAsync(int take, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Moderato.Messaging.Abstractions.DeadLetterEntry!>!>!
+Moderato.Messaging.Abstractions.IDeadLetters.ReplayAsync(string! id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Moderato.Messaging.Abstractions.IDomainEventDispatcher
 Moderato.Messaging.Abstractions.IDomainEventDispatcher.DispatchAsync(System.Collections.Generic.IReadOnlyList<Moderato.Domain.IDomainEvent!>! events, Moderato.Messaging.Abstractions.IOutbox! outbox, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Moderato.Messaging.Abstractions.IDomainEventHandler<TEvent>
@@ -33,18 +66,28 @@ Moderato.Messaging.Abstractions.MessageOutcomeKind.None = 0 -> Moderato.Messagin
 Moderato.Messaging.Abstractions.MessageOutcomeKind.Rejected = 3 -> Moderato.Messaging.Abstractions.MessageOutcomeKind
 Moderato.Messaging.Abstractions.MessageOutcomeKind.Retry = 2 -> Moderato.Messaging.Abstractions.MessageOutcomeKind
 Moderato.Messaging.Abstractions.OutboxExtensions
+override Moderato.Messaging.Abstractions.DeadLetterContent.Equals(object? obj) -> bool
+override Moderato.Messaging.Abstractions.DeadLetterContent.GetHashCode() -> int
+override Moderato.Messaging.Abstractions.DeadLetterContent.ToString() -> string!
+override Moderato.Messaging.Abstractions.DeadLetterEntry.Equals(object? obj) -> bool
+override Moderato.Messaging.Abstractions.DeadLetterEntry.GetHashCode() -> int
+override Moderato.Messaging.Abstractions.DeadLetterEntry.ToString() -> string!
 override Moderato.Messaging.Abstractions.MessageContext.Equals(object? obj) -> bool
 override Moderato.Messaging.Abstractions.MessageContext.GetHashCode() -> int
 override Moderato.Messaging.Abstractions.MessageContext.ToString() -> string!
 override Moderato.Messaging.Abstractions.MessageOutcome.GetHashCode() -> int
 override Moderato.Messaging.Abstractions.MessageOutcome.ToString() -> string!
+static Moderato.Messaging.Abstractions.DeadLetterContent.operator !=(Moderato.Messaging.Abstractions.DeadLetterContent? left, Moderato.Messaging.Abstractions.DeadLetterContent? right) -> bool
+static Moderato.Messaging.Abstractions.DeadLetterContent.operator ==(Moderato.Messaging.Abstractions.DeadLetterContent? left, Moderato.Messaging.Abstractions.DeadLetterContent? right) -> bool
+static Moderato.Messaging.Abstractions.DeadLetterEntry.operator !=(Moderato.Messaging.Abstractions.DeadLetterEntry? left, Moderato.Messaging.Abstractions.DeadLetterEntry? right) -> bool
+static Moderato.Messaging.Abstractions.DeadLetterEntry.operator ==(Moderato.Messaging.Abstractions.DeadLetterEntry? left, Moderato.Messaging.Abstractions.DeadLetterEntry? right) -> bool
 static Moderato.Messaging.Abstractions.MessageContext.operator !=(Moderato.Messaging.Abstractions.MessageContext? left, Moderato.Messaging.Abstractions.MessageContext? right) -> bool
 static Moderato.Messaging.Abstractions.MessageContext.operator ==(Moderato.Messaging.Abstractions.MessageContext? left, Moderato.Messaging.Abstractions.MessageContext? right) -> bool
 static Moderato.Messaging.Abstractions.MessageOutcome.From<TError>(TError error) -> Moderato.Messaging.Abstractions.MessageOutcome
 static Moderato.Messaging.Abstractions.MessageOutcome.Handled.get -> Moderato.Messaging.Abstractions.MessageOutcome
-static Moderato.Messaging.Abstractions.MessageOutcome.operator !=(Moderato.Messaging.Abstractions.MessageOutcome left, Moderato.Messaging.Abstractions.MessageOutcome right) -> bool
-static Moderato.Messaging.Abstractions.MessageOutcome.operator ==(Moderato.Messaging.Abstractions.MessageOutcome left, Moderato.Messaging.Abstractions.MessageOutcome right) -> bool
 static Moderato.Messaging.Abstractions.MessageOutcome.Reject<TError>(TError error) -> Moderato.Messaging.Abstractions.MessageOutcome
 static Moderato.Messaging.Abstractions.MessageOutcome.Retry<TError>(TError error) -> Moderato.Messaging.Abstractions.MessageOutcome
+static Moderato.Messaging.Abstractions.MessageOutcome.operator !=(Moderato.Messaging.Abstractions.MessageOutcome left, Moderato.Messaging.Abstractions.MessageOutcome right) -> bool
+static Moderato.Messaging.Abstractions.MessageOutcome.operator ==(Moderato.Messaging.Abstractions.MessageOutcome left, Moderato.Messaging.Abstractions.MessageOutcome right) -> bool
 static Moderato.Messaging.Abstractions.OutboxExtensions.Publish<TEvent>(this Moderato.Messaging.Abstractions.IOutbox! outbox, TEvent! integrationEvent) -> void
 ~override Moderato.Messaging.Abstractions.MessageOutcome.Equals(object obj) -> bool

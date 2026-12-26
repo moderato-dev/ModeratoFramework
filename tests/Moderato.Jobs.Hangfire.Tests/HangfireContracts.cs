@@ -36,3 +36,14 @@ public sealed class HangfireRecurringJobs(
     protected override async Task<IJobsContractHost> StartHostAsync(Action<IServiceCollection> configureServices) =>
         await HangfireContractHost.StartAsync(database, configureServices);
 }
+
+[Collection(SqlServerTests.Name)]
+[Trait("Category", "slow")]
+public sealed class HangfireDeadJobs(
+    HangfireDatabase database
+) : DeadJobsContract,
+    IClassFixture<HangfireDatabase>
+{
+    protected override async Task<IJobsContractHost> StartHostAsync(Action<IServiceCollection> configureServices) =>
+        await HangfireContractHost.StartAsync(database, configureServices);
+}

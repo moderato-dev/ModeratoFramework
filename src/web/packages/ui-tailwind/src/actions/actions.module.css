@@ -1,11 +1,11 @@
 @reference '../styles/theme.css';
 
 .button {
-  @apply inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium;
+  @apply inline-flex min-h-control min-w-control items-center justify-center gap-sm rounded-control border-line border-transparent px-control-x py-control-y text-sm font-medium;
   cursor: pointer;
 }
 .button--sm {
-  @apply min-h-8 min-w-8 px-3 py-1;
+  @apply min-h-control-sm min-w-control-sm px-control-sm-x py-control-sm-y;
 }
 .button--primary {
   @apply bg-primary text-text-inverse;
@@ -15,6 +15,7 @@
 }
 .button--secondary {
   @apply border-border bg-surface text-text;
+  box-shadow: var(--shadow-control);
 }
 .button--secondary:hover {
   @apply bg-surface-muted;
@@ -42,7 +43,7 @@
   @apply cursor-not-allowed opacity-60;
 }
 .button__spinner {
-  @apply size-4 rounded-full border-2 border-current;
+  @apply size-4 rounded-full border-strong border-current;
   border-right-color: transparent;
   animation: spin 0.8s linear infinite;
 }
@@ -51,7 +52,7 @@
   @apply contents;
 }
 .button-group {
-  @apply flex flex-wrap gap-2;
+  @apply flex flex-wrap gap-sm;
 }
 
 .link {

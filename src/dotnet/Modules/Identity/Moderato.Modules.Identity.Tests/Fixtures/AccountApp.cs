@@ -39,16 +39,22 @@ internal sealed class AccountApp(
 
     public FakeTimeProvider Time => time;
 
-    public static async Task<AccountApp> StartAsync(string connectionString)
+    public static async Task<AccountApp> StartAsync(
+        string connectionString,
+        Dictionary<string, string?>? passwords = null,
+        Action<IdentityModuleBuilder>? identity = null,
+        Action<WebApplicationBuilder>? host = null)
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 9, 0, 0, TimeSpan.Zero));
         var files = Directory.CreateTempSubdirectory("moderato-avatars-");
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(Settings(connectionString, files.FullName));
+        builder.Configuration.AddInMemoryCollection(passwords ?? TestPepper.Settings);
         builder.Services.AddSingleton<TimeProvider>(time);
         builder.Services.AddKeyedSingleton<IDistributedCache>(BffDefaults.SessionStoreKey, new FakeTimeCache(time));
-        AddServices(builder);
+        host?.Invoke(builder);
+        AddServices(builder, identity);
         var app = builder.Build();
         app.UseModeratoProblemDetails();
         app.UseAuthentication();
@@ -175,7 +181,7 @@ internal sealed class AccountApp(
             ["Moderato:Files:Uploads:AllowedExtensions:3"] = "webp",
         };
 
-    private static void AddServices(WebApplicationBuilder builder)
+    private static void AddServices(WebApplicationBuilder builder, Action<IdentityModuleBuilder>? configure)
     {
         builder.Services.AddModeratoProblemDetails();
         builder.Services.AddModeratoEndpoints();
@@ -189,11 +195,13 @@ internal sealed class AccountApp(
             localization => localization.AddSupportedUICultures("en", "nl"));
         builder.AddModeratoFiles(files => files.UseFileSystem().UseNoScanner());
         builder.AddFilesModule(files => files.UsedBy("identity").UseSqlServerConnectionString("Default"));
-        builder.AddIdentityModule(identity => identity
-            .UseSqlServerConnectionString("Default")
-            .AddAccountPage(account => account
+        builder.AddIdentityModule(identity =>
+        {
+            identity.UseSqlServerConnectionString("Default").AddAccountPage(account => account
                 .AllowAvatars()
-                .AddProfileField("jobTitle", "Job title", maxLength: 20, isRequired: true)));
+                .AddProfileField("jobTitle", "Job title", maxLength: 20, isRequired: true));
+            configure?.Invoke(identity);
+        });
         builder.AddModeratoBffLocalSignIn<IdentityModuleUser>();
     }
 }

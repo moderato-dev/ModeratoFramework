@@ -10,6 +10,7 @@ using Moderato.AspNetCore.OpenApi;
 using Moderato.Hosting;
 using Moderato.Modules.AuthorizationServer;
 using Moderato.Modules.Identity;
+using Moderato.Modules.Identity.AccountMail;
 using Moderato.Modules.Tenants;
 using Moderato.ServiceDefaults;
 using Ticketing.Host;
@@ -23,6 +24,8 @@ builder.AddModeratoRateLimits(limits => limits.CountPerServer());
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
 builder.AddModeratoBff();
+// The app itself asks nothing extra; an organisation may ask a second step of its roles.
+builder.AddModeratoSignInRequirements(requirements => requirements.LetTenantsRequireMore());
 // A venue is the one unit type: /v/city-theatre/...; the breadcrumb lists the venues a user may read.
 builder.AddModeratoUnits(units => units
     .UsePath<Venue>("/v/{venue}")
@@ -39,8 +42,12 @@ builder.AddIdentityModule(identity => identity
         fallbackName: HostSettings.DefaultConnectionStringName)
     .UseUsersPerTenant()
     .AddAccountPage()
-    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin)));
-builder.AddModeratoIdentity(identity => identity.AddAppRoles());
+    .ManageRoles(roles => roles.UseTenantAdminRole(AppRoles.Admin))
+    .AddInvitations(InvitationAcceptance.OnlyInvitedAddress)
+    .AddLoginLinks());
+builder.AddModeratoIdentity(identity => identity
+    .AddAppRoles()
+    .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.CodeByMail));
 // AI clients (Claude, Codex) use the app as one of its users, who gives consent on the sign-in pages.
 builder.AddAuthorizationServerModule(server => server
     .UseSqlServerConnectionString(

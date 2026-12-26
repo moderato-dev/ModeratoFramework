@@ -9,8 +9,10 @@ internal sealed class AuditRecordStore(
     AuditDbContext db
 ) : IAuditRecordStore
 {
-    public Task<bool> ContainsAsync(Guid recordId, CancellationToken cancellationToken) =>
-        db.Records.AnyAsync(r => r.RecordId == recordId, cancellationToken);
+    public Task<bool> ContainsAsync(AuditRecordedIntegrationEvent record, CancellationToken cancellationToken) =>
+        db.Records.AnyAsync(
+            r => r.RecordId == record.RecordId && r.OccurredAt == record.OccurredAt,
+            cancellationToken);
 
     public async Task AddAsync(AuditRecordedIntegrationEvent record, CancellationToken cancellationToken)
     {

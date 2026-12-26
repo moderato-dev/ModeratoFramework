@@ -79,6 +79,10 @@ public static class AuthorizationServerModuleHostApplicationBuilderExtensions
 
         AddMcpClients(services, settings.McpClients);
         AddConsent(services, settings.ConsentMemory);
+        services.AddSettings<ConnectionSettings>(ConnectionSettings.Section, connections => connections
+            .Setting(s => s.IsEndedByPasswordChange, SettingLayer.Platform, SettingLayer.Tenant)
+            .ChangedWith(SettingLayer.Platform, AuthorizationServerPermissions.SettingsManagePlatform)
+            .ChangedWith(SettingLayer.Tenant, AuthorizationServerPermissions.SettingsManageTenant));
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ConnectedUsers>();
         services.AddSingleton<StartConnection>();

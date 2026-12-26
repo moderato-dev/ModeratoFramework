@@ -6,6 +6,7 @@ import type { ConsentQuestion } from '../connect/questions.js';
 import type { SignInAnswer, SignInFlow, SignInProblem, SignInState } from '../flow.js';
 import english from '../locales/en.json' with { type: 'json' };
 import dutch from '../locales/nl.json' with { type: 'json' };
+import { twoFactorSteps } from '../two-factor/index.js';
 import { ConnectRefusedPage } from './ConnectRefusedPage.js';
 import { RefusedPage } from './RefusedPage.js';
 import { SignInPage } from './SignInPage.js';
@@ -26,6 +27,8 @@ const at = (step: string, rest: Partial<SignInState> = {}): SignInFlow => {
     identify: answer,
     checkPassword: answer,
     complete: answer,
+    usePasskey: answer,
+    completeWithPasskey: answer,
   };
 };
 
@@ -35,9 +38,11 @@ const refusing = (flow: SignInFlow, problem: SignInProblem): SignInFlow => ({
   show: async () => ({ ...(await flow.show()), problem }),
 });
 
+const steps = { ...connectSteps, ...twoFactorSteps };
+
 const page = (flow: SignInFlow, language = inEnglish) => (
   <AccountProviders i18n={language} goTo={() => undefined}>
-    <SignInPage appName="Contoso Orders" flow={flow} goTo={() => undefined} steps={connectSteps} />
+    <SignInPage appName="Contoso Orders" flow={flow} goTo={() => undefined} steps={steps} />
   </AccountProviders>
 );
 
@@ -64,6 +69,10 @@ const meta: Meta = { title: 'Sign-in' };
 export default meta;
 
 export const FirstPage: StoryObj = { render: () => page(at('identifier', { methods })) };
+
+export const FirstPageWithPasskeys: StoryObj = {
+  render: () => page(at('identifier', { hasPasskeys: true })),
+};
 
 export const ContinueAs: StoryObj = {
   render: () =>
@@ -121,6 +130,14 @@ export const Refused: StoryObj = {
   render: () => (
     <AccountProviders i18n={inEnglish} goTo={() => undefined}>
       <RefusedPage appName="Contoso Orders" onStartAgain={() => undefined} />
+    </AccountProviders>
+  ),
+};
+
+export const SignInFailed: StoryObj = {
+  render: () => (
+    <AccountProviders i18n={inEnglish} goTo={() => undefined}>
+      <RefusedPage appName="Contoso Orders" reason="failed" onStartAgain={() => undefined} />
     </AccountProviders>
   ),
 };
@@ -216,4 +233,51 @@ export const ChooseUnknownTenant: StoryObj = {
         code: 'authorization-server.tenant-not-found',
       }),
     ),
+};
+
+const secondStep = {
+  hasAuthenticator: true,
+  hasPasskey: true,
+  hasRecoveryCodes: true,
+  hasMailReset: true,
+  hasPhoneReset: true,
+};
+
+export const SecondStep: StoryObj = { render: () => page(at('two-factor', { data: secondStep })) };
+
+export const SecondStepRefused: StoryObj = {
+  render: () => {
+    const data = { ...secondStep, hasPasskey: false, hasMailReset: false, hasPhoneReset: false };
+    const refused = { code: 'identity.second-step-refused' };
+    return page(refusing(at('two-factor', { data }), refused), inDutch);
+  },
+};
+
+export const ResetCodeByMail: StoryObj = {
+  render: () => page(at('two-factor', { data: { ...secondStep, codeSentBy: 'mail' } })),
+};
+
+const setUp = { canAddPasskey: true, isSetUp: false };
+
+export const SetUpSecondStep: StoryObj = {
+  render: () => page(at('set-up-two-factor', { data: setUp })),
+};
+
+export const SetUpAuthenticator: StoryObj = {
+  render: () => {
+    const key = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+    const uri = `otpauth://totp/Contoso%20Orders:ann?secret=${key}&issuer=Contoso%20Orders`;
+    return page(at('set-up-two-factor', { data: { ...setUp, canAddPasskey: false, key, uri } }));
+  },
+};
+
+const recoveryCodes = [
+  'k7m2-p9xw-3hqa-t6rd',
+  'b4n8-q2zc-7jye-m5sf',
+  'w3kd-h6tp-9xra-c2ne',
+  'f8yq-s4mj-5bwz-d7hk',
+];
+
+export const RecoveryCodesOnce: StoryObj = {
+  render: () => page(at('set-up-two-factor', { data: { ...setUp, isSetUp: true, recoveryCodes } })),
 };

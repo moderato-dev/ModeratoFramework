@@ -19,9 +19,12 @@ public static class IdentityModuleTables
     internal const string RolesTableName = "AppUserRoles";
     internal const string ManagedRolesTableName = "Roles";
     internal const string NamedTenantAdminsTableName = "NamedTenantAdmins";
+    internal const string InvitationsTableName = "Invitations";
+    internal const string InvitationEmailIndex = "UX_Invitations_Email";
     internal const string RoleKeyIndex = "UX_Roles_Key";
     internal const string RoleNameIndex = "UX_Roles_Name";
     internal const string UserSessionsTableName = "UserSessions";
+    internal const string SecondStepsTableName = "SecondSteps";
     internal const string UserProfilesTableName = "UserProfiles";
     internal const string UserProfileKey = "PK_UserProfiles";
 

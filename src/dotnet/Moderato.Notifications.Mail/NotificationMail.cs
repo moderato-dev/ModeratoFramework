@@ -73,9 +73,10 @@ internal static class NotificationMailText
     public static MailContent Render(NotificationMail mail, MailContext context)
     {
         var link = Detail(mail.NotificationId, context);
-        var text = new StringBuilder().AppendLine(mail.Title).AppendLine().AppendLine(mail.Body);
-        var html = new StringBuilder("<h1>").Append(Encode(mail.Title)).Append("</h1><p>").Append(Encode(mail.Body))
-            .Append("</p>");
+        var text = new StringBuilder().AppendLine(mail.Title).AppendLine()
+            .AppendLine(NotificationMarkdown.ToPlainText(mail.Body));
+        var html = new StringBuilder("<h1>").Append(Encode(mail.Title)).Append("</h1>")
+            .Append(NotificationMarkdown.ToHtml(mail.Body));
         if (mail.Actions.Count > 0)
         {
             text.AppendLine();

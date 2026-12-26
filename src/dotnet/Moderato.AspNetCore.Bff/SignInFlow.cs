@@ -14,4 +14,13 @@ internal sealed record SignInFlow(
     public string? SecurityStamp { get; init; }
 
     public IReadOnlyList<string> CompletedSteps { get; init; } = [];
+
+    // Also with a passkey, which is one and replaces it.
+    public bool HasSecondStep { get; init; }
+
+    // For the roles of the user or for what they were doing; who has none yet sets it up first.
+    public bool IsSecondStepRequired { get; init; }
+
+    // What the step under way must remember, for example the challenge it sent; gone when the step is done.
+    public string? StepState { get; init; }
 }

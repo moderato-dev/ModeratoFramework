@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -10,10 +11,12 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Moderato.AspNetCore.Endpoints;
 using Moderato.AspNetCore.MultiTenancy;
+using Moderato.Localization;
 using Moderato.Settings;
 using Moderato.Settings.Abstractions;
 
@@ -52,6 +55,8 @@ public static class BffHostApplicationBuilderExtensions
         services.Configure<WorkOriginOptions>(origin => origin.SessionIdClaimType ??= BffDefaults.SessionIdClaimType);
         AddSessionSettings(services, session);
         AddCookie(services);
+        services.TryAddSingleton<SignInRequirements>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IAuthorizationHandler, AccessTokenRequirementHandler>());
         services.TryAddSingleton<ISignInPipeline, BffSignInPipeline>();
         AddOpenIdConnectWhenOn(services);
         services.TryAddSingleton(_ => new InMemorySessionCache());
@@ -60,6 +65,17 @@ public static class BffHostApplicationBuilderExtensions
             provider.GetRequiredService<IDataProtectionProvider>(),
             provider.GetRequiredService<IOptionsMonitor<BffSessionSettings>>(),
             provider.GetRequiredService<TimeProvider>()));
+        services.TryAddSingleton(provider => new ProviderSessionStore(
+            SessionCache(provider),
+            provider.GetRequiredService<IDataProtectionProvider>(),
+            provider.GetRequiredService<IOptionsMonitor<BffSessionSettings>>(),
+            provider.GetRequiredService<TimeProvider>()));
+        services.TryAddSingleton<BffCookieManager>();
+        services.TryAddSingleton<OpenIdConnectRecheck>();
+        services.TryAddSingleton<WindowsRecheck>();
+        services.TryAddSingleton<SignInRecheck>();
+        services.Configure<ModeratoLocalizationOptions>(
+            localization => localization.AddFrameworkResources(typeof(BffProblemCodes).Assembly));
         services.TryAddSingleton(provider => new SignInFlowStore(
             SessionCache(provider),
             provider.GetRequiredService<IDataProtectionProvider>(),
@@ -73,16 +89,16 @@ public static class BffHostApplicationBuilderExtensions
                 IOptions<BffOptions>,
                 BffTicketStore,
                 IOptions<TenantResolutionOptions>,
-                IOptionsMonitor<BffSessionSettings>,
-                TimeProvider>((
+                IOptions<PermissionOptions>,
+                BffCookieManager>((
                 cookie,
                 bff,
                 store,
                 tenancy,
-                sessions,
-                time) =>
+                permissions,
+                cookieManager) =>
         {
-            ConfigureCookie(cookie, bff.Value);
+            ConfigureCookie(cookie, bff.Value, permissions.Value.ClaimType);
             cookie.Events.OnSignedIn = async context =>
             {
                 if (context.HttpContext.Items[BffTicketStore.ReplacedSessionsItem] is IReadOnlyList<string> replaced)
@@ -94,7 +110,7 @@ public static class BffHostApplicationBuilderExtensions
                     tenancy.Value.ClaimType);
             };
             cookie.SessionStore = store;
-            cookie.CookieManager = new BffCookieManager(sessions, time);
+            cookie.CookieManager = cookieManager;
         });
         services.AddOptions<OpenIdConnectOptions>(BffDefaults.OpenIdConnectScheme)
             .Configure<IOptions<BffOptions>, IOptions<TenantResolutionOptions>, IOptions<PermissionOptions>>((
@@ -121,6 +137,8 @@ public static class BffHostApplicationBuilderExtensions
             if (!bff.AdditionalSignInSchemes.Contains(BffDefaults.WindowsScheme))
                 bff.AdditionalSignInSchemes.Add(BffDefaults.WindowsScheme);
         });
+        if (OperatingSystem.IsWindows())
+            services.TryAddSingleton<IWindowsDirectory, ActiveDirectory>();
         // Windows authentication only at /bff/login (ADR-0036): IIS and HTTP.sys would otherwise put the Windows user
         // on every request, the session cookie aside. Kestrel ignores these options.
         services.Configure<IISServerOptions>(iis => iis.AutomaticAuthentication = false);
@@ -163,12 +181,15 @@ public static class BffHostApplicationBuilderExtensions
         services.AddSettings<BffSessionSettings>(BffSessionSettings.Section, session => session
             .Setting(s => s.IdleTimeout, SettingLayer.Platform, SettingLayer.Tenant)
             .Setting(s => s.AbsoluteLifetime, SettingLayer.Platform, SettingLayer.Tenant)
+            .Setting(s => s.RecheckInterval, SettingLayer.Platform, SettingLayer.Tenant)
             .Setting(s => s.LockAfter, SettingLayer.Platform, SettingLayer.Tenant)
             .Limit(s => s.IdleTimeout, SettingLimit.AtLeast(ShortestTime))
             .Limit(s => s.AbsoluteLifetime, SettingLimit.AtLeast(ShortestTime))
+            .Limit(s => s.RecheckInterval, SettingLimit.AtLeast(ShortestTime))
             .Limit(s => s.LockAfter, SettingLimit.AtLeast(TimeSpan.Zero))
             .OnlyLoweredByTenants(s => s.IdleTimeout)
             .OnlyLoweredByTenants(s => s.AbsoluteLifetime)
+            .OnlyLoweredByTenants(s => s.RecheckInterval)
             .ChangedWith(SettingLayer.Platform, BffPermissions.SettingsManagePlatform)
             .ChangedWith(SettingLayer.Tenant, BffPermissions.SettingsManageTenant))
             .Validate(
@@ -220,7 +241,10 @@ public static class BffHostApplicationBuilderExtensions
         provider.GetKeyedService<IDistributedCache>(BffDefaults.SessionStoreKey)
         ?? provider.GetRequiredService<InMemorySessionCache>().Cache;
 
-    private static void ConfigureCookie(CookieAuthenticationOptions cookie, BffOptions bff)
+    private static void ConfigureCookie(
+        CookieAuthenticationOptions cookie,
+        BffOptions bff,
+        string permissionClaimType)
     {
         cookie.Cookie.Name = bff.CookieName;
         cookie.Cookie.HttpOnly = true;
@@ -236,6 +260,7 @@ public static class BffHostApplicationBuilderExtensions
             var now = context.Options.TimeProvider!.GetUtcNow();
             var settings = SessionLifetime.SettingsOf(context.HttpContext, context.Principal!);
             SessionLifetime.Start(context.Properties, settings, now);
+            await ProviderSessions.StartAsync(context.HttpContext, context.Principal!, context.Properties, now);
             await KeptSessions.StartAsync(
                 context.HttpContext,
                 context.Principal!,
@@ -248,16 +273,48 @@ public static class BffHostApplicationBuilderExtensions
             var settings = SessionLifetime.SettingsOf(context.HttpContext, context.Principal!);
             if (!SessionLifetime.IsOver(context.Properties, settings, now)
                 && !await TenantPages.IsSuspendedAsync(context.HttpContext, context.Principal)
+                && !await ProviderSessions.IsEndedAsync(context.HttpContext, context.Properties)
                 && !await KeptSessions.IsEndedAsync(
                     context.HttpContext,
                     context.Principal!,
                     context.Properties,
-                    SessionLifetime.EndOf(context.Properties, settings, now)))
+                    SessionLifetime.EndOf(context.Properties, settings, now))
+                && await IsStillAcceptedAsync(context, settings, bff, permissionClaimType))
                 return;
 
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync(BffDefaults.CookieScheme);
         };
+    }
+
+    // Asks the provider or the directory when it is time to; other roles change the session.
+    private static async Task<bool> IsStillAcceptedAsync(
+        CookieValidatePrincipalContext context,
+        BffSessionSettings settings,
+        BffOptions bff,
+        string permissionClaimType)
+    {
+        var session = context.Principal!;
+        var result = await context.HttpContext.RequestServices.GetRequiredService<SignInRecheck>()
+            .RunAsync(session, context.Properties, settings);
+        if (result.IsEnded)
+            return false;
+
+        if (result == RecheckResult.NotNow)
+            return true;
+
+        if (result.SignIn is { } signIn)
+        {
+            if (!await SessionTenants.IsStillInAsync(context.HttpContext, session, signIn, context.Properties, bff))
+                return false;
+
+            context.HttpContext.Features.Set(new RecheckedSignIn(signIn));
+            context.ReplacePrincipal(BffClaims.WithPermissionsOf(signIn, session, bff, permissionClaimType));
+        }
+
+        SignInRecheck.MarkChecked(context.Properties, result.CheckedAt);
+        context.ShouldRenew = true;
+        return true;
     }
 
     private static void ConfigureOpenIdConnect(
@@ -290,7 +347,7 @@ public static class BffHostApplicationBuilderExtensions
 
         oidc.Events.OnTokenValidated = async context =>
         {
-            var idTokenTenants = context.Principal!.FindAll(bff.TenantClaimType).Select(claim => claim.Value).ToList();
+            var idTokenTenants = SessionTenants.NamedByProvider(context.Principal!, context.Properties!, bff);
             var requested = SessionTenants.RequestedIn(context.Properties);
             if (!SessionTenants.TryChoose(idTokenTenants, requested, out var tenant)
                 && idTokenTenants.Count == 0   // a provider that names tenants decides alone
@@ -318,6 +375,7 @@ public static class BffHostApplicationBuilderExtensions
                 return;
             }
 
+            SignInProof.OfProvider(context.Properties!, context.Principal!, bff);
             context.Properties!.Items[BffTicketStore.SignInItem] = SignInOf(context.Principal!, context.Scheme.Name);
             var principal = BffClaims.ToSessionPrincipal(
                 context.Principal!,
@@ -332,12 +390,17 @@ public static class BffHostApplicationBuilderExtensions
                 return;
             }
 
+            var signIn = context.Principal!;
             context.Principal = principal;
-            // Only the ID token, for id_token_hint at logout; no access or refresh token: same-host API calls need
-            // none.
+            // In the ticket only the ID token, for id_token_hint at logout. The refresh token has an entry of its own;
+            // no access token: same-host API calls need none.
             var idToken = context.TokenEndpointResponse?.IdToken ?? context.ProtocolMessage.IdToken;
             if (!string.IsNullOrEmpty(idToken))
                 context.Properties!.StoreTokens([new AuthenticationToken { Name = "id_token", Value = idToken }]);
+            var refreshToken = context.TokenEndpointResponse?.RefreshToken;
+            ProviderSessions.Remember(context.Properties!, signIn, refreshToken);
+            if (string.IsNullOrEmpty(refreshToken))
+                BffLog.NoRefreshToken(LoggerOf(context.HttpContext));
         };
         oidc.Events.OnTicketReceived = async context =>
         {
@@ -371,6 +434,31 @@ public static class BffHostApplicationBuilderExtensions
                     BffDefaults.SignInRefusedPath));
             context.HandleResponse();
         };
+        // An old or repeated answer, a cookie that is gone, a provider that does not give the tokens.
+        oidc.Events.OnRemoteFailure = async context =>
+        {
+            BffLog.SignInCallbackFailed(LoggerOf(context.HttpContext), context.Failure);
+            context.Response.Redirect(
+                await SessionTenants.UrlInTenantAsync(
+                    context.HttpContext,
+                    SessionTenants.RequestedIn(context.Properties),
+                    BffDefaults.SignInFailedPath));
+            context.HandleResponse();
+        };
+        // offline_access = a refresh token. A provider that lists its scopes without it would refuse the sign-in.
+        oidc.Events.OnRedirectToIdentityProvider = async context =>
+        {
+            var configuration = await context.Options.ConfigurationManager!.GetConfigurationAsync(
+                context.HttpContext.RequestAborted);
+            var scopes = context.ProtocolMessage.Scope.Split(' ');
+            if (!scopes.Contains(OpenIdConnectScope.OfflineAccess)
+                && (configuration.ScopesSupported.Count == 0
+                || configuration.ScopesSupported.Contains(OpenIdConnectScope.OfflineAccess)))
+                context.ProtocolMessage.Scope += $" {OpenIdConnectScope.OfflineAccess}";
+            if (bff.SecondStepAcrValues.Count > 0
+                && StepUp.Of(context.Properties.RedirectUri) is { HasSecondStep: true })
+                context.ProtocolMessage.AcrValues = string.Join(' ', bff.SecondStepAcrValues);
+        };
         oidc.Events.OnRedirectToIdentityProviderForSignOut = context =>
         {
             // Keycloak needs it with post_logout_redirect_uri when there is no id_token_hint
@@ -378,6 +466,10 @@ public static class BffHostApplicationBuilderExtensions
             return Task.CompletedTask;
         };
     }
+
+    private static ILogger LoggerOf(HttpContext context) =>
+        context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(
+            typeof(BffHostApplicationBuilderExtensions));
 
     private static string SignInOf(ClaimsPrincipal idToken, string scheme) =>
         $"{scheme}|{idToken.FindFirst("iss")?.Value}|{idToken.FindFirst(BffClaims.Subject)?.Value}";

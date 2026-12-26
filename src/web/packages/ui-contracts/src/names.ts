@@ -3,8 +3,10 @@ import type { ButtonProps } from './actions/Button/Button.contract.js';
 import type { LinkProps } from './actions/Link/Link.contract.js';
 import type { ToggleButtonProps } from './actions/ToggleButton/ToggleButton.contract.js';
 import type { ToggleButtonGroupProps } from './actions/ToggleButtonGroup/ToggleButtonGroup.contract.js';
+import type { BoardProps } from './data/Board/Board.contract.js';
 import type { DescriptionListProps } from './data/DescriptionList/DescriptionList.contract.js';
 import type { FileListProps } from './data/FileList/FileList.contract.js';
+import type { QrCodeProps } from './data/QrCode/QrCode.contract.js';
 import type { TableProps } from './data/Table/Table.contract.js';
 import type { TreeProps } from './data/Tree/Tree.contract.js';
 import type { AlertProps } from './feedback/Alert/Alert.contract.js';
@@ -71,8 +73,10 @@ export interface UiComponents {
   Pagination: ComponentType<PaginationProps>;
   Table: <T>(props: TableProps<T>) => ReactElement | null;
   Tree: ComponentType<TreeProps>;
+  Board: ComponentType<BoardProps>;
   DescriptionList: ComponentType<DescriptionListProps>;
   FileList: ComponentType<FileListProps>;
+  QrCode: ComponentType<QrCodeProps>;
   Spinner: ComponentType<SpinnerProps>;
   Progress: ComponentType<ProgressProps>;
   Alert: ComponentType<AlertProps>;
@@ -121,6 +125,7 @@ export const contractNames = [
   'Table',
   'DescriptionList',
   'FileList',
+  'QrCode',
   'Spinner',
   'Progress',
   'Alert',
@@ -137,6 +142,7 @@ export const contractNames = [
   'PageHeader',
   'SectionLayout',
   'Tree',
+  'Board',
   'SidePanel',
 ] as const satisfies readonly ContractName[];
 

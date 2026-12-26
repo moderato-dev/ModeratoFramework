@@ -5,7 +5,7 @@ import axe from 'axe-core';
 import { globSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ComponentType } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import preview from '../.storybook/preview.js';
 
 setProjectAnnotations(preview);
@@ -37,6 +37,9 @@ const jsdomAxe: axe.RunOptions = {
   runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
   rules: { 'color-contrast': { enabled: false } },
 };
+
+// The board with 500 cards takes seconds here, and more on a busy machine.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe('Every story', () => {
   it('exists for every contract group', () => {

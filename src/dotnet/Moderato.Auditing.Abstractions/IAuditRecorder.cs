@@ -23,4 +23,14 @@ public interface IAuditRecorder
         AuditCategory category = AuditCategory.Custom,
         AuditSubject? subject = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Stores the read audit of the <em>current</em> scope at once, in its own small transaction. Throws
+    /// when there is no scope or it cannot be stored: do not return the data then.</summary>
+    /// <param name="entityType">The entity type key that was read (<c>statement</c>).</param>
+    /// <param name="entityId">The entity ID when exactly one was read; otherwise <see langword="null"/>.</param>
+    /// <param name="cancellationToken">The token.</param>
+    Task RecordCurrentScopeAndSaveAsync(
+        string entityType,
+        string? entityId = null,
+        CancellationToken cancellationToken = default);
 }

@@ -13,6 +13,22 @@ public abstract class IdentityModuleFeature
     // The account page then offers it to a local account.
     internal virtual bool CanChangeEmail => false;
 
+    // The users screen then offers it.
+    internal virtual bool CanInvite => false;
+
+    internal virtual bool CanResetTwoFactor => false;
+
+    // Who reads the mail of an account can then choose its password.
+    internal virtual bool CanResetPasswordByMail => false;
+
+    // The sign-in then asks for the second step.
+    internal virtual bool HasSecondStep => false;
+
+    // The account page and the page of a user then offer it.
+    internal virtual bool CanChangeLogins => false;
+
+    internal virtual bool CanMerge => false;
+
     /// <summary>Registers the services of the feature.</summary>
     /// <param name="services">The services of the host.</param>
     /// <param name="configuration">The configuration of the host.</param>

@@ -4,6 +4,7 @@
  * Moderato.Modules.Identity
  * OpenAPI spec version: 1.0.0
  */
+import type { ProblemDetailsFieldErrorsItem } from './problemDetailsFieldErrorsItem.js';
 import type { ProblemDetailsParameters } from './problemDetailsParameters.js';
 
 export interface ProblemDetails {
@@ -38,6 +39,8 @@ export interface ProblemDetails {
   messageKey?: string;
   /** The typed parameters of the error by placeholder name. */
   parameters?: ProblemDetailsParameters;
+  /** The fields the problem is about, of a validation error and of a business error. */
+  fieldErrors?: ProblemDetailsFieldErrorsItem[];
   /** The trace id of the request; quote it when reporting a problem. */
   traceId?: string;
 }

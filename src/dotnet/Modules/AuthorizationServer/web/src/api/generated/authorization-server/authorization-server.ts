@@ -6,6 +6,9 @@
  */
 import type {
   ChangeMcpClientSettingsRequest,
+  CreatePersonalKeyRequest,
+  CreatedPersonalKeyResponse,
+  DuplicatePersonalKeyRequest,
   EndConnectionsRequest,
   EndedConnectionsResponse,
   HeadListApplicationsParams,
@@ -27,7 +30,8 @@ import type {
   McpClientSettingsResponse,
   PagedResultOfApplicationItem,
   PagedResultOfConnectionItem,
-  PagedResultOfPersonalKeyItem
+  PagedResultOfPersonalKeyItem,
+  PersonalKeyOptionsResponse
 } from './model/index.js';
 
 import { apiFetch } from '../fetch.js';
@@ -197,6 +201,95 @@ export const headListOwnPersonalKeys = async (params?: HeadListOwnPersonalKeysPa
     method: 'HEAD'
 
 
+  }
+);}
+
+
+export const getCreateOwnPersonalKeyUrl = () => {
+
+
+
+
+  return `/api/moderato/authorization-server/account/personal-keys`
+}
+
+/**
+ * @summary Makes an own personal key, with the permission groups and units the user picked.
+ */
+export const createOwnPersonalKey = async (createPersonalKeyRequest: CreatePersonalKeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedPersonalKeyResponse> => {
+
+  return apiFetch<CreatedPersonalKeyResponse>(getCreateOwnPersonalKeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', createPersonalKeyRequest, options?.headers)
+  }
+);}
+
+
+export const getGetOwnPersonalKeyOptionsUrl = () => {
+
+
+
+
+  return `/api/moderato/authorization-server/account/personal-keys/options`
+}
+
+/**
+ * @summary What the form for a new personal key may offer: groups, longest lifetime, units.
+ */
+export const getOwnPersonalKeyOptions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PersonalKeyOptionsResponse> => {
+
+  return apiFetch<PersonalKeyOptionsResponse>(getGetOwnPersonalKeyOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadOwnPersonalKeyOptionsUrl = () => {
+
+
+
+
+  return `/api/moderato/authorization-server/account/personal-keys/options`
+}
+
+/**
+ * @summary What the form for a new personal key may offer: groups, longest lifetime, units.
+ */
+export const headOwnPersonalKeyOptions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<PersonalKeyOptionsResponse> => {
+
+  return apiFetch<PersonalKeyOptionsResponse>(getHeadOwnPersonalKeyOptionsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getDuplicateOwnPersonalKeyUrl = (personalKeyId: string,) => {
+
+
+
+
+  return `/api/moderato/authorization-server/account/personal-keys/${encodeURIComponent(String(personalKeyId))}/duplicate`
+}
+
+/**
+ * @summary Copies an own key with a new secret and expiry; the old key keeps working.
+ */
+export const duplicateOwnPersonalKey = async (personalKeyId: string,
+    duplicatePersonalKeyRequest: DuplicatePersonalKeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<CreatedPersonalKeyResponse> => {
+
+  return apiFetch<CreatedPersonalKeyResponse>(getDuplicateOwnPersonalKeyUrl(personalKeyId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', duplicatePersonalKeyRequest, options?.headers)
   }
 );}
 
@@ -404,7 +497,7 @@ export const getListPlatformPersonalKeysUrl = (params?: ListPlatformPersonalKeys
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, of one unit when asked; never a secret.
  */
 export const listPlatformPersonalKeys = async (params?: ListPlatformPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 
@@ -434,7 +527,7 @@ export const getHeadListPlatformPersonalKeysUrl = (params?: HeadListPlatformPers
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, of one unit when asked; never a secret.
  */
 export const headListPlatformPersonalKeys = async (params?: HeadListPlatformPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 
@@ -718,7 +811,7 @@ export const getListPersonalKeysUrl = (params?: ListPersonalKeysParams,) => {
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, of one unit when asked; never a secret.
  */
 export const listPersonalKeys = async (params?: ListPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 
@@ -748,7 +841,7 @@ export const getHeadListPersonalKeysUrl = (params?: HeadListPersonalKeysParams,)
 }
 
 /**
- * @summary Lists the personal keys that work, newest first; never a secret.
+ * @summary Lists the personal keys that work, newest first, of one unit when asked; never a secret.
  */
 export const headListPersonalKeys = async (params?: HeadListPersonalKeysParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfPersonalKeyItem> => {
 

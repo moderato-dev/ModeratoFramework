@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <!-- Tests that need SQL Server carry [Trait("Category", "slow")]: dotnet test -p:ModeratoSlowTests=true. -->
+  <PropertyGroup Condition="'$(ModeratoSlowTests)' != 'true'">
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --filter-not-trait "Category=slow"</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <ProjectReference Include="../Moderato.Modules.Platform/Moderato.Modules.Platform.csproj" />
+    <ProjectReference Include="../Moderato.Modules.Platform.Migrations/Moderato.Modules.Platform.Migrations.csproj" />
+    <!-- The audit records of the module, stored by the audit module as in an app. -->
+    <ProjectReference Include="../../Audit/Moderato.Modules.Audit/Moderato.Modules.Audit.csproj" />
+    <ProjectReference Include="../../Audit/Moderato.Modules.Audit.Migrations/Moderato.Modules.Audit.Migrations.csproj" />
+    <ProjectReference Include="../../../Moderato.Messaging.InProcess/Moderato.Messaging.InProcess.csproj" />
+    <ProjectReference Include="../../../Moderato.AspNetCore.OpenApi/Moderato.AspNetCore.OpenApi.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration/Moderato.Testing.Integration.csproj" />
+    <ProjectReference Include="../../../Moderato.Testing.Integration.EntityFrameworkCore/Moderato.Testing.Integration.EntityFrameworkCore.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

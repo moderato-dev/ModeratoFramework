@@ -1,5 +1,6 @@
 using System.Collections;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Validation;
 
 namespace Moderato.AspNetCore.ProblemDetails.Validation;
@@ -14,20 +15,12 @@ internal static class ValueValidator
         ValidateContext context)
     {
         var required = attributes.OfType<RequiredAttribute>().FirstOrDefault();
-        if (required is not null && Report(
-            required.GetValidationResult(value, validationContext),
-            path,
-            validationContext,
-            context))
+        if (required is not null && Report(required, value, path, validationContext, context))
             return true;
 
         var hasErrors = false;
         foreach (var attribute in attributes.Where(attribute => attribute is not RequiredAttribute))
-            hasErrors |= Report(
-                attribute.GetValidationResult(value, validationContext),
-                path,
-                validationContext,
-                context);
+            hasErrors |= Report(attribute, value, path, validationContext, context);
         return hasErrors;
     }
 
@@ -85,13 +78,18 @@ internal static class ValueValidator
         string.IsNullOrEmpty(prefix) ? name : $"{prefix}.{name}";
 
     private static bool Report(
-        ValidationResult? result,
+        ValidationAttribute attribute,
+        object? value,
         string path,
         ValidationContext validationContext,
         ValidateContext context)
     {
+        var result = attribute.GetValidationResult(value, validationContext);
         if (result is null || result == ValidationResult.Success)
             return false;
+
+        if (result.ErrorMessage is { } text && AnnotationMessages.Of(attribute, value) is { } message)
+            context.ServiceProvider?.GetService<AnnotationMessages>()?.Add(path, text, message);
 
         Add(context, validationContext.MemberName ?? path, path, result.ErrorMessage, validationContext.ObjectInstance);
         return true;

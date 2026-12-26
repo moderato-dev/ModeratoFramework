@@ -22,8 +22,8 @@ public sealed class AuditingARefund(
         var payment = await api.CheckOutAsync(buyer, orderId);
         using var paid = await api.PspNotifiesAsync(payment);
         using var office = api.BackOffice();
-        using var auditor = await api.AuditorAsync(TicketingApi.Acme, Cancellation);
-        using var globexAuditor = await api.AuditorAsync(TicketingApi.Globex, Cancellation);
+        using var auditor = await api.AdminAsync(TicketingApi.Acme, Cancellation);
+        using var globexAuditor = await api.AdminAsync(TicketingApi.Globex, Cancellation);
         var reason = $"Audit check {payment.PaymentId}";
 
         using var accepted = await office.PostWithKeyAsync(

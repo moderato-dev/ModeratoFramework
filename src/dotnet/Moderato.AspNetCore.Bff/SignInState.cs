@@ -11,6 +11,8 @@ internal sealed record SignInState(string Step)
 
     public bool HasLocalAccounts { get; init; }
 
+    public bool HasPasskeys { get; init; }
+
     public IReadOnlyList<SignInMethod> Methods { get; init; } = [];
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -37,3 +39,7 @@ internal sealed record ContinueAs(string Name, string Url);
 internal sealed record IdentifierRequest(string? UserName = null, string? ReturnUrl = null, string? Tenant = null);
 
 internal sealed record PasswordRequest(string? Password = null);
+
+internal sealed record PasskeyOptionsRequest(string? ReturnUrl = null, string? Tenant = null);
+
+internal sealed record PasskeyRequest(string? Credential = null);

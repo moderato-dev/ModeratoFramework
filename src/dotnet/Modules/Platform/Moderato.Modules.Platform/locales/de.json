@@ -1,0 +1,4 @@
+{
+  "platform.dead-letter-not-found": "Dieser Dead Letter existiert nicht mehr: Er wurde bereits wiederholt oder verworfen.",
+  "@platform.dead-letter-not-found": { "description": "DeadLetterNotFoundError." }
+}

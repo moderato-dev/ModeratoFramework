@@ -36,6 +36,7 @@
   "audit.accounts.settings-changed": "Changed the settings of an account",
   "audit.accounts.deposited": "Deposited {amount, number} EUR",
   "audit.accounts.withdrawn": "Withdrew {amount, number} EUR",
+  "audit.accounts.viewed": "Viewed an account",
   "audit.accounts.closed": "Closed an account",
   "audit.accounts.welcome-bonus-paid": "Paid the welcome bonus",
   "audit.account-limits.changed": "Changed the account limits",

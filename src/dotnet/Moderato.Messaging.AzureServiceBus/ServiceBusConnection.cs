@@ -13,6 +13,9 @@ internal sealed class ServiceBusConnection(
     TokenCredential? hostCredential
 ) : IAsyncDisposable
 {
+    // The emulator refuses more than 199 links on a connection; the rest is for senders and dead letters.
+    private const int EmulatorSessions = 150;
+
     private readonly Lock _lock = new();
     private ServiceBusClient? _client;
 
@@ -25,6 +28,14 @@ internal sealed class ServiceBusConnection(
                 return _client ??= CreateClient();
             }
         }
+    }
+
+    public int SessionsPerSubscription(int subscriptions)
+    {
+        var settings = options.Value;
+        return IsEmulator(settings)
+            ? Math.Clamp(EmulatorSessions / Math.Max(subscriptions, 1), 1, settings.MaxConcurrentSessions)
+            : settings.MaxConcurrentSessions;
     }
 
     public ServiceBusAdministrationClient CreateAdministrationClient()
@@ -58,6 +69,10 @@ internal sealed class ServiceBusConnection(
             ? new ServiceBusClient(fullyQualifiedNamespace, Credential(settings))
             : new ServiceBusClient(ConnectionString(settings.ConnectionStringName!));
     }
+
+    private bool IsEmulator(AzureServiceBusOptions settings) =>
+        settings.ConnectionStringName is { Length: > 0 } name
+        && ConnectionString(name).Contains("UseDevelopmentEmulator=true", StringComparison.OrdinalIgnoreCase);
 
     private TokenCredential Credential(AzureServiceBusOptions settings) =>
         settings.Credential ?? hostCredential ?? throw new InvalidOperationException(

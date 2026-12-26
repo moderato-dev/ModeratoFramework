@@ -4,5 +4,18 @@
   "mail.identity.reset-password.name": "Neues Passwort wählen",
   "mail.identity.reset-password.description": "Wird an ein Konto gesendet, das ein neues Passwort anfordert.",
   "mail.identity.confirm-new-email.name": "Neue E-Mail-Adresse bestätigen",
-  "mail.identity.confirm-new-email.description": "Wird an die neue Adresse gesendet, wenn jemand die E-Mail-Adresse des Kontos ändert."
+  "mail.identity.confirm-new-email.description": "Wird an die neue Adresse gesendet, wenn jemand die E-Mail-Adresse des Kontos ändert.",
+  "identity.invitation-invalid": "Dieser Link funktioniert nicht: Er ist falsch, bereits verwendet, abgelaufen oder durch einen neuen ersetzt. Bitte die Person, die dich eingeladen hat, um eine neue Einladung.",
+  "identity.invitation-not-found": "Diese Einladung gibt es nicht mehr.",
+  "identity.invitation-email-invalid": "Das ist keine einzelne E-Mail-Adresse.",
+  "identity.invitation-already-user": "Diese Adresse gehört schon zu einem Benutzer. Vergib die Rollen auf der Seite des Benutzers.",
+  "identity.invitation-already-sent": "Diese Adresse hat schon eine Einladung. Sende sie erneut oder ziehe sie zurück.",
+  "identity.invitation-without-role": "Wähle mindestens eine Rolle für die Einheit.",
+  "identity.invitation-local-in-tenant": "Personen mit einem Passwort dieser App können nicht in einen Tenant eingeladen werden.",
+  "mail.identity.invitation.name": "Einladung",
+  "mail.identity.invitation.description": "Wird an eine Person gesendet, die ein Administrator einlädt.",
+  "mail.identity.login-code.name": "Code zum Hinzufügen einer Anmeldung",
+  "mail.identity.login-code.description": "Gesendet, wenn sich jemand mit einer neuen Anmeldung anmeldet, die die Adresse eines Benutzers hat.",
+  "mail.identity.login-added.name": "Anmeldung hinzugefügt",
+  "mail.identity.login-added.description": "Gesendet an einen Benutzer, der sich mit einer weiteren Anmeldung anmelden kann."
 }

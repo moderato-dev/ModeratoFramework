@@ -74,6 +74,7 @@ internal sealed class Browser : IDisposable
     {
         using var request = new HttpRequestMessage(method, new Uri(path, UriKind.RelativeOrAbsolute));
         request.Headers.Add("X-CSRF", "1");
+        request.Headers.Add("Origin", Origin.GetLeftPart(UriPartial.Authority));
         if (body is not null)
             request.Content = JsonContent.Create(body);
         if (version is not null)
@@ -113,6 +114,20 @@ internal sealed class Browser : IDisposable
         };
         request.Options.Set(IsCrossSite, isCrossSite);
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>The permissions of the session; <see langword="null"/>: there is no session any more.</summary>
+    public async Task<IReadOnlyList<string>?> PermissionsAsync()
+    {
+        using var response = await FetchAsync(BffDefaults.UserPath);
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+            return null;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return [
+            .. (await response.JsonAsync()).GetProperty("permissions").EnumerateArray()
+                .Select(permission => permission.GetString()!),
+        ];
     }
 
     /// <summary>Puts a cookie back, as someone who copied it would.</summary>

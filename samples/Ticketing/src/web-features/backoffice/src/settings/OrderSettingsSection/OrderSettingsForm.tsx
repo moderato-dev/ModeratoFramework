@@ -9,6 +9,7 @@ import {
   schemaValidation,
   UnsavedChangesGuard,
   useSettingField,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -25,6 +26,7 @@ export function OrderSettingsForm({ settings }: { settings: Model.OrderSettingsR
   const save = useApiMutation(changeOrderSettingsMutation(), {
     invalidates: [reservationsQueries.all()],
   });
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => orderSettingsSchema(t, highest), [t, highest]);
   const form = useForm({
     defaultValues: { maxSeatsPerOrder: settings.maxSeatsPerOrder },
@@ -58,7 +60,7 @@ export function OrderSettingsForm({ settings }: { settings: Model.OrderSettingsR
         <form.Field name="maxSeatsPerOrder">
           {(field) => (
             <NumberField
-              {...bindField<number | null>(field)}
+              {...bindField<number | null>(field, serverErrors)}
               {...fieldConstraints(schema.shape.maxSeatsPerOrder)}
               {...setting(origin, t('settings.orders.seatsHelp', { max: highest }))}
               label={t('settings.orders.seats')}

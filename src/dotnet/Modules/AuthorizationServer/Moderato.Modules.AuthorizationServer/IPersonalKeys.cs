@@ -1,5 +1,6 @@
 using Moderato.AspNetCore.Identity;
 using Moderato.MultiTenancy.Primitives;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer;
 
@@ -56,6 +57,10 @@ public sealed record NewPersonalKey(string Name, DateTimeOffset ExpiresAt, IRead
 {
     /// <summary>The tenants the key works in. Empty: the tenant of the current scope.</summary>
     public IReadOnlyList<TenantId> Tenants { get; init; } = [];
+
+    /// <summary>The units the key works in, with everything below them: a request in another unit, or in none, is
+    /// refused (403). Empty: not limited to units.</summary>
+    public IReadOnlyList<UnitId> Units { get; init; } = [];
 }
 
 /// <summary>A key as the list shows it.</summary>
@@ -80,6 +85,9 @@ public sealed record PersonalKeyInfo(
 {
     /// <summary>The owner.</summary>
     public string UserId { get; init; } = "";
+
+    /// <summary>The units it works in; empty: not limited to units.</summary>
+    public IReadOnlyList<UnitId> Units { get; init; } = [];
 
     /// <summary>When the key last worked (at most a minute late); <see langword="null"/>: never.</summary>
     public DateTimeOffset? LastUsedAt { get; init; }
@@ -122,6 +130,9 @@ public sealed record PersonalKeyFilter
 
     /// <summary>A tenant the key works in.</summary>
     public TenantId? Tenant { get; init; }
+
+    /// <summary>A unit the key is limited to.</summary>
+    public UnitId? Unit { get; init; }
 
     /// <summary>A permission group the key has.</summary>
     public string? PermissionGroup { get; init; }

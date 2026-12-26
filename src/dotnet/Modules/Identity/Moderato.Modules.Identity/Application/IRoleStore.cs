@@ -54,8 +54,16 @@ internal interface IUserSessionReadStore
         PageRequest page,
         CancellationToken cancellationToken);
 
-    // Null: every session of the user.
-    Task EndAsync(Guid userId, Guid? sessionId, CancellationToken cancellationToken);
+    // Records it when a session was open.
+    Task EndAsync(EndedSessions ended, CancellationToken cancellationToken);
+}
+
+// No session: every one of the user; IsCurrentKept: except the one of this request.
+internal sealed record EndedSessions(Guid UserId, string AuditKey)
+{
+    public Guid? SessionId { get; init; }
+
+    public bool IsCurrentKept { get; init; }
 }
 
 internal interface IOneTimePasswords

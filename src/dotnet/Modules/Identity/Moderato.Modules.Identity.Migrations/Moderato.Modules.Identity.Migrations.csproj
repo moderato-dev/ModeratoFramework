@@ -2,6 +2,12 @@
   <PropertyGroup>
     <Description>For the host Migrator: the migrations of the identity module.</Description>
   </PropertyGroup>
+  <!-- The first admin's password is stored as the module stores passwords. -->
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" />
+    <Compile Include="../Moderato.Modules.Identity/Infrastructure/PasswordHashes.cs" Link="Passwords/PasswordHashes.cs" />
+    <Compile Include="../Moderato.Modules.Identity/Infrastructure/PasswordHashingOptions.cs" Link="Passwords/PasswordHashingOptions.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../Moderato.Migrations/Moderato.Migrations.csproj" />
   </ItemGroup>

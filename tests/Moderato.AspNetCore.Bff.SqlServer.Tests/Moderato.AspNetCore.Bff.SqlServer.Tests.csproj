@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/dotnet/Moderato.AspNetCore.Bff.SqlServer/Moderato.AspNetCore.Bff.SqlServer.csproj" />
     <ProjectReference Include="../../src/dotnet/Moderato.Migrations/Moderato.Migrations.csproj" />

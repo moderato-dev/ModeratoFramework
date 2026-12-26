@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using Moderato.Localization;
 using Moderato.Results;
@@ -15,36 +16,67 @@ internal sealed class ProblemFactory(
         where TError : notnull
     {
         var error = DomainError.From(domainError);
-        return Create(error, StatusOf(error));
+        return Problem(error, StatusOf(error), []);
+    }
+
+    public IResult From<TError>(TError domainError, string field, params string[] otherFields)
+        where TError : notnull
+    {
+        var error = DomainError.From(domainError);
+        return Problem(error, StatusOf(error), Named(field, otherFields));
     }
 
     public IResult Create<TError>(TError domainError, int statusCode)
+        where TError : notnull =>
+        Problem(DomainError.From(domainError), statusCode, []);
+
+    public IResult Create<TError>(TError domainError, int statusCode, string field, params string[] otherFields)
+        where TError : notnull =>
+        Problem(DomainError.From(domainError), statusCode, Named(field, otherFields));
+
+    public IResult Validation<TError>(TError domainError, string field, params string[] otherFields)
         where TError : notnull
+    {
+        var fields = Named(field, otherFields);
+
+        var error = DomainError.From(domainError);
+        var localized = localizer.Localize(error);
+        var extensions = Extensions(localized);
+        extensions[ProblemMembers.FieldErrors] = FieldError.Of(fields, localized);
+        return TypedResults.ValidationProblem(
+            fields.ToDictionary(
+                name => name,
+                _ => new[] { localized.Detail },
+                StringComparer.Ordinal),
+            detail: localized.Detail,
+            type: TypeOf(error),
+            extensions: extensions);
+    }
+
+    private ProblemHttpResult Problem(DomainError error, int statusCode, string[] fields)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(statusCode, StatusCodes.Status400BadRequest);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(statusCode, 599);
 
-        var error = DomainError.From(domainError);
         var localized = localizer.Localize(error);
         var problem = new MvcProblemDetails { Status = statusCode, Type = TypeOf(error), Detail = localized.Detail };
         foreach (var (name, value) in Extensions(localized))
             problem.Extensions[name] = value;
 
+        if (fields.Length > 0)
+            problem.Extensions[ProblemMembers.FieldErrors] = FieldError.Of(fields, localized);
+
         return TypedResults.Problem(problem);
     }
 
-    public IResult Validation<TError>(TError domainError, string field)
-        where TError : notnull
+    private static string[] Named(string field, string[] otherFields)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(field);
+        ArgumentNullException.ThrowIfNull(otherFields);
+        string[] fields = [.. new[] { field }.Concat(otherFields).Distinct(StringComparer.Ordinal)];
+        foreach (var name in fields)
+            ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(field));
 
-        var error = DomainError.From(domainError);
-        var localized = localizer.Localize(error);
-        return TypedResults.ValidationProblem(
-            new Dictionary<string, string[]>(StringComparer.Ordinal) { [field] = [localized.Detail] },
-            detail: localized.Detail,
-            type: TypeOf(error),
-            extensions: Extensions(localized));
+        return fields;
     }
 
     private static int StatusOf(DomainError error) => error switch

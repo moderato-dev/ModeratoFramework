@@ -1,0 +1,17 @@
+#nullable enable
+Moderato.Modules.Platform.DeadLettersCommand
+Moderato.Modules.Platform.Infrastructure.PlatformModuleBuilder
+Moderato.Modules.Platform.Infrastructure.PlatformModuleBuilder.UseSqlServer(string! connectionString, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null) -> Moderato.Modules.Platform.Infrastructure.PlatformModuleBuilder!
+Moderato.Modules.Platform.Infrastructure.PlatformModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.Platform.Infrastructure.PlatformModuleBuilder!
+Moderato.Modules.Platform.Infrastructure.PlatformTables
+Moderato.Modules.Platform.PlatformModule
+Moderato.Modules.Platform.PlatformModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modules.Platform.PlatformModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+Moderato.Modules.Platform.PlatformModule.Name.get -> string!
+Moderato.Modules.Platform.PlatformModule.PlatformModule() -> void
+Moderato.Modules.Platform.PlatformModuleHostApplicationBuilderExtensions
+const Moderato.Modules.Platform.DeadLettersCommand.Name = "dead-letters" -> string!
+const Moderato.Modules.Platform.Infrastructure.PlatformTables.Schema = "platform" -> string!
+const Moderato.Modules.Platform.PlatformModule.ModuleName = "platform" -> string!
+static Moderato.Modules.Platform.DeadLettersCommand.RunAsync(System.IServiceProvider! services, System.Collections.Generic.IReadOnlyList<string!>! arguments, System.IO.TextWriter! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+static Moderato.Modules.Platform.PlatformModuleHostApplicationBuilderExtensions.AddPlatformModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.Platform.Infrastructure.PlatformModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!

@@ -2,7 +2,7 @@
 # SQL Server (eval "$(bash scripts/dev/start-sql.sh)"). The app runs with `dotnet run`; its connection strings are in its user secrets.
 # Sign-in: the fake OpenID Connect provider runs as a process on both (dotnet run --project tools/FakeOidc, ADR-0036): no Keycloak.
 #   eval "$(bash scripts/dev/start-sql.sh)"       SQL Server on localhost:1433: generates SQL_PASSWORD into the git-ignored .env, once
-#   docker compose up -d                          the same containers again, after that
+#   docker compose up -d                          the same containers again, after that; mail: http://localhost:8025
 #   docker compose --profile servicebus up -d     + Service Bus emulator on localhost:5672
 # Accepting the EULA (ACCEPT_EULA=Y) accepts the licence terms of SQL Server and the emulator: development and test only.
 services:
@@ -20,6 +20,12 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
+
+  mailpit:
+    image: axllent/mailpit:v1.30.0
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
   servicebus:
     profiles: [servicebus]

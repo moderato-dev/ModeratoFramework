@@ -50,6 +50,12 @@ public static class BffDefaults
     /// <summary>The page a refused sign-in ends on, in the same bundle as <see cref="SignInPagePath"/>.</summary>
     public const string SignInRefusedPath = "/sign-in-refused";
 
+    // The page then says that signing in failed, not that the account has no access.
+    internal const string SignInFailedPath = SignInRefusedPath + "?reason=failed";
+
+    // The page then says that there is a user with this address already, and what to do.
+    internal const string EmailKnownPath = SignInRefusedPath + "?reason=email-known";
+
     /// <summary>
     /// The steps of the sign-in page: <c>GET</c> tells the current one; every request needs <c>X-CSRF: 1</c>.
     /// </summary>
@@ -75,6 +81,10 @@ public static class BffDefaults
     /// Logout signs out that scheme only.
     /// </summary>
     public const string SignInSchemeClaimType = "bff_scheme";
+
+    /// <summary>The session claims with the names of the user's roles: only for the sign-in requirements. Permissions
+    /// decide what a user may do.</summary>
+    public const string RoleClaimType = "bff_role";
 
     /// <summary>
     /// <c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.
@@ -103,6 +113,10 @@ public static class BffDefaults
     /// </summary>
     public const string UnlockedPath = SignedInPath + "?unlock=true";
 
+    /// <summary>Where the browser returns after an extra sign-in step; the value of <c>parameters.stepUp</c> of the
+    /// problem follows it.</summary>
+    public const string StepUpPath = SignedInPath + "?step-up=";
+
     /// <summary>
     /// The user's own sessions (<see cref="IUserSessions"/>), with <c>X-CSRF: 1</c>: <c>GET</c> lists them,
     /// <c>DELETE /bff/sessions/{id}</c> ends one, <c>DELETE</c> all (<c>?keepCurrent=true</c>: all others).
@@ -110,6 +124,22 @@ public static class BffDefaults
     public const string SessionsPath = "/bff" + SessionsSegment;
 
     internal const string SessionsSegment = "/sessions";
+
+    /// <summary>
+    /// <c>POST</c>, called by the identity provider with a signed <c>logout_token</c> (OpenID Connect Back-Channel
+    /// Logout): ends the sessions of that sign-in, or all of the user. Register it at the identity provider.
+    /// </summary>
+    public const string BackChannelLogoutPath = "/bff" + BackChannelLogoutSegment;
+
+    internal const string BackChannelLogoutSegment = "/backchannel-logout";
+
+    /// <summary>
+    /// <c>GET ?iss=&amp;sid=</c>, loaded by the identity provider in a frame (Front-Channel Logout, the only one of
+    /// Entra ID): ends the sessions of that sign-in. Register it at the identity provider.
+    /// </summary>
+    public const string FrontChannelLogoutPath = "/bff" + FrontChannelLogoutSegment;
+
+    internal const string FrontChannelLogoutSegment = "/frontchannel-logout";
 
     /// <summary>The sign-in schemes the shell's sign-in page offers (<c>GET</c>).</summary>
     public const string SchemesPath = "/bff/schemes";

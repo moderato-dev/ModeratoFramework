@@ -22,8 +22,8 @@ public sealed class ModeratoModuleModule : IModule, IModuleWithEndpoints
 
     public void Install(IServiceCollection services, IConfiguration configuration)
     {
-        // services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog);   // once the module has a
-        // [StronglyTypedId] type (add using Moderato.StronglyTypedValues): route values, JSON, EF Core
+        // Once the module has a [StronglyTypedId] type (using Moderato.StronglyTypedValues; routes, JSON, EF Core):
+        // services.AddStronglyTypedValues(ModeratoModuleStronglyTypedValues.Catalog);
         services.AddPermissions(ModeratoModulePermissions.All);
         services.AddModeratoLocalization(
             localization => localization.AddResources(

@@ -34,7 +34,7 @@
 }
 .markdown blockquote {
   padding-inline-start: calc(var(--spacing) * 4);
-  border-inline-start: var(--spacing) solid var(--color-border-subtle);
+  border-inline-start: var(--border-width-accent) solid var(--color-border-subtle);
   color: var(--color-text-muted);
 }
 .markdown hr {
@@ -56,8 +56,8 @@
 }
 .markdown th,
 .markdown td {
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-  border-block-end: thin solid var(--color-border-subtle);
+  padding: var(--spacing-cell-y) var(--spacing-cell-x);
+  border-block-end: var(--border-width-line) solid var(--color-border-subtle);
   text-align: start;
   overflow-wrap: normal;
 }
@@ -67,7 +67,7 @@
 }
 .markdown section {
   padding-block-start: calc(var(--spacing) * 4);
-  border-block-start: thin solid var(--color-border-subtle);
+  border-block-start: var(--border-width-line) solid var(--color-border-subtle);
   font-size: var(--text-sm);
 }
 .token--keyword {

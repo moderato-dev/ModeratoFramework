@@ -34,7 +34,13 @@ internal sealed class AppUserTenantMembership(
             return false;
 
         return await store.FindByLoginAsync(login.LoginProvider, login.ProviderKey, ct) is not null
+            // Verified only: a made-up address does not tell who is a user of the tenant.
+            || (ProviderProfile.Of(signIn).IsEmailVerified
+                && await services.GetRequiredService<KnownEmails>().FindAsync(scheme, signIn, ct) is not null)
             || (services.GetService<IFirstTenantAdmin>() is { } firstAdmin
-                && await firstAdmin.IsNamedAsync(signIn, ct));
+                && await firstAdmin.IsNamedAsync(signIn, ct))
+            || (InvitationClaim.Of(signIn) is { } invitation
+                && services.GetService<IAppUserInvitations>() is { } invitations
+                && await invitations.CanAcceptAsync(invitation, signIn, ct));
     }
 }

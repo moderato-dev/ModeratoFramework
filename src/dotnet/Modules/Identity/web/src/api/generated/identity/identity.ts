@@ -5,40 +5,63 @@
  * OpenAPI spec version: 1.0.0
  */
 import type {
+  AcceptInvitationRequest,
+  AddPasskeyRequest,
   AssignRoleParams,
   AssignableUnitsResponse,
   ChangeEmailRequest,
   ChangeOwnPasswordRequest,
+  ChangeSignInRequirementsRequest,
   ConfirmEmailChangeRequest,
+  ConfirmPasswordRequest,
   CopyRoleRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
+  EndOwnSessionsParams,
   FileUploadResponse,
   ForgotPasswordRequest,
   HeadListAssignableUnitsParams,
+  HeadListInvitationsParams,
   HeadListOwnSessionsParams,
   HeadListUnitMembersParams,
   HeadListUserSessionsParams,
+  InvitationChoicesResponse,
+  InviteUserRequest,
   ListAssignableUnitsParams,
+  ListInvitationsParams,
   ListOwnSessionsParams,
   ListUnitMembersParams,
   ListUserSessionsParams,
   MakeRoleDefaultRequest,
+  MergeUsersRequest,
+  NewAuthenticatorResponse,
+  NewPasskeyResponse,
   OneTimePasswordResponse,
+  OpenInvitationRequest,
+  OpenInvitationResponse,
   OwnAccountResponse,
+  OwnPasskeysResponse,
   OwnPasswordRules,
+  OwnTwoFactorResponse,
+  PagedResultOfInvitationItem,
   PagedResultOfUnitMemberItem,
   PagedResultOfUserListItem,
   PagedResultOfUserSessionItem,
+  PasskeyAddedResponse,
   PermissionListResponse,
+  RecoveryCodesResponse,
+  RemovePasskeyRequest,
   RemoveRoleParams,
   ResetPasswordRequest,
   RoleListResponse,
   RoleResponse,
   SaveOwnProfileRequest,
   SaveRoleRequest,
+  SetAuthenticatorRequest,
   SetOwnAvatarRequest,
+  SignInRequirementsResponse,
   StartFileUploadRequest,
+  StartPasskeyRequest,
   StartedFileUploadResponse,
   Stream,
   SwitchUsersRequest,
@@ -182,7 +205,7 @@ export const getListOwnSessionsUrl = (params?: ListOwnSessionsParams,) => {
 }
 
 /**
- * @summary Lists the own sign-ins, the last one first, and which sessions are open.
+ * @summary Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.
  */
 export const listOwnSessions = async (params?: ListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
 
@@ -212,7 +235,7 @@ export const getHeadListOwnSessionsUrl = (params?: HeadListOwnSessionsParams,) =
 }
 
 /**
- * @summary Lists the own sign-ins, the last one first, and which sessions are open.
+ * @summary Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.
  */
 export const headListOwnSessions = async (params?: HeadListOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfUserSessionItem> => {
 
@@ -226,20 +249,27 @@ export const headListOwnSessions = async (params?: HeadListOwnSessionsParams, op
 );}
 
 
-export const getEndOwnSessionsUrl = () => {
+export const getEndOwnSessionsUrl = (params?: EndOwnSessionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/moderato/identity/account/sessions`
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/account/sessions?${stringifiedParams}` : `/api/moderato/identity/account/sessions`
 }
 
 /**
- * @summary Signs the user out everywhere, this session included.
+ * @summary Signs the user out everywhere; keepCurrent=true: everywhere else.
  */
-export const endOwnSessions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+export const endOwnSessions = async (params?: EndOwnSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
-  return apiFetch<void>(getEndOwnSessionsUrl(),
+  return apiFetch<void>(getEndOwnSessionsUrl(params),
   {
     ...options,
     method: 'DELETE'
@@ -333,6 +363,29 @@ export const removeOwnAvatar = async ( options?: Parameters<typeof apiFetch>[1])
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getDownloadOwnAvatarThumbnailUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/avatar/thumbnail`
+}
+
+/**
+ * @summary The small avatar of the signed-in user; 404 until it is made.
+ */
+export const downloadOwnAvatarThumbnail = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getDownloadOwnAvatarThumbnailUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
   }
@@ -442,6 +495,575 @@ export const confirmEmailChange = async (confirmEmailChangeRequest: ConfirmEmail
   {
     ...options,
     ...jsonRequestOptions('POST', confirmEmailChangeRequest, options?.headers)
+  }
+);}
+
+
+export const getGetOwnTwoFactorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor`
+}
+
+/**
+ * @summary The second step of the signed-in user.
+ */
+export const getOwnTwoFactor = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnTwoFactorResponse> => {
+
+  return apiFetch<OwnTwoFactorResponse>(getGetOwnTwoFactorUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getStartOwnAuthenticatorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/authenticator/start`
+}
+
+/**
+ * @summary Gives a key for a new authenticator app; nothing changes until its first code.
+ */
+export const startOwnAuthenticator = async (confirmPasswordRequest: ConfirmPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<NewAuthenticatorResponse> => {
+
+  return apiFetch<NewAuthenticatorResponse>(getStartOwnAuthenticatorUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getSetOwnAuthenticatorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/authenticator`
+}
+
+/**
+ * @summary Turns the second step on with the first code of the authenticator app.
+ */
+export const setOwnAuthenticator = async (setAuthenticatorRequest: SetAuthenticatorRequest, options?: Parameters<typeof apiFetch>[1]): Promise<RecoveryCodesResponse> => {
+
+  return apiFetch<RecoveryCodesResponse>(getSetOwnAuthenticatorUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', setAuthenticatorRequest, options?.headers)
+  }
+);}
+
+
+export const getTurnOffOwnTwoFactorUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/turn-off`
+}
+
+/**
+ * @summary Turns the second step of the signed-in user off.
+ */
+export const turnOffOwnTwoFactor = async (confirmPasswordRequest: ConfirmPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getTurnOffOwnTwoFactorUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getReplaceOwnRecoveryCodesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/two-factor/recovery-codes`
+}
+
+/**
+ * @summary Makes new recovery codes, shown once; the old ones stop working.
+ */
+export const replaceOwnRecoveryCodes = async (confirmPasswordRequest: ConfirmPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<RecoveryCodesResponse> => {
+
+  return apiFetch<RecoveryCodesResponse>(getReplaceOwnRecoveryCodesUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', confirmPasswordRequest, options?.headers)
+  }
+);}
+
+
+export const getResetTwoFactorUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/two-factor/reset`
+}
+
+/**
+ * @summary Takes the second step of a local account away: the user is signed out everywhere, gets a mail and sets up a new one at the next sign-in.
+ */
+export const resetTwoFactor = async (userId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getResetTwoFactorUrl(userId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getListOwnPasskeysUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys`
+}
+
+/**
+ * @summary The passkeys of the signed-in user.
+ */
+export const listOwnPasskeys = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnPasskeysResponse> => {
+
+  return apiFetch<OwnPasskeysResponse>(getListOwnPasskeysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getAddOwnPasskeyUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys`
+}
+
+/**
+ * @summary Adds the passkey the browser made.
+ */
+export const addOwnPasskey = async (addPasskeyRequest: AddPasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<PasskeyAddedResponse> => {
+
+  return apiFetch<PasskeyAddedResponse>(getAddOwnPasskeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', addPasskeyRequest, options?.headers)
+  }
+);}
+
+
+export const getStartOwnPasskeyUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys/start`
+}
+
+/**
+ * @summary Gives the browser what it needs to make a passkey.
+ */
+export const startOwnPasskey = async (startPasskeyRequest: StartPasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<NewPasskeyResponse> => {
+
+  return apiFetch<NewPasskeyResponse>(getStartOwnPasskeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', startPasskeyRequest, options?.headers)
+  }
+);}
+
+
+export const getRemoveOwnPasskeyUrl = (passkeyId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/account/passkeys/${encodeURIComponent(String(passkeyId))}/remove`
+}
+
+/**
+ * @summary Removes a passkey: it cannot sign in any more.
+ */
+export const removeOwnPasskey = async (passkeyId: string,
+    removePasskeyRequest: RemovePasskeyRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveOwnPasskeyUrl(passkeyId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', removePasskeyRequest, options?.headers)
+  }
+);}
+
+
+export const getListInvitationsUrl = (params?: ListInvitationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/invitations?${stringifiedParams}` : `/api/moderato/identity/invitations`
+}
+
+/**
+ * @summary Lists the open and expired invitations, the last one sent first.
+ */
+export const listInvitations = async (params?: ListInvitationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfInvitationItem> => {
+
+  return apiFetch<PagedResultOfInvitationItem>(getListInvitationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadListInvitationsUrl = (params?: HeadListInvitationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/moderato/identity/invitations?${stringifiedParams}` : `/api/moderato/identity/invitations`
+}
+
+/**
+ * @summary Lists the open and expired invitations, the last one sent first.
+ */
+export const headListInvitations = async (params?: HeadListInvitationsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResultOfInvitationItem> => {
+
+  return apiFetch<PagedResultOfInvitationItem>(getHeadListInvitationsUrl(params),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getInviteUserUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/invitations`
+}
+
+/**
+ * @summary Mails a person a link that works once and gives the roles.
+ */
+export const inviteUser = async (inviteUserRequest: InviteUserRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getInviteUserUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', inviteUserRequest, options?.headers)
+  }
+);}
+
+
+export const getGetInvitationChoicesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/invitations/choices`
+}
+
+/**
+ * @summary The roles the signed-in user can invite with.
+ */
+export const getInvitationChoices = async ( options?: Parameters<typeof apiFetch>[1]): Promise<InvitationChoicesResponse> => {
+
+  return apiFetch<InvitationChoicesResponse>(getGetInvitationChoicesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadInvitationChoicesUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/invitations/choices`
+}
+
+/**
+ * @summary The roles the signed-in user can invite with.
+ */
+export const headInvitationChoices = async ( options?: Parameters<typeof apiFetch>[1]): Promise<InvitationChoicesResponse> => {
+
+  return apiFetch<InvitationChoicesResponse>(getHeadInvitationChoicesUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getSendInvitationAgainUrl = (invitationId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/invitations/${encodeURIComponent(String(invitationId))}/send-again`
+}
+
+/**
+ * @summary Mails a new link, with a new expiry date; the old link stops.
+ */
+export const sendInvitationAgain = async (invitationId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getSendInvitationAgainUrl(invitationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+export const getWithdrawInvitationUrl = (invitationId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/invitations/${encodeURIComponent(String(invitationId))}`
+}
+
+/**
+ * @summary Withdraws an invitation: its link stops.
+ */
+export const withdrawInvitation = async (invitationId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getWithdrawInvitationUrl(invitationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getOpenInvitationUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/invitation`
+}
+
+/**
+ * @summary What the page of an invitation shows, and how the person goes on; same answer for any link that does not work.
+ */
+export const openInvitation = async (openInvitationRequest: OpenInvitationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OpenInvitationResponse> => {
+
+  return apiFetch<OpenInvitationResponse>(getOpenInvitationUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', openInvitationRequest, options?.headers)
+  }
+);}
+
+
+export const getAcceptInvitationUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/account/invitation/accept`
+}
+
+/**
+ * @summary Accepts an invitation with a new local account; with a provider the sign-in accepts it.
+ */
+export const acceptInvitation = async (acceptInvitationRequest: AcceptInvitationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getAcceptInvitationUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', acceptInvitationRequest, options?.headers)
+  }
+);}
+
+
+export const getRemoveOwnLoginUrl = (loginId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/account/logins/${encodeURIComponent(String(loginId))}`
+}
+
+/**
+ * @summary Takes a login from the own account, never the last one; the other own sessions end.
+ */
+export const removeOwnLogin = async (loginId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveOwnLoginUrl(loginId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getRemoveUserLoginUrl = (userId: string,
+    loginId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/logins/${encodeURIComponent(String(loginId))}`
+}
+
+/**
+ * @summary Takes a login from a user, never the last one; all sessions of the user end.
+ */
+export const removeUserLogin = async (userId: string,
+    loginId: string, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getRemoveUserLoginUrl(userId,loginId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+export const getMergeUsersUrl = (userId: string,) => {
+
+
+
+
+  return `/api/moderato/identity/users/${encodeURIComponent(String(userId))}/merge`
+}
+
+/**
+ * @summary Makes one user of two: the logins and roles of the other one move to this one.
+ */
+export const mergeUsers = async (userId: string,
+    mergeUsersRequest: MergeUsersRequest, options?: Parameters<typeof apiFetch>[1]): Promise<unknown> => {
+
+  return apiFetch<unknown>(getMergeUsersUrl(userId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', mergeUsersRequest, options?.headers)
+  }
+);}
+
+
+export const getGetSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Reads which roles need a second step at the sign-in.
+ */
+export const getSignInRequirements = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SignInRequirementsResponse> => {
+
+  return apiFetch<SignInRequirementsResponse>(getGetSignInRequirementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Reads which roles need a second step at the sign-in.
+ */
+export const headSignInRequirements = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SignInRequirementsResponse> => {
+
+  return apiFetch<SignInRequirementsResponse>(getHeadSignInRequirementsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getChangeSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Changes which roles need a second step; those of the app always do.
+ */
+export const changeSignInRequirements = async (changeSignInRequirementsRequest: ChangeSignInRequirementsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangeSignInRequirementsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeSignInRequirementsRequest, options?.headers)
   }
 );}
 

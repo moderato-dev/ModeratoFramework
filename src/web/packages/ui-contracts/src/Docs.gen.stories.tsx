@@ -31,6 +31,7 @@ export const Breadcrumb: Story = { render: () => <ContractDocs name="Breadcrumb"
 export const Pagination: Story = { render: () => <ContractDocs name="Pagination" /> };
 export const DescriptionList: Story = { render: () => <ContractDocs name="DescriptionList" /> };
 export const FileList: Story = { render: () => <ContractDocs name="FileList" /> };
+export const QrCode: Story = { render: () => <ContractDocs name="QrCode" /> };
 export const Spinner: Story = { render: () => <ContractDocs name="Spinner" /> };
 export const Progress: Story = { render: () => <ContractDocs name="Progress" /> };
 export const Alert: Story = { render: () => <ContractDocs name="Alert" /> };
@@ -47,5 +48,6 @@ export const EmptyState: Story = { render: () => <ContractDocs name="EmptyState"
 export const PageHeader: Story = { render: () => <ContractDocs name="PageHeader" /> };
 export const SectionLayout: Story = { render: () => <ContractDocs name="SectionLayout" /> };
 export const Table: Story = { render: () => <ContractDocs name="Table" /> };
+export const Board: Story = { render: () => <ContractDocs name="Board" /> };
 export const Tree: Story = { render: () => <ContractDocs name="Tree" /> };
 export const SidePanel: Story = { render: () => <ContractDocs name="SidePanel" /> };

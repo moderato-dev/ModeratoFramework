@@ -66,6 +66,16 @@ describe('The users', () => {
   });
 });
 
+describe('The link to the invitations', () => {
+  it.each([true, false])('is there only for who can invite: %s', async (canInvite) => {
+    const { fetch } = backend({ access: { ...fullAccess, canInvite } });
+    render((await renderAt('/users', { fetch })).element);
+    await screen.findByTestId('user-count');
+
+    expect(screen.queryAllByTestId('invitations')).toHaveLength(canInvite ? 1 : 0);
+  });
+});
+
 describe('Blocking users', () => {
   it('blocks one user and lets them in again', async () => {
     const { fetch, switched } = backend();

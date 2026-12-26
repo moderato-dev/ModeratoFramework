@@ -17,7 +17,12 @@ const families = [
   'feedback',
   'layout',
 ];
+const styles = globSync('styles/*.css', {
+  cwd: srcDir,
+  exclude: ['styles/index.css', 'styles/theme.css'],
+});
 const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const readStyle = (file: string) => withoutComments(readFileSync(new URL(file, srcDir), 'utf8'));
 
 describe('The Tailwind adapter', () => {
   it('implements every contract', () => {
@@ -38,13 +43,50 @@ describe('The Tailwind adapter', () => {
     });
   });
 
-  describe('design tokens', () => {
-    const theme = withoutComments(
-      readFileSync(new URL('./styles/theme.css', import.meta.url), 'utf8'),
-    );
+  const theme = withoutComments(readFileSync(new URL('./styles/theme.css', srcDir), 'utf8'));
 
+  it('has three ready-made styles', () => {
+    expect(styles.toSorted()).toEqual([
+      'styles/compact.css',
+      'styles/vivid.css',
+      'styles/warm.css',
+    ]);
+  });
+
+  describe.each(styles)('style %s', (file) => {
+    const css = readStyle(file);
+
+    it('gives only tokens of theme.css another value', () => {
+      const names = (text: string) => [...text.matchAll(/^\s*([\w-]+):/gm)].map((m) => m[1]);
+      expect(names(theme)).toEqual(expect.arrayContaining(names(css)));
+      expect(names(css).filter((name) => !name?.startsWith('--'))).toEqual([]);
+    });
+
+    it('has no rule for a component, only :root', () => {
+      const rules = [...css.matchAll(/([^{};]+)\{/g)].map((m) => m[1]?.trim());
+      expect(new Set(rules)).toEqual(
+        new Set([
+          '@layer style',
+          ':root',
+          ...(css.includes('@media') ? ['@media (pointer: coarse)'] : []),
+        ]),
+      );
+    });
+
+    it('sits in its own layer: above the neutral look, below the tokens an app sets itself', () => {
+      const layers = '@layer theme, style, base, components, utilities;';
+      expect(css.trim().startsWith(layers)).toBe(true);
+      expect(readFileSync(new URL('./styles/index.css', srcDir), 'utf8')).toContain(layers);
+    });
+  });
+
+  const looks: [name: string, tokens: string][] = [
+    ['neutral', theme],
+    ...styles.map((file): [string, string] => [file, readStyle(file) + theme]),
+  ];
+  describe.each(looks)('design tokens, %s', (_, tokens) => {
     it('give every colour a light and a dark value', () => {
-      const colours = [...theme.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
+      const colours = [...tokens.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]);
       expect(colours.length).toBeGreaterThan(0);
       for (const value of colours) {
         expect(value).toMatch(/^light-dark\(/);
@@ -53,7 +95,7 @@ describe('The Tailwind adapter', () => {
 
     // WCAG 1.4.3 (text, 4.5) and 1.4.11 (borders and focus, 3), for each background a component puts them on.
     const tones = ['primary', 'danger', 'success', 'warning', 'info'];
-    const surfaces = ['surface', 'surface-muted', 'surface-raised'];
+    const surfaces = ['page', 'header', 'surface', 'surface-muted', 'surface-raised'];
     const subtle = tones.map((tone) => `${tone}-subtle`);
     const pairs: readonly (readonly [string, string, number])[] = [
       ...['text', 'text-muted', ...tones].flatMap((colour) =>
@@ -71,15 +113,15 @@ describe('The Tailwind adapter', () => {
     it.each(pairs)(
       '%s is readable on %s, light and dark (at least %d)',
       (colour, background, min) => {
-        const [light, dark] = valuesOf(theme, colour);
-        const [onLight, onDark] = valuesOf(theme, background);
+        const [light, dark] = valuesOf(tokens, colour);
+        const [onLight, onDark] = valuesOf(tokens, background);
         expect(contrast(light, onLight)).toBeGreaterThanOrEqual(min);
         expect(contrast(dark, onDark)).toBeGreaterThanOrEqual(min);
       },
     );
 
     it('follow the system colour scheme unless the shell picked light or dark', () => {
-      const flat = theme.replace(/\s+/g, ' ');
+      const flat = tokens.replace(/\s+/g, ' ');
       expect(flat).toContain(':root { color-scheme: light dark; }');
       expect(flat).toContain(":root[data-color-scheme='light'] { color-scheme: light; }");
       expect(flat).toContain(":root[data-color-scheme='dark'] { color-scheme: dark; }");
@@ -96,6 +138,14 @@ describe('The Tailwind adapter', () => {
     it('takes sizes only from tokens (focus outlines excepted)', () => {
       const lengths = css.match(/-?\d*\.?\d+(px|rem|em)\b/g) ?? [];
       expect(lengths.filter((length) => !['2px', '-2px'].includes(length))).toEqual([]);
+    });
+
+    // Otherwise a dense or a spacious style changes one part and not the other.
+    it('takes density, borders and shadows only from named tokens', () => {
+      const applied = [...css.matchAll(/@apply ([^;]+);/g)].flatMap((m) => m[1]?.split(' ') ?? []);
+      const fixed =
+        /^(p[xytrb]?-[1-9]|(min-)?[hw]-(8|10|12)$|gap(-[xy])?-(1|2|4|6|10)$|border(-[tblrxy])?(-[1-9])?$|shadow-)/;
+      expect(applied.filter((utility) => fixed.test(utility))).toEqual([]);
     });
 
     it('names its classes with BEM', () => {

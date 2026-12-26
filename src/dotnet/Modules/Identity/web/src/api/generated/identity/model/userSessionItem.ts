@@ -19,6 +19,8 @@ export interface UserSessionItem {
   lastSeenAt: string;
   /** Whether the user is still signed in there. */
   isOpen: boolean;
+  /** Whether it is the session of this request: "this device". */
+  isCurrent: boolean;
   /**
      * How the browser named itself and its device; empty when the sign-in is too old to keep it.
      * @nullable

@@ -1,0 +1,25 @@
+Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors
+Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors.None = 0 -> Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors
+Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors.PlatformAdmin = 1 -> Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors
+Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors.PlatformAndTenantAdmin = Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors.PlatformAdmin | Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors.TenantAdmin -> Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors
+Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors.TenantAdmin = 2 -> Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors
+Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder
+Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.EditableBy<TType>(Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors editors) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
+Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.OthersEditableBy(Moderato.Modules.NotificationTemplates.Domain.TemplateTextEditors editors) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
+Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.UseLanguages(params System.Collections.Generic.IEnumerable<string!>! languages) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
+Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder.UseSqlServerConnectionString(string! name, System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder!>? sqlServer = null, string? fallbackName = null) -> Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!
+Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesTables
+Moderato.Modules.NotificationTemplates.NotificationTemplatesModule
+Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.Install(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration) -> void
+Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.MapEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! app) -> void
+Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.Name.get -> string!
+Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.NotificationTemplatesModule() -> void
+Moderato.Modules.NotificationTemplates.NotificationTemplatesModuleHostApplicationBuilderExtensions
+Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions
+const Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesTables.Schema = "notificationTemplates" -> string!
+const Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesTables.TemplateTextVersionsTableName = "TemplateTextVersions" -> string!
+const Moderato.Modules.NotificationTemplates.NotificationTemplatesModule.ModuleName = "notificationTemplates" -> string!
+const Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions.ManagePlatform = "notification-templates.texts.manage-platform" -> string!
+const Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions.ManageTenant = "notification-templates.texts.manage-tenant" -> string!
+static Moderato.Modules.NotificationTemplates.NotificationTemplatesModuleHostApplicationBuilderExtensions.AddNotificationTemplatesModule(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, System.Action<Moderato.Modules.NotificationTemplates.Infrastructure.NotificationTemplatesModuleBuilder!>! configure) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Moderato.Modules.NotificationTemplates.NotificationTemplatesPermissions.All.get -> System.Collections.Generic.IReadOnlyList<string!>!

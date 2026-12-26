@@ -30,19 +30,8 @@ public sealed class AuditDatabase(
         await Sql.ExecuteAsync(connectionString, NotesModule.CreateScript, cancellationToken);
     }
 
-    [SuppressMessage(
-        "Security",
-        "CA2100",
-        Justification = "Test helper: every caller passes a constant query; values go in parameters.")]
-    public async Task<T> ScalarAsync<T>(string query, params (string Name, object Value)[] parameters)
-    {
-        await using var connection = new SqlConnection(ConnectionString);
-        await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new SqlCommand(query, connection);
-        foreach (var (name, value) in parameters)
-            command.Parameters.AddWithValue(name, value);
-        return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
-    }
+    public Task<T> ScalarAsync<T>(string query, params (string Name, object Value)[] parameters) =>
+        Sql.ScalarAsync<T>(ConnectionString, query, parameters);
 }
 
 internal static class Sql
@@ -57,5 +46,22 @@ internal static class Sql
         await connection.OpenAsync(cancellationToken);
         await using var command = new SqlCommand(statements, connection);
         await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    [SuppressMessage(
+        "Security",
+        "CA2100",
+        Justification = "Test helper: every caller passes a constant query; values go in parameters.")]
+    public static async Task<T> ScalarAsync<T>(
+        string connectionString,
+        string query,
+        params (string Name, object Value)[] parameters)
+    {
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new SqlCommand(query, connection);
+        foreach (var (name, value) in parameters)
+            command.Parameters.AddWithValue(name, value);
+        return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 }

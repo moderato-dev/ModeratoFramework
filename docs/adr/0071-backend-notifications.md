@@ -35,6 +35,7 @@ Accepted · backend · 2026-12-23
 
 **Editing texts and other platforms**
 - Admins edit texts with the editor of the mail module, per channel. The client app chooses per type who may edit (as in ADR-0070).
+- Built in #359: the opt-in module `Moderato.Modules.NotificationTemplates`, separate from the mail template module. Text per type, channel and language, tenant over platform over code. The dispatcher asks `INotificationTextSource`; the fields of a text are the plain values of the type record. Same rules as mail: Markdown with placeholders, no HTML, versions.
 - Types and builder are in the core; delivery sits behind an abstraction, so an app can use a platform such as Novu without changing its code.
 
 ## Rejected

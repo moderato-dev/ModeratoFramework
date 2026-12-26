@@ -23,8 +23,11 @@ internal sealed class AuditDbContext(
         modelBuilder.Entity<AuditRecordRow>(record =>
         {
             record.ToTable(AuditTables.RecordsTableName);
-            record.HasKey(r => r.Sequence).HasName($"PK_{AuditTables.RecordsTableName}");
-            record.HasIndex(r => r.RecordId, $"UX_{AuditTables.RecordsTableName}_RecordId").IsUnique();
+            record.HasKey(r => new { r.OccurredAt, r.Sequence }).HasName($"PK_{AuditTables.RecordsTableName}");
+            record.Property(r => r.Sequence).UseIdentityColumn();
+            // Split by month on OccurredAt: a unique index of a split table holds that column.
+            record.HasIndex(r => new { r.RecordId, r.OccurredAt }, $"UX_{AuditTables.RecordsTableName}_RecordId")
+                .IsUnique();
             record.Property(r => r.ScopeKey).HasMaxLength(AuditRecordConstants.KeyMaxLength);
             record.Property(r => r.Category).HasMaxLength(AuditRecordConstants.CategoryMaxLength).IsUnicode(false);
             record.Property(r => r.ScopeParameters).HasColumnType("nvarchar(max)");

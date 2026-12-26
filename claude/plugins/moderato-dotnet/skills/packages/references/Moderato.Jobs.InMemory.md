@@ -25,6 +25,7 @@ Assert.Empty(jobs.Dead);                           // Id, Name, Attempts, Error,
 |-|-|
 |`Scheduled`|Pending jobs (scheduled, running, waiting for a retry), in due order: `ScheduledJob`|
 |`Dead`|Jobs that never run again: `DeadJob`|
+|`IDeadJobs`|`InMemoryJobs` is also the `IDeadJobs`: replay queues the job again with its stored context|
 |`Recurring`|Stored `RecurringJobDefinition`s|
 |`NextDueAt`|Earliest due job (not running) or occurrence; `null` = nothing|
 |`RunDueAsync(ct)`|Occurrences, then due jobs side by side, repeated until nothing is due; returns the attempts run|

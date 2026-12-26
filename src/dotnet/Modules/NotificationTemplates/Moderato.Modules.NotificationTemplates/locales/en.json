@@ -1,0 +1,30 @@
+{
+  "notification-templates.not-found": "This notification, channel or language does not exist.",
+  "@notification-templates.not-found": {
+    "description": "TemplateTextNotFoundError."
+  },
+  "notification-templates.not-editable": "The text of this notification cannot be changed here.",
+  "@notification-templates.not-editable": {
+    "description": "TemplateTextNotEditableError: the app chose who may change this type."
+  },
+  "notification-templates.text-empty": "Write a text.",
+  "@notification-templates.text-empty": {
+    "description": "InvalidTemplateTextError: title or body."
+  },
+  "notification-templates.text-unknown-field": "{name} is not a field of this notification. Choose one from the list.",
+  "@notification-templates.text-unknown-field": {
+    "description": "InvalidTemplateTextError; name: the field as written."
+  },
+  "notification-templates.text-html": "Use Markdown, not HTML.",
+  "@notification-templates.text-html": {
+    "description": "InvalidTemplateTextError; name: the problem, English."
+  },
+  "notification-templates.text-syntax": "A placeholder is not closed: end it with two closing braces.",
+  "@notification-templates.text-syntax": {
+    "description": "InvalidTemplateTextError; name: the problem, English."
+  },
+  "notification-templates.text-multiline": "The title is one line.",
+  "@notification-templates.text-multiline": {
+    "description": "InvalidTemplateTextError; name: the problem, English."
+  }
+}

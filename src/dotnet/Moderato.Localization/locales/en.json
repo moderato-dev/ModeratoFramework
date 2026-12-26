@@ -8,5 +8,13 @@
   "settings.limit-widened": "This limit allows more than a higher level does.",
   "settings.locked": "This setting is locked at a higher level, such as the platform.",
   "settings.not-changeable": "These settings cannot be changed in this app.",
-  "settings.outside-limit": "This value is outside the limits set for this setting."
+  "settings.outside-limit": "This value is outside the limits set for this setting.",
+  "validation.email": "Enter an email address, such as name@example.com.",
+  "validation.invalid": "This value is not valid.",
+  "validation.out-of-range": "Enter a number from {minimum, number} to {maximum, number}.",
+  "validation.required": "This field is required.",
+  "validation.too-few": "Choose at least {minimum, number}.",
+  "validation.too-long": "Use at most {maximum, plural, one {# character} other {# characters}}.",
+  "validation.too-many": "Choose at most {maximum, number}.",
+  "validation.too-short": "Use at least {minimum, plural, one {# character} other {# characters}}."
 }

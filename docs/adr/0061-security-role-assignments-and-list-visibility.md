@@ -12,7 +12,7 @@ Accepted · security · 2026-12-23
 |`EXISTS` on the assignments per row|0.4–25 s|up to > 60 s|
 |User's units as `IN` lists on keys stored on the row|10–90 ms|9–160 ms|
 |Precomputed table of visible units|10–970 ms|2–80 ms, 2.5M extra rows|
-- Terms: the framework only knows units. Workspace and Project in the examples are unit types named by an app (Studio); each app inherits and names its own.
+- Terms: the framework only knows units. Workspace and Project in the examples are unit types named by an app; each app inherits and names its own.
 
 ## Decision
 **Assignment**

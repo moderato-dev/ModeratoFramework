@@ -21,6 +21,6 @@ internal sealed class EndUserSessionsEndpoint : IEndpoint
            .WithName("EndUserSessions")
            .WithSummary("Signs a user out everywhere.")
            .RequireAuthorization(IdentityPermissions.SessionsEnd)
-           .Audited("audit.identity.user-sessions-ended")
+           .Audited(IdentityAuditKeys.UserSessionsEnded)
            .ProducesProblem(StatusCodes.Status404NotFound);
 }

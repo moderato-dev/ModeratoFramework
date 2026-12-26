@@ -17,6 +17,8 @@ internal sealed record UserAccount
 
     public required bool HasOneTimePassword { get; init; }
 
+    public required bool HasTwoFactor { get; init; }
+
     public required IReadOnlyList<UserAccountLogin> Logins { get; init; }
 
     public DateTimeOffset? LastSignInAt { get; init; }
@@ -27,4 +29,4 @@ internal sealed record UserAccount
     public bool IsExternal => !HasPassword && Logins.Count > 0;
 }
 
-internal sealed record UserAccountLogin(string Provider, string? DisplayName);
+internal sealed record UserAccountLogin(string Provider, string Key, string? DisplayName);

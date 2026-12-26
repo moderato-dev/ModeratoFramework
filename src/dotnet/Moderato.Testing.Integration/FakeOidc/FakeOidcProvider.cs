@@ -25,6 +25,9 @@ public sealed class FakeOidcProvider : IDisposable
     private readonly RSA _key = RSA.Create(2048);
     private readonly string _keyId = Guid.NewGuid().ToString("N");
     private readonly ConcurrentDictionary<string, PendingCode> _codes = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Grant> _grants = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, FakeOidcUser?> _changedUsers = new(StringComparer.Ordinal);
+    private readonly ConcurrentQueue<Grant> _sessions = [];
 
     /// <summary>Creates the provider; reads <see cref="FakeOidcProviderOptions.PersonasPath"/> when set.</summary>
     /// <param name="options">Issuer, client, users.</param>
@@ -120,12 +123,16 @@ public sealed class FakeOidcProvider : IDisposable
         ["end_session_endpoint"] = EndSessionEndpoint.ToString(),
         ["response_types_supported"] = new JsonArray("code"),
         ["response_modes_supported"] = new JsonArray("form_post", "query"),
-        ["grant_types_supported"] = new JsonArray("authorization_code"),
+        ["grant_types_supported"] = new JsonArray("authorization_code", "refresh_token"),
         ["subject_types_supported"] = new JsonArray("public"),
         ["id_token_signing_alg_values_supported"] = new JsonArray("RS256"),
         ["code_challenge_methods_supported"] = new JsonArray("S256"),
         ["token_endpoint_auth_methods_supported"] = new JsonArray("client_secret_post"),
-        ["scopes_supported"] = new JsonArray("openid", "profile", "email"),
+        ["scopes_supported"] = new JsonArray("openid", "profile", "email", "offline_access"),
+        ["backchannel_logout_supported"] = true,
+        ["backchannel_logout_session_supported"] = true,
+        ["frontchannel_logout_supported"] = true,
+        ["frontchannel_logout_session_supported"] = true,
     };
 
     /// <summary>The public signing key (<c>jwks_uri</c>).</summary>
@@ -188,7 +195,9 @@ public sealed class FakeOidcProvider : IDisposable
             user,
             redirectUri,
             request["code_challenge"],
-            request.GetValueOrDefault("nonce"));
+            request.GetValueOrDefault("nonce"),
+            (request.GetValueOrDefault("scope") ?? "").Split(' ').Contains("offline_access"),
+            request.ContainsKey("max_age") ? _time.GetUtcNow() : null);
         var fields = new Dictionary<string, string>(StringComparer.Ordinal) { ["code"] = code, ["iss"] = _issuer };
         if (request.GetValueOrDefault("state") is { Length: > 0 } state)
             fields["state"] = state;
@@ -219,8 +228,55 @@ public sealed class FakeOidcProvider : IDisposable
         return redirectUri;
     }
 
+    /// <summary>The user as the provider knows them from now on: a refresh gives an ID token with their new roles.
+    /// </summary>
+    /// <param name="user">The user, by <see cref="FakeOidcUser.Id"/>.</param>
+    public void ChangeUser(FakeOidcUser user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        _changedUsers[user.Id] = user;
+    }
+
+    /// <summary>Blocks the account: its refresh tokens are refused (<c>invalid_grant</c>).</summary>
+    /// <param name="userId">The user's id.</param>
+    public void BlockUser(string userId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        _changedUsers[userId] = null;
+    }
+
+    /// <summary>The sessions of a user at the provider, oldest first: the <c>sid</c> of their ID tokens.</summary>
+    /// <param name="userId">The user's id.</param>
+    /// <returns>The session ids.</returns>
+    public IReadOnlyList<string> SessionsOf(string userId) =>
+        [.. _sessions.Where(grant => grant.User.Id == userId).Select(grant => grant.SessionId)];
+
+    /// <summary>A signed <c>logout_token</c>, as the provider posts it (Back-Channel Logout).</summary>
+    /// <param name="userId">The <c>sub</c>; <see langword="null"/>: none.</param>
+    /// <param name="sessionId">The <c>sid</c>, of <see cref="SessionsOf"/>; <see langword="null"/>: every session of
+    /// the user.</param>
+    /// <returns>The token.</returns>
+    public string LogoutToken(string? userId, string? sessionId = null)
+    {
+        var now = _time.GetUtcNow().ToUnixTimeSeconds();
+        var payload = new JsonObject
+        {
+            ["iss"] = _issuer,
+            ["aud"] = _options.ClientId,
+            ["iat"] = now,
+            ["exp"] = now + 120,
+            ["jti"] = Guid.NewGuid().ToString("N"),
+            ["events"] = new JsonObject { ["http://schemas.openid.net/event/backchannel-logout"] = new JsonObject() },
+        };
+        if (userId is not null)
+            payload["sub"] = userId;
+        if (sessionId is not null)
+            payload["sid"] = sessionId;
+        return Sign(payload, "logout+jwt");
+    }
+
     /// <summary>The token endpoint: redeems a code once, for the client and redirect URI it was issued to, with the
-    /// PKCE verifier.</summary>
+    /// PKCE verifier; or a refresh token once, for a new one (scope <c>offline_access</c>).</summary>
     /// <param name="form">The form fields of the token request.</param>
     /// <returns>The tokens, or an OAuth error.</returns>
     public FakeOidcTokenResponse Token(IReadOnlyDictionary<string, string> form)
@@ -232,6 +288,9 @@ public sealed class FakeOidcProvider : IDisposable
                 _options.ClientSecret) && form.GetValueOrDefault("client_secret") != _options.ClientSecret))
             return Error(HttpStatusCode.Unauthorized, "invalid_client");
 
+        if (form.GetValueOrDefault("grant_type") == "refresh_token")
+            return Refresh(form.GetValueOrDefault("refresh_token") ?? "");
+
         if (form.GetValueOrDefault("grant_type") != "authorization_code")
             return Error(HttpStatusCode.BadRequest, "unsupported_grant_type");
 
@@ -240,13 +299,9 @@ public sealed class FakeOidcProvider : IDisposable
             || Challenge(form.GetValueOrDefault("code_verifier") ?? "") != pending.CodeChallenge)
             return Error(HttpStatusCode.BadRequest, "invalid_grant");
 
-        return new FakeOidcTokenResponse(HttpStatusCode.OK, new JsonObject
-        {
-            ["access_token"] = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)),
-            ["token_type"] = "Bearer",
-            ["expires_in"] = (int)_options.TokenLifetime.TotalSeconds,
-            ["id_token"] = IdToken(pending),
-        });
+        var grant = new Grant(pending.User, Guid.NewGuid().ToString("N"), pending.AuthenticatedAt);
+        _sessions.Enqueue(grant);
+        return Tokens(grant, pending.Nonce, pending.IsOffline);
     }
 
     /// <summary>The end-session endpoint: where the browser goes after signing out.</summary>
@@ -303,9 +358,40 @@ public sealed class FakeOidcProvider : IDisposable
     private static string Challenge(string verifier) =>
         WebEncoders.Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
-    private string IdToken(PendingCode pending)
+    private FakeOidcTokenResponse Refresh(string refreshToken)
     {
-        var user = pending.User;
+        if (!_grants.TryRemove(refreshToken, out var grant))
+            return Error(HttpStatusCode.BadRequest, "invalid_grant");
+
+        if (!_changedUsers.TryGetValue(grant.User.Id, out var user))
+            user = grant.User;
+        return user is null
+            ? Error(HttpStatusCode.BadRequest, "invalid_grant")
+            : Tokens(grant with { User = user }, nonce: null, isOffline: true);
+    }
+
+    private FakeOidcTokenResponse Tokens(Grant grant, string? nonce, bool isOffline)
+    {
+        var body = new JsonObject
+        {
+            ["access_token"] = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)),
+            ["token_type"] = "Bearer",
+            ["expires_in"] = (int)_options.TokenLifetime.TotalSeconds,
+            ["id_token"] = IdToken(grant, nonce),
+        };
+        if (isOffline)
+        {
+            var refreshToken = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+            _grants[refreshToken] = grant;
+            body["refresh_token"] = refreshToken;
+        }
+
+        return new FakeOidcTokenResponse(HttpStatusCode.OK, body);
+    }
+
+    private string IdToken(Grant grant, string? nonce)
+    {
+        var user = grant.User;
         var now = _time.GetUtcNow().ToUnixTimeSeconds();
         var payload = new JsonObject
         {
@@ -314,12 +400,12 @@ public sealed class FakeOidcProvider : IDisposable
             ["sub"] = user.Id,
             ["name"] = user.Name,
             ["preferred_username"] = user.Id,
-            ["sid"] = Guid.NewGuid().ToString("N"),
+            ["sid"] = grant.SessionId,
             ["iat"] = now,
             ["nbf"] = now,
             ["exp"] = now + (long)_options.TokenLifetime.TotalSeconds,
         };
-        if (pending.Nonce is { Length: > 0 } nonce)
+        if (!string.IsNullOrEmpty(nonce))
             payload["nonce"] = nonce;
         if (user.Email is not null)
         {
@@ -336,7 +422,15 @@ public sealed class FakeOidcProvider : IDisposable
                 payload[name] = value?.DeepClone();
         }
 
-        var header = new JsonObject { ["alg"] = "RS256", ["typ"] = "JWT", ["kid"] = _keyId };
+        // As a real provider: it says when only when it was asked how recent the sign-in must be.
+        if (grant.AuthenticatedAt is { } at && !payload.ContainsKey("auth_time"))
+            payload["auth_time"] = at.ToUnixTimeSeconds();
+        return Sign(payload, "JWT");
+    }
+
+    private string Sign(JsonObject payload, string type)
+    {
+        var header = new JsonObject { ["alg"] = "RS256", ["typ"] = type, ["kid"] = _keyId };
         var signed = $"{Base64Url(header)}.{Base64Url(payload)}";
         var signature =
             _key.SignData(Encoding.ASCII.GetBytes(signed), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -368,8 +462,12 @@ public sealed class FakeOidcProvider : IDisposable
         FakeOidcUser User,
         string RedirectUri,
         string CodeChallenge,
-        string? Nonce
+        string? Nonce,
+        bool IsOffline,
+        DateTimeOffset? AuthenticatedAt
     );
+
+    private sealed record Grant(FakeOidcUser User, string SessionId, DateTimeOffset? AuthenticatedAt);
 
     private sealed record Persona(
         string? Id,

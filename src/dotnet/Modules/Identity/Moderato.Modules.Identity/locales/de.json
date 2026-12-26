@@ -5,6 +5,13 @@
   "audit.security.sessions-ended": "{count, plural, one {# eigene Sitzung} other {# eigene Sitzungen}} beendet",
   "audit.security.sign-in-failed": "Anmeldung fehlgeschlagen: {reason}",
   "audit.security.password-changed": "Passwort geändert",
+  "audit.security.two-factor-turned-on": "Zweiten Schritt eingeschaltet",
+  "audit.security.two-factor-turned-off": "Zweiten Schritt ausgeschaltet",
+  "audit.security.two-factor-reset": "Der zweite Schritt wurde zurückgesetzt: {way}",
+  "audit.security.recovery-codes-created": "Neue Wiederherstellungscodes erstellt",
+  "audit.security.recovery-code-used": "Wiederherstellungscode verwendet; noch {left} übrig",
+  "audit.security.passkey-added": "Passkey hinzugefügt",
+  "audit.security.passkey-removed": "Passkey entfernt",
   "audit.security.roles-changed": "Rollen geändert; hinzugefügt: {added}; entfernt: {removed}",
   "audit.security.key-created": "Schlüssel erstellt",
   "audit.security.key-revoked": "Schlüssel widerrufen",
@@ -43,5 +50,13 @@
   "identity.profile-read-only": "Das Profil dieses Benutzers gehört dem Identitätsanbieter. Ändern Sie es dort.",
   "identity.no-local-account": "Dieser Benutzer meldet sich mit einem Identitätsanbieter an und hat hier kein Passwort.",
   "identity.own-password": "Sie können Ihrem eigenen Konto kein Einmalpasswort geben. Ändern Sie stattdessen Ihr Passwort.",
-  "identity.roles-external": "Die Rollen kommen von außerhalb dieser App, zum Beispiel vom Identitätsanbieter. Ändern Sie sie dort."
+  "identity.roles-external": "Die Rollen kommen von außerhalb dieser App, zum Beispiel vom Identitätsanbieter. Ändern Sie sie dort.",
+  "identity.login-not-found": "Diese Art der Anmeldung gibt es nicht mehr.",
+  "identity.last-login": "Das ist die letzte Art der Anmeldung. Füge zuerst eine andere hinzu.",
+  "identity.merge-with-itself": "Wähle einen anderen Benutzer.",
+  "identity.merge-own-account": "Du kannst dein eigenes Konto hier nicht zusammenführen. Füge die Anmeldung auf deiner Kontoseite hinzu.",
+  "identity.merge-blocked-user": "Einer der beiden Benutzer ist gesperrt. Entsperre ihn zuerst.",
+  "identity.merge-local-account": "Der andere Benutzer hat ein Passwort dieser App, das nicht umziehen kann. Führe andersherum zusammen.",
+  "identity.roles-unknown": "Die App hat diese Rolle nicht.",
+  "identity.sign-in-requirement-fixed": "Die App verlangt für diese Rolle immer einen zweiten Schritt. Sie können ihn für mehr Rollen verlangen, nicht für weniger."
 }

@@ -42,6 +42,7 @@ internal static class OwnAccountMappings
                 ? new OwnAvatar { FileId = fileId, FileName = avatar?.Name, Size = avatar?.Size }
                 : null,
             Logins = [.. logins.Select(ToOwnLogin)],
+            CanChangeLogins = page.CanChangeLogins,
             Password = password,
             Version = account.Profile.Version,
         };
@@ -64,6 +65,7 @@ internal static class OwnAccountMappings
         var parts = login.LoginProvider.Split('|', 2);
         return new OwnLogin
         {
+            LoginId = LoginId.Of(login.LoginProvider, login.ProviderKey),
             Scheme = parts[0],
             Issuer = parts.ElementAtOrDefault(1),
             Name = login.ProviderDisplayName,

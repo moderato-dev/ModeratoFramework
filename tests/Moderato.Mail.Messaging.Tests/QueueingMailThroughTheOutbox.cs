@@ -138,5 +138,10 @@ public sealed class QueueingMailThroughTheOutbox
             Record(key, parameters, category, subject);
             return Task.CompletedTask;
         }
+
+        public Task RecordCurrentScopeAndSaveAsync(
+            string entityType,
+            string? entityId = null,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }

@@ -1143,9 +1143,16 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "ListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -1200,9 +1207,16 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Lists the own sign-ins, the last one first, and which sessions are open.",
+        "summary": "Lists the own sign-ins, the last one first; isOpen=true: only where the user is still signed in.",
         "operationId": "HeadListOwnSessions",
         "parameters": [
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
           {
             "name": "Page",
             "in": "query",
@@ -1257,8 +1271,18 @@
         "tags": [
           "Identity"
         ],
-        "summary": "Signs the user out everywhere, this session included.",
+        "summary": "Signs the user out everywhere; keepCurrent=true: everywhere else.",
         "operationId": "EndOwnSessions",
+        "parameters": [
+          {
+            "name": "keepCurrent",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "No Content"
@@ -1287,6 +1311,600 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the open and expired invitations, the last one sent first.",
+        "operationId": "ListInvitations",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityPagedResultOfInvitationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lists the open and expired invitations, the last one sent first.",
+        "operationId": "HeadListInvitations",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityPagedResultOfInvitationItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Mails a person a link that works once and gives the roles.",
+        "operationId": "InviteUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityInviteUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations/choices": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The roles the signed-in user can invite with.",
+        "operationId": "GetInvitationChoices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityInvitationChoicesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "The roles the signed-in user can invite with.",
+        "operationId": "HeadInvitationChoices",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityInvitationChoicesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations/{invitationId}/send-again": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Mails a new link, with a new expiry date; the old link stops.",
+        "operationId": "SendInvitationAgain",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/invitations/{invitationId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Withdraws an invitation: its link stops.",
+        "operationId": "WithdrawInvitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/invitation": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "What the page of an invitation shows, and how the person goes on; same answer for any link that does not work.",
+        "operationId": "OpenInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityOpenInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityOpenInvitationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/invitation/accept": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Accepts an invitation with a new local account; with a provider the sign-in accepts it.",
+        "operationId": "AcceptInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityAcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/account/logins/{loginId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Takes a login from the own account, never the last one; the other own sessions end.",
+        "operationId": "RemoveOwnLogin",
+        "parameters": [
+          {
+            "name": "loginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/users/{userId}/logins/{loginId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Takes a login from a user, never the last one; all sessions of the user end.",
+        "operationId": "RemoveUserLogin",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "loginId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/identity/sign-in-requirements": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads which roles need a second step at the sign-in.",
+        "operationId": "GetSignInRequirements",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySignInRequirementsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads which roles need a second step at the sign-in.",
+        "operationId": "HeadSignInRequirements",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySignInRequirementsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes which roles need a second step; those of the app always do.",
+        "operationId": "ChangeSignInRequirements",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityChangeSignInRequirementsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -3336,6 +3954,147 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Makes an own personal key, with the permission groups and units the user picked.",
+        "operationId": "CreateOwnPersonalKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationServerCreatePersonalKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerCreatedPersonalKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/personal-keys/options": {
+      "get": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "What the form for a new personal key may offer: groups, longest lifetime, units.",
+        "operationId": "GetOwnPersonalKeyOptions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPersonalKeyOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "What the form for a new personal key may offer: groups, longest lifetime, units.",
+        "operationId": "HeadOwnPersonalKeyOptions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerPersonalKeyOptionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/authorization-server/account/personal-keys/{personalKeyId}/duplicate": {
+      "post": {
+        "tags": [
+          "AuthorizationServer"
+        ],
+        "summary": "Copies an own key with a new secret and expiry; the old key keeps working.",
+        "operationId": "DuplicateOwnPersonalKey",
+        "parameters": [
+          {
+            "name": "personalKeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationServerDuplicatePersonalKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerCreatedPersonalKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/moderato/authorization-server/account/personal-keys/{personalKeyId}": {
@@ -3680,7 +4439,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "ListPlatformPersonalKeys",
         "parameters": [
           {
@@ -3708,6 +4467,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -3737,7 +4504,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "HeadListPlatformPersonalKeys",
         "parameters": [
           {
@@ -3765,6 +4532,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -4215,7 +4990,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "ListPersonalKeys",
         "parameters": [
           {
@@ -4243,6 +5018,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -4272,7 +5055,7 @@
         "tags": [
           "AuthorizationServer"
         ],
-        "summary": "Lists the personal keys that work, newest first; never a secret.",
+        "summary": "Lists the personal keys that work, newest first, of one unit when asked; never a secret.",
         "operationId": "HeadListPersonalKeys",
         "parameters": [
           {
@@ -4300,6 +5083,14 @@
               "default": 25
             },
             "example": 25
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -7413,6 +8204,115 @@
         }
       }
     },
+    "/api/moderato/mail/failed": {
+      "get": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Lists the mails that failed after all attempts: type, time and error, never the content.",
+        "operationId": "ListFailedMails",
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "The 1-based page number.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "The number of items per page, 1 to int PageRequest.MaxPageSize.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 25
+            },
+            "example": 25
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailPagedResultOfFailedMailItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/moderato/mail/failed/{id}/send-again": {
+      "post": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Sends a failed mail again, with the current text.",
+        "operationId": "SendFailedMailAgain",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/moderato/mail/failed/{id}": {
+      "delete": {
+        "tags": [
+          "Mail"
+        ],
+        "summary": "Deletes a failed mail.",
+        "operationId": "DeleteFailedMail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/sign-up": {
       "post": {
         "tags": [
@@ -8474,6 +9374,119 @@
         },
         "description": "An application that works as a user in a tenant."
       },
+      "AuthorizationServerCreatedPersonalKeyResponse": {
+        "required": [
+          "personalKeyId",
+          "name",
+          "secret",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "personalKeyId": {
+            "examples": [
+              "0193a6f2-2222-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The key to revoke it with.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Factory"
+            ],
+            "type": "string",
+            "description": "The name the user gave it."
+          },
+          "secret": {
+            "examples": [
+              "mod_pk_ab12"
+            ],
+            "type": "string",
+            "description": "The secret to send as a bearer token. Never shown again."
+          },
+          "expiresAt": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "A new key; the only moment its secret is shown."
+      },
+      "AuthorizationServerCreatePersonalKeyRequest": {
+        "required": [
+          "name",
+          "expiresAt",
+          "permissionGroups"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "examples": [
+              "Factory"
+            ],
+            "type": "string",
+            "description": "What the user calls it, at most 100 characters."
+          },
+          "expiresAt": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it stops working.",
+            "format": "date-time"
+          },
+          "permissionGroups": {
+            "examples": [
+              [
+                "read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it may use: at least one of the permission groups the options list."
+          },
+          "unitIds": {
+            "examples": [
+              [
+                "0193a6f2-3333-7d2e-9b10-5f3c2a1e8d49"
+              ]
+            ],
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units it works in, with everything below them; empty: not limited to units."
+          }
+        },
+        "description": "A personal key to make."
+      },
+      "AuthorizationServerDuplicatePersonalKeyRequest": {
+        "required": [
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "examples": [
+              "2027-03-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the copy stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "The new expiry of a duplicated key; the name, groups, tenants and units stay."
+      },
       "AuthorizationServerEndConnectionsRequest": {
         "required": [
           "clientId"
@@ -8757,6 +9770,7 @@
           "prefix",
           "permissionGroups",
           "tenantNames",
+          "unitNames",
           "expiresAt",
           "lastUsedAt"
         ],
@@ -8825,6 +9839,18 @@
             },
             "description": "The tenants it works in."
           },
+          "unitNames": {
+            "examples": [
+              [
+                "Core"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The units it works in, with everything below them; empty: not limited to units."
+          },
           "expiresAt": {
             "examples": [
               "2027-12-01T09:00:00+00:00"
@@ -8846,6 +9872,69 @@
           }
         },
         "description": "A personal key; never its secret."
+      },
+      "AuthorizationServerPersonalKeyOptionsResponse": {
+        "required": [
+          "permissionGroups",
+          "maximumLifetimeDays",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "permissionGroups": {
+            "examples": [
+              [
+                "read"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The permission groups a key may have."
+          },
+          "maximumLifetimeDays": {
+            "examples": [
+              365
+            ],
+            "type": "integer",
+            "description": "How many days a key may work at most.",
+            "format": "int32"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuthorizationServerPersonalKeyUnitOption"
+            },
+            "description": "The units a key may be limited to; empty when the app has no units."
+          }
+        },
+        "description": "What the own key form may offer."
+      },
+      "AuthorizationServerPersonalKeyUnitOption": {
+        "required": [
+          "unitId",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "examples": [
+              "0193a6f2-3333-7d2e-9b10-5f3c2a1e8d49"
+            ],
+            "type": "string",
+            "description": "The unit.",
+            "format": "uuid"
+          },
+          "name": {
+            "examples": [
+              "Core"
+            ],
+            "type": "string",
+            "description": "Its name."
+          }
+        },
+        "description": "A unit a key may be limited to."
       },
       "CatalogChangeHallLayoutRequest": {
         "required": [
@@ -9909,6 +10998,62 @@
             "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
           },
+          "fieldErrors": {
+            "examples": [
+              [
+                {
+                  "field": "Items[0].Name",
+                  "messageKey": "<area>.<kebab-code>",
+                  "parameters": {
+                    "maximum": 5
+                  },
+                  "detail": "At most 5 are allowed."
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "required": [
+                "field",
+                "detail"
+              ],
+              "type": "object",
+              "properties": {
+                "field": {
+                  "examples": [
+                    "Items[0].Name"
+                  ],
+                  "type": "string",
+                  "description": "The field of the request, as in errors."
+                },
+                "messageKey": {
+                  "examples": [
+                    "<area>.<kebab-code>"
+                  ],
+                  "type": "string",
+                  "description": "The translation key of detail."
+                },
+                "parameters": {
+                  "examples": [
+                    {
+                      "maximum": 5
+                    }
+                  ],
+                  "type": "object",
+                  "additionalProperties": { },
+                  "description": "The typed parameters by placeholder name."
+                },
+                "detail": {
+                  "examples": [
+                    "At most 5 are allowed."
+                  ],
+                  "type": "string",
+                  "description": "The message, translated to the request language."
+                }
+              }
+            },
+            "description": "The fields the problem is about, of a validation error and of a business error."
+          },
           "traceId": {
             "examples": [
               "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
@@ -9917,6 +11062,40 @@
             "description": "The trace id of the request; quote it when reporting a problem."
           }
         }
+      },
+      "IdentityAcceptInvitationRequest": {
+        "required": [
+          "token",
+          "displayName",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "examples": [
+              "tJ4mQ0b7Xo2kVd9LhRz5"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The token of the link."
+          },
+          "displayName": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The name of the person."
+          },
+          "newPassword": {
+            "examples": [
+              "correct horse battery 9"
+            ],
+            "type": "string",
+            "description": "The password of the new account."
+          }
+        },
+        "description": "Accepts an invitation with a new local account."
       },
       "IdentityAssignableRoleItem": {
         "required": [
@@ -10044,6 +11223,27 @@
         },
         "description": "Chooses another password."
       },
+      "IdentityChangeSignInRequirementsRequest": {
+        "required": [
+          "secondStepRoles"
+        ],
+        "type": "object",
+        "properties": {
+          "secondStepRoles": {
+            "examples": [
+              [
+                "teller"
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The keys of every role that needs one, those of the app included."
+          }
+        },
+        "description": "Changes which roles need a second step."
+      },
       "IdentityDefaultRolePreviewResponse": {
         "required": [
           "users"
@@ -10155,6 +11355,160 @@
         },
         "description": "A role of a user, and what the caller may do with it."
       },
+      "IdentityInvitationChoicesResponse": {
+        "required": [
+          "isEverywhere",
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "isEverywhere": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "The caller can invite for the whole tenant (or app), not only for units."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityAssignableRoleItem"
+            },
+            "description": "The roles the caller can give."
+          }
+        },
+        "description": "What the caller can invite with."
+      },
+      "IdentityInvitationItem": {
+        "required": [
+          "invitationId",
+          "email",
+          "roles",
+          "invitedAt",
+          "sentAt",
+          "expiresAt",
+          "isExpired"
+        ],
+        "type": "object",
+        "properties": {
+          "invitationId": {
+            "examples": [
+              "0193f000-0000-7000-8000-000000000042"
+            ],
+            "type": "string",
+            "description": "The invitation.",
+            "format": "uuid"
+          },
+          "email": {
+            "examples": [
+              "ada@contoso.test"
+            ],
+            "type": "string",
+            "description": "The invited address."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityRoleOption"
+            },
+            "description": "The roles the person gets."
+          },
+          "unitId": {
+            "examples": [
+              "0193f000-0000-7000-8000-000000000007"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit the roles are for; null: the whole tenant (or app).",
+            "format": "uuid"
+          },
+          "unitName": {
+            "examples": [
+              "Brussels"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the unit."
+          },
+          "invitedAt": {
+            "examples": [
+              "2026-12-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the person was invited.",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "examples": [
+              "2026-12-02T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the last mail was sent.",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "examples": [
+              "2026-12-09T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When the link stops.",
+            "format": "date-time"
+          },
+          "isExpired": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "The link does not work any more: send it again."
+          }
+        },
+        "description": "An invitation that nobody accepted yet."
+      },
+      "IdentityInviteUserRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "examples": [
+              "ada@contoso.test"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The address that gets the mail."
+          },
+          "roles": {
+            "examples": [
+              [
+                "viewer"
+              ]
+            ],
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The keys of the roles the person gets; none is possible without a unit."
+          },
+          "unitId": {
+            "examples": [
+              "0193f000-0000-7000-8000-000000000007"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The unit the roles are for; null: the whole tenant (or app).",
+            "format": "uuid"
+          }
+        },
+        "description": "Invites a person by mail."
+      },
       "IdentityLastSignIn": {
         "enum": [
           "In7Days",
@@ -10197,6 +11551,70 @@
         },
         "description": "A new one-time password. It is shown this once: the app keeps only its hash."
       },
+      "IdentityOpenInvitationRequest": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "examples": [
+              "tJ4mQ0b7Xo2kVd9LhRz5"
+            ],
+            "maxLength": 256,
+            "type": "string",
+            "description": "The token of the link."
+          }
+        },
+        "description": "Opens the page of an invitation."
+      },
+      "IdentityOpenInvitationResponse": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "examples": [
+              "ada@contoso.test"
+            ],
+            "type": "string",
+            "description": "The invited address."
+          },
+          "tenantName": {
+            "examples": [
+              "Contoso"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the tenant; null: the app has none."
+          },
+          "signInPath": {
+            "examples": [
+              "/bff/login"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where the sign-in that accepts starts; null: the person chooses a password on the page."
+          },
+          "passwordRules": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What a password must have; null: the person signs in with a provider.",
+                "$ref": "#/components/schemas/IdentityOwnPasswordRules"
+              }
+            ]
+          }
+        },
+        "description": "What the page of an invitation shows, and how to go on."
+      },
       "IdentityOwnAccountResponse": {
         "required": [
           "name",
@@ -10207,6 +11625,7 @@
           "fields",
           "hasAvatars",
           "logins",
+          "canChangeLogins",
           "version"
         ],
         "type": "object",
@@ -10314,6 +11733,13 @@
             },
             "description": "The ways this user signs in with an account somewhere else."
           },
+          "canChangeLogins": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the user can add and remove logins here."
+          },
           "password": {
             "oneOf": [
               {
@@ -10376,10 +11802,18 @@
       },
       "IdentityOwnLogin": {
         "required": [
+          "loginId",
           "scheme"
         ],
         "type": "object",
         "properties": {
+          "loginId": {
+            "examples": [
+              "9f86d081884c7d659a2feaa0c55ad015"
+            ],
+            "type": "string",
+            "description": "The login, to remove it."
+          },
           "scheme": {
             "examples": [
               "oidc"
@@ -10518,6 +11952,61 @@
           }
         },
         "description": "A field the app added to the profile, with the value of this user."
+      },
+      "IdentityPagedResultOfInvitationItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityInvitationItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "IdentityPagedResultOfUnitMemberItem": {
         "required": [
@@ -10971,6 +12460,46 @@
         },
         "description": "A role."
       },
+      "IdentityRoleSignInRequirement": {
+        "required": [
+          "role",
+          "name",
+          "hasSecondStep",
+          "isFixed"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The key of the role."
+          },
+          "name": {
+            "examples": [
+              "teller"
+            ],
+            "type": "string",
+            "description": "The name of the role."
+          },
+          "hasSecondStep": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether users with this role need a second step."
+          },
+          "isFixed": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether the app or the platform asks it: it cannot be taken away here."
+          }
+        },
+        "description": "The sign-in requirement of one role."
+      },
       "IdentitySaveOwnProfileRequest": {
         "required": [
           "name",
@@ -11022,6 +12551,22 @@
           }
         },
         "description": "Replaces the profile of the signed-in user."
+      },
+      "IdentitySignInRequirementsResponse": {
+        "required": [
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityRoleSignInRequirement"
+            },
+            "description": "The roles of the tenant (or app)."
+          }
+        },
+        "description": "Which roles need a second step at the sign-in."
       },
       "IdentitySwitchUsersRequest": {
         "required": [
@@ -11113,6 +12658,10 @@
           "canEnable",
           "canEdit",
           "canSetOneTimePassword",
+          "canInvite",
+          "canResetTwoFactor",
+          "canRemoveLogins",
+          "canMerge",
           "canReadRoles",
           "canReadSessions",
           "canEndSessions",
@@ -11154,6 +12703,34 @@
             ],
             "type": "boolean",
             "description": "Whether the caller may give local accounts a one-time password."
+          },
+          "canInvite": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may invite people, to the tenant or to a unit; false in an app without invitations."
+          },
+          "canResetTwoFactor": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may reset the second step of local accounts; false in an app without that way back."
+          },
+          "canRemoveLogins": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may take logins from users; false in an app without `AddLoginLinks`."
+          },
+          "canMerge": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the caller may make one user of two; false in an app that does not allow it."
           },
           "canReadRoles": {
             "examples": [
@@ -11209,6 +12786,26 @@
             "type": "string",
             "description": "The name shown in the app."
           },
+          "email": {
+            "examples": [
+              "ada@example.com"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The email address: two users can have one name."
+          },
+          "userName": {
+            "examples": [
+              "ada"
+            ],
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The user name: the last name to show when there is no display name or email address."
+          },
           "isEnabled": {
             "examples": [
               true
@@ -11232,10 +12829,18 @@
       },
       "IdentityUserLoginItem": {
         "required": [
+          "loginId",
           "scheme"
         ],
         "type": "object",
         "properties": {
+          "loginId": {
+            "examples": [
+              "9f86d081884c7d659a2feaa0c55ad015"
+            ],
+            "type": "string",
+            "description": "The login, to remove it."
+          },
           "scheme": {
             "examples": [
               "Moderato.Bff.OpenIdConnect"
@@ -11361,6 +12966,7 @@
           "isExternal",
           "hasPassword",
           "hasOneTimePassword",
+          "hasTwoFactor",
           "logins"
         ],
         "type": "object",
@@ -11434,6 +13040,13 @@
             ],
             "type": "boolean",
             "description": "Whether that password works once: the user then chooses an own one."
+          },
+          "hasTwoFactor": {
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "description": "Whether the sign-in with the password asks for a second step."
           },
           "logins": {
             "type": "array",
@@ -11513,7 +13126,8 @@
           "scheme",
           "signedInAt",
           "lastSeenAt",
-          "isOpen"
+          "isOpen",
+          "isCurrent"
         ],
         "type": "object",
         "properties": {
@@ -11554,6 +13168,13 @@
             ],
             "type": "boolean",
             "description": "Whether the user is still signed in there."
+          },
+          "isCurrent": {
+            "examples": [
+              false
+            ],
+            "type": "boolean",
+            "description": "Whether it is the session of this request: \"this device\"."
           },
           "userAgent": {
             "examples": [
@@ -11670,6 +13291,103 @@
           }
         },
         "description": "The body of `QUERY /users`: the users of the caller's tenant (without a tenant: of the platform or the app), by name. A caller with the permission on units only gets the users with a role there."
+      },
+      "MailFailedMailItem": {
+        "required": [
+          "id",
+          "template",
+          "failedAt",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "examples": [
+              "0193f000-0000-7000-8000-000000000042"
+            ],
+            "type": "string",
+            "description": "The failed mail.",
+            "format": "uuid"
+          },
+          "template": {
+            "examples": [
+              "identity.invitation"
+            ],
+            "type": "string",
+            "description": "The mail type."
+          },
+          "failedAt": {
+            "examples": [
+              "2026-12-01T09:00:00+00:00"
+            ],
+            "type": "string",
+            "description": "When it failed for good.",
+            "format": "date-time"
+          },
+          "error": {
+            "examples": [
+              "MailRejectedException"
+            ],
+            "type": "string",
+            "description": "What failed (the kind of failure)."
+          }
+        },
+        "description": "A mail that failed after all attempts. Never the content or the recipient."
+      },
+      "MailPagedResultOfFailedMailItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "examples": [
+              [ ]
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailFailedMailItem"
+            },
+            "description": "The items on this page."
+          },
+          "page": {
+            "examples": [
+              1
+            ],
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "examples": [
+              25
+            ],
+            "type": "integer",
+            "description": "The maximum number of items per page.",
+            "format": "int32"
+          },
+          "totalItems": {
+            "examples": [
+              42
+            ],
+            "type": "integer",
+            "description": "The number of items over all pages.",
+            "format": "int64"
+          },
+          "totalPages": {
+            "examples": [
+              2
+            ],
+            "type": "integer",
+            "description": "The number of pages, 0 when there are no items.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list plus the metadata to navigate it. A page out of range is an empty list with correct metadata."
       },
       "PaymentsFindPaymentsQuery": {
         "type": "object",
@@ -12104,6 +13822,62 @@
             "type": "object",
             "additionalProperties": { },
             "description": "The typed parameters of the error by placeholder name."
+          },
+          "fieldErrors": {
+            "examples": [
+              [
+                {
+                  "field": "Items[0].Name",
+                  "messageKey": "<area>.<kebab-code>",
+                  "parameters": {
+                    "maximum": 5
+                  },
+                  "detail": "At most 5 are allowed."
+                }
+              ]
+            ],
+            "type": "array",
+            "items": {
+              "required": [
+                "field",
+                "detail"
+              ],
+              "type": "object",
+              "properties": {
+                "field": {
+                  "examples": [
+                    "Items[0].Name"
+                  ],
+                  "type": "string",
+                  "description": "The field of the request, as in errors."
+                },
+                "messageKey": {
+                  "examples": [
+                    "<area>.<kebab-code>"
+                  ],
+                  "type": "string",
+                  "description": "The translation key of detail."
+                },
+                "parameters": {
+                  "examples": [
+                    {
+                      "maximum": 5
+                    }
+                  ],
+                  "type": "object",
+                  "additionalProperties": { },
+                  "description": "The typed parameters by placeholder name."
+                },
+                "detail": {
+                  "examples": [
+                    "At most 5 are allowed."
+                  ],
+                  "type": "string",
+                  "description": "The message, translated to the request language."
+                }
+              }
+            },
+            "description": "The fields the problem is about, of a validation error and of a business error."
           },
           "traceId": {
             "examples": [
@@ -13979,6 +15753,9 @@
     },
     {
       "name": "Identity"
+    },
+    {
+      "name": "Mail"
     },
     {
       "name": "Payments"

@@ -1,4 +1,5 @@
 import '@moderato-dev/ui-tailwind/styles.css';
+import '@moderato-dev/ui-tailwind/styles/compact.css'; // the look: compact, warm or vivid
 import { startApp } from '@moderato-dev/shell';
 import { createAppI18n } from './i18n.js';
 import { Layout } from './Layout.js';

@@ -252,3 +252,27 @@ describe('type-checked linting', () => {
     expect(rules.filter((r) => /semi|quotes|indent/.test(r))).toEqual([]);
   });
 });
+
+describe('magic numbers', () => {
+  const code = 'export const rows = [1, 2].map((n) => n * 50);\nexport const first = [9][0];\n';
+  const rule = '@typescript-eslint/no-magic-numbers';
+
+  it('flags an unnamed number', async () => {
+    expect(await lint('library', 'typed', 'src/rows.ts', code)).toContain(rule);
+  });
+
+  it('allows -1, 0, 1, 2 and array indexes', async () => {
+    const ok =
+      'const list = ["x"];\nexport const a = list.length - 1 + 2;\nexport const b = list[0];\nexport const c = -1;\n';
+    expect(await lint('library', 'typed', 'src/ok.ts', ok)).not.toContain(rule);
+  });
+
+  it('allows a named constant', async () => {
+    const named = 'const PAGE_SIZE = 50;\nexport const rows = PAGE_SIZE;\n';
+    expect(await lint('library', 'typed', 'src/named.ts', named)).not.toContain(rule);
+  });
+
+  it('skips test and story files', async () => {
+    expect(await lint('library', 'typed', 'src/rows.test.ts', code)).not.toContain(rule);
+  });
+});

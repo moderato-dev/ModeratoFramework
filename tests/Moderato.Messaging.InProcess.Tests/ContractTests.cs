@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
+using Moderato.Messaging.Abstractions;
 using Moderato.Messaging.Contract;
 
 namespace Moderato.Messaging.InProcess.Tests;
@@ -48,6 +49,26 @@ public sealed class AnInMemoryOutboxStore : OutboxStoreContract
     ) : IOutboxStoreFixture
     {
         public IOutboxStore OpenStore() => store;
+
+        public Task CommitAsync(IOutboxStore store) => Task.CompletedTask;
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+}
+
+/// <summary>The in-memory dead letters pass the dead letters contract.</summary>
+public sealed class InMemoryDeadLetters : DeadLettersContract
+{
+    protected override Task<IDeadLettersFixture> CreateFixtureAsync(FakeTimeProvider time) =>
+        Task.FromResult<IDeadLettersFixture>(new Fixture(new InMemoryOutboxStore(time)));
+
+    private sealed class Fixture(
+        InMemoryOutboxStore store
+    ) : IDeadLettersFixture
+    {
+        public IOutboxStore OpenStore() => store;
+
+        public IDeadLetters OpenDeadLetters() => store;
 
         public Task CommitAsync(IOutboxStore store) => Task.CompletedTask;
 

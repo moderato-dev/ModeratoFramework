@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Security.Claims;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -72,7 +73,8 @@ internal sealed class RolesApp(
         Action<ManagedRolesBuilder>? roles = null,
         Action<DbContextOptionsBuilder>? database = null,
         Action<IServiceCollection>? services = null,
-        Action<ModeratoIdentityBuilder>? identity = null)
+        Action<ModeratoIdentityBuilder>? identity = null,
+        Action<WebApplicationBuilder>? arrange = null)
     {
         var level = hasTenants ? RoleLevels.Tenant : RoleLevels.App;
         return new RolesApp(await IdentityApp.StartAsync(
@@ -117,6 +119,7 @@ internal sealed class RolesApp(
                         identity.UseUsersPerTenant();
                 });
                 services?.Invoke(builder.Services);
+                arrange?.Invoke(builder);
                 if (database is not null)
                     builder.Services.ConfigureDbContext<PerTenantIdentityModuleDbContext>(database);
             },
@@ -164,8 +167,13 @@ internal sealed class RolesApp(
     public async Task SignInAgainAsync(RolesUser user)
     {
         var browser = await app.SignedInBrowserAsync(user.Tenant is null
-            ? new FakeOidcUser(user.Subject, user.Subject)
-            : new FakeOidcUser(user.Subject, user.Subject) { Tenant = "a-tenant", TenantId = Guid.Parse(user.Tenant) });
+            ? new FakeOidcUser(user.Subject, user.Subject) { Claims = user.ProviderClaims }
+            : new FakeOidcUser(user.Subject, user.Subject)
+            {
+                Tenant = "a-tenant",
+                TenantId = Guid.Parse(user.Tenant),
+                Claims = user.ProviderClaims,
+            });
         using var response = await browser.FetchAsync("/me");
         var me = (await response.Content.ReadFromJsonAsync<IdentityApp.MeResponse>(Cancel))!;
         user.Use(browser, Guid.Parse(me.UserId!));
@@ -211,6 +219,9 @@ internal sealed class RolesApp(
         public string Subject => subject;
 
         public string? Tenant => tenant;
+
+        // What the provider reports about the next sign-in.
+        public JsonObject? ProviderClaims { get; set; }
 
         private Browser Browser => _browser!;
 
@@ -280,6 +291,11 @@ internal sealed class RolesApp(
                 .Items.Select(user => user.DisplayName),
         ];
 
+        public async Task<UserListItem[]> UserItemsAsync(string? search = null) =>
+        [
+            .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, new { search })).Items,
+        ];
+
         public async Task<string[]> FindUsersAsync(object query) =>
         [
             .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, query))
@@ -330,8 +346,8 @@ internal sealed class RolesApp(
                 HttpMethod.Delete,
                 session is null ? $"{Users}/{user}/sessions" : $"{Users}/{user}/sessions/{session}");
 
-        public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path) =>
-            Browser.SendJsonAsync(method, path);
+        public Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null) =>
+            Browser.SendJsonAsync(method, path, body);
 
         public async Task<HttpStatusCode> MeAsync()
         {

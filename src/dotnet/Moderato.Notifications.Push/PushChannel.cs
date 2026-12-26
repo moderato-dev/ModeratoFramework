@@ -61,7 +61,8 @@ public sealed partial class PushChannel(
 
     private PushPayload PayloadOf(NotificationDelivery delivery, Uri url) =>
         delivery.LockScreen == NotificationLockScreen.Details
-            ? new PushPayload(delivery.Id, delivery.TypeKey, delivery.Title, delivery.Body, url)
+            ? new PushPayload(
+                delivery.Id, delivery.TypeKey, delivery.Title, NotificationMarkdown.ToPlainText(delivery.Body), url)
             : new PushPayload(
                 delivery.Id, delivery.TypeKey,
                 translator.Translate(NotificationText.Of(NeutralTextKey), delivery.Language), "", url);

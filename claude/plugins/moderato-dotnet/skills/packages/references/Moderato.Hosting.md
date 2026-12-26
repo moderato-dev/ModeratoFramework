@@ -39,7 +39,7 @@ Switch BFF ↔ bearer: `AddModeratoBff()` ↔ `AddModeratoBearer()` (+ the `Mode
 `AddModeratoFrontend()` binds `ModeratoFrontendOptions` (`Moderato:Frontend`, validated on start); `UseModerato` then calls `UseModeratoFrontend()`:
 - Every response: header `Moderato-Environment: <Environment>` (CORS exposes it), for a web app hosted apart.
 - Build found (`Path`, else `wwwroot`, else `../web/dist`): its files (`/assets` cached for good); `index.html` for every GET/HEAD that matched no endpoint, outside `/api`, `/assets`, `/bff`, `/health`, `/openapi`, `/scalar`, `/.well-known`, `/account`; `GET /config.json` = the built `config.json` + `environment` and, with `UsePath`, `tenantPath` and `unitPaths` (no-cache; also for a signed-in user without a tenant). No build: API only.
-- Sign-in pages in the build (`account/`, [sign-in-pages.md](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)): `GET /account`, `/account/connect-refused`, `/account/forgot-password`, `/account/reset-password`, `/account/confirm-email` and `/sign-in-refused`, never cached or framed, with a content security policy that runs only the scripts of the build (`account/script-hashes.json`). `/account…` is no route of the app.
+- Sign-in pages in the build (`account/`, [sign-in-pages.md](../../../../moderato-react/skills/react-frontend/references/sign-in-pages.md)): `GET /account`, `/account/connect-refused`, `/account/forgot-password`, `/account/reset-password`, `/account/confirm-email`, `/account/accept-invitation` and `/sign-in-refused`, never cached or framed, with a content security policy that runs only the scripts of the build (`account/script-hashes.json`). `/account…` is no route of the app.
 
 |Key|Default|In `config.json` `environment`|
 |-|-|-|
@@ -85,12 +85,13 @@ The eject: put these calls in place of the `UseModerato` line, in this order, an
 12. `app.UseModeratoRateLimits()`: the user, the application and the tenant are known; before authorization, so refused calls count too
 13. With `AddModeratoUnits()`: `app.UseModeratoUnitResolution()`: before authorization, so a permission is asked on the unit
 14. `app.UseAuthorization()`
-15. `app.UseModeratoIdempotency()`
-16. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
-17. `.MapModules()` on the app, or on that group
-18. With `AddModeratoUnits()`: `app.MapModeratoUnitBreadcrumb()`
-19. `app.MapModeratoOpenApi()`
-20. `app.MapModeratoHealthEndpoints()`
+15. The sign-in package: `ISignInPipeline.UseAfterAuthorization(app)` ([sign-in requirements](Moderato.AspNetCore.Bff.SignInRequirements.md))
+16. `app.UseModeratoIdempotency()`
+17. With `AddModeratoBff()`: `app.MapModeratoBff()`, then the modules on `app.MapGroup("").RequireBffCsrfHeader()`
+18. `.MapModules()` on the app, or on that group
+19. With `AddModeratoUnits()`: `app.MapModeratoUnitBreadcrumb()`
+20. `app.MapModeratoOpenApi()`
+21. `app.MapModeratoHealthEndpoints()`
 
 ## Rules
 - A sign-in package plugs into `UseModerato` through `ISignInPipeline` ([Moderato.AspNetCore.Endpoints](Moderato.AspNetCore.Endpoints.md)): middleware after authentication, its endpoints, the module group. One per host.

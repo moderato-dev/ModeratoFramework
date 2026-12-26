@@ -8,6 +8,7 @@
   "files.already-uploaded": "Der Inhalt dieser Datei ist bereits hochgeladen. Starten Sie für eine neue Version einen neuen Upload.",
   "files.content-mismatch": "Der Inhalt dieser Datei ist nicht vom Typ {extension}. Wählen Sie die Originaldatei.",
   "files.empty": "Diese Datei ist leer.",
+  "files.image-too-large": "Dieses Bild ist zu groß: höchstens {maxPixels} Millionen Pixel (zum Beispiel 7.000 × 7.000). Wählen Sie ein kleineres Bild.",
   "files.name-invalid": "Dieser Dateiname ist ungültig. Verwenden Sie höchstens {maximum} Zeichen, ohne Schrägstriche.",
   "files.not-clean": "{state, select, infected {Diese Datei wurde abgelehnt: Sie enthält Schadsoftware.} scanFailed {Diese Datei konnte nicht geprüft werden. Laden Sie sie erneut hoch.} other {Diese Datei kann nicht verwendet werden: Sie ist noch nicht geprüft oder die Prüfung hat ein Problem gefunden.}}",
   "files.not-found": "Dieser Upload existiert nicht oder ist abgelaufen. Laden Sie die Datei erneut hoch.",

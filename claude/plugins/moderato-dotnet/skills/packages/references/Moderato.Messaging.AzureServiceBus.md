@@ -92,7 +92,7 @@ resource rules 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-
 |`Topology:LockDuration`|`00:01:00`|5 s–5 min, renewed while handling|
 |`Topology:DuplicateDetectionWindow`|`00:10:00`|20 s–7 d (emulator ≤ 5 min)|
 |`Topology:MessageTimeToLive`|`14.00:00:00`|Then dead-lettered (emulator ≤ 1 h)|
-|`MaxConcurrentSessions`|`8`|Partition keys in parallel per subscription|
+|`MaxConcurrentSessions`|`8`|Partition keys in parallel per subscription (emulator: fewer from 19 subscriptions on, 150 in total)|
 |`PrefetchCount`|`0`|Per session receiver|
 |`SessionIdleTimeout`|`00:00:01`|Wait for more messages of a key before taking another session|
 |`MaxAutoLockRenewalDuration`|`00:05:00`|Must exceed `RetryMaxDelay`|
@@ -100,9 +100,12 @@ resource rules 'Microsoft.ServiceBus/namespaces/topics/subscriptions/rules@2024-
 
 Validated on start (generated data-annotation validator); a missing connection string or credential fails the start. `Credential` is code only.
 
+## Dead letters
+`IDeadLetters` (singleton) reads the `$DeadLetterQueue` of every subscription of the topology. ID = `<topic>/<subscription>/<sequence>`. Replay resends the message to its topic with its session and properties (tenant included) under a new broker `MessageId` (the topic's duplicate detection would silently drop the old one); the envelope ID travels in `cloudEvents:originalid`, which the envelope mapping reads, so consumers' inboxes still drop what a subscription already handled. Then it completes the dead letter. Discard completes it. Whoever locks the dead letter handles it; the other caller gets `false`. Finding one locks the dead letters before it until the wanted one is found, then releases them.
+
 ## Emulator
 - `mcr.microsoft.com/azure-messaging/servicebus-emulator` + SQL Server companion; Docker host only, never the devcontainer (ADR-0017). Example: `tests/Moderato.Messaging.AzureServiceBus.Tests/Infrastructure/`.
-- Limits: one namespace, 50 entities, 256 KB messages, TTL ≤ 1 h, duplicate window ≤ 5 min, no partitioned entities, no Entra ID; admin API on port 5300 (.NET SDK).
+- Limits: one namespace, 50 entities, 256 KB messages, TTL ≤ 1 h, duplicate window ≤ 5 min, no partitioned entities, no Entra ID, 199 links per connection; admin API on port 5300 (.NET SDK).
 - The shared `MessageTransportContract` runs against it (slow tests).
 
 ## Rules

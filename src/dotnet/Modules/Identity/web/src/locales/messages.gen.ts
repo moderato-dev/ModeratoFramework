@@ -130,22 +130,14 @@ export interface IdentityMessages {
   'account.logins': NoParameters;
   /** No linked accounts. */
   'account.noLogins': NoParameters;
-  /** Sign-ins */
+  /** Signed in on */
   'account.sessions': NoParameters;
   /** Sign out everywhere */
   'account.signOutEverywhere': NoParameters;
-  /** Signed in */
-  'account.signedInAt': NoParameters;
-  /** Device */
-  'account.device': NoParameters;
-  /** Open */
-  'account.open': NoParameters;
-  /** Ended */
-  'account.ended': NoParameters;
-  /** Sign out */
-  'account.end': NoParameters;
-  /** No sign-ins yet */
-  'account.noSessions': NoParameters;
+  /** Sign out other devices */
+  'account.signOutOthers': NoParameters;
+  /** Ended sign-ins */
+  'account.endedSessions': NoParameters;
   /** Save */
   'save': NoParameters;
   /** Cancel */
@@ -266,6 +258,8 @@ export interface IdentityMessages {
   'sessions.lastSeenAt': NoParameters;
   /** Device */
   'sessions.device': NoParameters;
+  /** This device */
+  'sessions.thisDevice': NoParameters;
   /** IP address */
   'sessions.ipAddress': NoParameters;
   /** Unknown */
@@ -350,6 +344,184 @@ export interface IdentityMessages {
   'default.confirm': NoParameters;
   /** {count, plural, =0 {No existing user gets {name}.} one {# existing user gets {name}, now and for every new user.} other {# existing users get {name}, now and for every new user.}} */
   'default.consequence': { count: number; name: string | number | boolean | null };
+  /** Invitations */
+  'invitations.title': NoParameters;
+  /** The people you invited who have not accepted yet. */
+  'invitations.description': NoParameters;
+  /** Email address */
+  'invitations.email': NoParameters;
+  /** Roles */
+  'invitations.roles': NoParameters;
+  /** {roles} on {unit} */
+  'invitations.rolesOnUnit': { roles: string | number | boolean | null; unit: string | number | boolean | null };
+  /** None */
+  'invitations.noRoles': NoParameters;
+  /** Sent */
+  'invitations.sentAt': NoParameters;
+  /** Valid until */
+  'invitations.expiresAt': NoParameters;
+  /** Open */
+  'invitations.open': NoParameters;
+  /** Expired */
+  'invitations.expired': NoParameters;
+  /** No open invitations */
+  'invitations.empty': NoParameters;
+  /** Send again */
+  'invitations.sendAgain': NoParameters;
+  /** Send the invitation to {email} again */
+  'invitations.sendAgainNamed': { email: string | number | boolean | null };
+  /** Withdraw */
+  'invitations.withdraw': NoParameters;
+  /** Withdraw the invitation to {email} */
+  'invitations.withdrawNamed': { email: string | number | boolean | null };
+  /** Invite somebody */
+  'invite.title': NoParameters;
+  /** The person gets a mail with a link that works once. */
+  'invite.help': NoParameters;
+  /** Enter an email address. */
+  'invite.emailRequired': NoParameters;
+  /** Choose at least one role. */
+  'invite.roleRequired': NoParameters;
+  /** These roles cannot be given in one place. Invite with one of them and give the other later. */
+  'invite.rolesConflict': NoParameters;
+  /** Send the invitation */
+  'invite.submit': NoParameters;
+  /** Next */
+  'next': NoParameters;
+  /** Second step */
+  'methods.twoFactor': NoParameters;
+  /** On: asked after the password */
+  'methods.twoFactorOn': NoParameters;
+  /** Reset the second step */
+  'resetTwoFactor.open': NoParameters;
+  /** Reset the second step of {name} */
+  'resetTwoFactor.title': { name: string | number | boolean | null };
+  /** For a user who lost the phone. Check first that it is really this person. The user is signed out everywhere, gets a mail, and sets up a new second step at the next sign-in. */
+  'resetTwoFactor.consequence': NoParameters;
+  /** Reset */
+  'resetTwoFactor.confirm': NoParameters;
+  /** Second step */
+  'twoFactor.title': NoParameters;
+  /** On: after your password we ask for a second step. */
+  'twoFactor.on': NoParameters;
+  /** Off: who knows your password can sign in as you. */
+  'twoFactor.off': NoParameters;
+  /** Turn off */
+  'twoFactor.turnOff': NoParameters;
+  /** After this your password alone is enough to sign in. */
+  'twoFactor.turnOffHelp': NoParameters;
+  /** Set up an authenticator app */
+  'authenticator.setUp': NoParameters;
+  /** Use another authenticator app */
+  'authenticator.replace': NoParameters;
+  /** An authenticator app on your phone gives a new code every 30 seconds. We first check that it is you. */
+  'authenticator.help': NoParameters;
+  /** Scan this code with your authenticator app, or type the key. Then enter the code the app shows. */
+  'authenticator.scan': NoParameters;
+  /** QR code for your authenticator app */
+  'authenticator.qrCode': NoParameters;
+  /** Key */
+  'authenticator.key': NoParameters;
+  /** Code */
+  'authenticator.code': NoParameters;
+  /** Enter the code. */
+  'authenticator.codeRequired': NoParameters;
+  /** Save */
+  'authenticator.turnOn': NoParameters;
+  /** {count, plural, =0 {You have no recovery codes left. Make new ones.} one {You have # recovery code left.} other {You have # recovery codes left.}} */
+  'recoveryCodes.left': { count: number };
+  /** New recovery codes */
+  'recoveryCodes.new': NoParameters;
+  /** The recovery codes you have now stop working. */
+  'recoveryCodes.newHelp': NoParameters;
+  /** Keep these recovery codes in a safe place, not on your phone. Each one signs you in once when you lose your phone. We show them only now. */
+  'recoveryCodes.keep': NoParameters;
+  /** I kept them */
+  'recoveryCodes.kept': NoParameters;
+  /** Passkeys */
+  'passkeys.title': NoParameters;
+  /** Sign in with your fingerprint, face or the PIN of your device, without a password. */
+  'passkeys.signIn': NoParameters;
+  /** Your fingerprint, face or the PIN of your device is the second step after your password. */
+  'passkeys.secondStep': NoParameters;
+  /** Name */
+  'passkeys.name': NoParameters;
+  /** Added */
+  'passkeys.addedAt': NoParameters;
+  /** Actions */
+  'passkeys.actions': NoParameters;
+  /** Passkey without a name */
+  'passkeys.unnamed': NoParameters;
+  /** No passkeys yet */
+  'passkeys.empty': NoParameters;
+  /** Add a passkey */
+  'passkeys.add': NoParameters;
+  /** We first check that it is you. Then your browser asks where to keep the passkey. */
+  'passkeys.addHelp': NoParameters;
+  /** Name of the passkey */
+  'passkeys.nameField': NoParameters;
+  /** To recognise it later, for example: work laptop. */
+  'passkeys.nameHelp': NoParameters;
+  /** Your browser made no passkey. Try again, or use another device. */
+  'passkeys.stopped': NoParameters;
+  /** Remove */
+  'passkeys.remove': NoParameters;
+  /** Remove {name} */
+  'passkeys.removeOne': { name: string | number | boolean | null };
+  /** This passkey cannot sign in any more. Remove it from your device too. */
+  'passkeys.removeHelp': NoParameters;
+  /** Add a way to sign in */
+  'login.add': NoParameters;
+  /** Remove */
+  'login.remove': NoParameters;
+  /** Remove {name} */
+  'login.removeNamed': { name: string | number | boolean | null };
+  /** Remove {name}? */
+  'login.removeTitle': { name: string | number | boolean | null };
+  /** You can no longer sign in this way, and you are signed out on your other devices. */
+  'login.removeOwn': NoParameters;
+  /** The user can no longer sign in this way and is signed out everywhere. */
+  'login.removeOfUser': NoParameters;
+  /** You can now also sign in this way. */
+  'login.result.added': NoParameters;
+  /** Your two accounts are one now. */
+  'login.result.merged': NoParameters;
+  /** You already sign in with this account. Choose another one at the provider. */
+  'login.result.own': NoParameters;
+  /** Somebody else here signs in with this account. */
+  'login.result.in-use': NoParameters;
+  /** This account cannot be used here. */
+  'login.result.refused': NoParameters;
+  /** Nothing was added: you stopped at the provider. */
+  'login.result.stopped': NoParameters;
+  /** Merge with another user */
+  'merge.open': NoParameters;
+  /** Merge another user into {name} */
+  'merge.title': { name: string | number | boolean | null };
+  /** {name} stays and gets the logins and roles of the other user. The other user goes and is signed out everywhere. You cannot undo this. */
+  'merge.consequence': { name: string | number | boolean | null };
+  /** User that goes */
+  'merge.user': NoParameters;
+  /** Choose a user. */
+  'merge.required': NoParameters;
+  /** No users found. */
+  'merge.noUsers': NoParameters;
+  /** The users could not be loaded. */
+  'merge.usersFailed': NoParameters;
+  /** Merge */
+  'merge.confirm': NoParameters;
+  /** Sign-in */
+  'signInRequirements.title': NoParameters;
+  /** Which roles need a second step */
+  'signInRequirements.description': NoParameters;
+  /** These roles sign in with a second step, such as a code of an authenticator app. Who has none yet sets it up at the next sign-in. You need a second step yourself to change this. */
+  'signInRequirements.help': NoParameters;
+  /** The app always asks this. */
+  'signInRequirements.fixed': NoParameters;
+  /** The requirements are loading */
+  'signInRequirements.loading': NoParameters;
+  /** Save */
+  'signInRequirements.save': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

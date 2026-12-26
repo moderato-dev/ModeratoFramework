@@ -2,7 +2,7 @@
   "name": "@moderato-dev/eslint-config",
   "version": "0.0.0-dev",
   "description": "Flat ESLint config: typescript-eslint strict-type-checked, React hooks, jsx-a11y, Prettier compat and Moderato feature boundaries.",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "files": [
     "dist"

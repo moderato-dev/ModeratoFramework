@@ -15,6 +15,11 @@ public sealed class BffSessionSettings
     /// <summary>The session ends this long after the sign-in, active or not. Default 90 days.</summary>
     public TimeSpan AbsoluteLifetime { get; set; } = TimeSpan.FromDays(90);
 
+    /// <summary>The app asks the identity provider (with a refresh token) or the Windows directory again after this
+    /// long: a blocked account loses the session, other groups change the roles. At least a minute. Default 15 minutes.
+    /// No answer: the session goes on, and that is logged.</summary>
+    public TimeSpan RecheckInterval { get; set; } = TimeSpan.FromMinutes(15);
+
     /// <summary>The web app covers the screen after this long without a key, click or touch; signing in again uncovers
     /// it. The session itself stays, so work in the background goes on. Default zero: off.</summary>
     public TimeSpan LockAfter { get; set; }

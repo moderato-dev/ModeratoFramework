@@ -6,10 +6,10 @@
   container-type: inline-size;
 }
 .breadcrumb__levels {
-  @apply flex min-w-0 items-center gap-1 text-sm;
+  @apply flex min-w-0 items-center gap-xs text-sm;
 }
 .breadcrumb__level {
-  @apply flex min-w-0 items-center gap-1;
+  @apply flex min-w-0 items-center gap-xs;
 }
 .breadcrumb__level:not(:first-child)::before {
   @apply text-text-muted;
@@ -51,10 +51,10 @@
   @apply truncate;
 }
 .breadcrumb__status {
-  @apply ml-1 shrink-0 rounded-sm bg-surface-muted px-1 text-text-muted;
+  @apply ml-1 shrink-0 rounded-sm bg-surface-muted px-inset text-text-muted;
 }
 .breadcrumb__button {
-  @apply inline-flex min-h-10 min-w-0 cursor-pointer items-center gap-1 rounded-md px-2 text-text outline-none;
+  @apply inline-flex min-h-control min-w-0 cursor-pointer items-center gap-xs rounded-control px-tile text-text outline-none;
 }
 .breadcrumb__button[aria-current] {
   @apply font-medium;
@@ -67,10 +67,11 @@
 }
 
 .list {
-  @apply w-72 max-w-full rounded-md border border-border-subtle bg-surface-raised shadow-overlay;
+  @apply w-72 max-w-full rounded-md border-line border-border-subtle bg-surface-raised;
+  box-shadow: var(--shadow-overlay);
 }
 .list__dialog {
-  @apply flex flex-col gap-2 p-2 outline-none;
+  @apply flex flex-col gap-sm p-tile outline-none;
 }
 .list__levels {
   @apply flex flex-col;
@@ -79,7 +80,7 @@
   @apply max-h-72 overflow-auto outline-none;
 }
 .list__option {
-  @apply flex cursor-pointer justify-between gap-2 rounded-sm px-3 py-2 outline-none;
+  @apply flex cursor-pointer justify-between gap-sm rounded-sm px-item-x py-item-y outline-none;
 }
 .list__option[data-focused] {
   @apply bg-primary-subtle;
@@ -88,7 +89,7 @@
   @apply font-bold;
 }
 .list__status {
-  @apply px-3 py-2 text-sm text-text-muted;
+  @apply px-item-x py-item-y text-sm text-text-muted;
 }
 .list__status:empty {
   @apply hidden;

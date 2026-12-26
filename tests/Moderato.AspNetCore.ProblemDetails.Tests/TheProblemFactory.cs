@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.AspNetCore.ProblemDetails.Tests.Fixtures;
@@ -126,6 +127,41 @@ public sealed class TheProblemFactory
     public void Validation_needs_a_field(string field) =>
         Assert.Throws<ArgumentException>(
             () => _problems.Validation(new InvalidAccountNameError(AccountNameProblem.Empty), field));
+
+    [Fact]
+    public void A_business_rule_names_the_fields_it_is_about_and_keeps_its_status()
+    {
+        var problem = Assert.IsType<ProblemHttpResult>(
+            _problems.From(new CustomerNotFoundError(7), "Zones[1].Name", "Venue")).ProblemDetails;
+
+        Assert.Equal(404, problem.Status);
+        Assert.Equal(
+            """
+            [{"field":"Zones[1].Name","messageKey":"customers.not-found","parameters":{"customerId":7},"detail":"Customer 7 does not exist."},{"field":"Venue","messageKey":"customers.not-found","parameters":{"customerId":7},"detail":"Customer 7 does not exist."}]
+            """,
+            JsonSerializer.Serialize(problem.Extensions["fieldErrors"]));
+    }
+
+    [Fact]
+    public void A_business_rule_about_the_whole_request_names_no_field()
+    {
+        var problem = Assert.IsType<ProblemHttpResult>(_problems.From(new CustomerNotFoundError(7))).ProblemDetails;
+
+        Assert.DoesNotContain("fieldErrors", problem.Extensions.Keys);
+    }
+
+    [Fact]
+    public void Validation_of_two_fields_puts_the_detail_on_both()
+    {
+        var result = Assert.IsType<ValidationProblem>(
+            _problems.Validation(new InvalidAccountNameError(AccountNameProblem.TooLong), "Name", "Alias"));
+
+        Assert.Equal(["Alias", "Name"], result.ProblemDetails.Errors.Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_field_needs_a_name() =>
+        Assert.Throws<ArgumentException>(() => _problems.From(new CustomerNotFoundError(7), " "));
 
     [Fact]
     public void Error_must_be_a_domain_error() =>

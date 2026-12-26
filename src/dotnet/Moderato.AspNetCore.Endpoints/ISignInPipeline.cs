@@ -13,6 +13,12 @@ public interface ISignInPipeline
     /// <param name="app">The app.</param>
     void UseAfterAuthentication(IApplicationBuilder app);
 
+    /// <summary>Adds the middleware that runs right after <c>UseAuthorization()</c>.</summary>
+    /// <param name="app">The app.</param>
+    void UseAfterAuthorization(IApplicationBuilder app)
+    {
+    }
+
     /// <summary>
     /// Maps the sign-in endpoints and returns the builder the modules are mounted on (<c>MapModules()</c>).
     /// </summary>

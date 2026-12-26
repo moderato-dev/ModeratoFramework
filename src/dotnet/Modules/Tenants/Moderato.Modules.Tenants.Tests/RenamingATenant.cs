@@ -82,7 +82,8 @@ public sealed class RenamingATenant(
         using var reserved = await app.RenameAsync(other, old);
         using var used = await app.RenameAsync(other, current);
 
-        await reserved.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
+        var problem = await reserved.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
+        Assert.Contains("\"field\":\"Slug\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
         await used.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
     }
 

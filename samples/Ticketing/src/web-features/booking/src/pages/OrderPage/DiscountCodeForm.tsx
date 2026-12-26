@@ -1,6 +1,6 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation, type Translation } from '@moderato-dev/i18n';
-import { bindField, FormProblem, schemaValidation } from '@moderato-dev/shell';
+import { bindField, FormProblem, schemaValidation, useFieldErrors } from '@moderato-dev/shell';
 import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
 import { useMemo } from 'react';
@@ -25,6 +25,7 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
   const apply = useApiMutation(applyDiscountCodeMutation(orderId), {
     invalidates: [getOrderQuery(orderId).queryKey],
   });
+  const serverErrors = useFieldErrors(apply.error);
   const schema = useMemo(() => discountCodeSchema(t), [t]);
   const form = useForm({
     defaultValues: { code: '' },
@@ -49,7 +50,7 @@ export function DiscountCodeForm({ orderId }: { orderId: string }) {
         <form.Field name="code">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               maxLength={discountCodeMaxLength}
               label={t('code.label')}
               description={t('code.description')}

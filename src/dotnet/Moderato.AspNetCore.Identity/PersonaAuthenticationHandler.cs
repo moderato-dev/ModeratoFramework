@@ -71,7 +71,7 @@ internal sealed class PersonaAuthenticationHandler(
         var sessionClaims = claims.Where(claim => claim.Type != "sub").Append(
             new Claim(BffDefaults.SessionIdClaimType, Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(16))))
             .Append(new Claim(BffDefaults.SignInSchemeClaimType, Scheme.Name));
-        if (await Context.RequestServices.GetRequiredService<AppUserSessions>().SignInAsync(
+        if ((await Context.RequestServices.GetRequiredService<AppUserSessions>().SignInAsync(
             new ClaimsPrincipal(
                 new ClaimsIdentity(sessionClaims, BffDefaults.CookieScheme, BffClaimNames.Name, ClaimTypes.Role)),
             Scheme.Name,
@@ -79,13 +79,14 @@ internal sealed class PersonaAuthenticationHandler(
             persona.Name,
             signIn,
             persona.Roles ?? [],
-            Context.RequestAborted) is not { } session)
+            Context.RequestAborted)).Session is not { } session)
         {
             await IdentityProblems.RefuseAsync(Context);
             return;
         }
 
         AppUserSignIn.Mark(properties);
+        SignInProof.OfApp(properties, persona.HasSecondStep, TimeProvider.GetUtcNow());
         await Context.SignInAsync(BffDefaults.CookieScheme, session, properties);
         Response.Redirect(await UrlInTenantAsync(tenant, properties.RedirectUri ?? "/"));
     }
@@ -164,7 +165,8 @@ internal sealed record Persona(
     string? Tenant,
     Guid? TenantId,
     IReadOnlyList<string>? Roles,
-    string? Email
+    string? Email,
+    bool HasSecondStep = false
 );
 
 internal static class BffClaimNames

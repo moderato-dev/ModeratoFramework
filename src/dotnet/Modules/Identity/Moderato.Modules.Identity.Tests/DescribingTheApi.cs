@@ -16,6 +16,8 @@ using Moderato.Files;
 using Moderato.Files.FileSystem;
 using Moderato.Modules.Files;
 using Moderato.Modules.Identity.AccountMail;
+using Moderato.Modules.Identity.Passkeys;
+using Moderato.Modules.Identity.TwoFactor;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Units;
 using Moderato.Units.Abstractions;
@@ -91,9 +93,15 @@ public sealed class DescribingTheApi
             .UseUsersPerTenant()
             .AddAccountPage(account => account.AllowAvatars())
             .AddAccountMails()
+            .AddTwoFactor("Test", ways => ways.UseRecoveryCodes().UseAdministratorReset().UseMailReset())
+            .AddPasskeys(PasskeyUse.SignIn)
+            .AddInvitations(InvitationAcceptance.OnlyInvitedAddress)
+            .AddLoginLinks(links => links.AllowMerging())
             .ManageRoles(roles => roles.UseTenantAdminRole("admin").AllowOwnRoles(RoleLevels.Tenant)));
-        builder.AddModeratoIdentity(
-            identity => identity.AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
+        builder.AddModeratoIdentity(identity => identity
+            .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse)
+            .AddRole("admin", RoleLevels.Tenant, [.. IdentityPermissions.All]));
+        builder.AddModeratoSignInRequirements(requirements => requirements.LetTenantsRequireMore());
         var app = builder.Build();
         app.MapModules();
         return app;

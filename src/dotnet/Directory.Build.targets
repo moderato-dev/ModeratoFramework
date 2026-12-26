@@ -57,8 +57,11 @@
     <!-- PackageId gets its default only after this file; the project name is the package id unless set. -->
     <ModeratoPackageDoc>$(ModeratoPackageDocs)$([MSBuild]::ValueOrDefault('$(PackageId)', '$(MSBuildProjectName)')).md</ModeratoPackageDoc>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- A file, not an expression: NuGet does not know FSL-1.1-ALv2 (ADR-0013). The templates have their own licence. -->
+    <PackageLicenseFile Condition="'$(PackageLicenseExpression)' == ''">LICENSE</PackageLicenseFile>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Condition="'$(PackageLicenseFile)' != ''" Include="$(ModeratoRepoRoot)LICENSE" Pack="true" PackagePath="/" Visible="false" />
     <None Include="$(ModeratoPackageDoc)" Pack="true" PackagePath="README.md" Visible="false" />
   </ItemGroup>
   <Target Name="ModeratoRequirePackageDoc" BeforeTargets="GenerateNuspec" Condition="'$(IsPackable)' != 'false'">

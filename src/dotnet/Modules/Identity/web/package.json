@@ -2,7 +2,7 @@
   "name": "@moderato-dev/module-identity",
   "version": "0.0.0-dev",
   "description": "Screens of the identity module: the users an administrator manages, and one page per user: profile, sign-in methods, roles, sessions, sign-in history.",
-  "license": "UNLICENSED",
+  "license": "FSL-1.1-ALv2",
   "type": "module",
   "sideEffects": false,
   "exports": {

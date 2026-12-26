@@ -30,7 +30,7 @@ public static class EventFiles
     public static FileOwner OwnerOf(EventId id) => FileOwner.Of(OwnerType, id);
 }
 ```
-- Large files: `Transfer = FileTransfer.DirectToStorage` (signed link, valid `UploadLifetime`).
+- Large files: `Transfer = FileTransfer.DirectToStorage` (signed link, valid `UploadLifetime`). Avatars and previews: `Variants = [new FileVariant("thumbnail", 96, 96)]` on an image upload, served with `files.DownloadVariantAsync(owner, id, "thumbnail", ct)` (null = not made yet: placeholder). An image above 50 million pixels is refused with the upload (400 `files.image-too-large`), so the action never sees it. Details: [Files.Abstractions](../../packages/references/Moderato.Files.Abstractions.md).
 - `ScanDeadline`: 1 minute to 12 hours, for files that take longer to scan. A type of your own: `new FileType("video/mp4", "mp4") { Signatures = ["?? ?? ?? ?? 66 74 79 70"] }`.
 - The host sets the ceiling (`Moderato:Files:Uploads`); a definition can only be stricter.
 

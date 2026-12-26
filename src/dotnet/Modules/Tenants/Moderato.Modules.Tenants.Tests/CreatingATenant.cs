@@ -40,7 +40,8 @@ public sealed class CreatingATenant(
 
         using var response = await client.PostAsJsonAsync(TenantsApp.Url(""), new { slug, name = "Other" }, Token);
 
-        await response.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
+        var problem = await response.AssertProblemAsync(HttpStatusCode.Conflict, "tenants.slug-taken");
+        Assert.Contains("\"field\":\"Slug\"", problem.Extensions["fieldErrors"]?.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

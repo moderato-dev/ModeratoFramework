@@ -1,100 +1,93 @@
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
-import { FormProblem } from '@moderato-dev/shell';
-import {
-  Button,
-  Card,
-  EmptyState,
-  StatusBadge,
-  Table,
-} from '@moderato-dev/ui-contracts/components';
-import { useQuery } from '@tanstack/react-query';
+import { FormProblem, usePage } from '@moderato-dev/shell';
+import { Button, Card, Pagination, Stack } from '@moderato-dev/ui-contracts/components';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   endOwnSession,
   endOwnSessions,
   identityQueries,
-  type UserSessionItem,
 } from '../../api/generated/identity/index.js';
-import { deviceOf } from '../../lib/deviceOf.js';
+import { SessionsTable } from '../../components/SessionsTable.js';
 import { listOwnSessions } from '../../queries.js';
 
-/** Where the user is signed in: end one, or sign out everywhere. */
+/** Where the user is signed in: end one, all others, or all of them. */
 export function SessionsSection() {
   const { t } = useTranslation('identity');
-  const { data } = useQuery(listOwnSessions());
+  const { page, setPage, existing } = usePage();
+  const { data: loaded } = useQuery({
+    ...listOwnSessions({ page, isOpen: true }),
+    placeholderData: keepPreviousData,
+  });
+  const data = existing(loaded);
   const invalidates = [identityQueries.all()];
   const endOne = useApiMutation(
     ({ sessionId }: { sessionId: string }, init) => endOwnSession(sessionId, init),
     { invalidates },
   );
-  const endAll = useApiMutation((_: Record<string, never>, init) => endOwnSessions(init), {
+  const endOthers = useApiMutation(
+    (_: Record<string, never>, init) => endOwnSessions({ keepCurrent: true }, init),
+    { invalidates },
+  );
+  const endAll = useApiMutation((_: Record<string, never>, init) => endOwnSessions({}, init), {
     invalidates,
     onSuccess: () => {
       window.location.assign('/');
     },
   });
-  const sessions = data?.items ?? [];
+  const isEnding = endOne.isPending || endOthers.isPending || endAll.isPending;
   return (
     <Card
       title={t('account.sessions')}
       actions={
-        <Button
-          variant="secondary"
-          testId="sessions-end-all"
-          onPress={() => {
-            endAll.mutate({});
-          }}
-        >
-          {t('account.signOutEverywhere')}
-        </Button>
+        <Stack direction="row" gap="sm">
+          {data && data.totalItems > 1 ? (
+            <Button
+              variant="secondary"
+              testId="sessions-end-others"
+              isPending={endOthers.isPending}
+              isDisabled={isEnding}
+              onPress={() => {
+                endOthers.mutate({});
+              }}
+            >
+              {t('account.signOutOthers')}
+            </Button>
+          ) : null}
+          <Button
+            variant="secondary"
+            testId="sessions-end-all"
+            isPending={endAll.isPending}
+            isDisabled={isEnding}
+            onPress={() => {
+              endAll.mutate({});
+            }}
+          >
+            {t('account.signOutEverywhere')}
+          </Button>
+        </Stack>
       }
     >
-      <FormProblem error={endOne.error ?? endAll.error} testId="sessions-problem" />
-      <Table<UserSessionItem>
-        testId="sessions"
-        caption={t('account.sessions')}
-        columns={[
-          {
-            id: 'signedInAt',
-            header: t('account.signedInAt'),
-            isRowHeader: true,
-            cell: (item) => t('at', { at: new Date(item.signedInAt) }),
-          },
-          {
-            id: 'device',
-            header: t('account.device'),
-            cell: (item) => deviceOf(item.userAgent ?? ''),
-          },
-          {
-            id: 'status',
-            header: t('column.status'),
-            cell: (item) => (
-              <StatusBadge kind={item.isOpen ? 'active' : 'inactive'}>
-                {item.isOpen ? t('account.open') : t('account.ended')}
-              </StatusBadge>
-            ),
-          },
-          {
-            id: 'action',
-            header: t('column.action'),
-            cell: (item) =>
-              item.isOpen ? (
-                <Button
-                  variant="secondary"
-                  onPress={() => {
-                    endOne.mutate({ sessionId: item.userSessionId });
-                  }}
-                >
-                  {t('account.end')}
-                </Button>
-              ) : null,
-          },
-        ]}
-        rows={sessions}
-        getRowId={(item) => item.userSessionId}
-        selectionMode="none"
-        emptyState={<EmptyState title={t('account.noSessions')} />}
-      />
+      <Stack gap="md">
+        <FormProblem
+          error={endOne.error ?? endOthers.error ?? endAll.error}
+          testId="sessions-problem"
+        />
+        <SessionsTable
+          testId="sessions"
+          caption={t('account.sessions')}
+          emptyText={t('sessions.empty')}
+          sessions={data?.items ?? []}
+          isLoading={!data}
+          isEnding={isEnding}
+          onEnd={(sessionId) => {
+            endOne.mutate({ sessionId });
+          }}
+        />
+        {data && data.totalPages > 1 ? (
+          <Pagination {...data} testId="sessions-pagination" onPageChange={setPage} />
+        ) : null}
+      </Stack>
     </Card>
   );
 }

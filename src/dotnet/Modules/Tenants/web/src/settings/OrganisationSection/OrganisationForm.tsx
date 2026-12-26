@@ -9,6 +9,7 @@ import {
   schemaValidation,
   UnsavedChangesGuard,
   usePermission,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Form, Stack, TextField } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -27,6 +28,7 @@ export function OrganisationForm({ profile }: { profile: TenantProfileResponse }
   const save = useApiMutation(changeOwnTenantProfileMutation(ifMatch(profile)), {
     invalidates: [tenantsQueries.all()],
   });
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => organisationSchema(t), [t]);
   const form = useForm({
     defaultValues: {
@@ -60,7 +62,7 @@ export function OrganisationForm({ profile }: { profile: TenantProfileResponse }
         <form.Field name="name">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               {...fieldConstraints(schema.shape.name)}
               label={t('settings.name')}
               isReadOnly={!canEdit}
@@ -71,7 +73,7 @@ export function OrganisationForm({ profile }: { profile: TenantProfileResponse }
         <form.Field name="contactName">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               {...fieldConstraints(schema.shape.contactName)}
               label={t('settings.contactName')}
               isReadOnly={!canEdit}
@@ -82,7 +84,7 @@ export function OrganisationForm({ profile }: { profile: TenantProfileResponse }
         <form.Field name="contactEmail">
           {(field) => (
             <TextField
-              {...bindField<string>(field)}
+              {...bindField<string>(field, serverErrors)}
               {...fieldConstraints(schema.shape.contactEmail)}
               label={t('settings.contactEmail')}
               type="email"

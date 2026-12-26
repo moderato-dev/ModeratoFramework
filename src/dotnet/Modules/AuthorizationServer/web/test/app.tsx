@@ -64,6 +64,7 @@ export const key = {
   prefix: 'mod_pk_ab',
   permissionGroups: ['read'],
   tenantNames: ['Acme'],
+  unitNames: [] as string[],
   expiresAt: '2027-12-01T10:00:00Z',
   lastUsedAt: null,
 };
@@ -114,6 +115,14 @@ export function backend({ keys = [key], isRefused = false } = {}) {
       search,
       body: text ? (JSON.parse(text) as unknown) : null,
     });
+    if (request.method === 'POST' && path.startsWith('/account/personal-keys')) {
+      return Response.json({
+        personalKeyId: 'k9',
+        name: 'Copy',
+        secret: 'mod_pk_secret',
+        expiresAt: '2027-03-01T10:00:00Z',
+      });
+    }
     if (request.method !== 'GET') {
       return isRefused
         ? Response.json(
@@ -123,6 +132,13 @@ export function backend({ keys = [key], isRefused = false } = {}) {
         : path.endsWith('/end')
           ? Response.json({ ended: 1 })
           : new Response(null, { status: 204 });
+    }
+    if (path.endsWith('/personal-keys/options')) {
+      return Response.json({
+        permissionGroups: ['read', 'propose'],
+        maximumLifetimeDays: 365,
+        units: [{ unitId: 'u-core', name: 'Core' }],
+      });
     }
     if (path.endsWith('/applications')) {
       return pageOf(applications);

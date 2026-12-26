@@ -27,6 +27,7 @@ internal sealed class UserStore(
         var now = time.GetUtcNow();
         var search = query.Search?.Trim();
         var users = db.Users.AsNoTracking()
+            .Where(user => user.MergedIntoId == null)
             .WhereIf(!string.IsNullOrEmpty(search), user => user.DisplayName.Contains(search!))
             .WhereIf(query.IsEnabled is not null, user => user.IsEnabled == query.IsEnabled);
         if (units is not null || query.Role is not null)
@@ -60,6 +61,8 @@ internal sealed class UserStore(
                 {
                     AppUserId = user.Id,
                     DisplayName = user.DisplayName,
+                    Email = user.Email,
+                    UserName = user.UserName,
                     IsEnabled = user.IsEnabled,
                     LastSignInAt = user.LastSignInAt,
                 },
@@ -67,13 +70,15 @@ internal sealed class UserStore(
     }
 
     public Task<bool?> IsEnabledAsync(Guid userId, CancellationToken cancellationToken) =>
-        db.Users.Where(user => user.Id == userId)
+        db.Users.Where(user => user.Id == userId && user.MergedIntoId == null)
             .Select(user => (bool?)user.IsEnabled)
             .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<UserAccount?> FindAsync(Guid userId, CancellationToken cancellationToken)
     {
-        if (await db.Users.AsNoTracking().SingleOrDefaultAsync(row => row.Id == userId, cancellationToken)
+        if (await db.Users.AsNoTracking().SingleOrDefaultAsync(
+            row => row.Id == userId && row.MergedIntoId == null,
+            cancellationToken)
             is not { } user)
         {
             return null;
@@ -82,7 +87,10 @@ internal sealed class UserStore(
         var logins = await db.UserLogins.AsNoTracking()
             .Where(login => login.UserId == userId)
             .OrderBy(login => login.LoginProvider)
-            .Select(login => new UserAccountLogin(login.LoginProvider, login.ProviderDisplayName))
+            .Select(login => new UserAccountLogin(
+                login.LoginProvider,
+                login.ProviderKey,
+                login.ProviderDisplayName))
             .ToListAsync(cancellationToken);
         return new UserAccount
         {
@@ -93,6 +101,7 @@ internal sealed class UserStore(
             IsEnabled = user.IsEnabled,
             HasPassword = user.PasswordHash is not null,
             HasOneTimePassword = user.HasOneTimePassword,
+            HasTwoFactor = user.TwoFactorEnabled,
             Logins = logins,
             LastSignInAt = user.LastSignInAt,
             RolesSyncedAt = user.RolesSyncedAt,
@@ -122,7 +131,9 @@ internal sealed class UserStore(
         Action<IdentityModuleUser> change,
         CancellationToken cancellationToken)
     {
-        if (await db.Users.SingleOrDefaultAsync(row => row.Id == userId, cancellationToken) is not { } user)
+        if (await db.Users.SingleOrDefaultAsync(
+            row => row.Id == userId && row.MergedIntoId == null,
+            cancellationToken) is not { } user)
             return (SaveUserError)new UserNotFoundError(userId);
 
         change(user);

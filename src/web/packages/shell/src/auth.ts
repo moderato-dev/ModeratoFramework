@@ -1,5 +1,8 @@
 import { ApiProblem } from '@moderato-dev/api';
 
+const msPerSecond = 1000;
+const httpUnauthorized = 401;
+
 /**
  * The body of `GET /bff/user`; 401 without a session. No tokens in JavaScript: the BFF holds them. Log out with a
  * full-page navigation to `logoutUrl` (it carries the session id) with `returnUrl` appended.
@@ -47,8 +50,8 @@ export interface User {
 export interface BffAuth {
   /** The signed-in user, or `null` without a session. */
   loadUser(signal?: AbortSignal): Promise<User | null>;
-  /** Navigates to the BFF login; `returnUrl` defaults to the current location. */
-  login(returnUrl?: string): void;
+  /** Navigates to the BFF login; `returnUrl` defaults to the current location, `scheme` to the choice of the user. */
+  login(returnUrl?: string, scheme?: string): void;
   /** Navigates to the BFF logout of this session. */
   logout(user: User, returnUrl?: string): void;
 }
@@ -94,7 +97,7 @@ function toUser(body: unknown): User {
     logoutUrl: b.logoutUrl,
     ...(b.isTenantMissing === true ? { isTenantMissing: true } : {}),
     ...(typeof b.signedInSecondsAgo === 'number'
-      ? { signedInAt: Date.now() - b.signedInSecondsAgo * 1000 }
+      ? { signedInAt: Date.now() - b.signedInSecondsAgo * msPerSecond }
       : {}),
     ...(typeof b.lockAfterSeconds === 'number' ? { lockAfterSeconds: b.lockAfterSeconds } : {}),
     ...(typeof b.language === 'string' && b.language ? { language: b.language } : {}),
@@ -123,7 +126,7 @@ export function createBffAuth({
         cache: 'no-store',
         ...(signal ? { signal } : {}),
       });
-      if (response.status === 401) {
+      if (response.status === httpUnauthorized) {
         return null;
       }
       if (!response.ok) {
@@ -132,8 +135,9 @@ export function createBffAuth({
       }
       return toUser(await response.json());
     },
-    login(returnUrl = currentLocation()) {
-      assign(withParam(`${base}/bff/login`, 'returnUrl', toLocalPath(returnUrl)));
+    login(returnUrl = currentLocation(), scheme) {
+      const url = withParam(`${base}/bff/login`, 'returnUrl', toLocalPath(returnUrl));
+      assign(scheme ? withParam(url, 'scheme', scheme) : url);
     },
     logout(user, returnUrl = homeUrl) {
       assign(withParam(user.logoutUrl, 'returnUrl', toLocalPath(returnUrl)));

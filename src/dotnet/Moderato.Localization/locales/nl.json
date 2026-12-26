@@ -6,5 +6,13 @@
   "settings.limit-widened": "Deze grens staat meer toe dan een hoger niveau.",
   "settings.locked": "Deze instelling is vergrendeld op een hoger niveau, zoals het platform.",
   "settings.not-changeable": "Deze instellingen kunnen in deze app niet worden gewijzigd.",
-  "settings.outside-limit": "Deze waarde valt buiten de grenzen van deze instelling."
+  "settings.outside-limit": "Deze waarde valt buiten de grenzen van deze instelling.",
+  "validation.email": "Vul een e-mailadres in, zoals naam@example.com.",
+  "validation.invalid": "Deze waarde is niet geldig.",
+  "validation.out-of-range": "Vul een getal in van {minimum, number} tot en met {maximum, number}.",
+  "validation.required": "Dit veld is verplicht.",
+  "validation.too-few": "Kies er minstens {minimum, number}.",
+  "validation.too-long": "Gebruik hoogstens {maximum, plural, one {# teken} other {# tekens}}.",
+  "validation.too-many": "Kies er hoogstens {maximum, number}.",
+  "validation.too-short": "Gebruik minstens {minimum, plural, one {# teken} other {# tekens}}."
 }

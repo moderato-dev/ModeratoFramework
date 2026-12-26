@@ -11,6 +11,9 @@ internal sealed class BffSignInPipeline : ISignInPipeline
         app.UseModeratoBff();
     }
 
+    public void UseAfterAuthorization(IApplicationBuilder app) =>
+        app.Use(next => context => SignInRequirementMiddleware.CheckAsync(context, next));
+
     public IEndpointRouteBuilder MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapModeratoBff();

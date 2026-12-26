@@ -20,3 +20,9 @@ public sealed class InMemoryRecurringJobs : RecurringJobsContract
     protected override async Task<IJobsContractHost> StartHostAsync(Action<IServiceCollection> configureServices) =>
         await InMemoryContractHost.StartAsync(configureServices);
 }
+
+public sealed class InMemoryDeadJobs : DeadJobsContract
+{
+    protected override async Task<IJobsContractHost> StartHostAsync(Action<IServiceCollection> configureServices) =>
+        await InMemoryContractHost.StartAsync(configureServices);
+}

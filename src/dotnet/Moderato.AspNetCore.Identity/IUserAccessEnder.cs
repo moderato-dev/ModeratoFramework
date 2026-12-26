@@ -7,4 +7,10 @@ public interface IUserAccessEnder
 {
     /// <summary>Ends it all; nothing to end is no error, and it can be asked again.</summary>
     Task EndAsync(AppUserId user, CancellationToken ct);
+
+    /// <summary>The user, or an administrator for them, changed the password: ends what must not outlive the old one.
+    /// The sessions ended with the change itself. Default: nothing.</summary>
+    /// <param name="user">The app user id.</param>
+    /// <param name="ct">The cancellation token.</param>
+    Task EndAfterPasswordChangeAsync(AppUserId user, CancellationToken ct) => Task.CompletedTask;
 }

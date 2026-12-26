@@ -18,4 +18,5 @@ export type HeadListPersonalKeysParams = {
    * @maximum 100
    */
   PageSize?: number;
+  unit?: string;
 };

@@ -14,7 +14,7 @@
 |Edit forms guard unsaved changes (`<UnsavedChangesGuard form={form} />`)|Review|
 |Forms validate with one Zod mini schema per form (`schemaValidation`), messages from `t`; `isRequired`/`maxLength` from `fieldConstraints`, no length literals or `pattern=` in JSX|Review|
 |No value copied between features or from the backend; lists filtered by the API, not in the browser|Review|
-|A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`, no server errors mapped onto fields)|Review|
+|A failed save is one `<FormProblem error={save.error} />` above the form (`save.mutate`, no `try`/`catch`, no message `useState`); every field takes `bindField(field, useFieldErrors(…))`, and an endpoint names the field of a rule about one field (ADR-0055)|Review|
 |Frontend files ≤ 150 lines, one component per file|ESLint `max-lines`, `moderato/one-component`|
 |Tests select by test id, never by translated text|ESLint `moderato/test-id-query`|
 |UI component: contract with TSDoc, a story per state, axe + keyboard tests in jsdom, axe + approved screenshot in Chromium, light and dark (done bar, ADR-0060)|`stories.test.tsx`, CI job `stories`; a new image: review|

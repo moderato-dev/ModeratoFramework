@@ -144,6 +144,8 @@ export interface AuditMessages {
   'audit.security.sessions-ended': { count: number };
   /** Sign-in failed: {reason} */
   'audit.security.sign-in-failed': { reason: string | number | boolean | null };
+  /** a user already has this email address */
+  'audit.security.sign-in-failed.reason.email-known': NoParameters;
   /** the user is blocked */
   'audit.security.sign-in-failed.reason.disabled': NoParameters;
   /** no access to this app */
@@ -166,10 +168,28 @@ export interface AuditMessages {
   'audit.security.sign-in-failed.reason.not-allowed': NoParameters;
   /** the account needs a second step, which this sign-in does not have */
   'audit.security.sign-in-failed.reason.two-factor-unsupported': NoParameters;
+  /** the passkey was refused */
+  'audit.security.sign-in-failed.reason.passkey-refused': NoParameters;
+  /** the second step was refused */
+  'audit.security.sign-in-failed.reason.second-step-refused': NoParameters;
   /** reason not known */
   'audit.security.sign-in-failed.reason.unknown': NoParameters;
   /** Changed the password */
   'audit.security.password-changed': NoParameters;
+  /** Turned the second step on */
+  'audit.security.two-factor-turned-on': NoParameters;
+  /** Turned the second step off */
+  'audit.security.two-factor-turned-off': NoParameters;
+  /** The second step was reset: {way} */
+  'audit.security.two-factor-reset': { way: string | number | boolean | null };
+  /** Made new recovery codes */
+  'audit.security.recovery-codes-created': NoParameters;
+  /** Used a recovery code; {left, plural, one {# is left} other {# are left}} */
+  'audit.security.recovery-code-used': { left: number };
+  /** Added a passkey */
+  'audit.security.passkey-added': NoParameters;
+  /** Removed a passkey */
+  'audit.security.passkey-removed': NoParameters;
   /** Roles changed; added: {added}; removed: {removed} */
   'audit.security.roles-changed': { added: string | number | boolean | null; removed: string | number | boolean | null };
   /** Created a key */
@@ -224,6 +244,8 @@ export interface AuditMessages {
   'audit.identity.role-assigned': NoParameters;
   /** Took a role away from a user */
   'audit.identity.role-removed': NoParameters;
+  /** Changed which roles need a second step */
+  'audit.identity.sign-in-requirements-changed': NoParameters;
   /** Blocked a user */
   'audit.identity.user-disabled': NoParameters;
   /** Unblocked a user */
@@ -250,18 +272,52 @@ export interface AuditMessages {
   'audit.identity.one-time-password-set': NoParameters;
   /** Asked for a new password by mail */
   'audit.identity.password-reset-requested': NoParameters;
+  /** Started to set up an authenticator app */
+  'audit.identity.authenticator-started': NoParameters;
+  /** Set up an authenticator app */
+  'audit.identity.authenticator-set': NoParameters;
+  /** Turned the second step off */
+  'audit.identity.two-factor-turned-off': NoParameters;
+  /** Made new recovery codes */
+  'audit.identity.recovery-codes-replaced': NoParameters;
+  /** Reset the second step of a user */
+  'audit.identity.two-factor-reset': NoParameters;
+  /** Started to add a passkey */
+  'audit.identity.passkey-started': NoParameters;
+  /** Added a passkey */
+  'audit.identity.passkey-added': NoParameters;
+  /** Removed a passkey */
+  'audit.identity.passkey-removed': NoParameters;
   /** Chose a new password with a mailed link */
   'audit.identity.password-reset': NoParameters;
   /** Asked to change the email address */
   'audit.identity.email-change-requested': NoParameters;
   /** Changed the email address with a mailed link */
   'audit.identity.email-changed': NoParameters;
+  /** Invited a person */
+  'audit.identity.invitation-sent': NoParameters;
+  /** Sent an invitation again */
+  'audit.identity.invitation-sent-again': NoParameters;
+  /** Withdrew an invitation */
+  'audit.identity.invitation-withdrawn': NoParameters;
+  /** Accepted an invitation */
+  'audit.identity.invitation-accepted': NoParameters;
+  /** Login added */
+  'audit.identity.login-added': NoParameters;
+  /** Login removed */
+  'audit.identity.login-removed': NoParameters;
+  /** Merged with another user */
+  'audit.identity.users-merged': NoParameters;
   /** Changed the text of a mail */
   'audit.mail-templates.text-changed': NoParameters;
   /** Went back to the original text of a mail */
   'audit.mail-templates.text-reset': NoParameters;
   /** Sent a test mail to themselves */
   'audit.mail-templates.test-sent': NoParameters;
+  /** Changed the text of a notification */
+  'audit.notification-templates.text-changed': NoParameters;
+  /** Went back to the original text of a notification */
+  'audit.notification-templates.text-reset': NoParameters;
   /** Created a tenant */
   'audit.tenants.created': NoParameters;
   /** Changed the profile of the tenant */
@@ -282,6 +338,10 @@ export interface AuditMessages {
   'audit.authorization-server.connection-ended': NoParameters;
   /** Ended every connection of an application */
   'audit.authorization-server.connections-ended': NoParameters;
+  /** Made a personal key */
+  'audit.authorization-server.personal-key-created': NoParameters;
+  /** Copied a personal key */
+  'audit.authorization-server.personal-key-duplicated': NoParameters;
   /** Revoked a personal key */
   'audit.authorization-server.personal-key-revoked': NoParameters;
   /** Changed which AI products may connect */
@@ -298,6 +358,8 @@ export interface AuditMessages {
   'audit.entity.role-assignment': NoParameters;
   /** Tenant administrator */
   'audit.entity.named-tenant-admin': NoParameters;
+  /** Invitation */
+  'audit.entity.invitation': NoParameters;
   /** Mail text */
   'audit.entity.mail-text': NoParameters;
   /** Tenant */
@@ -324,6 +386,18 @@ export interface AuditMessages {
   'audit.field.role-assignment.unitId': NoParameters;
   /** Email */
   'audit.field.named-tenant-admin.email': NoParameters;
+  /** Email */
+  'audit.field.invitation.email': NoParameters;
+  /** Roles */
+  'audit.field.invitation.roles': NoParameters;
+  /** Unit ID */
+  'audit.field.invitation.unitId': NoParameters;
+  /** Invited */
+  'audit.field.invitation.invitedAt': NoParameters;
+  /** Sent */
+  'audit.field.invitation.sentAt': NoParameters;
+  /** Valid until */
+  'audit.field.invitation.expiresAt': NoParameters;
   /** Mail */
   'audit.field.mail-text.mailType': NoParameters;
   /** Language */

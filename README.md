@@ -3,7 +3,7 @@
 Opinionated framework for business apps on .NET 11, React and Azure. Everything versions together (`version.json`).
 
 ## Goal
-- Technical decisions are made once, here: an AI planning a story builds most of it from the skills, templates, generators and packages; only new or special requirements need input. Later: the ModeratoFactory ([own repository](https://github.com/moderato-dev/ModeratoFactory)), an AI factory that builds apps from specs on this framework.
+- Technical decisions are made once, here: an AI planning a story builds most of it from the skills, templates, generators and packages; only new or special requirements need input. Later: the ModeratoFactory (own repository, private), an AI factory that builds apps from specs on this framework.
 - Self-improving: the framework guides the Factory, and every Factory project feeds back what is missing, wrong, unclear or token-expensive in the framework (#98).
 - The main consumer is an AI working from the skills, so skills, templates, packages and examples stay in sync, enforced by checks.
 - Low token cost to maintain, for the framework and for the apps built on it: rules go into generators, analyzers, convention tests and codemods; skills only explain what cannot be enforced.
@@ -56,3 +56,8 @@ claude plugin install moderato@moderato     # bundle: all plugins
 claude --plugin-dir ./claude/plugins        # local development
 ```
 New projects enable them via `templates/project/.claude/settings.json`.
+
+## Licence
+- Moderato is free to use, also for closed commercial apps: [FSL-1.1-ALv2](LICENSE). Not allowed: offering it, or something much like it, as a competing product. Each version becomes Apache 2.0 after two years.
+- An app you build with Moderato is yours. The code that the templates, generators and skill examples put in it has no conditions: [MIT-0](templates/LICENSE).
+- [Contributing](CONTRIBUTING.md) · [Report a security problem](SECURITY.md)

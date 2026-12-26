@@ -10,9 +10,9 @@ namespace Moderato.EntityFrameworkCore.Outbox;
 /// <summary>Registers a module's durable outbox and inbox over its own DbContext.</summary>
 public static class EntityFrameworkOutboxServiceCollectionExtensions
 {
-    /// <summary>Gives <paramref name="module"/> its EF Core <see cref="IOutboxStore"/> and <see cref="IInboxStore"/>:
-    /// <see cref="IOutbox"/> writes into the caller's unit of work, and a commit wakes the relay. Map the tables with
-    /// <see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>.</summary>
+    /// <summary>Gives <paramref name="module"/> its EF Core <see cref="IOutboxStore"/>, <see cref="IInboxStore"/> and
+    /// <see cref="IDeadLetters"/>: <see cref="IOutbox"/> writes into the caller's unit of work, and a commit wakes the
+    /// relay. Map the tables with <see cref="OutboxModelBuilderExtensions.ApplyModeratoOutbox"/>.</summary>
     /// <exception cref="ArgumentException">The module name is not camelCase.</exception>
     /// <exception cref="InvalidOperationException">The module already has an outbox store.</exception>
     public static IServiceCollection AddEntityFrameworkOutbox<TDbContext>(
@@ -35,6 +35,10 @@ public static class EntityFrameworkOutboxServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddKeyedScoped<IOutboxStore>(module, (provider, _) =>
             new EntityFrameworkOutboxStore(
+                provider.GetRequiredService<TDbContext>(),
+                provider.GetRequiredService<TimeProvider>()));
+        services.AddScoped<IDeadLetters>(provider =>
+            new EntityFrameworkDeadLetters(
                 provider.GetRequiredService<TDbContext>(),
                 provider.GetRequiredService<TimeProvider>()));
         services.AddKeyedScoped<IInboxStore>(module, (provider, _) =>

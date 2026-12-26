@@ -70,7 +70,7 @@ customer-notes/      (src/web-features/)
   test/setup.ts  test/app.tsx      shared test setup · the feature in a test app on a fake backend (`renderAt`)
 ```
 Folder rule: what changes together sits together. A page folder holds the page, the parts only it uses and its test; one test per page, beside it.
-One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
+One component per file (lint `moderato/one-component`); the file name says what the user sees (aim for ≤ 60 lines a part; at 150 `max-lines` fails). Numbers have a name (`const httpConflict = 409`); only -1, 0, 1, 2 and array indexes stay bare (lint `no-magic-numbers`; tests and stories exempt). A long form keeps its Zod schema beside it (`createHallSchema.ts`):
 
 |Suffix|What the user sees|Contracts used|
 |-|-|-|

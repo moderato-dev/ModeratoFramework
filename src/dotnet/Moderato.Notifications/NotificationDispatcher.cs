@@ -11,7 +11,8 @@ public sealed partial class NotificationDispatcher(
     INotificationTranslator translator,
     IEnumerable<INotificationChannel> channels,
     ILogger<NotificationDispatcher> logger,
-    INotificationDigestStore? digests = null
+    INotificationDigestStore? digests = null,
+    INotificationTextSource? textSource = null
 )
 {
     private readonly Dictionary<string, INotificationChannel> _channels =
@@ -40,7 +41,7 @@ public sealed partial class NotificationDispatcher(
         var sent = new List<string>();
         foreach (var key in route.Channels)
         {
-            var delivery = Translate(notification, type, model, key, language);
+            var delivery = await TranslateAsync(notification, type, model, key, language, cancellationToken);
             if (key == NotificationChannels.Mail && route.MailFrequency.IsSummary
                 && (digests is not null || _channels.ContainsKey(key)))
             {
@@ -70,15 +71,35 @@ public sealed partial class NotificationDispatcher(
         return sent;
     }
 
-    private NotificationDelivery Translate(
+    private async Task<NotificationDelivery> TranslateAsync(
         QueuedNotification notification, NotificationTypeDefinition type, INotificationType model, string channel,
-        string language)
+        string language, CancellationToken cancellationToken)
     {
         var message = model.Compose(channel);
+        var title = translator.Translate(message.Title, language);
+        // A value of a field is text, never Markdown: the body is rendered as Markdown in every channel.
+        var body = translator.Translate(
+            message.Body with
+            {
+                Parameters = message.Body.Parameters.ToDictionary(
+                    p => p.Key, p => NotificationMarkdown.EscapeValue(p.Value), StringComparer.Ordinal),
+            },
+            language);
+        // A text an admin wrote wins over the one in code; one that no longer fits the model is skipped.
+        if (textSource is not null
+            && await textSource.FindAsync(type.Key, channel, language, notification.TenantId, cancellationToken)
+                is { } changed)
+        {
+            var values = NotificationTextRules.ValuesOf(model, language);
+            var changedTitle = NotificationTextRules.Render(changed.Title, values);
+            var changedBody = NotificationTextRules.Render(
+                changed.Body, values.ToDictionary(v => v.Key, v => NotificationMarkdown.EscapeValue(v.Value)));
+            if (changedTitle is not null && changedBody is not null)
+                (title, body) = (changedTitle, changedBody);
+        }
+
         return new NotificationDelivery(
-            notification.Id, type.Key, notification.UserId, channel, language,
-            translator.Translate(message.Title, language), translator.Translate(message.Body, language),
-            notification.CreatedAt)
+            notification.Id, type.Key, notification.UserId, channel, language, title, body, notification.CreatedAt)
         {
             TenantId = notification.TenantId,
             About = notification.About,

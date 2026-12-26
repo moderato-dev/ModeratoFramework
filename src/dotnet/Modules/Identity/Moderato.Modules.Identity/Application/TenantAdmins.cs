@@ -1,8 +1,5 @@
-using System.Net.Mail;
 using System.Security.Claims;
-using System.Text;
 using Moderato.AspNetCore.Identity;
-using Moderato.Contracts;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.Results;
@@ -36,13 +33,8 @@ internal sealed class TenantAdmins(
     public async Task<Result<InvalidAdminEmailError>> NameFirstAsync(string email, CancellationToken cancellationToken)
     {
         _ = tenant.RequiredTenantId;
-        var address = email?.Trim() ?? "";
-        if (address.Length > StringLengths.Default
-            || !MailAddress.TryCreate(address, out var parsed)
-            || parsed.Address != address)
-        {
+        if (!EmailAddress.TryParse(email, out var address))
             return new InvalidAdminEmailError();
-        }
 
         await named.SaveAsync(address, cancellationToken);
         return new Success();
@@ -52,7 +44,7 @@ internal sealed class TenantAdmins(
         tenant.TenantId is not null
         && ProviderProfile.Of(signIn) is { IsEmailVerified: true, Email: { } email }
         && await named.FindEmailAsync(ct) is { } address
-        && IsSame(address, email);
+        && EmailAddress.IsSame(address, email);
 
     public async ValueTask ClaimAsync(AppUserId user, CancellationToken ct)
     {
@@ -60,8 +52,4 @@ internal sealed class TenantAdmins(
         if (added.IsFailure)
             throw new InvalidOperationException($"The named tenant admin did not get the role: {added.Error}");
     }
-
-    // Only ASCII letters ignore case: Unicode folding would make different mailboxes equal.
-    private static bool IsSame(string address, string email) =>
-        string.Equals(address, email, StringComparison.Ordinal) || Ascii.EqualsIgnoreCase(address, email);
 }

@@ -51,6 +51,18 @@ public sealed class SendingNotificationsByPush
     }
 
     [Fact]
+    public async Task A_body_in_markdown_is_sent_as_plain_text()
+    {
+        await Register(Phone);
+
+        await _channel.SendAsync(
+            Delivery(NotificationLockScreen.Details, "**Ticket** 7 is [yours](https://a.example)"),
+            CancellationToken.None);
+
+        Assert.Equal("Ticket 7 is yours", Sent(0).GetProperty("body").GetString());
+    }
+
+    [Fact]
     public async Task A_push_opens_the_detail_screen_on_the_address_of_the_tenant()
     {
         await Register(Phone);

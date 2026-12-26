@@ -1,13 +1,17 @@
 /* What apps import once: @import '@moderato-dev/ui-tailwind/styles.css'. */
-@layer theme, base, components, utilities;
+@layer theme, style, base, components, utilities;
 @import 'tailwindcss/preflight.css' layer(base);
-@import './theme.css';
+@import './theme.css' layer(theme);
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-page);
+  }
+  /* On body: the font size of html is what every rem counts from. */
+  body {
+    font-size: var(--text-base);
   }
   :focus-visible {
     outline: 2px solid var(--color-focus);

@@ -1,5 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
-import { bindField, fieldConstraints } from '@moderato-dev/shell';
+import { bindField, fieldConstraints, type ServerFieldErrors } from '@moderato-dev/shell';
 import {
   Button,
   Heading,
@@ -14,10 +14,11 @@ import type { CreateHallFormApi } from './useCreateHallForm.js';
 interface Props {
   form: CreateHallFormApi;
   index: number;
+  serverErrors: ServerFieldErrors;
   onRemove?: (() => void) | undefined;
 }
 
-export function ZoneFields({ form, index, onRemove }: Props) {
+export function ZoneFields({ form, index, serverErrors, onRemove }: Props) {
   const { t } = useTranslation('backoffice');
   const { shape } = useMemo(() => zoneSchema(t), [t]);
   const number = index + 1;
@@ -39,7 +40,7 @@ export function ZoneFields({ form, index, onRemove }: Props) {
       <form.Field name={`zones[${index}].name`}>
         {(field) => (
           <TextField
-            {...bindField<string>(field)}
+            {...bindField<string>(field, serverErrors)}
             {...fieldConstraints(shape.name)}
             label={t('hall.zone')}
             testId={`hall-zone-${String(index)}`}
@@ -49,7 +50,7 @@ export function ZoneFields({ form, index, onRemove }: Props) {
       <form.Field name={`zones[${index}].rows`}>
         {(field) => (
           <NumberField
-            {...bindField<number | null>(field)}
+            {...bindField<number | null>(field, serverErrors)}
             {...fieldConstraints(shape.rows)}
             label={t('hall.rows')}
             minValue={1}
@@ -62,7 +63,7 @@ export function ZoneFields({ form, index, onRemove }: Props) {
       <form.Field name={`zones[${index}].seatsPerRow`}>
         {(field) => (
           <NumberField
-            {...bindField<number | null>(field)}
+            {...bindField<number | null>(field, serverErrors)}
             {...fieldConstraints(shape.seatsPerRow)}
             label={t('hall.seatsPerRow')}
             minValue={1}

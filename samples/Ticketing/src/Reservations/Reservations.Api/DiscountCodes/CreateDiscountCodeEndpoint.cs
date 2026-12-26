@@ -28,6 +28,9 @@ public sealed class CreateDiscountCodeEndpoint : IEndpoint
                     error => error switch
                     {
                         DiscountCodeErrors.Invalid e => Problems.Validation(e, FieldOf(e.Problem)),
+                        DiscountCodeErrors.NotAvailable e => Problems.From(
+                            e,
+                            nameof(CreateDiscountCodeRequest.Code)),
                         _ => Problems.From(error),
                     }))
            .WithName("CreateDiscountCode")

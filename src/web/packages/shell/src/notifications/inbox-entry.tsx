@@ -2,6 +2,7 @@ import { Badge, Button, Link, Stack, Text } from '@moderato-dev/ui-contracts/com
 import { useShell } from '../context.js';
 import { notificationDetailPath, type InboxItem } from './inbox-api.js';
 import { NotificationActions } from './notification-actions.js';
+import { NotificationBody } from './notification-body.js';
 import type { NotificationTargets } from './notification-targets.js';
 
 /** One notification: what it says and when, a link to its detail screen, its item and actions, mark read and archive. */
@@ -31,9 +32,7 @@ export function InboxEntry({
           </Link>
         </Text>
       </Stack>
-      <Text tone="muted" size="sm">
-        {item.body}
-      </Text>
+      <NotificationBody text={item.body} muted />
       <Text tone="muted" size="sm" testId={`inbox-time-${item.id}`}>
         {new Date(item.createdAt).toLocaleString()}
       </Text>

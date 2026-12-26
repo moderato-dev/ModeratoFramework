@@ -7,6 +7,7 @@ import {
   FormProblem,
   schemaValidation,
   UnsavedChangesGuard,
+  useFieldErrors,
 } from '@moderato-dev/shell';
 import { Button, Card, Form, NumberField, Stack } from '@moderato-dev/ui-contracts/components';
 import { useForm } from '@tanstack/react-form';
@@ -15,6 +16,8 @@ import { getPerformanceQuery, setPriceListMutation } from '@ticketing/api/catalo
 import type * as Model from '@ticketing/api/catalog';
 import { currency } from '@ticketing/shared';
 import { priceListSchema, priceMax } from './priceListSchema.js';
+
+const centsPerEuro = 100;
 
 type TicketType = Model.TicketType;
 const ticketTypes: readonly TicketType[] = ['Adult', 'Child', 'Senior', 'Student'];
@@ -37,12 +40,13 @@ export function PriceListForm({
       setData: () => getPerformanceQuery(performance.performanceId).queryKey,
     },
   );
+  const serverErrors = useFieldErrors(save.error);
   const schema = useMemo(() => priceListSchema(t), [t]);
   const form = useForm({
     defaultValues: {
       prices: cells.map<number | null>(({ zone, type }) => {
         const price = performance.prices.find((p) => p.zone === zone && p.ticketType === type);
-        return price ? price.priceInCents / 100 : null;
+        return price ? price.priceInCents / centsPerEuro : null;
       }),
     },
     ...schemaValidation(schema),
@@ -51,7 +55,7 @@ export function PriceListForm({
         const euros = value.prices[i];
         return euros === null || euros === undefined
           ? []
-          : [{ zone, ticketType: type, priceInCents: Math.round(euros * 100) }];
+          : [{ zone, ticketType: type, priceInCents: Math.round(euros * centsPerEuro) }];
       });
       save.mutate(
         { prices },
@@ -81,7 +85,7 @@ export function PriceListForm({
               <form.Field key={`${zone}/${type}`} name={`prices[${i}]`}>
                 {(field) => (
                   <NumberField
-                    {...bindField<number | null>(field)}
+                    {...bindField<number | null>(field, serverErrors)}
                     label={t('prices.cell', { zone, type: t(`ticketType.${type}`) })}
                     minValue={0}
                     maxValue={priceMax}

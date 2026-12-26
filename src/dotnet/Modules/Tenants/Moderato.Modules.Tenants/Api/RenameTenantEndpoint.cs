@@ -23,6 +23,7 @@ internal sealed class RenameTenantEndpoint : IEndpoint
                     error => error switch
                     {
                         InvalidTenantNameError e => Problems.Validation(e, nameof(RenameTenantRequest.Name)),
+                        TenantSlugTakenError e => Problems.From(e, nameof(RenameTenantRequest.Slug)),
                         _ => Problems.From(error),
                     }))
            .WithName("RenameTenant")

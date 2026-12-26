@@ -1,0 +1,4 @@
+{
+  "platform.dead-letter-not-found": "This dead letter is gone: it was replayed or discarded already.",
+  "@platform.dead-letter-not-found": { "description": "DeadLetterNotFoundError." }
+}

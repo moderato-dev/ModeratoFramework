@@ -21,5 +21,5 @@ internal sealed class EndOwnSessionEndpoint : IEndpoint
            .WithName("EndOwnSession")
            .WithSummary("Ends one own session.")
            .RequireAuthorization()
-           .Audited("audit.identity.own-session-ended");
+           .Audited(IdentityAuditKeys.OwnSessionEnded);
 }

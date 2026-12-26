@@ -60,6 +60,8 @@ export interface AccountMessages {
   'rule.symbol': NoParameters;
   /** Choose another password than the one you were given. */
   'rule.unchanged': NoParameters;
+  /** This password is known from a data leak. Choose another one. */
+  'rule.breached': NoParameters;
   /** Forgot your password? */
   'forgotPassword.link': NoParameters;
   /** Forgot your password? */
@@ -104,6 +106,30 @@ export interface AccountMessages {
   'confirmEmail.doneTitle': NoParameters;
   /** From now on your account uses {email}. If you signed in with your old address, use the new one next time. */
   'confirmEmail.doneBody': { email: string | number | boolean | null };
+  /** Accept your invitation */
+  'invitation.title': NoParameters;
+  /** You are invited to {organisation} as {email}. */
+  'invitation.body': { organisation: string | number | boolean | null; email: string | number | boolean | null };
+  /** Sign in to accept. The link works once. */
+  'invitation.signInHelp': NoParameters;
+  /** Sign in and accept */
+  'invitation.signIn': NoParameters;
+  /** Your name */
+  'invitation.name': NoParameters;
+  /** Enter your name. */
+  'invitation.nameRequired': NoParameters;
+  /** Create account */
+  'invitation.accept': NoParameters;
+  /** This invitation does not work */
+  'invitation.invalidTitle': NoParameters;
+  /** The link is already used, expired, or replaced by a newer one. Ask who invited you to send the invitation again. */
+  'invitation.invalidBody': NoParameters;
+  /** The invitation was not accepted */
+  'invitation.refusedTitle': NoParameters;
+  /** The link may be used or expired, or you signed in with another email address than the invited one. Open the link in the mail again and sign in with the invited address, or ask for a new invitation. */
+  'invitation.refusedBody': NoParameters;
+  /** Go to the sign-in page */
+  'invitation.haveAccount': NoParameters;
   /** Give access? */
   'consent.title': NoParameters;
   /** Not verified */
@@ -166,8 +192,76 @@ export interface AccountMessages {
   'connectRefused.openApp': { app: string | number | boolean | null };
   /** Code for support: {code} */
   'connectRefused.code': { code: string | number | boolean | null };
+  /** Sign in with a passkey */
+  'passkey.signIn': NoParameters;
+  /** Use a passkey */
+  'passkey.use': NoParameters;
+  /** This browser does not work with passkeys. Use another browser, or another way below. */
+  'passkey.noSupport': NoParameters;
+  /** One more step */
+  'twoFactor.title': NoParameters;
+  /** Open your authenticator app and enter the code it shows for this app. */
+  'twoFactor.body': NoParameters;
+  /** Code */
+  'twoFactor.code': NoParameters;
+  /** Enter the code. */
+  'twoFactor.required': NoParameters;
+  /** Next */
+  'twoFactor.submit': NoParameters;
+  /** Enter one of the recovery codes you kept. Each code works once. */
+  'recoveryCode.body': NoParameters;
+  /** Recovery code */
+  'recoveryCode.code': NoParameters;
+  /** We sent a code to the email address of your account. It works for 10 minutes. After it you set up a new second step. */
+  'resetCode.mailBody': NoParameters;
+  /** We sent a code to the phone number of your account. It works for 10 minutes. After it you set up a new second step. */
+  'resetCode.phoneBody': NoParameters;
+  /** Code from the message */
+  'resetCode.code': NoParameters;
+  /** Does this not work, or did you lose your phone? */
+  'waysBack.title': NoParameters;
+  /** Use the code of the authenticator app */
+  'waysBack.authenticator': NoParameters;
+  /** Use a recovery code */
+  'waysBack.recoveryCode': NoParameters;
+  /** Send me a code by mail */
+  'waysBack.mail': NoParameters;
+  /** Send me a code by phone */
+  'waysBack.phone': NoParameters;
+  /** No other way? Ask your administrator. */
+  'waysBack.administrator': NoParameters;
+  /** Set up a second step */
+  'setUp.title': NoParameters;
+  /** You need a second step to go on. Set one up now: it protects your account when somebody knows your password. */
+  'setUp.body': NoParameters;
+  /** Use an authenticator app */
+  'setUp.authenticator': NoParameters;
+  /** Use a passkey */
+  'setUp.passkey': NoParameters;
+  /** Scan this code with your authenticator app, or type the key. */
+  'setUp.scan': NoParameters;
+  /** QR code for your authenticator app */
+  'setUp.qrCode': NoParameters;
+  /** Key */
+  'setUp.key': NoParameters;
+  /** Then enter the code the app shows. */
+  'setUp.codeBody': NoParameters;
+  /** Your second step is set up. From now on we ask for it after your password. */
+  'setUp.done': NoParameters;
+  /** Continue */
+  'setUp.continue': NoParameters;
+  /** Keep these recovery codes in a safe place, not on your phone. Each one signs you in once when you lose your phone. We show them only now. */
+  'recoveryCodes.body': NoParameters;
   /** This user name or password is not right. After several wrong passwords the account is locked for a while. */
   'problem.credentials': NoParameters;
+  /** This did not work. Check the code and try again: a code works once and for a short time. After several wrong codes the account is locked for a while. */
+  'problem.secondStep': NoParameters;
+  /** We just sent you a code. Wait a minute before you ask for another one. */
+  'problem.codeTooSoon': NoParameters;
+  /** Signing in with this passkey did not work. Try again, or use your password. */
+  'problem.passkey': NoParameters;
+  /** No passkey was used. Try again, or choose another way. */
+  'problem.passkeyStopped': NoParameters;
   /** Too many attempts to sign in. Wait {count, plural, one {# second} other {# seconds}} and try again. */
   'problem.tooManyAttemptsSeconds': { count: number };
   /** Too many attempts to sign in. Wait {count, plural, one {# minute} other {# minutes}} and try again. */
@@ -188,6 +282,50 @@ export interface AccountMessages {
   'refused.title': NoParameters;
   /** This account has no access to this app, or signing in was stopped. Ask your administrator for access, or sign in with another account. */
   'refused.body': NoParameters;
+  /** Signing in did not work */
+  'refused.failedTitle': NoParameters;
+  /** Something went wrong between this app and your sign-in provider. Your account is fine: start again. */
+  'refused.failedBody': NoParameters;
+  /** Sign in again */
+  'refused.signInAgain': NoParameters;
+  /** You already have an account */
+  'linkLogin.title': NoParameters;
+  /** There is already an account with {email}. We sent a code to that address; it works for 10 minutes. */
+  'linkLogin.code': { email: string | number | boolean | null };
+  /** Code from the mail */
+  'linkLogin.codeLabel': NoParameters;
+  /** Enter the code from the mail. */
+  'linkLogin.codeRequired': NoParameters;
+  /** Continue */
+  'linkLogin.submit': NoParameters;
+  /** Send a new code */
+  'linkLogin.newCode': NoParameters;
+  /** There is already an account with {email}. Sign in once the way you did before; after that both ways work. */
+  'linkLogin.oldSignIn': { email: string | number | boolean | null };
+  /** Sign in the old way */
+  'linkLogin.oldSignInButton': NoParameters;
+  /** That was another account. Sign in with the account of {email}. */
+  'linkLogin.otherAccount': { email: string | number | boolean | null };
+  /** Make one account of two */
+  'mergeUsers.title': NoParameters;
+  /** This login already belongs to your other account here ({name}). Its logins and roles move to the account you are signed in with. Connected applications must connect again. */
+  'mergeUsers.body': { name: string | number | boolean | null };
+  /** You cannot undo this. */
+  'mergeUsers.forGood': NoParameters;
+  /** Make one account */
+  'mergeUsers.submit': NoParameters;
+  /** Keep two accounts */
+  'mergeUsers.no': NoParameters;
+  /** This code is wrong or too old. Check the mail, or send a new code. */
+  'problem.codeWrong': NoParameters;
+  /** Too many codes. Wait {count, plural, one {# second} other {# seconds}} and try again. */
+  'problem.tooManyCodesSeconds': { count: number };
+  /** Too many codes. Wait {count, plural, one {# minute} other {# minutes}} and try again. */
+  'problem.tooManyCodesMinutes': { count: number };
+  /** These two accounts cannot become one. Ask your administrator. */
+  'problem.mergeRefused': NoParameters;
+  /** There is already an account with your email address. Sign in the way you did before, or ask your administrator for help. */
+  'refused.emailKnownBody': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

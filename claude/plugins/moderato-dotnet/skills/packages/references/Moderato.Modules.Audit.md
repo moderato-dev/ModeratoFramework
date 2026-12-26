@@ -54,8 +54,8 @@ Keys: the scope key (`audit.orders.placed`), `audit.entity.<entityType>`, `audit
 ## Table `audit.AuditRecords`
 |Column|Type|Null|Meaning|
 |-|-|-|-|
-|`Sequence`|`bigint IDENTITY`|no|Clustered PK; tie-breaker of the sort|
-|`RecordId`|`uniqueidentifier`|no|Unique (`UX_AuditRecords_RecordId`): stored once|
+|`Sequence`|`bigint IDENTITY`|no|Clustered PK with `OccurredAt`; tie-breaker of the sort|
+|`RecordId`|`uniqueidentifier`|no|Unique with `OccurredAt` (`UX_AuditRecords_RecordId`): stored once|
 |`TenantId`|`uniqueidentifier`|yes|Tenant of the record; `NULL` = host work|
 |`ScopeId` · `ParentScopeId`|`uniqueidentifier`|no · yes|Audit scope|
 |`ScopeKey`|`nvarchar(200)`|no|Scope key (translated by the client)|
@@ -68,13 +68,22 @@ Keys: the scope key (`audit.orders.placed`), `audit.entity.<entityType>`, `audit
 |`Channel`|`varchar(32)`|yes|`web`, `api`, `mobile`, `mcp`; `NULL` = system work|
 |`UnitId` · `ActingForUserId` · `SessionId`|`uniqueidentifier` · `nvarchar(128)` · `nvarchar(128)`|yes|Unit · user acted for · sign-in session (which keeps IP and device)|
 |`Extensions`|`nvarchar(max)`|yes|JSON: the app's own data (`IAuditScope.Extend`); returned, not a filter|
-|`OccurredAt`|`datetimeoffset`|no|When the change happened|
+|`OccurredAt`|`datetimeoffset`|no|When the change happened; decides the period|
 |`Module`|`nvarchar(200)`|no|Publishing module|
 |`EntityType` · `EntityId`|`nvarchar(200)`|yes|Entity type key · entity ID as text; `NULL` = not about one entity. A security event: `user` + the user ID|
 |`Action`|`varchar(16)`|no|`created`, `changed`, `deleted`, `read`, `recorded`|
 |`EventKey`|`nvarchar(200)`|yes|Business event key|
 
-Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt DESC, Sequence DESC`), user, time (`OccurredAt DESC, Sequence DESC`), scope, and filtered on `NOT NULL`: parent scope, trace, unit, acting-for user, session, system actor, triggered-by user. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
+Indexes, all led by `TenantId`: object (`Module, EntityType, EntityId, OccurredAt, Sequence`), user, time (`OccurredAt, Sequence`), scope, and filtered on `NOT NULL`: parent scope, trace, unit, acting-for user, session, system actor, triggered-by user. For the security event views, filtered on `Category = 'security'`: time, account (`EntityId`).
+
+### Periods
+- One period per month (UTC): partition function and scheme `AuditRecordsPerMonth`, for the table and its indexes. Everything stays in the database and searchable.
+- The next 12 months exist ahead of time: the migration makes them, then the running app every 6 hours (procedure `audit.AddAuditPeriods`; several instances take turns). Is a month missing: its records are stored in the last period, writing never stops; the log warns.
+- A search with `occurredFrom` and `occurredBefore` reads only those months. Without a time range it counts all records of the tenant: give screens and exports a range.
+
+### Append-only
+- The database refuses `UPDATE` and `DELETE` on the records for every identity (`DENY … TO public`), also one with `db_datawriter`. Nothing to configure per app.
+- It does not bind `dbo`, `sysadmin` or the owner of the table: run the app with data rights only (`db_datareader` + `db_datawriter`), never as `db_owner` or `sa`; the Migrator has its own identity ([Moderato.Migrations](Moderato.Migrations.md#connection-strings)). Locally with `sa` it is not enforced.
 
 ## Behaviour
 |Case|Result|

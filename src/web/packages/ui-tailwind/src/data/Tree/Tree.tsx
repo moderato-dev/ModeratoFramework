@@ -15,12 +15,16 @@ import { checkedRows, indexTree, selectionAfter } from './tree-selection.js';
 import { useAfterMousePress } from './useAfterMousePress.js';
 import { PartIdsContext, TreeRow } from './TreeRow.js';
 
+const rowHeightRem = 2.5;
+const defaultRootFontPx = 16;
+
 const nothing: ReadonlySet<string> = new Set();
 const idsOf = (keys: Iterable<string | number>): Set<string> => new Set([...keys].map(String));
 
 // The virtualizer counts in pixels; the rows are 2.5rem high, also when the user enlarges the text.
 const rowSize = (): number =>
-  2.5 * (Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+  rowHeightRem *
+  (Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || defaultRootFontPx);
 
 /** React Aria Tree, in its Virtualizer when `isVirtualized`. React Aria selects rows one by one; groups follow here. */
 export function Tree({

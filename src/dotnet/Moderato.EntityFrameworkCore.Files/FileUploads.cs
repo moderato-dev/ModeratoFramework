@@ -172,6 +172,12 @@ internal sealed class FileUploads(
                 .ConfigureAwait(false);
         }
 
+        if (upload.Variants.Count > 0 && await HasTooManyPixelsAsync(path, cancellationToken).ConfigureAwait(false))
+        {
+            var tooLarge = new FileErrors.ImageTooLarge(ImageResizer.MaxPixels);
+            return await RefuseAsync(file, path, tooLarge, cancellationToken).ConfigureAwait(false);
+        }
+
         var now = time.GetUtcNow();
         file.Hash = read.Hash();
         file.State = FileState.Scanning;
@@ -189,6 +195,19 @@ internal sealed class FileUploads(
 
         scans.Notify();
         return file.ToStoredFile();
+    }
+
+    // Refused before the scan: the user hears it now.
+    private async Task<bool> HasTooManyPixelsAsync(FilePath path, CancellationToken cancellationToken)
+    {
+        if (await storage.OpenReadAsync(FileUploadOptions.ZoneContainer, path, cancellationToken)
+            .ConfigureAwait(false) is not { } content)
+        {
+            return false;
+        }
+
+        await using var stream = content.Stream.ConfigureAwait(false);
+        return ImageResizer.HasTooManyPixels(content.Stream);
     }
 
     // The record first, guarded by its version: content that was accepted is never deleted, so never replaced either.

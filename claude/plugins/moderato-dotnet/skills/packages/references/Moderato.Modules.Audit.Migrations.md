@@ -20,6 +20,7 @@ migrator.AddReferencedModules().AddAudit();   // ConnectionStrings:Audit, else D
 |`AddAuditRecordParentScopeIndex`|Index for what followed from an action|
 |`AddAuditRecordOrigin`|Origin columns and extensions; older records keep `NULL`|
 |`AddAuditRecordSystemActor`|System actor and who triggered it (`2026_12_24_0003`); older records keep `NULL`|
+|`SplitAuditRecordsByMonth`|A period per month, append-only (`2026_12_26_0001`). Existing records move along in one transaction; the table is locked meanwhile (2 million records: under 2 minutes, plus room for a second copy), new records wait in the outbox of their module|
 
 ## Rules
 - The schema matches the module's DbContext (tested with `SchemaAssert` in the module's tests); a changed layout ships as a new migration in this package.

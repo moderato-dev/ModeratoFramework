@@ -2,7 +2,7 @@ import type { BaseProps } from '../base.js';
 
 /** Shared by every field: label, help, error and state. */
 export interface FieldBaseProps extends BaseProps {
-  /** Name in the form; also used for the `id` and the link from the `ErrorSummary`. */
+  /** Name in the form; the `ErrorSummary` finds the field by it. */
   name: string;
   /** Text above or next to the field, always visible. */
   label: string;

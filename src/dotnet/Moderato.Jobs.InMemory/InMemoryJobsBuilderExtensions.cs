@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moderato.Jobs.Abstractions;
 
 namespace Moderato.Jobs.InMemory;
 
@@ -27,6 +28,7 @@ public static class InMemoryJobsBuilderExtensions
             services.AddSingleton(new JobProcessing(options.IsWorkerEnabled, IsCrossProcess: false));
             services.AddSingleton(provider => new InMemoryJobs(provider.GetRequiredService<TimeProvider>(), provider));
             services.AddSingleton<IJobBackend>(provider => provider.GetRequiredService<InMemoryJobs>());
+            services.AddSingleton<IDeadJobs>(provider => provider.GetRequiredService<InMemoryJobs>());
             services.AddSingleton<IRecurringJobBackend>(provider => provider.GetRequiredService<InMemoryJobs>());
             if (options.IsWorkerEnabled)
             {

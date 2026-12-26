@@ -29,6 +29,7 @@ Assert.Equal(OutboxEntryState.Sent, Assert.Single(outbox.Entries).State);
 |`UseInProcess()`|`ModeratoMessagingBuilder` extension: sets the in-process `IMessageTransport`|
 |`UseInMemoryStores()`|`ModuleMessagingBuilder` extension: keyed singleton `InMemoryOutboxStore` (nudges the relay on append) and `InMemoryInboxStore`|
 |`InMemoryOutboxStore`|`Entries`: snapshot of `InMemoryOutboxEntry(Envelope, State, FailedAttempts, LastError, RetryAt)`; `State` = `Pending`, `Sent`, `DeadLettered`|
+|`IDeadLetters`|`UseInMemoryStores()` registers the store as the module's `IDeadLetters`: dead-lettered entries; replay makes them pending again|
 |`InMemoryInboxStore`|`HasCompleted(subscription, messageId)`|
 
 ## Behaviour

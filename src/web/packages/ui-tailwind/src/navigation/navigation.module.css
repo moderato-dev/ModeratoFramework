@@ -1,13 +1,14 @@
 @reference '../styles/theme.css';
 
 .tabs {
-  @apply flex flex-col gap-4;
+  @apply flex flex-col gap-md;
 }
 .tabs__list {
-  @apply flex gap-1 border-b border-border-subtle;
+  @apply flex gap-xs border-b-line border-border-subtle;
 }
 .tabs__tab {
-  @apply -mb-px cursor-pointer border-b-2 border-transparent px-4 py-2 text-sm font-medium text-text-muted outline-none;
+  @apply cursor-pointer border-b-strong border-transparent px-control-x py-control-y text-sm font-medium text-text-muted outline-none;
+  margin-block-end: calc(-1 * var(--border-width-line));
 }
 .tabs__tab[data-selected] {
   @apply border-primary text-primary;
@@ -23,25 +24,25 @@
 }
 
 .pagination {
-  @apply flex flex-wrap items-center justify-between gap-4;
+  @apply flex flex-wrap items-center justify-between gap-md;
 }
 .pagination__range {
   @apply text-sm text-text-muted;
 }
 .pagination__pages {
-  @apply flex flex-wrap items-center gap-1;
+  @apply flex flex-wrap items-center gap-xs;
 }
 .pagination__page[aria-current='page'] {
   @apply bg-primary text-text-inverse;
 }
 .pagination__gap {
-  @apply px-2 text-text-muted;
+  @apply px-tile text-text-muted;
 }
 .pagination__size {
-  @apply flex items-center gap-2 text-sm;
+  @apply flex items-center gap-sm text-sm;
 }
 .pagination__select {
-  @apply min-h-10 rounded-md border border-border bg-surface px-2;
+  @apply min-h-control rounded-control border-line border-border bg-surface px-tile;
 }
 
 @media (forced-colors: active) {

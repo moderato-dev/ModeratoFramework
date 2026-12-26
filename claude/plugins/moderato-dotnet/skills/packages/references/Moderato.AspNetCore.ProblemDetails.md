@@ -10,11 +10,11 @@ Every error response as RFC 9457 Problem Details: domain errors via `ToOk`/`ToCr
 ## Types
 |Type|Use|
 |-|-|
-|`IProblemFactory`|`IResult From<TError>(TError domainError)` (status by error kind); `IResult Create<TError>(TError domainError, int statusCode)` (400–599, an override); `IResult Validation<TError>(TError domainError, string field)` (400, `errors[field]`). `TError`: a `DomainError` or a union of them (`DomainError.From`)|
+|`IProblemFactory`|`IResult From<TError>(TError domainError)` (status by error kind); `IResult Create<TError>(TError domainError, int statusCode)` (400–599, an override); `IResult Validation<TError>(TError domainError, string field, params string[] otherFields)` (400, `errors[field]`). Both also take `string field, params string[] otherFields`: what the rule is about, as the path in the request (`Name`, `Zones[1].Name`). `TError`: a `DomainError` or a union of them (`DomainError.From`)|
 |`ResultHttpExtensions`|On `Task<Result<…>>`: `ToOk(error?)` 200, `ToCreated(routeName, ok => routeValues, error?)` 201 + `Location`, `ToNoContent(error?)` 204, `ToResult(ok => IResult, error?)`; an error → `error(e)` when given, else `Problems.From(e)`|
 |`Problems`|`From`, `Create`, `Validation` as results: resolve `IProblemFactory` from `RequestServices` when written, so an endpoint needs no factory parameter|
 |`ModeratoProblemDetailsOptions`|`ErrorTypeBaseUri`, `IsExceptionDetailIncluded`|
-|`ProblemMembers`|Extension member names: `code`, `messageKey`, `parameters`, `traceId`, `exception`|
+|`ProblemMembers`|Extension member names: `code`, `messageKey`, `parameters`, `fieldErrors`, `traceId`, `exception`|
 
 ## Use
 ```csharp
@@ -51,6 +51,8 @@ app.MapPost("/customers/{customerId}/accounts", ([FromRoute] CustomerId customer
 |`From(error)`|`NotFoundError` 404, `InvalidReferenceError` 422, `StateConflictError` 409, `RuleViolationError` 422, `InvalidError` 400, `ConcurrencyError` 409, `StaleVersionError` 412 (only `If-Match` causes it); otherwise as `Create`. An error without a kind: `ArgumentException` (500)|
 |`Create(error, status)`|`status`; `type` = base URI + code (no base URI: RFC 9110 section link); `detail` in `CurrentUICulture`|
 |`Validation(error, field)`|400; `errors[field]` = translated detail; same extension members|
+|A problem about fields (`Validation`, `From(e, field)`, data annotations, a value object in the body)|`fieldErrors`: `[{ "field": "Zones[1].Name", "messageKey": "halls.zone-taken", "parameters": {…}, "detail": "…" }]`, one entry per message; same field names as `errors`|
+|Data annotations in `fieldErrors`|`messageKey` `validation.required`, `.too-long`, `.too-short` (`maximum`, `minimum`), `.too-many`, `.too-few`, `.out-of-range`, `.email`, else `.invalid`; `detail` translated (en, nl, fr, de). An own `ErrorMessage` or attribute: only `detail`. `errors` keeps the .NET text|
 |Data annotations fail (body, `[AsParameters]`, parameters)|400, `errors` keyed by CLR path (`Name`, `Holders[1].Email`); contracts in other assemblies too|
 |Invalid value object in a JSON body (`ValueObjectJsonException`)|400 validation problem: `errors[<json path without $.>]` (`buyer.email`) = the error's translation, plus `code`, `messageKey`, `parameters`; System.Text.Json stops at the first invalid field|
 |Invalid JSON / wrong type / missing `required` member|400, key `$` or `$.name`, fixed message: no input, position or type names echoed; the same in Development, which adds `exception`|

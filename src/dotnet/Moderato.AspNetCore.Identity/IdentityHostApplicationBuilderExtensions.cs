@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -52,6 +53,20 @@ public static class IdentityHostApplicationBuilderExtensions
             provider.GetServices<CodeRoleProvider>(),
             provider.GetRequiredService<IOptionsMonitor<ModeratoIdentityOptions>>()));
         services.TryAddScoped<IRolePermissions, RolePermissions>();
+        if (services.All(service => service.ImplementationType != typeof(InMemoryAppUserStore)))
+        {
+            services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<IValidateOptions<ModeratoIdentityOptions>, KnownEmailValidator>());
+        }
+
+        services.TryAddScoped<KnownEmails>();
+        services.TryAddSingleton(provider => new PendingLoginStore(
+            BffHostApplicationBuilderExtensions.SessionCache(provider),
+            provider.GetRequiredService<IDataProtectionProvider>(),
+            provider.GetRequiredService<IOptions<BffOptions>>().Value));
+        services.TryAddSingleton<LoginLinks>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IBffEndpoints, OtherLogins>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IReturnStep, LinkLoginStep>());
         services.TryAddScoped<AppUserSignIn>();
         services.TryAddScoped<IAppUserPermissions>(provider => provider.GetRequiredService<AppUserSignIn>());
         services.TryAddSingleton<AppUserSessions>();
@@ -75,25 +90,55 @@ public static class IdentityHostApplicationBuilderExtensions
         oidc.Events.OnTokenValidated = async context =>
         {
             var idToken = context.Principal!;
+            if (await OtherLogins.TryHandleAsync(context, idToken))
+                return;
+
+            var invitation = InvitationSignIn.TakeFrom(context.Properties);
+            InvitationClaim.Set(idToken, invitation);
             await bffMapping(context);
             if (context.Result is not null || context.Principal is null)
+            {
+                // Not a member of the tenant: the page of the invitation says why.
+                if (invitation is not null && context.Result is { Handled: true })
+                    context.Response.Redirect(await InTenantAsync(context, InvitationSignIn.RefusedPath));
                 return;
+            }
 
             var scheme = context.Scheme.Name;
             var login = OpenIdConnectLogin.Of(idToken, scheme, context.Scheme.DisplayName)!;
             var displayName = context.Principal.Identity?.Name ?? login.ProviderKey;
 
             var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();
-            if (await appUsers.SignInAsync(
+            var outcome = await appUsers.SignInAsync(
                 context.Principal,
                 scheme,
                 login,
                 displayName,
                 idToken,
                 null,
-                context.HttpContext.RequestAborted) is not { } session)
+                context.HttpContext.RequestAborted);
+            if (outcome.Question is { } question)
             {
-                context.Response.Redirect(await RefusedUrlAsync(context));
+                var links = context.HttpContext.RequestServices.GetRequiredService<LoginLinks>();
+                context.Response.Redirect(await links.AskAsync(
+                    context.HttpContext,
+                    new AuthenticationTicket(context.Principal, context.Properties, scheme),
+                    idToken,
+                    login,
+                    displayName,
+                    question));
+                context.HandleResponse();
+                return;
+            }
+
+            if (outcome.Session is not { } session)
+            {
+                context.Response.Redirect(
+                    await InTenantAsync(
+                        context,
+                        outcome.IsEmailKnown ? BffDefaults.EmailKnownPath
+                        : invitation is null ? BffDefaults.SignInRefusedPath
+                        : InvitationSignIn.RefusedPath));
                 context.HandleResponse();
                 return;
             }
@@ -101,17 +146,24 @@ public static class IdentityHostApplicationBuilderExtensions
             context.Principal = session;
             AppUserSignIn.Mark(context.Properties!);
         };
+
+        var bffDenied = oidc.Events.OnAccessDenied;
+        oidc.Events.OnAccessDenied = async context =>
+        {
+            if (!await OtherLogins.TryCancelAsync(context))
+                await bffDenied(context);
+        };
     }
 
     // The page of the tenant the user asked for: "try again" stays there.
-    private static ValueTask<string> RefusedUrlAsync(TokenValidatedContext context)
+    private static ValueTask<string> InTenantAsync(TokenValidatedContext context, string page)
     {
         string? requested = null;
         return context.Properties?.Items.TryGetValue(BffDefaults.RequestedTenantItem, out requested) == true
             && TenantId.TryParse(requested, null, out var tenant)
             && context.HttpContext.RequestServices.GetService<TenantLinks>() is { } links
-                ? links.PathOfAsync(tenant, BffDefaults.SignInRefusedPath, context.HttpContext.RequestAborted)
-                : ValueTask.FromResult(BffDefaults.SignInRefusedPath);
+                ? links.PathOfAsync(tenant, page, context.HttpContext.RequestAborted)
+                : ValueTask.FromResult(page);
     }
 
     // After the BFF's absolute-lifetime check.
@@ -142,7 +194,9 @@ public static class IdentityHostApplicationBuilderExtensions
 
             var options = identity.CurrentValue;
             var now = context.Options.TimeProvider!.GetUtcNow();
-            if (options.RoleRefresh == RoleRefreshMode.Interval
+            var rechecked = context.HttpContext.Features.Get<RecheckedSignIn>()?.SignIn;
+            if (rechecked is null
+                && options.RoleRefresh == RoleRefreshMode.Interval
                 && context.Properties.Items.TryGetValue(RolesCheckedItem, out var value)
                 && DateTimeOffset.TryParse(
                     value,
@@ -155,6 +209,7 @@ public static class IdentityHostApplicationBuilderExtensions
             var appUsers = context.HttpContext.RequestServices.GetRequiredService<AppUserSessions>();
             if (await appUsers.RefreshAsync(
                 context.Principal,
+                rechecked,
                 context.HttpContext.RequestAborted) is not ClaimsPrincipal refreshed)
             {
                 context.RejectPrincipal();

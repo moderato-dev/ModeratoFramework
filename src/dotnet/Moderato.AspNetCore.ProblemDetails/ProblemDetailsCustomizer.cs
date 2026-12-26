@@ -1,8 +1,10 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.ProblemDetails.Validation;
 using Moderato.Localization;
 using Moderato.StronglyTypedValues.Json;
 
@@ -18,6 +20,10 @@ internal sealed class ProblemDetailsCustomizer(
 {
     internal const string InvalidBody = "The request body is not valid JSON for this request.";
     internal const string InvalidValue = "The value is not valid.";
+
+    private static readonly AnnotationMessage InvalidField = new(
+        "validation.invalid",
+        new Dictionary<string, object?>(StringComparer.Ordinal));
 
     private readonly IStringLocalizer _localizer = localizers.Create(typeof(ProblemDetailsCustomizer));
 
@@ -46,6 +52,7 @@ internal sealed class ProblemDetailsCustomizer(
                 DescribeInvalidValue(validation, invalid);
 
             HideReaderMessages(validation.Errors);
+            NameFieldMessages(validation, context.HttpContext.RequestServices.GetService<AnnotationMessages>());
         }
 
         TranslateCode(context.ProblemDetails);
@@ -104,14 +111,42 @@ internal sealed class ProblemDetailsCustomizer(
     {
         var path = invalid.Path ?? "$";
         var localized = errors.Localize(invalid.Error);
+        var field = path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : path;
         problem.Errors.Remove(path);
-        problem.Errors[path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : path] = [localized.Detail];
+        problem.Errors[field] = [localized.Detail];
+        problem.Extensions[ProblemMembers.FieldErrors] = FieldError.Of([field], localized);
         problem.Detail = localized.Detail;
         foreach (var (name, value) in ProblemFactory.Extensions(localized))
             problem.Extensions[name] = value;
 
         if (options.Value.ErrorTypeBaseUri is { } baseUri)
             problem.Type = ProblemTypes.Of(baseUri, localized.Code);
+    }
+
+    private void NameFieldMessages(HttpValidationProblemDetails problem, AnnotationMessages? annotations)
+    {
+        if (problem.Extensions.ContainsKey(ProblemMembers.FieldErrors))
+            return;
+
+        problem.Extensions[ProblemMembers.FieldErrors] = problem.Errors
+            .Where(error => error.Key != "$")
+            .SelectMany(
+                error => error.Value.Select(text => Translate(error.Key, text, annotations?.Find(error.Key, text))))
+            .ToArray();
+    }
+
+    private FieldError Translate(string field, string text, AnnotationMessage? message)
+    {
+        if (message is null && text == InvalidValue)
+            message = InvalidField;
+
+        return message is null
+            ? new FieldError(field, MessageKey: null, Parameters: null, text)
+            : new FieldError(
+                field,
+                message.Key,
+                message.Parameters,
+                _localizer[message.Key, message.Parameters].Value);
     }
 
     // System.Text.Json errors are keyed by JSON path ("$", "$.name") and quote input, CLR type names and positions.

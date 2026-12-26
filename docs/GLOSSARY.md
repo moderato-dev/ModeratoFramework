@@ -36,17 +36,25 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Sign-in pages|The bundle at `/account` where a user signs in: first page, password, steps, refused, forgotten password|-|ADR-0069 (`@moderato-dev/account`)|
 |Sign-in step|What a user must do between the password and the session, e.g. choose an own password; the server decides which|-|ADR-0069 (`/bff/sign-in`)|
 |One-time password|A password someone else chose for the user: works until the user chose an own one at the next sign-in|-|ADR-0036 (`HasOneTimePassword`)|
+|Second step|What the sign-in asks after the password when two-factor is on: a code of an authenticator app or a passkey|Two-factor authentication (`TwoFactorEnabled`), TOTP (RFC 6238)|ADR-0036 (`AddTwoFactor`)|
+|Way back|What a user can do who lost the second step; the app chooses: recovery codes, or a reset by an administrator, mail or phone|-|ADR-0036 (`TwoFactorWaysBackBuilder`)|
+|Recovery code|One of ten codes that each work once instead of the second step|Recovery code (Identity)|ADR-0036 (`UseRecoveryCodes`)|
+|Passkey|A key pair on a device or in a password manager that signs in after the face, fingerprint or PIN of the user|WebAuthn, `IPasskeyHandler`|ADR-0036 (`AddPasskeys`, `PasskeyUse`)|
+|Pepper|A secret of one app and environment that is part of every stored password hash and never in the database; has a version|Secret key of Argon2 (RFC 9106)|ADR-0036, `Moderato.Modules.Identity.Passwords.md`|
 |First admin|The administrator the Migrator adds to an app with local accounts while there is none|-|ADR-0036 (`AddFirstAdmin`)|
+|Recheck|The BFF asks the provider (refresh token) or the Windows directory again whether the user of an open session may still sign in, and with which roles|OIDC refresh token|ADR-0047 (`Moderato:Bff:Session:RecheckInterval`)|
 |Silent re-login|Sign-in with `prompt=none`: a live IdP session returns to the app without a login page; otherwise one interactive retry|OIDC `prompt=none`|ADR-0047|
 |Browser session|What one session cookie leads to: the sign-ins of that browser and one session per tenant; the tenant of the request picks it|`ITicketStore` with the `HttpContext`|ADR-0064|
 |Sign out everywhere|Ends every session of the browser session (`/bff/logout?…&everywhere=true`); of the app user in every browser: #235|-|ADR-0047, ADR-0064|
 |IdP logout|The identity provider ends the sessions of its own session (`sid`) or user: back-channel (logout token) or front-channel (`iss`, `sid`)|OIDC Back-Channel / Front-Channel Logout|ADR-0047, #37|
-|Recent sign-in (step-up)|An endpoint that needs the user to have authenticated within `maxAge` (and with `acr`); otherwise 401 `bff.recent-sign-in-required` and a new sign-in|`RequireRecentSignIn`; OIDC `max_age`, `acr_values`, `auth_time`|ADR-0047|
+|Sign-in requirement|What a sign-in must have been for a role, permission, part of the app or action: with a second step, recent, or of one scheme|`amr`, `acr`, `auth_time`|ADR-0047 (`SignInRequirement`, `AddModeratoSignInRequirements`)|
+|Extra sign-in step (step-up)|A new sign-in on top of the session, because a requirement is not met; the page stays|OIDC `prompt=login`, `max_age`, `acr_values`|ADR-0047 (`RequireRecentSignIn`, `/bff/signed-in?step-up=`)|
 |Session-expired dialog|The shell's dialog when the session is gone; signing in again in a new tab keeps the page and its form|`BroadcastChannel`|ADR-0047, #35|
 |App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
-|Invitation|Single-use token that lets an unknown login create its app user under `InviteOnly`|-|ADR-0036|
-|Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
+|Invitation|A mailed link that works once and lets one person in as an app user, with the roles it carries|-|ADR-0036 (`AddInvitations`)|
+|Merge (surviving user, merged user)|Two app users of one person, in one tenant, become one: the surviving user gets the logins and roles; the merged user is blocked for good and its id stays only for old records|-|ADR-0036 (`AppUsersMerged`)|
+|Known email|A new login has the email address of an existing user of the tenant; the app chooses what happens (`KnownEmailLinking`)|-|ADR-0036|
 |Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
 |Client metadata document (CIMD)|The document an AI product publishes at its client ID, an `https` address; the app registers the product from it|OAuth Client ID Metadata Document|ADR-0066 (`KnownMcpClients`)|
 |Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|
@@ -74,7 +82,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Former slug|A slug a tenant had before a rename and still holds: it redirects until it is free or released (`FormerSlugs`)|-|ADR-0064|
 |Suspended tenant|A tenant nobody gets into; the data stays, jobs and outgoing messages wait (`TenantStatus.Suspended`); lifted with `resume`|-|ADR-0064|
 |Unit|A part of an organisation with its own data, below the tenant or in an app without tenants; key `UnitId`, a GUID that never changes|-|ADR-0065, `units.md`|
-|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (Studio: workspace, project)|-|ADR-0065|
+|Unit type|A kind of unit the app names in code by inheriting `Unit` or `Unit<TParent>` (for example workspace, project)|-|ADR-0065|
 |Unit level|Where an entity's rows belong: owned by one unit type (`IsOwnedBy<TUnit>()`) or shared across units (`IsSharedAcrossUnits()`)|-|ADR-0065|
 |Higher unit|A unit above another one; an entity may store it next to its own (`WithHigherUnitsUpTo<TUnit>()`)|-|ADR-0065|
 |Visible units|The units on which the current user has one permission (`VisibleUnits`, from `IUnitAccess`): the filter of a list over units (`AcrossUnits`, `WhereVisible`)|-|ADR-0061|
@@ -93,6 +101,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Channel (`WorkChannels`)|How work comes in: `web`, `api`, `mobile` or `mcp`; none for system work|-|ADR-0004, #314|
 |Child row (audit)|A row of an owned child table (`OwnsMany`: an order line) in the audit record of its aggregate (`AuditChildRow`)|Owned entity type|ADR-0004, #226|
 |Audit category (`AuditCategory`)|Why an audit record exists, which decides who may read it: `change`, `read`, `security` or `custom` (the app's own events)|-|ADR-0004, #315|
+|Audit period|One month (UTC) of audit records, a partition of the audit table; a search on a time range reads only its periods|Table partition|ADR-0004, #318|
 |Security event|Something that happened to an account or its access: sign-in, roles, keys, consent, tenant suspended; an audit record of the identity module (`ISecurityEventRecorder`)|-|ADR-0004, #315|
 |Audit extensions|App-specific data on an audit record (`IAuditScope.Extend("aiModel", …)`), where the framework has no field|-|ADR-0004, #314|
 |Module (module name)|Vertical slice with own schema, wired explicitly; lowercase name prefixes routes, tables, wire names|-|ADR-0001, `new-module`|
@@ -106,9 +115,10 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Resource version|The aggregate version a response carries in its body (`version`); sent back as `If-Match: "<version>"` (`ifMatch(data)`). Not the `ETag`: that is the cache validator and may differ (combined validators, `W/` from proxies)|`ETag` / `If-Match` (RFC 9110)|ADR-0048, `dotnet-backend` api.md|
 |Query scope|A module's query key factory, generated (`catalogQueries = queryScope('catalog')`) → keys `[scope, name, ...keyArgs]`; `queryOptions(name, (init) => fn(..., init), keyArgs)`, `mutationOptions(name, (body, init) => fn(..., body, init))` (not hooks); invalidate the module with `all()`|TanStack Query `queryOptions`, query key|ADR-0048|
 |Form schema|The one Zod 4 mini schema (`zod/mini`) of a form, hand-written beside it (not the API body): `(t) => z.object(…)`, limits as named constants; `schemaValidation(schema)` validates the form, `fieldConstraints(schema.shape.x)` gives `isRequired`/`maxLength`|Standard Schema (TanStack Form validator)|ADR-0053, `react-frontend` forms-and-errors.md|
-|Form problem|A failed save shown as one message above the form (`FormProblem`, from `mutation.error`); a server validation problem the form schema missed is a client/server mismatch: generic message + `validation-mismatch` telemetry event|`Alert` contract, TanStack Query mutation cache|ADR-0055, `react-frontend` forms-and-errors.md|
+|Form problem|A failed save shown as one message above the form (`FormProblem`, from `mutation.error`); a server validation problem the form schema missed is a client/server mismatch: generic message + `validation-mismatch` telemetry event. A field the server names (`fieldErrors`) shows its message too (`useFieldErrors`)|`Alert` contract, TanStack Query mutation cache|ADR-0055, `react-frontend` forms-and-errors.md|
 |List search|The URL state of a list page: page, page size, text `q`, sort, direction, filters. Route schema `listSearch(...)` (Zod mini, `z.catch` defaults, other params kept), defaults left out of the URL (`listDefaults`); the page reads and writes it with `useListSearch(route)`: page/sort push history, typing replaces it (debounced), clearing all filters pushes, any sort or filter change goes to page 1, a page beyond the last one to the last page|TanStack Router `validateSearch` (Standard Schema), `stripSearchParams`|ADR-0056, `react-frontend` shell.md|
 |Tree|Things inside things that open and close (`Tree`): folders, a knowledge base, permissions. A node with children is a group; with `multiple` selection a group stands for every item under it|-|ADR-0060|
+|Board|Cards in columns, and in rows when given (`Board`): work by state, a story map. Cell = where a column and a row meet; a move names the new cell and the two neighbours of the card there (`BoardMove`)|-|ADR-0060|
 |Side panel|Details beside the list or page they come from (`SidePanel`): not modal = both sides usable, modal = the rest is dimmed and a click outside closes it; what is open is in the URL (`useSidePanel`)|-|ADR-0060|
 |Status kind|What a status means to the user (`draft`, `waiting`, `running`, `active`, `done`, `attention`, `failed`, `inactive`); a feature maps its domain states to it, the adapter gives each kind one colour and icon (`StatusBadge`)|-|ADR-0060|
 |Table engine|The headless table state inside the `Table` adapter: `@tanstack/react-table` with manual (server-side) sorting; the contract stays `columns/rows/sort/onSortChange`, no TanStack types in pages|TanStack Table `useTable`|ADR-0056|
@@ -118,6 +128,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Combined set|An implementation listed under `combine`: an adapter, the implementation package of a UI module, or the app's own components|-|ADR-0040|
 |Aggregate|Consistency boundary saved as a whole through a repository|-|ADR-0003, `dotnet-backend`|
 |Domain event|Past-tense fact raised by an aggregate; never leaves its module|-|ADR-0019 (`IDomainEventHandler`)|
+|Dead letter|A message or job that will never run again (retries used up or rejected). Listed by type, time, error, attempts, source and tenant, never its content; replay and discard are critical actions|`IDeadLetters` (messages), `IDeadJobs` (jobs); Service Bus dead-letter queue|#19, #20|
 |Integration event|Cross-module/app fact published via the outbox; versioned wire contract|-|ADR-0019 (`IIntegrationEventHandler`)|
 |Module host|Test host of one module without an app (`ModuleHostBuilder` in `Moderato.Testing.Integration`): the module, the platform defaults, test sign-in, fake clock, in-memory test server|-|ADR-0044 (Tests)|
 |Outbox / inbox|Messages saved with the business change, sent later / received ids stored to drop duplicates|-|ADR-0019, ADR-0021|
@@ -130,6 +141,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Mail model contract|The fields a mail type's model offers plus the context variables every mail has; editors use it (`MailTemplateCatalog`)|-|ADR-0070|
 |One-click unsubscribe|`List-Unsubscribe` with a POST address (RFC 8058) on optional notification mails; works without page or sign-in|-|ADR-0070|
 |Failed mail|A mail that failed after all attempts: kept encrypted, listed for admins by type, time and error, never content|Dead letter|ADR-0070|
+|Notification text|The title and body of a notification type in one channel and language: in code a translation, or a changed Markdown text with `{{ field }}` placeholders from the notification template module (`NotificationTextRules`)|-|ADR-0071|
 |Notification type|One notification in code: a record with its data, key, channels, actions and translatable text; queued with `notifications.To(..).Send(..).Queue()`|-|ADR-0071|
 |Summary mail|One mail that bundles the unread notifications of a user on a schedule (daily, weekly or own days)|Digest|ADR-0071|
 |Message type (wire name)|`<module>.<kebab-name>.v<n>`, declared on the contract as `static MessageType` (`IIntegrationEvent<TSelf>`); new version (new type) on breaking change|CloudEvents `type`|ADR-0019, MOD0601|
@@ -170,6 +182,7 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |Schema-vs-model test|Per DbContext: the migrated database matches the EF Core model (`SchemaAssert.MatchesModelAsync<TDbContext>`)|EF Core relational model (`IRelationalModel`)|ADR-0005|
 |String length|Max length of a text value: shared `StringLengths` (`Code`, `Name`, `Email`, `Description`, `Url`; `Default` for every unconfigured string column), a module constant only where different|`[MaxLength]`, EF Core `HasMaxLength`, pre-convention configuration `Properties<string>().HaveMaxLength`|#215|
 |Colour scheme|Light, dark or system (follows the OS); every colour token holds both values, the shell's `ColorSchemeSelect` overrides the system on `<html data-color-scheme>`; not a tenant theme (that swaps the token values)|CSS `color-scheme`, `light-dark()`, `prefers-color-scheme`|ADR-0027, #39|
+|Style (ready-made)|The look of an app: one set of values for the design tokens (`compact`, `warm`, `vivid`), light and dark; chosen by one import, no component code|CSS custom properties, cascade layers|ADR-0027, #472|
 |Setting|A value an admin can change while the app runs, defined in code by its module: type, default, layers, permission per layer; key = its configuration path. A value only a deploy changes is an option|Options pattern (`IOptionsSnapshot<T>`)|ADR-0058, `Moderato.Settings`|
 |Setting limit · lock|What a layer allows for a setting in itself and later layers (range or choices) · later layers follow this layer's value and cannot change it|-|ADR-0058|
 |Secret setting|A setting whose value is a password or key: the setting holds a `SecretReference`, the value lies in the secret store of the host (`ISecretStore`). Not a shared secret|Data Protection, Azure Key Vault|ADR-0058|

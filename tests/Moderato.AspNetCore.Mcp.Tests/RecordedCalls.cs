@@ -64,5 +64,10 @@ internal sealed class RecordedCalls
                 origin.Origin));
             return Task.CompletedTask;
         }
+
+        public Task RecordCurrentScopeAndSaveAsync(
+            string entityType,
+            string? entityId = null,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }

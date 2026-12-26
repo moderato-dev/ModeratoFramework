@@ -145,3 +145,4 @@ static Moderato.Units.Abstractions.UnitSlugTakenError.operator ==(Moderato.Units
 static Moderato.Units.Abstractions.UnitTree.Empty.get -> Moderato.Units.Abstractions.UnitTree!
 static Moderato.Units.Abstractions.VisibleUnits.Everywhere(Moderato.Units.Abstractions.UnitTree! tree) -> Moderato.Units.Abstractions.VisibleUnits!
 static Moderato.Units.Abstractions.VisibleUnits.Of(Moderato.Units.Abstractions.UnitTree! tree, System.Collections.Generic.IEnumerable<Moderato.Units.Primitives.UnitId>! withBelow, params System.Collections.Generic.IEnumerable<Moderato.Units.Primitives.UnitId>! thisLevelOnly) -> Moderato.Units.Abstractions.VisibleUnits!
+Moderato.Units.Abstractions.UnitTree.All.get -> System.Collections.Generic.IReadOnlyCollection<Moderato.Units.Abstractions.UnitNode!>!

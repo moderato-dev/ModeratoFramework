@@ -1,8 +1,8 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { usePage } from '@moderato-dev/shell';
 import { Card, Pagination, Stack } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminApi, type AdminReach } from '../lib/reach.js';
-import { usePage } from '../lib/usePage.js';
 import { PersonalKeysTable } from './PersonalKeysTable.js';
 
 /** The personal keys of the users. Without any there is no card: most apps do not have them. */
