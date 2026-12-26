@@ -1,4 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { userLabel } from '../lib/userLabel.js';
 import { useDebounced } from '@moderato-dev/shell';
 import { Combobox } from '@moderato-dev/ui-contracts/components';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -34,7 +35,7 @@ export function UserCombobox({ exceptUserId, error, onChange }: UserComboboxProp
     .filter((user) => user.appUserId !== exceptUserId)
     .map((user) => ({
       id: user.appUserId,
-      label: user.displayName,
+      label: userLabel(user),
       ...(user.email ? { description: user.email } : {}),
     }));
   const isChosenShown = chosen !== null && found.some((item) => item.id === chosen.id);

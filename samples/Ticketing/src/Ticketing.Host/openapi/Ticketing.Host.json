@@ -12779,6 +12779,11 @@
             ],
             "description": "The email address: two users can have one name."
           },
+          "userName": {
+            "examples": ["ada"],
+            "type": ["null", "string"],
+            "description": "The user name: the last name to show when there is no display name or email address."
+          },
           "isEnabled": {
             "examples": [
               true

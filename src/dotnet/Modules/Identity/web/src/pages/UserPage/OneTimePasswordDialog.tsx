@@ -1,4 +1,5 @@
 import { useApiMutation } from '@moderato-dev/api';
+import { userLabel } from '../../lib/userLabel.js';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem } from '@moderato-dev/shell';
 import { Button, Dialog, Stack, Text } from '@moderato-dev/ui-contracts/components';
@@ -30,7 +31,7 @@ export function OneTimePasswordDialog({ user, onClose }: OneTimePasswordDialogPr
           onClose();
         }
       }}
-      title={t('oneTime.title', { name: user.displayName })}
+      title={t('oneTime.title', { name: userLabel(user) })}
       actions={
         password === undefined ? (
           <>

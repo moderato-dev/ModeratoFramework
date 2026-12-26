@@ -122,6 +122,16 @@ describe('The second step of a user', () => {
     });
   });
 
+  it('names a user without a name by the e-mail address, in the title and the dialog', async () => {
+    await open('sign-in-methods', { user: { ...withSecondStep, displayName: '' } });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ada@example.com');
+    await userEvent.click(screen.getByTestId('reset-two-factor'));
+    expect(await screen.findByTestId('reset-two-factor-dialog')).toHaveTextContent(
+      'Reset the second step of ada@example.com',
+    );
+  });
+
   it.each([
     ['without the permission', { access: { ...fullAccess, canResetTwoFactor: false } }],
     ['on the own account', { user: { ...withSecondStep, isOwnAccount: true } }],
@@ -154,6 +164,13 @@ describe('The logins of a user', () => {
     await open('sign-in-methods', { user: externalAda });
 
     expect(screen.queryByTestId('remove-login-l1')).not.toBeInTheDocument();
+  });
+
+  it('names a user without a name by the e-mail address in the merge dialog', async () => {
+    await open('sign-in-methods', { user: { ...externalAda, displayName: '' } });
+
+    await userEvent.click(screen.getByTestId('merge-users'));
+    expect(await screen.findByTestId('merge-users-dialog')).toHaveTextContent('ada@example.com');
   });
 
   it('move to this user when another one is merged into it', async () => {

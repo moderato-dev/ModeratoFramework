@@ -1,4 +1,5 @@
 import { useApiMutation } from '@moderato-dev/api';
+import { userLabel } from '../../lib/userLabel.js';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem } from '@moderato-dev/shell';
 import { Button, Dialog, Stack, Text } from '@moderato-dev/ui-contracts/components';
@@ -29,7 +30,7 @@ export function ResetTwoFactorDialog({ user, onClose }: ResetTwoFactorDialogProp
           onClose();
         }
       }}
-      title={t('resetTwoFactor.title', { name: user.displayName })}
+      title={t('resetTwoFactor.title', { name: userLabel(user) })}
       actions={
         <>
           <Button variant="secondary" testId="reset-two-factor-cancel" onPress={onClose}>

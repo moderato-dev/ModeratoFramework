@@ -1,4 +1,5 @@
 import { useTranslation } from '@moderato-dev/i18n';
+import { userLabel } from '../../lib/userLabel.js';
 import { FormProblem, useListSearch, useRouteParams } from '@moderato-dev/shell';
 import { PageHeader, Stack, Tabs } from '@moderato-dev/ui-contracts/components';
 import { useQuery } from '@tanstack/react-query';
@@ -36,8 +37,8 @@ export function UserPage() {
   return (
     <Stack gap="lg" key={userId}>
       <PageHeader
-        title={user.displayName}
-        breadcrumbs={[{ label: t('title'), to: '/users' }, { label: user.displayName }]}
+        title={userLabel(user)}
+        breadcrumbs={[{ label: t('title'), to: '/users' }, { label: userLabel(user) }]}
         actions={
           <Stack direction="row" align="center">
             <UserStatusBadge isEnabled={user.isEnabled} />

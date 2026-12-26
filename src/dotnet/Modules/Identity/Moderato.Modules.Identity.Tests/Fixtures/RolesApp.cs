@@ -291,6 +291,11 @@ internal sealed class RolesApp(
                 .Items.Select(user => user.DisplayName),
         ];
 
+        public async Task<UserListItem[]> UserItemsAsync(string? search = null) =>
+        [
+            .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, new { search })).Items,
+        ];
+
         public async Task<string[]> FindUsersAsync(object query) =>
         [
             .. (await ReadAsync<PagedResult<UserListItem>>(new HttpMethod("QUERY"), Users, query))

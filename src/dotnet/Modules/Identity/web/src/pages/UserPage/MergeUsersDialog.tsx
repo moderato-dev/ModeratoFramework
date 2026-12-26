@@ -1,3 +1,4 @@
+import { userLabel } from '../../lib/userLabel.js';
 import { useApiMutation } from '@moderato-dev/api';
 import { useTranslation } from '@moderato-dev/i18n';
 import { FormProblem } from '@moderato-dev/shell';
@@ -28,7 +29,7 @@ export function MergeUsersDialog({ user, onClose }: MergeUsersDialogProps) {
     <Dialog
       isOpen
       testId="merge-users-dialog"
-      title={t('merge.title', { name: user.displayName })}
+      title={t('merge.title', { name: userLabel(user) })}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
           onClose();
@@ -57,7 +58,7 @@ export function MergeUsersDialog({ user, onClose }: MergeUsersDialogProps) {
     >
       <Stack gap="md">
         <FormProblem error={merge.error} testId="merge-users-problem" />
-        <Text>{t('merge.consequence', { name: user.displayName })}</Text>
+        <Text>{t('merge.consequence', { name: userLabel(user) })}</Text>
         <UserCombobox
           exceptUserId={user.appUserId}
           error={isMissing && mergedAppUserId === null ? t('merge.required') : undefined}

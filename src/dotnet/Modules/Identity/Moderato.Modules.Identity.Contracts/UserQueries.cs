@@ -78,6 +78,10 @@ public sealed record UserListItem
     /// <example>ada@example.com</example>
     public string? Email { get; init; }
 
+    /// <summary>The user name: the last name to show when there is no display name or email address.</summary>
+    /// <example>ada</example>
+    public string? UserName { get; init; }
+
     /// <summary>Whether the user can sign in.</summary>
     /// <example>true</example>
     public required bool IsEnabled { get; init; }
