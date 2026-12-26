@@ -1,3 +1,4 @@
+using Moderato.Modules.MailTemplates.Infrastructure.Database;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;

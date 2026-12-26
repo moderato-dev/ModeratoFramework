@@ -9,7 +9,7 @@ using Moderato.Jobs.Abstractions;
 using Moderato.Jobs.InMemory;
 using Moderato.Messaging;
 using Moderato.Messaging.InProcess;
-using Moderato.Modules.Files.Infrastructure;
+using Moderato.Modules.Files.Infrastructure.Database;
 using Moderato.Modules.Files.Migrations;
 using Moderato.Testing.Integration;
 using Moderato.Testing.Integration.EntityFrameworkCore;

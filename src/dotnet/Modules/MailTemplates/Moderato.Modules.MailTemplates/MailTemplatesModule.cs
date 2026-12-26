@@ -16,6 +16,7 @@ using Moderato.Modularity;
 using Moderato.Modules.MailTemplates.Api;
 using Moderato.Modules.MailTemplates.Application;
 using Moderato.Modules.MailTemplates.Infrastructure;
+using Moderato.Modules.MailTemplates.Infrastructure.Database;
 
 namespace Moderato.Modules.MailTemplates;
 

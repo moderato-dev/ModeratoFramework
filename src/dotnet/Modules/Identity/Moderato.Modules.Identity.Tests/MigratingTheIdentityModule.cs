@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Infrastructure.Database;
 using Moderato.Modules.Identity.Migrations;
 using Moderato.MultiTenancy;
 using Moderato.Testing.Integration.EntityFrameworkCore;

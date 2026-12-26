@@ -14,6 +14,7 @@ using Moderato.Modules.Platform.Api;
 using Moderato.Modules.Platform.Application;
 using Moderato.Modules.Platform.Contracts;
 using Moderato.Modules.Platform.Infrastructure;
+using Moderato.Modules.Platform.Infrastructure.Database;
 using Moderato.MultiTenancy.AspNetCore;
 
 namespace Moderato.Modules.Platform;

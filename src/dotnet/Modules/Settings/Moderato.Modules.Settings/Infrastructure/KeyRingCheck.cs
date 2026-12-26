@@ -1,3 +1,4 @@
+using Moderato.Modules.Settings.Infrastructure.Database;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.XmlEncryption;

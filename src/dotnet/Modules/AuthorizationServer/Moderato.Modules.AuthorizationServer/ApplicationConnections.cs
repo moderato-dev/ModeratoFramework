@@ -1,3 +1,4 @@
+using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;

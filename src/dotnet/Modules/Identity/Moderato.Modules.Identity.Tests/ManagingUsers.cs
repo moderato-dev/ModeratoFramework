@@ -1,9 +1,9 @@
+using Moderato.Modules.Identity.Infrastructure.Database;
 using System.Net;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moderato.Context;
-using Moderato.Modules.Identity.Infrastructure;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Primitives;
 

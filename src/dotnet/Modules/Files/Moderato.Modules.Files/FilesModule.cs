@@ -9,6 +9,7 @@ using Moderato.Messaging;
 using Moderato.Modularity;
 using Moderato.Modules.Files.Application;
 using Moderato.Modules.Files.Infrastructure;
+using Moderato.Modules.Files.Infrastructure.Database;
 
 namespace Moderato.Modules.Files;
 

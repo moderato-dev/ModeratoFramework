@@ -16,6 +16,7 @@ using Moderato.Modularity;
 using Moderato.Modules.Identity.Application;
 using Moderato.Modules.Identity.Contracts;
 using Moderato.Modules.Identity.Infrastructure;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity;
 

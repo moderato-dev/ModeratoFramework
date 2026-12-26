@@ -16,6 +16,7 @@ using Moderato.Modules.Tenants.Application;
 using Moderato.Modules.Tenants.Contracts;
 using Moderato.Modules.Tenants.Domain;
 using Moderato.Modules.Tenants.Infrastructure;
+using Moderato.Modules.Tenants.Infrastructure.Database;
 using Moderato.MultiTenancy;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.AspNetCore;

@@ -14,6 +14,7 @@ using Moderato.Modularity;
 using Moderato.Modules.Mail.Api;
 using Moderato.Modules.Mail.Application;
 using Moderato.Modules.Mail.Infrastructure;
+using Moderato.Modules.Mail.Infrastructure.Database;
 using Moderato.MultiTenancy.Abstractions;
 using Moderato.MultiTenancy.AspNetCore;
 

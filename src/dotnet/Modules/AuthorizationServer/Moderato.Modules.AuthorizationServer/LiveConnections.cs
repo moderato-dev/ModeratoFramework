@@ -1,3 +1,4 @@
+using Moderato.Modules.AuthorizationServer.Infrastructure.Database;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using OpenIddict.EntityFrameworkCore.Models;

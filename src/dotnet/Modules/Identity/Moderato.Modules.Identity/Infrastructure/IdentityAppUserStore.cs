@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Moderato.Modules.Identity.Application;
 using Moderato.AspNetCore.Identity;
 using Moderato.Contracts;
+using Moderato.Modules.Identity.Infrastructure.Database;
 
 namespace Moderato.Modules.Identity.Infrastructure;
 
