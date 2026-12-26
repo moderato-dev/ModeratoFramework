@@ -54,6 +54,7 @@ Moderato.AspNetCore.Units.UnitResolutionBuilder.Services.get -> Microsoft.Extens
 Moderato.AspNetCore.Units.UnitResolutionBuilder.UsePath<TUnit>(string! format) -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
 Moderato.AspNetCore.Units.UnitResolutionBuilder.UseResolver<TResolver>() -> Moderato.AspNetCore.Units.UnitResolutionBuilder!
 Moderato.AspNetCore.Units.UnitResolutionOptions
+Moderato.AspNetCore.Units.UnitResolutionOptions.ListPermissionOf(System.Type! unitType) -> string?
 Moderato.AspNetCore.Units.UnitResolutionOptions.PathFormats.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Moderato.AspNetCore.Units.UnitResolutionOptions.UnitResolutionOptions() -> void
 Moderato.AspNetCore.Units.UnitsHostApplicationBuilderExtensions

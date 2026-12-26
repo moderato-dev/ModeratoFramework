@@ -1,5 +1,10 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Moderato.AspNetCore.Units;
+using Moderato.Units;
+using Moderato.Units.Abstractions;
+using Moderato.Units.Primitives;
 
 namespace Moderato.Modules.AuthorizationServer.Tests;
 
@@ -25,6 +30,32 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
         Assert.Equal([ConnectApp.Read], options.GetProperty("permissionGroups").EnumerateArray().Select(Text));
         Assert.True(options.GetProperty("maximumLifetimeDays").GetInt32() > 0);
         Assert.Empty(options.GetProperty("units").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task The_form_offers_only_units_the_user_may_see_and_none_below_an_archived_parent()
+    {
+        await using var app = await ConnectApp.StartAsync(
+            database,
+            server: module => module.AllowPersonalKeys(ConnectApp.Read),
+            isMultiTenant: true,
+            arrange: builder =>
+            {
+                builder.AddModeratoUnits(units => units
+                    .UsePath<Project>("/w/{workspace}/p/{project}")
+                    .ListWith<Workspace>(Permission)
+                    .ListWith<Project>(Permission));
+                builder.Services.AddSingleton<IUnitTree>(new Board());
+                builder.Services.AddSingleton<IUnitAccess>(new SeenAccess());
+            });
+        using var browser = await app.SignInAsync("pia");
+
+        using var response = await browser.FetchAsync($"{Keys}/options");
+        var options = await response.JsonAsync();
+
+        Assert.Equal(
+            ["Core", "Studio"],
+            options.GetProperty("units").EnumerateArray().Select(unit => unit.GetProperty("name").GetString()).Order());
     }
 
     [Fact]
@@ -130,4 +161,43 @@ public sealed class MakingAPersonalKeyOnTheAccountPage(
             database,
             server: module => module.AllowPersonalKeys(ConnectApp.Read),
             isMultiTenant: true);
+
+    private const string Permission = "units.list";
+
+    private static readonly UnitId Core = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000001"));
+    private static readonly UnitId Labs = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000002"));
+    private static readonly UnitId Studio = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000003"));
+    private static readonly UnitId Old = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000004"));
+    private static readonly UnitId Legacy = UnitId.From(Guid.Parse("0193a000-0000-7000-8000-000000000005"));
+
+    private static readonly UnitTree Tree = new(
+    [
+        new UnitNode(typeof(Workspace), Core, null) { Slug = UnitSlug.From("core"), Name = "Core" },
+        new UnitNode(typeof(Workspace), Labs, null) { Slug = UnitSlug.From("labs"), Name = "Labs" },
+        new UnitNode(typeof(Project), Studio, Core) { Slug = UnitSlug.From("studio"), Name = "Studio" },
+        new UnitNode(typeof(Workspace), Old, null) { Slug = UnitSlug.From("old"), Name = "Old", IsArchived = true },
+        new UnitNode(typeof(Project), Legacy, Old) { Slug = UnitSlug.From("legacy"), Name = "Legacy" },
+    ]);
+
+    public sealed class Workspace : Unit;
+
+    public sealed class Project : Unit<Workspace>;
+
+    // The user may see Core with what is below it, and Old (archived) with Legacy; not Labs.
+    private sealed class SeenAccess : IUnitAccess
+    {
+        public ValueTask<VisibleUnits> GetAsync(string permission, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(VisibleUnits.Of(Tree, [Core, Old]));
+    }
+
+    private sealed class Board : IUnitTree
+    {
+        public ValueTask<UnitTree> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(Tree);
+
+        public UnitTree GetNow() => Tree;
+
+        public void Evict()
+        {
+        }
+    }
 }

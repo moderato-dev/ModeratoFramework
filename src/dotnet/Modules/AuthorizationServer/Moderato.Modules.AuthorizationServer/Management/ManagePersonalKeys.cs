@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using Moderato.AspNetCore.Units;
 using System.Security.Claims;
 using Moderato.AspNetCore.Identity;
 using Moderato.Context;
@@ -50,18 +52,37 @@ internal sealed class ManagePersonalKeys(
     public async Task<PersonalKeyOptionsResponse> OptionsAsync(ClaimsPrincipal session, CancellationToken ct)
     {
         var limit = limits.For(TenantsOf(session));
-        var tree = PersonalKeyUnits.AreRegistered(services) && services.GetService<IUnitTree>() is { } units
-            ? await units.GetAsync(ct)
-            : null;
         return new PersonalKeyOptionsResponse
         {
             PermissionGroups = limit.IsAllowed ? [.. limit.Groups.Order(StringComparer.Ordinal)] : [],
             MaximumLifetimeDays = (int)limit.Longest.TotalDays,
-            Units = tree is null
-                ? []
-                : [.. tree.All.Where(unit => !unit.IsArchived)
-                    .Select(unit => new PersonalKeyUnitOption { UnitId = unit.Id.Value, Name = unit.Name })],
+            Units = await VisibleUnitsAsync(ct),
         };
+    }
+
+    // Only units the user may see: the list permission of the unit type, nothing for a type without one.
+    private async Task<PersonalKeyUnitOption[]> VisibleUnitsAsync(CancellationToken ct)
+    {
+        if (!PersonalKeyUnits.AreRegistered(services)
+            || services.GetService<IUnitTree>() is not { } units
+            || services.GetService<IUnitAccess>() is not { } access
+            || services.GetService<IOptions<UnitResolutionOptions>>() is not { } options)
+            return [];
+
+        var tree = await units.GetAsync(ct);
+        var found = new List<PersonalKeyUnitOption>();
+        foreach (var type in tree.All.Select(unit => unit.UnitType).Distinct())
+        {
+            if (options.Value.ListPermissionOf(type) is not { } permission)
+                continue;
+
+            var visible = await access.GetAsync(permission, ct);
+            found.AddRange(tree.All
+                .Where(unit => unit.UnitType == type && !tree.IsArchived(unit.Id) && visible.Contains(unit.Id))
+                .Select(unit => new PersonalKeyUnitOption { UnitId = unit.Id.Value, Name = unit.Name }));
+        }
+
+        return [.. found.OrderBy(unit => unit.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
     // The sign-in scheme and the tenant are those of the session the key is made from.
