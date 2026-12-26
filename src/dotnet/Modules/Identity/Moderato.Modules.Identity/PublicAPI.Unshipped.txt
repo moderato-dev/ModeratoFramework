@@ -29,6 +29,7 @@ Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsEnabled.set -> voi
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.IsNameFromProvider.get -> bool
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.get -> System.DateTimeOffset?
 Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.LastSignInAt.set -> void
+Moderato.Modules.Identity.Infrastructure.IdentityModuleUser.MergedIntoId.get -> System.Guid?
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.AllowOwnRoles(Moderato.AspNetCore.Identity.RoleLevels levels) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!
 Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder.LimitRolesPerUser(int maximum) -> Moderato.Modules.Identity.Infrastructure.ManagedRolesBuilder!

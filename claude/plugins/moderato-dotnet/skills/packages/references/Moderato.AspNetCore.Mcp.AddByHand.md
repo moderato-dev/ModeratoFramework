@@ -9,7 +9,8 @@ An AI client works as a user of the app. Skip this step when `Program.cs` has `A
 ```csharp
 builder.AddIdentityModule(identity => identity                              // after AddModeratoBff()
     .UseSqlServerConnectionString("Identity", fallbackName: "Default"));    // with tenants also .UseUsersPerTenant()
-builder.AddModeratoIdentity();
+builder.AddModeratoIdentity(i => i
+    .WhenEmailIsKnown(BffDefaults.OpenIdConnectScheme, KnownEmailLinking.Refuse));
 ```
 ```json
 "Moderato": { "Identity": {

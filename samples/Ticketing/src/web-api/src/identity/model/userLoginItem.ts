@@ -9,6 +9,8 @@
  * An account at an identity provider.
  */
 export interface UserLoginItem {
+  /** The login, to remove it. */
+  loginId: string;
   /** The sign-in scheme. */
   scheme: string;
   /**

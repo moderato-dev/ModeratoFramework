@@ -386,6 +386,46 @@ export interface IdentityMessages {
   'invite.rolesConflict': NoParameters;
   /** Send the invitation */
   'invite.submit': NoParameters;
+  /** Add a way to sign in */
+  'login.add': NoParameters;
+  /** Remove */
+  'login.remove': NoParameters;
+  /** Remove {name} */
+  'login.removeNamed': { name: string | number | boolean | null };
+  /** Remove {name}? */
+  'login.removeTitle': { name: string | number | boolean | null };
+  /** You can no longer sign in this way, and you are signed out on your other devices. */
+  'login.removeOwn': NoParameters;
+  /** The user can no longer sign in this way and is signed out everywhere. */
+  'login.removeOfUser': NoParameters;
+  /** You can now also sign in this way. */
+  'login.result.added': NoParameters;
+  /** Your two accounts are one now. */
+  'login.result.merged': NoParameters;
+  /** You already sign in with this account. Choose another one at the provider. */
+  'login.result.own': NoParameters;
+  /** Somebody else here signs in with this account. */
+  'login.result.in-use': NoParameters;
+  /** This account cannot be used here. */
+  'login.result.refused': NoParameters;
+  /** Nothing was added: you stopped at the provider. */
+  'login.result.stopped': NoParameters;
+  /** Merge with another user */
+  'merge.open': NoParameters;
+  /** Merge another user into {name} */
+  'merge.title': { name: string | number | boolean | null };
+  /** {name} stays and gets the logins and roles of the other user. The other user goes and is signed out everywhere. You cannot undo this. */
+  'merge.consequence': { name: string | number | boolean | null };
+  /** User that goes */
+  'merge.user': NoParameters;
+  /** Choose a user. */
+  'merge.required': NoParameters;
+  /** No users found. */
+  'merge.noUsers': NoParameters;
+  /** The users could not be loaded. */
+  'merge.usersFailed': NoParameters;
+  /** Merge */
+  'merge.confirm': NoParameters;
 }
 
 declare module '@moderato-dev/i18n' {

@@ -111,6 +111,7 @@ public static class IdentityModuleHostApplicationBuilderExtensions
                 .Publishes<LoginAddedIntegrationEvent>()
                 .Publishes<LoginRemovedIntegrationEvent>()
                 .Publishes<AppUserRolesChangedIntegrationEvent>()
+                .Publishes<AppUsersMergedIntegrationEvent>()
                 .UseEntityFrameworkOutbox<TDbContext>()
                 .UseEntityFrameworkAuditing<TDbContext>(audit =>
                 {

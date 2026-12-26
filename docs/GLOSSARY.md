@@ -47,7 +47,8 @@ Use these words in code, ADRs and skills; prefer native .NET/ASP.NET Core terms 
 |App shell (offline)|The precached `index.html` + build assets an installed PWA starts from without network; data still comes from the API|Service worker (Workbox, `vite-plugin-pwa`), web app manifest|ADR-0047|
 |Sign-in policy|Who may sign in per scheme: `Open`, `InviteOnly`, `Rule`, own|-|ADR-0036 (`ISignInPolicy`)|
 |Invitation|A mailed link that works once and lets one person in as an app user, with the roles it carries|-|ADR-0036 (`AddInvitations`)|
-|Merge (surviving user, merged user, alias)|Two app users of one person become one: the surviving user keeps everything; the merged user is retired and its id stays an alias that resolves to the surviving user|-|ADR-0036 (`AppUsersMerged`)|
+|Merge (surviving user, merged user)|Two app users of one person, in one tenant, become one: the surviving user gets the logins and roles; the merged user is blocked for good and its id stays only for old records|-|ADR-0036 (`AppUsersMerged`)|
+|Known email|A new login has the email address of an existing user of the tenant; the app chooses what happens (`KnownEmailLinking`)|-|ADR-0036|
 |Application (client)|What calls the app: the web application, an MCP client or an API client (`ApplicationKind`); all but the app's own web application use an access token|OAuth client; OpenIddict application|ADR-0066 (`IApplications`)|
 |Client metadata document (CIMD)|The document an AI product publishes at its client ID, an `https` address; the app registers the product from it|OAuth Client ID Metadata Document|ADR-0066 (`KnownMcpClients`)|
 |Dynamic client registration (DCR)|A client registers itself with a call to `/connect/register`; never verified|RFC 7591|ADR-0066|

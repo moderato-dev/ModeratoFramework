@@ -41,6 +41,7 @@ export * from './listOwnSessionsParams.js';
 export * from './listUnitMembersParams.js';
 export * from './listUserSessionsParams.js';
 export * from './makeRoleDefaultRequest.js';
+export * from './mergeUsersRequest.js';
 export * from './oneTimePasswordResponse.js';
 export * from './openInvitationRequest.js';
 export * from './openInvitationResponse.js';

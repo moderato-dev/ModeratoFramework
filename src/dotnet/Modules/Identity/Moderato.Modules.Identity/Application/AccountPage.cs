@@ -8,6 +8,8 @@ internal sealed record AccountPage(IReadOnlyList<ProfileField> Fields, bool HasA
     // A feature of the module, e.g. the account mails, lets a local account change its address.
     public bool CanChangeEmail { get; init; }
 
+    public bool CanChangeLogins { get; init; }
+
     public const string UserEntityType = "user";
 
     public static readonly FileUpload Avatar = new("identity.avatar")

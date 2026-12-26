@@ -38,6 +38,18 @@ internal sealed class IdentityAppUserStore(
         return user is null ? null : await ToAppUserAsync(user, ct);
     }
 
+    public async ValueTask<IReadOnlyList<AppUserEmail>> FindByEmailAsync(string email, CancellationToken ct)
+    {
+        var normalized = email.ToUpperInvariant();
+        var rows = await db.Users.AsNoTracking()
+            .Where(user => user.NormalizedEmail == normalized && user.MergedIntoId == null)
+            .ToListAsync(ct);
+        var users = new List<AppUserEmail>();
+        foreach (var row in rows)
+            users.Add(new AppUserEmail(await ToAppUserAsync(row, ct), row.EmailConfirmed));
+        return users;
+    }
+
     public async ValueTask<bool> CreateAsync(AppUser user, UserLoginInfo login, CancellationToken ct)
     {
         Add(db, user, login);
@@ -122,7 +134,13 @@ internal sealed class IdentityAppUserStore(
         if (await OwnerAsync(login, ct) is { } owner)
             return owner == user.Value;
 
+        if (await db.Users.AsNoTracking().SingleOrDefaultAsync(
+            row => row.Id == user.Value && row.MergedIntoId == null,
+            ct) is not { } row)
+            return false;
+
         db.UserLogins.Add(ToRow(user, login));
+        await services.StageLoginNoticeAsync(row, login);
         return await TrySaveAsync(ct) || await OwnerAsync(login, ct) == user.Value;
     }
 
@@ -220,7 +238,7 @@ internal sealed class IdentityAppUserStore(
         };
     }
 
-    private static IdentityUserLogin<Guid> ToRow(AppUserId user, UserLoginInfo login) => new()
+    public static IdentityUserLogin<Guid> ToRow(AppUserId user, UserLoginInfo login) => new()
     {
         UserId = user.Value,
         LoginProvider = login.LoginProvider,

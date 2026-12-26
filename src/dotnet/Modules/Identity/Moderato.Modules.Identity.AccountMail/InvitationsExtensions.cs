@@ -16,7 +16,7 @@ namespace Moderato.Modules.Identity.AccountMail;
 /// <summary>Adds invitations to the identity module (ADR-0036).</summary>
 public static class InvitationsExtensions
 {
-    /// <summary>Invite people by mail, with roles; needs ManageRoles or ManageUsers, the mail module and a provider.</summary>
+    /// <summary>Invite people by mail, with roles; needs ManageRoles or ManageUsers and a mail provider.</summary>
     /// <param name="identity">The settings of the identity module.</param>
     /// <param name="acceptedBy">Who can accept: there is no default.</param>
     /// <param name="configure">How long a link works.</param>

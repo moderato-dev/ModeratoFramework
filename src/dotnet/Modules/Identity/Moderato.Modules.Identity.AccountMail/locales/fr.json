@@ -13,5 +13,9 @@
   "identity.invitation-without-role": "Choisissez au moins un rôle pour l’unité.",
   "identity.invitation-local-in-tenant": "Les personnes avec un mot de passe de cette application ne peuvent pas être invitées dans un tenant.",
   "mail.identity.invitation.name": "Invitation",
-  "mail.identity.invitation.description": "Envoyé à une personne invitée par un administrateur."
+  "mail.identity.invitation.description": "Envoyé à une personne invitée par un administrateur.",
+  "mail.identity.login-code.name": "Code pour ajouter une connexion",
+  "mail.identity.login-code.description": "Envoyé quand une personne se connecte avec une nouvelle connexion qui a l’adresse d’un utilisateur.",
+  "mail.identity.login-added.name": "Connexion ajoutée",
+  "mail.identity.login-added.description": "Envoyé à un utilisateur qui peut se connecter avec une connexion de plus."
 }

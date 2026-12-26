@@ -15,7 +15,10 @@ const account = {
     { key: 'jobTitle', label: 'Job title', maxLength: 20, isRequired: true, value: 'Analyst' },
   ],
   hasAvatars: false,
-  logins: [{ scheme: 'Moderato.Bff.OpenIdConnect', issuer: 'https://login.contoso.test' }],
+  canChangeLogins: false,
+  logins: [
+    { loginId: 'l1', scheme: 'Moderato.Bff.OpenIdConnect', issuer: 'https://login.contoso.test' },
+  ],
   password: { minLength: 8 },
   version: 3,
 };
@@ -56,6 +59,7 @@ function backend(
   refuseSave = false,
   fieldErrors?: Record<string, string[]>,
   canChangeEmail = true,
+  changed: object = {},
 ) {
   const calls: {
     method: string;
@@ -92,13 +96,13 @@ function backend(
         { status: 412, headers: { 'Content-Type': 'application/problem+json' } },
       );
     }
-    if (request.method === 'POST') {
+    if (request.method === 'POST' || request.method === 'DELETE') {
       return new Response(null, { status: 204 });
     }
     if (pathname.endsWith('/account/profile') || request.method === 'PUT') {
       return Response.json(account);
     }
-    return Response.json({ ...account, canChangeEmail });
+    return Response.json({ ...account, canChangeEmail, ...changed });
   };
   return { fetch, calls };
 }
