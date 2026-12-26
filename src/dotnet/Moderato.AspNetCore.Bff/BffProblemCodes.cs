@@ -35,4 +35,20 @@ public static class BffProblemCodes
     /// the next one may come.
     /// </summary>
     public const string SignInRateLimited = "bff.sign-in-rate-limited";
+
+    /// <summary>401: this needs a sign-in with a second step. <c>parameters.stepUp</c> follows
+    /// <see cref="BffDefaults.StepUpPath"/>.</summary>
+    public const string SecondStepRequired = "bff.second-step-required";
+
+    /// <summary>401: the sign-in is too long ago.</summary>
+    public const string RecentSignInRequired = "bff.recent-sign-in-required";
+
+    /// <summary>401: this needs another way to sign in, <c>parameters.scheme</c>.</summary>
+    public const string OtherSignInRequired = "bff.other-sign-in-required";
+
+    /// <summary>401: the identity provider does not say how or when the user signed in.</summary>
+    public const string SignInNotReported = "bff.sign-in-not-reported";
+
+    /// <summary>403: an access token cannot do what needs a certain sign-in.</summary>
+    public const string SignInInAppRequired = "bff.sign-in-in-app-required";
 }

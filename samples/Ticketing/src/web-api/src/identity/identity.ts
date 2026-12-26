@@ -9,6 +9,7 @@ import type {
   AssignRoleParams,
   AssignableUnitsResponse,
   ChangeOwnPasswordRequest,
+  ChangeSignInRequirementsRequest,
   DefaultRolePreviewResponse,
   EditUserRequest,
   EndOwnSessionsParams,
@@ -38,6 +39,7 @@ import type {
   RoleListResponse,
   RoleResponse,
   SaveOwnProfileRequest,
+  SignInRequirementsResponse,
   SwitchUsersRequest,
   SwitchUsersResponse,
   UserAccessResponse,
@@ -535,6 +537,73 @@ export const removeUserLogin = async (userId: string,
     method: 'DELETE'
 
 
+  }
+);}
+
+
+export const getGetSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Reads which roles need a second step at the sign-in.
+ */
+export const getSignInRequirements = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SignInRequirementsResponse> => {
+
+  return apiFetch<SignInRequirementsResponse>(getGetSignInRequirementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Reads which roles need a second step at the sign-in.
+ */
+export const headSignInRequirements = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SignInRequirementsResponse> => {
+
+  return apiFetch<SignInRequirementsResponse>(getHeadSignInRequirementsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getChangeSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Changes which roles need a second step; those of the app always do.
+ */
+export const changeSignInRequirements = async (changeSignInRequirementsRequest: ChangeSignInRequirementsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangeSignInRequirementsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeSignInRequirementsRequest, options?.headers)
   }
 );}
 

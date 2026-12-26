@@ -196,7 +196,8 @@ public sealed class FakeOidcProvider : IDisposable
             redirectUri,
             request["code_challenge"],
             request.GetValueOrDefault("nonce"),
-            (request.GetValueOrDefault("scope") ?? "").Split(' ').Contains("offline_access"));
+            (request.GetValueOrDefault("scope") ?? "").Split(' ').Contains("offline_access"),
+            request.ContainsKey("max_age") ? _time.GetUtcNow() : null);
         var fields = new Dictionary<string, string>(StringComparer.Ordinal) { ["code"] = code, ["iss"] = _issuer };
         if (request.GetValueOrDefault("state") is { Length: > 0 } state)
             fields["state"] = state;
@@ -298,7 +299,7 @@ public sealed class FakeOidcProvider : IDisposable
             || Challenge(form.GetValueOrDefault("code_verifier") ?? "") != pending.CodeChallenge)
             return Error(HttpStatusCode.BadRequest, "invalid_grant");
 
-        var grant = new Grant(pending.User, Guid.NewGuid().ToString("N"));
+        var grant = new Grant(pending.User, Guid.NewGuid().ToString("N"), pending.AuthenticatedAt);
         _sessions.Enqueue(grant);
         return Tokens(grant, pending.Nonce, pending.IsOffline);
     }
@@ -421,6 +422,9 @@ public sealed class FakeOidcProvider : IDisposable
                 payload[name] = value?.DeepClone();
         }
 
+        // As a real provider: it says when only when it was asked how recent the sign-in must be.
+        if (grant.AuthenticatedAt is { } at && !payload.ContainsKey("auth_time"))
+            payload["auth_time"] = at.ToUnixTimeSeconds();
         return Sign(payload, "JWT");
     }
 
@@ -459,10 +463,11 @@ public sealed class FakeOidcProvider : IDisposable
         string RedirectUri,
         string CodeChallenge,
         string? Nonce,
-        bool IsOffline
+        bool IsOffline,
+        DateTimeOffset? AuthenticatedAt
     );
 
-    private sealed record Grant(FakeOidcUser User, string SessionId);
+    private sealed record Grant(FakeOidcUser User, string SessionId, DateTimeOffset? AuthenticatedAt);
 
     private sealed record Persona(
         string? Id,

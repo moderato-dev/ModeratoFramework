@@ -35,8 +35,7 @@ internal static class BffClaims
             claims.Add(new Claim(Email, email));
         if (!string.IsNullOrEmpty(tenant))
             claims.Add(new Claim(tenantClaimType, tenant));
-        claims.AddRange(Permissions(Roles(idToken, options.RoleClaimType), options.RolePermissions)
-            .Select(permission => new Claim(permissionClaimType, permission)));
+        claims.AddRange(Rights([.. Roles(idToken, options.RoleClaimType)], options, permissionClaimType));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
@@ -62,9 +61,7 @@ internal static class BffClaims
             new(BffDefaults.SignInSchemeClaimType, scheme),
         };
         var groups = identity is null ? [] : windows.FindAll(identity.RoleClaimType).Select(claim => claim.Value);
-        claims.AddRange(
-            Permissions(groups, options.RolePermissions).Select(
-                permission => new Claim(permissionClaimType, permission)));
+        claims.AddRange(Rights([.. groups], options, permissionClaimType));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
@@ -85,9 +82,7 @@ internal static class BffClaims
         };
         if (account.Email is { Length: > 0 } email)
             claims.Add(new Claim(Email, email));
-        claims.AddRange(
-            Permissions(account.Roles, options.RolePermissions).Select(
-                permission => new Claim(permissionClaimType, permission)));
+        claims.AddRange(Rights(account.Roles, options, permissionClaimType));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, BffDefaults.CookieScheme, Name, ClaimTypes.Role));
     }
@@ -104,12 +99,24 @@ internal static class BffClaims
         var roles = isWindows
             ? signIn.FindAll(ClaimTypes.GroupSid).Select(claim => claim.Value)
             : Roles(signIn, options.RoleClaimType);
-        var claims = identity.Claims.Where(claim => claim.Type != permissionClaimType)
+        var claims = identity.Claims
+            .Where(claim => claim.Type != permissionClaimType && claim.Type != BffDefaults.RoleClaimType)
             .Select(claim => new Claim(claim.Type, claim.Value))
-            .Concat(Permissions(roles, options.RolePermissions).Select(p => new Claim(permissionClaimType, p)));
+            .Concat(Rights([.. roles], options, permissionClaimType));
         return new ClaimsPrincipal(
             new ClaimsIdentity(claims, identity.AuthenticationType, identity.NameClaimType, identity.RoleClaimType));
     }
+
+    // The permissions, and the known roles for the sign-in requirements.
+    private static IEnumerable<Claim> Rights(
+        IReadOnlyList<string> roles,
+        BffOptions options,
+        string permissionClaimType) =>
+        Permissions(roles, options.RolePermissions)
+            .Select(permission => new Claim(permissionClaimType, permission))
+            .Concat(roles.Where(options.RolePermissions.ContainsKey)
+                .Distinct(StringComparer.Ordinal)
+                .Select(role => new Claim(BffDefaults.RoleClaimType, role)));
 
     private static IEnumerable<string> Permissions(
         IEnumerable<string> roles,

@@ -121,6 +121,7 @@
   "audit.identity.role-made-not-default": "Made a role no longer a default for new users",
   "audit.identity.role-assigned": "Gave a user a role",
   "audit.identity.role-removed": "Took a role away from a user",
+  "audit.identity.sign-in-requirements-changed": "Changed which roles need a second step",
   "audit.identity.user-disabled": "Blocked a user",
   "audit.identity.user-enabled": "Unblocked a user",
   "audit.identity.user-sessions-ended": "Signed a user out everywhere",

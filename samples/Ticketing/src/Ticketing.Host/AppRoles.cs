@@ -1,5 +1,6 @@
 using Catalog.Application.Contracts;
 using Catalog.Domain.Shared;
+using Moderato.AspNetCore.Bff;
 using Moderato.AspNetCore.Identity;
 using Moderato.Modules.Audit.Contracts;
 using Moderato.Modules.AuthorizationServer;
@@ -41,6 +42,7 @@ public static class AppRoles
                     TenantsPermissions.ProfileRead,
                     TenantsPermissions.ProfileEdit,
                     .. AuthorizationServerPermissions.Tenant,
+                    BffPermissions.SettingsManageTenant,
                     .. AuditedModules.SelectMany(
                         module => new[] { $"{module}.audit.read-changes", $"{module}.audit.read-views" }),
                     $"{SettingsModule.ModuleName}.audit.read-changes",

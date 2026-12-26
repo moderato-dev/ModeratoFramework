@@ -35,7 +35,8 @@ public static class AnyPermissionEndpointConventionBuilderExtensions
 
 internal sealed class AnyPermissionRequirement(
     IReadOnlyList<string> permissions
-) : IAuthorizationRequirement
+) : IAuthorizationRequirement,
+    IPermissionsRequirement
 {
     public IReadOnlyList<string> Permissions { get; } = permissions;
 }

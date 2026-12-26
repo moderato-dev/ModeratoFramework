@@ -44,4 +44,4 @@ At the sign-in: step `two-factor` of the [BFF](Moderato.AspNetCore.Bff.md#sign-i
 - Audit: `audit.security.two-factor-turned-on`, `-turned-off`, `-reset` (`way`), `recovery-codes-created`, `recovery-code-used` (`left`).
 - The endpoints use `ModeratoPolicies.StrictRateLimit`: the host needs `AddModeratoRateLimits` and `UseRateLimiter`.
 - Mail texts: `TwoFactorResetCodeMail`, `TwoFactorWasResetMail` (en, nl, fr, de).
-- [Passkeys](Moderato.Modules.Identity.Passkeys.md) as the second step need this package. Not yet: a second step the app demands from everybody.
+- [Passkeys](Moderato.Modules.Identity.Passkeys.md) as the second step need this package. Required for a role or an action: [sign-in requirements](Moderato.AspNetCore.Bff.SignInRequirements.md); who has no second step yet sets it up at the sign-in.

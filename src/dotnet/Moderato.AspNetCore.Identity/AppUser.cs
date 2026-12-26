@@ -14,4 +14,8 @@ public sealed record AppUser(AppUserId Id, string DisplayName)
     /// The app user's roles: managed in the app (database role source) or copied from the role source at each sign-in.
     /// </summary>
     public IReadOnlyList<string> Roles { get; init; } = [];
+
+    /// <summary>The roles the app user has on units only. They count for the sign-in requirements; what
+    /// they allow is asked on the unit.</summary>
+    public IReadOnlyList<string> UnitRoles { get; init; } = [];
 }

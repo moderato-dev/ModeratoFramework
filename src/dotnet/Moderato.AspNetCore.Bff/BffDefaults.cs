@@ -82,6 +82,10 @@ public static class BffDefaults
     /// </summary>
     public const string SignInSchemeClaimType = "bff_scheme";
 
+    /// <summary>The session claims with the names of the user's roles: only for the sign-in requirements. Permissions
+    /// decide what a user may do.</summary>
+    public const string RoleClaimType = "bff_role";
+
     /// <summary>
     /// <c>GET /bff/login?returnUrl=&lt;local path&gt;</c>: full-page navigation to the identity provider and back.
     /// <c>&amp;tenant=&lt;tenant id&gt;</c> asks for that tenant.
@@ -108,6 +112,10 @@ public static class BffDefaults
     /// With <c>&amp;to=&lt;local path&gt;</c> it goes on to that page instead of closing the tab.
     /// </summary>
     public const string UnlockedPath = SignedInPath + "?unlock=true";
+
+    /// <summary>Where the browser returns after an extra sign-in step; the value of <c>parameters.stepUp</c> of the
+    /// problem follows it.</summary>
+    public const string StepUpPath = SignedInPath + "?step-up=";
 
     /// <summary>
     /// The user's own sessions (<see cref="IUserSessions"/>), with <c>X-CSRF: 1</c>: <c>GET</c> lists them,

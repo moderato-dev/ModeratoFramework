@@ -39,6 +39,8 @@ export interface ShellMessages {
   colorScheme: { label: string; system: string; light: string; dark: string };
   /** The session-expired dialog: the page and its form stay (ADR-0047). */
   sessionExpired: { title: string; body: string; signIn: string };
+  /** The dialog that asks for a stronger or more recent sign-in (ADR-0047). */
+  stepUp: { title: string; reason: string; body: string; signIn: string; cancel: string };
   /** The lock screen: covers the page after the lock time (ADR-0047). */
   screenLock: { title: string; body: string; signIn: string; signOut: string };
   /** The page of a signed-in user without a tenant. */
@@ -119,6 +121,7 @@ export function toShellMessages(text: ShellText): ShellMessages {
     pageNotFound: group('pageNotFound', ['title', 'body', 'home']),
     colorScheme: group('colorScheme', ['label', 'system', 'light', 'dark']),
     sessionExpired: group('sessionExpired', ['title', 'body', 'signIn']),
+    stepUp: group('stepUp', ['title', 'reason', 'body', 'signIn', 'cancel']),
     screenLock: group('screenLock', ['title', 'body', 'signIn', 'signOut']),
     noTenant: group('noTenant', ['title', 'body', 'signOut']),
     admin: group('admin', ['title', 'empty', 'open']),
@@ -172,5 +175,6 @@ export const mergeShellMessages = (
   outOfDate: { ...base.outOfDate, ...overrides?.outOfDate },
   environment: { ...base.environment, ...overrides?.environment },
   sessionExpired: { ...base.sessionExpired, ...overrides?.sessionExpired },
+  stepUp: { ...base.stepUp, ...overrides?.stepUp },
   screenLock: { ...base.screenLock, ...overrides?.screenLock },
 });

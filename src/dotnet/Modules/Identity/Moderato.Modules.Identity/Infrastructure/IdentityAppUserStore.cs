@@ -234,13 +234,15 @@ internal sealed class IdentityAppUserStore(
     private async Task<AppUser> ToAppUserAsync(IdentityModuleUser user, CancellationToken ct)
     {
         var roles = await db.AppUserRoles.AsNoTracking()
-            .Where(role => role.UserId == user.Id && role.UnitId == null)
-            .Select(role => role.Role)
+            .Where(role => role.UserId == user.Id)
+            .Select(role => new { role.Role, IsOnUnit = role.UnitId != null })
+            .Distinct()
             .ToListAsync(ct);
         return new AppUser(AppUserId.From(user.Id), user.DisplayName)
         {
             IsEnabled = user.IsEnabled,
-            Roles = [.. roles.Order(StringComparer.Ordinal)],
+            Roles = [.. roles.Where(role => !role.IsOnUnit).Select(role => role.Role).Order(StringComparer.Ordinal)],
+            UnitRoles = [.. roles.Where(role => role.IsOnUnit).Select(role => role.Role).Order(StringComparer.Ordinal)],
         };
     }
 

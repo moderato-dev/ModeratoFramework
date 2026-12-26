@@ -120,6 +120,7 @@
   "audit.identity.role-made-not-default": "Rolle nicht mehr Standard für neue Benutzer",
   "audit.identity.role-assigned": "Rolle an einen Benutzer vergeben",
   "audit.identity.role-removed": "Rolle einem Benutzer entzogen",
+  "audit.identity.sign-in-requirements-changed": "Geändert, welche Rollen einen zweiten Schritt brauchen",
   "audit.identity.user-disabled": "Benutzer gesperrt",
   "audit.identity.user-enabled": "Benutzer entsperrt",
   "audit.identity.user-sessions-ended": "Benutzer überall abgemeldet",

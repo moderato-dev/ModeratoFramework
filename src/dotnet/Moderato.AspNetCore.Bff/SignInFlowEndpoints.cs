@@ -203,6 +203,7 @@ internal static class SignInFlowEndpoints
                 SecurityStamp = account.SecurityStamp,
                 StepState = null,
                 CompletedSteps = [.. SecondSteps(context)],
+                HasSecondStep = true,
             },
             isChanged: true);
     }
@@ -248,7 +249,12 @@ internal static class SignInFlowEndpoints
 
         return await NextAsync(
             context,
-            result.Flow with { CompletedSteps = [.. flow.CompletedSteps, step.Name], StepState = null },
+            result.Flow with
+            {
+                CompletedSteps = [.. result.Flow.CompletedSteps, step.Name],
+                StepState = null,
+                HasSecondStep = flow.HasSecondStep || step.Order != SignInStepOrder.ChangePassword,
+            },
             isChanged: true);
     }
 
@@ -278,6 +284,8 @@ internal static class SignInFlowEndpoints
             return TypedResults.Ok(await StartAsync(context, flow.ReturnUrl, flow.RequestedTenant));
         }
 
+        var tenant = await RequestedTenantAsync(context, flow.RequestedTenant);
+        flow = flow with { IsSecondStepRequired = IsSecondStepRequired(services, flow, account, tenant) };
         if (await NextStepAsync(context, flow) is { } step)
         {
             if (isChanged)
@@ -285,6 +293,15 @@ internal static class SignInFlowEndpoints
             return TypedResults.Ok(await StateOfAsync(step, flow, data: null, ct));
         }
 
+        if (flow is { IsSecondStepRequired: true, HasSecondStep: false })
+        {
+            throw new InvalidOperationException(
+                "A local account needs a second step here, but the app offers none: add AddTwoFactor(...) of "
+                + "Moderato.Modules.Identity.TwoFactor.");
+        }
+
+        var properties = new AuthenticationProperties();
+        SignInProof.OfApp(properties, flow.HasSecondStep, services.GetRequiredService<TimeProvider>().GetUtcNow());
         await flows.RemoveAsync(context, ct);
         var url = await TenantSignIn.SignInAsync(
             context,
@@ -293,10 +310,21 @@ internal static class SignInFlowEndpoints
                 BffDefaults.LocalScheme,
                 services.GetRequiredService<IOptions<BffOptions>>().Value,
                 services.GetRequiredService<IOptions<PermissionOptions>>().Value.ClaimType),
-            await RequestedTenantAsync(context, flow.RequestedTenant),
-            flow.ReturnUrl);
+            tenant,
+            flow.ReturnUrl,
+            properties);
         return TypedResults.Ok(new SignInState(SignInState.Done) { Url = url });
     }
+
+    // Asked during the sign-in, so nobody signs in first to hear it at the next request.
+    private static bool IsSecondStepRequired(
+        IServiceProvider services,
+        SignInFlow flow,
+        LocalAccount account,
+        TenantId? tenant) =>
+        StepUp.Of(flow.ReturnUrl)?.HasSecondStep == true
+        || services.GetRequiredService<SignInRequirements>().OfRoles(account.Roles, tenant)
+            .Any(requirement => requirement.HasSecondStep);
 
     private static async Task<SignInState> StateOfAsync(
         ISignInStep step,
@@ -350,6 +378,7 @@ internal static class SignInFlowEndpoints
     {
         var user = context.User;
         if (!ScreenLock.IsUnlock(target)
+            && StepUp.Of(target) is null
             && user.Identity?.IsAuthenticated == true
             && (requested is null || SessionTenants.NameOf(context, user) == SessionTenants.NameOf(requested)))
             return new ContinueAs(

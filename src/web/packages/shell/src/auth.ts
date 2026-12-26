@@ -50,8 +50,8 @@ export interface User {
 export interface BffAuth {
   /** The signed-in user, or `null` without a session. */
   loadUser(signal?: AbortSignal): Promise<User | null>;
-  /** Navigates to the BFF login; `returnUrl` defaults to the current location. */
-  login(returnUrl?: string): void;
+  /** Navigates to the BFF login; `returnUrl` defaults to the current location, `scheme` to the choice of the user. */
+  login(returnUrl?: string, scheme?: string): void;
   /** Navigates to the BFF logout of this session. */
   logout(user: User, returnUrl?: string): void;
 }
@@ -135,8 +135,9 @@ export function createBffAuth({
       }
       return toUser(await response.json());
     },
-    login(returnUrl = currentLocation()) {
-      assign(withParam(`${base}/bff/login`, 'returnUrl', toLocalPath(returnUrl)));
+    login(returnUrl = currentLocation(), scheme) {
+      const url = withParam(`${base}/bff/login`, 'returnUrl', toLocalPath(returnUrl));
+      assign(scheme ? withParam(url, 'scheme', scheme) : url);
     },
     logout(user, returnUrl = homeUrl) {
       assign(withParam(user.logoutUrl, 'returnUrl', toLocalPath(returnUrl)));

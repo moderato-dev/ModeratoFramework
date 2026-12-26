@@ -114,7 +114,7 @@
   "waysBack.phone": "Send me a code by phone",
   "waysBack.administrator": "No other way? Ask your administrator.",
   "setUp.title": "Set up a second step",
-  "setUp.body": "Your second step was reset. Set up a new one to go on: it protects your account when somebody knows your password.",
+  "setUp.body": "You need a second step to go on. Set one up now: it protects your account when somebody knows your password.",
   "setUp.authenticator": "Use an authenticator app",
   "setUp.passkey": "Use a passkey",
   "setUp.scan": "Scan this code with your authenticator app, or type the key.",

@@ -41,6 +41,9 @@ internal static class ObserveCalls
             var audit = call.Services!.GetRequiredService<ToolAudit>();
             using var scope = audit.Begin(ToolAudit.Refused, call);
             await audit.RecordAsync(ToolAudit.Refused, call, cancellationToken);
+            if (await RefusedInApp.FindAsync(call, call.MatchedPrimitive) is { } inApp)
+                throw inApp;
+
             throw;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

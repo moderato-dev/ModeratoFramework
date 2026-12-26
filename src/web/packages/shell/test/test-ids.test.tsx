@@ -21,11 +21,14 @@ import { LockScreen } from '../src/lock-screen.js';
 import { OutOfDateProblem } from '../src/out-of-date-problem.js';
 import { PageNotFound } from '../src/page-not-found.js';
 import { SessionExpiredDialog } from '../src/session-expired-dialog.js';
+import { StepUpDialog } from '../src/step-up-dialog.js';
 import { appVersionHeader, createAppVersionWatch } from '../src/version.js';
 import { NewVersionBanner } from '../src/version-banner.js';
 
 const version = createAppVersionWatch('2026.3.0');
 version.observe(new Response(null, { headers: { [appVersionHeader]: '2026.3.1' } }));
+
+const stepUpQuestion = { stepUp: 'again', scheme: undefined, reason: undefined };
 
 const shell = {
   messages: defaultShellMessages,
@@ -34,6 +37,10 @@ const shell = {
     isExpired: () => true,
     signIn: vi.fn(),
     unlock: vi.fn(),
+    stepUp: {
+      subscribe: () => () => undefined,
+      question: () => stepUpQuestion,
+    },
   },
   version,
   refreshApp: vi.fn(),
@@ -63,6 +70,7 @@ describe('What the shell renders itself has fixed test ids, so an app test needs
       ['environment-banner'],
     ],
     ['session expired', <SessionExpiredDialog />, ['session-expired', 'session-expired-sign-in']],
+    ['step-up', <StepUpDialog />, ['step-up', 'step-up-sign-in', 'step-up-cancel']],
     [
       'screen lock',
       <AuthContext value={{ user: {} as User, logout: vi.fn() }}>

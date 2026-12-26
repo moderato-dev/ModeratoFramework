@@ -121,27 +121,25 @@ internal sealed class AppUserSignIn(
             || await store.FindByIdAsync(id, ct) is not { IsEnabled: true } user)
             return null;
 
+        var current = await CurrentAsync(user, scheme, signIn, ct);
         return SessionClaims.ForAppUser(
             session,
-            user.Id,
-            await GetAsync(user, scheme, signIn, ct),
+            current,
+            await rolePermissions.GetAsync(current.Roles, ct),
             permissions.Value.ClaimType);
     }
 
-    public ValueTask<IReadOnlyList<string>> GetAsync(AppUser user, string scheme, CancellationToken ct) =>
-        GetAsync(user, scheme, signIn: null, ct);
+    public async ValueTask<IReadOnlyList<string>> GetAsync(AppUser user, string scheme, CancellationToken ct) =>
+        await rolePermissions.GetAsync((await CurrentAsync(user, scheme, signIn: null, ct)).Roles, ct);
 
-    private async ValueTask<IReadOnlyList<string>> GetAsync(
+    private async ValueTask<AppUser> CurrentAsync(
         AppUser user,
         string scheme,
         ClaimsPrincipal? signIn,
-        CancellationToken ct)
-    {
-        var current = scheme == IdentityDefaults.PersonaScheme
+        CancellationToken ct) =>
+        scheme == IdentityDefaults.PersonaScheme
             ? user
             : await WithSourceRolesAsync(user, scheme, signIn, store.RefreshRolesAsync, ct);
-        return await rolePermissions.GetAsync(current.Roles, ct);
-    }
 
     private async Task<AppUser?> ResolveAsync(UserLoginInfo login, ClaimsPrincipal signIn, CancellationToken ct)
     {
@@ -242,16 +240,20 @@ internal static class SessionClaims
 
     public static ClaimsPrincipal ForAppUser(
         ClaimsPrincipal session,
-        AppUserId user,
+        AppUser user,
         IEnumerable<string> permissions,
         string permissionClaimType)
     {
         var identity = (ClaimsIdentity)session.Identity!;
-        var claims = new List<Claim> { new(Subject, user.ToString()) };
+        var claims = new List<Claim> { new(Subject, user.Id.ToString()) };
         claims.AddRange(
-            identity.Claims.Where(claim => claim.Type != Subject && claim.Type != permissionClaimType).Select(
-                claim => new Claim(claim.Type, claim.Value)));
+            identity.Claims
+                .Where(claim => claim.Type != Subject
+                    && claim.Type != permissionClaimType
+                    && claim.Type != BffDefaults.RoleClaimType)
+                .Select(claim => new Claim(claim.Type, claim.Value)));
         claims.AddRange(permissions.Select(permission => new Claim(permissionClaimType, permission)));
+        claims.AddRange(user.Roles.Union(user.UnitRoles).Select(role => new Claim(BffDefaults.RoleClaimType, role)));
         return new ClaimsPrincipal(
             new ClaimsIdentity(claims, identity.AuthenticationType, identity.NameClaimType, identity.RoleClaimType));
     }

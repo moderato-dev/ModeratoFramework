@@ -11,6 +11,7 @@ import type {
   AssignableUnitsResponse,
   ChangeEmailRequest,
   ChangeOwnPasswordRequest,
+  ChangeSignInRequirementsRequest,
   ConfirmEmailChangeRequest,
   ConfirmPasswordRequest,
   CopyRoleRequest,
@@ -58,6 +59,7 @@ import type {
   SaveRoleRequest,
   SetAuthenticatorRequest,
   SetOwnAvatarRequest,
+  SignInRequirementsResponse,
   StartFileUploadRequest,
   StartPasskeyRequest,
   StartedFileUploadResponse,
@@ -995,6 +997,73 @@ export const mergeUsers = async (userId: string,
   {
     ...options,
     ...jsonRequestOptions('POST', mergeUsersRequest, options?.headers)
+  }
+);}
+
+
+export const getGetSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Reads which roles need a second step at the sign-in.
+ */
+export const getSignInRequirements = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SignInRequirementsResponse> => {
+
+  return apiFetch<SignInRequirementsResponse>(getGetSignInRequirementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export const getHeadSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Reads which roles need a second step at the sign-in.
+ */
+export const headSignInRequirements = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SignInRequirementsResponse> => {
+
+  return apiFetch<SignInRequirementsResponse>(getHeadSignInRequirementsUrl(),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+);}
+
+
+export const getChangeSignInRequirementsUrl = () => {
+
+
+
+
+  return `/api/moderato/identity/sign-in-requirements`
+}
+
+/**
+ * @summary Changes which roles need a second step; those of the app always do.
+ */
+export const changeSignInRequirements = async (changeSignInRequirementsRequest: ChangeSignInRequirementsRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getChangeSignInRequirementsUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeSignInRequirementsRequest, options?.headers)
   }
 );}
 

@@ -20,6 +20,15 @@ Amendment (#192, #37, owner decisions 2026-12-24), replaces the token, revocatio
 - **Every session is tracked**: users without a stored user (Windows) in `bff.UserSessions` of the SQL Server store.
 - **Another password** ends the connected applications too, by default; a lockout ends nothing, else anybody could sign a user out. Personal keys go on: their user made them for work without a password.
 
+Amendment (#424, owner decision 2026-12-25), replaces the step-up part below:
+- **Sign-in requirements**: a role, permission, part of the app or action can need a second step, a recent sign-in or a certain scheme. `RequireRecentSignIn` is one case of it. Not met = an extra sign-in step (401 with what is needed), no refusal; several: all must be met, in one step.
+- **The app sets the minimum in code; a tenant may ask more in a settings screen, never less.** Every level is added to the one above, so a stored value cannot loosen anything.
+- What the provider reports counts, not what was asked of it. It reports nothing: not met, and the message says why. Trusting the request would make a provider that ignores it a way around.
+- Who has no second step yet sets it up during the sign-in, before there is a session: afterwards would leave a door open.
+- An administrator changes the requirements only with a second step of their own: proof that it works, so nobody locks the last administrator out.
+- An access token proves no sign-in: it never meets a requirement. A login on the user's own device for one action of an AI client (OAuth device flow) is its own step (#520).
+- The session keeps the roles by name for this, next to the permissions.
+
 ## Context
 - Users expect an installed web app to behave like a native one: no sign-in every morning, yet a stolen laptop or a fired employee must lose access.
 - ADR-0026 keeps the session in the cookie (30 min idle, 8 h absolute, browser-session cookie) with no refresh token; the shell also signs out after 30 min idle. Nothing can end a session early, and IdP roles refresh only at the next sign-in (ADR-0036).

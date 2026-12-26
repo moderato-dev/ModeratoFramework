@@ -16,9 +16,11 @@ internal sealed class TwoFactorStep(
     TimeProvider time
 ) : ISignInStep
 {
+    internal const string StepName = "two-factor";
+
     public SignInStepOrder Order => SignInStepOrder.SecondStep;
 
-    public string Name => "two-factor";
+    public string Name => StepName;
 
     public async Task<bool> IsNeededAsync(SignInFlow flow, CancellationToken ct) =>
         (await UserOfAsync(flow)).TwoFactorEnabled;

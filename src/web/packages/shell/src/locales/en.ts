@@ -36,6 +36,12 @@ export const en = {
   'sessionExpired.body':
     'Sign in again to continue. Your page stays open, so you can save your changes afterwards.',
   'sessionExpired.signIn': 'Sign in',
+  'stepUp.title': 'One more step',
+  'stepUp.reason': 'This needs a stronger or more recent sign-in.',
+  'stepUp.body':
+    'Sign in again in the new tab. Your page stays open: come back to it and try again.',
+  'stepUp.signIn': 'Sign in again',
+  'stepUp.cancel': 'Cancel',
   'screenLock.title': 'The screen is locked',
   'screenLock.body': 'Sign in to continue. Your page is still open, with your unsaved work.',
   'screenLock.signIn': 'Sign in',

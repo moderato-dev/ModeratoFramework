@@ -42,7 +42,7 @@ Accepted · security · 2026-12-23
 |Managed by the identity provider|In Entra or another OpenID provider; claims map to static roles in code|A minimal stored user (id, logins, name), created at first sign-in; no management screens, unless the app adds them with `ManageUsers()` (#441): see users and why they have a right, block them; profile and roles read-only|
 |Managed by the app|In the identity module|Management module with API and screens|
 
-**How someone signed in** is kept with the session: scheme, method (such as MFA) and time, so that a role, permission, part of the app or action can ask for a stronger or more recent sign-in. The rules for that come later (backlog).
+**How someone signed in** is kept with the session: scheme, method (such as MFA) and time, so that a role, permission, part of the app or action can ask for a stronger or more recent sign-in. The rules: sign-in requirements (ADR-0047).
 
 **Events** through the outbox (ADR-0019), names and payloads as in ADR-0036: `AppUserCreated`, `LoginAdded`, `LoginRemoved`, `AppUsersMerged`, `AppUserRolesChanged`.
 

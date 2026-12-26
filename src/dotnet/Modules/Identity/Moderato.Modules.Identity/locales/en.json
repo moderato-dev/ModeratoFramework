@@ -112,5 +112,9 @@
   "identity.merge-blocked-user": "One of the two users is blocked. Unblock the user first.",
   "@identity.merge-blocked-user": { "description": "MergeBlockedUserError." },
   "identity.merge-local-account": "The other user has a password of this app, which cannot move. Merge the other way round.",
-  "@identity.merge-local-account": { "description": "MergeLocalAccountError: a password cannot move to another user." }
+  "@identity.merge-local-account": { "description": "MergeLocalAccountError: a password cannot move to another user." },
+  "identity.roles-unknown": "The app has no such role.",
+  "@identity.roles-unknown": { "description": "UnknownRolesError." },
+  "identity.sign-in-requirement-fixed": "The app always asks a second step for this role. You can ask it for more roles, not for fewer.",
+  "@identity.sign-in-requirement-fixed": { "description": "SignInRequirementFixedError: a tenant can only ask more than the app." }
 }

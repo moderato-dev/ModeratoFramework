@@ -91,6 +91,7 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         }
 
         services.AddScoped<RoleCatalog>();
+        services.AddScoped<ManageSignInRequirements>();
         services.AddScoped<UserReach>();
         services.AddScoped<UserGuard>();
         services.AddScoped<ReadUsers>();
@@ -186,6 +187,8 @@ public sealed class IdentityModule : IFrameworkModule, IModuleWithEndpoints
         if (app.ServiceProvider.GetService<UserAdministration>() is null)
             return;
 
+        if (app.ServiceProvider.GetService<SignInRequirements>() is { CanTenantsRequireMore: true })
+            app.Map<SignInRequirementEndpoints>();
         app.Map<SearchUsersEndpoint>()
             .Map<GetUserAccessEndpoint>()
             .Map<GetUserEndpoint>()

@@ -15,6 +15,7 @@
 - [ ] Files (`files.md`): one `FileUpload` per action with the narrowest types and size; `MapFileUpload` has a permission; the download endpoint checks the resource on every click, then `IFiles.DownloadAsync`; no storage link or `IFileStorage` in a handler; `OpenedByBrowserMetadata` only on a `GET` that changes nothing; a real scanner in production (`UseNoScanner()` only with a reason), an alert on `moderato.files.infected` and `.scan_failed`.
 - [ ] Local accounts: the password pepper comes from the secret store, per environment, with a backup outside the database; no own hashing of passwords.
 - [ ] Two-factor: the ways back are the owner's choice; the start log has no mailbox warning, or the owner accepted it; `twoFactorSteps` is in `src/web/account/main.tsx`; `users.reset-two-factor` only for who may take over an account.
+- [ ] Sign-in requirements: who asked for a second step or a recent sign-in finds it in code (`AddModeratoSignInRequirements`, `RequireSignIn`); a permission only a handler checks has `RequireSignIn` on its endpoint; the provider reports `amr`/`auth_time`; local accounts have `AddTwoFactor`.
 - [ ] A password or key an admin sets is a secret setting (`SecretReference`), never a text setting or column; no response returns it, only whether it is set.
 - [ ] Own token never forwarded; tokens added in the adapter handler.
 - [ ] New personal-data fields added to the module configuration.

@@ -35,11 +35,26 @@ internal static class PermissionOnUnitExtensions
             .Build());
 }
 
-internal sealed record PermissionOnUnitRequirement(string Permission) : IAuthorizationRequirement;
+internal sealed record PermissionOnUnitRequirement(string Permission) :
+    IAuthorizationRequirement,
+    IPermissionsRequirement
+{
+    public IReadOnlyList<string> Permissions => [Permission];
+}
 
-internal sealed record PermissionOnTenantRequirement(string Permission) : IAuthorizationRequirement;
+internal sealed record PermissionOnTenantRequirement(string Permission) :
+    IAuthorizationRequirement,
+    IPermissionsRequirement
+{
+    public IReadOnlyList<string> Permissions => [Permission];
+}
 
-internal sealed record PermissionOnAnyLevelRequirement(string Permission) : IAuthorizationRequirement;
+internal sealed record PermissionOnAnyLevelRequirement(string Permission) :
+    IAuthorizationRequirement,
+    IPermissionsRequirement
+{
+    public IReadOnlyList<string> Permissions => [Permission];
+}
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Performance",

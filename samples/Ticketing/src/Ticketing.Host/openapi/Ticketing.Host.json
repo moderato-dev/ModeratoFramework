@@ -1807,6 +1807,108 @@
         }
       }
     },
+    "/api/moderato/identity/sign-in-requirements": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads which roles need a second step at the sign-in.",
+        "operationId": "GetSignInRequirements",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySignInRequirementsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Reads which roles need a second step at the sign-in.",
+        "operationId": "HeadSignInRequirements",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySignInRequirementsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Changes which roles need a second step; those of the app always do.",
+        "operationId": "ChangeSignInRequirements",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityChangeSignInRequirementsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/moderato/identity/users": {
       "query": {
         "tags": [
@@ -11121,6 +11223,22 @@
         },
         "description": "Chooses another password."
       },
+      "IdentityChangeSignInRequirementsRequest": {
+        "required": [
+          "secondStepRoles"
+        ],
+        "type": "object",
+        "properties": {
+          "secondStepRoles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The keys of every role that needs one, those of the app included."
+          }
+        },
+        "description": "Changes which roles need a second step."
+      },
       "IdentityDefaultRolePreviewResponse": {
         "required": [
           "users"
@@ -12337,6 +12455,34 @@
         },
         "description": "A role."
       },
+      "IdentityRoleSignInRequirement": {
+        "required": [
+          "role",
+          "name",
+          "hasSecondStep",
+          "isFixed"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "The key of the role."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the role."
+          },
+          "hasSecondStep": {
+            "type": "boolean",
+            "description": "Whether users with this role need a second step."
+          },
+          "isFixed": {
+            "type": "boolean",
+            "description": "Whether the app or the platform asks it: it cannot be taken away here."
+          }
+        },
+        "description": "The sign-in requirement of one role."
+      },
       "IdentitySaveOwnProfileRequest": {
         "required": [
           "name",
@@ -12388,6 +12534,22 @@
           }
         },
         "description": "Replaces the profile of the signed-in user."
+      },
+      "IdentitySignInRequirementsResponse": {
+        "required": [
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityRoleSignInRequirement"
+            },
+            "description": "The roles of the tenant (or app)."
+          }
+        },
+        "description": "Which roles need a second step at the sign-in."
       },
       "IdentitySwitchUsersRequest": {
         "required": [

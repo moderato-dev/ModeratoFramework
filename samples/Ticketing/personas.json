@@ -2,7 +2,7 @@
   { "id": "alice", "name": "Alice Admin", "tenant": "acme-events", "tenantId": "0193f000-0000-7000-8000-000000000001", "email": "alice@acme.example" },
   { "id": "bob", "name": "Bob Buyer", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "bob@globex.example" },
   { "id": "carol", "name": "Carol Buyer", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "carol@globex.example" },
-  { "id": "grace", "name": "Grace Admin", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "grace@globex.example" },
+  { "id": "grace", "name": "Grace Admin", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "grace@globex.example", "claims": { "amr": ["pwd", "mfa"] } },
   { "id": "vera", "name": "Vera Venue", "tenant": "globex-live", "tenantId": "0193f000-0000-7000-8000-000000000002", "email": "vera@globex.example" },
   { "id": "nora", "name": "Nora New", "email": "nora@initech.example" },
   { "id": "petra", "name": "Petra Platform", "email": "petra@ticketing.example" }

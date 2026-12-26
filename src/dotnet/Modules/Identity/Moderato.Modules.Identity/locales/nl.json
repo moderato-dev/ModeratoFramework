@@ -56,5 +56,7 @@
   "identity.merge-with-itself": "Kies een andere gebruiker.",
   "identity.merge-own-account": "Je kunt je eigen account hier niet samenvoegen. Voeg de login toe op je accountpagina.",
   "identity.merge-blocked-user": "Een van de twee gebruikers is geblokkeerd. Deblokkeer die eerst.",
-  "identity.merge-local-account": "De andere gebruiker heeft een wachtwoord van deze app; dat kan niet mee. Voeg andersom samen."
+  "identity.merge-local-account": "De andere gebruiker heeft een wachtwoord van deze app; dat kan niet mee. Voeg andersom samen.",
+  "identity.roles-unknown": "De app heeft deze rol niet.",
+  "identity.sign-in-requirement-fixed": "De app vraagt voor deze rol altijd een tweede stap. U kunt dit voor meer rollen vragen, niet voor minder."
 }

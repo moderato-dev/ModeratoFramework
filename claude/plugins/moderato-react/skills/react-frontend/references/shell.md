@@ -24,7 +24,7 @@ The build's `public/config.json`; a host with `AddModeratoFrontend()` serves `/c
 Client: `createBffAuth`; server: `Moderato.AspNetCore.Bff` (`/bff/login`, `/bff/logout`, `/bff/user`).
 - `GET /bff/user` with `X-CSRF: 1` → `{ sub, name, email?, tenantId?, tenantSlug?, permissions[], logoutUrl, isTenantMissing?, signedInSecondsAgo, lockAfterSeconds? }`; `401` = no session. `isTenantMissing`: the user belongs to no organisation (yet). Without permissions a page says so instead of the app, with a sign-out button (`messages.shell.noTenant`); `startApp({ noTenantPage })` = the app's own page, such as one to create an organisation, `false` = the app's routes handle it. A platform user has permissions and sees the app.
 - Login and logout are full-page navigations: `/bff/login?returnUrl=<local path>`; logout goes to `logoutUrl` from the user response (carries the session id) plus `returnUrl`.
-- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `session.expire()` → the session-expired dialog (below), not a redirect.
+- Every API call carries `X-CSRF: 1`; an API 401 means the session ended: `onProblem` → `session.expire()` → the session-expired dialog (below), not a redirect. A 401 with `parameters.stepUp` asks a stronger sign-in instead: the dialog `step-up`; after it the user presses the button again.
 - `AuthProvider` loads the user (no session: navigates to login).
 - Screen lock (ADR-0047), off unless the host sets `Moderato:Bff:Session:LockAfter` (shared devices): after that time without activity in any tab the page is covered, in every tab and after a reload. The page, its unsaved input and background requests stay. "Sign in" (`session.unlock()`) opens the login in a new tab; the same user goes on where they were. It hides a screen that was left alone; the API still answers the session.
 - Another user or tenant after a sign-in: the pages mount again and the caches are emptied, so nothing of the previous user stays. State an app keeps outside React and TanStack Query is its own to clear.
@@ -72,6 +72,7 @@ Fixed, so a test of an app needs no translated text (lint `moderato/test-id-quer
 |`FormProblem` of an out-of-date page|its `testId` (default `problem`) + `-refresh`|
 |`UnsavedChangesGuard`|`unsaved-changes`, `unsaved-changes-stay`, `unsaved-changes-leave`|
 |`FileField`, `FileUploadField` · `FileList` with a `testId`|the file input itself (`setInputFiles`), per file `<testId>-file` (attribute `data-state`: `uploading`, `checking`, `ready`, `failed`), `-retry`, `-remove` · `-file`, `-download`, `-remove`|
+|Extra sign-in step|`step-up`, `step-up-sign-in`, `step-up-cancel`|
 |Session expired · screen lock · new version|`session-expired`, `session-expired-sign-in` · `screen-lock`, `screen-lock-sign-in`, `screen-lock-sign-out` · `new-version`, `new-version-refresh`|
 |Colour scheme · environment · user without a tenant|`color-scheme` · `environment-banner` · `no-tenant`, `no-tenant-sign-out`|
 |Settings places|`settings`, `settings-<section id>`, `settings-back`, `settings-refused`; `SecretSettingField`: `<testId>-remove`|

@@ -56,5 +56,7 @@
   "identity.merge-with-itself": "Choisissez un autre utilisateur.",
   "identity.merge-own-account": "Vous ne pouvez pas fusionner votre propre compte ici. Ajoutez la connexion sur la page de votre compte.",
   "identity.merge-blocked-user": "L’un des deux utilisateurs est bloqué. Débloquez-le d’abord.",
-  "identity.merge-local-account": "L’autre utilisateur a un mot de passe de cette application, qui ne peut pas être transféré. Fusionnez dans l’autre sens."
+  "identity.merge-local-account": "L’autre utilisateur a un mot de passe de cette application, qui ne peut pas être transféré. Fusionnez dans l’autre sens.",
+  "identity.roles-unknown": "L'application n'a pas ce rôle.",
+  "identity.sign-in-requirement-fixed": "L'application demande toujours une deuxième étape pour ce rôle. Vous pouvez la demander pour plus de rôles, pas pour moins."
 }

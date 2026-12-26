@@ -7,5 +7,10 @@
   "bff.passkey-refused": "Mit diesem Passkey ist die Anmeldung hier nicht möglich. Wähle einen anderen Weg.",
   "bff.password-refused": "Das neue Passwort entspricht nicht den Regeln.",
   "bff.sign-in-step-mismatch": "Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Tab geändert. Beginnen Sie erneut.",
-  "bff.sign-in-rate-limited": "Zu viele Anmeldeversuche. Warten Sie einen Moment und versuchen Sie es erneut."
+  "bff.sign-in-rate-limited": "Zu viele Anmeldeversuche. Warten Sie einen Moment und versuchen Sie es erneut.",
+  "bff.second-step-required": "Verwenden Sie einen zweiten Schritt, um fortzufahren: einen Code Ihrer Authenticator-App oder einen Passkey.",
+  "bff.recent-sign-in-required": "Melden Sie sich erneut an, um fortzufahren: Ihre letzte Anmeldung liegt dafür zu lange zurück.",
+  "bff.other-sign-in-required": "Dafür müssen Sie sich auf eine andere Weise anmelden.",
+  "bff.sign-in-not-reported": "Dafür ist ein zweiter Schritt oder eine aktuelle Anmeldung nötig, aber Ihr Identitätsanbieter meldet nicht, wie oder wann Sie sich angemeldet haben. Melden Sie sich erneut an; bleibt diese Meldung, fragen Sie Ihren Administrator.",
+  "bff.sign-in-in-app-required": "Das geht nur in der App selbst, nachdem Sie sich dort angemeldet haben."
 }

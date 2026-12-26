@@ -150,6 +150,7 @@ internal sealed class IdentityApp : IAsyncDisposable
         if (hasUnits)
             app.UseModeratoUnitResolution();
         app.UseAuthorization();
+        app.Services.GetRequiredService<ISignInPipeline>().UseAfterAuthorization(app);
 
         app.MapModeratoBff();
         var modules = app.MapGroup("").RequireBffCsrfHeader();

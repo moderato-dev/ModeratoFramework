@@ -244,6 +244,8 @@ export interface AuditMessages {
   'audit.identity.role-assigned': NoParameters;
   /** Took a role away from a user */
   'audit.identity.role-removed': NoParameters;
+  /** Changed which roles need a second step */
+  'audit.identity.sign-in-requirements-changed': NoParameters;
   /** Blocked a user */
   'audit.identity.user-disabled': NoParameters;
   /** Unblocked a user */

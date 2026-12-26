@@ -11,8 +11,11 @@ namespace Moderato.AspNetCore.Endpoints;
 internal sealed class PermissionRequirement(
     PermissionOptions options,
     string permission
-) : ClaimsAuthorizationRequirement(options.ClaimType, [permission])
+) : ClaimsAuthorizationRequirement(options.ClaimType, [permission]),
+    IPermissionsRequirement
 {
+    public IReadOnlyList<string> Permissions { get; } = [permission];
+
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context,
         ClaimsAuthorizationRequirement requirement)

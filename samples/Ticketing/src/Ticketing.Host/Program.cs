@@ -24,6 +24,8 @@ builder.AddModeratoRateLimits(limits => limits.CountPerServer());
 builder.Services.AddOptions<WebHostOptions>().BindConfiguration(WebHostOptions.Section).ValidateOnStart();
 builder.AddModeratoMultiTenancy(tenants => tenants.UseClaim());
 builder.AddModeratoBff();
+// The app itself asks nothing extra; an organisation may ask a second step of its roles.
+builder.AddModeratoSignInRequirements(requirements => requirements.LetTenantsRequireMore());
 // A venue is the one unit type: /v/city-theatre/...; the breadcrumb lists the venues a user may read.
 builder.AddModeratoUnits(units => units
     .UsePath<Venue>("/v/{venue}")
